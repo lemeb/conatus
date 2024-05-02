@@ -29,12 +29,17 @@ line-length = 80
 [tool.ruff.lint]
 select = ["ALL"]
 
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.per-file-ignores]
+# We don't need a docstring for this file
+"conatus/__init__.py" = ["D104"]
+
 [tool.pyright]
 venvPath = "."
 venv = ".venv"
 
-[tool.ruff.lint.pydocstyle]
-convention = "numpy"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

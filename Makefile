@@ -1,3 +1,20 @@
+.PHONY: .pre-commit  # Check that pre-commit is installed
+.pre-commit:
+	@pre-commit -V || echo 'Please install pre-commit: https://pre-commit.com/'
+
+.PHONY: .uv
+.uv: # Check that uvicorn is installed
+	@uv version || echo 'Please install uv: https://github.com/astral-sh/uv/'
+
+.PHONY: .check-venv
+.check-venv: # Check that the virtual environment is activated
+	@if [ -z "${VIRTUAL_ENV}" ]; then echo "Please activate the virtual environment, through uv venv and then the right command"; exit 1; fi
+
+.PHONY: install
+install: .pre-commit .uv .check-venv # Install all dependencies
+	uv pip install .
+	pre-commit install --install-hooks
+
 .PHONY: clean
 clean: # Remove all generated files
 	find . -name "__pycache__" -type d -exec rm -rf {} +
