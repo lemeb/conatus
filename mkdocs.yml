@@ -1,4 +1,16 @@
-site_name: My Docs
-site_url: https://mydomain.org/mysite
+site_name: Conatus
+site_url: https://lemeb.net
+strict: true
+
 theme:
   name: material
+
+repo_name: lemeb/conatus
+repo_url: https://github.com/lemeb/conatus
+edit_uri: edit/main/docs/
+
+# https://www.mkdocs.org/user-guide/configuration/#validation
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
