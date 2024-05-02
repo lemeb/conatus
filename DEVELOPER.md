@@ -22,3 +22,7 @@ We have a checking and testing suite that you can access from the Makefile, each
 ### Through pre-commit
 
 We also have a few checks through pre-commit, which you can look at [.pre-commit-config.yaml](.pre-commit-config.yaml). Pre-commit runs `pyright` instead of `mypy` because it is significantly faster. But as a rule of thumb, you should run `make check` before committing.
+
+## TODO
+
+[ ] Figure out how to split dependencies in ≠ buckets (dev etc)

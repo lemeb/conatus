@@ -22,3 +22,7 @@ test: # Run tests, except those relating to browser automation
 test-all: # Run all tests
 	coverage run -m pytest --log-cli-level=2
 	coverage html
+
+.PHONY: doc
+doc:
+	mkdocs build
