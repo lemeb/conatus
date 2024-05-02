@@ -7,6 +7,7 @@ A hodgepodge of notes relating to the developer practices of this repository.
 ### General rules
 
 * **Ruff** raises _all_ errors by default.
+* Please use **pre-commit** (`pre-commit install`) before committing.
 
 ### Through the Makefile
 
