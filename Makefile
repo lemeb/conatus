@@ -26,3 +26,8 @@ test-all: # Run all tests
 .PHONY: doc
 doc:
 	mkdocs build
+
+.PHONY: install
+install:
+	uv pip install .
+	pre-commit install
