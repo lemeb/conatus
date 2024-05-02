@@ -2,7 +2,13 @@
 
 A hodgepodge of notes relating to the developer practices of this repository.
 
-## CI/CD on your device
+## CI/CD
+
+### General rules
+
+* **Ruff** raises _all_ errors by default.
+
+### Through the Makefile
 
 We have a checking and testing suite that you can access from the Makefile, each at two levels:
 
@@ -12,3 +18,7 @@ We have a checking and testing suite that you can access from the Makefile, each
 * Testing:
     * `test`: goes through a Pytest check, but without anything relating to browser automation. Browser automation takes time, and it also [breaks coverage](https://github.com/microsoft/playwright-python/issues/313).
     * `test-all`: runs through all the checks, and calculate coverage.
+
+### Through pre-commit
+
+We also have a few checks through pre-commit, which you can look at [.pre-commit-config.yaml](.pre-commit-config.yaml). Pre-commit runs `pyright` instead of `mypy` because it is significantly faster. But as a rule of thumb, you should run `make check` before committing.
