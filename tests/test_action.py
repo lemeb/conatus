@@ -3,6 +3,7 @@ from pydantic import ValidationError
 
 from conatus.actions.action import BaseAction
 from conatus.actions.param import ActionIn, ActionOut, ActionParam
+from conatus.utils.errors import ActionParamValidationError
 
 
 def test_action_param() -> None:
@@ -121,19 +122,19 @@ def test_call_action_execute() -> None:
     """
     action = BaseAction(
         pythonic_name="empty_action",
-        inputs=ActionIn([]),
-        outputs=ActionOut([]),
+        inputs=ActionIn(),
+        outputs=ActionOut(),
     )
     with pytest.raises(NotImplementedError):
-        action.execute(ActionIn([]))
+        action.execute(ActionIn())
 
 
 def test_call_action_setup() -> None:
     """Checks that setup returns self."""
     action = BaseAction(
         pythonic_name="empty_action",
-        inputs=ActionIn([]),
-        outputs=ActionOut([]),
+        inputs=ActionIn(),
+        outputs=ActionOut(),
     )
     assert action.setup() == action
 
@@ -142,8 +143,127 @@ def test_call_action_setup_and_execute() -> None:
     """Checks that setup returns self and execute raises NotImplementedError."""
     action = BaseAction(
         pythonic_name="empty_action",
-        inputs=ActionIn([]),
-        outputs=ActionOut([]),
+        inputs=ActionIn(),
+        outputs=ActionOut(),
     )
     with pytest.raises(NotImplementedError):
         assert action.setup().execute(ActionIn([])) == ActionOut([])
+
+
+def test_action_mismatch_inputs_1() -> None:
+    """
+    Ensures that the inputs passed to the action correspond
+    to the expected inputs.
+
+    Check #1: All the required parameters are there.
+    """
+    action_param = ActionParam(
+        name="a_string",
+        type=str,
+        required=True,
+        implicit=False,
+        description="I'm just a string!",
+    )
+    action = BaseAction(
+        pythonic_name="test_action_simple",
+        inputs=ActionIn(action_param),
+        outputs=ActionOut(action_param),
+    )
+    with pytest.raises(
+        ActionParamValidationError, match="Missing required parameter"
+    ):
+        action.inputs.add_inputs({"nothing": 2})
+
+
+def test_action_mismatch_inputs_2() -> None:
+    """
+    Ensures that the inputs passed to the action correspond
+    to the expected inputs.
+
+    Check #2: The types of the parameters are correct.
+    """
+    action_param = ActionParam(
+        name="a_string",
+        type=str,
+        required=True,
+        implicit=False,
+        description="I'm just a string!",
+    )
+    action = BaseAction(
+        pythonic_name="test_action_simple",
+        inputs=ActionIn(action_param),
+        outputs=ActionOut(action_param),
+    )
+    with pytest.raises(ActionParamValidationError, match="must be of type"):
+        action.inputs.add_inputs([], a_string=10)
+
+
+def test_action_mismatch_inputs_3() -> None:
+    """
+    Ensures that the inputs passed to the action correspond
+    to the expected inputs.
+
+    Check #3: Superfluous parameters are not allowed.
+    """
+    action_param = ActionParam(
+        name="a_string",
+        type=str,
+        required=True,
+        implicit=False,
+        description="I'm just a string!",
+    )
+    action = BaseAction(
+        pythonic_name="test_action_simple",
+        inputs=ActionIn(action_param),
+        outputs=ActionOut(action_param),
+    )
+    with pytest.raises(ActionParamValidationError, match="Extra parameters"):
+        action.inputs.add_inputs([], a_string="hi", another="hi again")
+
+
+def test_action_mismatch_inputs_4() -> None:
+    """
+    Ensures that the inputs passed to the action correspond
+    to the expected inputs.
+
+    Check #4: Positional arguments that override keyword arguments.
+    """
+    action_param = ActionParam(
+        name="a_string",
+        type=str,
+        required=True,
+        implicit=False,
+        description="I'm just a string!",
+    )
+    action = BaseAction(
+        pythonic_name="test_action_simple",
+        inputs=ActionIn(action_param),
+        outputs=ActionOut(action_param),
+    )
+    with pytest.raises(ActionParamValidationError, match="defined twice"):
+        action.inputs.add_inputs("for_a_string", a_string="hi")
+
+
+def test_action_mismatch_inputs_5() -> None:
+    """
+    Ensures that the inputs passed to the action correspond
+    to the expected inputs.
+
+    Check #5: Too many positional arguments.
+    """
+    action_param = ActionParam(
+        name="a_string",
+        type=str,
+        required=True,
+        implicit=False,
+        description="I'm just a string!",
+    )
+    action = BaseAction(
+        pythonic_name="test_action_simple",
+        inputs=ActionIn(action_param),
+        outputs=ActionOut(action_param),
+    )
+    with pytest.raises(
+        ActionParamValidationError, match="Too many positional arguments"
+    ):
+        action.inputs.add_inputs("a_string", "another_string")
