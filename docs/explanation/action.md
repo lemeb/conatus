@@ -28,14 +28,14 @@ In Python, an action roughly looks like this:
 
 class GoTo(Action):
     pythonic_name: str = "goto"
-    inputs: List[ActionParam] = [
+    inputs: ActionIn = ActionIn(
         ActionParam(name="url", type=str, required=True),
         ActionParam(name="browser", type=Browser, required=True, implicit=True),
         ActionParam(name="expects_dl", type=bool, required=False)
-    ]
-    outputs: List[ActionParam] = [
+    )
+    outputs: ActionOut = ActionOut(
         ActionParam(name="browser", type=Browser, implicit=True)
-    ]
+    )
 
     def setup() -> None:
         # Setup code...
@@ -69,13 +69,24 @@ In fact, actions are meant to be used as functions, not as classes.
 the Python library, but either through ARL or an AI agent. Both think of
 `Action`s as functions.
 
-The `Action` class is here to:
+The `Action` class (alongside `ActionParam`, `ActionIn`, and `ActionOut`) is here to:
 
 * Ensure that the action can be properly executed,
 * Perform setup actions if need be,
 * Verify the input and output parameters conform to the typing of the actions.
 
-**Note**: Soon, a recipe will be able to be an action.
+**Note**: Soon, a `Recipe` will be able to be an action.
+
+## Defining parameters with `ActionParam` 🪫
+
+💝 **More wrappers!** `ActionParam`, `ActionIn` and `ActionOut` act as wrappers around the input and the output of the action.
+
+* `ActionParam` checks that every parameter is properly defined;
+* `ActionIn` checks that the parameters work well together (e.g. they don't have the same name);
+* `ActionOut` checks that the Action actually returns the right parameters, and also communicates additional information to the LLM (see below).
+
+😭 **Do we need these wrappers?** Yes, we do. We're essentially implementing a
+programming language, and these constructs help us do the job of a compiler.
 
 ## What are Actions? 🪫
 
@@ -83,7 +94,8 @@ The `Action` class is here to:
 
 `setup()` (and maybe `setup_all()` for all instances of a class)
 
-## Defining parameters with `ActionParam` 🪫
+
+A subtelty is that ActionIn ≠ List[ActionParam]. The reason for it is that we want inputs and outputs to be declarative...
 
 ActionIn and ActionOut
 

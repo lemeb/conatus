@@ -113,14 +113,14 @@ In Python, an action roughly looks like this:
 
 class GoTo(Action):
     pythonic_name: str = "goto"
-    inputs: List[ActionParam] = [
+    inputs: ActionIn = ActionIn(
         ActionParam(name="url", type=str, required=True),
         ActionParam(name="browser", type=Browser, required=True, implicit=True),
         ActionParam(name="expects_dl", type=bool, required=False)
-    ]
-    outputs: List[ActionParam] = [
+    )
+    outputs: ActionOut = ActionOut(
         ActionParam(name="browser", type=Browser, implicit=True)
-    ]
+    )
 
     def setup() -> None:
         # Setup code...
@@ -131,7 +131,6 @@ class GoTo(Action):
         # We can also define StateUpdate (see later in the doc)
         return ActionOut(browser)
 ```
-
 
 Or, to put it graphically:
 
