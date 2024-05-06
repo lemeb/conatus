@@ -42,7 +42,9 @@ ignore = [
   # We allow for camel case in our codebase
   # in particular because we import data that has attributes
   # in camelcase (ChromeDOM snapshots in particular)
-  "N815"
+  "N815",
+  # We allow for f-strings in logger
+  "G004"
 ]
 
 [tool.ruff.lint.per-file-ignores]

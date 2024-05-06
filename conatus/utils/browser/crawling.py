@@ -40,14 +40,14 @@ def screenshot_page(pw_page: PWPage) -> Image.Image:
     return Image.open(io.BytesIO(screenshot)).convert("RGB")
 
 
-def get_dom(client: CDPSession) -> ChromeDOM:
-    """Get the DOM of the page.
+def get_chrome_dom(client: CDPSession) -> ChromeDOM:
+    """Get the Chrome DOM snapshot of the page.
 
     Args:
         client (playwright.sync_api._generated.CDPSession): CDPSession object.
 
     Returns:
-        ChromeDOM: DOM of the page.
+        ChromeDOM: Chrome DOM of the page.
     """
     raw_dom = client.send(
         "DOMSnapshot.captureSnapshot",
