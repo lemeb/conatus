@@ -77,7 +77,7 @@ class ActionIn(BaseModel):
 
     def _validate_positional_args(
         self, positional_args: list[Any]
-    ) -> tuple[dict[str, Any], list[str]]:
+    ) -> dict[str, Any]:
         """Validate the positional arguments of an Action.
 
         Args:
@@ -89,27 +89,26 @@ class ActionIn(BaseModel):
         Raises:
             ActionParamValidationError: If the inputs are invalid.
         """
-        errors: list[str] = []
         values: dict[str, Any] = {}
-        if positional_args[0] == []:
-            return values, errors
+        if len(positional_args) == 0 or positional_args[0] == []:
+            return values
         if len(positional_args) > len(self.inputs):
             msg = "Too many positional arguments. There are too few parameters."
             logger.error(msg)
-            errors.append(msg)
-        for arg in positional_args:
+            raise ActionParamValidationError(msg)
+        for arg_i, arg in enumerate(positional_args):
             # We let the charade go on until we reach the limit of the inputs
             if len(values) >= len(self.inputs):
                 break
-            if not isinstance(arg, self.inputs[len(values)].type):
+            if not isinstance(arg, self.inputs[arg_i].type):
                 msg = (
-                    f"Parameter {self.inputs[len(values)].name} must be of "
-                    f"type {self.inputs[len(values)].type}."
+                    f"Parameter {self.inputs[arg_i].name} must be of "
+                    f"type {self.inputs[arg_i].type}."
                 )
                 logger.error(msg)
-                errors.append(msg)
-            values[self.inputs[len(values)].name] = arg
-        return values, errors
+                raise ActionParamValidationError(msg)
+            values[self.inputs[arg_i].name] = arg
+        return values
 
     def _validate(
         self,
@@ -142,19 +141,21 @@ class ActionIn(BaseModel):
         Raises:
             ActionParamValidationError: If the inputs are invalid.
         """
-        values, errors = self._validate_positional_args(positional_args)
+        values = self._validate_positional_args(positional_args)
         for param in self.inputs:
             logger.debug(param)
             logger.debug(values)
             if param.name in values and param.name in keyword_args:
                 msg = f"Parameter {param.name} is defined twice."
                 logger.error(msg)
-                errors.append(msg)
+                raise ActionParamValidationError(msg)
+            if param.name in values:
+                continue
             if param.name not in keyword_args:
                 if param.required:
                     msg = f"Missing required parameter: {param.name}"
                     logger.error(msg)
-                    errors.append(msg)
+                    raise ActionParamValidationError(msg)
                 if not param.implicit:
                     values[param.name] = None
             else:
@@ -163,7 +164,8 @@ class ActionIn(BaseModel):
                         f"Parameter {param.name} must be of type {param.type}."
                     )
                     logger.error(msg)
-                    errors.append(msg)
+                    raise ActionParamValidationError(msg)
+                    continue
                 values[param.name] = keyword_args[param.name]
         extra_params = set(keyword_args.keys()) - {
             param.name for param in self.inputs
@@ -171,9 +173,7 @@ class ActionIn(BaseModel):
         if extra_params:
             msg = f"Extra parameters: {extra_params}"
             logger.error(msg)
-            errors.append(msg)
-        if len(errors) > 0:
-            raise ActionParamValidationError("\n".join(errors))
+            raise ActionParamValidationError(msg)
         return values
 
     def validate_inputs(self) -> None:

@@ -172,7 +172,7 @@ def test_action_mismatch_inputs_1() -> None:
     with pytest.raises(
         ActionParamValidationError, match="Missing required parameter"
     ):
-        action.inputs.add_inputs({"nothing": 2})
+        action.inputs.add_inputs(nothing=2)
 
 
 def test_action_mismatch_inputs_2() -> None:
@@ -195,7 +195,7 @@ def test_action_mismatch_inputs_2() -> None:
         outputs=ActionOut(action_param),
     )
     with pytest.raises(ActionParamValidationError, match="must be of type"):
-        action.inputs.add_inputs([], a_string=10)
+        action.inputs.add_inputs(a_string=10)
 
 
 def test_action_mismatch_inputs_3() -> None:
@@ -218,7 +218,7 @@ def test_action_mismatch_inputs_3() -> None:
         outputs=ActionOut(action_param),
     )
     with pytest.raises(ActionParamValidationError, match="Extra parameters"):
-        action.inputs.add_inputs([], a_string="hi", another="hi again")
+        action.inputs.add_inputs(a_string="hi", another="hi again")
 
 
 def test_action_mismatch_inputs_4() -> None:
