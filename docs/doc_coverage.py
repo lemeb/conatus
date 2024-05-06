@@ -1,5 +1,4 @@
 """Docs helper to calculate the coverage of the documentation."""
-# mypy: ignore-errors
 
 import json
 import os
