@@ -8,6 +8,7 @@ A hodgepodge of notes relating to the developer practices of this repository.
 
 * **Ruff** raises _all_ errors by default.
 * Please use **pre-commit** (`pre-commit install`) before committing.
+* We're using a soft limit of **80 chars per line**, because we like to have two editor windows open on a single screen.
 
 ### Through the Makefile
 

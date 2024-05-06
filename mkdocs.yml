@@ -4,6 +4,8 @@ strict: true
 
 theme:
   name: material
+  features:
+    - navigation.tabs
 
 repo_name: lemeb/conatus
 repo_url: https://github.com/lemeb/conatus
@@ -14,3 +16,31 @@ validation:
   omitted_files: warn
   absolute_links: warn
   unrecognized_links: warn
+
+nav:
+- Get Started:
+  - Welcome to Conatus: index.md
+- A Tour:
+  - Introduction: a_tour/index.md
+  - Why Agents Suck: a_tour/why_agents_suck.md
+  - Recipes: a_tour/recipes.md
+  - Agent Routine Language (ARL): a_tour/arl.md
+  - Recipe Auto Write (RAW): a_tour/raw.md
+- Concepts and Deep-Dives:
+  - Action: explanation/action.md
+  - Recipefile: explanation/recipefile.md
+  - Handling Inputs/Outputs: explanation/recipein_recipeout.md
+  - Typing: explanation/types.md
+- How-Tos:
+  - How-To Home: how_tos/index.md
+  - Make a Recipe: how_tos/make_recipes.md
+  - Modify a Recipe: how_tos/manual_change.md
+- Tutorials:
+  - Tutorials Home: tutorials/index.md
+  - 5-minute intro to Conatus: tutorials/intro.md
+  - Create a RecipeWriter (ARL): tutorials/creating_recipewriter_arl.md
+  - Create a RecipeWriter (Python): tutorials/creating_recipewriter_python.md
+  - Create a custom Executor: tutorials/executor.md
+- API:
+  - API Reference Home: api/index.md
+  - Preloaded Recipe Writers: api/preloaded_recipewriters.md
