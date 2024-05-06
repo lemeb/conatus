@@ -44,7 +44,9 @@ ignore = [
   # in camelcase (ChromeDOM snapshots in particular)
   "N815",
   # We allow for f-strings in logger
-  "G004"
+  "G004",
+  # We allow the use of TODOs (under some formats)
+  "FIX002"
 ]
 
 [tool.ruff.lint.per-file-ignores]
