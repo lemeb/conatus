@@ -6,25 +6,15 @@ BoundsType = tuple[int | float, int | float, int | float, int | float]
 """ Bounds of a node, represented as a tuple of 4 integers or floats. """
 BoundsListType = list[BoundsType]
 """ List of bounds of nodes. """
-DOMStrings = list[str]
+ChromeDOMStrings = list[str]
 """ List of DOM strings. """
 
 
-class ChromeDOMIndexValueStr(BaseModel):
-    """Chrome DOM index value. String version.
+class ChromeDOMIndexValue(BaseModel):
+    """Chrome DOM index value.
 
     This stores the index and value of a DOM node (not the same as
     an HTML node!).
-    """
-
-    index: list[int]
-    value: list[str]
-
-
-class ChromeDOMIndexValueInt(BaseModel):
-    """Chrome DOM index value. Integer version.
-
-    This stores the index and value of a node.
     """
 
     index: list[int]
@@ -72,21 +62,21 @@ class ChromeDOMNodeData(BaseModel):
 
     parentIndex: list[int]
     nodeType: list[int]
-    shadowRootType: ChromeDOMIndexValueStr
+    shadowRootType: ChromeDOMIndexValue
     nodeName: list[int]
     nodeValue: list[int]
     backendNodeId: list[int]
     attributes: list[list[int]]
-    textValue: ChromeDOMIndexValueStr
-    inputValue: ChromeDOMIndexValueStr
+    textValue: ChromeDOMIndexValue
+    inputValue: ChromeDOMIndexValue
     inputChecked: ChromeDOMIndexNoValue
     optionSelected: ChromeDOMIndexNoValue
-    contentDocumentIndex: ChromeDOMIndexValueInt
-    pseudoType: ChromeDOMIndexValueStr
-    pseudoIdentifier: ChromeDOMIndexValueStr
+    contentDocumentIndex: ChromeDOMIndexValue
+    pseudoType: ChromeDOMIndexValue
+    pseudoIdentifier: ChromeDOMIndexValue
     isClickable: ChromeDOMIndexNoValue
-    currentSourceURL: ChromeDOMIndexValueStr
-    originURL: ChromeDOMIndexValueStr
+    currentSourceURL: ChromeDOMIndexValue
+    originURL: ChromeDOMIndexValue
 
 
 class ChromeDOMLayout(BaseModel):
@@ -205,4 +195,4 @@ class ChromeDOM(BaseModel):
     """
 
     documents: list[ChromeDOMDocument]
-    strings: DOMStrings
+    strings: ChromeDOMStrings
