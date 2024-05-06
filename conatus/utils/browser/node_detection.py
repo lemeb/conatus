@@ -195,7 +195,8 @@ def get_node(
     raise an error.
 
     How do you pass enough information to match the node? Three ways:
-    1. **You pass an `llm_id` argument.** This is the most reliable way to
+
+    1. **You pass a `llm_id` argument.** This is the most reliable way to
         match the node. But it only works at write-time, when the AI agent
         is involved.
     2. **You pass a `node_ref` argument.** This is what happens at execute-time,

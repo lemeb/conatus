@@ -66,6 +66,7 @@ nav:
     - Browser class: api/browser/browser.md
     - PageInfo class: api/browser/page_info.md
     - Crawling utilities: api/browser/crawling.md
+    - Node detection utilities: api/browser/node_detection.md
     - (Nerdy) HTML node types: api/browser/node_types.md
     - (Nerdy) Chrome DOM types: api/browser/chrome_types.md
   - Preloaded Recipe Writers: api/preloaded_recipewriters.md
