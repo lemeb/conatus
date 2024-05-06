@@ -75,7 +75,7 @@ To recap:
 
 XXXX TRANSITION XXXXX
 
-## The perils of code-generating agents
+## The perils of code-generating agents 🚧
 
 There is actually a second type of AI agents: those that generate code (e.g. Python) before executing it. Currently, the most ubiquitous code-generating agent is OpenAI’s Code Interpreter. Code Interpreter is generally used for math and data analysis, but it can do many other tasks. Devin, by Cognition Labs, is an obvious, and flashy, other example.
 

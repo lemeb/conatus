@@ -1,4 +1,4 @@
-# Anatomy of a `Recipefile` 🪫
+# Anatomy of a `Recipefile` 🚧
 
 XXXX
 
@@ -8,7 +8,7 @@ A `Recipefile` should tell us three things:
 2. How do you execute it?
 3. How do you handle inputs and outputs?
 
-## What is this recipe?
+## What is this recipe? 🚧
 
 `name` is the short_name... AI-generated at write-time...
 
@@ -18,7 +18,7 @@ A `Recipefile` should tell us three things:
 
 Some remarks about generation time, hashing, etc. Maybe? For disambiguation?
 
-## How do you execute it?
+## How do you execute it? 🚧
 
 `executor` is the most imporant part. parameters depends based on the executor.
 
@@ -28,7 +28,7 @@ Some remarks about generation time, hashing, etc. Maybe? For disambiguation?
 
 Design note: all necessary files for execution should be within the folder.
 
-### `ARLExecutor` parameters
+### `ARLExecutor` parameters 🚧
 
 `entry` for the code entry. For now ARL files cannot call other files, but that might change in the future
 
@@ -38,19 +38,19 @@ Design note: all necessary files for execution should be within the folder.
 
 Something about node_refs?
 
-### `PythonExecutor` parameters
+### `PythonExecutor` parameters 🪫
 
 WIP...
 
-## How do you handle inputs and outputs?
+## How do you handle inputs and outputs? 🚧
 
-### `inputs` and `outputs`
+### `inputs` and `outputs` 🚧
 
 Both need to be a list of parameters with a type. Same thing, full Python module.
 
-### `io_handling`
+### `io_handling` 🚧
 
-#### Outputs
+#### Outputs 🚧
 
 This is very optional, but necessary if you want to have custom error handling.
 
@@ -67,7 +67,7 @@ For each of them:
 **👉 More here: [Deep Dive: Handling inputs and outputs from recipes](../explanation/recipein_recipeout.md)**
 
 
-#### Inputs
+#### Inputs 🪫
 
 WIP. Really not sure.
 

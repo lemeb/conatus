@@ -14,7 +14,7 @@ So far, we’ve been discussing Recipes and ARL as if it was written manually an
 
 ![Auto Write Overview](NarrativeSlides/NarrativeSlides.009.jpeg)
 
-### Using Recipe Auto Write -- 🚧 WIP
+### Using Recipe Auto Write 🚧
 
 The most basic way to use Auto Write is to pass it the task you want accomplished and the actions you want the recipe to use, like this:
 
@@ -86,7 +86,7 @@ save_data(file="output.csv")
 
 There are many ways in which you pierce under the hood, see how Auto Write works, and extend it the way you want. If you don't want to do that, though, you can just use Auto Write.
 
-### RAW and `RecipeWriter`
+### RAW and `RecipeWriter` 🚧
 
 RAW is bundled in every `RecipeWriter` implementing ARL, or any subclass of `ARLRecipeWriter`. You just use it by calling `self.auto_write()`.
 
@@ -135,14 +135,14 @@ Note that if you're writing your own `RecipeWriter`, you *don’t* have to use R
 Link AutoWrite to Recipe
 
 
-### Auto Write under the hood -- 🪫 To Start
+### Auto Write under the hood 🪫
 
 We implement Auto Write XXXX
 
 ![Auto Write Overview](NarrativeSlides/NarrativeSlides.011.jpeg)
 
 
-#### The basic loop
+#### The basic loop 🪫
 
 Task, Actions, Variables, History (Actions + Messages), State
 
@@ -150,7 +150,7 @@ Task, Actions, Variables, History (Actions + Messages), State
 
 \> In depth: Implementing a custom `ARLAction`
 
-#### Active Actions and Passive Actions
+#### Active Actions and Passive Actions 🪫
 
 (Note: For those familiar, yes, this is a loose reimplementation of a reinforcement learning loop.)
 
@@ -161,6 +161,6 @@ Helper actions are not meant to be logged. They’re here to help the AI think.
 ![Active and passive Actions](NarrativeSlides/NarrativeSlides.012.jpeg)
 
 
-#### Context
+#### Context 🪫
 
 ![How RAW handles context](NarrativeSlides/NarrativeSlides.013.jpeg)

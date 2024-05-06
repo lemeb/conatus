@@ -1,0 +1,1930 @@
+{
+  "type": "Document",
+  "footnotes": {},
+  "line_number": 1,
+  "children": [
+    {
+      "type": "Heading",
+      "line_number": 1,
+      "level": 1,
+      "children": [
+        {
+          "type": "RawText",
+          "content": "A tour of Conatus (3/4): Agent Routine Language (ARL) \ud83d\udea7"
+        }
+      ]
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 3,
+      "children": [
+        {
+          "type": "RawText",
+          "content": "\u261d\ufe0f "
+        },
+        {
+          "type": "Strong",
+          "children": [
+            {
+              "type": "RawText",
+              "content": "This page is part of "
+            },
+            {
+              "type": "Link",
+              "target": "index.md",
+              "title": "",
+              "children": [
+                {
+                  "type": "RawText",
+                  "content": "A tour of Conatus"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "RawText",
+          "content": ", which explains the core concepts of Conatus."
+        }
+      ]
+    },
+    {
+      "type": "List",
+      "line_number": 5,
+      "loose": false,
+      "start": null,
+      "children": [
+        {
+          "type": "ListItem",
+          "line_number": 5,
+          "leader": "*",
+          "indentation": 0,
+          "prepend": 2,
+          "loose": false,
+          "children": [
+            {
+              "type": "Paragraph",
+              "line_number": 5,
+              "children": [
+                {
+                  "type": "Emphasis",
+                  "children": [
+                    {
+                      "type": "RawText",
+                      "content": "If you're looking for a short tutorial, please go here: "
+                    },
+                    {
+                      "type": "Link",
+                      "target": "../tutorials/intro.md",
+                      "title": "",
+                      "children": [
+                        {
+                          "type": "RawText",
+                          "content": "Tutorial: Conatus in 5 minutes"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ListItem",
+          "line_number": 6,
+          "leader": "*",
+          "indentation": 0,
+          "prepend": 2,
+          "loose": false,
+          "children": [
+            {
+              "type": "Paragraph",
+              "line_number": 6,
+              "children": [
+                {
+                  "type": "Emphasis",
+                  "children": [
+                    {
+                      "type": "RawText",
+                      "content": "If you're looking for how-tos for some of the use cases we solve, please go here: "
+                    },
+                    {
+                      "type": "Link",
+                      "target": "../how_tos/index.md",
+                      "title": "",
+                      "children": [
+                        {
+                          "type": "RawText",
+                          "content": "Conatus: How-To Guides"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ListItem",
+          "line_number": 7,
+          "leader": "*",
+          "indentation": 0,
+          "prepend": 2,
+          "loose": false,
+          "children": [
+            {
+              "type": "Paragraph",
+              "line_number": 7,
+              "children": [
+                {
+                  "type": "Emphasis",
+                  "children": [
+                    {
+                      "type": "RawText",
+                      "content": "If you're looking for the API Reference, please go here: "
+                    },
+                    {
+                      "type": "Link",
+                      "target": "../api/index.md",
+                      "title": "",
+                      "children": [
+                        {
+                          "type": "RawText",
+                          "content": "Conatus API Reference"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 9,
+      "children": [
+        {
+          "type": "RawText",
+          "content": "Previous entry: "
+        },
+        {
+          "type": "Link",
+          "target": "recipes.md",
+          "title": "",
+          "children": [
+            {
+              "type": "Emphasis",
+              "children": [
+                {
+                  "type": "RawText",
+                  "content": "A tour of Conatus: Recipes"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "LineBreak",
+          "content": "",
+          "soft": true
+        },
+        {
+          "type": "RawText",
+          "content": "Next entry: "
+        },
+        {
+          "type": "Link",
+          "target": "raw.md",
+          "title": "",
+          "children": [
+            {
+              "type": "Emphasis",
+              "children": [
+                {
+                  "type": "RawText",
+                  "content": "A tour of Conatus: Recipe Auto Write (RAW)"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "ThematicBreak",
+      "line_number": 12
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 15,
+      "children": [
+        {
+          "type": "RawText",
+          "content": "\ud83d\udca1 "
+        },
+        {
+          "type": "Strong",
+          "children": [
+            {
+              "type": "RawText",
+              "content": "The core idea"
+            }
+          ]
+        },
+        {
+          "type": "RawText",
+          "content": ": We think that "
+        },
+        {
+          "type": "Strong",
+          "children": [
+            {
+              "type": "RawText",
+              "content": "AI agents need their own programming language"
+            }
+          ]
+        },
+        {
+          "type": "RawText",
+          "content": "."
+        }
+      ]
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 17,
+      "children": [
+        {
+          "type": "RawText",
+          "content": "This is, in a way, what CYOA agents do when they try to choose from pre-defined actions. We want to push that logic to its natural conclusion."
+        }
+      ]
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 19,
+      "children": [
+        {
+          "type": "RawText",
+          "content": "What should such a programming language look like? We can find our answer by modifying our earlier graph:"
+        }
+      ]
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 21,
+      "children": [
+        {
+          "type": "Image",
+          "src": "NarrativeSlides/NarrativeSlides.005.jpeg",
+          "title": "",
+          "children": [
+            {
+              "type": "RawText",
+              "content": "ARL Design Goals"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 23,
+      "children": [
+        {
+          "type": "RawText",
+          "content": "We can derive three design goals:"
+        }
+      ]
+    },
+    {
+      "type": "List",
+      "line_number": 25,
+      "loose": false,
+      "start": 1,
+      "children": [
+        {
+          "type": "ListItem",
+          "line_number": 25,
+          "leader": "1.",
+          "indentation": 0,
+          "prepend": 3,
+          "loose": false,
+          "children": [
+            {
+              "type": "Paragraph",
+              "line_number": 25,
+              "children": [
+                {
+                  "type": "RawText",
+                  "content": "It should be "
+                },
+                {
+                  "type": "Strong",
+                  "children": [
+                    {
+                      "type": "RawText",
+                      "content": "easy for AI agents to write"
+                    }
+                  ]
+                },
+                {
+                  "type": "RawText",
+                  "content": " in this programming language."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ListItem",
+          "line_number": 26,
+          "leader": "2.",
+          "indentation": 0,
+          "prepend": 3,
+          "loose": false,
+          "children": [
+            {
+              "type": "Paragraph",
+              "line_number": 26,
+              "children": [
+                {
+                  "type": "RawText",
+                  "content": "It should be "
+                },
+                {
+                  "type": "Strong",
+                  "children": [
+                    {
+                      "type": "RawText",
+                      "content": "easy for computers to execute"
+                    }
+                  ]
+                },
+                {
+                  "type": "RawText",
+                  "content": " code written in this programming language."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ListItem",
+          "line_number": 27,
+          "leader": "3.",
+          "indentation": 0,
+          "prepend": 3,
+          "loose": false,
+          "children": [
+            {
+              "type": "Paragraph",
+              "line_number": 27,
+              "children": [
+                {
+                  "type": "RawText",
+                  "content": "It should be "
+                },
+                {
+                  "type": "Strong",
+                  "children": [
+                    {
+                      "type": "RawText",
+                      "content": "easy for human beings to review"
+                    }
+                  ]
+                },
+                {
+                  "type": "RawText",
+                  "content": " code written in this programming language."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 29,
+      "children": [
+        {
+          "type": "RawText",
+          "content": "We think we found it. We call it "
+        },
+        {
+          "type": "Strong",
+          "children": [
+            {
+              "type": "RawText",
+              "content": "Agent Recipe Language (ARL)"
+            }
+          ]
+        },
+        {
+          "type": "RawText",
+          "content": "."
+        }
+      ]
+    },
+    {
+      "type": "Heading",
+      "line_number": 31,
+      "level": 3,
+      "children": [
+        {
+          "type": "RawText",
+          "content": "The main features of ARL \u2705"
+        }
+      ]
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 33,
+      "children": [
+        {
+          "type": "RawText",
+          "content": "ARL looks like this:"
+        }
+      ]
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 35,
+      "children": [
+        {
+          "type": "Image",
+          "src": "NarrativeSlides/NarrativeSlides.006.jpeg",
+          "title": "",
+          "children": [
+            {
+              "type": "RawText",
+              "content": "ARL Feature Overview"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 37,
+      "children": [
+        {
+          "type": "RawText",
+          "content": "Let's go through each feature depicted in this image:"
+        }
+      ]
+    },
+    {
+      "type": "List",
+      "line_number": 39,
+      "loose": false,
+      "start": null,
+      "children": [
+        {
+          "type": "ListItem",
+          "line_number": 39,
+          "leader": "*",
+          "indentation": 0,
+          "prepend": 2,
+          "loose": false,
+          "children": [
+            {
+              "type": "Paragraph",
+              "line_number": 39,
+              "children": [
+                {
+                  "type": "Strong",
+                  "children": [
+                    {
+                      "type": "RawText",
+                      "content": "Pythonic syntax"
+                    }
+                  ]
+                },
+                {
+                  "type": "RawText",
+                  "content": ": ARL is not valid Python code. But it has valid syntax: ARL code is parsed and processed entirely through Python's AST library."
+                }
+              ]
+            },
+            {
+              "type": "List",
+              "line_number": 40,
+              "loose": false,
+              "start": null,
+              "children": [
+                {
+                  "type": "ListItem",
+                  "line_number": 40,
+                  "leader": "*",
+                  "indentation": 2,
+                  "prepend": 4,
+                  "loose": false,
+                  "children": [
+                    {
+                      "type": "Paragraph",
+                      "line_number": 40,
+                      "children": [
+                        {
+                          "type": "Strong",
+                          "children": [
+                            {
+                              "type": "RawText",
+                              "content": "Sugar around Python"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "RawText",
+                          "content": ": ARL is expanded to Python, and then executed."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ListItem",
+          "line_number": 41,
+          "leader": "*",
+          "indentation": 0,
+          "prepend": 2,
+          "loose": false,
+          "children": [
+            {
+              "type": "Paragraph",
+              "line_number": 41,
+              "children": [
+                {
+                  "type": "Strong",
+                  "children": [
+                    {
+                      "type": "RawText",
+                      "content": "Implicit variables"
+                    }
+                  ]
+                },
+                {
+                  "type": "RawText",
+                  "content": ": When variables can be passed implicitly through the program (e.g. a reference to a browser instance), we hide it from the final code."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ListItem",
+          "line_number": 42,
+          "leader": "*",
+          "indentation": 0,
+          "prepend": 2,
+          "loose": false,
+          "children": [
+            {
+              "type": "Paragraph",
+              "line_number": 42,
+              "children": [
+                {
+                  "type": "Strong",
+                  "children": [
+                    {
+                      "type": "RawText",
+                      "content": "Easy to read"
+                    }
+                  ]
+                },
+                {
+                  "type": "RawText",
+                  "content": ": The last two points make ARL programs much more concise than equivalent Python code."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ListItem",
+          "line_number": 43,
+          "leader": "*",
+          "indentation": 0,
+          "prepend": 2,
+          "loose": false,
+          "children": [
+            {
+              "type": "Paragraph",
+              "line_number": 43,
+              "children": [
+                {
+                  "type": "Strong",
+                  "children": [
+                    {
+                      "type": "RawText",
+                      "content": "Only pre-defined functions"
+                    }
+                  ]
+                },
+                {
+                  "type": "RawText",
+                  "content": ": ARL can only call functions (or actions) that have been explicitly mentioned in the "
+                },
+                {
+                  "type": "InlineCode",
+                  "children": [
+                    {
+                      "type": "RawText",
+                      "content": "Recipefile"
+                    }
+                  ]
+                },
+                {
+                  "type": "RawText",
+                  "content": ". This gives formal security behavior."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ListItem",
+          "line_number": 44,
+          "leader": "*",
+          "indentation": 0,
+          "prepend": 2,
+          "loose": false,
+          "children": [
+            {
+              "type": "Paragraph",
+              "line_number": 44,
+              "children": [
+                {
+                  "type": "Strong",
+                  "children": [
+                    {
+                      "type": "RawText",
+                      "content": "Explicit, strongly typed outputs"
+                    }
+                  ]
+                },
+                {
+                  "type": "RawText",
+                  "content": ": Outputs from ARL recipes are explicitly known at the end of file."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ListItem",
+          "line_number": 45,
+          "leader": "*",
+          "indentation": 0,
+          "prepend": 2,
+          "loose": false,
+          "children": [
+            {
+              "type": "Paragraph",
+              "line_number": 45,
+              "children": [
+                {
+                  "type": "Strong",
+                  "children": [
+                    {
+                      "type": "RawText",
+                      "content": "Automatic comments"
+                    }
+                  ]
+                },
+                {
+                  "type": "RawText",
+                  "content": " "
+                },
+                {
+                  "type": "Emphasis",
+                  "children": [
+                    {
+                      "type": "RawText",
+                      "content": "(optional)"
+                    }
+                  ]
+                },
+                {
+                  "type": "RawText",
+                  "content": ": If enabled, AI can generate comments in ARL programs at write time."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 47,
+      "children": [
+        {
+          "type": "Strong",
+          "children": [
+            {
+              "type": "RawText",
+              "content": "ARL is easy for AI agents to write"
+            }
+          ]
+        },
+        {
+          "type": "RawText",
+          "content": ":"
+        }
+      ]
+    },
+    {
+      "type": "List",
+      "line_number": 49,
+      "loose": false,
+      "start": null,
+      "children": [
+        {
+          "type": "ListItem",
+          "line_number": 49,
+          "leader": "*",
+          "indentation": 0,
+          "prepend": 2,
+          "loose": false,
+          "children": [
+            {
+              "type": "Paragraph",
+              "line_number": 49,
+              "children": [
+                {
+                  "type": "RawText",
+                  "content": "AI agents only have pre-defined functions to choose from, and they can do so one step at a time."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ListItem",
+          "line_number": 50,
+          "leader": "*",
+          "indentation": 0,
+          "prepend": 2,
+          "loose": false,
+          "children": [
+            {
+              "type": "Paragraph",
+              "line_number": 50,
+              "children": [
+                {
+                  "type": "RawText",
+                  "content": "The syntax is simplified and modularized, so the complexity doesn\u2019t become overwhelming."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ListItem",
+          "line_number": 51,
+          "leader": "*",
+          "indentation": 0,
+          "prepend": 2,
+          "loose": false,
+          "children": [
+            {
+              "type": "Paragraph",
+              "line_number": 51,
+              "children": [
+                {
+                  "type": "RawText",
+                  "content": "The syntax is pythonic, which is great for LLMs trained on gobs of Python code."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 53,
+      "children": [
+        {
+          "type": "Strong",
+          "children": [
+            {
+              "type": "RawText",
+              "content": "ARL is easy for computers to execute"
+            }
+          ]
+        },
+        {
+          "type": "RawText",
+          "content": ":"
+        }
+      ]
+    },
+    {
+      "type": "List",
+      "line_number": 55,
+      "loose": false,
+      "start": null,
+      "children": [
+        {
+          "type": "ListItem",
+          "line_number": 55,
+          "leader": "*",
+          "indentation": 0,
+          "prepend": 2,
+          "loose": false,
+          "children": [
+            {
+              "type": "Paragraph",
+              "line_number": 55,
+              "children": [
+                {
+                  "type": "RawText",
+                  "content": "What\u2019s executed is real Python code."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ListItem",
+          "line_number": 56,
+          "leader": "*",
+          "indentation": 0,
+          "prepend": 2,
+          "loose": false,
+          "children": [
+            {
+              "type": "Paragraph",
+              "line_number": 56,
+              "children": [
+                {
+                  "type": "RawText",
+                  "content": "Strong typing means fewer errors."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 58,
+      "children": [
+        {
+          "type": "Strong",
+          "children": [
+            {
+              "type": "RawText",
+              "content": "ARL is easy for the rest of us to review"
+            }
+          ]
+        },
+        {
+          "type": "RawText",
+          "content": ":"
+        }
+      ]
+    },
+    {
+      "type": "List",
+      "line_number": 60,
+      "loose": false,
+      "start": null,
+      "children": [
+        {
+          "type": "ListItem",
+          "line_number": 60,
+          "leader": "*",
+          "indentation": 0,
+          "prepend": 2,
+          "loose": false,
+          "children": [
+            {
+              "type": "Paragraph",
+              "line_number": 60,
+              "children": [
+                {
+                  "type": "RawText",
+                  "content": "Pre-defined functions means a higher level of abstraction and formal guarantees that the computer is not going to go rogue."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ListItem",
+          "line_number": 61,
+          "leader": "*",
+          "indentation": 0,
+          "prepend": 2,
+          "loose": false,
+          "children": [
+            {
+              "type": "Paragraph",
+              "line_number": 61,
+              "children": [
+                {
+                  "type": "RawText",
+                  "content": "ARL is designed for short, sequential workflows, not complex async spaghetti code."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ListItem",
+          "line_number": 62,
+          "leader": "*",
+          "indentation": 0,
+          "prepend": 2,
+          "loose": false,
+          "children": [
+            {
+              "type": "Paragraph",
+              "line_number": 62,
+              "children": [
+                {
+                  "type": "RawText",
+                  "content": "The simple, Pythonic syntax means it\u2019s easy to modify. And it will run!"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ListItem",
+          "line_number": 63,
+          "leader": "*",
+          "indentation": 0,
+          "prepend": 2,
+          "loose": false,
+          "children": [
+            {
+              "type": "Paragraph",
+              "line_number": 63,
+              "children": [
+                {
+                  "type": "RawText",
+                  "content": "AI niceties like automatic comments make it easier to read."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 65,
+      "children": [
+        {
+          "type": "RawText",
+          "content": "ARL tries to get closer to natural language, while keeping the formalism and deterministic aspect of traditional programming languages."
+        }
+      ]
+    },
+    {
+      "type": "Heading",
+      "line_number": 67,
+      "level": 3,
+      "children": [
+        {
+          "type": "RawText",
+          "content": "ARL, an implicit language \u2705"
+        }
+      ]
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 69,
+      "children": [
+        {
+          "type": "RawText",
+          "content": "ARL programs are meant to say as little as necessary:"
+        }
+      ]
+    },
+    {
+      "type": "List",
+      "line_number": 71,
+      "loose": false,
+      "start": null,
+      "children": [
+        {
+          "type": "ListItem",
+          "line_number": 71,
+          "leader": "*",
+          "indentation": 0,
+          "prepend": 2,
+          "loose": false,
+          "children": [
+            {
+              "type": "Paragraph",
+              "line_number": 71,
+              "children": [
+                {
+                  "type": "RawText",
+                  "content": "Imports are delegated to the "
+                },
+                {
+                  "type": "InlineCode",
+                  "children": [
+                    {
+                      "type": "RawText",
+                      "content": "Recipefile"
+                    }
+                  ]
+                },
+                {
+                  "type": "RawText",
+                  "content": "."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ListItem",
+          "line_number": 72,
+          "leader": "*",
+          "indentation": 0,
+          "prepend": 2,
+          "loose": false,
+          "children": [
+            {
+              "type": "Paragraph",
+              "line_number": 72,
+              "children": [
+                {
+                  "type": "RawText",
+                  "content": "Variable assignments are written only if they need to be explicit."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ListItem",
+          "line_number": 73,
+          "leader": "*",
+          "indentation": 0,
+          "prepend": 2,
+          "loose": false,
+          "children": [
+            {
+              "type": "Paragraph",
+              "line_number": 73,
+              "children": [
+                {
+                  "type": "RawText",
+                  "content": "Many context management niceties like starting and closing a browser are handled automatically."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 75,
+      "children": [
+        {
+          "type": "RawText",
+          "content": "This makes ARL an "
+        },
+        {
+          "type": "Strong",
+          "children": [
+            {
+              "type": "RawText",
+              "content": "implicit language"
+            }
+          ]
+        },
+        {
+          "type": "RawText",
+          "content": ". We do it to improve readability, and so that we can optimize things in the backend. This is not new in programming (think garbage collection). We push it to the next level."
+        }
+      ]
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 77,
+      "children": [
+        {
+          "type": "RawText",
+          "content": "In practice, we have a "
+        },
+        {
+          "type": "Strong",
+          "children": [
+            {
+              "type": "RawText",
+              "content": "ARL to Python expander"
+            }
+          ]
+        },
+        {
+          "type": "RawText",
+          "content": " that takes care of making the implicit explicit:"
+        }
+      ]
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 79,
+      "children": [
+        {
+          "type": "Image",
+          "src": "NarrativeSlides/NarrativeSlides.007.jpeg",
+          "title": "",
+          "children": [
+            {
+              "type": "RawText",
+              "content": "ARL Implicit Features"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 81,
+      "children": [
+        {
+          "type": "RawText",
+          "content": "Here, you can see that:"
+        }
+      ]
+    },
+    {
+      "type": "List",
+      "line_number": 83,
+      "loose": false,
+      "start": null,
+      "children": [
+        {
+          "type": "ListItem",
+          "line_number": 83,
+          "leader": "*",
+          "indentation": 0,
+          "prepend": 2,
+          "loose": false,
+          "children": [
+            {
+              "type": "Paragraph",
+              "line_number": 83,
+              "children": [
+                {
+                  "type": "RawText",
+                  "content": "The actions that are called are properly imported, created, and executed"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ListItem",
+          "line_number": 84,
+          "leader": "*",
+          "indentation": 0,
+          "prepend": 2,
+          "loose": false,
+          "children": [
+            {
+              "type": "Paragraph",
+              "line_number": 84,
+              "children": [
+                {
+                  "type": "RawText",
+                  "content": "All the variable assignments are done properly, including for global variables like a browser."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ListItem",
+          "line_number": 85,
+          "leader": "*",
+          "indentation": 0,
+          "prepend": 2,
+          "loose": false,
+          "children": [
+            {
+              "type": "Paragraph",
+              "line_number": 85,
+              "children": [
+                {
+                  "type": "RawText",
+                  "content": "The browser management code is put in place at the right time."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 87,
+      "children": [
+        {
+          "type": "Strong",
+          "children": [
+            {
+              "type": "RawText",
+              "content": "Wanna see some Python?"
+            }
+          ]
+        },
+        {
+          "type": "RawText",
+          "content": " If you want to see what ARL code looks like in Python, use the "
+        },
+        {
+          "type": "InlineCode",
+          "children": [
+            {
+              "type": "RawText",
+              "content": "conatus expand"
+            }
+          ]
+        },
+        {
+          "type": "RawText",
+          "content": " command:"
+        }
+      ]
+    },
+    {
+      "type": "CodeFence",
+      "line_number": 89,
+      "language": "bash",
+      "children": [
+        {
+          "type": "RawText",
+          "content": "conatus expand recipes/github_trending/code.arl\n"
+        }
+      ]
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 93,
+      "children": [
+        {
+          "type": "Strong",
+          "children": [
+            {
+              "type": "RawText",
+              "content": "Why is ARL implicit?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "List",
+      "line_number": 95,
+      "loose": false,
+      "start": null,
+      "children": [
+        {
+          "type": "ListItem",
+          "line_number": 95,
+          "leader": "*",
+          "indentation": 0,
+          "prepend": 2,
+          "loose": false,
+          "children": [
+            {
+              "type": "Paragraph",
+              "line_number": 95,
+              "children": [
+                {
+                  "type": "Strong",
+                  "children": [
+                    {
+                      "type": "RawText",
+                      "content": "Implicit is necessary for AI agents"
+                    }
+                  ]
+                },
+                {
+                  "type": "RawText",
+                  "content": ". AI agents work best when context is summarized to them crisply. They work best as modularized little boxes."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ListItem",
+          "line_number": 96,
+          "leader": "*",
+          "indentation": 0,
+          "prepend": 2,
+          "loose": false,
+          "children": [
+            {
+              "type": "Paragraph",
+              "line_number": 96,
+              "children": [
+                {
+                  "type": "Strong",
+                  "children": [
+                    {
+                      "type": "RawText",
+                      "content": "Reality check"
+                    }
+                  ]
+                },
+                {
+                  "type": "RawText",
+                  "content": ": A 1000-line ARL program would be harder to debug than a 1000-line Python program. But ARL programs should never be 1000 lines long. This is why we\u2019re comfortable with that tradeoff."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 98,
+      "children": [
+        {
+          "type": "Strong",
+          "children": [
+            {
+              "type": "RawText",
+              "content": "\ud83d\udc49 For all the implicit features of ARL: "
+            },
+            {
+              "type": "Link",
+              "target": "about:blank",
+              "title": "",
+              "children": [
+                {
+                  "type": "InlineCode",
+                  "children": [
+                    {
+                      "type": "RawText",
+                      "content": "ARLExpander"
+                    }
+                  ]
+                },
+                {
+                  "type": "RawText",
+                  "content": " Deep Dive"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Heading",
+      "line_number": 100,
+      "level": 3,
+      "children": [
+        {
+          "type": "RawText",
+          "content": "ARL Actions \u2705"
+        }
+      ]
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 102,
+      "children": [
+        {
+          "type": "RawText",
+          "content": "\ud83e\uddf1 "
+        },
+        {
+          "type": "Strong",
+          "children": [
+            {
+              "type": "RawText",
+              "content": "Basic bricks"
+            }
+          ]
+        },
+        {
+          "type": "RawText",
+          "content": ": The essential building block of ARL is an "
+        },
+        {
+          "type": "InlineCode",
+          "children": [
+            {
+              "type": "RawText",
+              "content": "Action"
+            }
+          ]
+        },
+        {
+          "type": "RawText",
+          "content": ": a modular piece of code that is meant to be called by an AI agent."
+        }
+      ]
+    },
+    {
+      "type": "List",
+      "line_number": 104,
+      "loose": false,
+      "start": null,
+      "children": [
+        {
+          "type": "ListItem",
+          "line_number": 104,
+          "leader": "*",
+          "indentation": 0,
+          "prepend": 2,
+          "loose": false,
+          "children": [
+            {
+              "type": "Paragraph",
+              "line_number": 104,
+              "children": [
+                {
+                  "type": "RawText",
+                  "content": "If you\u2019ve dabbled with AI agents before, an action is similar to a function call or a tool."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 106,
+      "children": [
+        {
+          "type": "RawText",
+          "content": "\ud83d\udcaa "
+        },
+        {
+          "type": "Strong",
+          "children": [
+            {
+              "type": "RawText",
+              "content": "Strongly typed"
+            }
+          ]
+        },
+        {
+          "type": "RawText",
+          "content": ": Actions define their inputs and outputs with explicit types: typical types like "
+        },
+        {
+          "type": "InlineCode",
+          "children": [
+            {
+              "type": "RawText",
+              "content": "str"
+            }
+          ]
+        },
+        {
+          "type": "RawText",
+          "content": ", "
+        },
+        {
+          "type": "InlineCode",
+          "children": [
+            {
+              "type": "RawText",
+              "content": "int"
+            }
+          ]
+        },
+        {
+          "type": "RawText",
+          "content": ", or Conatus-provided types like "
+        },
+        {
+          "type": "InlineCode",
+          "children": [
+            {
+              "type": "RawText",
+              "content": "HTML"
+            }
+          ]
+        },
+        {
+          "type": "RawText",
+          "content": " or "
+        },
+        {
+          "type": "InlineCode",
+          "children": [
+            {
+              "type": "RawText",
+              "content": "Browser"
+            }
+          ]
+        },
+        {
+          "type": "RawText",
+          "content": "."
+        }
+      ]
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 108,
+      "children": [
+        {
+          "type": "RawText",
+          "content": "In Python, an action roughly looks like this:"
+        }
+      ]
+    },
+    {
+      "type": "CodeFence",
+      "line_number": 110,
+      "language": "python",
+      "children": [
+        {
+          "type": "RawText",
+          "content": "# NOTE: VERY simplified. If you want to make your own action,\n# please refer to \"How-To: Make your custom Action\"\n\nclass GoTo(Action):\n    pythonic_name: str = \"goto\"\n    inputs: List[ActionParam] = [\n        ActionParam(name=\"url\", type=str, required=True),\n        ActionParam(name=\"browser\", type=Browser, required=True, implicit=True),\n        ActionParam(name=\"expects_dl\", type=bool, required=False)\n    ]\n    outputs: List[ActionParam] = [\n        ActionParam(name=\"browser\", type=Browser, implicit=True)\n    ]\n\n    def setup() -> None:\n        # Setup code...\n\n    def execute(self, inputs: ActionIn) -> ActionOut:\n        browser = inputs.get(\"browser\")\n        browser.goto(inputs.get(\"url\"))\n        # We can also define StateUpdate (see later in the doc)\n        return ActionOut(browser)\n"
+        }
+      ]
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 136,
+      "children": [
+        {
+          "type": "RawText",
+          "content": "Or, to put it graphically:"
+        }
+      ]
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 138,
+      "children": [
+        {
+          "type": "Image",
+          "src": "NarrativeSlides/NarrativeSlides.008.jpeg",
+          "title": "",
+          "children": [
+            {
+              "type": "RawText",
+              "content": "ARL Implicit Features"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 140,
+      "children": [
+        {
+          "type": "RawText",
+          "content": "We use "
+        },
+        {
+          "type": "InlineCode",
+          "children": [
+            {
+              "type": "RawText",
+              "content": "ActionParam"
+            }
+          ]
+        },
+        {
+          "type": "RawText",
+          "content": ", "
+        },
+        {
+          "type": "InlineCode",
+          "children": [
+            {
+              "type": "RawText",
+              "content": "ActionIn"
+            }
+          ]
+        },
+        {
+          "type": "RawText",
+          "content": " and "
+        },
+        {
+          "type": "InlineCode",
+          "children": [
+            {
+              "type": "RawText",
+              "content": "ActionOut"
+            }
+          ]
+        },
+        {
+          "type": "RawText",
+          "content": " to ensure that the variables are properly typed. This means more work for the programmer, but it creates more stability."
+        }
+      ]
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 142,
+      "children": [
+        {
+          "type": "Strong",
+          "children": [
+            {
+              "type": "RawText",
+              "content": "Note the use of the "
+            },
+            {
+              "type": "InlineCode",
+              "children": [
+                {
+                  "type": "RawText",
+                  "content": "implicit"
+                }
+              ]
+            },
+            {
+              "type": "RawText",
+              "content": " keyword"
+            }
+          ]
+        },
+        {
+          "type": "RawText",
+          "content": ". Here, "
+        },
+        {
+          "type": "InlineCode",
+          "children": [
+            {
+              "type": "RawText",
+              "content": "GoTo"
+            }
+          ]
+        },
+        {
+          "type": "RawText",
+          "content": " will return a browser instance, but it will be invisible to AI agents. If the agent needs to call "
+        },
+        {
+          "type": "InlineCode",
+          "children": [
+            {
+              "type": "RawText",
+              "content": "GoTo"
+            }
+          ]
+        },
+        {
+          "type": "RawText",
+          "content": " again, it doesn\u2019t have to mention the browser explicitly, and it will be passed automatically."
+        }
+      ]
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 144,
+      "children": [
+        {
+          "type": "Strong",
+          "children": [
+            {
+              "type": "RawText",
+              "content": "\ud83d\udc49 If you want to create your own actions: "
+            },
+            {
+              "type": "Link",
+              "target": "about:blank",
+              "title": "",
+              "children": [
+                {
+                  "type": "RawText",
+                  "content": "How-To: Make your custom "
+                },
+                {
+                  "type": "InlineCode",
+                  "children": [
+                    {
+                      "type": "RawText",
+                      "content": "Action"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Heading",
+      "line_number": 146,
+      "level": 3,
+      "children": [
+        {
+          "type": "EscapeSequence",
+          "children": [
+            {
+              "type": "RawText",
+              "content": "["
+            }
+          ]
+        },
+        {
+          "type": "RawText",
+          "content": "Sidebar"
+        },
+        {
+          "type": "EscapeSequence",
+          "children": [
+            {
+              "type": "RawText",
+              "content": "]"
+            }
+          ]
+        },
+        {
+          "type": "RawText",
+          "content": " Tradeoffs and non-goals \u2705"
+        }
+      ]
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 148,
+      "children": [
+        {
+          "type": "RawText",
+          "content": "Over the past decades, as the need to understand the internal workings of the computer has declined, computer programming has become far more abstract. We went from zeros and ones to assembly to C to Python. Many settled on the latter because it is a good choice for manually written code that is reviewable by others. We see ARL as the first in a new category of programming languages, made for the era where we need to optimize communications between AI and humans."
+        }
+      ]
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 150,
+      "children": [
+        {
+          "type": "RawText",
+          "content": "We\u2019re therefore not claiming ARL can and should replace these traditional programming languages. ARL is made for a new class of problems, the ones that are uniquely enabled by AI agents. This means that using ARL has clear tradeoffs:"
+        }
+      ]
+    },
+    {
+      "type": "List",
+      "line_number": 152,
+      "loose": false,
+      "start": 1,
+      "children": [
+        {
+          "type": "ListItem",
+          "line_number": 152,
+          "leader": "1.",
+          "indentation": 0,
+          "prepend": 3,
+          "loose": false,
+          "children": [
+            {
+              "type": "Paragraph",
+              "line_number": 152,
+              "children": [
+                {
+                  "type": "Strong",
+                  "children": [
+                    {
+                      "type": "RawText",
+                      "content": "You can't do as much as in, say, Python."
+                    }
+                  ]
+                },
+                {
+                  "type": "RawText",
+                  "content": " The fact that the execution only works with pre-defined functions limits what you can do with ARL programs. That's intentional. We want the AI agent to be limited in terms in what it generates. That way, the LLM can arrive to the answer faster. [^3] Also, as long as you've vetted the functions that the agent uses, you know you have strong, formal guarantees on its behavior. On the flip side, building super complex, bleeding-edge computer systems in ARL is probably not a good idea."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ListItem",
+          "line_number": 153,
+          "leader": "2.",
+          "indentation": 0,
+          "prepend": 3,
+          "loose": false,
+          "children": [
+            {
+              "type": "Paragraph",
+              "line_number": 153,
+              "children": [
+                {
+                  "type": "Strong",
+                  "children": [
+                    {
+                      "type": "RawText",
+                      "content": "A lot of ARL code is implicit"
+                    }
+                  ]
+                },
+                {
+                  "type": "RawText",
+                  "content": ", as exemplified by the Implicit Variable Assignment (IVA) feature. While you will be, in the future, able to do write variable assignments manually, we intend to make it possible for scripts to rely on IVA, because it makes scripts more readable, especially to a non-technical eye. Furthermore, ARL takes care of managing some things that are always present in the background, such as the browser. We think it's a good tradeoff. But it might make code harder to debug, and we'll keep an eye on that."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ListItem",
+          "line_number": 154,
+          "leader": "3.",
+          "indentation": 0,
+          "prepend": 3,
+          "loose": false,
+          "children": [
+            {
+              "type": "Paragraph",
+              "line_number": 154,
+              "children": [
+                {
+                  "type": "Strong",
+                  "children": [
+                    {
+                      "type": "RawText",
+                      "content": "Building custom ARL actions means upfront work."
+                    }
+                  ]
+                },
+                {
+                  "type": "RawText",
+                  "content": " In ARL, there are massively fewer lines of code than in other programming languages. This means that every line needs to be impeccable. ARL does this by aggressively modularizing the actions offered to the AI agent. Actions are meant to be functional, modular, and loosely coupled with the rest of the system. This effectively offloads work to the programmer building actions, because they need to build them so that they are isolated from the rest of the system. We think this makes it easier to scale, but there's a learning curve."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 156,
+      "children": [
+        {
+          "type": "RawText",
+          "content": "[^3]: If you think about it, showing only a few pre-defined functions is a form of prompt engineering to provide contextual information to the LLM. If the LLM is given only browser actions, it automatically knows better what's expected of it."
+        }
+      ]
+    },
+    {
+      "type": "ThematicBreak",
+      "line_number": 159
+    },
+    {
+      "type": "Paragraph",
+      "line_number": 161,
+      "children": [
+        {
+          "type": "RawText",
+          "content": "Next entry: "
+        },
+        {
+          "type": "Link",
+          "target": "raw.md",
+          "title": "",
+          "children": [
+            {
+              "type": "Emphasis",
+              "children": [
+                {
+                  "type": "RawText",
+                  "content": "A tour of Conatus: Recipe Auto Write (RAW)"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -40,6 +40,11 @@ test-all: # Run all tests
 	coverage run -m pytest --log-cli-level=2
 	coverage html
 
+.PHONY: docs
+docs:
+	make doc
+
 .PHONY: doc
 doc:
+	python -m docs.doc_coverage
 	mkdocs build

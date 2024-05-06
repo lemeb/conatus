@@ -2,7 +2,7 @@
 
 WIP
 
-## `RecipeOut`
+## `RecipeOut` 🚧
 
 A recipe can outputs a lot of things. There are three dimensions to it:
 

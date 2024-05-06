@@ -25,13 +25,19 @@ dependencies = [
   "ipykernel",
   "mkdocs-material"
 ]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 
 [tool.ruff]
 line-length = 80
 
 [tool.ruff.lint]
 select = ["ALL"]
+ignore = [
+  "ANN101", # https://docs.astral.sh/ruff/rules/missing-type-self/,
+  # Some of the conflicting rules identified by Ruff
+  # https://docs.astral.sh/ruff/formatter/#format-suppression
+  "COM812",
+]
 
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"

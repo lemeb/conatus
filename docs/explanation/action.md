@@ -1,4 +1,4 @@
-# Anatomy of an Action
+# Anatomy of an Action 🪫
 
 A Recipe can be an action
 
