@@ -24,7 +24,8 @@ dependencies = [
   "pyright",
   "ipykernel",
   "mkdocs-material",
-  "pillow"
+  "pillow",
+  "pygments"
 ]
 requires-python = ">=3.10"
 
@@ -72,3 +73,7 @@ testpaths = ["tests"]
 
 [tool.mypy]
 exclude = ["build", "site"]
+
+[tool.coverage.run]
+branch = true
+concurrency = ["greenlet"]

@@ -135,11 +135,13 @@ class GoTo(Action):
 
 Or, to put it graphically:
 
-![ARL Implicit Features](NarrativeSlides/NarrativeSlides.008.jpeg)
+![ARL Actions](NarrativeSlides/NarrativeSlides.008.jpeg)
 
 We use `ActionParam`, `ActionIn` and `ActionOut` to ensure that the variables are properly typed. This means more work for the programmer, but it creates more stability.
 
 **Note the use of the `implicit` keyword**. Here, `GoTo` will return a browser instance, but it will be invisible to AI agents. If the agent needs to call `GoTo` again, it doesn’t have to mention the browser explicitly, and it will be passed automatically.
+
+**👉 More info: [Concepts: ARL Actions](../explanation/action.md)**
 
 **👉 If you want to create your own actions: [How-To: Make your custom `Action`](about:blank)**
 

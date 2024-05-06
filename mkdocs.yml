@@ -17,6 +17,12 @@ validation:
   absolute_links: warn
   unrecognized_links: warn
 
+markdown_extensions:
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences
+
+
 plugins:
 - mkdocstrings:
     handlers:
@@ -46,9 +52,10 @@ nav:
   - Agent Routine Language (ARL): a_tour/arl.md
   - Recipe Auto Write (RAW): a_tour/raw.md
 - Concepts and Deep-Dives:
-  - Action: explanation/action.md
-  - Recipefile: explanation/recipefile.md
-  - Handling Inputs/Outputs: explanation/recipein_recipeout.md
+  - 'ARL: Actions': explanation/action.md
+  - 'Recipes: Advanced Topics':
+    - Recipefile: explanation/recipefile.md
+    - Handling Inputs/Outputs: explanation/recipein_recipeout.md
   - Typing: explanation/types.md
 - How-Tos:
   - How-To Home: how_tos/index.md
@@ -62,6 +69,7 @@ nav:
   - Create a custom Executor: tutorials/executor.md
 - API:
   - API Reference Home: api/index.md
+  - Action: api/action.md
   - Browser:
     - Browser class: api/browser/browser.md
     - PageInfo class: api/browser/page_info.md
