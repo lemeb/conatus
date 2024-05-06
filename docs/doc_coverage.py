@@ -1,10 +1,12 @@
 """Docs helper to calculate the coverage of the documentation."""
+# mypy: ignore-errors
 
 import json
 import os
 from collections.abc import Sequence
 from enum import Enum
 from pathlib import Path
+from typing import Any
 
 import mistletoe
 from mistletoe.ast_renderer import AstRenderer
@@ -66,14 +68,13 @@ status_map: dict[str, SectionStatus] = {
 
 
 def get_files(directory: Path) -> Sequence[Path]:
-    """
-    Get all the .md files in the docs directory.
+    """Get all the .md files in the docs directory.
 
-    Args
+    Args:
     ----
         directory (str): The directory to search for .md files.
 
-    Returns
+    Returns:
     -------
         Sequence[str]: A list of all the .md files in the directory.
     """
@@ -85,18 +86,17 @@ def get_files(directory: Path) -> Sequence[Path]:
     ]
 
 
-def preprocess_heading(heading: dict) -> BaseMdHeading:
-    """
-    Preprocess a heading parsed by mistletoe to simplify its content.
+def preprocess_heading(heading: dict[str, Any]) -> BaseMdHeading:
+    """Preprocess a heading parsed by mistletoe to simplify its content.
 
     This also frees the 'children' key.
 
-    Args
+    Args:
     ----
         heading (dict): A heading parsed by mistletoe. We're not checking if
             the keys are present, as we're assuming they are.
 
-    Returns
+    Returns:
     -------
         BaseMdHeading: A simplified heading.
     """
@@ -120,16 +120,15 @@ def add_children(
     flat_headings_obj: Sequence[BaseMdHeading],
     level: int = 1,
 ) -> Sequence[MdHeadingWithChildren]:
-    """
-    Create (recursively) a list where each heading has its children.
+    """Create (recursively) a list where each heading has its children.
 
-    Args
+    Args:
     ----
         flat_headings_obj (Sequence[BaseMdHeading]): A list of headings.
         level (int): The level of the recursion. Defaults to 1. Useful for
             printing.
 
-    Returns
+    Returns:
     -------
         Sequence[MdHeadingWithChildren]: A list of headings with their children.
     """
@@ -149,6 +148,8 @@ def add_children(
         ]
 
     # Are there multiple headings at this level?
+    if len(flat_headings_obj) == 0:
+        return []
     this_level = flat_headings_obj[0].level
     indices_for_this_level = [
         i
@@ -157,7 +158,7 @@ def add_children(
     ]
     # If there are multiple headings at this level, we need to split them
     if len(indices_for_this_level) > 1:
-        headings_tree = []
+        headings_tree: list[MdHeadingWithChildren] = []
         ranges_candidates = [*indices_for_this_level, None]
         ranges = [
             (ranges_candidates[i], ranges_candidates[i + 1])
@@ -186,14 +187,13 @@ def add_children(
 def add_status(
     tree: Sequence[MdHeadingWithChildren | BaseMdHeading],
 ) -> Sequence[MdHeadingWithStatus]:
-    """
-    Add the status to each heading in the tree.
+    """Add the status to each heading in the tree.
 
-    Args
+    Args:
     ----
         tree (Sequence[MdHeadingWithChildren]): The tree of headings.
 
-    Returns
+    Returns:
     -------
         Sequence[MdHeadingWithStatus]: The tree of headings with the status.
     """
@@ -227,15 +227,14 @@ def add_status(
 def calculate_scores(
     tree: Sequence[MdHeadingWithStatus | BaseMdHeading],
 ) -> Sequence[MdHeadingWithScore]:
-    """
-    Calculate the scores for each heading in the tree.
+    """Calculate the scores for each heading in the tree.
 
-    Args
+    Args:
     ----
         tree (Sequence[MdHeadingWithStatus]): The tree of headings with status.
         We pass BaseMdHeading for compatibility, but it shouldn't happen.
 
-    Returns
+    Returns:
     -------
         Sequence[MdHeadingWithScore]: The tree of headings with scores.
     """
@@ -245,17 +244,23 @@ def calculate_scores(
         if not isinstance(node, MdHeadingWithStatus):
             err = "The tree should be of type MdHeadingWithStatus."
             raise TypeError(err)
-        node_valid_score = node.status == SectionStatus.Valid
-        node_complete_score = node.status in [
-            SectionStatus.Complete,
-            SectionStatus.Valid,
-        ]
-        node_partial_score = node.status in [
-            SectionStatus.Partial,
-            SectionStatus.Complete,
-            SectionStatus.Valid,
-        ]
-        new_children = []
+        node_valid_score = float(node.status == SectionStatus.Valid)
+        node_complete_score = float(
+            node.status
+            in [
+                SectionStatus.Complete,
+                SectionStatus.Valid,
+            ]
+        )
+        node_partial_score = float(
+            node.status
+            in [
+                SectionStatus.Partial,
+                SectionStatus.Complete,
+                SectionStatus.Valid,
+            ]
+        )
+        new_children: Sequence[MdHeadingWithScore] = []
         if node.children:
             new_children = calculate_scores(node.children)
             node_valid_score = sum(
@@ -287,8 +292,7 @@ def print_scores(
     file_name: Path | None = None,
     level: int = 0,
 ) -> None:
-    """
-    Print the scores of the headings.
+    """Print the scores of the headings.
 
     We print as a table, like:
 
@@ -304,11 +308,12 @@ def print_scores(
     | Total                             | 100       | 100      | 100      |
     +-----------------------------------+-----------+----------+----------+
 
-    Args
+    Args:
     ----
         tree (Sequence[MdHeadingWithScore | FileScore | BaseMdHeading]): The
             tree of headings with scores, or the list of files with scores.
             We allow BaseMdHeading for compatibility, but it shouldn't happen.
+        file_name (os.Path | None): The name of the file. Defaults to None.
         level (int): The level of the recursion. Defaults to 0.
     """
 
@@ -398,7 +403,7 @@ def print_scores(
         )
 
 
-def process_heading(heading: dict) -> BaseMdHeading:
+def process_heading(heading: dict[str, Any]) -> BaseMdHeading:
     """Convert a heading parsed by mistletoe to a MdHeading object."""
     emoji = heading["content"][-1]
     if emoji not in status_map:
@@ -434,6 +439,9 @@ for file_name in md_files:
     headings_tree = add_children(flat_headings_obj)
     headings_tree_w_status = add_status(headings_tree)
     headings_tree_w_score = calculate_scores(headings_tree_w_status)
+    # We skip files with no headings
+    if len(headings_tree_w_score) == 0:
+        continue
     file_scores = FileScore(
         content=file_name,
         valid_score=sum([node.valid_score for node in headings_tree_w_score])

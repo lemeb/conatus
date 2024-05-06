@@ -17,6 +17,25 @@ validation:
   absolute_links: warn
   unrecognized_links: warn
 
+plugins:
+- mkdocstrings:
+    handlers:
+      python:
+        paths: [.]
+        options:
+          inherited_members: true
+          members_order: source
+          separate_signature: true
+          filters: ["!^_(?!defer_build_mode)"]
+          docstring_options:
+            ignore_init_summary: true
+          merge_init_into_class: true
+          show_signature_annotations: true
+          show_root_members_full_path: false
+          signature_crossrefs: true
+        import:
+          - https://docs.python.org/3/objects.inv
+
 nav:
 - Get Started:
   - Welcome to Conatus: index.md
@@ -43,4 +62,9 @@ nav:
   - Create a custom Executor: tutorials/executor.md
 - API:
   - API Reference Home: api/index.md
+  - Browser:
+    - Browser class: api/browser/browser.md
+    - PageInfo class: api/browser/page_info.md
+    - (Nerdy) HTML node types: api/browser/node_types.md
+    - (Nerdy) Chrome DOM types: api/browser/chrome_types.md
   - Preloaded Recipe Writers: api/preloaded_recipewriters.md

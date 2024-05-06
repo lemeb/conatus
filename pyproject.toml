@@ -23,7 +23,8 @@ dependencies = [
   "pre-commit",
   "pyright",
   "ipykernel",
-  "mkdocs-material"
+  "mkdocs-material",
+  "pillow"
 ]
 requires-python = ">=3.10"
 
@@ -37,10 +38,12 @@ ignore = [
   # Some of the conflicting rules identified by Ruff
   # https://docs.astral.sh/ruff/formatter/#format-suppression
   "COM812",
+  "ISC001",
+  # We allow for camel case in our codebase
+  # in particular because we import data that has attributes
+  # in camelcase (ChromeDOM snapshots in particular)
+  "N815"
 ]
-
-[tool.ruff.lint.pydocstyle]
-convention = "numpy"
 
 [tool.ruff.lint.per-file-ignores]
 # We don't need a docstring for this file
@@ -50,6 +53,13 @@ convention = "numpy"
 venvPath = "."
 venv = ".venv"
 
+[tool.ruff.lint.pydocstyle]
+# I personally prefer numpy, but as of May 2024, Ruff
+# only supports google in their pydocstyle configuration
+convention = "google"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.mypy]
+exclude = ["build", "site"]
