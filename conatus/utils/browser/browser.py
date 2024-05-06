@@ -272,10 +272,7 @@ class Browser(BaseModel):
         Raises:
             ValueError: If the CDP client is not initialized.
         """
-        if not self.cdp_client:
-            msg = "CDP client is not initialized."
-            logger.error(msg)
-            raise ValueError(msg)
+        cdp_client = self._check_active_cdp_client()
         dom: dict[str, Any] = {}
         dt = self.time_delta
         stable_time: float = 0.0
@@ -293,7 +290,7 @@ class Browser(BaseModel):
             if time.time() - start_time > soft_timeout:
                 logger.debug("Timeout reached.")
                 break
-            new_dom = self.cdp_client.send(
+            new_dom = cdp_client.send(
                 "DOMSnapshot.captureSnapshot",
                 {
                     "computedStyles": [],

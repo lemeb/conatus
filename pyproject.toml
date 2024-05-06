@@ -52,6 +52,10 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 # We don't need a docstring for this file
 "conatus/__init__.py" = ["D104"]
+# We don't want to check our docstrings in test
+# We also don't want asserts to be an issue
+# Also, it's fine to call private members in testing
+'tests/*' = ['D', 'S101', 'SLF001']
 
 [tool.pyright]
 venvPath = "."
@@ -61,6 +65,7 @@ venv = ".venv"
 # I personally prefer numpy, but as of May 2024, Ruff
 # only supports google in their pydocstyle configuration
 convention = "google"
+
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
