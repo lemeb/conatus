@@ -143,8 +143,6 @@ class ActionIn(BaseModel):
         """
         values = self._validate_positional_args(positional_args)
         for param in self.inputs:
-            logger.debug(param)
-            logger.debug(values)
             if param.name in values and param.name in keyword_args:
                 msg = f"Parameter {param.name} is defined twice."
                 logger.error(msg)
@@ -206,6 +204,7 @@ class ActionOut(BaseModel):
 
     outputs: list[ActionParam] = []
     _check_params_distinct = field_validator("outputs")(check_params_distinct)
+    values: dict[str, Any] = {}
 
     def __init__(self, *args: ActionParam | list[ActionParam]) -> None:
         """Initialize the ActionOut class.
@@ -220,3 +219,118 @@ class ActionOut(BaseModel):
         args_is_list = bool(args and isinstance(args[0], list))
         new_args = args[0] if args_is_list else args
         super().__init__(outputs=new_args)
+
+    def _validate_results_types(
+        self,
+        expected_types_in_order: list[type],
+        inferred_types_in_order: list[type],
+    ) -> None:
+        """Validates types (incl. unions) of results.
+
+        Args:
+            expected_types_in_order: The expected types of the results.
+            inferred_types_in_order: The inferred types of the results.
+
+        Raises:
+            ActionParamValidationError: If the types of the results are invalid.
+        """
+        for i, (expected_type, inferred_type) in enumerate(
+            zip(expected_types_in_order, inferred_types_in_order, strict=True)
+        ):
+            if not issubclass(inferred_type, expected_type):
+                msg = (
+                    f"Given the results provided, we assumed the following:"
+                    f" {expected_types_in_order}. This corresponds "
+                    f"to the following arguments: {self.outputs}."
+                    f"However, we got: {inferred_types_in_order}."
+                )
+                msg += (
+                    f"Parameter {self.outputs[i].name} must be of type "
+                    f"{expected_type}."
+                )
+                logger.error(msg)
+                raise ActionParamValidationError(msg)
+
+    def validate_results(self, res: Any) -> None:  # noqa: ANN401
+        """Validate the results of the action.
+
+        It will check that:
+
+        1. The results are of the correct type.
+        2. All required parameters are present.
+        3. No extra parameters are present.
+
+        The validation logic is as follows:
+
+        * **If the object is a singleton**: We check that there's only one
+            output parameter, and that the result is of the correct type.
+        * **If the object is a dictionary**:
+            * _If the expected outputs are only one dictionary_: We treat the
+            dictionary as a singleton.
+            * _If the expected outputs are a list_: We check that all required
+            parameters are present, and that no extra parameters are present.
+            We also check that the types are correct.
+        * **If the object is a list or a tuple**:
+            * _Id the expected outputs are only one list object_: We treat the
+            list as a singleton.
+            * _If the expected outputs are a list_: We check that all required
+            parameters are present, and that no extra parameters are present.
+            We also check that the types are correct. For simplicity reasons,
+            we only allow the list to have the exact type order as the
+            `outputs`. This might change in the future.
+        """
+        expected_types_in_order: list[type] = [
+            param.type for param in self.outputs
+        ]
+        inferred_types_in_order: list[type] = [type(res)]
+        if isinstance(res, dict) and len(self.outputs) > 1:
+            inferred_types_in_order = []
+            # We check that all the values in res match all the values in
+            # self.outputs, and then order them in the same way.
+            for param in self.outputs:
+                if param.name not in res:
+                    msg = f"Missing required parameter: {param.name}"
+                    logger.error(msg)
+                    raise ActionParamValidationError(msg)
+                inferred_types_in_order.append(type(res[param.name]))
+        elif isinstance(res, list | tuple) and len(self.outputs) > 1:
+            inferred_types_in_order = []
+            # We check that all the values in res match all the values in
+            # self.outputs, and then order them in the same way.
+            if len(res) != len(self.outputs):
+                msg = "The number of outputs is different from the number of"
+                msg += " expected outputs."
+                logger.error(msg)
+                raise ActionParamValidationError(msg)
+            for i, _ in enumerate(self.outputs):
+                inferred_types_in_order.append(type(res[i]))
+        self._validate_results_types(
+            expected_types_in_order, inferred_types_in_order
+        )
+
+    def pack_all_results(self, res: Any) -> "ActionOut":  # noqa: ANN401
+        """Pack the outputs of the action.
+
+        This performs validation in the background. Check `validate_results()`
+        for more information.
+
+        Args:
+            res: The output (s) of the action.
+
+        Returns:
+            The packed outputs.
+        """
+        self.validate_results(res)
+        self.values = res
+        return self
+
+    def unpack_results(self) -> tuple[Any]:
+        """Unpack the results of the action.
+
+        Returns the results of the action as a tuple, so it can be unpacked,
+        in the order of the `ActionParam` objects in the `outputs` attribute.
+
+        Returns:
+            The unpacked results.
+        """
+        return tuple(self.values[val.name] for val in self.outputs)

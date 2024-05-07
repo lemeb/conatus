@@ -1,9 +1,13 @@
-import pytest
-from pydantic import ValidationError
+import logging
 
-from conatus.actions.action import BaseAction
+import pytest
+from pydantic import BaseModel, ValidationError
+
+from conatus.actions.action import BaseAction, make_action
 from conatus.actions.param import ActionIn, ActionOut, ActionParam
 from conatus.utils.errors import ActionParamValidationError
+
+logger = logging.getLogger("conatus")
 
 
 def test_action_param() -> None:
@@ -267,3 +271,79 @@ def test_action_mismatch_inputs_5() -> None:
         ActionParamValidationError, match="Too many positional arguments"
     ):
         action.inputs.add_inputs("a_string", "another_string")
+
+
+def test_express_action() -> None:
+    """Test the make_action function."""
+
+    @make_action
+    def test_action(a: int, b: str) -> str:
+        return f"{a} {b}"
+
+    logger.debug(test_action(1, "2"))
+
+
+def test_express_action_from_other_action_class() -> None:
+    """Test the make_action function with a custom action class."""
+
+    class CustomAction(BaseAction):
+        pythonic_name: str = "custom_action"
+        inputs: ActionIn = ActionIn(
+            [
+                ActionParam(name="a", type=int),
+                ActionParam(name="b", type=str),
+            ]
+        )
+        outputs: ActionOut = ActionOut([ActionParam(name="result", type=str)])
+
+    @make_action(from_action=CustomAction)
+    def test_action(a: int, b: str) -> str:
+        return f"{a} {b}"
+
+    logger.debug(test_action(1, "2"))
+
+
+def test_express_action_from_other_action_class_with_wrong_input() -> None:
+    """Test the make_action function with a custom action class."""
+
+    @make_action(from_action=BaseAction)
+    def test_action(a: int, b: str, c: int) -> None:  # noqa: ARG001
+        pass
+
+    with pytest.raises(ActionParamValidationError, match="Missing required"):
+        logger.debug(test_action(1, "2"))  # pyright: ignore[reportCallIssue]
+
+
+def test_express_action_from_other_action_class_with_wrong_output() -> None:
+    """Test the make_action function with a custom action class."""
+
+    @make_action(from_action=BaseAction)
+    def test_action(a: int, b: str) -> str:  # noqa: ARG001
+        return (
+            a  # mypy: ignore[return-value] # pyright: ignore[reportReturnType]
+        )
+
+    with pytest.raises(
+        ActionParamValidationError, match="Parameter result must be of type"
+    ):
+        logger.debug(test_action(1, "2"))
+
+
+def test_express_action_from_other_action_class_with_wrong_class() -> None:
+    """Test the make_action function with a custom action class."""
+
+    class CustomAction(BaseModel):
+        pythonic_name: str = "custom_action"
+        inputs: ActionIn = ActionIn(
+            [
+                ActionParam(name="a", type=int),
+                ActionParam(name="b", type=str),
+            ]
+        )
+        outputs: ActionOut = ActionOut([ActionParam(name="result", type=str)])
+
+    with pytest.raises(TypeError, match="must be a subclass of BaseAction"):
+
+        @make_action(from_action=CustomAction)
+        def test_action(a: int, b: str) -> str:
+            return f"{a} {b}"

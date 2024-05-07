@@ -35,6 +35,7 @@ line-length = 80
 [tool.ruff.lint]
 select = ["ALL"]
 ignore = [
+  "PD", # We don't need to worry about pandas
   "ANN101", # https://docs.astral.sh/ruff/rules/missing-type-self/,
   # Some of the conflicting rules identified by Ruff
   # https://docs.astral.sh/ruff/formatter/#format-suppression

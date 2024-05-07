@@ -15,9 +15,9 @@ class StartBrowser(BaseAction):
         outputs: The outputs of the action.
     """
 
-    pythonic_name = "start_browser"
-    inputs = ActionIn([])
-    outputs = ActionOut(ActionParam(name="browser", type=Browser))
+    pythonic_name: str = "start_browser"
+    inputs: ActionIn = ActionIn()
+    outputs: ActionOut = ActionOut(ActionParam(name="browser", type=Browser))
 
     def execute(self, inputs: ActionIn) -> ActionOut:
         """Execute the action.
@@ -30,6 +30,6 @@ class StartBrowser(BaseAction):
         Returns:
             The outputs of the action.
         """
-        Browser(headless=True).start()
+        Browser(headless=False).start()
         _ = inputs
-        return ActionOut([])
+        return ActionOut()

@@ -1,10 +1,14 @@
 """Action class."""
 
-from typing import Any
+import logging
+from collections.abc import Callable
+from typing import Any, get_type_hints
 
 from pydantic import BaseModel
 
-from conatus.actions.param import ActionIn, ActionOut
+from conatus.actions.param import ActionIn, ActionOut, ActionParam
+
+logger = logging.getLogger("conatus")
 
 
 class BaseAction(BaseModel):
@@ -55,20 +59,16 @@ class BaseAction(BaseModel):
         """
         return self
 
-    def execute_wrapper(
+    def write_time_execute(
         self,
-        args: Any,  # noqa: ANN401
+        *args: Any,  # noqa: ANN401
         **kwargs: dict[str, Any],
     ) -> ActionOut:
-        """Wrapper around the execute method.
+        """Execute the action at write time.
 
-        This method is called by the run time. It 'sees' the action as a pure
-        function, with keyword arguments.
-
-        The method calls the `.setup()` method, and then the
-        `.execute()` method.
-
-        We allow for the action to be called with positional arguments.
+        This method is meant to be passed back to the `AIRunTime` context. That
+        context will perform the job of unpacking `ActionOut` (with
+        `StateUpdate` in particular).
 
         Args:
             args: The arguments to the action.
@@ -77,7 +77,62 @@ class BaseAction(BaseModel):
         Returns:
             The outputs of the action.
         """
-        self.inputs.add_inputs(args, kwargs)
+        return self.execute_wrapper(*args, **kwargs)
+
+    def execute_time_execute(
+        self,
+        *args: Any,  # noqa: ANN401
+        **kwargs: dict[str, Any],
+    ) -> Any | tuple[Any]:  # noqa: ANN401
+        """Execute the action at execute time.
+
+        This method is meant to be called by the `ExecuteRunTime` context. It
+        will not care for things like `StateUpdate`, so we just pass back
+        the result.
+
+        Args:
+            args: The arguments to the action.
+            kwargs: The arguments to the action.
+
+        Returns:
+            The result of the action. Tuple if multiple outputs, single value
+            otherwise.
+        """
+        res = self.execute_wrapper(*args, **kwargs).unpack_results()
+        if len(res) == 1:
+            return res[0]
+        return res
+
+    def execute_wrapper(
+        self,
+        *args: Any,  # noqa: ANN401
+        **kwargs: dict[str, Any],
+    ) -> ActionOut:
+        """Wrapper around the execute method.
+
+        This method is common to both run times (write-time and execute-time).
+        The write-time run time will need to get the full `ActionOut` passed
+        back (so it can access `StateUpdate`), whereas the execute-time run
+        time doesn't need it. `execute_wrapper` is the lowest common
+        denominator.
+
+        A few notes:
+
+        * This method will populate the `ActionIn` object with the arguments
+        passed in. It does not unpack `ActionOut` (see above.)
+        * The method calls the `.setup()` method, and then the
+        `.execute()` method. This might change.
+        * We allow for the action to be called with positional arguments,
+        although this is something we might want to reconsider.
+
+        Args:
+            args: The arguments to the action.
+            kwargs: The arguments to the action.
+
+        Returns:
+            The outputs of the action.
+        """
+        self.inputs.add_inputs(*args, **kwargs)
         return self.setup().execute(self.inputs)
 
     def execute(self, inputs: ActionIn) -> ActionOut:
@@ -86,9 +141,9 @@ class BaseAction(BaseModel):
         This method should be implemented by the subclass. It will be called
         by the run time.
 
-        Some notes on the execute method:
+        A few notes:
 
-        - The inputs to the action are passed in as an `ActionIn` object.
+        * The inputs to the action are passed in as an `ActionIn` object.
         You can assume that the inputs are valid. If you're paranoid, you
         can check the inputs' validity using the `ActionIn` object's
         `validate_inputs()` method.
@@ -100,3 +155,117 @@ class BaseAction(BaseModel):
             The outputs of the action.
         """
         raise NotImplementedError
+
+
+def generate_execute_wrapper(
+    func: Callable, from_action: type = BaseAction
+) -> Callable:
+    """Make an action from a function.
+
+    This function takes a function and returns a `.execute_wrapper` function
+    from a `BaseAction` class. The `.execute_wrapper` function will call the
+    original function with the inputs passed in. The resulting `Action` will
+    be the same as if it was defined manually.
+
+    Args:
+        func: The function to wrap.
+        from_action: The class to inherit from. Default is `BaseAction`.
+
+    Returns:
+        The action that wraps the function.
+
+    Raises:
+        TypeError: If `from_action` is not a subclass of `BaseAction`.
+    """
+    # Fetch argument names and their types
+    args_and_types = get_type_hints(func)
+
+    # Check from_action is a subclass of BaseAction
+    if not issubclass(from_action, BaseAction):
+        msg = (
+            f"from_action must be a subclass of BaseAction,"
+            f"but you passed {from_action}."
+        )
+        logger.error(msg)
+        raise TypeError(msg)
+
+    # Define a new class dynamically inheriting from Action
+    class CustomAction(from_action):
+        # Store the inputs with their types
+        pythonic_name: str = func.__name__
+        inputs: ActionIn = ActionIn(
+            [
+                ActionParam(name=name, type=type_)
+                for name, type_ in args_and_types.items()
+                if name != "return"
+            ]
+        )
+        outputs: ActionOut = ActionOut(
+            [ActionParam(name="result", type=func.__annotations__["return"])]
+        )
+
+        def execute(self, inputs: ActionIn) -> ActionOut:
+            # Unpack inputs and call the original function
+            res = func(**inputs.values)
+            return self.outputs.pack_all_results(res)
+
+    # Update the class name to reflect the function it wraps
+    CustomAction.__name__ = f"{func.__name__}Action"
+
+    # Return the class itself instead of an instance
+    return CustomAction().execute_wrapper
+
+
+def make_action(
+    _func: Callable | None = None, *, from_action: type = BaseAction
+) -> Callable:
+    """Decorator to create an `Action.execute_wrapper` from a function.
+
+    For example:
+
+        ```python
+        @make_action
+        def my_function(param1: int, param2: str) -> float:
+            return 3.14
+        ```
+
+    This can also be used with `from_action` to inherit from a custom action
+    class:
+
+        ```python
+        class CustomAction(BaseAction):
+            pythonic_name: str = "custom_action"
+            inputs: ActionIn = ActionIn(
+                [
+                    ActionParam(name="a", type=int),
+                    ActionParam(name="b", type=str),
+                ]
+            )
+            outputs: ActionOut = ActionOut(
+                [ActionParam(name="result", type=str)]
+            )
+
+            def execute(self, inputs: ActionIn) -> ActionOut:
+                return ActionOut(
+                    [ActionParam(name="result", type=str)]
+                )
+
+        @make_action(from_action=CustomAction)
+        def test_action(a: int, b: str) -> str:
+            return f"{a} {b}"
+        ```
+
+    Args:
+        _func: The function to wrap.
+        from_action: The class to inherit from. Default is `BaseAction`.
+
+    Returns:
+        The action that wraps the function.
+    """
+
+    def decorator(func: Callable) -> Callable:
+        return generate_execute_wrapper(func, from_action)
+
+    if _func is None:
+        return decorator
+    return decorator(_func)
