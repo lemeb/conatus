@@ -43,10 +43,6 @@ ignore = [
   # https://docs.astral.sh/ruff/formatter/#format-suppression
   "COM812",
   "ISC001",
-  # We allow for camel case for some variables
-  # in particular because we import data that has attributes
-  # in camelcase (ChromeDOM snapshots in particular)
-  "N815",
   # We allow for f-strings in logger, because doing it otherwise
   # would be way too verbose
   "G004",
@@ -61,6 +57,11 @@ ignore = [
 # We also don't want asserts to be an issue
 # Also, it's fine to call private members in testing
 'tests/*' = ['D', 'S101', 'SLF001']
+# We allow for camel case on a case-by-case basis (hope you appreciate the pun)
+# in particular because we import data that has attributes
+# in camelcase (ChromeDOM snapshots in particular)
+'conatus/utils/browser/chrome_types.py' = ["N815"]
+'conatus/utils/browser/nodes.py' = ["N815"]
 
 [tool.pyright]
 venvPath = "."
