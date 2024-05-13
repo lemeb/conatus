@@ -35,17 +35,20 @@ line-length = 80
 [tool.ruff.lint]
 select = ["ALL"]
 ignore = [
+  # Irrelevant rules
   "PD", # We don't need to worry about pandas
+  # Rules that are already identified as deprecated
   "ANN101", # https://docs.astral.sh/ruff/rules/missing-type-self/,
-  # Some of the conflicting rules identified by Ruff
+  # Conflicting rules identified by Ruff
   # https://docs.astral.sh/ruff/formatter/#format-suppression
   "COM812",
   "ISC001",
-  # We allow for camel case in our codebase
+  # We allow for camel case for some variables
   # in particular because we import data that has attributes
   # in camelcase (ChromeDOM snapshots in particular)
   "N815",
-  # We allow for f-strings in logger
+  # We allow for f-strings in logger, because doing it otherwise
+  # would be way too verbose
   "G004",
   # We allow the use of TODOs (under some formats)
   "FIX002"
@@ -73,8 +76,10 @@ convention = "google"
 testpaths = ["tests"]
 
 [tool.mypy]
+# Ignoring docs artifacts
 exclude = ["build", "site"]
 
 [tool.coverage.run]
+# We add greenlet because it's what playwright uses
 branch = true
 concurrency = ["greenlet"]
