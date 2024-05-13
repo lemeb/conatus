@@ -112,8 +112,8 @@ Let’s look into the components:
 ```yaml
 mode: execute
 output_info:
-	file:
-		original_name: "FXB_Daily_Rates- 22 April 2024.pdf"
+  file:
+    original_name: "FXB_Daily_Rates- 22 April 2024.pdf"
 ```
 
 * `mode` tells us whether the run comes from the process of _writing_ the recipe (more on that later), or the process of _executing_ the recipe.
