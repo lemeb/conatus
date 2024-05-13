@@ -77,7 +77,7 @@ executor:
   actions:
   - conatus.actions.browsing:all
 outputs:
-	file: conatus.types.File
+  file: conatus.types.File
 ```
 
 Let’s look into the components:
