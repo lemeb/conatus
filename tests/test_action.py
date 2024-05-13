@@ -319,9 +319,7 @@ def test_express_action_from_other_action_class_with_wrong_output() -> None:
 
     @make_action(from_action=BaseAction)
     def test_action(a: int, b: str) -> str:  # noqa: ARG001
-        return (
-            a  # mypy: ignore[return-value] # pyright: ignore[reportReturnType]
-        )
+        return a  # type: ignore[return-value] # pyright: ignore[reportReturnType]
 
     with pytest.raises(
         ActionParamValidationError, match="Parameter result must be of type"
@@ -344,6 +342,6 @@ def test_express_action_from_other_action_class_with_wrong_class() -> None:
 
     with pytest.raises(TypeError, match="must be a subclass of BaseAction"):
 
-        @make_action(from_action=CustomAction)
+        @make_action(from_action=CustomAction)  # type: ignore[arg-type]
         def test_action(a: int, b: str) -> str:
             return f"{a} {b}"

@@ -2,7 +2,7 @@
 
 import logging
 from collections.abc import Callable
-from typing import Any, get_type_hints
+from typing import Any, get_type_hints, overload
 
 from pydantic import BaseModel
 
@@ -157,9 +157,13 @@ class BaseAction(BaseModel):
         raise NotImplementedError
 
 
+ExecuteWrapperType = Callable[..., ActionOut]
+ArbitraryFunctionType = Callable[..., Any]
+
+
 def generate_execute_wrapper(
-    func: Callable, from_action: type = BaseAction
-) -> Callable:
+    func: ArbitraryFunctionType, from_action: type = BaseAction
+) -> ExecuteWrapperType:
     """Make an action from a function.
 
     This function takes a function and returns a `.execute_wrapper` function
@@ -190,7 +194,8 @@ def generate_execute_wrapper(
         raise TypeError(msg)
 
     # Define a new class dynamically inheriting from Action
-    class CustomAction(from_action):
+    # mypy doesn't detect that from_action is a subclass of BaseAction
+    class OnTheFlyAction(from_action):  # type: ignore[misc]
         # Store the inputs with their types
         pythonic_name: str = func.__name__
         inputs: ActionIn = ActionIn(
@@ -200,8 +205,11 @@ def generate_execute_wrapper(
                 if name != "return"
             ]
         )
+        return_type: type | None = func.__annotations__["return"]
+        if return_type is None:
+            return_type = type(None)
         outputs: ActionOut = ActionOut(
-            [ActionParam(name="result", type=func.__annotations__["return"])]
+            [ActionParam(name="result", type=return_type)]
         )
 
         def execute(self, inputs: ActionIn) -> ActionOut:
@@ -210,15 +218,27 @@ def generate_execute_wrapper(
             return self.outputs.pack_all_results(res)
 
     # Update the class name to reflect the function it wraps
-    CustomAction.__name__ = f"{func.__name__}Action"
+    OnTheFlyAction.__name__ = f"{func.__name__}Action"
 
     # Return the class itself instead of an instance
-    return CustomAction().execute_wrapper
+    # Once again, mypy doesn't see that OnTheFlyAction is subclass of BaseAction
+    return OnTheFlyAction().execute_wrapper  # type: ignore[no-any-return]
+
+
+@overload
+def make_action(func: ArbitraryFunctionType) -> ExecuteWrapperType: ...
+
+
+@overload
+def make_action(
+    *, from_action: type[BaseAction] = BaseAction
+) -> Callable[[ArbitraryFunctionType], ExecuteWrapperType]: ...
 
 
 def make_action(
-    _func: Callable | None = None, *, from_action: type = BaseAction
-) -> Callable:
+    func: Callable[..., ArbitraryFunctionType] | None = None,
+    from_action: type[BaseAction] = BaseAction,
+) -> Any:
     """Decorator to create an `Action.execute_wrapper` from a function.
 
     For example:
@@ -231,7 +251,6 @@ def make_action(
 
     This can also be used with `from_action` to inherit from a custom action
     class:
-
         ```python
         class CustomAction(BaseAction):
             pythonic_name: str = "custom_action"
@@ -244,28 +263,27 @@ def make_action(
             outputs: ActionOut = ActionOut(
                 [ActionParam(name="result", type=str)]
             )
-
             def execute(self, inputs: ActionIn) -> ActionOut:
                 return ActionOut(
                     [ActionParam(name="result", type=str)]
                 )
-
         @make_action(from_action=CustomAction)
         def test_action(a: int, b: str) -> str:
             return f"{a} {b}"
         ```
 
     Args:
-        _func: The function to wrap.
+        func: The function to wrap.
         from_action: The class to inherit from. Default is `BaseAction`.
 
     Returns:
-        The action that wraps the function.
+        The `.execute_wrapper` method of `BaseAction` that wraps the function,
+        or of the `from_action` class if specified.
     """
 
-    def decorator(func: Callable) -> Callable:
+    def decorator(func: ArbitraryFunctionType) -> ExecuteWrapperType:
         return generate_execute_wrapper(func, from_action)
 
-    if _func is None:
-        return decorator
-    return decorator(_func)
+    if func is not None and callable(func):
+        return decorator(func)
+    return decorator
