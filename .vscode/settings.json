@@ -11,6 +11,24 @@
       "tag:yaml.org,2002:python/name:pymdownx.superfences.fence_code_format"
     ],
     "cSpell.words": [
-      "bboxes"
+      "bboxes",
+      "describedby",
+      "inputtypes",
+      "UNCLICKABLE",
+      "unmark",
+      "clickables",
+      "CTUS",
+      "inputable",
+      "inputables",
+      "Rects"
+    ],
+    "cSpell.ignorePaths": [
+      "package-lock.json",
+      "node_modules",
+      "vscode-extension",
+      ".git/objects",
+      ".vscode",
+      ".vscode-insiders",
+      "tests/fixtures"
     ]
   }

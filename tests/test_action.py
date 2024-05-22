@@ -308,7 +308,7 @@ def test_express_action_from_other_action_class_with_wrong_input() -> None:
 
     @make_action(from_action=BaseAction)
     def test_action(a: int, b: str, c: int) -> None:  # noqa: ARG001
-        pass
+        pass  # pragma: no cover
 
     with pytest.raises(ActionParamValidationError, match="Missing required"):
         logger.debug(test_action(1, "2"))  # pyright: ignore[reportCallIssue]
@@ -344,4 +344,4 @@ def test_express_action_from_other_action_class_with_wrong_class() -> None:
 
         @make_action(from_action=CustomAction)  # type: ignore[arg-type]
         def test_action(a: int, b: str) -> str:
-            return f"{a} {b}"
+            return f"{a} {b}"  # pragma: no cover

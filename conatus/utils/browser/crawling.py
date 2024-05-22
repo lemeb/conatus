@@ -2,7 +2,10 @@
 
 import base64
 import io
+import json
+import os
 from io import BytesIO
+from pathlib import Path
 
 from PIL import Image
 from playwright.sync_api._generated import (
@@ -57,7 +60,29 @@ def get_chrome_dom(client: CDPSession) -> ChromeDOM:
             "includePaintOrder": True,
         },
     )
-    return ChromeDOM(**raw_dom)
+    return ChromeDOM(
+        documents=raw_dom["documents"],
+        strings=raw_dom["strings"],
+        raw_dom=raw_dom,
+    )
+
+
+def get_chrome_dom_from_json(path: Path) -> ChromeDOM:
+    """Get the Chrome DOM snapshot of the page from a JSON file.
+
+    Args:
+        path (Path): Path to the JSON file.
+
+    Returns:
+        ChromeDOM: Chrome DOM of the page.
+    """
+    with Path.open(path) as f:
+        raw_dom = json.load(f)
+    return ChromeDOM(
+        documents=raw_dom["documents"],
+        strings=raw_dom["strings"],
+        raw_dom=raw_dom,
+    )
 
 
 def get_page_title(dom: ChromeDOM) -> str:
@@ -138,13 +163,12 @@ def parse_dom_nodes(
     return dom_strings, document, dom_layout, dom_nodes, screen_bounds
 
 
-def get_device_pixel_ratio(
-    pw_page: PWPage, dom_layout: ChromeDOMLayout
-) -> float:
+def get_device_pixel_ratio(width: float, dom_layout: ChromeDOMLayout) -> float:
     """Get the device pixel ratio of the page.
 
     Args:
-        pw_page: Playwright page object.
+        width: The width of the page (generally obtained by Playwright's
+            Page object).
         dom_layout: Layout of the DOM.
 
     Returns:
@@ -154,17 +178,43 @@ def get_device_pixel_ratio(
         TypeError: If the height of the screen bounds is not an integer.
     """
     screen_bounds = dom_layout.bounds[0]
-    width: int = int(pw_page.evaluate("window.screen.width"))
-    if not isinstance(screen_bounds[2], int):
-        err = "Height of screen bounds is not an integer."
-        raise TypeError(err)
-    return screen_bounds[2] / width
+    return int(screen_bounds[2]) / width
 
 
-def create_node_index_flipped(dom_layout: ChromeDOMLayout) -> dict[int, int]:
-    """Create a flipped index of the node index.
+def flip_layout_node_index(dom_layout: ChromeDOMLayout) -> dict[int, int]:
+    """Create a flipped index of nodes that are in the layout.
 
-    This makes it easier to traverse the DOM.
+    Initially, we get the node index from the layout. These are the nodes that
+    are in the layout. Basically, that index, is something like:
+
+    ```
+    "layout": {
+        "nodeIndex": [
+            0,
+            2
+        ],
+        "bounds": [
+            [
+                0,
+                0,
+                2200,
+                1400
+            ],
+            [
+                0,
+                0,
+                2200,
+                787.75
+            ]
+        ]
+    }
+    ```
+
+    This means that the first node in the layout is the node at index 0 in the
+    DOM, and its bounds are `[0, 0, 2200, 1400]`.
+
+    To make it easier to traverse the DOM, we flip the index. So, the flipped
+    index would be `{0: 0, 2: 1}`.
 
     Args:
         dom_layout: Layout of the DOM.
@@ -175,10 +225,30 @@ def create_node_index_flipped(dom_layout: ChromeDOMLayout) -> dict[int, int]:
     return {v: k for k, v in enumerate(dom_layout.nodeIndex)}
 
 
-def create_input_value_flipped(dom_nodes: ChromeDOMNodeData) -> dict[int, int]:
-    """Create a flipped index of the input value.
+def flip_input_value_index(dom_nodes: ChromeDOMNodeData) -> dict[int, int]:
+    """Create a flipped index of nodes that have input values.
 
-    This makes it easier to traverse the DOM.
+    Initially, we get the input value from the nodes. These are the nodes that
+    have input values. Basically, that index, is something like:
+
+    ```
+    "inputValue": {
+        "index": [
+            101,
+            184
+        ],
+        "value": [
+            -1,
+            213
+        ]
+    }
+    ```
+
+    This means that the first node in the input value is the node at index 101
+    in the DOM, and its value is -1. (We don't care about the value for now).
+
+    To make it easier to traverse the DOM, we flip the index. So, the flipped
+    index would be: `{101: 0, 184: 1}`.
 
     Args:
         dom_nodes: Nodes in the DOM.
@@ -189,14 +259,18 @@ def create_input_value_flipped(dom_nodes: ChromeDOMNodeData) -> dict[int, int]:
     return {v: k for k, v in enumerate(dom_nodes.inputValue.index)}
 
 
-def create_dom_nodes(  # noqa: PLR0913
-    # Maybe it makes sense to create a class for these arguments
+def create_dom_nodes(  # noqa: PLR0913, C901
+    # DEVELOPER NOTES
+    # TODO (lemeb): Maybe it makes sense to create a class for these arguments
     # and pass that instead. Not sure.
+    # CTUS-7
+    # We could split this function into smaller functions, but
+    # I'm not sure if that would make it more readable.
     dom_nodes: ChromeDOMNodeData,
     dom_layout: ChromeDOMLayout,
     dom_strings: ChromeDOMStrings,
-    node_index_flipped: dict[int, int],
-    input_value_flipped: dict[int, int],
+    layout_node_index: dict[int, int],
+    input_value_node_index: dict[int, int],
     device_pixel_ratio: float,
     parent_node: DOMNode | None = None,
     index: int = 0,
@@ -208,8 +282,8 @@ def create_dom_nodes(  # noqa: PLR0913
         dom_nodes: Nodes in the DOM.
         dom_layout: Layout of the DOM.
         dom_strings: Strings in the DOM.
-        node_index_flipped: Flipped index of the node index.
-        input_value_flipped: Flipped index of the input value.
+        layout_node_index: Flipped index of the node index.
+        input_value_node_index: Flipped index of the input value.
         device_pixel_ratio: Device pixel ratio of the page.
         parent_node: Parent node of the DOM node. Defaults to None.
         index: Index of the DOM node. Defaults to 0.
@@ -243,9 +317,8 @@ def create_dom_nodes(  # noqa: PLR0913
         for k, v in attributes.items()
         if k in ["id", "class", "name", "type", "value"]
     }
-    if index in node_index_flipped:
-        # This `if` might be redundant, but I'm not sure.
-        bounds_tmp = dom_layout.bounds[node_index_flipped[index]]
+    if index in layout_node_index:
+        bounds_tmp = dom_layout.bounds[layout_node_index[index]]
         bs = [int(b / device_pixel_ratio) for b in bounds_tmp]
         bounds = bs[0], bs[1], bs[2], bs[3]
         if index == 0:
@@ -256,8 +329,8 @@ def create_dom_nodes(  # noqa: PLR0913
         )
     if index in dom_nodes.isClickable.index:
         is_clickable = True
-    if index in input_value_flipped:
-        v = dom_nodes.inputValue.value[input_value_flipped[index]]
+    if index in input_value_node_index:
+        v = dom_nodes.inputValue.value[input_value_node_index[index]]
         input_value = dom_strings[v] if v >= 0 else ""
     if index in dom_nodes.optionSelected.index:
         option_selected = True
@@ -304,8 +377,8 @@ def create_dom_nodes(  # noqa: PLR0913
             dom_nodes,
             dom_layout,
             dom_strings,
-            node_index_flipped,
-            input_value_flipped,
+            layout_node_index,
+            input_value_node_index,
             device_pixel_ratio,
             parent_node=node,
             index=child_index,
@@ -313,6 +386,9 @@ def create_dom_nodes(  # noqa: PLR0913
         )
         nodes.extend(child_nodes)
 
+    if os.getenv("TEST_CHAOS_REMOVE_BOUNDS") == "1":
+        node.bounds = None
+        node.center = None
     return nodes, node
 
 
@@ -346,6 +422,9 @@ def find_interactive_elements(
         clickable_elements = {}
     if input_elements is None:
         input_elements = {}
+    # TODO (lemeb): Move the detection of elements to what the ChromeDOM
+    # snapshot actually says.
+    # CTUS-5
     clickable = (
         node.nodeName in CLICKABLE_ELEMENTS
         and node.isClickable
@@ -359,7 +438,10 @@ def find_interactive_elements(
     ) and "visibility: hidden" not in node.attributes.get("style", "")
 
     if visible and (clickable or inputable):
-        if clickable:
+        # TODO (lemeb): Small gap in coverage: could we actually get inputable
+        # elements that are not actually clickable?
+        # CTUS-6
+        if clickable:  # pragma: no branch
             clickable_elements[count] = node
         if inputable:
             input_elements[count] = node
@@ -375,13 +457,14 @@ def find_interactive_elements(
 
 
 def create_all_dom_nodes(
-    dom: ChromeDOM, pw_page: PWPage
+    dom: ChromeDOM, width: float
 ) -> tuple[list[DOMNode], dict[int, DOMNode], dict[int, DOMNode], int]:
     """Create all DOM nodes.
 
     Args:
         dom: DOM of the page.
-        pw_page: Playwright page object.
+        width: The width of the page (generally obtained through Playwright's
+        Page object).
 
     Returns:
         A tuple containing the following:
@@ -396,15 +479,15 @@ def create_all_dom_nodes(
     dom_strings, document, dom_layout, dom_nodes, screen_bounds = (
         parse_dom_nodes(dom)
     )
-    device_pixel_ratio = get_device_pixel_ratio(pw_page, dom_layout)
-    node_index_flipped = create_node_index_flipped(dom_layout)
-    input_value_flipped = create_input_value_flipped(dom_nodes)
+    device_pixel_ratio = get_device_pixel_ratio(width, dom_layout)
+    layout_node_index = flip_layout_node_index(dom_layout)
+    input_value_node_index = flip_input_value_index(dom_nodes)
     nodes, root_node = create_dom_nodes(
         dom_nodes,
         dom_layout,
         dom_strings,
-        node_index_flipped,
-        input_value_flipped,
+        layout_node_index,
+        input_value_node_index,
         device_pixel_ratio,
     )
     if root_node.bounds is None:

@@ -1,0 +1,211 @@
+"""
+Tests for the DOMNode class and related functions.
+
+Here, we use two websites to test the DOMNode class and related functions:
+- example.com
+- inputtypes.com
+
+For both websites, the DOM is preloaded and saved as JSON files in the fixtures
+directory.
+
+Example.com is the main website we use for testing. Inputtypes.com is used to
+test the input and clickable elements.
+"""
+
+import logging
+from pathlib import Path
+
+import pytest
+
+from conatus.utils.browser.chrome_types import ChromeDOM
+from conatus.utils.browser.crawling import (
+    create_all_dom_nodes,
+    get_chrome_dom_from_json,
+)
+from conatus.utils.browser.nodes import DOMNode
+
+logger = logging.getLogger("conatus")
+
+ChromeAllDOMNodesType = tuple[
+    list[DOMNode], dict[int, DOMNode], dict[int, DOMNode], int
+]
+
+##############
+# EXAMPLE.COM
+##############
+
+
+@pytest.fixture()
+def example_com_json_file() -> Path:
+    return Path(__file__).parent / "fixtures" / "example.com_dom.json"
+
+
+@pytest.fixture()
+def example_com_node_repr_file() -> Path:
+    return Path(__file__).parent / "fixtures" / "example.com_node_rep.txt"
+
+
+@pytest.fixture()
+def example_com_sample_node_repr() -> str:
+    return "<meta>"
+
+
+@pytest.fixture()
+def example_com_sample_node_str(example_com_node_repr_file: Path) -> str:
+    with Path.open(example_com_node_repr_file, "r") as f:
+        return f.read()
+
+
+@pytest.fixture()
+def example_com_json_width() -> int:
+    return 1100
+
+
+def test_import_dom_from_json(example_com_json_file: Path) -> None:
+    dom = get_chrome_dom_from_json(example_com_json_file)
+    assert isinstance(dom, ChromeDOM)
+    assert isinstance(dom.documents, list)
+    assert isinstance(dom.strings, dict)
+    assert isinstance(dom.raw_dom, dict)
+    # We trust Pydantic for the rest...
+
+
+@pytest.fixture()
+def example_com_dom(example_com_json_file: Path) -> ChromeDOM:
+    return get_chrome_dom_from_json(example_com_json_file)
+
+
+def test_conversion_to_dom_nodes(
+    example_com_dom: ChromeDOM, example_com_json_width: float
+) -> None:
+    nodes, input_elements, clickable_elements, elements_count = (
+        create_all_dom_nodes(example_com_dom, example_com_json_width)
+    )
+
+
+@pytest.fixture()
+def example_com_dom_nodes_etc(
+    example_com_dom: ChromeDOM, example_com_json_width: float
+) -> ChromeAllDOMNodesType:
+    return create_all_dom_nodes(example_com_dom, example_com_json_width)
+
+
+@pytest.fixture()
+def example_com_dom_nodes(
+    example_com_dom_nodes_etc: ChromeAllDOMNodesType,
+) -> list[DOMNode]:
+    return example_com_dom_nodes_etc[0]
+
+
+@pytest.fixture()
+def example_com_dom_sample_node(
+    example_com_dom_nodes: list[DOMNode],
+) -> DOMNode:
+    return example_com_dom_nodes[10]
+
+
+def test_dom_node_repr(
+    example_com_dom_sample_node: DOMNode, example_com_sample_node_repr: str
+) -> None:
+    assert repr(example_com_dom_sample_node) == example_com_sample_node_repr
+
+
+def test_dom_node_str(
+    example_com_dom_sample_node: DOMNode, example_com_sample_node_str: str
+) -> None:
+    assert str(example_com_dom_sample_node) == example_com_sample_node_str
+
+
+##############
+# EXAMPLE.COM
+##############
+
+
+@pytest.fixture()
+def inputtypes_com_json_file() -> Path:
+    return Path(__file__).parent / "fixtures" / "inputtypes.com_dom.json"
+
+
+@pytest.fixture()
+def inputtypes_com_json_width() -> int:
+    return 1100
+
+
+@pytest.fixture()
+def inputtypes_com_dom(inputtypes_com_json_file: Path) -> ChromeDOM:
+    return get_chrome_dom_from_json(inputtypes_com_json_file)
+
+
+@pytest.fixture()
+def inputtypes_input_element_data() -> tuple[int, dict[str, str]]:
+    return 5, {
+        "id": "1716389868932-isRequired",
+        "name": "isRequired",
+        "type": "checkbox",
+    }
+
+
+@pytest.fixture()
+def inputtypes_clickable_element_data() -> tuple[int, dict[str, str]]:
+    return 4, {"class": "button input-item__submit-button", "type": "submit"}
+
+
+@pytest.fixture()
+def inputtypes_element_count() -> int:
+    return 6
+
+
+@pytest.fixture()
+def inputtypes_com_dom_nodes_etc(
+    inputtypes_com_dom: ChromeDOM, inputtypes_com_json_width: float
+) -> ChromeAllDOMNodesType:
+    return create_all_dom_nodes(inputtypes_com_dom, inputtypes_com_json_width)
+
+
+@pytest.fixture()
+def inputtypes_com_input_elements(
+    inputtypes_com_dom_nodes_etc: ChromeAllDOMNodesType,
+) -> dict[int, DOMNode]:
+    return inputtypes_com_dom_nodes_etc[1]
+
+
+@pytest.fixture()
+def inputtypes_com_clickable_elements(
+    inputtypes_com_dom_nodes_etc: ChromeAllDOMNodesType,
+) -> dict[int, DOMNode]:
+    return inputtypes_com_dom_nodes_etc[2]
+
+
+@pytest.fixture()
+def inputtypes_com_elements_count(
+    inputtypes_com_dom_nodes_etc: ChromeAllDOMNodesType,
+) -> int:
+    return inputtypes_com_dom_nodes_etc[3]
+
+
+def test_input_elements(
+    inputtypes_com_input_elements: dict[int, DOMNode],
+    inputtypes_input_element_data: tuple[int, dict[str, str]],
+) -> None:
+    key, data = inputtypes_input_element_data
+    assert list(inputtypes_com_input_elements.keys()) == [3, 5]
+    node = inputtypes_com_input_elements[key]
+    for k, v in data.items():
+        assert node.attributes[k] == v
+
+
+def test_clickable_elements(
+    inputtypes_com_clickable_elements: dict[int, DOMNode],
+    inputtypes_clickable_element_data: tuple[int, dict[str, str]],
+) -> None:
+    key, data = inputtypes_clickable_element_data
+    assert list(inputtypes_com_clickable_elements.keys()) == list(range(6))
+    node = inputtypes_com_clickable_elements[key]
+    for k, v in data.items():
+        assert node.attributes[k] == v
+
+
+def test_elements_count(
+    inputtypes_com_elements_count: int, inputtypes_element_count: int
+) -> None:
+    assert inputtypes_com_elements_count == inputtypes_element_count

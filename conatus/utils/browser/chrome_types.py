@@ -1,5 +1,7 @@
 """Various types to process Chrome DOM data."""
 
+from typing import Any
+
 from pydantic import BaseModel
 
 BoundsType = tuple[int | float, int | float, int | float, int | float]
@@ -196,3 +198,4 @@ class ChromeDOM(BaseModel):
 
     documents: list[ChromeDOMDocument]
     strings: ChromeDOMStrings
+    raw_dom: dict[str, Any]

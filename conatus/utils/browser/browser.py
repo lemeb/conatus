@@ -26,6 +26,7 @@ from playwright.sync_api._generated import Page as PWPage
 from pydantic import BaseModel, ConfigDict
 
 from conatus.utils.browser import crawling
+from conatus.utils.browser.chrome_types import ChromeDOM
 from conatus.utils.browser.nodes import DOMNode
 from conatus.utils.browser.page_info import PageInfo
 
@@ -58,22 +59,31 @@ class Browser(BaseModel):
     """
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
-    headless: bool
-    page_info: PageInfo | None = None
+    # Status
     active: bool = False
-    viewport: tuple[int, int] = (1100, 700)
-    device_scale_factor: int | float = 1.0
-    playwright_timeout: int | float = 20
-    soft_timeout: int | float = 10
-    time_delta: int | float = 0.5
-    last_html: str | None = None
-    new_download: Download | None = None
-    page_number: int = 0
+
+    # Internals
     playwright: Playwright | None = None
     instance: PlaywrightBrowser | None = None
     context: BrowserContext | None = None
+
+    # Browser Config
+    headless: bool
+    viewport: tuple[int, int] = (1100, 700)
+    device_scale_factor: int | float = 1.0
+
+    # Page
     pw_page: PWPage | None = None
+    page_info: PageInfo | None = None
+    playwright_timeout: int | float = 20
+    soft_timeout: int | float = 10
+    time_delta: int | float = 0.5
     cdp_client: CDPSession | None = None
+
+    # Artifacts
+    last_html: str | None = None
+    new_download: Download | None = None
+    page_number: int = 0
 
     def _check_active_pw_page(self) -> PWPage:
         """Check if the Playwright page is active.
@@ -351,37 +361,20 @@ class Browser(BaseModel):
         self.page_number += 1
         screenshot, screenshot_b64 = self.screenshot_w_b64()
         dom = crawling.get_chrome_dom(cdp_client)
+        if os.environ.get("CONATUS_MODE") == "replay":
+            self.save_dom(dom)
         title = crawling.get_page_title(dom)
         url = crawling.get_page_url(dom)
+        width = pw_page.evaluate("window.screen.width")
         nodes, input_elements, clickable_elements, elements_count = (
-            crawling.create_all_dom_nodes(dom, pw_page)
+            crawling.create_all_dom_nodes(dom, width)
         )
         self.last_html = pw_page.content()
-        # TODO(lemeb): Remove references to files, and move it to something
+        # TODO (lemeb): Remove references to files, and move it to something
         # more stable
         # CTUS-4
         if os.environ.get("CONATUS_MODE") == "replay":
-            runs_folder = os.environ.get("RUNS_FOLDER")
-            run_id = os.environ.get("RUN_ID")
-            if not runs_folder or not run_id:
-                msg = (
-                    f"Runs folder ({runs_folder}) and/or "
-                    f"run ID ({run_id}) not set."
-                )
-                logger.error(msg)
-                raise ValueError(msg)
-            artifacts_folder = Path(
-                Path(runs_folder) / Path(run_id) / "artifacts"
-            )
-            Path(artifacts_folder).mkdir(parents=True, exist_ok=True)
-            with Path.open(
-                Path(f"{artifacts_folder}/page_{self.page_number}.html"), "w"
-            ) as file:
-                if not self.last_html:
-                    msg = "Last HTML is not set."
-                    logger.error(msg)
-                    raise ValueError(msg)
-                file.write(self.last_html)
+            self.save_html()
         return PageInfo(
             screenshot=screenshot,
             screenshot_b64=screenshot_b64,
@@ -416,6 +409,68 @@ class Browser(BaseModel):
             raise ValueError(msg)
         self.wait_for_load()
         self.page_info = self.crawl()
+
+    def get_artifacts_folder(self) -> Path:
+        """Get the artifacts folder, and create it if it doesn't exist.
+
+        Might be deprecated in the future, as we move to a more stable
+        API with `RecipeOut`.
+
+        Returns:
+            Path: The artifacts folder.
+        """
+        runs_folder = os.environ.get("RUNS_FOLDER")
+        run_id = os.environ.get("RUN_ID")
+        if not runs_folder or not run_id:
+            msg = (
+                f"Runs folder ({runs_folder}) and/or "
+                f"run ID ({run_id}) not set."
+            )
+            logger.error(msg)
+            raise ValueError(msg)
+        artifacts_folder = Path(Path(runs_folder) / Path(run_id) / "artifacts")
+        Path(artifacts_folder).mkdir(parents=True, exist_ok=True)
+        return artifacts_folder
+
+    def save_html(self) -> None:
+        """Save the HTML content of the page.
+
+        This is useful for replaying the page later on.
+
+        Assumes that the environment variables `RUNS_FOLDER`
+        and `RUN_ID` are set.
+        """
+        artifacts_folder = self.get_artifacts_folder()
+        with Path.open(
+            Path(f"{artifacts_folder}/page_{self.page_number}.html"), "w"
+        ) as file:
+            if not self.last_html:
+                msg = "Last HTML is not set."
+                logger.error(msg)
+                raise ValueError(msg)
+            file.write(self.last_html)
+
+    def save_dom(self, dom: ChromeDOM, *, save_raw: bool = True) -> None:
+        """Save the DOM of the page.
+
+        This is useful for debugging purposes.
+
+        Assumes that the environment variables `RUNS_FOLDER`
+        and `RUN_ID` are set.
+
+        Args:
+            dom (ChromeDOM): The DOM to save.
+            save_raw (bool): Whether to save the raw JSON data.
+        """
+        artifacts_folder = self.get_artifacts_folder()
+        if save_raw:
+            j = json.dumps(dom.raw_dom)
+        else:
+            j = dom.model_dump_json(indent=4)
+        with Path.open(
+            Path(f"{artifacts_folder}/dom_{self.page_number}.json"), "w"
+        ) as file:
+            file.write(j)
 
 
 def get_input_click_nodes(page_info: PageInfo) -> NodeInputClick:

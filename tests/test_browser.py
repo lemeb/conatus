@@ -1,3 +1,4 @@
+import logging
 import os
 from pathlib import Path
 
@@ -5,8 +6,12 @@ import pytest
 
 from conatus.utils.browser.browser import Browser, get_input_click_nodes
 
+logger = logging.getLogger("conatus")
+
+
 headless_browser = Browser(headless=True, soft_timeout=3, time_delta=0.1)
-test_url = "https://example.com//"
+test_url = "https://example.com/"
+test_url_with_inputs = "https://inputtypes.com/"
 pw_page_box = headless_browser.pw_page
 
 
@@ -51,6 +56,25 @@ def test_browser_goto_replay() -> None:
     os.environ["RUNS_FOLDER"] = str(Path(__file__).parent / "tmp")
     os.environ["RUN_ID"] = "test"
     headless_browser.goto(test_url)
+
+
+def test_browser_goto_remove_bounds() -> None:
+    os.environ["TEST_CHAOS_REMOVE_BOUNDS"] = "1"
+    with pytest.raises(ValueError, match="Root node bounds is None"):
+        headless_browser.goto(test_url)
+    os.environ["TEST_CHAOS_REMOVE_BOUNDS"] = "0"
+
+
+def test_browser_goto_with_inputs() -> None:
+    headless_browser.goto(test_url_with_inputs)
+
+
+def test_browser_goto_with_inputs_checked() -> None:
+    headless_browser.goto(test_url_with_inputs)
+    p = headless_browser.pw_page
+    assert p is not None
+    p.locator('input[type="checkbox"]').click()
+    headless_browser.crawl()
 
 
 def test_pw_shenanigans() -> None:
