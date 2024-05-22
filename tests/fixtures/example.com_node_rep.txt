@@ -1,19 +1,19 @@
 index=10 parent_node=<head>
-
+  
   <title>Example Domain</title>
-
+  
   <meta>
-
+  
   <meta>
-
+  
   <meta name="viewport">
-
+  
   <style type="text/css">body {
         background-color: #f0f0f2;
         margin: 0;
         padding: 0;
         font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
-
+        
     }
     div {
         width: 600px;
@@ -33,5 +33,5 @@ index=10 parent_node=<head>
             width: auto;
         }
     }</style>
-
-</head> parentId=3 nodeType='Example Domain' nodeName='meta' nodeValue=None backendNodeId=12 attributes={'http-equiv': 'Content-type', 'content': 'text/html; charset=utf-8'} readable_attributes={} bounds=None center=None inputValue=None inputChecked=False isClickable=False optionSelected=False children=[] llm_id=None node_ref=NodeRef(id=None, href=None, class_name=None, type=None, bounds=None, center=None, onclick=None)
+  
+</head> parentId=3 nodeType=<NodeTypeEnum.ELEMENT: 1> nodeName='meta' nodeValue=None backendNodeId=12 attributes={'http-equiv': 'Content-type', 'content': 'text/html; charset=utf-8'} readable_attributes={} bounds=None center=None inputValue=None inputChecked=False isClickable=False optionSelected=False children=[] llm_id=None node_ref=NodeRef(id=None, href=None, class_name=None, type=None, bounds=None, center=None, onclick=None)

@@ -1,11 +1,37 @@
 """Different node classes."""
 
+from enum import IntEnum
 from typing import Optional
 
 from pydantic import BaseModel
 
-from conatus.utils.browser.chrome_types import BoundsType
 from conatus.utils.browser.elements import VOID_ELEMENTS
+
+BoundsType = tuple[int | float, int | float, int | float, int | float]
+""" Bounds of a node, represented as a tuple of 4 integers or floats. """
+
+
+class NodeTypeEnum(IntEnum):
+    """`nodeType` enum.
+
+    This is a representation of the `nodeType` attribute of a DOM node.
+
+    More information on `nodeType` can be found on the
+    [MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/API/Node/nodeType).
+    """
+
+    ELEMENT: int = 1
+    ATTRIBUTE: int = 2
+    TEXT: int = 3
+    CDATA_SECTION: int = 4
+    ENTITY_REFERENCE: int = 5
+    ENTITY_NODE: int = 6
+    PROCESSING_INSTRUCTION: int = 7
+    COMMENT: int = 8
+    DOCUMENT: int = 9
+    DOCUMENT_TYPE: int = 10
+    DOCUMENT_FRAGMENT: int = 11
+    NOTATION: int = 12
 
 
 class NodeRef(BaseModel):
@@ -43,12 +69,16 @@ class DOMNode(BaseModel):
         index: Index of the node in the DOM.
         parent_node: Parent node of the current node.
         parentId: ID of the parent node.
-        nodeType: Type of the node.
-        nodeName: Name of the node.
-        nodeValue: Value of the node.
-        backendNodeId: Node's id, corresponds to `DOM.Node.backendNodeId`.
-        attributes: Attributes of an Element node. Flatten
-            name, value pairs.
+        nodeType: `nodeType` of the node.
+            _See [`NodeTypeEnum`](node_types.md#conatus.utils.browser.nodes.NodeTypeEnum)._
+        nodeName: `nodeName` of the node.
+            _See [`ChromeDOMNodeData`](chrome_types.md#conatus.utils.browser.chrome_types.ChromeDOMNodeData)._
+        nodeValue: `nodeValue` of the node.
+            _See [`ChromeDOMNodeData`](chrome_types.md#conatus.utils.browser.chrome_types.ChromeDOMNodeData)._
+        backendNodeId: A more stable ID for the node.
+            _See [`ChromeDOMNodeData`](chrome_types.md#conatus.utils.browser.chrome_types.ChromeDOMNodeData)._
+        attributes: Attributes of an Element node.
+            _See [`ChromeDOMNodeData`](chrome_types.md#conatus.utils.browser.chrome_types.ChromeDOMNodeData._
         readable_attributes: Readable attributes of the node.
         bounds: Bounds of the node.
         center: Center of the node.
@@ -59,12 +89,16 @@ class DOMNode(BaseModel):
         children: Children of the node.
         llm_id: ID of the node in the LLM.
         node_ref: The `NodeRef` representation of the node.
-    """
+    """  # noqa: E501
 
     index: int
+
+    # Parent node
     parent_node: Optional["DOMNode"]
     parentId: int | None
-    nodeType: str
+
+    # Standard DOM node properties
+    nodeType: NodeTypeEnum
     nodeName: str
     nodeValue: str | None
     backendNodeId: int

@@ -14,8 +14,6 @@ from playwright.sync_api._generated import (
 from playwright.sync_api._generated import Page as PWPage
 
 from conatus.utils.browser.chrome_types import (
-    BoundsListType,
-    BoundsType,
     ChromeDOM,
     ChromeDOMDocument,
     ChromeDOMLayout,
@@ -26,7 +24,7 @@ from conatus.utils.browser.elements import (
     CLICKABLE_ELEMENTS,
     INPUT_ELEMENTS,
 )
-from conatus.utils.browser.nodes import DOMNode, NodeRef
+from conatus.utils.browser.nodes import BoundsType, DOMNode, NodeRef
 
 
 def screenshot_page(pw_page: PWPage) -> Image.Image:
@@ -132,16 +130,12 @@ def get_base64_screenshot(img: Image.Image, img_res: int = 500) -> str:
     return base64.b64encode(buffer.getvalue()).decode("utf-8")
 
 
-def parse_dom_nodes(
+def get_dom_categories(
     dom: ChromeDOM,
 ) -> tuple[
-    ChromeDOMStrings,
-    ChromeDOMDocument,
-    ChromeDOMLayout,
-    ChromeDOMNodeData,
-    BoundsListType,
+    ChromeDOMStrings, ChromeDOMDocument, ChromeDOMLayout, ChromeDOMNodeData
 ]:
-    """Parse a variety of DOM data from a 'raw' Chrome snapshot.
+    """From a 'raw' Chrome snapshot, get the different categories of the DOM.
 
     Args:
         dom (conatus.utils.browser.chrome_types.ChromeDOM): DOM of the page.
@@ -152,24 +146,28 @@ def parse_dom_nodes(
             - `document`: Document of the DOM.
             - `dom_layout`: Layout of the DOM.
             - `dom_nodes`: Nodes in the DOM.
-            - `screen_bounds`: Bounds of the screen.
 
     """
     dom_strings: ChromeDOMStrings = dom.strings
     document: ChromeDOMDocument = dom.documents[0]
     dom_layout: ChromeDOMLayout = document.layout
     dom_nodes: ChromeDOMNodeData = document.nodes
-    screen_bounds: BoundsListType = dom_layout.bounds
-    return dom_strings, document, dom_layout, dom_nodes, screen_bounds
+    return dom_strings, document, dom_layout, dom_nodes
 
 
 def get_device_pixel_ratio(width: float, dom_layout: ChromeDOMLayout) -> float:
     """Get the device pixel ratio of the page.
 
+    The device pixel ratio is the ratio between two types of pixels: CSS pixels
+    and device pixels. Playwright knows the device pixels, and the Chrome DOM
+    snapshot knows the CSS pixels. By reconciling the two, we can get the
+    device pixel ratio.
+
     Args:
-        width: The width of the page (generally obtained by Playwright's
+        width: The actual width of the page (generally obtained by Playwright's
             Page object).
-        dom_layout: Layout of the DOM.
+        dom_layout: Layout of the DOM, which will contain the screen bounds as
+            laid out in the DOM.
 
     Returns:
         float: Device pixel ratio of the page.
@@ -299,7 +297,7 @@ def create_dom_nodes(  # noqa: PLR0913, C901
     center, input_value = None, None
     is_clickable, option_selected, input_checked = False, False, False
 
-    node_type = dom_strings[dom_nodes.nodeType[index]]
+    node_type = dom_nodes.nodeType[index]
     node_name = dom_strings[dom_nodes.nodeName[index]].lower()
     node_value = (
         dom_strings[dom_nodes.nodeValue[index]].strip()
@@ -310,8 +308,7 @@ def create_dom_nodes(  # noqa: PLR0913, C901
     attributes: dict[str, str] = {}
     attrs = dom_nodes.attributes[index]
     for att1, att2 in zip(attrs[::2], attrs[1::2], strict=False):
-        # cut off long URLs
-        attributes[dom_strings[att1]] = dom_strings[att2][:100]
+        attributes[dom_strings[att1]] = dom_strings[att2]
     readable_attributes = {
         k: v
         for k, v in attributes.items()
@@ -464,7 +461,7 @@ def create_all_dom_nodes(
     Args:
         dom: DOM of the page.
         width: The width of the page (generally obtained through Playwright's
-        Page object).
+            Page object).
 
     Returns:
         A tuple containing the following:
@@ -476,9 +473,7 @@ def create_all_dom_nodes(
     Raises:
         ValueError: If the root node bounds is None.
     """
-    dom_strings, document, dom_layout, dom_nodes, screen_bounds = (
-        parse_dom_nodes(dom)
-    )
+    dom_strings, _, dom_layout, dom_nodes = get_dom_categories(dom)
     device_pixel_ratio = get_device_pixel_ratio(width, dom_layout)
     layout_node_index = flip_layout_node_index(dom_layout)
     input_value_node_index = flip_input_value_index(dom_nodes)

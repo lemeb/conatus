@@ -65,6 +65,8 @@ class Browser(BaseModel):
     # Internals
     playwright: Playwright | None = None
     instance: PlaywrightBrowser | None = None
+
+    # Context
     context: BrowserContext | None = None
 
     # Browser Config
@@ -252,7 +254,7 @@ class Browser(BaseModel):
         self.context = self.instance.new_context(**device)
         self._init_circumvention_measures()
         self.pw_page = self.context.new_page()
-        self.cdp_client = self.pw_page.context.new_cdp_session(self.pw_page)
+        self.cdp_client = self.context.new_cdp_session(self.pw_page)
         self.active = True
 
     def close(self) -> None:
@@ -450,7 +452,13 @@ class Browser(BaseModel):
                 raise ValueError(msg)
             file.write(self.last_html)
 
-    def save_dom(self, dom: ChromeDOM, *, save_raw: bool = True) -> None:
+    def save_dom(
+        self,
+        dom: ChromeDOM,
+        *,
+        save_raw: bool = True,
+        file_name: Path | None = None,
+    ) -> None:
         """Save the DOM of the page.
 
         This is useful for debugging purposes.
@@ -461,15 +469,16 @@ class Browser(BaseModel):
         Args:
             dom (ChromeDOM): The DOM to save.
             save_raw (bool): Whether to save the raw JSON data.
+            file_name (Path): The file name to save the DOM to.
         """
-        artifacts_folder = self.get_artifacts_folder()
+        if not file_name:
+            artifacts_folder = self.get_artifacts_folder()
+            file_name = Path(f"{artifacts_folder}/dom_{self.page_number}.json")
         if save_raw:
             j = json.dumps(dom.raw_dom)
         else:
             j = dom.model_dump_json(indent=4)
-        with Path.open(
-            Path(f"{artifacts_folder}/dom_{self.page_number}.json"), "w"
-        ) as file:
+        with Path.open(Path(file_name), "w") as file:
             file.write(j)
 
 
