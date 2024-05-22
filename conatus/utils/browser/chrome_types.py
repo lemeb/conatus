@@ -353,9 +353,7 @@ class ChromeDOMDocument(BaseModel):
         contentHeight: Document content height.
         documentURL: Document URL that Document node points to. Generally, this
             is the URL of the page that the DOM snapshot was taken from.
-            _Unused by the rest of the repository._
         title: Document title.
-            _Unused by the rest of the repository._
         baseURL: Base URL that Document node uses for URL completion.
             _Unused by the rest of the repository._
         contentLanguage: Contains the document's content language.
@@ -380,10 +378,10 @@ class ChromeDOMDocument(BaseModel):
     layout: ChromeDOMLayout
     contentWidth: int
     contentHeight: int
-
-    # Discarded attributes
     documentURL: int
     title: int
+
+    # Discarded attributes
     baseURL: int
     contentLanguage: int
     encodingName: int
