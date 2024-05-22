@@ -1,4 +1,18 @@
-"""Different node classes."""
+"""A few classes that are representations for underlying HTML nodes.
+
+The three classes are :
+
+* `DOMNode`: The main class that represents a node in the DOM. It is largely
+  derived from [`ChromeDOMNodeData`](
+    chrome_types.md#conatus.utils.browser.chrome_types.ChromeDOMNodeData), but
+  is cleaner and is packaged as a tree structure.
+
+* `NodeRef`: A class that is used to disambiguate between different nodes in
+  the HTML. It is meant to be read from, and written to, YAML files.
+
+* `NodeTypeEnum`: An enum that represents the `nodeType` attribute of a DOM
+  node. It's a little nerdy, but can be useful when traversing the DOM.
+"""
 
 from enum import IntEnum
 from typing import Optional
@@ -15,6 +29,8 @@ class NodeTypeEnum(IntEnum):
     """`nodeType` enum.
 
     This is a representation of the `nodeType` attribute of a DOM node.
+    `nodeType` can be something like an Element, an Attribute, a Text node,
+    a Document node, etc. Not all nodes are created equal.
 
     More information on `nodeType` can be found on the
     [MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/API/Node/nodeType).
@@ -63,53 +79,64 @@ class NodeRef(BaseModel):
 class DOMNode(BaseModel):
     """Node in the DOM.
 
-    This class is a workhorse for HTML processing.
+    This class is a workhorse for HTML processing. It is meant to be the primary
+    interface for developers. It is a tree structure that is derived from
+    [`ChromeDOMNodeData`](
+    chrome_types.md#conatus.utils.browser.chrome_types.ChromeDOMNodeData).
 
-    Attributes:
+    Attributes: Attributes specific to `DOMNode`:
         index: Index of the node in the DOM.
         parent_node: Parent node of the current node.
-        parentId: ID of the parent node.
-        nodeType: `nodeType` of the node.
-            _See [`NodeTypeEnum`](node_types.md#conatus.utils.browser.nodes.NodeTypeEnum)._
-        nodeName: `nodeName` of the node.
-            _See [`ChromeDOMNodeData`](chrome_types.md#conatus.utils.browser.chrome_types.ChromeDOMNodeData)._
-        nodeValue: `nodeValue` of the node.
-            _See [`ChromeDOMNodeData`](chrome_types.md#conatus.utils.browser.chrome_types.ChromeDOMNodeData)._
-        backendNodeId: A more stable ID for the node.
-            _See [`ChromeDOMNodeData`](chrome_types.md#conatus.utils.browser.chrome_types.ChromeDOMNodeData)._
-        attributes: Attributes of an Element node.
-            _See [`ChromeDOMNodeData`](chrome_types.md#conatus.utils.browser.chrome_types.ChromeDOMNodeData._
+        children: Children of the node.
         readable_attributes: Readable attributes of the node.
         bounds: Bounds of the node.
         center: Center of the node.
-        inputValue: Input value of the node.
-        inputChecked: Whether the input is checked.
-        isClickable: Whether the node is clickable.
-        optionSelected: Whether the option is selected.
-        children: Children of the node.
         llm_id: ID of the node in the LLM.
         node_ref: The `NodeRef` representation of the node.
+
+    Attributes: Attributes inherited from `ChromeDOMNodeData`:
+        node_type: `nodeType` of the node.
+            _See [`NodeTypeEnum`](node_types.md#conatus.utils.browser.nodes.NodeTypeEnum)._
+        node_name: `nodeName` of the node.
+            _See [`ChromeDOMNodeData`](
+            chrome_types.md#conatus.utils.browser.chrome_types.ChromeDOMNodeData)_.
+        node_value: `nodeValue` of the node.
+            _See [`ChromeDOMNodeData`](
+            chrome_types.md#conatus.utils.browser.chrome_types.ChromeDOMNodeData)_.
+        attributes: Attributes of an Element node.
+            _See [`ChromeDOMNodeData`](
+            chrome_types.md#conatus.utils.browser.chrome_types.ChromeDOMNodeData)_.
+        input_value: Input value of the node (if input node).
+            _See [`ChromeDOMNodeData`](
+            chrome_types.md#conatus.utils.browser.chrome_types.ChromeDOMNodeData)_.
+        input_checked: Whether the input is checked.
+            _See [`ChromeDOMNodeData`](
+            chrome_types.md#conatus.utils.browser.chrome_types.ChromeDOMNodeData)_.
+        is_clickable: Whether the node is clickable.
+            _See [`ChromeDOMNodeData`](
+            chrome_types.md#conatus.utils.browser.chrome_types.ChromeDOMNodeData)_.
+        option_selected: Whether the option is selected.
+            _See [`ChromeDOMNodeData`](
+            chrome_types.md#conatus.utils.browser.chrome_types.ChromeDOMNodeData)_.
     """  # noqa: E501
 
     index: int
 
     # Parent node
     parent_node: Optional["DOMNode"]
-    parentId: int | None
 
     # Standard DOM node properties
-    nodeType: NodeTypeEnum
-    nodeName: str
-    nodeValue: str | None
-    backendNodeId: int
+    node_type: NodeTypeEnum
+    node_name: str
+    node_value: str | None
     attributes: dict[str, str]
     readable_attributes: dict[str, str]
     bounds: BoundsType | None
     center: tuple[int, int] | None
-    inputValue: str | None
-    inputChecked: bool
-    isClickable: bool
-    optionSelected: bool
+    input_value: str | None
+    input_checked: bool
+    is_clickable: bool
+    option_selected: bool
     children: list["DOMNode"]
     llm_id: int | None
     node_ref: NodeRef
@@ -126,23 +153,23 @@ class DOMNode(BaseModel):
         Returns:
             str: The string representation of the node.
         """
-        if self.nodeName == "#text":
-            return " " * indent + (self.nodeValue or "")
+        if self.node_name == "#text":
+            return " " * indent + (self.node_value or "")
 
         attr_str = " ".join(
             [f'{k}="{v}"' for k, v in self.readable_attributes.items()]
         )
         attr_str = " " + attr_str if attr_str else ""
-        open_tag = f"<{self.nodeName}{attr_str}>"
-        close_tag = f"</{self.nodeName}>"
+        open_tag = f"<{self.node_name}{attr_str}>"
+        close_tag = f"</{self.node_name}>"
 
         if len(self.children) == 0:
             return (" " * indent + open_tag) + (
-                close_tag if self.nodeName not in VOID_ELEMENTS else ""
+                close_tag if self.node_name not in VOID_ELEMENTS else ""
             )
 
         # special case for elements with only one text child -> one-line element
-        if len(self.children) == 1 and self.children[0].nodeName == "#text":
+        if len(self.children) == 1 and self.children[0].node_name == "#text":
             return (
                 (" " * indent + open_tag)
                 + self.children[0].__repr__()

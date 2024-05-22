@@ -83,7 +83,7 @@ from pydantic import BaseModel
 
 from conatus.utils.browser.nodes import BoundsType, NodeTypeEnum
 
-BoundsListType = list[BoundsType]
+_BoundsListType = list[BoundsType]
 """ List of bounds of nodes. """
 
 ChromeDOMStrings = list[str]
@@ -137,6 +137,9 @@ class ChromeDOMIndexNoValue(BaseModel):
     index: list[int]
 
 
+# TODO (lemeb): Worth reconsidering some of the discarding choices here,
+# in particular backendNodeId and textValue.
+# CTUS-8
 class ChromeDOMNodeData(BaseModel):
     """Chrome DOM node data. It stores the data of all nodes in the DOM.
 
@@ -175,8 +178,6 @@ class ChromeDOMNodeData(BaseModel):
             value is a reference to `ChromeDOM.strings`.
             For more information, see [MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/API/Node/nodeValue).
             _Might contain `-1`s._
-        backendNodeId: A more stable ID for the node. For more information, see
-            [DevTools Protocol GitHub](https://github.com/WICG/devtools-protocol/issues/9)
         attributes: Attributes of an Element node. It's a list that is necessary
             of an even length. Each pair of elements is a key-value pair.
         inputValue: Only for input elements: input's associated text value. The
@@ -186,6 +187,9 @@ class ChromeDOMNodeData(BaseModel):
         isClickable: Whether this DOM node responds to mouse clicks.
         shadowRootType: Type of the shadow root the Node is in. For more
             information, see [MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/API/Node/shadowRoot).
+            _Discarded by [`DOMNode`](node_types.md#conatus.utils.browser.nodes.DOMNode)._
+        backendNodeId: A more stable ID for the node. For more information, see
+            [DevTools Protocol GitHub](https://github.com/WICG/devtools-protocol/issues/9)
             _Discarded by [`DOMNode`](node_types.md#conatus.utils.browser.nodes.DOMNode)._
         textValue: Only set for textarea elements, contains the text value. The
             value is a reference to `ChromeDOM.strings`.
@@ -206,7 +210,6 @@ class ChromeDOMNodeData(BaseModel):
     nodeType: list[NodeTypeEnum]
     nodeName: list[int]
     nodeValue: list[int]
-    backendNodeId: list[int]
     attributes: list[list[int]]
     inputValue: ChromeDOMIndexValue
     inputChecked: ChromeDOMIndexNoValue
@@ -215,6 +218,7 @@ class ChromeDOMNodeData(BaseModel):
 
     # Discarded by DOMNode
     shadowRootType: ChromeDOMIndexValue
+    backendNodeId: list[int]
     textValue: ChromeDOMIndexValue
     contentDocumentIndex: ChromeDOMIndexValue
     pseudoType: ChromeDOMIndexValue
@@ -289,7 +293,7 @@ class ChromeDOMLayout(BaseModel):
     """
 
     nodeIndex: list[int]
-    bounds: BoundsListType
+    bounds: _BoundsListType
 
     # Discarded attributes
     styles: list[list[int]]
@@ -325,7 +329,7 @@ class ChromeDOMTextBoxes(BaseModel):
     """
 
     layoutIndex: list[int]
-    bounds: BoundsListType
+    bounds: _BoundsListType
     start: list[int]
     length: list[int]
 

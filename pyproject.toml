@@ -61,7 +61,6 @@ ignore = [
 # in particular because we import data that has attributes
 # in camelcase (ChromeDOM snapshots in particular)
 'conatus/utils/browser/chrome_types.py' = ["N815"]
-'conatus/utils/browser/nodes.py' = ["N815"]
 
 [tool.pyright]
 venvPath = "."

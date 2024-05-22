@@ -264,7 +264,7 @@ def create_dom_nodes(  # noqa: PLR0913, C901
     # CTUS-7
     # We could split this function into smaller functions, but
     # I'm not sure if that would make it more readable.
-    dom_nodes: ChromeDOMNodeData,
+    dom_node_data: ChromeDOMNodeData,
     dom_layout: ChromeDOMLayout,
     dom_strings: ChromeDOMStrings,
     layout_node_index: dict[int, int],
@@ -277,7 +277,7 @@ def create_dom_nodes(  # noqa: PLR0913, C901
     """Create DOM nodes.
 
     Args:
-        dom_nodes: Nodes in the DOM.
+        dom_node_data: Nodes in the DOM.
         dom_layout: Layout of the DOM.
         dom_strings: Strings in the DOM.
         layout_node_index: Flipped index of the node index.
@@ -297,16 +297,15 @@ def create_dom_nodes(  # noqa: PLR0913, C901
     center, input_value = None, None
     is_clickable, option_selected, input_checked = False, False, False
 
-    node_type = dom_nodes.nodeType[index]
-    node_name = dom_strings[dom_nodes.nodeName[index]].lower()
+    node_type = dom_node_data.nodeType[index]
+    node_name = dom_strings[dom_node_data.nodeName[index]].lower()
     node_value = (
-        dom_strings[dom_nodes.nodeValue[index]].strip()
-        if dom_nodes.nodeValue[index] >= 0
+        dom_strings[dom_node_data.nodeValue[index]].strip()
+        if dom_node_data.nodeValue[index] >= 0
         else None
     )
-    backend_node_id = dom_nodes.backendNodeId[index]
     attributes: dict[str, str] = {}
-    attrs = dom_nodes.attributes[index]
+    attrs = dom_node_data.attributes[index]
     for att1, att2 in zip(attrs[::2], attrs[1::2], strict=False):
         attributes[dom_strings[att1]] = dom_strings[att2]
     readable_attributes = {
@@ -324,32 +323,30 @@ def create_dom_nodes(  # noqa: PLR0913, C901
             int(bounds[0] + bounds[2] / 2),
             int(bounds[1] + bounds[3] / 2),
         )
-    if index in dom_nodes.isClickable.index:
+    if index in dom_node_data.isClickable.index:
         is_clickable = True
     if index in input_value_node_index:
-        v = dom_nodes.inputValue.value[input_value_node_index[index]]
+        v = dom_node_data.inputValue.value[input_value_node_index[index]]
         input_value = dom_strings[v] if v >= 0 else ""
-    if index in dom_nodes.optionSelected.index:
+    if index in dom_node_data.optionSelected.index:
         option_selected = True
-    if index in dom_nodes.inputChecked.index:
+    if index in dom_node_data.inputChecked.index:
         input_checked = True
 
     node = DOMNode(
         index=index,
         parent_node=parent_node,
-        parentId=parent_node.index if parent_node else None,
-        nodeType=node_type,
-        nodeName=node_name,
-        nodeValue=node_value,
-        backendNodeId=backend_node_id,
+        node_type=node_type,
+        node_name=node_name,
+        node_value=node_value,
         attributes=attributes,
         readable_attributes=readable_attributes,
         bounds=bounds,
         center=center,
-        inputValue=input_value,
-        inputChecked=input_checked,
-        isClickable=is_clickable,
-        optionSelected=option_selected,
+        input_value=input_value,
+        input_checked=input_checked,
+        is_clickable=is_clickable,
+        option_selected=option_selected,
         children=[],
         llm_id=None,
         node_ref=NodeRef(
@@ -367,11 +364,13 @@ def create_dom_nodes(  # noqa: PLR0913, C901
     nodes.append(node)
 
     child_indices = [
-        i for i, parent in enumerate(dom_nodes.parentIndex) if parent == index
+        i
+        for i, parent in enumerate(dom_node_data.parentIndex)
+        if parent == index
     ]
     for child_index in child_indices:
         child_nodes, _ = create_dom_nodes(
-            dom_nodes,
+            dom_node_data,
             dom_layout,
             dom_strings,
             layout_node_index,
@@ -423,12 +422,12 @@ def find_interactive_elements(
     # snapshot actually says.
     # CTUS-5
     clickable = (
-        node.nodeName in CLICKABLE_ELEMENTS
-        and node.isClickable
+        node.node_name in CLICKABLE_ELEMENTS
+        and node.is_clickable
         and node.center is not None
-    ) or (node.nodeName == "input" and node.isClickable)
+    ) or (node.node_name == "input" and node.is_clickable)
 
-    inputable = node.nodeName in INPUT_ELEMENTS or node.inputValue is not None
+    inputable = node.node_name in INPUT_ELEMENTS or node.input_value is not None
 
     visible = node.on_screen(
         root_bounds
