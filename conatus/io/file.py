@@ -104,9 +104,7 @@ class FileWriter(BaseModel):
         elif isinstance(data, BytesIO | StringIO):
             content = data.read()
         else:
-            msg = f"Unsupported data type: {type(data)}."
-            logger.exception(msg)
-            raise TypeError(msg)
+            content = bytes(data)
         mode = "wb" if isinstance(data, BytesIO | bytes) else "w"
         folder = (
             self.log_folder
