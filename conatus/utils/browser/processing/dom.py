@@ -16,18 +16,18 @@ from playwright.sync_api._generated import (
     CDPSession,
 )
 
-from conatus.utils.browser2.dom_types.chrome import (
+from conatus.utils.browser.dom_types.chrome import (
     ChromeDOM,
     ChromeDOMDocument,
     ChromeDOMLayout,
     ChromeDOMNodeData,
     ChromeDOMStrings,
 )
-from conatus.utils.browser2.dom_types.html_elements import (
+from conatus.utils.browser.dom_types.html_elements import (
     CLICKABLE_ELEMENTS,
     INPUT_ELEMENTS,
 )
-from conatus.utils.browser2.dom_types.nodes import BoundsType, DOMNode, NodeRef
+from conatus.utils.browser.dom_types.nodes import BoundsType, DOMNode, NodeRef
 
 
 def get_raw_chrome_dom(client: CDPSession) -> dict:

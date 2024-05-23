@@ -6,9 +6,9 @@ from typing import Any
 
 import yaml
 
-from conatus.utils.browser2 import Browser
-from conatus.utils.browser2.dom_types.nodes import BoundsType, DOMNode, NodeRef
-from conatus.utils.browser2.step import Step
+from conatus.utils.browser import Browser
+from conatus.utils.browser.dom_types.nodes import BoundsType, DOMNode, NodeRef
+from conatus.utils.browser.step import Step
 
 logger = logging.getLogger("conatus")
 

@@ -17,16 +17,16 @@ from playwright.sync_api._generated import (
 )
 from pydantic import BaseModel
 
-from conatus.utils.browser2.artifacts import StepArtifacts
-from conatus.utils.browser2.config import BrowserConfig
-from conatus.utils.browser2.dom_types.nodes import DOMNode
-from conatus.utils.browser2.processing.dom import (
+from conatus.utils.browser.artifacts import StepArtifacts
+from conatus.utils.browser.config import BrowserConfig
+from conatus.utils.browser.dom_types.nodes import DOMNode
+from conatus.utils.browser.processing.dom import (
     create_all_dom_nodes,
     get_chrome_dom,
     get_page_title,
     get_page_url,
 )
-from conatus.utils.browser2.processing.screenshot import get_screenshots
+from conatus.utils.browser.processing.screenshot import get_screenshots
 
 logger = logging.getLogger("conatus")
 

@@ -5,6 +5,8 @@ We also use Pydantic, so that the user can pass a dictionary of
 configuration values and we can validate them.
 """
 
+from typing import Any
+
 from pydantic import BaseModel
 
 DEFAULT_SAVE_SCREENSHOT = False
@@ -89,7 +91,7 @@ class BrowserConfig(BaseModel):
     page: PageConfig = PageConfig()
     step: StepConfig = StepConfig()
 
-    def __init__(self, data_as_dict: dict | None = None) -> None:
+    def __init__(self, data_as_dict: dict[str, Any] | None = None) -> None:
         """Initialize the configuration.
 
         Args:

@@ -15,7 +15,7 @@ from typing import Any, get_args
 import pytest
 from pydantic import BaseModel, ValidationError
 
-from conatus.utils.browser2.config import BrowserConfig
+from conatus.utils.browser.config import BrowserConfig
 
 logger = logging.getLogger("conatus")
 

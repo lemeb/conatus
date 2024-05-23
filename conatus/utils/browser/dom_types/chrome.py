@@ -81,7 +81,7 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from conatus.utils.browser2.dom_types.nodes import BoundsType, NodeTypeEnum
+from conatus.utils.browser.dom_types.nodes import BoundsType, NodeTypeEnum
 
 _BoundsListType = list[BoundsType]
 """ List of bounds of nodes. """

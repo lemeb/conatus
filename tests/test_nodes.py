@@ -17,13 +17,13 @@ from pathlib import Path
 
 import pytest
 
-from conatus.utils.browser2.dom_types.chrome import ChromeDOM
-from conatus.utils.browser2.dom_types.nodes import DOMNode
-from conatus.utils.browser2.processing.dom import (
+from conatus.utils.browser.dom_types.chrome import ChromeDOM
+from conatus.utils.browser.dom_types.nodes import DOMNode
+from conatus.utils.browser.processing.dom import (
     create_all_dom_nodes,
     get_chrome_dom_from_json,
 )
-from conatus.utils.browser2.processing.draw import (
+from conatus.utils.browser.processing.draw import (
     NodeInputClick,
     get_input_click_nodes,
     html_description_for_llm,

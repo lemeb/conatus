@@ -75,9 +75,9 @@ def test_write_file_pillow_image() -> None:
     assert (recurring_writer.run_folder / "log" / random_name).exists()
 
 
-def test_write_file_bytesio() -> None:
+def test_write_file_bytes_io() -> None:
     """Test writing a file."""
-    random_name = f"test_bytesio{secrets.token_urlsafe(3)}.txt"
+    random_name = f"test_bytes_io{secrets.token_urlsafe(3)}.txt"
     data = b"Hello world"
     buffer = io.BytesIO(data)
     recurring_writer.write(buffer, random_name)
@@ -85,9 +85,9 @@ def test_write_file_bytesio() -> None:
     assert (recurring_writer.run_folder / "log" / random_name).exists()
 
 
-def test_write_file_stringio() -> None:
+def test_write_file_string_io() -> None:
     """Test writing a file."""
-    random_name = f"test_stringio{secrets.token_urlsafe(3)}.txt"
+    random_name = f"test_string_io{secrets.token_urlsafe(3)}.txt"
     data = "Hello world"
     buffer = io.StringIO(data)
     recurring_writer.write(buffer, random_name)

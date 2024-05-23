@@ -27,8 +27,8 @@ from playwright.sync_api._generated import (
 )
 from pydantic import BaseModel
 
-from conatus.utils.browser2.browser import Browser
-from conatus.utils.browser2.config import BrowserConfig
+from conatus.utils.browser.browser import Browser
+from conatus.utils.browser.config import BrowserConfig
 
 
 class SimpleBrowser(BaseModel):

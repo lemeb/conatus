@@ -60,8 +60,7 @@ ignore = [
 # We allow for camel case on a case-by-case basis (hope you appreciate the pun)
 # in particular because we import data that has attributes
 # in camelcase (ChromeDOM snapshots in particular)
-'conatus/utils/browser/_chrome_types.py' = ["N815"]
-'conatus/utils/browser2/dom_types/chrome.py' = ["N815"]
+'conatus/utils/browser/dom_types/chrome.py' = ["N815"]
 
 [tool.pyright]
 venvPath = "."

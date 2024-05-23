@@ -1,7 +1,7 @@
 """Pre-loaded browsing actions."""
 
 from conatus.actions import ActionIn, ActionOut, ActionParam, BaseAction
-from conatus.utils.browser2 import Browser
+from conatus.utils.browser import Browser
 
 
 class StartBrowser(BaseAction):

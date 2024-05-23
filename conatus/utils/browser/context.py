@@ -35,8 +35,8 @@ from playwright.sync_api._generated import (
 )
 from pydantic import BaseModel, ConfigDict
 
-from conatus.utils.browser2.config import BrowserConfig
-from conatus.utils.browser2.page import Page
+from conatus.utils.browser.config import BrowserConfig
+from conatus.utils.browser.page import Page
 
 logger = logging.getLogger("conatus")
 

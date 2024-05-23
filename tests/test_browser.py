@@ -6,15 +6,15 @@ from dotenv import load_dotenv
 from playwright._impl._errors import TimeoutError as PWTimeoutError
 from playwright.sync_api import sync_playwright
 
-from conatus.utils.browser2.browser import Browser
-from conatus.utils.browser2.config import BrowserConfig
-from conatus.utils.browser2.context import BrowserContext
-from conatus.utils.browser2.page import Page
-from conatus.utils.browser2.processing.draw import (
+from conatus.utils.browser.browser import Browser
+from conatus.utils.browser.config import BrowserConfig
+from conatus.utils.browser.context import BrowserContext
+from conatus.utils.browser.page import Page
+from conatus.utils.browser.processing.draw import (
     draw_nodes,
     get_input_click_nodes,
 )
-from conatus.utils.browser2.simple import SimpleBrowser
+from conatus.utils.browser.simple import SimpleBrowser
 
 logger = logging.getLogger("conatus")
 

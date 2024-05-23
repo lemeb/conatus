@@ -19,7 +19,7 @@ from typing import Optional
 
 from pydantic import BaseModel
 
-from conatus.utils.browser2.dom_types.html_elements import VOID_ELEMENTS
+from conatus.utils.browser.dom_types.html_elements import VOID_ELEMENTS
 
 BoundsType = tuple[int | float, int | float, int | float, int | float]
 """ Bounds of a node, represented as a tuple of 4 integers or floats. """

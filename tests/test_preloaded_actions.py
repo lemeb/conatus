@@ -1,6 +1,6 @@
 """Testing our preloaded actions."""
 
-from conatus.utils.browser2 import Browser
+from conatus.utils.browser import Browser
 
 headless_browser = Browser(headless=True)
 
