@@ -6,9 +6,9 @@ from typing import Any
 
 import yaml
 
-from conatus.utils.browser.browser import Browser
-from conatus.utils.browser.page_info import PageInfo
+from conatus.utils.browser2 import Browser
 from conatus.utils.browser2.dom_types.nodes import BoundsType, DOMNode, NodeRef
+from conatus.utils.browser2.step import Step
 
 logger = logging.getLogger("conatus")
 
@@ -94,7 +94,7 @@ def get_node_ref(
 
 def match_node_deterministically(
     node_ref: NodeRef,
-    page_info: PageInfo,
+    step: Step,
 ) -> tuple[list[DOMNode], str, bool]:
     """Match the node deterministically.
 
@@ -111,7 +111,7 @@ def match_node_deterministically(
 
     Args:
         node_ref: The node reference to match.
-        page_info: The PageInfo object.
+        step: The Step object.
 
     Returns:
         A tuple of the fallback nodes, the fallback attribute, and
@@ -127,7 +127,7 @@ def match_node_deterministically(
             logger.debug(f"No value for {attr}, continuing...")
             continue
         found_nodes: list[DOMNode] = []
-        for node in page_info.nodes:
+        for node in step.nodes:
             other_node_ref = node.node_ref.model_dump()
             if other_node_ref.get(attr) == value:
                 found_nodes.append(node)
@@ -222,18 +222,14 @@ def get_node(
         ValueError: If no node is found, or if there's no PageInfo to use.
     """
     winning_node: DOMNode | None = None
-    if not browser.page_info:
-        msg = "The browser has no PageInfo. We're aborting the execution."
-        logger.critical(msg)
-        raise ValueError(msg)
-    page_info = browser.page_info
+    step = browser.current_step
     # Get node at write time
     if "llm_id" in arguments:
         llm_id = int(arguments["llm_id"])
         if on == "clickables":
-            return page_info.clickable_elements[llm_id]
+            return step.clickable_elements[llm_id]
         if on == "inputables":
-            return page_info.input_elements[llm_id]
+            return step.input_elements[llm_id]
         msg = (
             "No `on` argument specified, even though you "
             "passed an `llm_id`. We're aborting the execution."
@@ -243,7 +239,7 @@ def get_node(
 
     node_ref, node_ref_id = get_node_ref(arguments)
     fallback_nodes, fallback_attr, is_winning = match_node_deterministically(
-        node_ref, page_info
+        node_ref, step
     )
     if is_winning:
         winning_node = fallback_nodes[0]
@@ -273,7 +269,7 @@ def get_node(
             "We're aborting the execution. "
             "Maybe the website changed since the recipe generation. "
             f"Node ref: {node_ref_id}; "
-            f"distance: {max_distance}; url: {page_info.url}."
+            f"distance: {max_distance}; url: {step.url}."
         )
         err = "No nodes found."
         raise ValueError(err)
