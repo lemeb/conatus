@@ -1,0 +1,53 @@
+<node id=0 clickable=True inputable=False>
+- ID: N/A
+- On Click: N/A
+- Attributes: {'class': 'button'}
+- HTML: <button class="button">
+  <span class="icon-test">
+    <::before></::before>
+  </span>
+  Test All
+</button>
+------
+<node id=1 clickable=True inputable=False>
+- ID: N/A
+- On Click: N/A
+- Attributes: {'class': 'button'}
+- HTML: <button class="button">
+  <span class="icon-add">
+    <::before></::before>
+  </span>
+  Add Input
+</button>
+------
+<node id=2 clickable=True inputable=False>
+- ID: N/A
+- On Click: N/A
+- Attributes: {'class': 'button'}
+- HTML: <button class="button">
+  <span class="icon-upload">
+    <::before></::before>
+  </span>
+  Save
+</button>
+------
+<node id=3 clickable=True inputable=True>
+- ID: N/A
+- On Click: N/A
+- Attributes: {'class': 'input-item__display-input', 'type': 'text', 'value': '\n    \n'}
+- HTML: <input class="input-item__display-input" type="text" value="
+    
+">
+------
+<node id=4 clickable=True inputable=False>
+- ID: N/A
+- On Click: N/A
+- Attributes: {'class': 'button input-item__submit-button', 'type': 'submit'}
+- HTML: <button class="button input-item__submit-button" type="submit">Test This Input</button>
+------
+<node id=5 clickable=True inputable=True>
+- ID: 1716389868932-isRequired
+- On Click: N/A
+- Attributes: {'name': 'isRequired', 'id': '1716389868932-isRequired', 'type': 'checkbox'}
+- HTML: <input name="isRequired" id="1716389868932-isRequired" type="checkbox">
+------

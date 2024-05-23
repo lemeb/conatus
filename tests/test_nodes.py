@@ -23,6 +23,11 @@ from conatus.utils.browser2.processing.dom import (
     create_all_dom_nodes,
     get_chrome_dom_from_json,
 )
+from conatus.utils.browser2.processing.draw import (
+    NodeInputClick,
+    get_input_click_nodes,
+    html_description_for_llm,
+)
 
 logger = logging.getLogger("conatus")
 
@@ -130,6 +135,13 @@ def inputtypes_com_json_file() -> Path:
 
 
 @pytest.fixture()
+def inputtypes_com_description_file() -> Path:
+    return (
+        Path(__file__).parent / "fixtures" / "inputtypes.com_html_desc_llm.txt"
+    )
+
+
+@pytest.fixture()
 def inputtypes_com_json_width() -> int:
     return 1100
 
@@ -186,6 +198,23 @@ def inputtypes_com_elements_count(
     return inputtypes_com_dom_nodes_etc[3]
 
 
+@pytest.fixture()
+def inputtypes_com_input_click_nodes(
+    inputtypes_com_input_elements: dict[int, DOMNode],
+    inputtypes_com_clickable_elements: dict[int, DOMNode],
+) -> NodeInputClick:
+    return get_input_click_nodes(
+        inputtypes_com_input_elements, inputtypes_com_clickable_elements
+    )
+
+
+@pytest.fixture()
+def inputtypes_com_html_description_for_llm(
+    inputtypes_com_input_click_nodes: NodeInputClick,
+) -> str:
+    return html_description_for_llm(inputtypes_com_input_click_nodes)
+
+
 def test_input_elements(
     inputtypes_com_input_elements: dict[int, DOMNode],
     inputtypes_input_element_data: tuple[int, dict[str, str]],
@@ -212,3 +241,13 @@ def test_elements_count(
     inputtypes_com_elements_count: int, inputtypes_element_count: int
 ) -> None:
     assert inputtypes_com_elements_count == inputtypes_element_count
+
+
+def test_html_description_for_llm(
+    inputtypes_com_html_description_for_llm: str,
+    inputtypes_com_description_file: Path,
+) -> None:
+    s = ""
+    with Path.open(inputtypes_com_description_file, "r") as f:
+        s = f.read()
+    assert s == inputtypes_com_html_description_for_llm

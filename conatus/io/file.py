@@ -103,9 +103,9 @@ class FileWriter(BaseModel):
             content = data
         elif isinstance(data, BytesIO | StringIO):
             content = data.read()
-        else:
+        else:  # In case of bytearray or memoryview
             content = bytes(data)
-        mode = "wb" if isinstance(data, BytesIO | bytes) else "w"
+        mode = "w" if isinstance(data, str | StringIO) else "wb"
         folder = (
             self.log_folder
             if output_type == OutputType.LOG

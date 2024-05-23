@@ -65,7 +65,7 @@ def test_write_file_str() -> None:
 
 def test_write_file_pillow_image() -> None:
     """Test writing a file."""
-    random_name = f"test{secrets.token_urlsafe(3)}.png"
+    random_name = f"test_pilimg{secrets.token_urlsafe(3)}.png"
     img = Image.new("RGB", (100, 100), color="red")
     buffer = io.BytesIO()
     img.save(buffer, format="PNG")
@@ -77,7 +77,7 @@ def test_write_file_pillow_image() -> None:
 
 def test_write_file_bytesio() -> None:
     """Test writing a file."""
-    random_name = f"test{secrets.token_urlsafe(3)}.txt"
+    random_name = f"test_bytesio{secrets.token_urlsafe(3)}.txt"
     data = b"Hello world"
     buffer = io.BytesIO(data)
     recurring_writer.write(buffer, random_name)
@@ -87,9 +87,25 @@ def test_write_file_bytesio() -> None:
 
 def test_write_file_stringio() -> None:
     """Test writing a file."""
-    random_name = f"test{secrets.token_urlsafe(3)}.txt"
+    random_name = f"test_stringio{secrets.token_urlsafe(3)}.txt"
     data = "Hello world"
     buffer = io.StringIO(data)
     recurring_writer.write(buffer, random_name)
     buffer.close()
+    assert (recurring_writer.run_folder / "log" / random_name).exists()
+
+
+def test_write_file_bytearray() -> None:
+    """Test writing a file."""
+    random_name = f"test_bytearray{secrets.token_urlsafe(3)}.txt"
+    data = bytearray(b"Hello world")
+    recurring_writer.write(data, random_name)
+    assert (recurring_writer.run_folder / "log" / random_name).exists()
+
+
+def test_write_file_memoryview() -> None:
+    """Test writing a file."""
+    random_name = f"test_memoryview{secrets.token_urlsafe(3)}.txt"
+    data = memoryview(b"Hello world")
+    recurring_writer.write(data, random_name)
     assert (recurring_writer.run_folder / "log" / random_name).exists()

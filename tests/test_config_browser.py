@@ -116,14 +116,10 @@ def check_recursively(
     dict_keys, model_keys = d.keys(), model.__annotations__.keys()
     # Check if the keys are the same
     if dict_keys != model_keys:
-        logger.error("ERROR")
         s += f"Mismatched keys: {dict_keys} != {model_keys}"
         return (False, s)
     for k, v in d.items():
         typ = model.__annotations__[k]
-        logger.error(f"Key: {k}, Value: {v}, Type: {typ}")
-        if k == "device_scale_factor":
-            logger.error(f"{isinstance(v, typ)}")
         if isinstance(v, dict):
             _res, _s = check_recursively(v, typ)
             res = res & _res

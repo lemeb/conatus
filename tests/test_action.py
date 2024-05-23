@@ -343,5 +343,5 @@ def test_express_action_from_other_action_class_with_wrong_class() -> None:
     with pytest.raises(TypeError, match="must be a subclass of BaseAction"):
 
         @make_action(from_action=CustomAction)  # type: ignore[arg-type]
-        def test_action(a: int, b: str) -> str:
+        def test_action(a: int, b: str) -> str:  # pragma: no branch
             return f"{a} {b}"  # pragma: no cover
