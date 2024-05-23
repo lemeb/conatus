@@ -7,8 +7,8 @@ from typing import Any
 import yaml
 
 from conatus.utils.browser.browser import Browser
-from conatus.utils.browser.nodes import BoundsType, DOMNode, NodeRef
 from conatus.utils.browser.page_info import PageInfo
+from conatus.utils.browser2.dom_types.nodes import BoundsType, DOMNode, NodeRef
 
 logger = logging.getLogger("conatus")
 

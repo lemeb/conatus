@@ -25,10 +25,16 @@ from playwright.sync_api._generated import (
 from playwright.sync_api._generated import Page as PWPage
 from pydantic import BaseModel, ConfigDict
 
-from conatus.utils.browser import crawling
-from conatus.utils.browser.chrome_types import ChromeDOM
-from conatus.utils.browser.nodes import DOMNode
 from conatus.utils.browser.page_info import PageInfo
+from conatus.utils.browser2.dom_types.chrome import ChromeDOM
+from conatus.utils.browser2.dom_types.nodes import DOMNode
+from conatus.utils.browser2.processing.dom import (
+    create_all_dom_nodes,
+    get_chrome_dom,
+    get_page_title,
+    get_page_url,
+)
+from conatus.utils.browser2.processing.screenshot import get_screenshots
 
 logger = logging.getLogger("conatus")
 
@@ -345,8 +351,8 @@ class Browser(BaseModel):
             tuple[Image.Image, str]: The screenshot and the base64 string.
         """
         pw_page = self._check_active_pw_page()
-        s_shot = crawling.screenshot_page(pw_page)
-        s_shot_b64 = crawling.get_base64_screenshot(s_shot, 1024)
+        s_shot, s_shot_b64 = get_screenshots(pw_page)
+
         return s_shot, s_shot_b64
 
     def crawl(self) -> PageInfo:
@@ -362,14 +368,14 @@ class Browser(BaseModel):
         cdp_client = self._check_active_cdp_client()
         self.page_number += 1
         screenshot, screenshot_b64 = self.screenshot_w_b64()
-        dom = crawling.get_chrome_dom(cdp_client)
+        dom = get_chrome_dom(cdp_client)
         if os.environ.get("CONATUS_MODE") == "replay":
             self.save_dom(dom)
-        title = crawling.get_page_title(dom)
-        url = crawling.get_page_url(dom)
+        title = get_page_title(dom)
+        url = get_page_url(dom)
         width = pw_page.evaluate("window.screen.width")
         nodes, input_elements, clickable_elements, elements_count = (
-            crawling.create_all_dom_nodes(dom, width)
+            create_all_dom_nodes(dom, width)
         )
         self.last_html = pw_page.content()
         # TODO (lemeb): Remove references to files, and move it to something

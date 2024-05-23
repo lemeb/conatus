@@ -1,0 +1,101 @@
+"""Configuration class for the Browser and the classes it calls.
+
+We have this class to simplify the handling of configuration values.
+We also use Pydantic, so that the user can pass a dictionary of
+configuration values and we can validate them.
+"""
+
+from pydantic import BaseModel
+
+DEFAULT_SAVE_SCREENSHOT = False
+DEFAULT_SAVE_SCREENSHOT_B64 = False
+DEFAULT_SAVE_HTML = False
+
+
+class StepConfig(BaseModel):
+    """Default configuration for the `Step` class.
+
+    Attributes:
+        save_screenshot: Whether to save a screenshot of the page.
+        save_screenshot_b64: Whether to save a base64 encoded screenshot of the
+            page.
+        save_html: Whether to save the HTML of the page.
+    """
+
+    save_screenshot: bool = DEFAULT_SAVE_SCREENSHOT
+    save_screenshot_b64: bool = DEFAULT_SAVE_SCREENSHOT_B64
+    save_html: bool = DEFAULT_SAVE_HTML
+
+
+DEFAULT_HARD_TIMEOUT = 20000
+DEFAULT_SOFT_TIMEOUT = 10000
+DEFAULT_TIME_DELTA = 0.5
+DEFAULT_STABILITY_THRESHOLD = 0.99
+
+
+class PageConfig(BaseModel):
+    """Default configuration for the `Page` class.
+
+    Attributes:
+        hard_timeout: The hard timeout for the page, as encoded in Playwright.
+        soft_timeout: The soft timeout for the page, which is a looser
+            constraint that we manage.
+        time_delta: The time delta at which we check for page stability.
+        stability_threshold: The threshold for page stability. We consider the
+            page stable if the DOM hasn't changed for this amount of time.
+    """
+
+    hard_timeout: int = DEFAULT_HARD_TIMEOUT
+    soft_timeout: int = DEFAULT_SOFT_TIMEOUT
+    time_delta: float = DEFAULT_TIME_DELTA
+    stability_threshold: float = DEFAULT_STABILITY_THRESHOLD
+
+
+DEFAULT_VIEWPORT = (1100, 700)
+DEFAULT_SCALE_F = 1.0
+DEFAULT_DEVICE_TYPE = "Desktop Chrome HiDPI"
+
+
+class BrowserContextConfig(BaseModel):
+    """Default configuration for the `BrowserContext` class.
+
+    Attributes:
+        initial_viewport: The initial size of the viewport. Can be configured
+            with "viewport" in the options.
+        device_scale_factor: The device scale factor.
+        device_type: The device type.
+    """
+
+    initial_viewport: tuple[int, int] = DEFAULT_VIEWPORT
+    device_scale_factor: int | float = DEFAULT_SCALE_F
+    device_type: str = DEFAULT_DEVICE_TYPE
+
+
+DEFAULT_HEADLESS = True
+
+
+class BrowserConfig(BaseModel):
+    """Default configuration for the `Browser` class.
+
+    Attributes:
+        headless: Whether to run the browser in headless mode.
+        context_cfg: The configuration of `BrowserContext`.
+        page_cfg: The configuration of `Page`.
+        step_cfg: The configuration of `Step`.
+    """
+
+    headless: bool = DEFAULT_HEADLESS
+    context: BrowserContextConfig = BrowserContextConfig()
+    page: PageConfig = PageConfig()
+    step: StepConfig = StepConfig()
+
+    def __init__(self, data_as_dict: dict | None = None) -> None:
+        """Initialize the configuration.
+
+        Args:
+            data_as_dict (dict, optional): The configuration as a dictionary.
+                Defaults to None.
+        """
+        if data_as_dict is None:
+            data_as_dict = {}
+        super().__init__(**data_as_dict)

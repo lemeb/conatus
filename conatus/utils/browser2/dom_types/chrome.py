@@ -47,8 +47,8 @@ browser.save_dom(dom, file_name=file_name)
 
 The `ChromeDOM` class is a representation of the Chrome DOM snapshot, but we
 tend not to use it directly. Instead, we use the `DOMNode` class, which is a
-simplification of the `ChromeDOM` class. See [**DOMNode**](node_types.md) for
-more information.
+simplification of the `ChromeDOM` class. See [**`DOMNode`**](
+node_types.md#conatus.utils.browser.dom.nodes.DOMNode) for more information.
 
 ## A note on references and `-1`s
 
@@ -81,7 +81,7 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from conatus.utils.browser.nodes import BoundsType, NodeTypeEnum
+from conatus.utils.browser2.dom_types.nodes import BoundsType, NodeTypeEnum
 
 _BoundsListType = list[BoundsType]
 """ List of bounds of nodes. """
@@ -153,10 +153,10 @@ class ChromeDOMNodeData(BaseModel):
       the key is the index of the node in the DOM (corresponding to the index in
       the lists). Examples of such lists include `inputValue`. For more
       information, see the class [`ChromeDOMIndexValue`](
-        chrome_types.md#conatus.utils.browser.chrome_types.ChromeDOMIndexValue).
+        chrome_types.md#conatus.utils.browser.dom.chrome_types.ChromeDOMIndexValue).
     * List of indices, which store the index of the nodes in the DOM. Examples
       of such lists include `inputChecked`. For more information, see the class
-      [`ChromeDOMIndexNoValue`](chrome_types.md#conatus.utils.browser.chrome_types.ChromeDOMIndexNoValue).
+      [`ChromeDOMIndexNoValue`](chrome_types.md#conatus.utils.browser.dom.chrome_types.ChromeDOMIndexNoValue).
 
     As a general note: attributes are imported directly from the Chrome DevTools
     Protocol. Not all attributes are used. You might want to refer
@@ -170,7 +170,7 @@ class ChromeDOMNodeData(BaseModel):
     Attributes:
         parentIndex: Parent node index.
         nodeType: Type of the node.
-            _See [`NodeTypeEnum`](node_types.md#conatus.utils.browser.nodes.NodeTypeEnum)._
+            _See [`NodeTypeEnum`](node_types.md#conatus.utils.browser.dom.nodes.NodeTypeEnum)._
         nodeName: Name of the node. The value is a reference to
             `ChromeDOM.strings`.
             For more information, see [MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/API/Node/nodeName).
@@ -187,23 +187,23 @@ class ChromeDOMNodeData(BaseModel):
         isClickable: Whether this DOM node responds to mouse clicks.
         shadowRootType: Type of the shadow root the Node is in. For more
             information, see [MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/API/Node/shadowRoot).
-            _Discarded by [`DOMNode`](node_types.md#conatus.utils.browser.nodes.DOMNode)._
+            _Discarded by [`DOMNode`](node_types.md#conatus.utils.browser.dom.nodes.DOMNode)._
         backendNodeId: A more stable ID for the node. For more information, see
             [DevTools Protocol GitHub](https://github.com/WICG/devtools-protocol/issues/9)
-            _Discarded by [`DOMNode`](node_types.md#conatus.utils.browser.nodes.DOMNode)._
+            _Discarded by [`DOMNode`](node_types.md#conatus.utils.browser.dom.nodes.DOMNode)._
         textValue: Only set for textarea elements, contains the text value. The
             value is a reference to `ChromeDOM.strings`.
-            _Discarded by [`DOMNode`](node_types.md#conatus.utils.browser.nodes.DOMNode)._
+            _Discarded by [`DOMNode`](node_types.md#conatus.utils.browser.dom.nodes.DOMNode)._
         contentDocumentIndex: Index of document in the list of snapshot docs.
-            _Discarded by [`DOMNode`](node_types.md#conatus.utils.browser.nodes.DOMNode)._
+            _Discarded by [`DOMNode`](node_types.md#conatus.utils.browser.dom.nodes.DOMNode)._
         pseudoType: Type of a pseudo element node.
-            _Discarded by [`DOMNode`](node_types.md#conatus.utils.browser.nodes.DOMNode)._
+            _Discarded by [`DOMNode`](node_types.md#conatus.utils.browser.dom.nodes.DOMNode)._
         pseudoIdentifier: Pseudo element identifier for this node.
-            _Discarded by [`DOMNode`](node_types.md#conatus.utils.browser.nodes.DOMNode)._
+            _Discarded by [`DOMNode`](node_types.md#conatus.utils.browser.dom.nodes.DOMNode)._
         currentSourceURL: The selected url for nodes with a srcset attribute.
-            _Discarded by [`DOMNode`](node_types.md#conatus.utils.browser.nodes.DOMNode)._
+            _Discarded by [`DOMNode`](node_types.md#conatus.utils.browser.dom.nodes.DOMNode)._
         originURL: The url of the script (if any) that generates this node.
-            _Discarded by [`DOMNode`](node_types.md#conatus.utils.browser.nodes.DOMNode)._
+            _Discarded by [`DOMNode`](node_types.md#conatus.utils.browser.dom.nodes.DOMNode)._
     """  # noqa: E501
 
     parentIndex: list[int]
@@ -400,7 +400,7 @@ class ChromeDOM(BaseModel):
     and a list of "strings" (e.g. text data). Many "documents" reference the
     strings in the "strings" list. For more detail, in particular to the
     node structure, see the class
-    [`ChromeDOMNodeData`](chrome_types.md#conatus.utils.browser.chrome_types.ChromeDOMNodeData).
+    [`ChromeDOMNodeData`](chrome_types.md#conatus.utils.browser.dom.chrome_types.ChromeDOMNodeData).
 
     As a general note: attributes are imported directly from the Chrome DevTools
     Protocol. Not all attributes are used. You might want to refer

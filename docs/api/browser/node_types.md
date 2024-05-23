@@ -1,4 +1,4 @@
-::: conatus.utils.browser.nodes
+::: conatus.utils.browser.dom.nodes
     options:
         inherited_members: true
         members:

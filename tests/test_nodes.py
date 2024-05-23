@@ -17,12 +17,12 @@ from pathlib import Path
 
 import pytest
 
-from conatus.utils.browser.chrome_types import ChromeDOM
-from conatus.utils.browser.crawling import (
+from conatus.utils.browser2.dom_types.chrome import ChromeDOM
+from conatus.utils.browser2.dom_types.nodes import DOMNode
+from conatus.utils.browser2.processing.dom import (
     create_all_dom_nodes,
     get_chrome_dom_from_json,
 )
-from conatus.utils.browser.nodes import DOMNode
 
 logger = logging.getLogger("conatus")
 

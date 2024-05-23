@@ -20,9 +20,15 @@ functions:
 # TODO (lemeb): Support popups from a root page in `SimpleBrowser`.
 # CTUS-9
 
+from typing import Any
+
+from playwright.sync_api._generated import (
+    Playwright,
+)
 from pydantic import BaseModel
 
-from conatus.utils.browser.full import Browser
+from conatus.utils.browser2.browser import Browser
+from conatus.utils.browser2.config import BrowserConfig
 
 
 class SimpleBrowser(BaseModel):
@@ -30,9 +36,25 @@ class SimpleBrowser(BaseModel):
 
     b: Browser
 
-    def __init__(self, *, headless: bool = True) -> None:
-        """Initialize the simple browser."""
-        b = Browser(headless=headless)
+    def __init__(
+        self,
+        *,
+        options: dict[str, dict[str, Any]] = {},  # noqa: B006
+        # I promise we'll be a good steward of this mutable dict.
+        headless: bool = True,
+        pw: Playwright | None = None,
+    ) -> None:
+        """Initialize the simple browser.
+
+        Args:
+            options: The options for the browser, browser contexts, and pages.
+                See the [`Browser`](
+                browser.md#conatus.utils.browser.browser.Browser) class for more
+                information.
+            headless: Whether to run the browser in headless mode.
+            pw: The Playwright instance, if already initialized.
+        """
+        b = Browser(headless=headless, pw=pw, config=BrowserConfig(options))
         super().__init__(b=b)
 
     def goto(self, url: str) -> None:
@@ -46,9 +68,3 @@ class SimpleBrowser(BaseModel):
     def close(self) -> None:
         """Close the browser."""
         self.b.close()
-
-
-if __name__ == "__main__":
-    sb = SimpleBrowser(headless=False)
-    sb.goto("https://example.com")
-    sb.close()

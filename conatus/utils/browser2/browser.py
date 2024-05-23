@@ -1,0 +1,187 @@
+"""Browser instance module.
+
+The original implementation of the browser was inspired by [Globot](
+https://github.com/Globe-Engineer/globot) and [WebVoyager](
+https://github.com/minorjerry/webvoyager). Thanks to them.
+
+## Mapping the Playwright hierarchy to the Conatus browser classes
+
+A `Browser` module is essentially a wrapper around Playwright. To
+understand how `Browser` works, it is essential to do a little primer on
+the architecture of Playwright, and especially the hierarchy of its
+abstractions:
+
+* A **Playwright instance** controls one or multiple browser instances.
+  Playwright can launch a Chrome browser, a Webkit browser, and a second
+  Chromium browser, if it so wishes. _Important: we don't do that here. We only
+  use one browser at a time._
+
+  * The equivalent of the Playwright instance in Conatus is the [`Browser`](
+    browser.md#conatus.utils.browser.browser.Browser) class.
+
+* A **Playwright browser instance** controls one or multiple browser contexts.
+  Think of it as having one normal Chrome window, and one incognito Chrome
+  window.
+
+  * The Conatus equivalent of a Playwright browser instance is still the
+  [`Browser`](browser.md#conatus.utils.browser.browser.Browser) class.
+
+* A **Playwright browser context** controls one or multiple pages. Think of a
+  page as one tab in the browser.
+
+  * The Conatus equivalent of a Playwright browser context is
+  [`BrowserContext`](
+  browser_context.md#conatus.utils.browser.context.BrowserContext)
+  class, which encapsulates the Playwright `BrowserContext`, and adds some extra
+  functionality.
+
+* And so a **Playwright page** is the lowest level of abstraction in Playwright.
+
+  * We keep track of each page in the [`Page`](
+  page.md#conatus.utils.browser.page.Page) class, which encapsulates the
+  Playwright `Page`, and adds some extra functionality.
+
+* We implement one additional class: [`Step`](
+  step.md#conatus.utils.browser.step.Step). We think of every time a page
+  changes as a step. This class keeps track of static information at every load,
+  such as screenshots, the HTML data, etc.
+
+  * A related class is [`StepArtifacts`](
+    step.md#conatus.utils.browser.artifacts.StepArtifacts), which keeps track of
+    the various saveable artifacts related to a page.
+
+This might sound like a lot. In fact, most of the time, you will only want to
+use the [`SimpleBrowser`](
+simple_browser.md#conatus.utils.browser.simple.SimpleBrowser) class, which
+provides a simpler interface to the browser (albeit with a few constraints).
+"""
+
+import logging
+from typing import Any
+
+from playwright.sync_api import sync_playwright
+from playwright.sync_api._generated import Browser as PlaywrightBrowser
+from playwright.sync_api._generated import (
+    Playwright,
+)
+from pydantic import BaseModel, ConfigDict
+
+from conatus.io.file import FileWriter
+from conatus.utils.browser2.config import BrowserConfig
+from conatus.utils.browser2.context import BrowserContext
+from conatus.utils.browser2.page import Page
+from conatus.utils.browser2.step import Step
+
+logger = logging.getLogger("conatus")
+
+
+DEFAULT_HEADLESS = True
+
+
+class Browser(BaseModel):
+    """Browser instance module.
+
+    Attributes:
+        headless: Whether to run the browser in headless mode.
+        pw: The Playwright instance.
+        instance: The Playwright browser instance.
+        config: The configuration of the browser.
+        contexts: The browser context.
+        pw_provided: Whether the Playwright instance was provided.
+        writer: The file writer that handles writing logs and outputs.
+        config: The `BrowserConfig` instance that stores the configuration.
+    """
+
+    model_config = ConfigDict(arbitrary_types_allowed=True)
+    headless: bool = DEFAULT_HEADLESS
+    pw: Playwright
+    instance: PlaywrightBrowser
+    contexts: list[BrowserContext]
+    pw_provided: bool
+    writer: FileWriter
+    config: BrowserConfig
+
+    def __init__(
+        self,
+        *,
+        headless: bool = DEFAULT_HEADLESS,
+        pw: Playwright | None = None,
+        writer: FileWriter | None = None,
+        config: BrowserConfig | None = None,
+    ) -> None:
+        # TODO (lemeb): Better way to handle options?
+        # CTUS-11
+        """Initialize the browser.
+
+        Args:
+            headless: Whether to run the browser in headless mode. Defaults to
+                True.
+            pw: The Playwright instance. Defaults to None.
+            writer: The file writer that handles writing logs and outputs.
+            config: The `BrowserConfig` instance that stores the configuration.
+                ```
+                {
+                    "context": {
+                        // Options for new contexts, for ex:
+                        "viewport": (width, height),
+                    },
+                    "page": { // Options for new pages },
+                }
+                ```
+                See  [`BrowserContext`](
+                context.md#conatus.utils.browser.context.BrowserContext) and
+                [`Page`](page.md#conatus.utils.browser.page.Page) for the
+                available options. Defaults to {}.
+        """
+        pw_provided = pw is not None
+        pw = sync_playwright().start() if pw is None else pw
+        instance = pw.chromium.launch(headless=headless)
+        config = BrowserConfig() if config is None else config
+        context = BrowserContext(pw, instance, config)
+        writer = FileWriter() if writer is None else writer
+        data: dict[str, Any] = {}
+        data["pw"] = pw
+        data["pw_provided"] = pw_provided
+        data["instance"] = instance
+        data["contexts"] = [context]
+        data["writer"] = writer
+        data["config"] = config
+        super().__init__(**data)
+
+    def close(self) -> None:
+        """Close the browser."""
+        self.instance.close()
+        self.pw.stop() if not self.pw_provided else None
+
+    @property
+    def current_context(self) -> BrowserContext:
+        """Get the current context.
+
+        We define current context as the last context in the list of contexts.
+
+        Returns:
+            BrowserContext: The current context.
+        """
+        return self.contexts[-1]
+
+    @property
+    def current_page(self) -> Page:
+        """Get the current page.
+
+        We define current page as the last page in the last context.
+
+        Returns:
+            Page: The current page.
+        """
+        return self.current_context.pages[-1]
+
+    @property
+    def current_step(self) -> Step:
+        """Get the current step.
+
+        We define it as the last step in the last page in the last context.
+
+        Returns:
+            Step: The current step.
+        """
+        return self.current_page.last_step

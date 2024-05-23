@@ -4,8 +4,8 @@ The three classes are :
 
 * `DOMNode`: The main class that represents a node in the DOM. It is largely
   derived from [`ChromeDOMNodeData`](
-    chrome_types.md#conatus.utils.browser.chrome_types.ChromeDOMNodeData), but
-  is cleaner and is packaged as a tree structure.
+  chrome_types.md#conatus.utils.browser.dom.chrome_types.ChromeDOMNodeData),
+  but is cleaner and is packaged as a tree structure.
 
 * `NodeRef`: A class that is used to disambiguate between different nodes in
   the HTML. It is meant to be read from, and written to, YAML files.
@@ -19,7 +19,7 @@ from typing import Optional
 
 from pydantic import BaseModel
 
-from conatus.utils.browser.elements import VOID_ELEMENTS
+from conatus.utils.browser2.dom_types.html_elements import VOID_ELEMENTS
 
 BoundsType = tuple[int | float, int | float, int | float, int | float]
 """ Bounds of a node, represented as a tuple of 4 integers or floats. """
@@ -82,7 +82,7 @@ class DOMNode(BaseModel):
     This class is a workhorse for HTML processing. It is meant to be the primary
     interface for developers. It is a tree structure that is derived from
     [`ChromeDOMNodeData`](
-    chrome_types.md#conatus.utils.browser.chrome_types.ChromeDOMNodeData).
+    chrome_types.md#conatus.utils.browser.dom.chrome_types.ChromeDOMNodeData).
 
     Attributes: Attributes specific to `DOMNode`:
         index: Index of the node in the DOM.
@@ -96,28 +96,28 @@ class DOMNode(BaseModel):
 
     Attributes: Attributes inherited from `ChromeDOMNodeData`:
         node_type: `nodeType` of the node.
-            _See [`NodeTypeEnum`](node_types.md#conatus.utils.browser.nodes.NodeTypeEnum)._
+            _See [`NodeTypeEnum`](node_types.md#conatus.utils.browser.dom.nodes.NodeTypeEnum)._
         node_name: `nodeName` of the node.
             _See [`ChromeDOMNodeData`](
-            chrome_types.md#conatus.utils.browser.chrome_types.ChromeDOMNodeData)_.
+            chrome_types.md#conatus.utils.browser.dom.chrome_types.ChromeDOMNodeData)_.
         node_value: `nodeValue` of the node.
             _See [`ChromeDOMNodeData`](
-            chrome_types.md#conatus.utils.browser.chrome_types.ChromeDOMNodeData)_.
+            chrome_types.md#conatus.utils.browser.dom.chrome_types.ChromeDOMNodeData)_.
         attributes: Attributes of an Element node.
             _See [`ChromeDOMNodeData`](
-            chrome_types.md#conatus.utils.browser.chrome_types.ChromeDOMNodeData)_.
+            chrome_types.md#conatus.utils.browser.dom.chrome_types.ChromeDOMNodeData)_.
         input_value: Input value of the node (if input node).
             _See [`ChromeDOMNodeData`](
-            chrome_types.md#conatus.utils.browser.chrome_types.ChromeDOMNodeData)_.
+            chrome_types.md#conatus.utils.browser.dom.chrome_types.ChromeDOMNodeData)_.
         input_checked: Whether the input is checked.
             _See [`ChromeDOMNodeData`](
-            chrome_types.md#conatus.utils.browser.chrome_types.ChromeDOMNodeData)_.
+            chrome_types.md#conatus.utils.browser.dom.chrome_types.ChromeDOMNodeData)_.
         is_clickable: Whether the node is clickable.
             _See [`ChromeDOMNodeData`](
-            chrome_types.md#conatus.utils.browser.chrome_types.ChromeDOMNodeData)_.
+            chrome_types.md#conatus.utils.browser.dom.chrome_types.ChromeDOMNodeData)_.
         option_selected: Whether the option is selected.
             _See [`ChromeDOMNodeData`](
-            chrome_types.md#conatus.utils.browser.chrome_types.ChromeDOMNodeData)_.
+            chrome_types.md#conatus.utils.browser.dom.chrome_types.ChromeDOMNodeData)_.
     """  # noqa: E501
 
     index: int

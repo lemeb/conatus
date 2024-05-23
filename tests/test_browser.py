@@ -1,97 +1,202 @@
 import logging
 import os
-from pathlib import Path
 
 import pytest
+from dotenv import load_dotenv
+from playwright._impl._errors import TimeoutError as PWTimeoutError
+from playwright.sync_api import sync_playwright
 
-from conatus.utils.browser.browser import Browser, get_input_click_nodes
+from conatus.utils.browser2.browser import Browser
+from conatus.utils.browser2.config import BrowserConfig
+from conatus.utils.browser2.context import BrowserContext
+from conatus.utils.browser2.page import Page
+from conatus.utils.browser2.processing.draw import (
+    draw_nodes,
+    get_input_click_nodes,
+)
+from conatus.utils.browser2.simple import SimpleBrowser
 
 logger = logging.getLogger("conatus")
 
+load_dotenv()
 
-headless_browser = Browser(headless=True, soft_timeout=3, time_delta=0.1)
 test_url = "https://example.com/"
 test_url_with_inputs = "https://inputtypes.com/"
-pw_page_box = headless_browser.pw_page
 
 
-def test_context_shenanigans() -> None:
-    with pytest.raises(ValueError, match="Context is not initialized"):
-        headless_browser._init_circumvention_measures()
+@pytest.fixture()
+def test_url_that_takes_time() -> str:
+    url = os.environ.get("TEST_URL_THAT_TAKES_TIME")
+    if url is None:  # pragma: no cover
+        # Let's not test the tests :)
+        msg = "TEST_URL_THAT_TAKES_TIME not set"
+        logger.error(msg)
+        raise ValueError(msg)
+    return url
 
 
-def test_browser_open_close() -> None:
-    headless_browser.start()
-    assert headless_browser.active
-    headless_browser.goto(test_url)
+pw = sync_playwright().start()
+full_browser = Browser(
+    headless=True,
+    config=BrowserConfig({"page": {"soft_timeout": 1000, "time_delta": 0.1}}),
+    pw=pw,
+)
+simple_browser = SimpleBrowser(headless=True, pw=pw)
 
 
-def test_browser_start_again() -> None:
-    headless_browser.start()
+@pytest.fixture()
+def full_browser_current_page() -> Page:
+    return full_browser.current_page
 
 
-def test_browser_draw() -> None:
-    assert headless_browser.page_info
-    all_nodes = get_input_click_nodes(headless_browser.page_info)
-    headless_browser.draw_nodes(all_nodes)
+def test_browser_current_page_goto() -> None:
+    full_browser.current_page.goto(test_url)
 
 
-def test_browser_scroll() -> None:
-    headless_browser.scroll(direction="down")
+def test_browser_new_page(full_browser_current_page: Page) -> None:
+    full_browser.current_context.new_page()
+    assert full_browser.current_page is not None
+    assert full_browser.current_page != full_browser_current_page
 
 
-def test_browser_bad_scroll() -> None:
+# New context
+# New page
+# Do stuff with step
+
+
+def test_browser_current_page_goto_with_inputs() -> None:
+    full_browser.current_page.goto(test_url_with_inputs)
+
+
+def test_browser_current_step_no_download() -> None:
+    step = full_browser.current_step
+    assert step.artifacts.new_download is None
+
+
+def test_page_draw(full_browser_current_page: Page) -> None:
+    page = full_browser_current_page
+    step = page.last_step
+    inputs, clickables = step.input_elements, step.clickable_elements
+    all_nodes = get_input_click_nodes(inputs, clickables)
+    draw_nodes(page, all_nodes)
+
+
+def test_page_draw_with_chaos(full_browser_current_page: Page) -> None:
+    page = full_browser_current_page
+    step = page.last_step
+    inputs, clickables = step.input_elements, step.clickable_elements
+    all_nodes = get_input_click_nodes(inputs, clickables)
+    with pytest.raises(TimeoutError, match="We couldn't draw the nodes"):
+        draw_nodes(page, all_nodes, chaos=True)
+
+
+def test_browser_scroll(full_browser_current_page: Page) -> None:
+    full_browser_current_page.scroll(direction="down")
+
+
+def test_browser_scroll_with_height(full_browser_current_page: Page) -> None:
+    full_browser_current_page.scroll(direction="up", height=10)
+
+
+def test_browser_bad_scroll(full_browser_current_page: Page) -> None:
     with pytest.raises(ValueError, match="Invalid direction"):
-        headless_browser.scroll(direction="sideways")
+        full_browser_current_page.scroll(direction="sideways")
 
 
-def test_browser_goto_replay_no_run_folder() -> None:
-    os.environ["CONATUS_MODE"] = "replay"
-    with pytest.raises(ValueError, match="Runs folder"):
-        headless_browser.goto(test_url)
+def test_simple_browser_goto() -> None:
+    simple_browser.goto(test_url)
 
 
-def test_browser_goto_replay() -> None:
-    os.environ["CONATUS_MODE"] = "replay"
-    os.environ["RUNS_FOLDER"] = str(Path(__file__).parent / "tmp")
-    os.environ["RUN_ID"] = "test"
-    headless_browser.goto(test_url)
+#################
+# TIMEOUT TESTS
+#################
+
+impatient_browser = SimpleBrowser(
+    headless=True,
+    pw=pw,
+    options={"page": {"soft_timeout": 400, "time_delta": 0.1}},
+)
+very_impatient_browser = SimpleBrowser(
+    headless=True,
+    pw=pw,
+    options={"page": {"hard_timeout": 200, "time_delta": 0.1}},
+)
+
+
+def test_browser_soft_timeout(test_url_that_takes_time: str) -> None:
+    impatient_browser.goto(test_url_that_takes_time)
+
+
+def test_browser_hard_timeout(test_url_that_takes_time: str) -> None:
+    with pytest.raises(PWTimeoutError, match="Page.goto: Timeout"):
+        very_impatient_browser.goto(test_url_that_takes_time)
+
+
+def test_impatient_browser_close() -> None:
+    impatient_browser.close()
+
+
+def test_very_impatient_browser_close() -> None:
+    very_impatient_browser.close()
+
+
+#######################
+# END OF TIMEOUT TESTS
+#######################
+
+
+def test_browser_bad_device() -> None:
+    with pytest.raises(KeyError, match="'deficient'"):
+        _ = SimpleBrowser(
+            headless=True,
+            pw=pw,
+            options={"context": {"device_type": "deficient"}},
+        )
+
+
+def test_browser_goto_with_inputs() -> None:
+    simple_browser.goto(test_url_with_inputs)
+
+
+def test_browser_goto_with_inputs_checked() -> None:
+    simple_browser.goto(test_url_with_inputs)
+    p = simple_browser.b.current_page.pw_page
+    assert p is not None
+    p.locator('input[type="checkbox"]').click()
+
+
+@pytest.fixture()
+def test_browser_new_context() -> BrowserContext:
+    pw = full_browser.pw
+    instance = full_browser.instance
+    return BrowserContext(pw, instance, BrowserConfig())
+
+
+def test_init_circum_measures_twice(
+    test_browser_new_context: BrowserContext,
+) -> None:
+    test_browser_new_context._init_circumvention_measures()
 
 
 def test_browser_goto_remove_bounds() -> None:
     os.environ["TEST_CHAOS_REMOVE_BOUNDS"] = "1"
     with pytest.raises(ValueError, match="Root node bounds is None"):
-        headless_browser.goto(test_url)
+        simple_browser.goto(test_url)
     os.environ["TEST_CHAOS_REMOVE_BOUNDS"] = "0"
 
 
-def test_browser_goto_with_inputs() -> None:
-    headless_browser.goto(test_url_with_inputs)
+def test_page_browser_close(full_browser_current_page: Page) -> None:
+    full_browser_current_page.close()
 
 
-def test_browser_goto_with_inputs_checked() -> None:
-    headless_browser.goto(test_url_with_inputs)
-    p = headless_browser.pw_page
-    assert p is not None
-    p.locator('input[type="checkbox"]').click()
-    headless_browser.crawl()
-
-
-def test_pw_shenanigans() -> None:
-    pw_page = headless_browser.pw_page
-    headless_browser.pw_page = None
-    with pytest.raises(ValueError, match="Page is not initialized"):
-        headless_browser.goto(test_url)
-    headless_browser.pw_page = pw_page
-
-
-def test_cdp_shenanigans() -> None:
-    assert headless_browser.pw_page is not None
-    headless_browser.cdp_client = None
-    with pytest.raises(ValueError, match="CDP Client is not initialized"):
-        headless_browser._check_active_cdp_client()
+def test_context_browser_close() -> None:
+    for context in full_browser.contexts:
+        context.close()
 
 
 def test_browser_close() -> None:
-    headless_browser.close()
-    assert not headless_browser.active
+    full_browser.close()
+
+
+def test_simple_browser_close() -> None:
+    simple_browser.close()

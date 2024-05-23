@@ -1,0 +1,231 @@
+"""Testing the `BrowserConfig` class.
+
+We are particularly interested in how well the deserialization works.
+
+We do test aggressively the presence or absence of keys, including with
+the recursive function `check_recursively`. Why? Because Pydantic, as
+far as we can tell, does not have a way to disable default values on
+the fly.
+"""
+
+import logging
+from types import GenericAlias
+from typing import Any, get_args
+
+import pytest
+from pydantic import BaseModel, ValidationError
+
+from conatus.utils.browser2.config import BrowserConfig
+
+logger = logging.getLogger("conatus")
+
+
+@pytest.fixture()
+def browser_config_dict() -> dict[str, Any]:
+    return {
+        "headless": True,
+        "context": {
+            "initial_viewport": (1100, 700),
+            "device_scale_factor": 1.0,
+            "device_type": "Desktop Chrome HiDPI",
+        },
+    }
+
+
+@pytest.fixture()
+def browser_config_dict_full() -> dict[str, Any]:
+    return {
+        "headless": True,
+        "context": {
+            "initial_viewport": (1100, 700),
+            "device_scale_factor": 1.0,
+            "device_type": "Desktop Chrome HiDPI",
+        },
+        "page": {
+            "hard_timeout": 20000,
+            "soft_timeout": 10000,
+            "time_delta": 0.5,
+            "stability_threshold": 0.99,
+        },
+        "step": {
+            "save_screenshot": True,
+            "save_screenshot_b64": True,
+            "save_html": True,
+        },
+    }
+
+
+@pytest.fixture()
+def browser_config_missing_key(
+    browser_config_dict_full: dict[str, Any],
+) -> dict[str, Any]:
+    new_d = browser_config_dict_full.copy()
+    new_d["context"].pop("device_type")
+    return new_d
+
+
+@pytest.fixture()
+def browser_config_missing_a_list(
+    browser_config_dict_full: dict[str, Any],
+) -> dict[str, Any]:
+    new_d = browser_config_dict_full.copy()
+    new_d["context"]["initial_viewport"] = True
+    return new_d
+
+
+@pytest.fixture()
+def browser_config_wrong_arg_type(
+    browser_config_dict_full: dict[str, Any],
+) -> dict[str, Any]:
+    new_d = browser_config_dict_full.copy()
+    new_d["context"]["device_scale_factor"] = "blah"
+    return new_d
+
+
+@pytest.fixture()
+def browser_config_wrong_type_in_list(
+    browser_config_dict_full: dict[str, Any],
+) -> dict[str, Any]:
+    new_d = browser_config_dict_full.copy()
+    new_d["context"]["initial_viewport"] = ("yup", 700)
+    return new_d
+
+
+def test_config_browser_deserialization(
+    browser_config_dict: dict[str, Any],
+) -> None:
+    cfg = BrowserConfig(browser_config_dict)
+    assert cfg.headless == browser_config_dict["headless"]
+    assert (
+        cfg.context.initial_viewport
+        == browser_config_dict["context"]["initial_viewport"]
+    )
+    assert (
+        cfg.context.device_scale_factor
+        == browser_config_dict["context"]["device_scale_factor"]
+    )
+    assert (
+        cfg.context.device_type == browser_config_dict["context"]["device_type"]
+    )
+
+
+def check_recursively(
+    d: dict[str, Any], model: type[BaseModel]
+) -> tuple[bool, str]:
+    res, s = True, ""
+    dict_keys, model_keys = d.keys(), model.__annotations__.keys()
+    # Check if the keys are the same
+    if dict_keys != model_keys:
+        logger.error("ERROR")
+        s += f"Mismatched keys: {dict_keys} != {model_keys}"
+        return (False, s)
+    for k, v in d.items():
+        typ = model.__annotations__[k]
+        logger.error(f"Key: {k}, Value: {v}, Type: {typ}")
+        if k == "device_scale_factor":
+            logger.error(f"{isinstance(v, typ)}")
+        if isinstance(v, dict):
+            _res, _s = check_recursively(v, typ)
+            res = res & _res
+            s = s + _s
+        elif isinstance(typ, GenericAlias) or typ == list | tuple:
+            type_args = get_args(typ)
+            if not isinstance(v, list | tuple):
+                return (False, s + f"Not a list {k}: {v} != {typ}")
+            if len(v) == len(type_args):
+                is_compatible = all(
+                    isinstance(elem, arg)
+                    for elem, arg in zip(v, type_args, strict=True)
+                )
+                if not is_compatible:
+                    return (False, s + f"Wrong type in list {k}: {v} != {typ}")
+            else:
+                return False, s + f"Length mismatch for key {k}"
+        elif not isinstance(v, typ):
+            return (False, (s + f"Mismatched value for {k}: {v} " f"!= {typ}"))
+    return res & True, s
+
+
+######
+# CHECKING KEYS
+# Some with recursive check
+# Some with just a good old Pydantic check
+######
+
+
+def test_config_browser_missing_key_with_recursive_check(
+    browser_config_missing_key: dict[str, Any],
+) -> None:
+    res, s = check_recursively(browser_config_missing_key, BrowserConfig)
+    assert not res
+    assert "Mismatched keys" in s
+
+
+def test_config_browser_missing_key_with_pydantic_check(
+    browser_config_missing_key: dict[str, Any],
+) -> None:
+    cfg = BrowserConfig(browser_config_missing_key)
+    assert cfg.context.device_type
+
+
+def test_config_browser_missing_a_list_with_recursive_check(
+    browser_config_missing_a_list: dict[str, Any],
+) -> None:
+    res, s = check_recursively(browser_config_missing_a_list, BrowserConfig)
+    assert not res
+    assert "Not a list" in s
+
+
+def test_config_browser_missing_a_list_with_pydantic_check(
+    browser_config_missing_a_list: dict[str, Any],
+) -> None:
+    with pytest.raises(ValidationError):
+        BrowserConfig(browser_config_missing_a_list)
+
+
+def test_config_browser_wrong_arg_type_with_recursive_check(
+    browser_config_wrong_arg_type: dict[str, Any],
+) -> None:
+    res, s = check_recursively(browser_config_wrong_arg_type, BrowserConfig)
+    assert not res
+    assert "Mismatched value" in s
+
+
+def test_config_browser_wrong_arg_type_with_pydantic_check(
+    browser_config_wrong_arg_type: dict[str, Any],
+) -> None:
+    with pytest.raises(ValidationError):
+        BrowserConfig(browser_config_wrong_arg_type)
+
+
+def test_config_browser_wrong_type_in_list_with_recursive_check(
+    browser_config_wrong_type_in_list: dict[str, Any],
+) -> None:
+    res, s = check_recursively(browser_config_wrong_type_in_list, BrowserConfig)
+    assert not res
+    assert "Wrong type in list" in s
+
+
+def test_config_browser_wrong_type_in_list_with_pydantic_check(
+    browser_config_wrong_type_in_list: dict[str, Any],
+) -> None:
+    with pytest.raises(ValidationError):
+        BrowserConfig(browser_config_wrong_type_in_list)
+
+
+def test_config_browser_wrong_size_of_list_with_recursive_check(
+    browser_config_dict_full: dict[str, Any],
+) -> None:
+    new_d = browser_config_dict_full.copy()
+    new_d["context"]["initial_viewport"] = (1100, 700, -1)
+    res, s = check_recursively(new_d, BrowserConfig)
+    assert not res
+    assert "Length mismatch for key" in s
+
+
+def test_config_browser_full(
+    browser_config_dict_full: dict[str, Any],
+) -> None:
+    res, s = check_recursively(browser_config_dict_full, BrowserConfig)
+    assert res
+    assert s == ""

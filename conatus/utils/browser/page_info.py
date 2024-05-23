@@ -3,7 +3,7 @@
 from PIL import Image
 from pydantic import BaseModel, ConfigDict
 
-from conatus.utils.browser.nodes import DOMNode
+from conatus.utils.browser2.dom_types.nodes import DOMNode
 
 
 class PageInfo(BaseModel):

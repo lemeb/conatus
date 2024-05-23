@@ -33,6 +33,11 @@ check-strict: # Run all checks, but taking into account missing imports
 .PHONY: test
 test: # Run tests, except those relating to browser automation
 	export PYTHONPATH=.
+	pytest -k "not test_browser"
+
+.PHONY: test-verbose
+test-verbose: # Run tests, except those relating to browser automation (verbose)
+	export PYTHONPATH=.
 	pytest --log-cli-level=2 -k "not test_browser" -s -vv
 
 .PHONY: test-all

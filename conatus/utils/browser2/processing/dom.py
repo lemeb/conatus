@@ -1,56 +1,45 @@
-"""Crawling utilities for the browser module."""
+"""Utilities to process the DOM.
 
-import base64
-import io
+This module is to be used in conjunction with the variety of modules in the
+`conatus.utils.browser.dom_types` package:
+
+* [`nodes`](node_types.md): Contains the `NodeRef` and `DOMNode` classes.
+* [`chrome_types`](chrome_types.md): Contains the various classes that are
+  are representation of the data we get from the Chrome DevTools Protocol.
+"""
+
 import json
 import os
-from io import BytesIO
 from pathlib import Path
 
-from PIL import Image
 from playwright.sync_api._generated import (
     CDPSession,
 )
-from playwright.sync_api._generated import Page as PWPage
 
-from conatus.utils.browser.chrome_types import (
+from conatus.utils.browser2.dom_types.chrome import (
     ChromeDOM,
     ChromeDOMDocument,
     ChromeDOMLayout,
     ChromeDOMNodeData,
     ChromeDOMStrings,
 )
-from conatus.utils.browser.elements import (
+from conatus.utils.browser2.dom_types.html_elements import (
     CLICKABLE_ELEMENTS,
     INPUT_ELEMENTS,
 )
-from conatus.utils.browser.nodes import BoundsType, DOMNode, NodeRef
+from conatus.utils.browser2.dom_types.nodes import BoundsType, DOMNode, NodeRef
 
 
-def screenshot_page(pw_page: PWPage) -> Image.Image:
-    """Take a screenshot of the page.
-
-    Args:
-        pw_page (playwright.sync_api._generated.Page): Playwright page object.
-
-    Returns:
-        Image.Image: Screenshot of the page.
-
-    """
-    screenshot = pw_page.screenshot()
-    return Image.open(io.BytesIO(screenshot)).convert("RGB")
-
-
-def get_chrome_dom(client: CDPSession) -> ChromeDOM:
-    """Get the Chrome DOM snapshot of the page.
+def get_raw_chrome_dom(client: CDPSession) -> dict:
+    """Get the raw Chrome DOM snapshot of the page.
 
     Args:
         client (playwright.sync_api._generated.CDPSession): CDPSession object.
 
     Returns:
-        ChromeDOM: Chrome DOM of the page.
+        dict: Raw Chrome DOM of the page.
     """
-    raw_dom = client.send(
+    return client.send(
         "DOMSnapshot.captureSnapshot",
         {
             "computedStyles": [],
@@ -58,6 +47,17 @@ def get_chrome_dom(client: CDPSession) -> ChromeDOM:
             "includePaintOrder": True,
         },
     )
+
+
+def get_chrome_dom_from_raw(raw_dom: dict) -> ChromeDOM:
+    """Get the Chrome DOM snapshot of the page from a raw DOM.
+
+    Args:
+        raw_dom (dict): Raw Chrome DOM of the page.
+
+    Returns:
+        ChromeDOM: Chrome DOM of the page.
+    """
     return ChromeDOM(
         documents=raw_dom["documents"],
         strings=raw_dom["strings"],
@@ -76,18 +76,27 @@ def get_chrome_dom_from_json(path: Path) -> ChromeDOM:
     """
     with Path.open(path) as f:
         raw_dom = json.load(f)
-    return ChromeDOM(
-        documents=raw_dom["documents"],
-        strings=raw_dom["strings"],
-        raw_dom=raw_dom,
-    )
+    return get_chrome_dom_from_raw(raw_dom)
+
+
+def get_chrome_dom(client: CDPSession) -> ChromeDOM:
+    """Get the Chrome DOM snapshot of the page.
+
+    Args:
+        client (playwright.sync_api._generated.CDPSession): CDPSession object.
+
+    Returns:
+        ChromeDOM: Chrome DOM of the page.
+    """
+    raw_dom = get_raw_chrome_dom(client)
+    return get_chrome_dom_from_raw(raw_dom)
 
 
 def get_page_title(dom: ChromeDOM) -> str:
     """Get the title of the page.
 
     Args:
-        dom (conatus.utils.browser.chrome_types.ChromeDOM): DOM of the page.
+        dom (conatus.utils.browser.dom.chrome_types.ChromeDOM): DOM of the page.
 
     Returns:
         str: Title of the page.
@@ -99,35 +108,12 @@ def get_page_url(dom: ChromeDOM) -> str:
     """Get the URL of the page.
 
     Args:
-        dom (conatus.utils.browser.chrome_types.ChromeDOM): DOM of the page.
+        dom (conatus.utils.browser.dom.chrome_types.ChromeDOM): DOM of the page.
 
     Returns:
         str: URL of the page.
     """
     return dom.strings[dom.documents[0].documentURL]
-
-
-def get_base64_screenshot(img: Image.Image, img_res: int = 500) -> str:
-    """Convert the screenshot to base64.
-
-    Note the use of `img_res` to resize the image. We use it to reduce the
-    size of the image. The equation is `img_res` x `img_res * H / W`. This
-    means, for instance, that if the image is 1920 x 1080, and `img_res` is
-    500, the image will be resized to 500 x 281.
-
-    Args:
-        img (PIL.Image.Image): Screenshot of the page.
-        img_res (int): Resolution of the image. The image will be resized to
-            `img_res` x `img_res * H / W`. Defaults to 500.
-
-    Returns:
-        str: Base64 encoded screenshot of the page.
-    """
-    width, height = img.size
-    img = img.resize((img_res, int(img_res * height / width)))
-    buffer = BytesIO()
-    img.save(buffer, format="PNG")
-    return base64.b64encode(buffer.getvalue()).decode("utf-8")
 
 
 def get_dom_categories(
@@ -138,7 +124,7 @@ def get_dom_categories(
     """From a 'raw' Chrome snapshot, get the different categories of the DOM.
 
     Args:
-        dom (conatus.utils.browser.chrome_types.ChromeDOM): DOM of the page.
+        dom (conatus.utils.browser.dom.chrome_types.ChromeDOM): DOM of the page.
 
     Returns:
         A tuple containing the following:
@@ -437,6 +423,7 @@ def find_interactive_elements(
         # TODO (lemeb): Small gap in coverage: could we actually get inputable
         # elements that are not actually clickable?
         # CTUS-6
+        # CTUS-14
         if clickable:  # pragma: no branch
             clickable_elements[count] = node
         if inputable:
