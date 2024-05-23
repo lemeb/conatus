@@ -1,8 +1,8 @@
 """Testing our preloaded actions."""
 
-from conatus.utils.browser.browser import Browser
+from conatus.utils.browser2 import Browser
 
-headless_browser = Browser(headless=True, soft_timeout=3, time_delta=0.1)
+headless_browser = Browser(headless=True)
 
 # def test_browser_start() -> None:
 #     """Test the StartBrowser action."""
