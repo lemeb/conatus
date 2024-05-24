@@ -54,6 +54,7 @@ nav:
 - Concepts and Deep-Dives:
   - 'ARL: Actions': explanation/action.md
   - Browser: explanation/browser.md
+  - Inputs, Logs, and Outputs: explanation/io.md
   - 'Recipes: Advanced Topics':
     - Recipefile: explanation/recipefile.md
     - Handling Inputs/Outputs: explanation/recipein_recipeout.md
