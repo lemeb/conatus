@@ -11,6 +11,7 @@ XXXXX SAVING STUFF
 XXXXX WHAT ABOUT THE DOM?
 """
 
+import io
 import logging
 
 from PIL import Image
@@ -19,6 +20,7 @@ from playwright.sync_api._generated import (
 )
 from pydantic import BaseModel, ConfigDict
 
+from conatus.io.file import OutputType
 from conatus.utils.browser.config import BrowserConfig
 
 logger = logging.getLogger("conatus")
@@ -28,6 +30,7 @@ class StepArtifacts(BaseModel):
     """Artifacts related to a page.
 
     Attributes:
+        step_n: The step number.
         dom: The DOM of the page.
         screenshot: Screenshot of the page (Pillow).
         screenshot_b64: Base64 encoded screenshot of the page.
@@ -37,8 +40,29 @@ class StepArtifacts(BaseModel):
     """
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
+    step_n: int
     screenshot: Image.Image
     screenshot_b64: str
     last_html: str
     new_download: Download | None
     config: BrowserConfig
+
+    def save(self) -> None:
+        """Save the artifacts."""
+        if self.config.step.save_html:
+            self.config.writer.write(
+                self.last_html, f"page_{self.step_n}.html", OutputType.LOG
+            )
+        if self.config.step.save_screenshot:
+            buffer = io.BytesIO()
+            self.screenshot.save(buffer, format="PNG")
+            buffer.seek(0)
+            self.config.writer.write(
+                buffer, f"screenshot_{self.step_n}.png", OutputType.LOG
+            )
+        if self.config.step.save_screenshot_b64:
+            self.config.writer.write(
+                self.screenshot_b64,
+                f"screenshot_{self.step_n}_b64.txt",
+                OutputType.LOG,
+            )

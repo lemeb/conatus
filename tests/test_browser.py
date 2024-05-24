@@ -16,6 +16,8 @@ from conatus.utils.browser.processing.draw import (
 )
 from conatus.utils.browser.simple import SimpleBrowser
 
+from .utils import recurring_writer
+
 logger = logging.getLogger("conatus")
 
 load_dotenv()
@@ -176,6 +178,28 @@ def test_init_circum_measures_twice(
     test_browser_new_context: BrowserContext,
 ) -> None:
     test_browser_new_context._init_circumvention_measures()
+
+
+########
+# SAVING TESTS
+#######
+
+browser_that_saves = SimpleBrowser(
+    headless=True,
+    pw=pw,
+    options={
+        "step": {
+            "save_screenshot": True,
+            "save_screenshot_b64": True,
+            "save_html": True,
+        }
+    },
+    writer=recurring_writer,
+)
+
+
+def test_browser_save_all() -> None:
+    browser_that_saves.goto(test_url)
 
 
 def test_browser_goto_remove_bounds() -> None:

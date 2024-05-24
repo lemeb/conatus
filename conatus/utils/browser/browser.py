@@ -88,7 +88,6 @@ class Browser(BaseModel):
         config: The configuration of the browser.
         contexts: The browser context.
         pw_provided: Whether the Playwright instance was provided.
-        writer: The file writer that handles writing logs and outputs.
         config: The `BrowserConfig` instance that stores the configuration.
     """
 
@@ -98,7 +97,6 @@ class Browser(BaseModel):
     instance: PlaywrightBrowser
     contexts: list[BrowserContext]
     pw_provided: bool
-    writer: FileWriter
     config: BrowserConfig
 
     def __init__(
@@ -117,7 +115,8 @@ class Browser(BaseModel):
             headless: Whether to run the browser in headless mode. Defaults to
                 True.
             pw: The Playwright instance. Defaults to None.
-            writer: The file writer that handles writing logs and outputs.
+            writer: The file writer that handles writing logs and outputs. **If
+                you pass a writer, it will override the writer in the config.**
             config: The `BrowserConfig` instance that stores the configuration.
                 ```
                 {
@@ -137,14 +136,14 @@ class Browser(BaseModel):
         pw = sync_playwright().start() if pw is None else pw
         instance = pw.chromium.launch(headless=headless)
         config = BrowserConfig() if config is None else config
+        # We override the writer if it was provided
+        config.writer = writer if (writer is not None) else config.writer
         context = BrowserContext(pw, instance, config)
-        writer = FileWriter() if writer is None else writer
         data: dict[str, Any] = {}
         data["pw"] = pw
         data["pw_provided"] = pw_provided
         data["instance"] = instance
         data["contexts"] = [context]
-        data["writer"] = writer
         data["config"] = config
         super().__init__(**data)
 

@@ -27,6 +27,7 @@ from playwright.sync_api._generated import (
 )
 from pydantic import BaseModel
 
+from conatus.io.file import FileWriter
 from conatus.utils.browser.browser import Browser
 from conatus.utils.browser.config import BrowserConfig
 
@@ -43,6 +44,7 @@ class SimpleBrowser(BaseModel):
         # I promise we'll be a good steward of this mutable dict.
         headless: bool = True,
         pw: Playwright | None = None,
+        writer: FileWriter | None = None,
     ) -> None:
         """Initialize the simple browser.
 
@@ -53,8 +55,14 @@ class SimpleBrowser(BaseModel):
                 information.
             headless: Whether to run the browser in headless mode.
             pw: The Playwright instance, if already initialized.
+            writer: The file writer that handles writing logs and outputs.
         """
-        b = Browser(headless=headless, pw=pw, config=BrowserConfig(options))
+        b = Browser(
+            headless=headless,
+            pw=pw,
+            config=BrowserConfig(options),
+            writer=writer,
+        )
         super().__init__(b=b)
 
     def goto(self, url: str) -> None:

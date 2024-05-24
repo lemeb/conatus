@@ -12,15 +12,17 @@
     ],
     "cSpell.words": [
       "bboxes",
-      "describedby",
-      "inputtypes",
-      "UNCLICKABLE",
-      "unmark",
       "clickables",
       "CTUS",
+      "describedby",
+      "dotenv",
+      "Globot",
       "inputable",
       "inputables",
-      "Rects"
+      "inputtypes",
+      "Rects",
+      "UNCLICKABLE",
+      "unmark"
     ],
     "cSpell.ignorePaths": [
       "package-lock.json",

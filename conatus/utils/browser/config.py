@@ -9,6 +9,8 @@ from typing import Any
 
 from pydantic import BaseModel
 
+from conatus.io.file import FileWriter
+
 DEFAULT_SAVE_SCREENSHOT = False
 DEFAULT_SAVE_SCREENSHOT_B64 = False
 DEFAULT_SAVE_HTML = False
@@ -84,9 +86,11 @@ class BrowserConfig(BaseModel):
         context_cfg: The configuration of `BrowserContext`.
         page_cfg: The configuration of `Page`.
         step_cfg: The configuration of `Step`.
+        writer: The file writer that handles writing logs and outputs.
     """
 
     headless: bool = DEFAULT_HEADLESS
+    writer: FileWriter = FileWriter()
     context: BrowserContextConfig = BrowserContextConfig()
     page: PageConfig = PageConfig()
     step: StepConfig = StepConfig()

@@ -28,7 +28,7 @@ class FileWriter(BaseModel):
     run_folder: Path
     log_folder: Path
     out_folder: Path
-    run_id: Path | None
+    run_id: str | None
 
     def _standard_base_folder(self) -> tuple[Path, str]:
         """Retrieve the standard base folder.
@@ -47,13 +47,15 @@ class FileWriter(BaseModel):
         base_folder = Path.cwd() / "runs"
         return base_folder, timestamp
 
-    def __init__(
+    def __init__(  # noqa: PLR0913
+        # It's fine to have more than 5 arguments
         self,
         base_folder: Path | None = None,
         *,
         run_folder: Path | None = None,
         log_folder: Path | None = None,
         out_folder: Path | None = None,
+        run_id: str | None = None,
     ) -> None:
         """Initialize the file writer.
 
@@ -66,19 +68,24 @@ class FileWriter(BaseModel):
                 "log".
             out_folder: The folder to write outputs to. Defaults to {run_folder}
                 / "out".
+            run_id: The ID of the run. Defaults to a Unix UTC timestamp.
         """
-        # First, let's get the fallback base folder
-        standard_b_f, run_id = self._standard_base_folder()
-        standard_b_f = standard_b_f if base_folder is None else base_folder
-        run_folder = standard_b_f / run_id if run_folder is None else run_folder
+        # First, let's get the fallback base folder and the fallback run_id
+        # TODO (lemeb): Check for weird cases of run_id and base_folder defined
+        # together or separately
+        # CTUS-17
+        _bf, _rid = self._standard_base_folder()
+        _bf = _bf if base_folder is None else base_folder
+        _rid = _rid if run_id is None else run_id
+        run_folder = _bf / _rid if run_folder is None else run_folder
         log_folder = run_folder / "log" if log_folder is None else log_folder
         out_folder = run_folder / "out" if out_folder is None else out_folder
         super().__init__(
-            base_folder=standard_b_f,
+            base_folder=_bf,
             run_folder=run_folder,
             log_folder=log_folder,
             out_folder=out_folder,
-            run_id=run_id,
+            run_id=_rid,
         )
 
     def write(

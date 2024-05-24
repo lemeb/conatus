@@ -45,7 +45,7 @@ class Step(BaseModel):
         config: The browser configuration.
     """
 
-    step_n: int = 0
+    step_n: int
     input_elements: dict[int, DOMNode]
     clickable_elements: dict[int, DOMNode]
     nodes: list[DOMNode]
@@ -63,7 +63,7 @@ class Step(BaseModel):
         **data: Any,  # noqa: ANN401
     ) -> None:
         """Initialize the step."""
-        data["step_n"] = last_step_n + 1
+        step_n = last_step_n + 1
         s_shot, s_shot_b64 = get_screenshots(pw_page)
         dom = get_chrome_dom(cdp_session)
         title = get_page_title(dom)
@@ -73,17 +73,21 @@ class Step(BaseModel):
             create_all_dom_nodes(dom, width)
         )
         last_html = pw_page.content()
+        artifacts = StepArtifacts(
+            screenshot=s_shot,
+            screenshot_b64=s_shot_b64,
+            last_html=last_html,
+            new_download=None,
+            config=config,
+            step_n=step_n,
+        )
+        artifacts.save()
         data["input_elements"] = input_elements
         data["clickable_elements"] = clickable_elements
         data["nodes"] = nodes
         data["title"] = title
         data["url"] = url
         data["config"] = config
-        data["artifacts"] = StepArtifacts(
-            screenshot=s_shot,
-            screenshot_b64=s_shot_b64,
-            last_html=last_html,
-            new_download=None,
-            config=config,
-        )
+        data["artifacts"] = artifacts
+        data["step_n"] = step_n
         super().__init__(**data)

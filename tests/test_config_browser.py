@@ -9,6 +9,7 @@ the fly.
 """
 
 import logging
+from pathlib import Path
 from types import GenericAlias
 from typing import Any, get_args
 
@@ -34,8 +35,16 @@ def browser_config_dict() -> dict[str, Any]:
 
 @pytest.fixture()
 def browser_config_dict_full() -> dict[str, Any]:
+    run_id = "20240523165243"
     return {
         "headless": True,
+        "writer": {
+            "base_folder": Path.cwd(),
+            "run_folder": Path.cwd() / run_id,
+            "log_folder": Path.cwd() / run_id / "log",
+            "out_folder": Path.cwd() / run_id / "out",
+            "run_id": run_id,
+        },
         "context": {
             "initial_viewport": (1100, 700),
             "device_scale_factor": 1.0,
@@ -225,3 +234,8 @@ def test_config_browser_full(
     res, s = check_recursively(browser_config_dict_full, BrowserConfig)
     assert res
     assert s == ""
+
+
+# TODO (lemeb): More writer tests
+# What happens with writer overrides (see utils/browser/browser.py:139)
+# CTUS-18

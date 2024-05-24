@@ -9,15 +9,12 @@ from PIL import Image
 
 from conatus.io.file import FileWriter
 
+from .utils import recurring_writer, runs_base_folder
+
 
 @pytest.fixture()
 def runs_test_other_folder() -> Path:
     return Path(__file__).parent / "tmp" / "runs" / "other" / "log"
-
-
-runs_base_folder = Path(__file__).parent / "tmp" / "runs"
-
-recurring_writer = FileWriter(base_folder=runs_base_folder)
 
 
 def test_create_file_writer_instance() -> None:
@@ -65,7 +62,7 @@ def test_write_file_str() -> None:
 
 def test_write_file_pillow_image() -> None:
     """Test writing a file."""
-    random_name = f"test_pilimg{secrets.token_urlsafe(3)}.png"
+    random_name = f"test_pil_img{secrets.token_urlsafe(3)}.png"
     img = Image.new("RGB", (100, 100), color="red")
     buffer = io.BytesIO()
     img.save(buffer, format="PNG")
