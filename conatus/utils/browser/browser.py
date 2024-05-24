@@ -16,43 +16,43 @@ abstractions:
   Chromium browser, if it so wishes. _Important: we don't do that here. We only
   use one browser at a time._
 
-  * The equivalent of the Playwright instance in Conatus is the [`Browser`](
-    browser.md#conatus.utils.browser.browser.Browser) class.
+    * The equivalent of the Playwright instance in Conatus is the [`Browser`](
+        browser.md#conatus.utils.browser.browser.Browser) class.
 
 * A **Playwright browser instance** controls one or multiple browser contexts.
   Think of it as having one normal Chrome window, and one incognito Chrome
   window.
 
-  * The Conatus equivalent of a Playwright browser instance is still the
-  [`Browser`](browser.md#conatus.utils.browser.browser.Browser) class.
+    * The Conatus equivalent of a Playwright browser instance is still the
+    [`Browser`](browser.md#conatus.utils.browser.browser.Browser) class.
 
 * A **Playwright browser context** controls one or multiple pages. Think of a
   page as one tab in the browser.
 
-  * The Conatus equivalent of a Playwright browser context is
-  [`BrowserContext`](
-  browser_context.md#conatus.utils.browser.context.BrowserContext)
-  class, which encapsulates the Playwright `BrowserContext`, and adds some extra
-  functionality.
+    * The Conatus equivalent of a Playwright browser context is
+    [`BrowserContext`](
+    context.md#conatus.utils.browser.context.BrowserContext)
+    class, which encapsulates the Playwright `BrowserContext`, and adds some
+    extra functionality.
 
 * And so a **Playwright page** is the lowest level of abstraction in Playwright.
 
-  * We keep track of each page in the [`Page`](
-  page.md#conatus.utils.browser.page.Page) class, which encapsulates the
-  Playwright `Page`, and adds some extra functionality.
+    * We keep track of each page in the [`Page`](
+    page.md#conatus.utils.browser.page.Page) class, which encapsulates the
+    Playwright `Page`, and adds some extra functionality.
 
 * We implement one additional class: [`Step`](
   step.md#conatus.utils.browser.step.Step). We think of every time a page
   changes as a step. This class keeps track of static information at every load,
   such as screenshots, the HTML data, etc.
 
-  * A related class is [`StepArtifacts`](
-    step.md#conatus.utils.browser.artifacts.StepArtifacts), which keeps track of
-    the various saveable artifacts related to a page.
+    * A related class is [`StepArtifacts`](
+    step_artifact.md#conatus.utils.browser.artifacts.StepArtifacts), which
+    keeps track of the various saveable artifacts related to a page.
 
 This might sound like a lot. In fact, most of the time, you will only want to
 use the [`SimpleBrowser`](
-simple_browser.md#conatus.utils.browser.simple.SimpleBrowser) class, which
+simple.md#conatus.utils.browser.simple.SimpleBrowser) class, which
 provides a simpler interface to the browser (albeit with a few constraints).
 """
 

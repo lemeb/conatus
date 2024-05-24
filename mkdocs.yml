@@ -53,6 +53,7 @@ nav:
   - Recipe Auto Write (RAW): a_tour/raw.md
 - Concepts and Deep-Dives:
   - 'ARL: Actions': explanation/action.md
+  - Browser: explanation/browser.md
   - 'Recipes: Advanced Topics':
     - Recipefile: explanation/recipefile.md
     - Handling Inputs/Outputs: explanation/recipein_recipeout.md
@@ -70,11 +71,14 @@ nav:
 - API:
   - API Reference Home: api/index.md
   - Action: api/action.md
-  - Browser:
-    - Browser class: api/browser/browser.md
-    - PageInfo class: api/browser/page_info.md
-    - Crawling utilities: api/browser/crawling.md
-    - Node detection utilities: api/browser/node_detection.md
-    - (Nerdy) HTML node types: api/browser/node_types.md
-    - (Nerdy) Chrome DOM types: api/browser/chrome_types.md
+  - Browser utilities:
+    - SimpleBrowser: api/browser/simple.md
+    - Browser: api/browser/browser.md
+    - Context: api/browser/context.md
+    - Page: api/browser/page.md
+    - Step: api/browser/step.md
+    - StepArtifacts: api/browser/step_artifact.md
+    - (Nerdy 🤓) DOM types:
+      - Processed DOM: api/browser/nodes.md
+      - Raw Chrome DOM: api/browser/chrome.md
   - Preloaded Recipe Writers: api/preloaded_recipewriters.md

@@ -3,8 +3,8 @@
 This module is to be used in conjunction with the variety of modules in the
 `conatus.utils.browser.dom_types` package:
 
-* [`nodes`](node_types.md): Contains the `NodeRef` and `DOMNode` classes.
-* [`chrome_types`](chrome_types.md): Contains the various classes that are
+* [`nodes`](nodes.md): Contains the `NodeRef` and `DOMNode` classes.
+* [`chrome_types`](chrome.md): Contains the various classes that are
   are representation of the data we get from the Chrome DevTools Protocol.
 """
 
@@ -96,7 +96,7 @@ def get_page_title(dom: ChromeDOM) -> str:
     """Get the title of the page.
 
     Args:
-        dom (conatus.utils.browser.dom.chrome_types.ChromeDOM): DOM of the page.
+        dom (conatus.utils.browser.dom_types.chrome.ChromeDOM): DOM of the page.
 
     Returns:
         str: Title of the page.
@@ -108,7 +108,7 @@ def get_page_url(dom: ChromeDOM) -> str:
     """Get the URL of the page.
 
     Args:
-        dom (conatus.utils.browser.dom.chrome_types.ChromeDOM): DOM of the page.
+        dom (conatus.utils.browser.dom_types.chrome.ChromeDOM): DOM of the page.
 
     Returns:
         str: URL of the page.
@@ -124,7 +124,7 @@ def get_dom_categories(
     """From a 'raw' Chrome snapshot, get the different categories of the DOM.
 
     Args:
-        dom (conatus.utils.browser.dom.chrome_types.ChromeDOM): DOM of the page.
+        dom (conatus.utils.browser.dom_types.chrome.ChromeDOM): DOM of the page.
 
     Returns:
         A tuple containing the following:
