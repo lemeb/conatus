@@ -12,7 +12,7 @@ Previous entry: [_A tour of Conatus: Agent Routine Language (ARL)_](arl.md)
 
 So far, we’ve been discussing Recipes and ARL as if it was written manually and completely disconnected from AI. How do you get LLMs to generate ARL code, though? The simplest way is to use **our “batteries-included” Recipe Auto Write (RAW) function**.
 
-![Auto Write Overview](NarrativeSlides/NarrativeSlides.009.jpeg)
+![Auto Write Overview](NarrativeSlides/NarrativeSlides.010.jpeg)
 
 ### Using Recipe Auto Write 🚧
 
@@ -129,7 +129,7 @@ class FindWebPageAndExtract(ARLRecipeWriter):
 
 Note that if you're writing your own `RecipeWriter`, you *don’t* have to use RAW and are free to define your own code-writing logic yourself within the `.write()` function.
 
-![Auto Write Overview](NarrativeSlides/NarrativeSlides.010.jpeg)
+![Auto Write Overview](NarrativeSlides/NarrativeSlides.011.jpeg)
 
 
 Link AutoWrite to Recipe
@@ -139,7 +139,7 @@ Link AutoWrite to Recipe
 
 We implement Auto Write XXXX
 
-![Auto Write Overview](NarrativeSlides/NarrativeSlides.011.jpeg)
+![Auto Write Overview](NarrativeSlides/NarrativeSlides.012.jpeg)
 
 
 #### The basic loop 🪫
@@ -158,9 +158,9 @@ For now, you must pass the actions you want the LLM to use.
 
 Helper actions are not meant to be logged. They’re here to help the AI think.
 
-![Active and passive Actions](NarrativeSlides/NarrativeSlides.012.jpeg)
+![Active and passive Actions](NarrativeSlides/NarrativeSlides.013.jpeg)
 
 
 #### Context 🪫
 
-![How RAW handles context](NarrativeSlides/NarrativeSlides.013.jpeg)
+![How RAW handles context](NarrativeSlides/NarrativeSlides.014.jpeg)

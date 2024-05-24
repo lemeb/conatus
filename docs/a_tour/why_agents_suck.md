@@ -26,7 +26,7 @@ CYOA agents require the user, at the outset, to provide a series of actions, suc
 
 If you're a visual thinker, this diagram might help you:
 
-![CYOA Agents Diagram](NarrativeSlides/NarrativeSlides.001.jpeg)
+![CYOA Agents Diagram](NarrativeSlides/NarrativeSlides.002.jpeg)
 
 While these agents make for quite impressive demos, they have not proven to be useful. Once again, some would say that we just need to wait for better LLMs, and that everything will take care of itself. We think that a close scrutiny of the failings of CYOA agents reveal a flaw in their design and architecture.
 
@@ -79,7 +79,7 @@ XXXX TRANSITION XXXXX
 
 There is actually a second type of AI agents: those that generate code (e.g. Python) before executing it. Currently, the most ubiquitous code-generating agent is OpenAI’s Code Interpreter. Code Interpreter is generally used for math and data analysis, but it can do many other tasks. Devin, by Cognition Labs, is an obvious, and flashy, other example.
 
-![Devin Agents Diagram](NarrativeSlides/NarrativeSlides.004.jpeg)
+![Devin Agents Diagram](NarrativeSlides/NarrativeSlides.005.jpeg)
 
 Code-generating agents are theoretically more powerful than CYOA agents because they are not limited to performing a series of predefined actions. But these agents also present significant problems.
 
