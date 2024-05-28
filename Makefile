@@ -21,10 +21,24 @@ SHELL := /bin/bash # Let's ensure consistent shell behavior
 	@if [ ! -d ".venv" ]; then uv venv; fi
 	@if [ -z "${VIRTUAL_ENV}" ]; then source .venv/bin/activate; fi
 
+.PHONY: .ubuntu-playwright-deps
+.ubuntu-playwright-deps: # Install dependencies for playwright on Ubuntu
+	sudo apt-get update
+	sudo apt install -y libwoff1 libopus0 libwebpdemux2 libharfbuzz-icu0 libenchant-2-2 libhyphen0 libflite1 libegl1 libglx0 libgudev-1.0-0 libevdev2 libgles2 libx264-dev
+
+.PHONY: .playwright-install
+.playwright-install: .check-venv # Install playwright and its dependencies
+	# if ubuntu
+	OS=$(shell lsb_release -si)
+	if [ "${OS}" == "Ubuntu" ]; then make .ubuntu-playwright-deps; fi
+	${VIRTUAL_ENV}/bin/playwright install || \
+		echo "Playwright installation failed. Please check the logs." \
+		echo "We provide automated dependencies installation only for Ubuntu."
+
 .PHONY: install
 install: .pre-commit .uv .check-venv # Install all dependencies
 	uv pip install -e .
-	${VIRTUAL_ENV}/bin/playwright install
+	make .playwright-install
 	pre-commit install --install-hooks
 	echo "Installation complete."
 	echo "Please run 'source .venv/bin/activate' to activate the virtual environment"
