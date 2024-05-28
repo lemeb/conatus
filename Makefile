@@ -29,14 +29,14 @@ ACTIVATE_COMMAND := source .venv/bin/activate
 .PHONY: .playwright-install
 .playwright-install: .check-venv # Install playwright and its dependencies
 	# if ubuntu
-	OS=$(shell lsb_release -si)
-	if [ "${OS}" == "Ubuntu" ]; then make .ubuntu-playwright-deps; fi
+	OS=$(shell lsb_release -si) && \
+	if [ "$$OS" == "Ubuntu" ]; then make .ubuntu-playwright-deps; fi && \
 	${ACTIVATE_COMMAND} && \
 	echo $${VIRTUAL_ENV} && \
 	playwright install || \
-		echo "Playwright installation failed. Please check the logs." \
-		echo "We provide automated dependencies installation only for Ubuntu."
-	exit 1
+	(echo "Playwright installation failed. Please check the logs." && \
+		echo "We provide automated dependencies installation only for Ubuntu." && \
+		exit 1)
 
 .PHONY: install
 install: .pre-commit .uv .check-venv # Install all dependencies
