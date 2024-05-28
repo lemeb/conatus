@@ -1,3 +1,5 @@
+SHELL := /bin/bash # Let's ensure consistent shell behavior
+
 .PHONY: .pip # Check that pip is installed
 .pip:
 	@pip -V || echo 'Please install pip: https://pip.pypa.io/en/stable/installing/'
