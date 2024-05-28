@@ -1,4 +1,5 @@
 SHELL := /bin/bash # Let's ensure consistent shell behavior
+ACTIVATE_COMMAND := source .venv/bin/activate
 
 .PHONY: .pip # Check that pip is installed
 .pip:
@@ -19,7 +20,7 @@ SHELL := /bin/bash # Let's ensure consistent shell behavior
 .PHONY: .check-venv
 .check-venv: # Check that the virtual environment is activated
 	@if [ ! -d ".venv" ]; then uv venv; fi
-	@if [ -z "${VIRTUAL_ENV}" ]; then source .venv/bin/activate; fi
+	@if [ -z "${VIRTUAL_ENV}" ]; then ${ACTIVATE_COMMAND} ; fi
 
 .PHONY: .ubuntu-playwright-deps
 .ubuntu-playwright-deps: # Install dependencies for playwright on Ubuntu
@@ -34,9 +35,11 @@ SHELL := /bin/bash # Let's ensure consistent shell behavior
 	${VIRTUAL_ENV}/bin/playwright install || \
 		echo "Playwright installation failed. Please check the logs." \
 		echo "We provide automated dependencies installation only for Ubuntu."
+	exit 1
 
 .PHONY: install
 install: .pre-commit .uv .check-venv # Install all dependencies
+	${ACTIVATE_COMMAND}
 	uv pip install -e .
 	make .playwright-install
 	pre-commit install --install-hooks
