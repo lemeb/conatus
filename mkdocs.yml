@@ -74,6 +74,7 @@ nav:
   - Action: api/action.md
   - Browser utilities:
     - SimpleBrowser: api/browser/simple.md
+    - BrowserConfig: api/browser/config.md
     - Browser: api/browser/browser.md
     - Context: api/browser/context.md
     - Page: api/browser/page.md

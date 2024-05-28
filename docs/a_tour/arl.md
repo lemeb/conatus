@@ -18,7 +18,7 @@ This is, in a way, what CYOA agents do when they try to choose from pre-defined 
 
 What should such a programming language look like? We can find our answer by modifying our earlier graph:
 
-![ARL Design Goals](NarrativeSlides/NarrativeSlides.006.jpeg)
+![ARL Design Goals](../NarrativeSlides/NarrativeSlides.006.jpeg)
 
 We can derive three design goals:
 
@@ -32,7 +32,7 @@ We think we found it. We call it **Agent Recipe Language (ARL)**.
 
 ARL looks like this:
 
-![ARL Feature Overview](NarrativeSlides/NarrativeSlides.007.jpeg)
+![ARL Feature Overview](../NarrativeSlides/NarrativeSlides.007.jpeg)
 
 Let's go through each feature depicted in this image:
 
@@ -76,7 +76,7 @@ This makes ARL an **implicit language**. We do it to improve readability, and so
 
 In practice, we have a **ARL to Python expander** that takes care of making the implicit explicit:
 
-![ARL Implicit Features](NarrativeSlides/NarrativeSlides.008.jpeg)
+![ARL Implicit Features](../NarrativeSlides/NarrativeSlides.008.jpeg)
 
 Here, you can see that:
 
@@ -134,7 +134,7 @@ class GoTo(Action):
 
 Or, to put it graphically:
 
-![ARL Actions](NarrativeSlides/NarrativeSlides.009.jpeg)
+![ARL Actions](../NarrativeSlides/NarrativeSlides.009.jpeg)
 
 We use `ActionParam`, `ActionIn` and `ActionOut` to ensure that the variables are properly typed. This means more work for the programmer, but it creates more stability.
 

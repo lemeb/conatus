@@ -43,7 +43,9 @@ class FileWriter(BaseModel):
         Returns:
             The base folder and the run ID.
         """
-        timestamp = datetime.datetime.now(datetime.UTC).strftime("%Y%m%d%H%M%S")
+        timestamp = datetime.datetime.now(datetime.timezone.utc).strftime(
+            "%Y%m%d%H%M%S"
+        )
         base_folder = Path.cwd() / "runs"
         return base_folder, timestamp
 

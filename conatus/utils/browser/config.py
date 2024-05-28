@@ -3,6 +3,28 @@
 We have this class to simplify the handling of configuration values.
 We also use Pydantic, so that the user can pass a dictionary of
 configuration values and we can validate them.
+
+```json
+{
+    "headless": "bool",
+    "context": {
+        "initial_viewport": "(int, int)",
+        "device_scale_factor": "int | float",
+        "device_type": "str"
+    },
+    "page": {
+        "hard_timeout": "int",
+        "soft_timeout": "int",
+        "time_delta": "float",
+        "stability_threshold": "float"
+    },
+    "step": {
+        "save_screenshot": "bool",
+        "save_screenshot_b64": "bool",
+        "save_html": "bool"
+    }
+}
+```
 """
 
 from typing import Any
@@ -83,10 +105,12 @@ class BrowserConfig(BaseModel):
 
     Attributes:
         headless: Whether to run the browser in headless mode.
-        context_cfg: The configuration of `BrowserContext`.
-        page_cfg: The configuration of `Page`.
-        step_cfg: The configuration of `Step`.
-        writer: The file writer that handles writing logs and outputs.
+        context_cfg (BrowserContextConfig): The configuration
+            of `BrowserContext`.
+        page_cfg (PageConfig): The configuration of `Page`.
+        step_cfg (StepConfig): The configuration of `Step`.
+        writer (FileWriter): The file writer that handles writing
+            logs and outputs.
     """
 
     headless: bool = DEFAULT_HEADLESS

@@ -77,6 +77,9 @@ logger = logging.getLogger("conatus")
 
 DEFAULT_HEADLESS = True
 
+# TODO (lemeb): Use async api so that it's compatible with Jupyter.
+# CTUS-18
+
 
 class Browser(BaseModel):
     """Browser instance module.

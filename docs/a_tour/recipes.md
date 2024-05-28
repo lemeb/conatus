@@ -31,7 +31,7 @@ Next entry: [_A tour of Conatus: Agent Routine Language (ARL)_](arl.md)
 
 We call that interface a **Recipe**.
 
-![_Recipes Overview_](NarrativeSlides/NarrativeSlides.003.jpeg)
+![_Recipes Overview_](../NarrativeSlides/NarrativeSlides.003.jpeg)
 
 📁 **Recipes live in bog-normal, simple files.** A recipe should be contained in a folder, and you shouldn't need more than that folder to run the recipe.
 
@@ -183,7 +183,7 @@ The simple answer: a polyglot Conatus would mean that all the blocks forming rec
 
 **Take a step back**: We’ve seen how to execute recipes, but that’s not the entirety of the lifecycle of a recipe.
 
-![_Recipes Overview_](NarrativeSlides/NarrativeSlides.004.jpeg)
+![_Recipes Overview_](../NarrativeSlides/NarrativeSlides.004.jpeg)
 
 To summarize the steps:
 

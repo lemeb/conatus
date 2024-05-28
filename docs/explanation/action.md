@@ -49,7 +49,7 @@ class GoTo(Action):
 
 Or, to put it graphically:
 
-![ARL Actions](../a_tour/NarrativeSlides/NarrativeSlides.008.jpeg)
+![ARL Actions](../NarrativeSlides/NarrativeSlides.008.jpeg)
 
 Let's look at this in detail!
 

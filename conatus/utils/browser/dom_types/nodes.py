@@ -141,6 +141,21 @@ class DOMNode(BaseModel):
     llm_id: int | None
     node_ref: NodeRef
 
+    # TODO (lemeb): Add tag_type and potential other interesting things
+    # to the DOMNode for easier processing
+    # CTUS-21
+
+    def __str__(self, indent: int = 0) -> str:
+        """Return a string representation of the node.
+
+        Returns:
+            str: The string representation of the node.
+        """
+        return self.__repr__(indent)
+
+    # TODO (lemeb): Change the representation to something more
+    # developer-friendly
+    # CTUS-20
     def __repr__(self, indent: int = 0) -> str:
         """Return a string representation of the node.
 
@@ -219,3 +234,14 @@ class DOMNode(BaseModel):
             and y < win_lower_bound
             and y + h > win_upper_bound
         )
+
+    def inner_text(self) -> str:
+        """Get the inner text of the node.
+
+        Returns:
+            str: The inner text of the node.
+        """
+        if self.node_name == "#text":
+            return self.node_value or ""
+
+        return "".join([child.inner_text() for child in self.children])
