@@ -11,6 +11,7 @@ This module is to be used in conjunction with the variety of modules in the
 import json
 import os
 from pathlib import Path
+from typing import Any
 
 from playwright.sync_api._generated import (
     CDPSession,
@@ -30,11 +31,11 @@ from conatus.utils.browser.dom_types.html_elements import (
 from conatus.utils.browser.dom_types.nodes import BoundsType, DOMNode, NodeRef
 
 
-def get_raw_chrome_dom(client: CDPSession) -> dict:
+def get_raw_chrome_dom(client: CDPSession) -> dict[str, Any]:
     """Get the raw Chrome DOM snapshot of the page.
 
     Args:
-        client (playwright.sync_api._generated.CDPSession): CDPSession object.
+        client: CDPSession object.
 
     Returns:
         dict: Raw Chrome DOM of the page.
@@ -49,7 +50,7 @@ def get_raw_chrome_dom(client: CDPSession) -> dict:
     )
 
 
-def get_chrome_dom_from_raw(raw_dom: dict) -> ChromeDOM:
+def get_chrome_dom_from_raw(raw_dom: dict[str, Any]) -> ChromeDOM:
     """Get the Chrome DOM snapshot of the page from a raw DOM.
 
     Args:

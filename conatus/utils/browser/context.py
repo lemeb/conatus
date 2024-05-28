@@ -1,7 +1,7 @@
 """Browser context module.
 
-A browser context is a container for a set of pages. A [`Browser`](
-browser.md#conatus.utils.browser.browser.Browser) can have one or multiple
+A browser context is a container for a set of pages. A [`FullBrowser`](
+browser.md#conatus.utils.browser.browser.FullBrowser) can have one or multiple
 contexts. Think of a context as a container for cookies, etc. that are shared
 across multiple pages. A browser can have an incognito context in addition to a
 normal context, for example.
@@ -108,7 +108,7 @@ class BrowserContext(BaseModel):
 
         Args:
             pw: The Playwright instance. Should be passed in from the
-                `Browser` class.
+                `FullBrowser` class.
             viewport: The viewport size.
             device_scale_factor: The device scale factor.
             device: The device type. Defaults to `Desktop Chrome HiDPI`.

@@ -6,7 +6,7 @@ from typing import Any
 
 import yaml
 
-from conatus.utils.browser import Browser
+from conatus.utils.browser import FullBrowser
 from conatus.utils.browser.dom_types.nodes import BoundsType, DOMNode, NodeRef
 from conatus.utils.browser.step import Step
 
@@ -181,7 +181,7 @@ def match_node_probabilistically(
 
 
 def get_node(
-    browser: Browser,
+    browser: FullBrowser,
     arguments: dict[str, Any],
     maximum_tolerable_distance: int = 100,
     on: str | None = None,

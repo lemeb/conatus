@@ -1,8 +1,9 @@
 """Simple browser class.
 
-This class encapsulates the [`Browser`](
-browser.md#conatus.utils.browser.browser.Browser) class, but provides a simpler
-interface for developers. In particular, this browser makes a few assumptions:
+This class encapsulates the [`FullBrowser`](
+browser.md#conatus.utils.browser.browser.FullBrowser) class, but provides a
+simpler interface for developers. In particular, this browser makes a few
+assumptions:
 
 * There's only one Playwright context in the browser.
 * There's only one page open at any given time. We will support popups from a
@@ -28,14 +29,14 @@ from playwright.sync_api._generated import (
 from pydantic import BaseModel
 
 from conatus.io.file import FileWriter
-from conatus.utils.browser.browser import Browser
 from conatus.utils.browser.config import BrowserConfig
+from conatus.utils.browser.full import FullBrowser
 
 
 class SimpleBrowser(BaseModel):
     """Simple browser class."""
 
-    b: Browser
+    b: FullBrowser
 
     def __init__(
         self,
@@ -50,14 +51,14 @@ class SimpleBrowser(BaseModel):
 
         Args:
             options: The options for the browser, browser contexts, and pages.
-                See the [`Browser`](
-                browser.md#conatus.utils.browser.browser.Browser) class for more
-                information.
+                See the [`FullBrowser`](
+                browser.md#conatus.utils.browser.browser.FullBrowser) class for
+                more information.
             headless: Whether to run the browser in headless mode.
             pw: The Playwright instance, if already initialized.
             writer: The file writer that handles writing logs and outputs.
         """
-        b = Browser(
+        b = FullBrowser(
             headless=headless,
             pw=pw,
             config=BrowserConfig(options),

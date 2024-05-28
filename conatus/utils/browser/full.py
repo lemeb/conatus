@@ -1,4 +1,4 @@
-"""Browser instance module.
+"""FullBrowser instance module.
 
 The original implementation of the browser was inspired by [Globot](
 https://github.com/Globe-Engineer/globot) and [WebVoyager](
@@ -6,8 +6,8 @@ https://github.com/minorjerry/webvoyager). Thanks to them.
 
 ## Mapping the Playwright hierarchy to the Conatus browser classes
 
-A `Browser` module is essentially a wrapper around Playwright. To
-understand how `Browser` works, it is essential to do a little primer on
+A `FullBrowser` module is essentially a wrapper around Playwright. To
+understand how `FullBrowser` works, it is essential to do a little primer on
 the architecture of Playwright, and especially the hierarchy of its
 abstractions:
 
@@ -16,15 +16,15 @@ abstractions:
   Chromium browser, if it so wishes. _Important: we don't do that here. We only
   use one browser at a time._
 
-    * The equivalent of the Playwright instance in Conatus is the [`Browser`](
-        browser.md#conatus.utils.browser.browser.Browser) class.
+    * The equivalent of the Playwright instance in Conatus is the
+    [`FullBrowser`](browser.md#conatus.utils.browser.browser.FullBrowser) class.
 
 * A **Playwright browser instance** controls one or multiple browser contexts.
   Think of it as having one normal Chrome window, and one incognito Chrome
   window.
 
     * The Conatus equivalent of a Playwright browser instance is still the
-    [`Browser`](browser.md#conatus.utils.browser.browser.Browser) class.
+    [`FullBrowser`](browser.md#conatus.utils.browser.browser.FullBrowser) class.
 
 * A **Playwright browser context** controls one or multiple pages. Think of a
   page as one tab in the browser.
@@ -81,8 +81,8 @@ DEFAULT_HEADLESS = True
 # CTUS-18
 
 
-class Browser(BaseModel):
-    """Browser instance module.
+class FullBrowser(BaseModel):
+    """FullBrowser instance module.
 
     Attributes:
         headless: Whether to run the browser in headless mode.

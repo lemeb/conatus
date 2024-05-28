@@ -29,17 +29,19 @@ is to look at a simple DOM snapshot stored in JSON. You can find a few ones
 in the `tests/fixtures` directory. If you want to retrieve a JSON file like
 these from an arbitrary webpage, you can do this:
 
+🚨 UPDATE THE DOCS HERE PLEASE FOR THIS EXAMPLE
+
 ```python
-from conatus.utils.browser import Browser
+from conatus.utils.browser import SimpleBrowser
 from conatus.utils.browser import crawling
 
 url = "https://example.com"
 file_name = "example.com_dom.json"
 
-browser = Browser()
+browser = SimpleBrowser()
 browser.start()
 browser.goto(url)
-dom = crawling.get_chrome_dom(browser.cdp_client)
+dom = crawling.get_chrome_dom(browser.current_context.cdp_client)
 browser.save_dom(dom, file_name=file_name)
 ```
 

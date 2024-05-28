@@ -1,4 +1,4 @@
-"""Configuration class for the Browser and the classes it calls.
+"""Configuration class for the FullBrowser and the classes it calls.
 
 We have this class to simplify the handling of configuration values.
 We also use Pydantic, so that the user can pass a dictionary of
@@ -101,7 +101,7 @@ DEFAULT_HEADLESS = True
 
 
 class BrowserConfig(BaseModel):
-    """Default configuration for the `Browser` class.
+    """Default configuration for the `FullBrowser` class.
 
     Attributes:
         headless: Whether to run the browser in headless mode.
