@@ -4,11 +4,11 @@ Conatus has a built-in, first-class browsing utility. We've built to make it tri
 
 Here's what to know:
 
-**Part 1: Use [`SimpleBrowser`](../api/browser/simple.md) first**. Most actions in Conatus are developed with the SimpleBrowser class. SimpleBrowser exposes the basic functions of web browsing, and takes care of the rest.
+**Part 1: Use [`SimpleBrowser`](../api/browser/browser.md) first**. Most actions in Conatus are developed with the SimpleBrowser class. SimpleBrowser exposes the basic functions of web browsing, and takes care of the rest.
 
 **Part 2: You can customize browsers**. For that, you can pass a dictionary or a [`BrowserConfig`](../api/browser/config.md) instance.
 
-**Part 3: The [`Browser`](../api/browser/browser.md) class gives more flexibility**, such as opening multiple tabs at the same time. If you're curious about how it all works under the hood, look at the Browser class!
+**Part 3: The [`Browser`](../api/browser/full.md) class gives more flexibility**, such as opening multiple tabs at the same time. If you're curious about how it all works under the hood, look at the Browser class!
 
 ## SimpleBrowser 🪫
 

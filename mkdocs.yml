@@ -72,9 +72,9 @@ nav:
 - API:
   - API Reference Home: api/index.md
   - Action: api/action.md
-  - Browser: api/browser/simple.md
+  - Browser: api/browser/browser.md
   - Browser internals:
-    - FullBrowser: api/browser/browser.md
+    - FullBrowser: api/browser/full.md
     - BrowserConfig: api/browser/config.md
     - Context: api/browser/context.md
     - Page: api/browser/page.md

@@ -1,7 +1,7 @@
 """Browser context module.
 
 A browser context is a container for a set of pages. A [`FullBrowser`](
-browser.md#conatus.utils.browser.browser.FullBrowser) can have one or multiple
+full.md#conatus.utils.browser.full.FullBrowser) can have one or multiple
 contexts. Think of a context as a container for cookies, etc. that are shared
 across multiple pages. A browser can have an incognito context in addition to a
 normal context, for example.

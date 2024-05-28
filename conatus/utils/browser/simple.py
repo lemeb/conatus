@@ -1,7 +1,7 @@
 """Simple browser class.
 
 This class encapsulates the [`FullBrowser`](
-browser.md#conatus.utils.browser.browser.FullBrowser) class, but provides a
+full.md#conatus.utils.browser.full.FullBrowser) class, but provides a
 simpler interface for developers. In particular, this browser makes a few
 assumptions:
 
@@ -52,7 +52,7 @@ class SimpleBrowser(BaseModel):
         Args:
             options: The options for the browser, browser contexts, and pages.
                 See the [`FullBrowser`](
-                browser.md#conatus.utils.browser.browser.FullBrowser) class for
+                full.md#conatus.utils.browser.full.FullBrowser) class for
                 more information.
             headless: Whether to run the browser in headless mode.
             pw: The Playwright instance, if already initialized.

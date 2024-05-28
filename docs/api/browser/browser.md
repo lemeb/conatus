@@ -1,1 +1,1 @@
-::: conatus.utils.browser.browser
+::: conatus.utils.browser.simple

@@ -17,14 +17,14 @@ abstractions:
   use one browser at a time._
 
     * The equivalent of the Playwright instance in Conatus is the
-    [`FullBrowser`](browser.md#conatus.utils.browser.browser.FullBrowser) class.
+    [`FullBrowser`](full.md#conatus.utils.browser.full.FullBrowser) class.
 
 * A **Playwright browser instance** controls one or multiple browser contexts.
   Think of it as having one normal Chrome window, and one incognito Chrome
   window.
 
     * The Conatus equivalent of a Playwright browser instance is still the
-    [`FullBrowser`](browser.md#conatus.utils.browser.browser.FullBrowser) class.
+    [`FullBrowser`](full.md#conatus.utils.browser.full.FullBrowser) class.
 
 * A **Playwright browser context** controls one or multiple pages. Think of a
   page as one tab in the browser.
@@ -52,7 +52,7 @@ abstractions:
 
 This might sound like a lot. In fact, most of the time, you will only want to
 use the [`SimpleBrowser`](
-simple.md#conatus.utils.browser.simple.SimpleBrowser) class, which
+browser.md#conatus.utils.browser.simple.SimpleBrowser) class, which
 provides a simpler interface to the browser (albeit with a few constraints).
 """
 
