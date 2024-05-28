@@ -10,7 +10,7 @@ Here's what to know:
 
 **Part 3: The [`Browser`](../api/browser/full.md) class gives more flexibility**, such as opening multiple tabs at the same time. If you're curious about how it all works under the hood, look at the Browser class!
 
-## SimpleBrowser 🪫
+## The `Browser` class 🪫
 
 ![Browser hierarchy](../NarrativeSlides/NarrativeSlides.033.jpeg)
 
@@ -20,19 +20,26 @@ from conatus.utils.browser import Browser
 browser = Browser(headless=False)
 browser.goto("https://news.ycombinator.com")
 ```
-![Screenshot of the browser demo](../img/screenshot_browser_demo.png)
 
+You can also configure the browser with custom parameters. You can pass them
+directly when you initialize it:
 
 ```python
 from conatus.utils.browser import Browser
 # Simulate a mobile device
-mobile_browser = Browser(viewport=(1100, 700))
-mobile_browser.goto("https://apple.com")
+# mobile_browser = Browser(viewport=(1100, 700))
+# mobile_browser.goto("https://apple.com")
 ```
 
+Putting everything together, we get this:
+
+![Screenshot of the browser demo](../img/screenshot_browser_demo.png)
+
+
+
 ```python
-mobile_browser.viewport # 🚨 Will throw an error
-mobile_browser.config.viewport # ✅ Is accessible
+# mobile_browser.viewport # 🚨 Will throw an error
+# mobile_browser.config.viewport # ✅ Is accessible
 ```
 
 ```python
@@ -70,3 +77,5 @@ browser.click("Select that configuration")
 
 ### Our architecture 🪫
 ![Browser hierarachy](../NarrativeSlides/NarrativeSlides.032.jpeg)
+
+![How the DOM is processed](../NarrativeSlides/NarrativeSlides.034.jpeg)

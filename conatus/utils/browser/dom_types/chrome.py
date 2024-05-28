@@ -1,5 +1,16 @@
 """Various types to process Chrome DOM data.
 
+As explained on our [`Browser` concept page](../../explanation/browser.md), you
+probably don't need to use these classes directly. Instead, you should use the
+[`DOMNode`](nodes.md#conatus.utils.browser.dom_types.nodes.DOMNode) class, which
+is a simplification of the `ChromeDOM` class.
+
+Or to put it more visually:
+
+![How the DOM is processed](../../NarrativeSlides/NarrativeSlides.034.jpeg)
+
+But if you need to process the Chrome DOM data directly, follow along!
+
 ## Why use the DOM?
 
 The DOM is a representation of the page by the browser. We use it for basically
@@ -18,39 +29,41 @@ that are used to render the page.
 ## Chrome DOM Snapshots
 
 To do so, we ask Chrome to give us a snapshot of the DOM when the page is
-loaded. The specification of Chrome DOM snapshots is a little complex. We have
-hardcoded that specification in Pydantic to ensure that what we get is stable.
+loaded. The [specification](
+https://chromedevtools.github.io/devtools-protocol/tot/DOMSnapshot/) of Chrome
+DOM snapshots is a little complex. We have hardcoded that specification in
+Pydantic to ensure that what we get is stable.
 
 The `ChromeDOM` class, as well as the other classes it relies on, theoretically
 give a comprehensive overlook of the DOM snapshot structure.
 
-In practice, however, a good way to understand the structure of the Chrome DOM
+## You should look at the raw JSON
+
+In practice, a good way to understand the structure of the Chrome DOM
 is to look at a simple DOM snapshot stored in JSON. You can find a few ones
 in the `tests/fixtures` directory. If you want to retrieve a JSON file like
 these from an arbitrary webpage, you can do this:
 
-🚨 UPDATE THE DOCS HERE PLEASE FOR THIS EXAMPLE
-
 ```python
-from conatus.utils.browser import SimpleBrowser
-from conatus.utils.browser import crawling
+import json
+from pathlib import Path
+
+from conatus.utils.browser import Browser
+from conatus.utils.browser.processing.dom import get_raw_chrome_dom
 
 url = "https://example.com"
-file_name = "example.com_dom.json"
+file_name = "tests/tmp/example.com_dom.json"
 
-browser = SimpleBrowser()
-browser.start()
+browser = Browser()
 browser.goto(url)
-dom = crawling.get_chrome_dom(browser.current_context.cdp_client)
-browser.save_dom(dom, file_name=file_name)
+dom = get_raw_chrome_dom(browser.b.current_page.cdp_session)
+with Path.open(file_name, "w") as f:
+    json.dump(dom, f)
 ```
 
-## `ChromeDOM` is not the end of the story
-
-The `ChromeDOM` class is a representation of the Chrome DOM snapshot, but we
-tend not to use it directly. Instead, we use the `DOMNode` class, which is a
-simplification of the `ChromeDOM` class. See [**`DOMNode`**](
-nodes.md#conatus.utils.browser.dom_types.nodes.DOMNode) for more information.
+We could spend a lot of space here explaining the structure of the DOM snapshot.
+Honestly -- look at it yourself. This documentation will make much more sense
+if you look at the raw data in parallel.
 
 ## A note on references and `-1`s
 
@@ -60,7 +73,7 @@ in the `strings` attribute of the `ChromeDOM` class. This is a way to save space
 and make the data more manageable.
 
 We make the choice to not resolve these references in the `ChromeDOM` class. We
-might implement this at a later date, but this might come with a significant
+might implement this at a later date, but this might come at a significant
 performance cost that might be hard to justify.
 
 Furthermore, the `-1` references are used to indicate that a node does not have
@@ -75,7 +88,7 @@ a specific value. We keep these `-1`s in the `ChromeDOM` class to:
 More information:
 
 * [**Chrome DevTools Protocol**](https://chromedevtools.github.io/devtools-protocol/tot/DOMSnapshot/)
-* [**Nodes**](nodes.md)
+* [**API: Processed DOM nodes**](nodes.md)
 
 """
 
@@ -86,10 +99,10 @@ from pydantic import BaseModel
 from conatus.utils.browser.dom_types.nodes import BoundsType, NodeTypeEnum
 
 _BoundsListType = list[BoundsType]
-""" List of bounds of nodes. """
+""" Type for a list of bounds of nodes. """
 
 ChromeDOMStrings = list[str]
-""" List of DOM strings. """
+""" Type for a list of DOM strings. """
 
 
 class ChromeDOMIndexValue(BaseModel):

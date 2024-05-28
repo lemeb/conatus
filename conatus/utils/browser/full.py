@@ -74,6 +74,7 @@ from conatus.utils.browser.step import Step
 
 logger = logging.getLogger("conatus")
 
+PLAYWRIGHT_INSTANCE = sync_playwright().start()
 
 DEFAULT_HEADLESS = True
 
@@ -99,14 +100,12 @@ class FullBrowser(BaseModel):
     pw: Playwright
     instance: PlaywrightBrowser
     contexts: list[BrowserContext]
-    pw_provided: bool
     config: BrowserConfig
 
     def __init__(
         self,
         *,
         headless: bool = DEFAULT_HEADLESS,
-        pw: Playwright | None = None,
         writer: FileWriter | None = None,
         config: BrowserConfig | None = None,
     ) -> None:
@@ -117,7 +116,6 @@ class FullBrowser(BaseModel):
         Args:
             headless: Whether to run the browser in headless mode. Defaults to
                 True.
-            pw: The Playwright instance. Defaults to None.
             writer: The file writer that handles writing logs and outputs. **If
                 you pass a writer, it will override the writer in the config.**
             config: The `BrowserConfig` instance that stores the configuration.
@@ -135,8 +133,7 @@ class FullBrowser(BaseModel):
                 [`Page`](page.md#conatus.utils.browser.page.Page) for the
                 available options. Defaults to {}.
         """
-        pw_provided = pw is not None
-        pw = sync_playwright().start() if pw is None else pw
+        pw = PLAYWRIGHT_INSTANCE
         instance = pw.chromium.launch(headless=headless)
         config = BrowserConfig() if config is None else config
         # We override the writer if it was provided
@@ -144,16 +141,21 @@ class FullBrowser(BaseModel):
         context = BrowserContext(pw, instance, config)
         data: dict[str, Any] = {}
         data["pw"] = pw
-        data["pw_provided"] = pw_provided
         data["instance"] = instance
         data["contexts"] = [context]
         data["config"] = config
         super().__init__(**data)
 
-    def close(self) -> None:
-        """Close the browser."""
+    def close(self, *, including_pw: bool = False) -> None:
+        """Close the browser.
+
+        Args:
+            including_pw: Whether to close the Playwright instance. Defaults to
+                False. You should only close the Playwright instance if know
+                what you are doing.
+        """
         self.instance.close()
-        self.pw.stop() if not self.pw_provided else None
+        self.pw.stop() if including_pw is True else None
 
     @property
     def current_context(self) -> BrowserContext:

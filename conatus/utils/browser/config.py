@@ -1,5 +1,9 @@
 """Configuration class for the FullBrowser and the classes it calls.
 
+🪫 COMPLETE THE DOC HERE
+
+The way this works
+
 We have this class to simplify the handling of configuration values.
 We also use Pydantic, so that the user can pass a dictionary of
 configuration values and we can validate them.
@@ -26,6 +30,9 @@ configuration values and we can validate them.
 }
 ```
 """
+
+# TODO (lemeb): Redo config so that it is uniform.
+# CTUS-22
 
 from typing import Any
 

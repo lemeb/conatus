@@ -1,4 +1,8 @@
-"""HTML elements, categorized by their properties."""
+"""HTML elements, categorized by their properties.
+
+This is used by other modules to determine which nodes in DOM are clickable,
+for instance.
+"""
 
 VOID_ELEMENTS = {
     "area",

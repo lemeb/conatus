@@ -15,11 +15,13 @@
       "clickables",
       "CTUS",
       "describedby",
+      "docstrings",
       "dotenv",
       "Globot",
       "inputable",
       "inputables",
       "inputtypes",
+      "mktestdocs",
       "Rects",
       "UNCLICKABLE",
       "unmark"

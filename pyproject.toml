@@ -25,7 +25,8 @@ dependencies = [
   "ipykernel",
   "mkdocs-material",
   "pillow",
-  "pygments"
+  "pygments",
+  "mktestdocs"
 ]
 requires-python = ">=3.10"
 
@@ -85,6 +86,11 @@ exclude = ["build", "site"]
 # nest_asyncio doesn't have type hints and is not maintained
 [[tool.mypy.overrides]]
 module = "nest_asyncio.*"
+ignore_missing_imports = true
+
+# We could add type hints to mktestdocs, but it's not a priority
+[[tool.mypy.overrides]]
+module = "mktestdocs.*"
 ignore_missing_imports = true
 
 [tool.coverage.run]

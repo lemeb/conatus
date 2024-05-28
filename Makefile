@@ -80,7 +80,7 @@ test: # Run tests, except browser automation and API calls
 .PHONY: test-verbose
 test-verbose: # Run tests, except browser automation and API calls (verbose)
 	export PYTHONPATH=.
-	pytest --log-cli-level=2 -k "not test_browser" -s -vv
+	pytest --log-cli-level=2 -k "not test_browser and not test_doc" -s -vv
 
 .PHONY: test-all
 test-all: .check-dotenv # Run all tests (needs .env file)

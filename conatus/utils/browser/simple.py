@@ -23,9 +23,6 @@ functions:
 
 from typing import Any
 
-from playwright.sync_api._generated import (
-    Playwright,
-)
 from pydantic import BaseModel
 
 from conatus.io.file import FileWriter
@@ -44,7 +41,6 @@ class SimpleBrowser(BaseModel):
         options: dict[str, dict[str, Any]] = {},  # noqa: B006
         # I promise we'll be a good steward of this mutable dict.
         headless: bool = True,
-        pw: Playwright | None = None,
         writer: FileWriter | None = None,
     ) -> None:
         """Initialize the simple browser.
@@ -55,12 +51,10 @@ class SimpleBrowser(BaseModel):
                 full.md#conatus.utils.browser.full.FullBrowser) class for
                 more information.
             headless: Whether to run the browser in headless mode.
-            pw: The Playwright instance, if already initialized.
             writer: The file writer that handles writing logs and outputs.
         """
         b = FullBrowser(
             headless=headless,
-            pw=pw,
             config=BrowserConfig(options),
             writer=writer,
         )

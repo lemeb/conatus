@@ -2,16 +2,25 @@
 
 The three classes are :
 
-* `DOMNode`: The main class that represents a node in the DOM. It is largely
+* [**`DOMNode`**](nodes.md#conatus.utils.browser.dom_types.nodes.DOMNode): The
+  main class that represents a node in the DOM. It is largely
   derived from [`ChromeDOMNodeData`](
   chrome.md#conatus.utils.browser.dom_types.chrome.ChromeDOMNodeData),
-  but is cleaner and is packaged as a tree structure.
+  but is cleaner and is packaged as a tree structure. It is the last step in
+  the processing of the DOM.
 
-* `NodeRef`: A class that is used to disambiguate between different nodes in
+  * [**`NodeRef`**](nodes.md#conatus.utils.browser.dom_types.nodes.NodeRef): A
+  class that is used to disambiguate between different nodes in
   the HTML. It is meant to be read from, and written to, YAML files.
+
 
 * `NodeTypeEnum`: An enum that represents the `nodeType` attribute of a DOM
   node. It's a little nerdy, but can be useful when traversing the DOM.
+
+More information:
+
+* [**API: Raw Chrome DOM classes**](chrome.md)
+
 """
 
 from enum import IntEnum
@@ -82,7 +91,18 @@ class DOMNode(BaseModel):
     This class is a workhorse for HTML processing. It is meant to be the primary
     interface for developers. It is a tree structure that is derived from
     [`ChromeDOMNodeData`](
-    chrome.md#conatus.utils.browser.dom_types.chrome.ChromeDOMNodeData).
+    chrome.md#conatus.utils.browser.dom_types.chrome.ChromeDOMNodeData) and its
+    associated classes.
+
+    ![How the DOM is processed](../../NarrativeSlides/NarrativeSlides.034.jpeg)
+
+    ```python
+    from conatus.utils.browser import Browser
+
+    url = "https://example.com"
+    browser = Browser()
+    browser.goto(url)
+    ```
 
     Attributes: Attributes specific to `DOMNode`:
         index: Index of the node in the DOM.

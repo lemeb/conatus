@@ -4,7 +4,6 @@ import os
 import pytest
 from dotenv import load_dotenv
 from playwright._impl._errors import TimeoutError as PWTimeoutError
-from playwright.sync_api import sync_playwright
 
 from conatus.utils.browser.config import BrowserConfig
 from conatus.utils.browser.context import BrowserContext
@@ -37,13 +36,11 @@ def test_url_that_takes_time() -> str:
     return url
 
 
-pw = sync_playwright().start()
 full_browser = FullBrowser(
     headless=True,
     config=BrowserConfig({"page": {"soft_timeout": 1000, "time_delta": 0.1}}),
-    pw=pw,
 )
-simple_browser = SimpleBrowser(headless=True, pw=pw)
+simple_browser = SimpleBrowser(headless=True)
 
 
 @pytest.fixture()
@@ -115,12 +112,10 @@ def test_simple_browser_goto() -> None:
 
 impatient_browser = SimpleBrowser(
     headless=True,
-    pw=pw,
     options={"page": {"soft_timeout": 400, "time_delta": 0.1}},
 )
 very_impatient_browser = SimpleBrowser(
     headless=True,
-    pw=pw,
     options={"page": {"hard_timeout": 200, "time_delta": 0.1}},
 )
 
@@ -151,7 +146,6 @@ def test_browser_bad_device() -> None:
     with pytest.raises(KeyError, match="'deficient'"):
         _ = SimpleBrowser(
             headless=True,
-            pw=pw,
             options={"context": {"device_type": "deficient"}},
         )
 
@@ -186,7 +180,6 @@ def test_init_circum_measures_twice(
 
 browser_that_saves = SimpleBrowser(
     headless=True,
-    pw=pw,
     options={
         "step": {
             "save_screenshot": True,
