@@ -145,14 +145,6 @@ class DOMNode(BaseModel):
     # to the DOMNode for easier processing
     # CTUS-21
 
-    def __str__(self, indent: int = 0) -> str:
-        """Return a string representation of the node.
-
-        Returns:
-            str: The string representation of the node.
-        """
-        return self.__repr__(indent)
-
     # TODO (lemeb): Change the representation to something more
     # developer-friendly
     # CTUS-20

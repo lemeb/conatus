@@ -51,17 +51,17 @@ def example_com_node_repr_file() -> Path:
 
 
 @pytest.fixture()
-def example_com_sample_node_repr() -> str:
-    return "<meta>"
-
-
-@pytest.fixture()
 def example_com_sample_node_str(example_com_node_repr_file: Path) -> str:
     s = ""
     with Path.open(example_com_node_repr_file, "r") as f:
         s = f.read()
     # Remove the newline character at the end
     return s[:-1]
+
+
+@pytest.fixture()
+def example_com_sample_node_repr() -> str:
+    return "<meta>"
 
 
 @pytest.fixture()
