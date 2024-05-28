@@ -45,7 +45,7 @@ install: .pre-commit .uv .check-venv # Install all dependencies
 	make .playwright-install
 	pre-commit install --install-hooks
 	echo "Installation complete."
-	echo "\n\n\nPlease run 'source .venv/bin/activate' to activate the virtual environment\n\n\n"
+	printf "\n\n\nPlease run 'source .venv/bin/activate' to activate the virtual environment\n\n\n"
 
 .PHONY: update
 update: .check-venv # Update all dependencies
