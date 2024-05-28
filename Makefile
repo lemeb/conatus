@@ -45,7 +45,7 @@ install: .pre-commit .uv .check-venv # Install all dependencies
 	make .playwright-install
 	pre-commit install --install-hooks
 	echo "Installation complete."
-	echo "Please run 'source .venv/bin/activate' to activate the virtual environment"
+	echo "\n\n\nPlease run 'source .venv/bin/activate' to activate the virtual environment\n\n\n"
 
 .PHONY: update
 update: .check-venv # Update all dependencies
@@ -67,18 +67,23 @@ check: # Run all checks (Mypy then Ruff)
 check-strict: # Run all checks, but taking into account missing imports
 	mypy --check-untyped-defs --strict .
 
+.PHONY: .check-dotenv
+.check-dotenv: # Check that the .env file exists
+	@if [ ! -f ".env" ]; then \
+		echo "Please create a .env file with the necessary environment variables."; exit 1; fi
+
 .PHONY: test
-test: # Run tests, except those relating to browser automation
+test: # Run tests, except browser automation and API calls
 	export PYTHONPATH=.
 	pytest -k "not test_browser"
 
 .PHONY: test-verbose
-test-verbose: # Run tests, except those relating to browser automation (verbose)
+test-verbose: # Run tests, except browser automation and API calls (verbose)
 	export PYTHONPATH=.
 	pytest --log-cli-level=2 -k "not test_browser" -s -vv
 
 .PHONY: test-all
-test-all: # Run all tests
+test-all: .check-dotenv # Run all tests (needs .env file)
 	coverage run -m pytest --log-cli-level=2
 	coverage html
 
