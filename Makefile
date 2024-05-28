@@ -18,12 +18,21 @@ SHELL := /bin/bash # Let's ensure consistent shell behavior
 
 .PHONY: .check-venv
 .check-venv: # Check that the virtual environment is activated
-	@if [ -z "${VIRTUAL_ENV}" ]; then uv venv && source .venv/bin/activate; fi
+	@if [ ! -d ".venv" ]; then uv venv; fi
+	@if [ -z "${VIRTUAL_ENV}" ]; then source .venv/bin/activate; fi
 
 .PHONY: install
 install: .pre-commit .uv .check-venv # Install all dependencies
-	uv pip install .
+	uv pip install -e .
+	playwright install
 	pre-commit install --install-hooks
+	echo "Installation complete."
+	echo "Please run 'source .venv/bin/activate' to activate the virtual environment"
+
+.PHONY: update
+update: .check-venv # Update all dependencies
+	uv pip install -e .
+	echo "Update complete."
 
 .PHONY: clean
 clean: # Remove all generated files
