@@ -20,6 +20,8 @@ from conatus.utils.browser import Browser
 browser = Browser(headless=False)
 browser.goto("https://apple.com")
 ```
+![Screenshot of the browser demo](../img/screenshot_browser_demo.png)
+
 
 ```python
 from conatus.utils.browser import Browser
