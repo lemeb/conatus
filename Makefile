@@ -32,7 +32,7 @@ ACTIVATE_COMMAND := source .venv/bin/activate
 	# if ubuntu
 	OS=$(shell lsb_release -si)
 	if [ "${OS}" == "Ubuntu" ]; then make .ubuntu-playwright-deps; fi
-	${VIRTUAL_ENV}/bin/playwright install || \
+	${ACTIVATE_COMMAND} && ${VIRTUAL_ENV}/bin/playwright install || \
 		echo "Playwright installation failed. Please check the logs." \
 		echo "We provide automated dependencies installation only for Ubuntu."
 	exit 1
