@@ -18,7 +18,7 @@ Here's what to know:
 from conatus.utils.browser import Browser
 # Put headless=False to see the Chrome window on your device
 browser = Browser(headless=False)
-browser.goto("https://apple.com")
+browser.goto("https://news.ycombinator.com")
 ```
 ![Screenshot of the browser demo](../img/screenshot_browser_demo.png)
 
