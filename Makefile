@@ -24,7 +24,7 @@ SHELL := /bin/bash # Let's ensure consistent shell behavior
 .PHONY: install
 install: .pre-commit .uv .check-venv # Install all dependencies
 	uv pip install -e .
-	playwright install
+	${VIRTUAL_ENV}/bin/playwright install
 	pre-commit install --install-hooks
 	echo "Installation complete."
 	echo "Please run 'source .venv/bin/activate' to activate the virtual environment"
