@@ -16,10 +16,10 @@
 
 .PHONY: .check-venv
 .check-venv: # Check that the virtual environment is activated
-	@if [ -z "${VIRTUAL_ENV}" ]; then echo "Please activate the virtual environment, through uv venv and then the right command"; exit 1; fi
+	@if [ -z "${VIRTUAL_ENV}" ]; then uv venv && source .venv/bin/activate; fi
 
 .PHONY: install
-install: .pre-commit .uv .check-venv .pipx .pip # Install all dependencies
+install: .pre-commit .uv .check-venv # Install all dependencies
 	uv pip install .
 	pre-commit install --install-hooks
 
