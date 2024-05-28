@@ -20,7 +20,6 @@ ACTIVATE_COMMAND := source .venv/bin/activate
 .PHONY: .check-venv
 .check-venv: # Check that the virtual environment is activated
 	@if [ ! -d ".venv" ]; then uv venv; fi
-	@if [ -z "${VIRTUAL_ENV}" ]; then ${ACTIVATE_COMMAND} ; fi
 
 .PHONY: .ubuntu-playwright-deps
 .ubuntu-playwright-deps: # Install dependencies for playwright on Ubuntu
@@ -32,8 +31,8 @@ ACTIVATE_COMMAND := source .venv/bin/activate
 	# if ubuntu
 	OS=$(shell lsb_release -si)
 	if [ "${OS}" == "Ubuntu" ]; then make .ubuntu-playwright-deps; fi
-	${ACTIVATE_COMMAND}
-	echo ${VIRTUAL_ENV}
+	${ACTIVATE_COMMAND} && \
+	echo ${VIRTUAL_ENV} && \
 	${VIRTUAL_ENV}/bin/playwright install || \
 		echo "Playwright installation failed. Please check the logs." \
 		echo "We provide automated dependencies installation only for Ubuntu."
@@ -41,7 +40,7 @@ ACTIVATE_COMMAND := source .venv/bin/activate
 
 .PHONY: install
 install: .pre-commit .uv .check-venv # Install all dependencies
-	${ACTIVATE_COMMAND}
+	${ACTIVATE_COMMAND} && \
 	uv pip install -e .
 	make .playwright-install
 	pre-commit install --install-hooks
