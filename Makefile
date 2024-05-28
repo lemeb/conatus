@@ -6,13 +6,13 @@
 .pipx:
 	@pipx --version || echo 'Please install pipx: https://pipx.pypa.io/stable/'
 
-.PHONY: .pre-commit  # Check that pre-commit is installed
+.PHONY: .pre-commit # Check that pre-commit is installed
 .pre-commit:
-	@pre-commit -V || echo 'Please install pre-commit: https://pre-commit.com/'
+	@pre-commit -V || make .pip && pip install pre-commit
 
 .PHONY: .uv # Check that uv is installed. If not, try to install it via pipx
 .uv:
-	@uv --version || make .pipx || pipx install uv
+	@uv --version || make .pipx && pipx install uv
 
 .PHONY: .check-venv
 .check-venv: # Check that the virtual environment is activated
