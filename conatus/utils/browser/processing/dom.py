@@ -22,7 +22,6 @@ from conatus.utils.browser.dom_types.chrome import (
     ChromeDOMDocument,
     ChromeDOMLayout,
     ChromeDOMNodeData,
-    ChromeDOMStrings,
 )
 from conatus.utils.browser.dom_types.html_elements import (
     CLICKABLE_ELEMENTS,
@@ -117,11 +116,13 @@ def get_page_url(dom: ChromeDOM) -> str:
     return dom.strings[dom.documents[0].documentURL]
 
 
+# TODO (lemeb): We only use the first document. Should we be more flexible?
+# CTUS-24
+
+
 def get_dom_categories(
     dom: ChromeDOM,
-) -> tuple[
-    ChromeDOMStrings, ChromeDOMDocument, ChromeDOMLayout, ChromeDOMNodeData
-]:
+) -> tuple[list[str], ChromeDOMDocument, ChromeDOMLayout, ChromeDOMNodeData]:
     """From a 'raw' Chrome snapshot, get the different categories of the DOM.
 
     Args:
@@ -135,7 +136,7 @@ def get_dom_categories(
             - `dom_nodes`: Nodes in the DOM.
 
     """
-    dom_strings: ChromeDOMStrings = dom.strings
+    dom_strings: list[str] = dom.strings
     document: ChromeDOMDocument = dom.documents[0]
     dom_layout: ChromeDOMLayout = document.layout
     dom_nodes: ChromeDOMNodeData = document.nodes
@@ -253,7 +254,7 @@ def create_dom_nodes(  # noqa: PLR0913, C901
     # I'm not sure if that would make it more readable.
     dom_node_data: ChromeDOMNodeData,
     dom_layout: ChromeDOMLayout,
-    dom_strings: ChromeDOMStrings,
+    dom_strings: list[str],
     layout_node_index: dict[int, int],
     input_value_node_index: dict[int, int],
     device_pixel_ratio: float,
@@ -295,7 +296,7 @@ def create_dom_nodes(  # noqa: PLR0913, C901
     attrs = dom_node_data.attributes[index]
     for att1, att2 in zip(attrs[::2], attrs[1::2], strict=False):
         attributes[dom_strings[att1]] = dom_strings[att2]
-    readable_attributes = {
+    identifying_attributes = {
         k: v
         for k, v in attributes.items()
         if k in ["id", "class", "name", "type", "value"]
@@ -327,7 +328,7 @@ def create_dom_nodes(  # noqa: PLR0913, C901
         node_name=node_name,
         node_value=node_value,
         attributes=attributes,
-        readable_attributes=readable_attributes,
+        identifying_attributes=identifying_attributes,
         bounds=bounds,
         center=center,
         input_value=input_value,

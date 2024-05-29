@@ -153,7 +153,7 @@ def html_description_for_llm(all_nodes: NodeInputClick) -> str:
         s += f"<node id={i} clickable={clickable} inputable={inputable}>\n"
         s += f"- ID: {node.attributes.get('id', 'N/A')}\n"
         s += f"- On Click: {node.attributes.get('onclick', 'N/A')}\n"
-        s += f"- Attributes: {node.readable_attributes}\n"
+        s += f"- Attributes: {node.identifying_attributes}\n"
         s += f"- HTML: {node!r}\n"
         s += "------\n"
     return s

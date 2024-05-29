@@ -9,13 +9,14 @@ The three classes are :
   but is cleaner and is packaged as a tree structure. It is the last step in
   the processing of the DOM.
 
-  * [**`NodeRef`**](nodes.md#conatus.utils.browser.dom_types.nodes.NodeRef): A
+* [**`NodeRef`**](nodes.md#conatus.utils.browser.dom_types.nodes.NodeRef): A
   class that is used to disambiguate between different nodes in
   the HTML. It is meant to be read from, and written to, YAML files.
 
-
-* `NodeTypeEnum`: An enum that represents the `nodeType` attribute of a DOM
-  node. It's a little nerdy, but can be useful when traversing the DOM.
+* [**`NodeTypeEnum`**](
+  nodes.md#conatus.utils.browser.dom_types.nodes.NodeTypeEnum): An enum that
+  represents the `nodeType` attribute of a DOM node. It's a little nerdy, but
+  can be useful when traversing the DOM.
 
 More information:
 
@@ -23,8 +24,9 @@ More information:
 
 """
 
+from __future__ import annotations
+
 from enum import IntEnum
-from typing import Optional
 
 from pydantic import BaseModel
 
@@ -32,6 +34,9 @@ from conatus.utils.browser.dom_types.html_elements import VOID_ELEMENTS
 
 BoundsType = tuple[int | float, int | float, int | float, int | float]
 """ Bounds of a node, represented as a tuple of 4 integers or floats. """
+
+# TODO (lemeb): Examples for the DOM types classes
+# CTUS-25
 
 
 class NodeTypeEnum(IntEnum):
@@ -43,76 +48,57 @@ class NodeTypeEnum(IntEnum):
 
     More information on `nodeType` can be found on the
     [MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/API/Node/nodeType).
+    The descriptions below are taken from the MDN Web Docs.
     """
 
-    ELEMENT: int = 1
-    ATTRIBUTE: int = 2
-    TEXT: int = 3
-    CDATA_SECTION: int = 4
-    ENTITY_REFERENCE: int = 5
-    ENTITY_NODE: int = 6
-    PROCESSING_INSTRUCTION: int = 7
-    COMMENT: int = 8
-    DOCUMENT: int = 9
-    DOCUMENT_TYPE: int = 10
-    DOCUMENT_FRAGMENT: int = 11
-    NOTATION: int = 12
-
-
-class NodeRef(BaseModel):
-    """Edited representation of a node in the HTML.
-
-    `NodeRef` is a workhorse that is used to disambiguate between
-    different nodes in the HTML. If needed, we write it as YAML in the
-    recipe folders.
-
-    Attributes:
-        id: The `id` attribute of the node in the HTML.
-        href: The `href` attribute of the node in the HTML.
-        class_name: The `class` attribute of the node in the HTML.
-        type: The type of the node.
-        bounds: The bounds of the node.
-        center: The center of the node.
-        onclick: The `onclick` attribute of the node in the HTML.
-    """
-
-    id: str | None
-    href: str | None
-    class_name: str | None
-    type: str | None
-    bounds: BoundsType | None
-    center: tuple[int, int] | None
-    onclick: str | None
+    Element: int = 1
+    """An Element node like `<p>` or `<div>`."""
+    Attribute: int = 2
+    """An Attribute of an Element."""
+    Text: int = 3
+    """The actual Text inside an Element or Attr."""
+    Cdata_section: int = 4
+    """A CDATASection, such as `<!CDATA[[ … ]]>` (It's for unescaped text.)"""
+    Comment: int = 8
+    """A Comment node."""
+    Document: int = 9
+    """A Document node."""
+    Document_type: int = 10
+    """A DocumentType node, such as `<!DOCTYPE html>`."""
+    Document_fragment: int = 11
+    """A DocumentFragment node."""
 
 
 class DOMNode(BaseModel):
     """Node in the DOM.
 
-    This class is a workhorse for HTML processing. It is meant to be the primary
-    interface for developers. It is a tree structure that is derived from
-    [`ChromeDOMNodeData`](
+    **A workhorse for HTML processing:** `DOMNode` is meant to be the primary
+    interface for developers who need to manipulate the DOM. It is a tree
+    structure that is derived from [`ChromeDOMNodeData`](
     chrome.md#conatus.utils.browser.dom_types.chrome.ChromeDOMNodeData) and its
-    associated classes.
+    associated classes. To put it visually, we are at the right-most part of the diagram below:
 
     ![How the DOM is processed](../../NarrativeSlides/NarrativeSlides.034.jpeg)
 
-    ```python
-    from conatus.utils.browser import Browser
-
-    url = "https://example.com"
-    browser = Browser()
-    browser.goto(url)
-    ```
+    **DOM node ≠ HTML node**: The DOM, as a tree structure, is quite different
+    from the HTML. For instance, a tag like `<div>Hi</div>` is represented by
+    two nodes in the DOM: one for the `div` tag and one for the text inside it.
+    For more information, see the [MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model/Introduction).
 
     Attributes: Attributes specific to `DOMNode`:
         index: Index of the node in the DOM.
         parent_node: Parent node of the current node.
         children: Children of the node.
-        readable_attributes: Readable attributes of the node.
+        identifying_attributes: Identifying attributes of the node. In practice,
+            this is a filter over the following `attributes`: "id", "class",
+            "name", "type", and "value". This is useful for disambiguation.
         bounds: Bounds of the node.
         center: Center of the node.
-        llm_id: ID of the node in the LLM.
-        node_ref: The `NodeRef` representation of the node.
+        llm_id: ID of the node in the LLM. Only clickable or inputable nodes
+            that are visible on the screen have an LLM ID.
+        node_ref: The [`NodeRef`](
+            nodes.md#conatus.utils.browser.dom_types.nodes.NodeRef)
+            representation of the node.
 
     Attributes: Attributes inherited from `ChromeDOMNodeData`:
         node_type: `nodeType` of the node.
@@ -140,26 +126,25 @@ class DOMNode(BaseModel):
             chrome.md#conatus.utils.browser.dom_types.chrome.ChromeDOMNodeData)_.
     """  # noqa: E501
 
+    # Calculated
     index: int
+    parent_node: DOMNode | None
+    identifying_attributes: dict[str, str]
+    bounds: BoundsType | None
+    center: tuple[int, int] | None
+    children: list[DOMNode]
+    llm_id: int | None
+    node_ref: NodeRef
 
-    # Parent node
-    parent_node: Optional["DOMNode"]
-
-    # Standard DOM node properties
+    # Inherited from ChromeDOMNodeData
     node_type: NodeTypeEnum
     node_name: str
     node_value: str | None
     attributes: dict[str, str]
-    readable_attributes: dict[str, str]
-    bounds: BoundsType | None
-    center: tuple[int, int] | None
     input_value: str | None
     input_checked: bool
     is_clickable: bool
     option_selected: bool
-    children: list["DOMNode"]
-    llm_id: int | None
-    node_ref: NodeRef
 
     # TODO (lemeb): Add tag_type and potential other interesting things
     # to the DOMNode for easier processing
@@ -184,7 +169,7 @@ class DOMNode(BaseModel):
             return " " * indent + (self.node_value or "")
 
         attr_str = " ".join(
-            [f'{k}="{v}"' for k, v in self.readable_attributes.items()]
+            [f'{k}="{v}"' for k, v in self.identifying_attributes.items()]
         )
         attr_str = " " + attr_str if attr_str else ""
         open_tag = f"<{self.node_name}{attr_str}>"
@@ -215,7 +200,7 @@ class DOMNode(BaseModel):
         )
 
     def on_screen(self, screen_bounds: BoundsType) -> bool:
-        """Check if the node is on screen.
+        """Check if the node (or one of its children) is on screen.
 
         Args:
             screen_bounds: Bounds of the screen.
@@ -223,17 +208,12 @@ class DOMNode(BaseModel):
         Returns:
             bool: Whether the node is on screen.
         """
-        four_bounds = 4
         if len(self.children) > 0:
             return any(
                 child.on_screen(screen_bounds) for child in self.children
             )
 
-        if (
-            self.bounds is None
-            or len(self.bounds) != four_bounds
-            or self.bounds[2] * self.bounds[3] == 0
-        ):
+        if self.bounds is None or self.bounds[2] * self.bounds[3] == 0:
             return False
 
         x, y, w, h = self.bounds
@@ -250,10 +230,38 @@ class DOMNode(BaseModel):
     def inner_text(self) -> str:
         """Get the inner text of the node.
 
+        This will return the text inside the node, as well as the text
+        inside its children.
+
         Returns:
             str: The inner text of the node.
         """
-        if self.node_name == "#text":
+        if self.node_type == NodeTypeEnum.Text:
             return self.node_value or ""
 
         return "".join([child.inner_text() for child in self.children])
+
+
+class NodeRef(BaseModel):
+    """Edited representation of a node in the HTML.
+
+    `NodeRef` is used to disambiguate between different nodes in the HTML.
+    If needed, we write it as YAML in the recipe folders.
+
+    Attributes:
+        id: The `id` attribute of the node in the HTML.
+        href: The `href` attribute of the node in the HTML.
+        class_name: The `class` attribute of the node in the HTML.
+        type: The type of the node.
+        bounds: The bounds of the node.
+        center: The center of the node.
+        onclick: The `onclick` attribute of the node in the HTML.
+    """
+
+    id: str | None
+    href: str | None
+    class_name: str | None
+    type: str | None
+    bounds: BoundsType | None
+    center: tuple[int, int] | None
+    onclick: str | None

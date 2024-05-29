@@ -34,4 +34,4 @@ index=10 parent_node=<head>
         }
     }</style>
   
-</head> node_type=<NodeTypeEnum.ELEMENT: 1> node_name='meta' node_value=None attributes={'http-equiv': 'Content-type', 'content': 'text/html; charset=utf-8'} readable_attributes={} bounds=None center=None input_value=None input_checked=False is_clickable=False option_selected=False children=[] llm_id=None node_ref=NodeRef(id=None, href=None, class_name=None, type=None, bounds=None, center=None, onclick=None)
+</head> node_type=<NodeTypeEnum.Element: 1> node_name='meta' node_value=None attributes={'http-equiv': 'Content-type', 'content': 'text/html; charset=utf-8'} identifying_attributes={} bounds=None center=None input_value=None input_checked=False is_clickable=False option_selected=False children=[] llm_id=None node_ref=NodeRef(id=None, href=None, class_name=None, type=None, bounds=None, center=None, onclick=None)

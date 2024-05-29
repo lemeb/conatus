@@ -3,7 +3,9 @@
 This test checks:
 
 * Code blocks in the markdown files.
-* Code blocks in the doc strings.
+* Code blocks in the top docstrings of Python files.
+* Code blocks in the members of every class in the Python files. (For now,
+the classes need to be passed manually, but I think I can automate this.)
 """
 
 import ast

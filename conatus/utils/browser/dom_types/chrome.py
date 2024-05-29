@@ -92,64 +92,99 @@ More information:
 
 """
 
-from typing import Any
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 from pydantic import BaseModel
 
-from conatus.utils.browser.dom_types.nodes import BoundsType, NodeTypeEnum
-
-_BoundsListType = list[BoundsType]
-""" Type for a list of bounds of nodes. """
-
-ChromeDOMStrings = list[str]
-""" Type for a list of DOM strings. """
+if TYPE_CHECKING:
+    from conatus.utils.browser.dom_types.nodes import BoundsType, NodeTypeEnum
 
 
-class ChromeDOMIndexValue(BaseModel):
-    """Chrome DOM index value.
+class ChromeDOM(BaseModel):
+    """Chrome DOM snapshot data.
 
-    This stores the index and value of a DOM node. The value of instances of
-    this type cannot be understood without the context of the values: they could
-    be the text value of the node, the input value of the node, the URL of the
-    script that generated the node, etc.
+    The DOM consists of a document (technically a list of documents, but
+    usually there's only one) and a list of "strings" (e.g. text data). The
+    document contains the information relating to the nodes in the DOM, and such
+    information are typically references to the strings in the "strings" list.
+    For more detail, in particular relating to the node structure, see the class
+    [`ChromeDOMNodeData`](chrome.md#conatus.utils.browser.dom_types.chrome.ChromeDOMNodeData).
 
-    In other words:
-    - index: The index of the node in the DOM. This is a universal node
-        reference.
-    - value: The value of [CONTEXT] of the node, which is generally a reference
-        to a string in the strings attribute of the ChromeDOM class.
+    As a general note: attributes are imported directly from the Chrome DevTools
+    Protocol. Not all attributes are used. You might want to refer
+    to the Chrome DevTools Protocol documentation: [DOMSnapshot.captureSnapshot](https://chromedevtools.github.io/devtools-protocol/tot/DOMSnapshot/#method-captureSnapshot)
 
-    As an example (in raw form):
-
-    ```json
-    "inputValue": {
-        "index": [
-            101,
-            184
-        ],
-        "value": [
-            -1,
-            214
-        ]
-    },
-    ```
-
-    It means here that:
-    - The node with index 101 has no input value.
-    - The node with index 184 has an input value of DOM.strings[214].
+    Attributes:
+        documents: List of DOM documents. (There is usually only one document,
+            and we only use the first one.)
+        strings: List of DOM strings.
+        raw_dom: Raw DOM data, as passed by the Chrome DevTools Protocol.
     """
 
-    index: list[int]
-    value: list[int]
+    documents: list[ChromeDOMDocument]
+    strings: list[str]
+    raw_dom: dict[str, Any]
 
 
-class ChromeDOMIndexNoValue(BaseModel):
-    """Stores the index of a node in the DOM.
+class ChromeDOMDocument(BaseModel):
+    """Chrome DOM document snapshot data.
 
-    Generally used for nodes that have a boolean value, such as `inputChecked`.
+    Most of the attributes are not used. We only use the `nodes`, `layout`, and
+    `textBoxes` attributes. We also use `contentWidth` and `contentHeight` to
+    calculate the device pixel ratio later on.
+
+    As a general note: attributes are imported directly from the Chrome DevTools
+    Protocol. Not all attributes are used. You might want to refer
+    to the Chrome DevTools Protocol documentation: [DOMSnapshot.DocumentSnapshot](https://chromedevtools.github.io/devtools-protocol/tot/DOMSnapshot/#type-DocumentSnapshot)
+
+
+    Attributes:
+        nodes: A table with dom nodes.
+        layout: The nodes in the layout tree.
+        contentWidth: Document content width.
+        contentHeight: Document content height.
+        documentURL: Document URL that Document node points to. Generally, this
+            is the URL of the page that the DOM snapshot was taken from.
+        title: Document title.
+        baseURL: Base URL that Document node uses for URL completion.
+            _Unused by the rest of the repository._
+        contentLanguage: Contains the document's content language.
+            _Unused by the rest of the repository._
+        encodingName: Contains the document's character set encoding.
+            _Unused by the rest of the repository._
+        publicId: DocumentType node's publicId.
+            _Unused by the rest of the repository._
+        systemId: DocumentType node's systemId.
+            _Unused by the rest of the repository._
+        frameId: Frame ID for document node.
+            _Unused by the rest of the repository._
+        textBoxes: The post-layout inline text nodes.
+            _Unused by the rest of the repository._
+        scrollOffsetX: Horizontal scroll offset.
+            _Unused by the rest of the repository._
+        scrollOffsetY: Vertical scroll offset.
+            _Unused by the rest of the repository._
     """
 
-    index: list[int]
+    nodes: ChromeDOMNodeData
+    layout: ChromeDOMLayout
+    contentWidth: int
+    contentHeight: int
+    documentURL: int
+    title: int
+
+    # Discarded attributes
+    baseURL: int
+    contentLanguage: int
+    encodingName: int
+    publicId: int
+    systemId: int
+    frameId: int
+    textBoxes: ChromeDOMTextBoxes
+    scrollOffsetX: int
+    scrollOffsetY: int
 
 
 # TODO (lemeb): Worth reconsidering some of the discarding choices here,
@@ -158,26 +193,37 @@ class ChromeDOMIndexNoValue(BaseModel):
 class ChromeDOMNodeData(BaseModel):
     """Chrome DOM node data. It stores the data of all nodes in the DOM.
 
-    As a general matter, this class is made of three parts:
+    This class is made of three types of fields:
 
     * Lists of equivalent size, which store the data of the nodes. If these
       lists are traversed in parallel, the data of the nodes can be
-      reconstructed. Examples of such lists include `parentIndex` or
-      `attributes`.
+      reconstructed.
+
+        * The fields in question are `parentIndex`, `nodeType`, `nodeName`,
+        `nodeValue`, `attributes`, and `backendNodeId`.
+
     * Key-value pairs, storing data for specific nodes in the DOM. Generally,
       the key is the index of the node in the DOM (corresponding to the index in
-      the lists). Examples of such lists include `inputValue`. For more
+      the lists). For more
       information, see the class [`ChromeDOMIndexValue`](
-        chrome.md#conatus.utils.browser.dom_types.chrome.ChromeDOMIndexValue).
-    * List of indices, which store the index of the nodes in the DOM. Examples
-      of such lists include `inputChecked`. For more information, see the class
-      [`ChromeDOMIndexNoValue`](chrome.md#conatus.utils.browser.dom_types.chrome.ChromeDOMIndexNoValue).
+      chrome.md#conatus.utils.browser.dom_types.chrome.ChromeDOMIndexValue).
+
+        * The fields in questions are `inputValue`, `shadowRootType`,
+        `textValue`, `contentDocumentIndex`, `pseudoType`, `pseudoIdentifier`,
+        `currentSourceURL`, and `originURL`.
+
+    * List of indices, which store the index of the nodes in the DOM. For more
+      information, see the class [`ChromeDOMIndexNoValue`](
+      chrome.md#conatus.utils.browser.dom_types.chrome.ChromeDOMIndexNoValue).
+
+        * The fields in question are `inputChecked` and `optionSelected`.
 
     As a general note: attributes are imported directly from the Chrome DevTools
     Protocol. Not all attributes are used. You might want to refer
     to the Chrome DevTools Protocol documentation: [DOMSnapshot.NodeTreeSnapshot](https://chromedevtools.github.io/devtools-protocol/tot/DOMSnapshot/#type-NodeTreeSnapshot).
 
-    The description of the attributes is copied from the previous webpage.
+    The description of the attributes is partly copied from the previous
+    webpage.
 
     We save some attributes, even if they're not used, to keep the data as close
     to the Chrome DevTools Protocol as possible.
@@ -185,13 +231,16 @@ class ChromeDOMNodeData(BaseModel):
     Attributes:
         parentIndex: Parent node index.
         nodeType: Type of the node.
-            _See [`NodeTypeEnum`](nodes.md#conatus.utils.browser.dom_types.nodes.NodeTypeEnum)._
+            _See [`NodeTypeEnum`](
+            nodes.md#conatus.utils.browser.dom_types.nodes.NodeTypeEnum)._
         nodeName: Name of the node. The value is a reference to
             `ChromeDOM.strings`.
-            For more information, see [MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/API/Node/nodeName).
+            For more information, see [MDN Web Docs](
+            https://developer.mozilla.org/en-US/docs/Web/API/Node/nodeName).
         nodeValue: Value of the node. Varies depending on the `nodeType`. The
             value is a reference to `ChromeDOM.strings`.
-            For more information, see [MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/API/Node/nodeValue).
+            For more information, see [MDN Web Docs](
+            https://developer.mozilla.org/en-US/docs/Web/API/Node/nodeValue).
             _Might contain `-1`s._
         attributes: Attributes of an Element node. It's a list that is necessary
             of an even length. Each pair of elements is a key-value pair.
@@ -201,25 +250,27 @@ class ChromeDOMNodeData(BaseModel):
         optionSelected: Indices of option elements that are selected.
         isClickable: Whether this DOM node responds to mouse clicks.
         shadowRootType: Type of the shadow root the Node is in. For more
-            information, see [MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/API/Node/shadowRoot).
-            _Discarded by [`DOMNode`](nodes.md#conatus.utils.browser.dom_types.nodes.DOMNode)._
+            information, see [MDN Web Docs](
+            https://developer.mozilla.org/en-US/docs/Web/API/Node/shadowRoot).
+            _Unused by the rest of the repository._
         backendNodeId: A more stable ID for the node. For more information, see
-            [DevTools Protocol GitHub](https://github.com/WICG/devtools-protocol/issues/9)
-            _Discarded by [`DOMNode`](nodes.md#conatus.utils.browser.dom_types.nodes.DOMNode)._
+            [DevTools Protocol GitHub](
+                https://github.com/WICG/devtools-protocol/issues/9)
+            _Unused by the rest of the repository._
         textValue: Only set for textarea elements, contains the text value. The
             value is a reference to `ChromeDOM.strings`.
-            _Discarded by [`DOMNode`](nodes.md#conatus.utils.browser.dom_types.nodes.DOMNode)._
+            _Unused by the rest of the repository._
         contentDocumentIndex: Index of document in the list of snapshot docs.
-            _Discarded by [`DOMNode`](nodes.md#conatus.utils.browser.dom_types.nodes.DOMNode)._
+            _Unused by the rest of the repository._
         pseudoType: Type of a pseudo element node.
-            _Discarded by [`DOMNode`](nodes.md#conatus.utils.browser.dom_types.nodes.DOMNode)._
+            _Unused by the rest of the repository._
         pseudoIdentifier: Pseudo element identifier for this node.
-            _Discarded by [`DOMNode`](nodes.md#conatus.utils.browser.dom_types.nodes.DOMNode)._
+            _Unused by the rest of the repository._
         currentSourceURL: The selected url for nodes with a srcset attribute.
-            _Discarded by [`DOMNode`](nodes.md#conatus.utils.browser.dom_types.nodes.DOMNode)._
+            _Unused by the rest of the repository._
         originURL: The url of the script (if any) that generates this node.
-            _Discarded by [`DOMNode`](nodes.md#conatus.utils.browser.dom_types.nodes.DOMNode)._
-    """  # noqa: E501
+            _Unused by the rest of the repository._
+    """
 
     parentIndex: list[int]
     nodeType: list[NodeTypeEnum]
@@ -232,8 +283,8 @@ class ChromeDOMNodeData(BaseModel):
     isClickable: ChromeDOMIndexNoValue
 
     # Discarded by DOMNode
-    shadowRootType: ChromeDOMIndexValue
     backendNodeId: list[int]
+    shadowRootType: ChromeDOMIndexValue
     textValue: ChromeDOMIndexValue
     contentDocumentIndex: ChromeDOMIndexValue
     pseudoType: ChromeDOMIndexValue
@@ -308,7 +359,7 @@ class ChromeDOMLayout(BaseModel):
     """
 
     nodeIndex: list[int]
-    bounds: _BoundsListType
+    bounds: list[BoundsType]
 
     # Discarded attributes
     styles: list[list[int]]
@@ -344,89 +395,53 @@ class ChromeDOMTextBoxes(BaseModel):
     """
 
     layoutIndex: list[int]
-    bounds: _BoundsListType
+    bounds: list[BoundsType]
     start: list[int]
     length: list[int]
 
 
-class ChromeDOMDocument(BaseModel):
-    """Chrome DOM document snapshot data.
+class ChromeDOMIndexValue(BaseModel):
+    """Chrome DOM index value.
 
-    Most of the attributes are not used. We only use the `nodes`, `layout`, and
-    `textBoxes` attributes. We also use `contentWidth` and `contentHeight` to
-    calculate the device pixel ratio later on.
+    This stores the index and value of a DOM node. The value of instances of
+    this type cannot be understood without the context of the values: they could
+    be the text value of the node, the input value of the node, the URL of the
+    script that generated the node, etc.
 
-    As a general note: attributes are imported directly from the Chrome DevTools
-    Protocol. Not all attributes are used. You might want to refer
-    to the Chrome DevTools Protocol documentation: [DOMSnapshot.DocumentSnapshot](https://chromedevtools.github.io/devtools-protocol/tot/DOMSnapshot/#type-DocumentSnapshot)
+    In other words:
+    - index: The index of the node in the DOM. This is a universal node
+        reference.
+    - value: The value of [CONTEXT] of the node, which is generally a reference
+        to a string in the strings attribute of the ChromeDOM class.
 
+    As an example (in raw form):
 
-    Attributes:
-        nodes: A table with dom nodes.
-        layout: The nodes in the layout tree.
-        contentWidth: Document content width.
-        contentHeight: Document content height.
-        documentURL: Document URL that Document node points to. Generally, this
-            is the URL of the page that the DOM snapshot was taken from.
-        title: Document title.
-        baseURL: Base URL that Document node uses for URL completion.
-            _Unused by the rest of the repository._
-        contentLanguage: Contains the document's content language.
-            _Unused by the rest of the repository._
-        encodingName: Contains the document's character set encoding.
-            _Unused by the rest of the repository._
-        publicId: DocumentType node's publicId.
-            _Unused by the rest of the repository._
-        systemId: DocumentType node's systemId.
-            _Unused by the rest of the repository._
-        frameId: Frame ID for document node.
-            _Unused by the rest of the repository._
-        textBoxes: The post-layout inline text nodes.
-            _Unused by the rest of the repository._
-        scrollOffsetX: Horizontal scroll offset.
-            _Unused by the rest of the repository._
-        scrollOffsetY: Vertical scroll offset.
-            _Unused by the rest of the repository._
+    ```json
+    "inputValue": {
+        "index": [
+            101,
+            184
+        ],
+        "value": [
+            -1,
+            214
+        ]
+    },
+    ```
+
+    It means here that:
+    - The node with index 101 has no input value.
+    - The node with index 184 has an input value of DOM.strings[214].
     """
 
-    nodes: ChromeDOMNodeData
-    layout: ChromeDOMLayout
-    contentWidth: int
-    contentHeight: int
-    documentURL: int
-    title: int
-
-    # Discarded attributes
-    baseURL: int
-    contentLanguage: int
-    encodingName: int
-    publicId: int
-    systemId: int
-    frameId: int
-    textBoxes: ChromeDOMTextBoxes
-    scrollOffsetX: int
-    scrollOffsetY: int
+    index: list[int]
+    value: list[int]
 
 
-class ChromeDOM(BaseModel):
-    """Chrome DOM snapshot data.
+class ChromeDOMIndexNoValue(BaseModel):
+    """Stores the index of a node in the DOM.
 
-    The DOM consists of a list of "documents" (e.g. data points and references)
-    and a list of "strings" (e.g. text data). Many "documents" reference the
-    strings in the "strings" list. For more detail, in particular to the
-    node structure, see the class
-    [`ChromeDOMNodeData`](chrome.md#conatus.utils.browser.dom_types.chrome.ChromeDOMNodeData).
-
-    As a general note: attributes are imported directly from the Chrome DevTools
-    Protocol. Not all attributes are used. You might want to refer
-    to the Chrome DevTools Protocol documentation: [DOMSnapshot.captureSnapshot](https://chromedevtools.github.io/devtools-protocol/tot/DOMSnapshot/#method-captureSnapshot)
-
-    Attributes:
-        documents: List of DOM documents.
-        strings: List of DOM strings.
-        raw_dom: Raw DOM data, as passed by the Chrome DevTools Protocol.
+    Generally used for nodes that have a boolean value, such as `inputChecked`.
     """
 
-    documents: list[ChromeDOMDocument]
-    strings: ChromeDOMStrings
-    raw_dom: dict[str, Any]
+    index: list[int]
