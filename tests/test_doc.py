@@ -15,6 +15,7 @@ import sys
 import types
 from importlib import util
 from pathlib import Path
+from typing import Any
 
 import pytest
 from mktestdocs import (
@@ -145,7 +146,7 @@ def is_from_base_type(member: object) -> bool:
     )
 
 
-def is_inherited_method(cls: ast.ClassDef, name: str) -> bool:
+def is_inherited_method(cls: type, name: str) -> bool:
     return any(hasattr(base, name) for base in cls.__bases__)  # pyright: ignore [reportAttributeAccessIssue]
 
 
@@ -171,13 +172,13 @@ def import_module_from_file(filepath: Path) -> types.ModuleType:
     return module
 
 
-def get_codeblock_members() -> list[tuple[list[str], type]]:
+def get_codeblock_members() -> list[tuple[list[str], type]]:  # noqa: C901
     """
     Grabs the docstrings of any methods of any classes that are passed in.
     Overrides mktestdocs
     """
     docstrings: list[str] = []
-    validated_members: list[type] = []
+    validated_members: list[Any] = []
     # Get all classes defined in all_python_files
     all_classes: list[tuple[ast.ClassDef, Path]] = []
     all_methods: list[tuple[ast.FunctionDef, Path]] = []
@@ -202,6 +203,10 @@ def get_codeblock_members() -> list[tuple[list[str], type]]:
     for cls, filepath in all_classes:
         module = import_module_from_file(filepath)
         cl = getattr(module, cls.name)
+        if not isinstance(cl, type):
+            msg = f"Class {cls.name} from module {filepath} is not a class."
+            logger.error(msg)
+            raise TypeError(msg)
         if cl.__doc__:
             logger.debug(cl)
             doc_split = cl.__doc__.split("\n", 1)
@@ -212,7 +217,7 @@ def get_codeblock_members() -> list[tuple[list[str], type]]:
             if is_inherited_method(cl, name) or name.startswith("__"):
                 continue
             # Skip if not a function or method
-            if not callable(member):
+            if not isinstance(member, types.MethodType | types.FunctionType):
                 continue
             if member.__doc__:
                 doc_split = member.__doc__.split("\n", 1)
@@ -221,6 +226,10 @@ def get_codeblock_members() -> list[tuple[list[str], type]]:
     for func, filepath in all_methods:
         module = import_module_from_file(filepath)
         fn = getattr(module, func.name)
+        if not isinstance(fn, types.MethodType | types.FunctionType):
+            msg = f"Func {func.name} from module {filepath} is not a class."
+            logger.error(msg)
+            raise TypeError(msg)
         if fn.__doc__:
             doc_split = fn.__doc__.split("\n", 1)
             docstrings.append(doc_split[1] if len(doc_split) > 1 else "")
