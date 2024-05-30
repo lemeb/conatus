@@ -49,14 +49,14 @@ import json
 from pathlib import Path
 
 from conatus.utils.browser import Browser
-from conatus.utils.browser.processing.dom import get_raw_chrome_dom
+from conatus.utils.browser.processing.dom import get_chrome_dom_snapshot
 
 url = "https://example.com"
 file_name = "tests/tmp/example.com_dom.json"
 
 browser = Browser()
 browser.goto(url)
-dom = get_raw_chrome_dom(browser.b.current_page.cdp_session)
+dom = get_chrome_dom_snapshot(browser.b.current_page.cdp_session)
 with Path.open(file_name, "w") as f:
     json.dump(dom, f)
 ```
@@ -92,99 +92,165 @@ More information:
 
 """
 
-from __future__ import annotations
-
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from pydantic import BaseModel
 
-if TYPE_CHECKING:
-    from conatus.utils.browser.dom_types.nodes import BoundsType, NodeTypeEnum
+from conatus.utils.browser.dom_types.nodes import BoundsType, NodeTypeEnum
 
 
-class ChromeDOM(BaseModel):
-    """Chrome DOM snapshot data.
+class ChromeDOMTextBoxes(BaseModel):
+    """Chrome DOM text boxes data.
 
-    The DOM consists of a document (technically a list of documents, but
-    usually there's only one) and a list of "strings" (e.g. text data). The
-    document contains the information relating to the nodes in the DOM, and such
-    information are typically references to the strings in the "strings" list.
-    For more detail, in particular relating to the node structure, see the class
-    [`ChromeDOMNodeData`](chrome.md#conatus.utils.browser.dom_types.chrome.ChromeDOMNodeData).
+    This class is largely unused in this repository.
 
     As a general note: attributes are imported directly from the Chrome DevTools
     Protocol. Not all attributes are used. You might want to refer
-    to the Chrome DevTools Protocol documentation: [DOMSnapshot.captureSnapshot](https://chromedevtools.github.io/devtools-protocol/tot/DOMSnapshot/#method-captureSnapshot)
+    to the Chrome DevTools Protocol documentation: [DOMSnapshot.TextBoxSnapshot](https://chromedevtools.github.io/devtools-protocol/tot/DOMSnapshot/#type-TextBoxSnapshot)
+
+    Note from Chrome: 'The exact layout should not be regarded as stable,
+    and may change between versions.'
 
     Attributes:
-        documents: List of DOM documents. (There is usually only one document,
-            and we only use the first one.)
-        strings: List of DOM strings.
-        raw_dom: Raw DOM data, as passed by the Chrome DevTools Protocol.
+        layoutIndex: Index into the LayoutTreeSnapshot nodes.
+            _Unused by the rest of the repository._
+        bounds: The absolute position bounding box.
+            _Unused by the rest of the repository._
+        start: The starting index in characters, for this post layout text.
+            _Unused by the rest of the repository._
+        length: The number of characters in this post layout text.
+            _Unused by the rest of the repository._
     """
 
-    documents: list[ChromeDOMDocument]
-    strings: list[str]
-    raw_dom: dict[str, Any]
+    layoutIndex: list[int]
+    bounds: list[BoundsType]
+    start: list[int]
+    length: list[int]
 
 
-class ChromeDOMDocument(BaseModel):
-    """Chrome DOM document snapshot data.
+class ChromeDOMIndexValue(BaseModel):
+    """Chrome DOM index value.
 
-    Most of the attributes are not used. We only use the `nodes`, `layout`, and
-    `textBoxes` attributes. We also use `contentWidth` and `contentHeight` to
-    calculate the device pixel ratio later on.
+    This stores the index and value of a DOM node. The value of instances of
+    this type cannot be understood without the context of the values: they could
+    be the text value of the node, the input value of the node, the URL of the
+    script that generated the node, etc.
+
+    In other words:
+    - index: The index of the node in the DOM. This is a universal node
+        reference.
+    - value: The value of [CONTEXT] of the node, which is generally a reference
+        to a string in the strings attribute of the ChromeDOM class.
+
+    As an example (in raw form):
+
+    ```json
+    "inputValue": {
+        "index": [
+            101,
+            184
+        ],
+        "value": [
+            -1,
+            214
+        ]
+    },
+    ```
+
+    It means here that:
+    - The node with index 101 has no input value.
+    - The node with index 184 has an input value of DOM.strings[214].
+    """
+
+    index: list[int]
+    value: list[int]
+
+
+class ChromeDOMIndexNoValue(BaseModel):
+    """Stores the index of a node in the DOM.
+
+    Generally used for nodes that have a boolean value, such as `inputChecked`.
+    """
+
+    index: list[int]
+
+
+class ChromeDOMLayout(BaseModel):
+    """Chrome DOM layout data.
+
+    This class stores the layout of the DOM. It stores the data only for nodes
+    with a layout object. The first attribute of the class, `nodeIndex`, is a
+    list of indexes that point to the nodes that have a layout object. The other
+    attributes are lists of the same size, which store either the values of the
+    layout objects or references to the `ChromeDOM.strings` attribute.
+
+    For example:
+
+    ```json
+    "layout": {
+        "nodeIndex": [
+            2,
+            ...
+        ],
+        "styles": [
+            [],
+            ...
+        ],
+        "bounds": [
+            [
+                0,
+                0,
+                2200,
+                1400
+            ],
+            ...
+        ],
+        ...
+    }
+    ```
+
+    indicate that node #2 has no styles, and a bounding box of
+    (0, 0, 2200, 1400).
 
     As a general note: attributes are imported directly from the Chrome DevTools
     Protocol. Not all attributes are used. You might want to refer
-    to the Chrome DevTools Protocol documentation: [DOMSnapshot.DocumentSnapshot](https://chromedevtools.github.io/devtools-protocol/tot/DOMSnapshot/#type-DocumentSnapshot)
+    to the Chrome DevTools Protocol documentation: [DOMSnapshot.LayoutTreeSnapshot](https://chromedevtools.github.io/devtools-protocol/tot/DOMSnapshot/#type-LayoutTreeSnapshot).
 
+    The descriptions of the attributes are partly copied from the
+    previous webpage.
 
     Attributes:
-        nodes: A table with dom nodes.
-        layout: The nodes in the layout tree.
-        contentWidth: Document content width.
-        contentHeight: Document content height.
-        documentURL: Document URL that Document node points to. Generally, this
-            is the URL of the page that the DOM snapshot was taken from.
-        title: Document title.
-        baseURL: Base URL that Document node uses for URL completion.
+        nodeIndex: Index of corresponding node in the NodeTreeSnapshot array.
+        bounds: The absolute position bounding box.
+        styles: Array of indexes specifying computed style strings. This is
+            a reference to `ChromeDOM.strings`.
             _Unused by the rest of the repository._
-        contentLanguage: Contains the document's content language.
+        text: Contents of the LayoutText, if any. The value is a reference to
+            `ChromeDOM.strings`.
             _Unused by the rest of the repository._
-        encodingName: Contains the document's character set encoding.
+        stackingContexts: Stacking context information.
             _Unused by the rest of the repository._
-        publicId: DocumentType node's publicId.
+        paintOrders: Global paint order index.
             _Unused by the rest of the repository._
-        systemId: DocumentType node's systemId.
+        offsetRects: The offset rect of nodes.
             _Unused by the rest of the repository._
-        frameId: Frame ID for document node.
+        scrollRects: The scroll rect of nodes.
             _Unused by the rest of the repository._
-        textBoxes: The post-layout inline text nodes.
-            _Unused by the rest of the repository._
-        scrollOffsetX: Horizontal scroll offset.
-            _Unused by the rest of the repository._
-        scrollOffsetY: Vertical scroll offset.
+        clientRects: The client rect of nodes.
             _Unused by the rest of the repository._
     """
 
-    nodes: ChromeDOMNodeData
-    layout: ChromeDOMLayout
-    contentWidth: int
-    contentHeight: int
-    documentURL: int
-    title: int
+    nodeIndex: list[int]
+    bounds: list[BoundsType]
 
     # Discarded attributes
-    baseURL: int
-    contentLanguage: int
-    encodingName: int
-    publicId: int
-    systemId: int
-    frameId: int
-    textBoxes: ChromeDOMTextBoxes
-    scrollOffsetX: int
-    scrollOffsetY: int
+    styles: list[list[int]]
+    text: list[int]
+    stackingContexts: ChromeDOMIndexNoValue
+    paintOrders: list[int]
+    offsetRects: list[list[int]]
+    scrollRects: list[list[int]]
+    clientRects: list[list[int]]
 
 
 # TODO (lemeb): Worth reconsidering some of the discarding choices here,
@@ -293,155 +359,86 @@ class ChromeDOMNodeData(BaseModel):
     originURL: ChromeDOMIndexValue
 
 
-class ChromeDOMLayout(BaseModel):
-    """Chrome DOM layout data.
+class ChromeDOMDocument(BaseModel):
+    """Chrome DOM document snapshot data.
 
-    This class stores the layout of the DOM. It stores the data only for nodes
-    with a layout object. The first attribute of the class, `nodeIndex`, is a
-    list of indexes that point to the nodes that have a layout object. The other
-    attributes are lists of the same size, which store either the values of the
-    layout objects or references to the `ChromeDOM.strings` attribute.
-
-    For example:
-
-    ```json
-    "layout": {
-        "nodeIndex": [
-            2,
-            ...
-        ],
-        "styles": [
-            [],
-            ...
-        ],
-        "bounds": [
-            [
-                0,
-                0,
-                2200,
-                1400
-            ],
-            ...
-        ],
-        ...
-    }
-    ```
-
-    indicate that node #2 has no styles, and a bounding box of
-    (0, 0, 2200, 1400).
+    Most of the attributes are not used. We only use the `nodes`, `layout`, and
+    `textBoxes` attributes. We also use `contentWidth` and `contentHeight` to
+    calculate the device pixel ratio later on.
 
     As a general note: attributes are imported directly from the Chrome DevTools
     Protocol. Not all attributes are used. You might want to refer
-    to the Chrome DevTools Protocol documentation: [DOMSnapshot.LayoutTreeSnapshot](https://chromedevtools.github.io/devtools-protocol/tot/DOMSnapshot/#type-LayoutTreeSnapshot).
+    to the Chrome DevTools Protocol documentation: [DOMSnapshot.DocumentSnapshot](https://chromedevtools.github.io/devtools-protocol/tot/DOMSnapshot/#type-DocumentSnapshot)
 
-    The descriptions of the attributes are partly copied from the
-    previous webpage.
 
     Attributes:
-        nodeIndex: Index of corresponding node in the NodeTreeSnapshot array.
-        bounds: The absolute position bounding box.
-        styles: Array of indexes specifying computed style strings. This is
-            a reference to `ChromeDOM.strings`.
+        nodes: A table with dom nodes.
+        layout: The nodes in the layout tree.
+        contentWidth: Document content width.
+        contentHeight: Document content height.
+        documentURL: Document URL that Document node points to. Generally, this
+            is the URL of the page that the DOM snapshot was taken from.
+        title: Document title.
+        baseURL: Base URL that Document node uses for URL completion.
             _Unused by the rest of the repository._
-        text: Contents of the LayoutText, if any. The value is a reference to
-            `ChromeDOM.strings`.
+        contentLanguage: Contains the document's content language.
             _Unused by the rest of the repository._
-        stackingContexts: Stacking context information.
+        encodingName: Contains the document's character set encoding.
             _Unused by the rest of the repository._
-        paintOrders: Global paint order index.
+        publicId: DocumentType node's publicId.
             _Unused by the rest of the repository._
-        offsetRects: The offset rect of nodes.
+        systemId: DocumentType node's systemId.
             _Unused by the rest of the repository._
-        scrollRects: The scroll rect of nodes.
+        frameId: Frame ID for document node.
             _Unused by the rest of the repository._
-        clientRects: The client rect of nodes.
+        textBoxes: The post-layout inline text nodes.
+            _Unused by the rest of the repository._
+        scrollOffsetX: Horizontal scroll offset.
+            _Unused by the rest of the repository._
+        scrollOffsetY: Vertical scroll offset.
             _Unused by the rest of the repository._
     """
 
-    nodeIndex: list[int]
-    bounds: list[BoundsType]
+    nodes: ChromeDOMNodeData
+    layout: ChromeDOMLayout
+    contentWidth: int
+    contentHeight: int
+    documentURL: int
+    title: int
 
     # Discarded attributes
-    styles: list[list[int]]
-    text: list[int]
-    stackingContexts: ChromeDOMIndexNoValue
-    paintOrders: list[int]
-    offsetRects: list[list[int]]
-    scrollRects: list[list[int]]
-    clientRects: list[list[int]]
+    baseURL: int
+    contentLanguage: int
+    encodingName: int
+    publicId: int
+    systemId: int
+    frameId: int
+    textBoxes: ChromeDOMTextBoxes
+    scrollOffsetX: int
+    scrollOffsetY: int
 
 
-class ChromeDOMTextBoxes(BaseModel):
-    """Chrome DOM text boxes data.
+class ChromeDOM(BaseModel):
+    """Chrome DOM snapshot data.
 
-    This class is largely unused in this repository.
+    The DOM consists of a document (technically a list of documents, but
+    usually there's only one) and a list of "strings" (e.g. text data). The
+    document contains the information relating to the nodes in the DOM, and such
+    information are typically references to the strings in the "strings" list.
+    For more detail, in particular relating to the node structure, see the class
+    [`ChromeDOMNodeData`](chrome.md#conatus.utils.browser.dom_types.chrome.ChromeDOMNodeData).
 
     As a general note: attributes are imported directly from the Chrome DevTools
     Protocol. Not all attributes are used. You might want to refer
-    to the Chrome DevTools Protocol documentation: [DOMSnapshot.TextBoxSnapshot](https://chromedevtools.github.io/devtools-protocol/tot/DOMSnapshot/#type-TextBoxSnapshot)
-
-    Note from Chrome: 'The exact layout should not be regarded as stable,
-    and may change between versions.'
+    to the Chrome DevTools Protocol documentation: [DOMSnapshot.captureSnapshot](https://chromedevtools.github.io/devtools-protocol/tot/DOMSnapshot/#method-captureSnapshot)
 
     Attributes:
-        layoutIndex: Index into the LayoutTreeSnapshot nodes.
-            _Unused by the rest of the repository._
-        bounds: The absolute position bounding box.
-            _Unused by the rest of the repository._
-        start: The starting index in characters, for this post layout text.
-            _Unused by the rest of the repository._
-        length: The number of characters in this post layout text.
-            _Unused by the rest of the repository._
+        documents: List of DOM documents. (There is usually only one document,
+            and we only use the first one.)
+        strings: List of DOM strings.
+        raw_dom: Raw DOM data, as passed by the Chrome DevTools Protocol.
     """
 
-    layoutIndex: list[int]
-    bounds: list[BoundsType]
-    start: list[int]
-    length: list[int]
-
-
-class ChromeDOMIndexValue(BaseModel):
-    """Chrome DOM index value.
-
-    This stores the index and value of a DOM node. The value of instances of
-    this type cannot be understood without the context of the values: they could
-    be the text value of the node, the input value of the node, the URL of the
-    script that generated the node, etc.
-
-    In other words:
-    - index: The index of the node in the DOM. This is a universal node
-        reference.
-    - value: The value of [CONTEXT] of the node, which is generally a reference
-        to a string in the strings attribute of the ChromeDOM class.
-
-    As an example (in raw form):
-
-    ```json
-    "inputValue": {
-        "index": [
-            101,
-            184
-        ],
-        "value": [
-            -1,
-            214
-        ]
-    },
-    ```
-
-    It means here that:
-    - The node with index 101 has no input value.
-    - The node with index 184 has an input value of DOM.strings[214].
-    """
-
-    index: list[int]
-    value: list[int]
-
-
-class ChromeDOMIndexNoValue(BaseModel):
-    """Stores the index of a node in the DOM.
-
-    Generally used for nodes that have a boolean value, such as `inputChecked`.
-    """
-
-    index: list[int]
+    documents: list[ChromeDOMDocument]
+    strings: list[str]
+    raw_dom: dict[str, Any]

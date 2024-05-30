@@ -62,7 +62,7 @@ def draw_nodes(
         all_nodes: The nodes to draw, in the format of
             `[(node, is_input, is_clickable), ...]`.
         chaos: Whether to artificially crash the drawing. Here for
-         testing. Defaults to False.
+            testing. Defaults to False.
 
     Returns:
         None

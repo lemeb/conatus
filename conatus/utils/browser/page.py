@@ -87,8 +87,13 @@ class Page(BaseModel):
         also remove the page from the context's list of pages.
 
         ```python
+        from conatus.utils.browser.full import FullBrowser
+
+        browser = FullBrowser()
+        context = browser.contexts[0]
         bad_page = context.pages[0]
         bad_page.close()
+        # If you use this method manually, you should also remove the page
         context.pages.pop(0)
         ```
         """

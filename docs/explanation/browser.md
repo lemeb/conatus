@@ -76,6 +76,6 @@ browser.click("Select that configuration")
 ### A primer on Playwright 🪫
 
 ### Our architecture 🪫
-![Browser hierarachy](../NarrativeSlides/NarrativeSlides.032.jpeg)
+![Browser hierarchy](../NarrativeSlides/NarrativeSlides.032.jpeg)
 
 ![How the DOM is processed](../NarrativeSlides/NarrativeSlides.034.jpeg)

@@ -166,6 +166,9 @@ class BrowserContext(BaseModel):
         also remove the page from the context's list of pages.
 
         ```python
+        from conatus.utils.browser.full import FullBrowser
+
+        browser = FullBrowser()
         bad_context = browser.contexts[0]
         bad_context.close()
         browser.contexts.pop(0)

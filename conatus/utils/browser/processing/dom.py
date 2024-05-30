@@ -6,7 +6,34 @@ This module is to be used in conjunction with the variety of modules in the
 * [`nodes`](nodes.md): Contains the `NodeRef` and `DOMNode` classes.
 * [`chrome_types`](chrome.md): Contains the various classes that are
   are representation of the data we get from the Chrome DevTools Protocol.
+
+The functions in this module belong to a few categories:
+
+* **Acquire the Chrome DOM**: Functions to get the Chrome DOM from the browser
+  or a JSON file (which is useful for testing). We differentiate the raw Chrome
+  snapshot (which is a dictionary) from the [Chrome DOM](chrome.md) (which is a
+  collection of Pydantic classes).
+
+* **Retrieve information from the Chrome DOM**: Functions to get information
+  from the DOM, such as the title, URL, device pixel ratio, or the elements in
+  the DOM that can be inputted or clicked. There are sometimes equivalent
+  functions in the `Browser` class if you don't want to manipulate the DOM
+  directly. Under the hood, the `Browser` class uses these functions.
+
+* **Create DOM nodes**: Functions to create the list of [`DOMNode`s](
+  nodes.md#conatus.utils.browser.dom_types.nodes.DOMNode) from the Chrome DOM
+  snapshot.
+
+Visually, the process of getting from a raw Chrome snapshot to a clean list
+of `DOMNode`s is as follows:
+
+![How the DOM is processed](../../NarrativeSlides/NarrativeSlides.034.jpeg)
+
 """
+
+# TODO (lemeb): Implement `get_page_title` and `get_page_url` in the `Browser`
+# class.
+# CTUS-26
 
 import json
 import os
@@ -29,9 +56,113 @@ from conatus.utils.browser.dom_types.html_elements import (
 )
 from conatus.utils.browser.dom_types.nodes import BoundsType, DOMNode, NodeRef
 
+#############################################
+# Acquire the ChromeDOM                     #
+#############################################
 
-def get_raw_chrome_dom(client: CDPSession) -> dict[str, Any]:
+
+def _example_chrome_dom() -> ChromeDOM:
+    """Get an example Chrome DOM."""
+    this_directory = Path(__file__).parent
+    file = this_directory / "../../../../tests/fixtures/example.com_dom.json"
+    return get_chrome_dom_from_json(file)
+
+
+def _example_chrome_dom_inputtypes() -> ChromeDOM:
+    """Get an example Chrome DOM with clickable and inputable elements."""
+    this_directory = Path(__file__).parent
+    file = this_directory / "../../../../tests/fixtures/inputtypes.com_dom.json"
+    return get_chrome_dom_from_json(file)
+
+
+def get_chrome_dom(client: CDPSession) -> ChromeDOM:
+    """Get the Chrome DOM snapshot of the page.
+
+    ```python
+    from conatus.utils.browser import Browser
+    from conatus.utils.browser.processing.dom import get_chrome_dom
+
+    browser = Browser()
+    browser.goto("https://example.com")
+    dom = get_chrome_dom(browser.page.cdp_session)
+    assert dom.strings[dom.documents[0].title] == "Example Domain"
+    ```
+
+    Args:
+        client (playwright.sync_api._generated.CDPSession): CDPSession object.
+
+    Returns:
+        ChromeDOM: Chrome DOM of the page.
+    """
+    raw_dom = get_chrome_dom_snapshot(client)
+    return get_chrome_dom_from_snapshot(raw_dom)
+
+
+def get_chrome_dom_from_json(path: Path | str) -> ChromeDOM:
+    """Get the Chrome DOM snapshot of the page from a JSON file.
+
+    ```python
+    from conatus.utils.browser.processing.dom import get_chrome_dom_from_json
+
+    file = "tests/fixtures/example.com_dom.json"
+    dom = get_chrome_dom_from_json(file)
+    assert dom.strings[dom.documents[0].title] == "Example Domain"
+    ```
+
+    Args:
+        path (Path): Path to the JSON file.
+
+    Returns:
+        ChromeDOM: Chrome DOM of the page.
+    """
+    path = path if isinstance(path, Path) else Path(path)
+    with Path.open(path) as f:
+        raw_dom = json.load(f)
+    return get_chrome_dom_from_snapshot(raw_dom)
+
+
+def get_chrome_dom_from_snapshot(raw_dom: dict[str, Any]) -> ChromeDOM:
+    """Get the Chrome DOM snapshot of the page from a raw DOM.
+
+    ```python
+    import json
+    from conatus.utils.browser.processing.dom import (
+        get_chrome_dom_from_snapshot
+    )
+
+    file = "tests/fixtures/example.com_dom.json"
+    raw_dom = json.load(open(file))
+    dom = get_chrome_dom_from_snapshot(raw_dom)
+    assert dom.strings[dom.documents[0].title] == "Example Domain"
+    ```
+
+
+    Args:
+        raw_dom (dict): Raw Chrome DOM of the page.
+
+    Returns:
+        ChromeDOM: Chrome DOM of the page.
+    """
+    return ChromeDOM(
+        documents=raw_dom["documents"],
+        strings=raw_dom["strings"],
+        raw_dom=raw_dom,
+    )
+
+
+def get_chrome_dom_snapshot(client: CDPSession) -> dict[str, Any]:
     """Get the raw Chrome DOM snapshot of the page.
+
+    ```python
+    from conatus.utils.browser import Browser
+    from conatus.utils.browser.processing.dom import get_chrome_dom_snapshot
+
+    browser = Browser()
+    browser.goto("https://example.com")
+    raw_dom = get_chrome_dom_snapshot(browser.page.cdp_session)
+    title_ptr = raw_dom["documents"][0]["title"]
+    assert raw_dom["strings"][title_ptr] == "Example Domain"
+    ```
 
     Args:
         client: CDPSession object.
@@ -49,51 +180,22 @@ def get_raw_chrome_dom(client: CDPSession) -> dict[str, Any]:
     )
 
 
-def get_chrome_dom_from_raw(raw_dom: dict[str, Any]) -> ChromeDOM:
-    """Get the Chrome DOM snapshot of the page from a raw DOM.
-
-    Args:
-        raw_dom (dict): Raw Chrome DOM of the page.
-
-    Returns:
-        ChromeDOM: Chrome DOM of the page.
-    """
-    return ChromeDOM(
-        documents=raw_dom["documents"],
-        strings=raw_dom["strings"],
-        raw_dom=raw_dom,
-    )
-
-
-def get_chrome_dom_from_json(path: Path) -> ChromeDOM:
-    """Get the Chrome DOM snapshot of the page from a JSON file.
-
-    Args:
-        path (Path): Path to the JSON file.
-
-    Returns:
-        ChromeDOM: Chrome DOM of the page.
-    """
-    with Path.open(path) as f:
-        raw_dom = json.load(f)
-    return get_chrome_dom_from_raw(raw_dom)
-
-
-def get_chrome_dom(client: CDPSession) -> ChromeDOM:
-    """Get the Chrome DOM snapshot of the page.
-
-    Args:
-        client (playwright.sync_api._generated.CDPSession): CDPSession object.
-
-    Returns:
-        ChromeDOM: Chrome DOM of the page.
-    """
-    raw_dom = get_raw_chrome_dom(client)
-    return get_chrome_dom_from_raw(raw_dom)
+#############################################
+# Get DOM elements                          #
+#############################################
 
 
 def get_page_title(dom: ChromeDOM) -> str:
     """Get the title of the page.
+
+    ```python
+    from conatus.utils.browser.processing.dom import (
+        _example_chrome_dom, get_page_title
+    )
+
+    dom = _example_chrome_dom()
+    assert get_page_title(dom) == "Example Domain"
+    ```
 
     Args:
         dom (conatus.utils.browser.dom_types.chrome.ChromeDOM): DOM of the page.
@@ -107,6 +209,14 @@ def get_page_title(dom: ChromeDOM) -> str:
 def get_page_url(dom: ChromeDOM) -> str:
     """Get the URL of the page.
 
+    ```python
+    from conatus.utils.browser.processing.dom import (
+        _example_chrome_dom, get_page_url
+    )
+    dom = _example_chrome_dom()
+    assert get_page_url(dom) == "https://example.com/"
+    ```
+
     Args:
         dom (conatus.utils.browser.dom_types.chrome.ChromeDOM): DOM of the page.
 
@@ -116,33 +226,6 @@ def get_page_url(dom: ChromeDOM) -> str:
     return dom.strings[dom.documents[0].documentURL]
 
 
-# TODO (lemeb): We only use the first document. Should we be more flexible?
-# CTUS-24
-
-
-def get_dom_categories(
-    dom: ChromeDOM,
-) -> tuple[list[str], ChromeDOMDocument, ChromeDOMLayout, ChromeDOMNodeData]:
-    """From a 'raw' Chrome snapshot, get the different categories of the DOM.
-
-    Args:
-        dom (conatus.utils.browser.dom_types.chrome.ChromeDOM): DOM of the page.
-
-    Returns:
-        A tuple containing the following:
-            - `dom_strings`: Strings in the DOM.
-            - `document`: Document of the DOM.
-            - `dom_layout`: Layout of the DOM.
-            - `dom_nodes`: Nodes in the DOM.
-
-    """
-    dom_strings: list[str] = dom.strings
-    document: ChromeDOMDocument = dom.documents[0]
-    dom_layout: ChromeDOMLayout = document.layout
-    dom_nodes: ChromeDOMNodeData = document.nodes
-    return dom_strings, document, dom_layout, dom_nodes
-
-
 def get_device_pixel_ratio(width: float, dom_layout: ChromeDOMLayout) -> float:
     """Get the device pixel ratio of the page.
 
@@ -150,6 +233,17 @@ def get_device_pixel_ratio(width: float, dom_layout: ChromeDOMLayout) -> float:
     and device pixels. Playwright knows the device pixels, and the Chrome DOM
     snapshot knows the CSS pixels. By reconciling the two, we can get the
     device pixel ratio.
+
+    ```python
+    from conatus.utils.browser.processing.dom import (
+        _example_chrome_dom, get_device_pixel_ratio
+    )
+
+    dom = _example_chrome_dom()
+    width = 1100
+    dom_layout = dom.documents[0].layout
+    assert get_device_pixel_ratio(width, dom_layout) == 2.0
+    ```
 
     Args:
         width: The actual width of the page (generally obtained by Playwright's
@@ -167,7 +261,107 @@ def get_device_pixel_ratio(width: float, dom_layout: ChromeDOMLayout) -> float:
     return int(screen_bounds[2]) / width
 
 
-def flip_layout_node_index(dom_layout: ChromeDOMLayout) -> dict[int, int]:
+def _get_interactive_elements(
+    node: DOMNode, root_bounds: BoundsType
+) -> tuple[dict[int, DOMNode], dict[int, DOMNode], int]:
+    """Get interactive elements in the DOM.
+
+    Interactive elements are elements that can be clicked or inputted into.
+    Under the hood, we call a recursive function to find these elements.
+
+    Args:
+        node: DOM node.
+        root_bounds: Bounds of the root node.
+
+    Returns:
+        `input_elements`: Input elements in the DOM.
+        `clickable_elements`: Clickable elements in the DOM.
+        `count`: Count of the elements.
+    """
+    return _rec_find_interactive_elements(node, root_bounds)
+
+
+def _rec_find_interactive_elements(
+    node: DOMNode,
+    root_bounds: BoundsType,
+    clickable_elements: dict[int, DOMNode] | None = None,
+    input_elements: dict[int, DOMNode] | None = None,
+    count: int = 0,
+) -> tuple[dict[int, DOMNode], dict[int, DOMNode], int]:
+    """See `_get_interactive_elements` for more information."""
+    if clickable_elements is None:
+        clickable_elements = {}
+    if input_elements is None:
+        input_elements = {}
+    # TODO (lemeb): Move the detection of elements to what the ChromeDOM
+    # snapshot actually says.
+    # CTUS-5
+    clickable = (
+        node.node_name in CLICKABLE_ELEMENTS
+        and node.is_clickable
+        and node.center is not None
+    ) or (node.node_name == "input" and node.is_clickable)
+
+    inputable = node.node_name in INPUT_ELEMENTS or node.input_value is not None
+
+    visible = node.on_screen(
+        root_bounds
+    ) and "visibility: hidden" not in node.attributes.get("style", "")
+
+    if visible and (clickable or inputable):
+        # TODO (lemeb): Small gap in coverage: could we actually get inputable
+        # elements that are not actually clickable?
+        # CTUS-6
+        # CTUS-14
+        if clickable:  # pragma: no branch
+            clickable_elements[count] = node
+        if inputable:
+            input_elements[count] = node
+        node.llm_id = count
+        count += 1
+
+    for child in node.children:
+        input_elements, clickable_elements, count = (
+            _rec_find_interactive_elements(
+                child, root_bounds, clickable_elements, input_elements, count
+            )
+        )
+
+    return input_elements, clickable_elements, count
+
+
+#############################################
+# Create all DOM nodes                      #
+#############################################
+
+
+def _get_dom_categories(
+    dom: ChromeDOM,
+) -> tuple[list[str], ChromeDOMDocument, ChromeDOMLayout, ChromeDOMNodeData]:
+    """From a 'raw' Chrome snapshot, get the different categories of the DOM.
+
+    Args:
+        dom (conatus.utils.browser.dom_types.chrome.ChromeDOM): DOM of the page.
+
+    Returns:
+        A tuple containing the following:
+            - `dom_strings`: Strings in the DOM.
+            - `document`: Document of the DOM.
+            - `dom_layout`: Layout of the DOM.
+            - `dom_nodes`: Nodes in the DOM.
+
+    """
+    # TODO (lemeb): We only use the first document. Should we be more flexible?
+    # CTUS-24
+
+    dom_strings: list[str] = dom.strings
+    document: ChromeDOMDocument = dom.documents[0]
+    dom_layout: ChromeDOMLayout = document.layout
+    dom_nodes: ChromeDOMNodeData = document.nodes
+    return dom_strings, document, dom_layout, dom_nodes
+
+
+def _flip_layout_node_index(dom_layout: ChromeDOMLayout) -> dict[int, int]:
     """Create a flipped index of nodes that are in the layout.
 
     Initially, we get the node index from the layout. These are the nodes that
@@ -211,7 +405,7 @@ def flip_layout_node_index(dom_layout: ChromeDOMLayout) -> dict[int, int]:
     return {v: k for k, v in enumerate(dom_layout.nodeIndex)}
 
 
-def flip_input_value_index(dom_nodes: ChromeDOMNodeData) -> dict[int, int]:
+def _flip_input_value_index(dom_nodes: ChromeDOMNodeData) -> dict[int, int]:
     """Create a flipped index of nodes that have input values.
 
     Initially, we get the input value from the nodes. These are the nodes that
@@ -245,7 +439,7 @@ def flip_input_value_index(dom_nodes: ChromeDOMNodeData) -> dict[int, int]:
     return {v: k for k, v in enumerate(dom_nodes.inputValue.index)}
 
 
-def create_dom_nodes(  # noqa: PLR0913, C901
+def _create_dom_nodes(  # noqa: PLR0913, C901
     # DEVELOPER NOTES
     # TODO (lemeb): Maybe it makes sense to create a class for these arguments
     # and pass that instead. Not sure.
@@ -357,7 +551,7 @@ def create_dom_nodes(  # noqa: PLR0913, C901
         if parent == index
     ]
     for child_index in child_indices:
-        child_nodes, _ = create_dom_nodes(
+        child_nodes, _ = _create_dom_nodes(
             dom_node_data,
             dom_layout,
             dom_strings,
@@ -376,71 +570,6 @@ def create_dom_nodes(  # noqa: PLR0913, C901
     return nodes, node
 
 
-def find_interactive_elements(
-    node: DOMNode,
-    root_bounds: BoundsType,
-    clickable_elements: dict[int, DOMNode] | None = None,
-    input_elements: dict[int, DOMNode] | None = None,
-    count: int = 0,
-) -> tuple[dict[int, DOMNode], dict[int, DOMNode], int]:
-    """Find interactive elements in the DOM.
-
-    Interactive elements are elements that can be clicked or inputted into.
-
-    Args:
-        node: DOM node.
-        root_bounds: Bounds of the root node.
-        clickable_elements: Clickable elements in the DOM. Essentially
-            defaults to {}.
-        input_elements: Input elements in the DOM. Essentially
-            defaults to {}.
-        count: Count of the elements. Defaults to 0.
-
-    Returns:
-        A tuple containing the following:
-            - `input_elements`: Input elements in the DOM.
-            - `clickable_elements`: Clickable elements in the DOM.
-            - `count`: Count of the elements.
-    """
-    if clickable_elements is None:
-        clickable_elements = {}
-    if input_elements is None:
-        input_elements = {}
-    # TODO (lemeb): Move the detection of elements to what the ChromeDOM
-    # snapshot actually says.
-    # CTUS-5
-    clickable = (
-        node.node_name in CLICKABLE_ELEMENTS
-        and node.is_clickable
-        and node.center is not None
-    ) or (node.node_name == "input" and node.is_clickable)
-
-    inputable = node.node_name in INPUT_ELEMENTS or node.input_value is not None
-
-    visible = node.on_screen(
-        root_bounds
-    ) and "visibility: hidden" not in node.attributes.get("style", "")
-
-    if visible and (clickable or inputable):
-        # TODO (lemeb): Small gap in coverage: could we actually get inputable
-        # elements that are not actually clickable?
-        # CTUS-6
-        # CTUS-14
-        if clickable:  # pragma: no branch
-            clickable_elements[count] = node
-        if inputable:
-            input_elements[count] = node
-        node.llm_id = count
-        count += 1
-
-    for child in node.children:
-        input_elements, clickable_elements, count = find_interactive_elements(
-            child, root_bounds, clickable_elements, input_elements, count
-        )
-
-    return input_elements, clickable_elements, count
-
-
 def create_all_dom_nodes(
     dom: ChromeDOM, width: float
 ) -> tuple[list[DOMNode], dict[int, DOMNode], dict[int, DOMNode], int]:
@@ -451,21 +580,39 @@ def create_all_dom_nodes(
         width: The width of the page (generally obtained through Playwright's
             Page object).
 
+    ```python
+    import logging
+    from conatus.utils.browser.processing.dom import create_all_dom_nodes
+    from conatus.utils.browser.processing.dom import (
+        _example_chrome_dom_inputtypes
+    )
+
+    inputtypes_dom = _example_chrome_dom_inputtypes()
+    inputtypes_dom_width = 1100
+
+    nodes, input_elements, clickable_elements, elements_count = (
+        create_all_dom_nodes(inputtypes_dom, inputtypes_dom_width)
+    )
+    assert len(nodes) == 198
+    assert len(input_elements) == 2
+    assert len(clickable_elements) == 6
+    assert elements_count == 6
+    ```
+
     Returns:
-        A tuple containing the following:
-            - `nodes`: List of DOM nodes.
-            - `input_elements`: Input elements in the DOM.
-            - `clickable_elements`: Clickable elements in the DOM.
-            - `elements_count`: Count of the elements.
+        `nodes`: List of DOM nodes.
+        `input_elements`: Input elements in the DOM.
+        `clickable_elements`: Clickable elements in the DOM.
+        `elements_count`: Count of the elements.
 
     Raises:
         ValueError: If the root node bounds is None.
     """
-    dom_strings, _, dom_layout, dom_nodes = get_dom_categories(dom)
+    dom_strings, _, dom_layout, dom_nodes = _get_dom_categories(dom)
     device_pixel_ratio = get_device_pixel_ratio(width, dom_layout)
-    layout_node_index = flip_layout_node_index(dom_layout)
-    input_value_node_index = flip_input_value_index(dom_nodes)
-    nodes, root_node = create_dom_nodes(
+    layout_node_index = _flip_layout_node_index(dom_layout)
+    input_value_node_index = _flip_input_value_index(dom_nodes)
+    nodes, root_node = _create_dom_nodes(
         dom_nodes,
         dom_layout,
         dom_strings,
@@ -477,6 +624,6 @@ def create_all_dom_nodes(
         err = "Root node bounds is None."
         raise ValueError(err)
     input_elements, clickable_elements, elements_count = (
-        find_interactive_elements(root_node, root_node.bounds)
+        _get_interactive_elements(root_node, root_node.bounds)
     )
     return nodes, input_elements, clickable_elements, elements_count

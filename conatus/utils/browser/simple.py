@@ -28,6 +28,7 @@ from pydantic import BaseModel
 from conatus.io.file import FileWriter
 from conatus.utils.browser.config import BrowserConfig
 from conatus.utils.browser.full import FullBrowser
+from conatus.utils.browser.page import Page
 
 
 class SimpleBrowser(BaseModel):
@@ -71,3 +72,8 @@ class SimpleBrowser(BaseModel):
     def close(self) -> None:
         """Close the browser."""
         self.b.close()
+
+    @property
+    def page(self) -> Page:
+        """The current page."""
+        return self.b.current_page

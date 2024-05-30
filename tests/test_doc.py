@@ -11,6 +11,9 @@ the classes need to be passed manually, but I think I can automate this.)
 import ast
 import inspect
 import logging
+import sys
+import types
+from importlib import util
 from pathlib import Path
 
 import pytest
@@ -19,19 +22,6 @@ from mktestdocs import (
     grab_code_blocks,
 )
 from mktestdocs.__main__ import exec_python
-
-from conatus.utils.browser.dom_types.chrome import (
-    ChromeDOM,
-    ChromeDOMDocument,
-    ChromeDOMIndexNoValue,
-    ChromeDOMIndexValue,
-    ChromeDOMLayout,
-    ChromeDOMNodeData,
-    ChromeDOMTextBoxes,
-)
-from conatus.utils.browser.dom_types.nodes import DOMNode, NodeRef, NodeTypeEnum
-from conatus.utils.browser.full import FullBrowser
-from conatus.utils.browser.simple import SimpleBrowser
 
 logger = logging.getLogger("conatus")
 
@@ -57,24 +47,35 @@ files_to_exclude = [
 ]
 files_that_need_memory = [docs_path / "explanation" / "browser.md"]
 
-files_that_dont_need_memory = (
-    set(all_files) - set(files_to_exclude) - set(files_that_need_memory)
-)
-
 files_that_need_memory_with_exclusions = set(files_that_need_memory) - set(
     files_to_exclude
 )
 
+files_that_dont_need_memory = (
+    set(all_files) - set(files_to_exclude) - set(files_that_need_memory)
+)
+
+files_memory_paths = [
+    str(fpath.relative_to(docs_path))
+    for fpath in files_that_need_memory_with_exclusions
+]
+
+files_no_memory_paths = [
+    str(fpath.relative_to(docs_path)) for fpath in files_that_dont_need_memory
+]
+
 
 # Note the use of `str`, makes for pretty output
-@pytest.mark.parametrize("fpath", files_that_dont_need_memory, ids=str)
+@pytest.mark.parametrize(
+    "fpath", files_that_dont_need_memory, ids=files_no_memory_paths
+)
 def test_doc_markdown_no_memory(fpath: Path) -> None:
     """Check that the markdown files are good."""
     check_md_file(fpath=fpath)
 
 
 @pytest.mark.parametrize(
-    "fpath", files_that_need_memory_with_exclusions, ids=str
+    "fpath", files_that_need_memory_with_exclusions, ids=files_memory_paths
 )
 def test_doc_markdown_memory(fpath: Path) -> None:
     """Check that the markdown files are good."""
@@ -99,68 +100,140 @@ def get_top_docstring(file_path: Path) -> str:
 library_dir = this_directory / ".." / "conatus"
 all_python_files: list[Path] = list(library_dir.glob("**/*.py"))
 logger.debug(f"Working with {len(all_python_files)} files.")
-top_docstrings = [
+top_docstrings_with_path = [
     (get_top_docstring(fpath), fpath) for fpath in all_python_files
 ]
+
+
+def docstrings_to_codeblocks(
+    docstrings_with_path: list[tuple[str, Path]],
+) -> list[tuple[list[str], Path]]:
+    """Converts docstrings to codeblocks."""
+    codeblocks_with_path = []
+    for docstring, path in docstrings_with_path:
+        docstring_no_first_line = docstring.split("\n", 1)
+        if len(docstring_no_first_line) == 1:
+            continue
+        codeblocks = grab_code_blocks(docstring_no_first_line[1])
+        if len(codeblocks) > 0:
+            codeblocks_with_path.append((codeblocks, path))
+    return codeblocks_with_path
+
+
+codeblocks_with_path = docstrings_to_codeblocks(top_docstrings_with_path)
+
 # Get relative path from library_dir for fpath
 str_for_top_docstrings = [
-    str(fpath.relative_to(library_dir)) for _, fpath in top_docstrings
+    str(fpath.relative_to(library_dir)) for _, fpath in codeblocks_with_path
 ]
 
 
 @pytest.mark.parametrize(
-    "docstring_and_path", top_docstrings, ids=str_for_top_docstrings
+    "codeblocks_and_path", codeblocks_with_path, ids=str_for_top_docstrings
 )
-def test_top_docstrings(docstring_and_path: tuple[str, Path]) -> None:
+def test_top_docstrings(codeblocks_and_path: tuple[str, Path]) -> None:
     """Check that the top docstrings are good."""
-    docstring, _ = docstring_and_path
-    docstring_no_first_line = docstring.split("\n", 1)
-    if len(docstring_no_first_line) == 1:
-        return
-    codeblocks = grab_code_blocks(docstring_no_first_line[1])
+    codeblocks, _ = codeblocks_and_path
     for block in codeblocks:
         exec_python(block)
 
 
-def get_codeblock_members(*classes: type) -> list[tuple[list[str], type]]:
+def is_from_base_type(member: object) -> bool:
+    base_types = (str, int, list, dict, set, tuple)
+    return isinstance(member, types.MethodType) and isinstance(
+        member.__self__, base_types
+    )
+
+
+def is_inherited_method(cls: ast.ClassDef, name: str) -> bool:
+    return any(hasattr(base, name) for base in cls.__bases__)  # pyright: ignore [reportAttributeAccessIssue]
+
+
+# Function to dynamically import a module from a file path
+def import_module_from_file(filepath: Path) -> types.ModuleType:
+    path = Path(Path(filepath).name)
+    module_name = path.stem
+    spec = util.spec_from_file_location(module_name, filepath)
+    if spec is None:
+        msg = f"Could not import module from file: {filepath}"
+        logger.error(msg)
+        raise ImportError(msg)
+    module = util.module_from_spec(spec)
+    sys.modules[module_name] = module
+    setattr(module, "__imported_for_testing__", True)  # noqa: B010
+    # There's a fight between Ruff and pyright on the correct way of doing this.
+    loader = spec.loader
+    if loader is None:
+        msg = f"Could not import module from file (spec error): {filepath}"
+        logger.error(msg)
+        raise ImportError(msg)
+    loader.exec_module(module)
+    return module
+
+
+def get_codeblock_members() -> list[tuple[list[str], type]]:
     """
     Grabs the docstrings of any methods of any classes that are passed in.
     Overrides mktestdocs
     """
-    docs: list[str] = []
-    validated: list[type] = []
-    for cl in classes:
+    docstrings: list[str] = []
+    validated_members: list[type] = []
+    # Get all classes defined in all_python_files
+    all_classes: list[tuple[ast.ClassDef, Path]] = []
+    all_methods: list[tuple[ast.FunctionDef, Path]] = []
+    for fpath in all_python_files:
+        with Path.open(fpath, encoding="utf-8") as file:
+            file_content = file.read()
+        module = ast.parse(file_content)
+        all_classes.extend(
+            [
+                (node, fpath)
+                for node in module.body
+                if isinstance(node, ast.ClassDef)
+            ]
+        )
+        all_methods.extend(
+            [
+                (node, fpath)
+                for node in module.body
+                if isinstance(node, ast.FunctionDef)
+            ]
+        )
+    for cls, filepath in all_classes:
+        module = import_module_from_file(filepath)
+        cl = getattr(module, cls.name)
         if cl.__doc__:
+            logger.debug(cl)
             doc_split = cl.__doc__.split("\n", 1)
-            docs.append(doc_split[1] if len(doc_split) > 1 else "")
-            validated.append(cl)
-        for _, member in inspect.getmembers(cl):
+            docstrings.append(doc_split[1] if len(doc_split) > 1 else "")
+            validated_members.append(cl)
+        for name, member in inspect.getmembers(cl):
+            # Skip built-in and inherited methods
+            if is_inherited_method(cl, name) or name.startswith("__"):
+                continue
+            # Skip if not a function or method
+            if not callable(member):
+                continue
             if member.__doc__:
                 doc_split = member.__doc__.split("\n", 1)
-                docs.append(doc_split[1] if len(doc_split) > 1 else "")
-                validated.append(member)
-    blocks_and_members = (
+                docstrings.append(doc_split[1] if len(doc_split) > 1 else "")
+                validated_members.append(member)
+    for func, filepath in all_methods:
+        module = import_module_from_file(filepath)
+        fn = getattr(module, func.name)
+        if fn.__doc__:
+            doc_split = fn.__doc__.split("\n", 1)
+            docstrings.append(doc_split[1] if len(doc_split) > 1 else "")
+            validated_members.append(fn)
+    blocks_and_members = [
         (grab_code_blocks(x[0]), x[1])
-        for x in zip(docs, validated, strict=False)
-    )
+        for x in zip(docstrings, validated_members, strict=False)
+    ]
     return list(filter(lambda x: len(x[0]) > 0, blocks_and_members))
 
 
 # This retrieves all methods/properties that have a docstring.
-member_codeblocks = get_codeblock_members(
-    FullBrowser,
-    ChromeDOM,
-    ChromeDOMIndexValue,
-    ChromeDOMIndexNoValue,
-    ChromeDOMNodeData,
-    ChromeDOMLayout,
-    ChromeDOMTextBoxes,
-    ChromeDOMDocument,
-    SimpleBrowser,
-    DOMNode,
-    NodeRef,
-    NodeTypeEnum,
-)
+member_codeblocks = get_codeblock_members()
 str_for_members = [str(m[1].__qualname__) for m in member_codeblocks]
 
 
