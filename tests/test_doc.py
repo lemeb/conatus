@@ -8,6 +8,9 @@ This test checks:
 the classes need to be passed manually, but I think I can automate this.)
 """
 
+# TODO (lemeb): Refactor to a more comprehensive module
+# CTUS-26
+
 import ast
 import inspect
 import logging
