@@ -121,7 +121,9 @@ def test_dom_node_repr(
 def test_dom_node_str(
     example_com_dom_sample_node: DOMNode, example_com_sample_node_str: str
 ) -> None:
-    assert str(example_com_dom_sample_node) == example_com_sample_node_str
+    if str(example_com_dom_sample_node) != example_com_sample_node_str:
+        logger.error(f"Got: {example_com_dom_sample_node!s}")
+        assert str(example_com_dom_sample_node) == example_com_sample_node_str
 
 
 ##############
