@@ -76,7 +76,7 @@ class Page(BaseModel):
         data: dict[str, Any] = {}
         data["pw_page"] = pw_page
         data["cdp_session"] = cdp_session
-        data["last_step"] = Step(pw_page, cdp_session, config)
+        data["last_step"] = Step(pw_page, config)
         data["config"] = config
         super().__init__(**data)
 
@@ -156,9 +156,8 @@ class Page(BaseModel):
             url: The URL to go to.
         """
         self.pw_page.goto(url, timeout=self.config.page.hard_timeout)
-        self.cdp_session = self.pw_page.context.new_cdp_session(self.pw_page)
         self.wait_for_load()
-        self.last_step = Step(self.pw_page, self.cdp_session, self.config)
+        self.last_step = Step(self.pw_page, self.config)
 
     def scroll(self, direction: str, height: int | None = None) -> None:
         """Scroll the page.
@@ -184,4 +183,4 @@ class Page(BaseModel):
             logger.error(msg)
             raise ValueError(msg)
         self.wait_for_load()
-        self.last_step = Step(self.pw_page, self.cdp_session, self.config)
+        self.last_step = Step(self.pw_page, self.config)

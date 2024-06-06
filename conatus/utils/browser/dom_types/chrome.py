@@ -93,15 +93,23 @@ More information:
 """
 
 import json
+import typing
 from pathlib import Path
 from typing import Any
 
 from playwright.sync_api._generated import (
     CDPSession,
 )
+from playwright.sync_api._generated import (
+    Page as PWPage,
+)
 from pydantic import BaseModel
 
 from conatus.utils.browser.dom_types.nodes import BoundsType, NodeTypeEnum
+
+# Avoiding circular imports
+if typing.TYPE_CHECKING:
+    from conatus.utils.browser.page import Page
 
 
 class ChromeDOMTextBoxes(BaseModel):
@@ -541,8 +549,8 @@ class ChromeDOM(BaseModel):
         return self.documents[0]
 
     @staticmethod
-    def from_session(client: CDPSession) -> "ChromeDOM":
-        """Get the Chrome DOM of the page from a CDPSession object.
+    def from_page(page: "PWPage | Page") -> "ChromeDOM":
+        """Get the Chrome DOM of a page.
 
         ```python
         from conatus.utils.browser import Browser
@@ -550,17 +558,23 @@ class ChromeDOM(BaseModel):
 
         browser = Browser()
         browser.goto("https://example.com")
-        dom = ChromeDOM.from_session(browser.page.cdp_session)
+        dom = ChromeDOM.from_page(browser.page)
         assert dom.strings[dom.document.title] == "Example Domain"
         ```
 
         Args:
-            client (playwright.sync_api._generated.CDPSession): CDPSession
-                object.
+            page (PWPage | Page): Page object (Playwright or Conatus).
 
         Returns:
             ChromeDOM: Chrome DOM of the page.
         """
+        # Avoiding circular imports
+        from conatus.utils.browser.page import Page
+
+        if isinstance(page, Page):
+            client = page.cdp_session
+        else:
+            client = page.context.new_cdp_session(page)
         snapshot = ChromeDOM.get_snapshot(client)
         return ChromeDOM.from_snapshot(snapshot)
 
@@ -582,7 +596,8 @@ class ChromeDOM(BaseModel):
         ```
 
         Args:
-            client: CDPSession object.
+            client (playwright.sync_api._generated.CDPSession): CDPSession
+                object.
 
         Returns:
             dict: Raw Chrome DOM of the page.

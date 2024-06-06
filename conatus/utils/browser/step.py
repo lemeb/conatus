@@ -10,9 +10,6 @@ import logging
 from typing import Any
 
 from playwright.sync_api._generated import (
-    CDPSession,
-)
-from playwright.sync_api._generated import (
     Page as PWPage,
 )
 from pydantic import BaseModel
@@ -55,7 +52,6 @@ class Step(BaseModel):
     def __init__(
         self,
         pw_page: PWPage,
-        cdp_session: CDPSession,
         config: BrowserConfig,
         last_step_n: int = -1,
         **data: Any,  # noqa: ANN401
@@ -63,7 +59,10 @@ class Step(BaseModel):
         """Initialize the step."""
         step_n = last_step_n + 1
         s_shot, s_shot_b64 = get_screenshots(pw_page)
-        dom = ChromeDOM.from_session(cdp_session)
+        # Calling this method means we will create a new CDPSession
+        # on top of the current page. We do this to make it easier to
+        # create `Step` objects, but this might come at a performance cost.
+        dom = ChromeDOM.from_page(pw_page)
         title, url = dom.page_title, dom.page_url
         width = pw_page.evaluate("window.screen.width")
         nodes, input_elements, clickable_elements, elements_count = (
