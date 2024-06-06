@@ -63,7 +63,7 @@ def _example_chrome_dom() -> ChromeDOM:
 
 
 def _example_chrome_dom_inputtypes() -> ChromeDOM:
-    """Get an example Chrome DOM with clickable and inputable elements."""
+    """Get an example Chrome DOM with input and clickable elements."""
     this_directory = Path(__file__).parent
     file = this_directory / "../../../../tests/fixtures/inputtypes.com_dom.json"
     return ChromeDOM.from_json(file)

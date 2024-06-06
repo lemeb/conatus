@@ -16,7 +16,7 @@ But if you need to process the Chrome DOM data directly, follow along!
 The DOM is a representation of the page by the browser. We use it for basically
 everything related to the processing of the page:
 
-* Defining the clickable and inputable elements;
+* Defining the input and clickable elements;
 * Extracting the text from the page;
 * Extracting the layout of the page and using it to draw nodes around the
   relevant elements;

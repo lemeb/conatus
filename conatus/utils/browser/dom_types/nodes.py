@@ -94,8 +94,9 @@ class DOMNode(BaseModel):
             "name", "type", and "value". This is useful for disambiguation.
         bounds: Bounds of the node.
         center: Center of the node.
-        llm_id: ID of the node in the LLM. Only clickable or inputable nodes
-            that are visible on the screen have an LLM ID.
+        llm_id: ID of the node in the LLM. Only nodes representing elements
+            that are clickable or inputs, and that are visible on the screen
+            have an LLM ID.
         node_ref: The [`NodeRef`](
             nodes.md#conatus.utils.browser.dom_types.nodes.NodeRef)
             representation of the node.
