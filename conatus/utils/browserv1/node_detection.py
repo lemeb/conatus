@@ -269,7 +269,7 @@ def get_node(
             "We're aborting the execution. "
             "Maybe the website changed since the recipe generation. "
             f"Node ref: {node_ref_id}; "
-            f"distance: {max_distance}; url: {step.url}."
+            f"distance: {max_distance}; url: {step.page_url}."
         )
         err = "No nodes found."
         raise ValueError(err)
