@@ -8,10 +8,36 @@ of the page that the LLM can act upon: input elements and clickable elements.
 * In practice, such screenshots will look like this:
   ![How the DOM is processed](../../img/screenshot_annotated.png)
 
+**This module only draws boxes**. You probably will want to use the
+[screenshot utilities](screenshot.md) to retrieve an image of the webpage
+with these boxes.
+
+```python
+from conatus.utils.browser import Browser
+from conatus.utils.browser.post_processing import screenshot
+from conatus.utils.browser.post_processing import draw
+
+
+url = "https://inputtypes.com"
+browser = Browser()
+browser.goto(url)
+page = browser.page
+ss = page.last_screenshot
+ss.save("tests/tmp/ss_no_boxes.png")
+# Check it out screenshot doesn't feature any boxes
+
+draw.draw_boxes(page)
+ss, ss_b64 = screenshot.get_screenshots(page)
+ss.save("tests/tmp/ss_boxes.png")
+# Now ss features boxes
+```
+
 ## Additional references
 
 * [**WebVoyager**](https://github.com/MinorJerry/WebVoyager), a heavy
   inspiration for this module.
+* [**API: Screenshot utilities**](screenshot.md): to retrieve images of
+  the webpage with the boxes drawn.
 """
 
 import json

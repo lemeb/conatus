@@ -10,7 +10,6 @@ from conatus.utils.browser.context import BrowserContext
 from conatus.utils.browser.full import FullBrowser
 from conatus.utils.browser.page import Page
 from conatus.utils.browser.post_processing.draw import (
-    _get_input_click_nodes,
     draw_boxes,
     undraw_boxes,
 )
@@ -75,10 +74,7 @@ def test_browser_current_step_no_download() -> None:
 
 def test_page_draw(full_browser_current_page: Page) -> None:
     page = full_browser_current_page
-    step = page.last_step
-    inputs, clickables = step.input_elements, step.clickable_elements
-    all_nodes = _get_input_click_nodes(inputs, clickables)
-    draw_boxes(page, all_nodes)
+    draw_boxes(page)
 
 
 def test_page_undraw(full_browser_current_page: Page) -> None:
@@ -87,11 +83,8 @@ def test_page_undraw(full_browser_current_page: Page) -> None:
 
 def test_page_draw_with_chaos(full_browser_current_page: Page) -> None:
     page = full_browser_current_page
-    step = page.last_step
-    inputs, clickables = step.input_elements, step.clickable_elements
-    all_nodes = _get_input_click_nodes(inputs, clickables)
     with pytest.raises(TimeoutError, match="We couldn't draw the nodes"):
-        draw_boxes(page, all_nodes, chaos=True)
+        draw_boxes(page, chaos=True)
 
 
 def test_browser_scroll(full_browser_current_page: Page) -> None:
