@@ -543,11 +543,11 @@ class ChromeDOM(BaseModel):
         We only use the first one.
 
         ```python
-        from conatus.utils.browser.processing.dom import (
-            _example_chrome_dom
+        from conatus.utils.browser.dom_types.fixtures import (
+            example_chrome_dom
         )
 
-        dom = _example_chrome_dom()
+        dom = example_chrome_dom()
         dom_document = dom.document
         title_idx = dom.document.title
         assert dom.strings[title_idx]  == "Example Domain"
@@ -569,11 +569,11 @@ class ChromeDOM(BaseModel):
         more information.
 
         ```python
-        from conatus.utils.browser.processing.dom import (
-            _example_chrome_dom_inputtypes
+        from conatus.utils.browser.dom_types.fixtures import (
+            example_chrome_dom_inputtypes
         )
 
-        dom = _example_chrome_dom_inputtypes()
+        dom = example_chrome_dom_inputtypes()
         assert len(dom.node_data.nodeName) == 198
         ```
 
@@ -587,11 +587,11 @@ class ChromeDOM(BaseModel):
         """Get the layout of the Chrome DOM.
 
         ```python
-        from conatus.utils.browser.processing.dom import (
-            _example_chrome_dom
+        from conatus.utils.browser.dom_types.fixtures import (
+            example_chrome_dom
         )
 
-        dom = _example_chrome_dom()
+        dom = example_chrome_dom()
         assert len(dom.layout.nodeIndex) == 11
         ```
 
@@ -732,11 +732,11 @@ class ChromeDOM(BaseModel):
         """Get the title of the page.
 
         ```python
-        from conatus.utils.browser.processing.dom import (
-            _example_chrome_dom
+        from conatus.utils.browser.dom_types.fixtures import (
+            example_chrome_dom
         )
 
-        dom = _example_chrome_dom()
+        dom = example_chrome_dom()
         assert dom.page_title == "Example Domain"
         ```
 
@@ -750,10 +750,10 @@ class ChromeDOM(BaseModel):
         """Get the URL of the page.
 
         ```python
-        from conatus.utils.browser.processing.dom import (
-            _example_chrome_dom
+        from conatus.utils.browser.dom_types.fixtures import (
+            example_chrome_dom
         )
-        dom = _example_chrome_dom()
+        dom = example_chrome_dom()
         assert dom.page_url == "https://example.com/"
         ```
 
@@ -771,11 +771,11 @@ class ChromeDOM(BaseModel):
         can get the device pixel ratio.
 
         ```python
-        from conatus.utils.browser.processing.dom import (
-            _example_chrome_dom,
+        from conatus.utils.browser.dom_types.fixtures import (
+            example_chrome_dom,
         )
 
-        dom = _example_chrome_dom()
+        dom = example_chrome_dom()
         width = 1100
         assert dom.get_device_pixel_ratio(width) == 2.0
         ```
@@ -897,11 +897,11 @@ class ChromeDOM(BaseModel):
         """Process the nodes of the Chrome DOM to a list of DOMNode objects.
 
         ```python
-        from conatus.utils.browser.processing.dom import (
-            _example_chrome_dom_inputtypes,
+        from conatus.utils.browser.dom_types.fixtures import (
+            example_chrome_dom_inputtypes,
         )
 
-        dom = _example_chrome_dom_inputtypes()
+        dom = example_chrome_dom_inputtypes()
         width = 1100
         nodes = dom.process_nodes(width)
         assert len(nodes) == 198

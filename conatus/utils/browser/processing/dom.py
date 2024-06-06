@@ -34,27 +34,3 @@ of `DOMNode`s is as follows:
 # TODO (lemeb): Implement `age_title` and `get_page_url` in the `Browser`
 # class.
 # CTUS-26
-
-from pathlib import Path
-
-from conatus.utils.browser.dom_types.chrome import (
-    ChromeDOM,
-)
-
-#############################################
-# Acquire the ChromeDOM                     #
-#############################################
-
-
-def _example_chrome_dom() -> ChromeDOM:
-    """Get an example Chrome DOM."""
-    this_directory = Path(__file__).parent
-    file = this_directory / "../../../../tests/fixtures/example.com_dom.json"
-    return ChromeDOM.from_json(file)
-
-
-def _example_chrome_dom_inputtypes() -> ChromeDOM:
-    """Get an example Chrome DOM with input and clickable elements."""
-    this_directory = Path(__file__).parent
-    file = this_directory / "../../../../tests/fixtures/inputtypes.com_dom.json"
-    return ChromeDOM.from_json(file)

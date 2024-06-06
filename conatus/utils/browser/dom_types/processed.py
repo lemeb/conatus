@@ -54,12 +54,12 @@ class ProcessedDOM(BaseModel):
         Under the hood, we call a recursive function to find these elements.
 
         ```python
-        from conatus.utils.browser.processing.dom import (
-            _example_chrome_dom_inputtypes
+        from conatus.utils.browser.dom_types.fixtures import (
+            example_chrome_dom_inputtypes
         )
         from conatus.utils.browser.dom_types.processed import ProcessedDOM
 
-        inputtypes_dom = _example_chrome_dom_inputtypes()
+        inputtypes_dom = example_chrome_dom_inputtypes()
         width = 1100
         nodes = inputtypes_dom.process_nodes(width)
         input_elements, clickable_elements, elements_count = (
@@ -144,12 +144,12 @@ class ProcessedDOM(BaseModel):
         """Create a `ProcessedDOM` object from a `ChromeDOM` object.
 
         ```python
-        from conatus.utils.browser.processing.dom import (
-            _example_chrome_dom_inputtypes
+        from conatus.utils.browser.dom_types.fixtures import (
+            example_chrome_dom_inputtypes
         )
         from conatus.utils.browser.dom_types.processed import ProcessedDOM
 
-        inputtypes_dom = _example_chrome_dom_inputtypes()
+        inputtypes_dom = example_chrome_dom_inputtypes()
         inputtypes_dom_width = 1100
         processed_dom = ProcessedDOM.from_chrome_dom(
             inputtypes_dom, inputtypes_dom_width
