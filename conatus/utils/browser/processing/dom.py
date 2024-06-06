@@ -174,84 +174,6 @@ def _get_dom_categories(
     return dom_strings, document, dom_layout, dom_nodes
 
 
-def _flip_layout_node_index(dom_layout: ChromeDOMLayout) -> dict[int, int]:
-    """Create a flipped index of nodes that are in the layout.
-
-    Initially, we get the node index from the layout. These are the nodes that
-    are in the layout. Basically, that index, is something like:
-
-    ```
-    "layout": {
-        "nodeIndex": [
-            0,
-            2
-        ],
-        "bounds": [
-            [
-                0,
-                0,
-                2200,
-                1400
-            ],
-            [
-                0,
-                0,
-                2200,
-                787.75
-            ]
-        ]
-    }
-    ```
-
-    This means that the first node in the layout is the node at index 0 in the
-    DOM, and its bounds are `[0, 0, 2200, 1400]`.
-
-    To make it easier to traverse the DOM, we flip the index. So, the flipped
-    index would be `{0: 0, 2: 1}`.
-
-    Args:
-        dom_layout: Layout of the DOM.
-
-    Returns:
-        dict[int, int]: Flipped index of the node index.
-    """
-    return {v: k for k, v in enumerate(dom_layout.nodeIndex)}
-
-
-def _flip_input_value_index(dom_nodes: ChromeDOMNodeData) -> dict[int, int]:
-    """Create a flipped index of nodes that have input values.
-
-    Initially, we get the input value from the nodes. These are the nodes that
-    have input values. Basically, that index, is something like:
-
-    ```
-    "inputValue": {
-        "index": [
-            101,
-            184
-        ],
-        "value": [
-            -1,
-            213
-        ]
-    }
-    ```
-
-    This means that the first node in the input value is the node at index 101
-    in the DOM, and its value is -1. (We don't care about the value for now).
-
-    To make it easier to traverse the DOM, we flip the index. So, the flipped
-    index would be: `{101: 0, 184: 1}`.
-
-    Args:
-        dom_nodes: Nodes in the DOM.
-
-    Returns:
-        dict[int, int]: Flipped index of the input value.
-    """
-    return {v: k for k, v in enumerate(dom_nodes.inputValue.index)}
-
-
 def _create_dom_nodes(  # noqa: PLR0913, C901
     # DEVELOPER NOTES
     # TODO (lemeb): Maybe it makes sense to create a class for these arguments
@@ -423,8 +345,8 @@ def create_all_dom_nodes(
     """
     dom_strings, _, dom_layout, dom_nodes = _get_dom_categories(dom)
     device_pixel_ratio = dom.get_device_pixel_ratio(width)
-    layout_node_index = _flip_layout_node_index(dom_layout)
-    input_value_node_index = _flip_input_value_index(dom_nodes)
+    layout_node_index = dom_layout.get_flipped_index()
+    input_value_node_index = dom_nodes.get_flipped_index()
     nodes, root_node = _create_dom_nodes(
         dom_nodes,
         dom_layout,

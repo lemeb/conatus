@@ -257,6 +257,49 @@ class ChromeDOMLayout(BaseModel):
     scrollRects: list[list[int]]
     clientRects: list[list[int]]
 
+    def get_flipped_index(self) -> dict[int, int]:
+        """Get a flipped index of nodes that are in the layout.
+
+        The original node index of the ChromeDOMLayout looks something like
+        this:
+
+        ```
+        "layout": {
+            "nodeIndex": [
+                0,
+                2
+            ],
+            "bounds": [
+                [
+                    0,
+                    0,
+                    2200,
+                    1400
+                ],
+                [
+                    0,
+                    0,
+                    2200,
+                    787.75
+                ]
+            ]
+        }
+        ```
+
+        This means that the first node in the layout is the node at index 0 in
+        the DOM, and its bounds are `[0, 0, 2200, 1400]`.
+
+        To make it easier to traverse the DOM, we flip the index. Here, the
+        flipped index would be `{0: 0, 2: 1}`.
+
+        Args:
+            dom_layout: Layout of the DOM.
+
+        Returns:
+            dict[int, int]: Flipped index of the node index.
+        """
+        return {v: k for k, v in enumerate(self.nodeIndex)}
+
 
 # TODO (lemeb): Worth reconsidering some of the discarding choices here,
 # in particular backendNodeId and textValue.
@@ -362,6 +405,40 @@ class ChromeDOMNodeData(BaseModel):
     pseudoIdentifier: ChromeDOMIndexValue
     currentSourceURL: ChromeDOMIndexValue
     originURL: ChromeDOMIndexValue
+
+    def get_flipped_index(self) -> dict[int, int]:
+        """Create a flipped index of nodes that have input values.
+
+        The original input value index of the ChromeDOMNodeData looks something
+        like this:
+
+        ```
+        "inputValue": {
+            "index": [
+                101,
+                184
+            ],
+            "value": [
+                -1,
+                213
+            ]
+        }
+        ```
+
+        This means that the first node in the input value is the node at index
+        101 in the DOM, and its value is -1. (We don't care about the value for
+        now).
+
+        To make it easier to traverse the DOM, we flip the index. So, the
+        flipped index would be: `{101: 0, 184: 1}`.
+
+        Args:
+            dom_nodes: Nodes in the DOM.
+
+        Returns:
+            dict[int, int]: Flipped index of the input value.
+        """
+        return {v: k for k, v in enumerate(self.inputValue.index)}
 
 
 class ChromeDOMDocument(BaseModel):
