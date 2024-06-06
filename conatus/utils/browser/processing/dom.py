@@ -40,11 +40,6 @@ from pathlib import Path
 from conatus.utils.browser.dom_types.chrome import (
     ChromeDOM,
 )
-from conatus.utils.browser.dom_types.html_elements import (
-    CLICKABLE_ELEMENTS,
-    INPUT_ELEMENTS,
-)
-from conatus.utils.browser.dom_types.nodes import BoundsType, DOMNode
 
 #############################################
 # Acquire the ChromeDOM                     #
@@ -63,82 +58,3 @@ def _example_chrome_dom_inputtypes() -> ChromeDOM:
     this_directory = Path(__file__).parent
     file = this_directory / "../../../../tests/fixtures/inputtypes.com_dom.json"
     return ChromeDOM.from_json(file)
-
-
-#############################################
-# Get DOM elements                          #
-#############################################
-
-
-def _get_interactive_elements(
-    node: DOMNode, root_bounds: BoundsType
-) -> tuple[dict[int, DOMNode], dict[int, DOMNode], int]:
-    """Get interactive elements in the DOM.
-
-    Interactive elements are elements that can be clicked or inputted into.
-    Under the hood, we call a recursive function to find these elements.
-
-    Args:
-        node: DOM node.
-        root_bounds: Bounds of the root node.
-
-    Returns:
-        `input_elements`: Input elements in the DOM.
-        `clickable_elements`: Clickable elements in the DOM.
-        `count`: Count of the elements.
-    """
-    return _rec_find_interactive_elements(node, root_bounds)
-
-
-def _rec_find_interactive_elements(
-    node: DOMNode,
-    root_bounds: BoundsType,
-    clickable_elements: dict[int, DOMNode] | None = None,
-    input_elements: dict[int, DOMNode] | None = None,
-    count: int = 0,
-) -> tuple[dict[int, DOMNode], dict[int, DOMNode], int]:
-    """See `_get_interactive_elements` for more information."""
-    if clickable_elements is None:
-        clickable_elements = {}
-    if input_elements is None:
-        input_elements = {}
-    # TODO (lemeb): Move the detection of elements to what the ChromeDOM
-    # snapshot actually says.
-    # CTUS-5
-    clickable = (
-        node.node_name in CLICKABLE_ELEMENTS
-        and node.is_clickable
-        and node.center is not None
-    ) or (node.node_name == "input" and node.is_clickable)
-
-    inputable = node.node_name in INPUT_ELEMENTS or node.input_value is not None
-
-    visible = node.on_screen(
-        root_bounds
-    ) and "visibility: hidden" not in node.attributes.get("style", "")
-
-    if visible and (clickable or inputable):
-        # TODO (lemeb): Small gap in coverage: could we actually get inputable
-        # elements that are not actually clickable?
-        # CTUS-6
-        # CTUS-14
-        if clickable:  # pragma: no branch
-            clickable_elements[count] = node
-        if inputable:
-            input_elements[count] = node
-        node.llm_id = count
-        count += 1
-
-    for child in node.children:
-        input_elements, clickable_elements, count = (
-            _rec_find_interactive_elements(
-                child, root_bounds, clickable_elements, input_elements, count
-            )
-        )
-
-    return input_elements, clickable_elements, count
-
-
-#############################################
-# Create all DOM nodes                      #
-#############################################

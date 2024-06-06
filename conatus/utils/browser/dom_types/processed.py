@@ -12,10 +12,11 @@ from playwright.sync_api._generated import Page as PWPage
 from pydantic import BaseModel
 
 from conatus.utils.browser.dom_types.chrome import ChromeDOM
-from conatus.utils.browser.dom_types.nodes import DOMNode
-from conatus.utils.browser.processing.dom import (
-    _get_interactive_elements,
+from conatus.utils.browser.dom_types.html_elements import (
+    CLICKABLE_ELEMENTS,
+    INPUT_ELEMENTS,
 )
+from conatus.utils.browser.dom_types.nodes import BoundsType, DOMNode
 
 if typing.TYPE_CHECKING:  # pragma: no cover
     from conatus.utils.browser.page import Page
@@ -42,6 +43,101 @@ class ProcessedDOM(BaseModel):
     elements_count: int
     page_title: str
     page_url: str
+
+    @staticmethod
+    def get_interactive_elements(
+        nodes: list[DOMNode],
+    ) -> tuple[dict[int, DOMNode], dict[int, DOMNode], int]:
+        """Get interactive elements from a list of DOM nodes.
+
+        Interactive elements are elements that can be clicked or inputted into.
+        Under the hood, we call a recursive function to find these elements.
+
+        ```python
+        from conatus.utils.browser.processing.dom import (
+            _example_chrome_dom_inputtypes
+        )
+        from conatus.utils.browser.dom_types.processed import ProcessedDOM
+
+        inputtypes_dom = _example_chrome_dom_inputtypes()
+        width = 1100
+        nodes = inputtypes_dom.process_nodes(width)
+        input_elements, clickable_elements, elements_count = (
+            ProcessedDOM.get_interactive_elements(nodes)
+        )
+        assert len(input_elements) == 2
+        assert len(clickable_elements) == 6
+        assert elements_count == 6
+        ```
+
+        Args:
+            nodes: The list of DOM nodes.
+
+        Returns:
+            `input_elements`: Input elements in the DOM.
+            `clickable_elements`: Clickable elements in the DOM.
+            `count`: Count of the elements.
+        """
+        root = nodes[0]
+        if root.bounds is None:
+            err = "Root node bounds is None."
+            raise ValueError(err)
+        return ProcessedDOM._rec_find_interactive_elements(root, root.bounds)
+
+    @staticmethod
+    def _rec_find_interactive_elements(
+        node: DOMNode,
+        root_bounds: BoundsType,
+        clickable_elements: dict[int, DOMNode] | None = None,
+        input_elements: dict[int, DOMNode] | None = None,
+        count: int = 0,
+    ) -> tuple[dict[int, DOMNode], dict[int, DOMNode], int]:
+        """See `_get_interactive_elements` for more information."""
+        if clickable_elements is None:
+            clickable_elements = {}
+        if input_elements is None:
+            input_elements = {}
+        # TODO (lemeb): Move the detection of elements to what the ChromeDOM
+        # snapshot actually says.
+        # CTUS-5
+        clickable = (
+            node.node_name in CLICKABLE_ELEMENTS
+            and node.is_clickable
+            and node.center is not None
+        ) or (node.node_name == "input" and node.is_clickable)
+
+        inputable = (
+            node.node_name in INPUT_ELEMENTS or node.input_value is not None
+        )
+
+        visible = node.on_screen(
+            root_bounds
+        ) and "visibility: hidden" not in node.attributes.get("style", "")
+
+        if visible and (clickable or inputable):
+            # TODO (lemeb): Small gap in coverage: could we actually get
+            # inputable elements that are not actually clickable?
+            # CTUS-6
+            # CTUS-14
+            if clickable:  # pragma: no branch
+                clickable_elements[count] = node
+            if inputable:
+                input_elements[count] = node
+            node.llm_id = count
+            count += 1
+
+        for child in node.children:
+            input_elements, clickable_elements, count = (
+                ProcessedDOM._rec_find_interactive_elements(
+                    child,
+                    root_bounds,
+                    clickable_elements,
+                    input_elements,
+                    count,
+                )
+            )
+
+        return input_elements, clickable_elements, count
 
     @staticmethod
     def from_chrome_dom(chrome_dom: ChromeDOM, width: float) -> "ProcessedDOM":
@@ -76,11 +172,8 @@ class ProcessedDOM(BaseModel):
         page_url = chrome_dom.page_url
         nodes = chrome_dom.process_nodes(width)
         root_node = nodes[0]
-        if root_node.bounds is None:
-            err = "Root node bounds is None."
-            raise ValueError(err)
         input_elements, clickable_elements, elements_count = (
-            _get_interactive_elements(root_node, root_node.bounds)
+            ProcessedDOM.get_interactive_elements(nodes)
         )
         return ProcessedDOM(
             nodes=nodes,
