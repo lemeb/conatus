@@ -7,28 +7,42 @@ name = "conatus"
 version = "0.0.1"
 dependencies = [
   "pydantic",
-  "playwright[chromium]",
+  "playwright",
   "pyYAML",
-  "types-pyYAML",
-  "langchain-core",
-  "langchain-openai",
   "langchain",
-  "dirtyjson",
-  "python-dotenv",
+  "langchain-openai",
+  "langchain-core",
   "langchain-google-community",
-  "ruff",
-  "mypy",
-  "coverage",
-  "pytest",
-  "pre-commit",
-  "pyright",
-  "ipykernel",
-  "mkdocs-material",
+  "python-dotenv",
   "pillow",
-  "pygments",
-  "mktestdocs"
 ]
 requires-python = ">=3.10"
+
+[project.optional-dependencies]
+dev = [
+  # Testing
+  "coverage",
+  "pytest",
+  # CI/CD
+  "pre-commit",
+  # Type checking
+  "mypy",
+  "pyright",
+  # Linting
+  "ruff",
+  # IDE
+  "ipykernel",
+  # Documentation
+  "mkdocs",
+  "mkdocs-material",
+  "mkdocstrings[python]",
+  "pygments",
+  "mktestdocs",
+  "black",
+  "mistletoe",
+  # Type hinting libraries
+  "types-pyYAML",
+]
 
 [tool.ruff]
 line-length = 80
@@ -65,6 +79,8 @@ ignore = [
 # In general, scratch code can be laxer, including with docstrings, types
 # and print statements
 'scratch/*' = ['T201', 'D100', 'D101', 'D102']
+# Using print is the point of this script...
+"docs/doc_coverage.py" = ["T201"]
 
 [tool.pyright]
 venvPath = "."

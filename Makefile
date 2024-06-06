@@ -43,13 +43,26 @@ install: .pre-commit .uv .check-venv # Install all dependencies
 	${ACTIVATE_COMMAND} && \
 	uv pip install -e .
 	make .playwright-install
-	pre-commit install --install-hooks
 	echo "Installation complete."
 	printf "\n\n\nPlease run 'source .venv/bin/activate' to activate the virtual environment\n\n\n"
 
 .PHONY: update
 update: .check-venv # Update all dependencies
 	uv pip install -e .
+	echo "Update complete."
+
+.PHONY: install-dev
+install-dev: .pre-commit .uv .check-venv # Install all dependencies
+	${ACTIVATE_COMMAND} && \
+	uv pip install -e .[dev]
+	make .playwright-install
+	pre-commit install --install-hooks
+	echo "Installation complete."
+	printf "\n\n\nPlease run 'source .venv/bin/activate' to activate the virtual environment\n\n\n"
+
+.PHONY: update-dev
+update-dev: .check-venv # Update all dependencies
+	uv pip install -e .[dev]
 	echo "Update complete."
 
 .PHONY: clean

@@ -135,7 +135,7 @@ def add_children(
 
     def recurse_print(string: str) -> None:
         """Print a string with the level of the recursion."""
-        print("  " * level + string)  # noqa: T201
+        print("  " * level + string)
 
     if len(flat_headings_obj) == 1:
         return [
@@ -201,7 +201,7 @@ def add_status(
     for node in tree:
         emoji = node.content[-1]
         if emoji not in status_map:
-            print(  # noqa: T201
+            print(
                 f"In {file_name} at line {node.line_number}, the heading "
                 f"content {node.content} does not end w/ a status emoji.",
             )
@@ -335,16 +335,16 @@ def print_scores(
     length_col = 43
     if level == 0:
         if file_name:
-            print(f"File: {file_name}")  # noqa: T201
-        print(  # noqa: T201
+            print(f"File: {file_name}")
+        print(
             f"+{"-" * (length_col)}+-----------+----------+----------+",
         )
         header = "Heading (Level)"
-        print(  # noqa: T201
+        print(
             f"| {header}{" " * (length_col - len(header) - 2)} "
             f"| Valid (%) | Complete | Partial  |",
         )
-        print(  # noqa: T201
+        print(
             f"+{"-" * (length_col)}+-----------+----------+----------+",
         )
 
@@ -371,7 +371,7 @@ def print_scores(
         )
         right_blanks = " " * right_blank_length
         content_w_r_blanks = blank_spaces + node_content_w_limit + right_blanks
-        print(  # noqa: T201
+        print(
             f"| {content_w_r_blanks} | "
             f"{int(node.valid_score * 100):<9} | "
             f"{int(node.complete_score * 100):<8} | "
@@ -385,20 +385,20 @@ def print_scores(
             print_scores(node.children, file_name=file_name, level=level + 1)
 
     if level == 0:
-        print(  # noqa: T201
+        print(
             f"+{"-" * (length_col)}+-----------+----------+----------+",
         )
         header = "Total"
         v = int(sum([node.valid_score for node in tree]) / len(tree) * 100)
         c = int(sum([node.complete_score for node in tree]) / len(tree) * 100)
         p = int(sum([node.partial_score for node in tree]) / len(tree) * 100)
-        print(  # noqa: T201
+        print(
             f"| {header}{" " * (length_col - 2 - len(header))} | "
             f"{v:<9} | "
             f"{c:<8} | "
             f"{p:<8} |",
         )
-        print(  # noqa: T201
+        print(
             f"+{"-" * (length_col)}+-----------+----------+----------+",
         )
 
@@ -407,7 +407,7 @@ def process_heading(heading: dict[str, Any]) -> BaseMdHeading:
     """Convert a heading parsed by mistletoe to a MdHeading object."""
     emoji = heading["content"][-1]
     if emoji not in status_map:
-        print(  # noqa: T201
+        print(
             f"In {file_name} at line {heading["line_number"]}, the heading "
             f"content {heading["content"]} does not end w/ a status emoji.",
         )
