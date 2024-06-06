@@ -562,6 +562,8 @@ class ChromeDOM(BaseModel):
         snapshot = ChromeDOM.get_snapshot(browser.page.cdp_session)
         title_ptr = snapshot["documents"][0]["title"]
         assert snapshot["strings"][title_ptr] == "Example Domain"
+        # You can then pass this snapshot to ChromeDOM.from_snapshot:
+        # dom: ChromeDOM = ChromeDOM.from_snapshot(snapshot)
         ```
 
         Args:
@@ -608,7 +610,7 @@ class ChromeDOM(BaseModel):
 
     @staticmethod
     def from_json(path_or_json: Path | str | dict[str, Any]) -> "ChromeDOM":
-        """Get the Chrome DOM snapshot of the page from a JSON file.
+        """Get a ChromeDOM object from a snapshot JSON file.
 
         ```python
         from conatus.utils.browser.dom_types.chrome import ChromeDOM
@@ -620,7 +622,8 @@ class ChromeDOM(BaseModel):
 
         Args:
             path_or_json: Path to the JSON file or the JSON data. Note
-                that the JSON data must be a dictionary.
+                that the JSON data must be a dictionary. We expect the JSON
+                file to have the structure of a Chrome DOM snapshot.
 
         Returns:
             ChromeDOM: Chrome DOM of the page.
