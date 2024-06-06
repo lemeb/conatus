@@ -639,8 +639,12 @@ class ChromeDOM(BaseModel):
         )
 
     @staticmethod
-    def from_json(path_or_json: Path | str | dict[str, Any]) -> "ChromeDOM":
+    def from_json(path_or_json: Path | str) -> "ChromeDOM":
         """Get a ChromeDOM object from a snapshot JSON file.
+
+        _Note:_ If you want to pass a raw JSON object, you should use
+        [`ChromeDOM.from_snapshot`](
+        chrome.md#conatus.utils.browser.dom_types.chrome.ChromeDOM.from_snapshot).
 
         ```python
         from conatus.utils.browser.dom_types.chrome import ChromeDOM
@@ -651,9 +655,7 @@ class ChromeDOM(BaseModel):
         ```
 
         Args:
-            path_or_json: Path to the JSON file or the JSON data. Note
-                that the JSON data must be a dictionary. We expect the JSON
-                file to have the structure of a Chrome DOM snapshot.
+            path_or_json: Path to the JSON file.
 
         Returns:
             ChromeDOM: Chrome DOM of the page.
@@ -662,18 +664,15 @@ class ChromeDOM(BaseModel):
             FileNotFoundError: If the file is not found.
             TypeError: If the JSON file is not a dictionary.
         """
-        if isinstance(path_or_json, str | Path):
-            path = Path(path_or_json)
-            if not path.exists():
-                msg = f"File not found: {path}"
-                raise FileNotFoundError(msg)
-            with path.open() as f:
-                snapshot = json.load(f)
-                if not isinstance(snapshot, dict):
-                    msg = f"Expected a dictionary: {path}"
-                    raise TypeError(msg)
-        else:
-            snapshot = path_or_json
+        path = Path(path_or_json)
+        if not path.exists():
+            msg = f"File not found: {path}"
+            raise FileNotFoundError(msg)
+        with path.open() as f:
+            snapshot = json.load(f)
+            if not isinstance(snapshot, dict):
+                msg = f"Expected a dictionary: {path}"
+                raise TypeError(msg)
         return ChromeDOM.from_snapshot(snapshot)
 
     @property
