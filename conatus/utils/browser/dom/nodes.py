@@ -18,9 +18,12 @@ The three classes are :
   represents the `nodeType` attribute of a DOM node. It's a little nerdy, but
   can be useful when traversing the DOM.
 
-More information:
+## Additional references
 
-* [**API: Raw Chrome DOM classes**](chrome.md)
+* [**API: Chrome DOM classes**](chrome.md): The Chrome DOM classes, which
+  `DOMNode` is derived from.
+* [**API: Processed DOM**](processed.md): The `ProcessedDOM` class, which
+  processes the DOM and is used in conjunction with `DOMNode`.
 
 """
 
