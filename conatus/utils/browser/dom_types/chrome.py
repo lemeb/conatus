@@ -548,6 +548,42 @@ class ChromeDOM(BaseModel):
         """
         return self.documents[0]
 
+    @property
+    def nodes(self) -> ChromeDOMNodeData:
+        """Get the nodes of the Chrome DOM.
+
+        ```python
+        from conatus.utils.browser.processing.dom import (
+            _example_chrome_dom
+        )
+
+        dom = _example_chrome_dom()
+        assert len(dom.nodes) == 198
+        ```
+
+        Returns:
+            ChromeDOMNodeData: The nodes of the Chrome DOM.
+        """
+        return self.document.nodes
+
+    @property
+    def layout(self) -> ChromeDOMLayout:
+        """Get the layout of the Chrome DOM.
+
+        ```python
+        from conatus.utils.browser.processing.dom import (
+            _example_chrome_dom
+        )
+
+        dom = _example_chrome_dom()
+        assert len(dom.layout.nodeIndex) == 11
+        ```
+
+        Returns:
+            ChromeDOMLayout: The layout of the Chrome DOM.
+        """
+        return self.document.layout
+
     @staticmethod
     def from_page(page: "PWPage | Page") -> "ChromeDOM":
         """Get the Chrome DOM of a page.
