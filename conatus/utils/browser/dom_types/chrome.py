@@ -519,6 +519,27 @@ class ChromeDOM(BaseModel):
     strings: list[str]
     snapshot: dict[str, Any]
 
+    @property
+    def document(self) -> ChromeDOMDocument:
+        """Get the document of the Chrome DOM.
+
+        Important: There is usually only one document in the Chrome DOM.
+        We only use the first one.
+
+        ```python
+        from conatus.utils.browser.processing.dom import (
+            _example_chrome_dom
+        )
+
+        dom = _example_chrome_dom()
+        assert dom.document.title == "Example Domain"
+        ```
+
+        Returns:
+            ChromeDOMDocument: The document of the Chrome DOM.
+        """
+        return self.documents[0]
+
     @staticmethod
     def from_session(client: CDPSession) -> "ChromeDOM":
         """Get the Chrome DOM of the page from a CDPSession object.
@@ -530,7 +551,7 @@ class ChromeDOM(BaseModel):
         browser = Browser()
         browser.goto("https://example.com")
         dom = ChromeDOM.from_session(browser.page.cdp_session)
-        assert dom.strings[dom.documents[0].title] == "Example Domain"
+        assert dom.strings[dom.document.title] == "Example Domain"
         ```
 
         Args:
@@ -586,7 +607,7 @@ class ChromeDOM(BaseModel):
         file = "tests/fixtures/example.com_dom.json"
         snapshot = json.load(open(file))
         dom = ChromeDOM.from_snapshot(snapshot)
-        assert dom.strings[dom.documents[0].title] == "Example Domain"
+        assert dom.strings[dom.document.title] == "Example Domain"
         ```
 
 
@@ -611,7 +632,7 @@ class ChromeDOM(BaseModel):
 
         file = "tests/fixtures/example.com_dom.json"
         dom = ChromeDOM.from_json(file)
-        assert dom.strings[dom.documents[0].title] == "Example Domain"
+        assert dom.strings[dom.document.title] == "Example Domain"
         ```
 
         Args:
@@ -656,7 +677,7 @@ class ChromeDOM(BaseModel):
         Returns:
             str: Title of the page.
         """
-        return self.strings[self.documents[0].title]
+        return self.strings[self.document.title]
 
     @property
     def page_url(self) -> str:
@@ -673,7 +694,7 @@ class ChromeDOM(BaseModel):
         Returns:
             str: URL of the page.
         """
-        return self.strings[self.documents[0].documentURL]
+        return self.strings[self.document.documentURL]
 
     def get_device_pixel_ratio(self, width: float) -> float:
         """Get the device pixel ratio of the page.
@@ -701,5 +722,5 @@ class ChromeDOM(BaseModel):
             float: Device pixel ratio of the page.
         """
         # The bounds of the screen are always the first element of the layout
-        screen_bounds = self.documents[0].layout.bounds[0]
+        screen_bounds = self.document.layout.bounds[0]
         return int(screen_bounds[2]) / width

@@ -168,7 +168,7 @@ def _get_dom_categories(
     # CTUS-24
 
     dom_strings: list[str] = dom.strings
-    document: ChromeDOMDocument = dom.documents[0]
+    document: ChromeDOMDocument = dom.document
     dom_layout: ChromeDOMLayout = document.layout
     dom_nodes: ChromeDOMNodeData = document.nodes
     return dom_strings, document, dom_layout, dom_nodes
