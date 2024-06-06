@@ -63,7 +63,7 @@ def test_browser_new_page(full_browser_current_page: Page) -> None:
 # Do stuff with step
 
 
-def test_browser_current_page_goto_with_inputs() -> None:
+def test_browser_current_page_goto_directly_with_inputs() -> None:
     full_browser.current_page.goto(test_url_with_inputs)
 
 
@@ -100,10 +100,6 @@ def test_browser_scroll_with_height(full_browser_current_page: Page) -> None:
 def test_browser_bad_scroll(full_browser_current_page: Page) -> None:
     with pytest.raises(ValueError, match="Invalid direction"):
         full_browser_current_page.scroll(direction="sideways")
-
-
-def test_simple_browser_goto() -> None:
-    simple_browser.goto(test_url)
 
 
 #################
@@ -148,6 +144,37 @@ def test_browser_bad_device() -> None:
             headless=True,
             options={"context": {"device_type": "deficient"}},
         )
+
+
+#######################
+# SIMPLE BROWSER TESTS
+#######################
+
+
+def test_simple_browser_goto() -> None:
+    simple_browser.goto(test_url)
+
+
+def test_browser_current_page_name() -> None:
+    assert simple_browser.page_title == "Example Domain"
+
+
+def test_browser_current_page_url() -> None:
+    assert simple_browser.page_url == test_url
+
+
+def test_browser_page_title_matches_current_page() -> None:
+    assert (
+        simple_browser.b.current_page.last_step.page_title
+        == simple_browser.page_title
+    )
+
+
+def test_browser_page_url_matches_current_page() -> None:
+    assert (
+        simple_browser.b.current_page.last_step.page_url
+        == simple_browser.page_url
+    )
 
 
 def test_browser_goto_with_inputs() -> None:

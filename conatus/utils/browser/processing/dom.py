@@ -30,7 +30,3 @@ of `DOMNode`s is as follows:
 ![How the DOM is processed](../../NarrativeSlides/NarrativeSlides.034.jpeg)
 
 """
-
-# TODO (lemeb): Implement `age_title` and `get_page_url` in the `Browser`
-# class.
-# CTUS-26

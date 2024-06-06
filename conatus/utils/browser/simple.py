@@ -77,3 +77,13 @@ class SimpleBrowser(BaseModel):
     def page(self) -> Page:
         """The current page."""
         return self.b.current_page
+
+    @property
+    def page_title(self) -> str:
+        """The title of the current page."""
+        return self.b.current_page.last_step.page_title
+
+    @property
+    def page_url(self) -> str:
+        """The URL of the current page."""
+        return self.b.current_page.last_step.page_url
