@@ -34,10 +34,8 @@
 <node id=3 clickable=True inputable=True>
 - ID: N/A
 - On Click: N/A
-- Attributes: {'class': 'input-item__display-input', 'type': 'text', 'value': '\n    \n'}
-- HTML: <input class="input-item__display-input" type="text" value="
-    
-">
+- Attributes: {'class': 'input-item__display-input', 'type': 'text', 'value': ''}
+- HTML: <input class="input-item__display-input" type="text" value="">
 ------
 <node id=4 clickable=True inputable=False>
 - ID: N/A
