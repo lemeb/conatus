@@ -48,15 +48,20 @@ class ProcessedDOM(BaseModel):
         """Create a `ProcessedDOM` object from a `ChromeDOM` object.
 
         ```python
-        from conatus.utils.browser.processing.dom import _example_chrome_dom
+        from conatus.utils.browser.processing.dom import (
+            _example_chrome_dom_inputtypes
+        )
         from conatus.utils.browser.dom_types.processed import ProcessedDOM
 
-        chrome_dom = _example_chrome_dom()
-        width = 1100
-        processed_dom = ProcessedDOM.from_chrome_dom(chrome_dom, width)
-        assert processed_dom.page_title == "Example Domain"
+        inputtypes_dom = _example_chrome_dom_inputtypes()
+        inputtypes_dom_width = 1100
+        processed_dom = ProcessedDOM.from_chrome_dom(
+            inputtypes_dom, inputtypes_dom_width
+        )
+        assert processed_dom.page_title == "Input Type Sandbox"
         assert len(processed_dom.input_elements) == 2
         assert len(processed_dom.clickable_elements) == 6
+        assert processed_dom.elements_count == 6
         ```
 
         Args:

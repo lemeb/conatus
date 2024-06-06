@@ -890,10 +890,10 @@ class ChromeDOM(BaseModel):
 
         ```python
         from conatus.utils.browser.processing.dom import (
-            _example_chrome_dom,
+            _example_chrome_dom_inputtypes,
         )
 
-        dom = _example_chrome_dom()
+        dom = _example_chrome_dom_inputtypes()
         width = 1100
         nodes = dom.process_nodes(width)
         assert len(nodes) == 198
