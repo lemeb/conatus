@@ -93,6 +93,7 @@ More information:
 """
 
 import json
+import os
 import typing
 from pathlib import Path
 from typing import Any
@@ -108,6 +109,7 @@ from pydantic import BaseModel
 from conatus.utils.browser.dom_types.nodes import (
     BoundsType,
     DOMNode,
+    NodeRef,
     NodeTypeEnum,
 )
 
@@ -779,8 +781,110 @@ class ChromeDOM(BaseModel):
         screen_bounds = self.document.layout.bounds[0]
         return int(screen_bounds[2]) / width
 
+    def _rec_create_node(
+        self,
+        device_pixel_ratio: float,
+        parent_node: DOMNode | None = None,
+        index: int = 0,
+    ) -> list[DOMNode]:
+        """Recursively transform the Chrome DOM into a list of DOMNode objects.
+
+        Args:
+            device_pixel_ratio: Device pixel ratio of the page.
+            parent_node: The parent node of the current node.
+            index: Index of the current node in the DOM.
+
+        Returns:
+            list[DOMNode]: The nodes of the Chrome DOM as a list of DOMNode.
+        """
+        nodes: list[DOMNode] = []
+        bounds: BoundsType | None = None
+        center, input_value = None, None
+        layout_index = self.layout.get_flipped_index()
+        input_value_index = self.nodes.get_flipped_index()
+        is_clickable, option_selected, input_checked = False, False, False
+        node_type = self.nodes.nodeType[index]
+        node_name = self.strings[self.nodes.nodeName[index]].lower()
+        node_value = (
+            self.strings[self.nodes.nodeValue[index]].strip()
+            if self.nodes.nodeValue[index] >= 0
+            else None
+        )
+        attributes: dict[str, str] = {}
+        attrs = self.nodes.attributes[index]
+        for att1, att2 in zip(attrs[::2], attrs[1::2], strict=False):
+            attributes[self.strings[att1]] = self.strings[att2]
+        identifying_attributes = {
+            k: v
+            for k, v in attributes.items()
+            if k in ["id", "class", "name", "type", "value"]
+        }
+        if index in layout_index:
+            bounds_tmp = self.layout.bounds[layout_index[index]]
+            bs = [int(b / device_pixel_ratio) for b in bounds_tmp]
+            bounds = bs[0], bs[1], bs[2], bs[3]
+            center = (
+                int(bounds[0] + bounds[2] / 2),
+                int(bounds[1] + bounds[3] / 2),
+            )
+        if index in self.nodes.isClickable.index:
+            is_clickable = True
+        if index in input_value_index:
+            v = self.nodes.inputValue.value[input_value_index[index]]
+            input_value = self.strings[v] if v >= 0 else ""
+        if index in self.nodes.optionSelected.index:
+            option_selected = True
+        if index in self.nodes.inputChecked.index:
+            input_checked = True
+
+        node = DOMNode(
+            index=index,
+            parent_node=parent_node,
+            node_type=node_type,
+            node_name=node_name,
+            node_value=node_value,
+            attributes=attributes,
+            identifying_attributes=identifying_attributes,
+            bounds=bounds,
+            center=center,
+            input_value=input_value,
+            input_checked=input_checked,
+            is_clickable=is_clickable,
+            option_selected=option_selected,
+            children=[],
+            llm_id=None,
+            node_ref=NodeRef(
+                id=attributes.get("id"),
+                href=attributes.get("href"),
+                class_name=attributes.get("class"),
+                type=attributes.get("type"),
+                bounds=bounds,
+                center=center,
+                onclick=attributes.get("onclick"),
+            ),
+        )
+        if parent_node:
+            parent_node.children.append(node)
+        nodes.append(node)
+        child_indices = [
+            i
+            for i, parent in enumerate(self.nodes.parentIndex)
+            if parent == index
+        ]
+        for child_index in child_indices:
+            child_nodes = self._rec_create_node(
+                device_pixel_ratio,
+                parent_node=node,
+                index=child_index,
+            )
+            nodes.extend(child_nodes)
+        if os.getenv("TEST_CHAOS_REMOVE_BOUNDS") == "1":
+            node.bounds = None
+            node.center = None
+        return nodes
+
     def process_nodes(self, width: float) -> list[DOMNode]:
-        """Process the nodes of the Chrome DOM.
+        """Process the nodes of the Chrome DOM to a list of DOMNode objects.
 
         Args:
             width: The width of the page. We need it to calculate the bounds
@@ -789,4 +893,5 @@ class ChromeDOM(BaseModel):
         Returns:
             list[DOMNode]: The nodes of the Chrome DOM.
         """
-        raise NotImplementedError
+        device_pixel_ratio = self.get_device_pixel_ratio(width)
+        return self._rec_create_node(device_pixel_ratio)

@@ -62,7 +62,8 @@ class ProcessedDOM(BaseModel):
         """
         page_title = chrome_dom.page_title
         page_url = chrome_dom.page_url
-        nodes, input_elements, clickable_elements, _ = create_all_dom_nodes(
+        nodes = chrome_dom.process_nodes(width)
+        _, input_elements, clickable_elements, _ = create_all_dom_nodes(
             chrome_dom, width
         )
         root_node = nodes[0]
