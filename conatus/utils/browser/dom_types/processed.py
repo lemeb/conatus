@@ -1,0 +1,104 @@
+"""Processed DOM type.
+
+XXXXXX
+"""
+
+# TODO (lemeb): Description of the class
+# CTUS-28
+
+import typing
+
+from playwright.sync_api._generated import Page as PWPage
+from pydantic import BaseModel
+
+from conatus.utils.browser.dom_types.chrome import ChromeDOM
+from conatus.utils.browser.dom_types.nodes import DOMNode
+from conatus.utils.browser.processing.dom import create_all_dom_nodes
+
+if typing.TYPE_CHECKING:  # pragma: no cover
+    from conatus.utils.browser.page import Page
+
+
+class ProcessedDOM(BaseModel):
+    """Processed DOM type.
+
+    Attributes:
+        nodes: Nodes in the DOM.
+        root_node: Root node of the DOM.
+        input_elements: Input elements in the DOM.
+        clickable_elements: Clickable elements in the DOM.
+        title: Title of the web page.
+        url: URL of the web page.
+    """
+
+    nodes: list[DOMNode]
+    root_node: DOMNode
+    input_elements: dict[int, DOMNode]
+    clickable_elements: dict[int, DOMNode]
+    title: str
+    url: str
+
+    @staticmethod
+    def from_chrome_dom(chrome_dom: ChromeDOM, width: float) -> "ProcessedDOM":
+        """Create a `ProcessedDOM` object from a `ChromeDOM` object.
+
+        ```python
+        from conatus.utils.browser.processing.dom import _example_chrome_dom
+        from conatus.utils.browser.dom_types.processed import ProcessedDOM
+
+        chrome_dom = _example_chrome_dom()
+        width = 1100
+        processed_dom = ProcessedDOM.from_chrome_dom(chrome_dom, width)
+        print(processed_dom.title)
+        assert processed_dom.title == "Example page"
+        ```
+
+        Args:
+            chrome_dom: The `ChromeDOM` object.
+            width: The width of the page. We need it to calculate the bounds
+                of the nodes.
+
+        Returns:
+            The `ProcessedDOM` object.
+        """
+        title = chrome_dom.page_title
+        url = chrome_dom.page_url
+        nodes, input_elements, clickable_elements, _ = create_all_dom_nodes(
+            chrome_dom, width
+        )
+        root_node = nodes[0]
+        return ProcessedDOM(
+            nodes=nodes,
+            root_node=root_node,
+            input_elements=input_elements,
+            clickable_elements=clickable_elements,
+            title=title,
+            url=url,
+        )
+
+    @staticmethod
+    def from_page(page: "PWPage | Page") -> "ProcessedDOM":
+        """Create a `ProcessedDOM` object from a Page.
+
+        ```python
+        from conatus.utils.browser import Browser
+        from conatus.utils.browser.dom_types.processed import ProcessedDOM
+
+        url = "https://example.com"
+
+        browser = Browser()
+        browser.goto(url)
+        page = browser.page
+        processed_dom = ProcessedDOM.from_page(page)
+        ```
+
+        Args:
+            page: The Page object (either a Playwright Page or a Conatus Page).
+
+        Returns:
+            The `ProcessedDOM` object.
+        """
+        pw_page = page if isinstance(page, PWPage) else page.pw_page
+        width = pw_page.evaluate("window.screen.width")
+        chrome_dom = ChromeDOM.from_page(pw_page)
+        return ProcessedDOM.from_chrome_dom(chrome_dom, width)
