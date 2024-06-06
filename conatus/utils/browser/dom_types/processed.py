@@ -35,8 +35,8 @@ class ProcessedDOM(BaseModel):
     root_node: DOMNode
     input_elements: dict[int, DOMNode]
     clickable_elements: dict[int, DOMNode]
-    title: str
-    url: str
+    page_title: str
+    page_url: str
 
     @staticmethod
     def from_chrome_dom(chrome_dom: ChromeDOM, width: float) -> "ProcessedDOM":
@@ -49,8 +49,7 @@ class ProcessedDOM(BaseModel):
         chrome_dom = _example_chrome_dom()
         width = 1100
         processed_dom = ProcessedDOM.from_chrome_dom(chrome_dom, width)
-        print(processed_dom.title)
-        assert processed_dom.title == "Example page"
+        assert processed_dom.page_title == "Example Domain"
         ```
 
         Args:
@@ -61,8 +60,8 @@ class ProcessedDOM(BaseModel):
         Returns:
             The `ProcessedDOM` object.
         """
-        title = chrome_dom.page_title
-        url = chrome_dom.page_url
+        page_title = chrome_dom.page_title
+        page_url = chrome_dom.page_url
         nodes, input_elements, clickable_elements, _ = create_all_dom_nodes(
             chrome_dom, width
         )
@@ -72,8 +71,8 @@ class ProcessedDOM(BaseModel):
             root_node=root_node,
             input_elements=input_elements,
             clickable_elements=clickable_elements,
-            title=title,
-            url=url,
+            page_title=page_title,
+            page_url=page_url,
         )
 
     @staticmethod

@@ -18,9 +18,7 @@ from conatus.utils.browser.artifacts import StepArtifacts
 from conatus.utils.browser.config import BrowserConfig
 from conatus.utils.browser.dom_types.chrome import ChromeDOM
 from conatus.utils.browser.dom_types.nodes import DOMNode
-from conatus.utils.browser.processing.dom import (
-    create_all_dom_nodes,
-)
+from conatus.utils.browser.dom_types.processed import ProcessedDOM
 from conatus.utils.browser.processing.screenshot import get_screenshots
 
 logger = logging.getLogger("conatus")
@@ -44,8 +42,8 @@ class Step(BaseModel):
     input_elements: dict[int, DOMNode]
     clickable_elements: dict[int, DOMNode]
     nodes: list[DOMNode]
-    title: str
-    url: str
+    page_title: str
+    page_url: str
     artifacts: StepArtifacts
     config: BrowserConfig
 
@@ -64,12 +62,7 @@ class Step(BaseModel):
         # create `Step` objects, but this might come at a performance cost.
         chrome_dom = ChromeDOM.from_page(pw_page)
         width = pw_page.evaluate("window.screen.width")
-        title = chrome_dom.page_title
-        url = chrome_dom.page_url
-        _ = chrome_dom.get_device_pixel_ratio(width)
-        nodes, input_elements, clickable_elements, _ = create_all_dom_nodes(
-            chrome_dom, width
-        )
+        processed_dom = ProcessedDOM.from_chrome_dom(chrome_dom, width)
         last_html = pw_page.content()
         artifacts = StepArtifacts(
             screenshot=s_shot,
@@ -80,11 +73,11 @@ class Step(BaseModel):
             step_n=step_n,
         )
         artifacts.save()
-        data["input_elements"] = input_elements
-        data["clickable_elements"] = clickable_elements
-        data["nodes"] = nodes
-        data["title"] = title
-        data["url"] = url
+        data["input_elements"] = processed_dom.input_elements
+        data["clickable_elements"] = processed_dom.clickable_elements
+        data["nodes"] = processed_dom.nodes
+        data["page_title"] = processed_dom.page_title
+        data["page_url"] = processed_dom.page_url
         data["config"] = config
         data["artifacts"] = artifacts
         data["step_n"] = step_n
