@@ -823,7 +823,8 @@ class ChromeDOM(BaseModel):
         attributes: dict[str, str] = {}
         attrs = self.node_data.attributes[index]
         for att1, att2 in zip(attrs[::2], attrs[1::2], strict=False):
-            attributes[self.strings[att1]] = self.strings[att2]
+            val = self.strings[att2] if att2 >= 0 else ""
+            attributes[self.strings[att1]] = val
         identifying_attributes = {
             k: v
             for k, v in attributes.items()
