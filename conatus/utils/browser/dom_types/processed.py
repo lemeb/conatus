@@ -13,7 +13,9 @@ from pydantic import BaseModel
 
 from conatus.utils.browser.dom_types.chrome import ChromeDOM
 from conatus.utils.browser.dom_types.nodes import DOMNode
-from conatus.utils.browser.processing.dom import create_all_dom_nodes
+from conatus.utils.browser.processing.dom import (
+    _get_interactive_elements,
+)
 
 if typing.TYPE_CHECKING:  # pragma: no cover
     from conatus.utils.browser.page import Page
@@ -65,10 +67,13 @@ class ProcessedDOM(BaseModel):
         page_title = chrome_dom.page_title
         page_url = chrome_dom.page_url
         nodes = chrome_dom.process_nodes(width)
-        _, input_elements, clickable_elements, _ = create_all_dom_nodes(
-            chrome_dom, width
-        )
         root_node = nodes[0]
+        if root_node.bounds is None:
+            err = "Root node bounds is None."
+            raise ValueError(err)
+        input_elements, clickable_elements, _ = _get_interactive_elements(
+            root_node, root_node.bounds
+        )
         return ProcessedDOM(
             nodes=nodes,
             root_node=root_node,
