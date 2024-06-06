@@ -1,20 +1,23 @@
 """Various types to process Chrome DOM data.
 
-As explained on our [`Browser` concept page](../../explanation/browser.md), you
-probably don't need to use these classes directly. Instead, you should use the
-[`DOMNode`](nodes.md#conatus.utils.browser.dom.nodes.DOMNode) class, which
-is a simplification of the `ChromeDOM` class.
+**🤓 Nerd Alert**: As explained on our [`Browser` concept page](
+../../explanation/browser.md), you probably don't need to use these classes
+directly.
 
-Or to put it more visually:
+* Instead, you should use either the [`ProcessedDOM`](
+  processed.md#conatus.utils.browser.dom.processed.ProcessedDOM) class, or
+  its sibling class, [`DOMNode`](
+  nodes.md#conatus.utils.browser.dom.nodes.DOMNode).
 
-![How the DOM is processed](../../NarrativeSlides/NarrativeSlides.034.jpeg)
+* To put it more visually:
+  ![How the DOM is processed](../../NarrativeSlides/NarrativeSlides.034.jpeg)
 
-But if you need to process the Chrome DOM data directly, follow along!
+But **if you need to process the Chrome DOM data directly**, follow along!
 
 ## Why use the DOM?
 
-The DOM is a representation of the page by the browser. We use it for basically
-everything related to the processing of the page:
+**The DOM is a representation of the page by the browser**. We use it for
+basically everything related to the processing of the page:
 
 * Defining the input and clickable elements;
 * Extracting the text from the page;
@@ -22,27 +25,26 @@ everything related to the processing of the page:
   relevant elements;
 * etc.
 
-The DOM is _not_ HTML: it is a representation of the page that is more
+**The DOM is _not_ HTML**: it is a representation of the page that is more
 structured and easier to process. Think of it like the internals of the browser
 that are used to render the page.
 
 ## Chrome DOM Snapshots
 
-To do so, we ask Chrome to give us a snapshot of the DOM when the page is
-loaded. The [specification](
+**From Chrome to Pydantic**: We ask Chrome to give us a snapshot of the DOM
+when the page is loaded. The [specification](
 https://chromedevtools.github.io/devtools-protocol/tot/DOMSnapshot/) of Chrome
 DOM snapshots is a little complex. We have hardcoded that specification in
 Pydantic to ensure that what we get is stable.
 
-The `ChromeDOM` class, as well as the other classes it relies on, theoretically
-give a comprehensive overlook of the DOM snapshot structure.
+* The `ChromeDOM` class, as well as the other classes it relies on,
+  theoretically give a comprehensive overlook of the DOM snapshot structure.
 
-## You should look at the raw JSON
-
-In practice, a good way to understand the structure of the Chrome DOM
-is to look at a simple DOM snapshot stored in JSON. You can find a few ones
-in the `tests/fixtures` directory. If you want to retrieve a JSON file like
-these from an arbitrary webpage, you can do this:
+**Look at the raw JSON**: In practice, a good way to understand the structure
+of the Chrome DOM is to look at a simple DOM snapshot stored in JSON. You can
+find a few ones in the `conatus/utils/browser/dom/fixtures` directory. If you
+want to retrieve a JSON file like these from an arbitrary webpage, you can do
+this:
 
 ```python
 import json
@@ -61,29 +63,24 @@ with Path.open(file_name, "w") as f:
     json.dump(dom, f)
 ```
 
-We could spend a lot of space here explaining the structure of the DOM snapshot.
-Honestly -- look at it yourself. This documentation will make much more sense
-if you look at the raw data in parallel.
+* We could spill a lot of ink explaining the structure of the DOM snapshot.
+  Honestly -- look at it yourself. This documentation will make much more sense
+  if you look at the raw data in parallel.
 
-## A note on references and `-1`s
+**DOMs are hard to read**: DOM snapshots are designed to be parsed quickly by a
+computer, not to be easily understood by us humans. This means that they
+contain a lot of references. For instance, instead of telling you the value of
+a node, it gives you the index of the value in a global list of strings.
+Sometimes, that index is `-1`, which means that the node doesn't have a value.
 
-Anybody who has worked with the Chrome DevTools Protocol knows that the DOM
-snapshot is full of references. These references are used to point to strings
-in the `strings` attribute of the `ChromeDOM` class. This is a way to save space
-and make the data more manageable.
+* We keep these references in the `ChromeDOM` class to keep the data as close to
+  the Chrome DevTools Protocol as possible. This makes it easier to process the
+  data in one pass. If you want to use the `ChromeDOM` class, you'll need to
+  check for `-1`s yourself.
 
-We make the choice to not resolve these references in the `ChromeDOM` class. We
-might implement this at a later date, but this might come at a significant
-performance cost that might be hard to justify.
-
-Furthermore, the `-1` references are used to indicate that a node does not have
-a specific value. We keep these `-1`s in the `ChromeDOM` class to:
-
-* Keep the data as close to the Chrome DevTools Protocol as possible;
-* Ensure the data is processed in one pass, without additional checks later on.
-  Right now, `Pydantic` offers us the ability to check the data in one pass, as
-  long as the snapshot follows our predetermined structure. This means that
-  users of the `ChromeDOM` class need to check for `-1`s themselves.
+* We have a method, `ChromeDOM.process_nodes()`, that takes care of resolving
+  these references and creating a list of [`DOMNode`s](
+    nodes.md#conatus.utils.browser.dom.nodes.DOMNode).
 
 More information:
 
@@ -201,7 +198,8 @@ class ChromeDOMLayout(BaseModel):
     with a layout object. The first attribute of the class, `nodeIndex`, is a
     list of indexes that point to the nodes that have a layout object. The other
     attributes are lists of the same size, which store either the values of the
-    layout objects or references to the `ChromeDOM.strings` attribute.
+    layout objects or references to the [`ChromeDOM.strings`](
+    chrome.md#conatus.utils.browser.dom.chrome.ChromeDOM) attribute.
 
     For example:
 
@@ -231,21 +229,21 @@ class ChromeDOMLayout(BaseModel):
     indicate that node #2 has no styles, and a bounding box of
     (0, 0, 2200, 1400).
 
-    As a general note: attributes are imported directly from the Chrome DevTools
-    Protocol. Not all attributes are used. You might want to refer
-    to the Chrome DevTools Protocol documentation: [DOMSnapshot.LayoutTreeSnapshot](https://chromedevtools.github.io/devtools-protocol/tot/DOMSnapshot/#type-LayoutTreeSnapshot).
-
-    The descriptions of the attributes are partly copied from the
-    previous webpage.
+    **General note for all ChromeDOM classes**: attributes are imported
+    directly from the Chrome DevTools Protocol. Not all attributes are used.
+    You might want to refer to the Chrome DevTools Protocol documentation: [
+    DOMSnapshot.LayoutTreeSnapshot](https://chromedevtools.github.io/devtools-protocol/tot/DOMSnapshot/#type-LayoutTreeSnapshot).
 
     Attributes:
         nodeIndex: Index of corresponding node in the NodeTreeSnapshot array.
         bounds: The absolute position bounding box.
         styles: Array of indexes specifying computed style strings. This is
-            a reference to `ChromeDOM.strings`.
+            a reference to [`ChromeDOM.strings`](
+            chrome.md#conatus.utils.browser.dom.chrome.ChromeDOM)`.
             _Unused by the rest of the repository._
         text: Contents of the LayoutText, if any. The value is a reference to
-            `ChromeDOM.strings`.
+            [`ChromeDOM.strings`](
+            chrome.md#conatus.utils.browser.dom.chrome.ChromeDOM)`.
             _Unused by the rest of the repository._
         stackingContexts: Stacking context information.
             _Unused by the rest of the repository._
@@ -341,45 +339,45 @@ class ChromeDOMNodeData(BaseModel):
       information, see the class [`ChromeDOMIndexNoValue`](
       chrome.md#conatus.utils.browser.dom.chrome.ChromeDOMIndexNoValue).
 
-        * The fields in question are `inputChecked` and `optionSelected`.
+        * The fields in question are `inputChecked`, `optionSelected`, and
+          `isClickable`.
 
-    As a general note: attributes are imported directly from the Chrome DevTools
-    Protocol. Not all attributes are used. You might want to refer
-    to the Chrome DevTools Protocol documentation: [DOMSnapshot.NodeTreeSnapshot](https://chromedevtools.github.io/devtools-protocol/tot/DOMSnapshot/#type-NodeTreeSnapshot).
-
-    The description of the attributes is partly copied from the previous
-    webpage.
-
-    We save some attributes, even if they're not used, to keep the data as close
-    to the Chrome DevTools Protocol as possible.
+    **General note for all ChromeDOM classes**: attributes are imported
+    directly from the Chrome DevTools Protocol. Not all attributes are used.
+    You might want to refer to the Chrome DevTools Protocol documentation: [
+    DOMSnapshot.NodeTreeSnapshot](https://chromedevtools.github.io/devtools-protocol/tot/DOMSnapshot/#type-NodeTreeSnapshot).
 
     Attributes:
-        parentIndex: Parent node index.
-        nodeType: Type of the node.
+        parentIndex: List of parent node indexes (one for each node).
+        nodeType: List of DOM node types (one for each node).
             _See [`NodeTypeEnum`](
             nodes.md#conatus.utils.browser.dom.nodes.NodeTypeEnum)._
-        nodeName: Name of the node. The value is a reference to
-            `ChromeDOM.strings`.
+        nodeName: List of names (one for each node). The value is a reference to
+            [`ChromeDOM.strings`](
+            chrome.md#conatus.utils.browser.dom.chrome.ChromeDOM).
             For more information, see [MDN Web Docs](
             https://developer.mozilla.org/en-US/docs/Web/API/Node/nodeName).
-        nodeValue: Value of the node. Varies depending on the `nodeType`. The
-            value is a reference to `ChromeDOM.strings`.
+        nodeValue: List of values (one for each node.) Varies depending on the
+            `nodeType`. The value is a reference to [`ChromeDOM.strings`](
+            chrome.md#conatus.utils.browser.dom.chrome.ChromeDOM).
             For more information, see [MDN Web Docs](
             https://developer.mozilla.org/en-US/docs/Web/API/Node/nodeValue).
             _Might contain `-1`s._
-        attributes: Attributes of an Element node. It's a list that is necessary
-            of an even length. Each pair of elements is a key-value pair.
-        inputValue: Only for input elements: input's associated text value. The
-            value is a reference to `ChromeDOM.strings`.
+        attributes: List of attributes of an Element node (one for each node).
+            It's a list that is necessary of an even length. Each pair of
+            elements is a key-value pair. _Values might contain `-1`s._
+        inputValue: Only for input elements: input's associated text value.
+            The value is a reference to [`ChromeDOM.strings`](
+            chrome.md#conatus.utils.browser.dom.chrome.ChromeDOM).
         inputChecked: Indices of radio and checkbox elements that are checked.
         optionSelected: Indices of option elements that are selected.
-        isClickable: Whether this DOM node responds to mouse clicks.
-        shadowRootType: Type of the shadow root the Node is in. For more
-            information, see [MDN Web Docs](
+        isClickable: Indices for nodes with a click event listener.
+        shadowRootType: For specific nodes: Type of the shadow root the node is
+            in. For more information, see [MDN Web Docs](
             https://developer.mozilla.org/en-US/docs/Web/API/Node/shadowRoot).
             _Unused by the rest of the repository._
-        backendNodeId: A more stable ID for the node. For more information, see
-            [DevTools Protocol GitHub](
+        backendNodeId: List of more stable IDs (one for each node).
+            For more information, see [DevTools Protocol GitHub](
                 https://github.com/WICG/devtools-protocol/issues/9)
             _Unused by the rest of the repository._
         textValue: Only set for textarea elements, contains the text value. The
@@ -417,7 +415,7 @@ class ChromeDOMNodeData(BaseModel):
     currentSourceURL: ChromeDOMIndexValue
     originURL: ChromeDOMIndexValue
 
-    def get_flipped_index(self) -> dict[int, int]:
+    def get_flipped_input_value_index(self) -> dict[int, int]:
         """Create a flipped index of nodes that have input values.
 
         The original input value index of the ChromeDOMNodeData looks something
@@ -430,15 +428,14 @@ class ChromeDOMNodeData(BaseModel):
                 184
             ],
             "value": [
-                -1,
+                7,
                 213
             ]
         }
         ```
 
         This means that the first node in the input value is the node at index
-        101 in the DOM, and its value is -1. (We don't care about the value for
-        now).
+        101 in the DOM, and its value is 7.
 
         To make it easier to traverse the DOM, we flip the index. So, the
         flipped index would be: `{101: 0, 184: 1}`.
@@ -456,9 +453,10 @@ class ChromeDOMDocument(BaseModel):
     `textBoxes` attributes. We also use `contentWidth` and `contentHeight` to
     calculate the device pixel ratio later on.
 
-    As a general note: attributes are imported directly from the Chrome DevTools
-    Protocol. Not all attributes are used. You might want to refer
-    to the Chrome DevTools Protocol documentation: [DOMSnapshot.DocumentSnapshot](https://chromedevtools.github.io/devtools-protocol/tot/DOMSnapshot/#type-DocumentSnapshot)
+    **General note for all ChromeDOM classes**: attributes are imported
+    directly from the Chrome DevTools Protocol. Not all attributes are used.
+    You might want to refer to the Chrome DevTools Protocol documentation: [
+    DOMSnapshot.DocumentSnapshot](https://chromedevtools.github.io/devtools-protocol/tot/DOMSnapshot/#type-DocumentSnapshot)
 
 
     Attributes:
@@ -512,19 +510,20 @@ class ChromeDOM(BaseModel):
     """Chrome DOM snapshot data.
 
     The DOM consists of a document (technically a list of documents, but
-    usually there's only one) and a list of "strings" (e.g. text data). The
-    document contains the information relating to the nodes in the DOM, and such
-    information are typically references to the strings in the "strings" list.
+    usually there's only one) and a list of "strings" (e.g. text data).
     For more detail, in particular relating to the node structure, see the class
     [`ChromeDOMNodeData`](chrome.md#conatus.utils.browser.dom.chrome.ChromeDOMNodeData).
 
-    As a general note: attributes are imported directly from the Chrome DevTools
-    Protocol. Not all attributes are used. You might want to refer
-    to the Chrome DevTools Protocol documentation: [DOMSnapshot.captureSnapshot](https://chromedevtools.github.io/devtools-protocol/tot/DOMSnapshot/#method-captureSnapshot)
+    **General note for all ChromeDOM classes**: attributes are imported
+    directly from the Chrome DevTools Protocol. Not all attributes are used.
+    You might want to refer to the Chrome DevTools Protocol documentation: [
+    DOMSnapshot.captureSnapshot](https://chromedevtools.github.io/devtools-protocol/tot/DOMSnapshot/#method-captureSnapshot)
 
     Attributes:
         documents: List of DOM documents. (There is usually only one document,
-            and we only use the first one.)
+            and we only use the first one. See the [`document`](
+            chrome.md#conatus.utils.browser.dom.chrome.ChromeDOM.document)
+            property.)
         strings: List of DOM strings.
         snapshot: Raw DOM snapshot, as passed by the Chrome DevTools Protocol.
     """
@@ -539,7 +538,7 @@ class ChromeDOM(BaseModel):
     def document(self) -> ChromeDOMDocument:
         """Get the document of the Chrome DOM.
 
-        Important: There is usually only one document in the Chrome DOM.
+        **Important**: There is usually only one document in the Chrome DOM.
         We only use the first one.
 
         ```python
@@ -562,7 +561,7 @@ class ChromeDOM(BaseModel):
     def node_data(self) -> ChromeDOMNodeData:
         """Get the node data of the Chrome DOM.
 
-        _Note:_ This is NOT a list of nodes, but rather a representation of the
+        **NOT a list of nodes**: This is a representation of the
         data as it appears in the Chrome DOM snapshot. Please see the class
         [`ChromeDOMNodeData`](
         chrome.md#conatus.utils.browser.dom.chrome.ChromeDOMNodeData) for
@@ -602,7 +601,10 @@ class ChromeDOM(BaseModel):
 
     @staticmethod
     def from_page(page: "PWPage | Page") -> "ChromeDOM":
-        """Get the Chrome DOM of a page.
+        """Get the Chrome DOM from a Playwright or Conatus page.
+
+        _Note_: The expected type for a Playwright page is
+        `playwright.sync_api._generated.Page`.
 
         ```python
         from conatus.utils.browser import Browser
@@ -631,8 +633,13 @@ class ChromeDOM(BaseModel):
         return ChromeDOM.from_snapshot(snapshot)
 
     @staticmethod
-    def get_snapshot(client: CDPSession) -> dict[str, Any]:
+    def get_snapshot(
+        client: CDPSession,
+    ) -> dict[str, Any]:
         """Get the raw Chrome DOM snapshot of the page.
+
+        _Note_: The expected type for the `client` argument is
+        `playwright.sync_api._generated.CDPSession`.
 
         ```python
         from conatus.utils.browser import Browser
@@ -648,8 +655,7 @@ class ChromeDOM(BaseModel):
         ```
 
         Args:
-            client (playwright.sync_api._generated.CDPSession): CDPSession
-                object.
+            client: CDPSession object.
 
         Returns:
             dict: Raw Chrome DOM of the page.
@@ -676,7 +682,6 @@ class ChromeDOM(BaseModel):
         dom = ChromeDOM.from_snapshot(snapshot)
         assert dom.strings[dom.document.title] == "Example Domain"
         ```
-
 
         Args:
             snapshot (dict): Chrome DOM snapshot of the page.
@@ -811,7 +816,7 @@ class ChromeDOM(BaseModel):
         bounds: BoundsType | None = None
         center, input_value = None, None
         layout_index = self.layout.get_flipped_index()
-        input_value_index = self.node_data.get_flipped_index()
+        input_value_index = self.node_data.get_flipped_input_value_index()
         is_clickable, option_selected, input_checked = False, False, False
         node_type = self.node_data.nodeType[index]
         node_name = self.strings[self.node_data.nodeName[index]].lower()
