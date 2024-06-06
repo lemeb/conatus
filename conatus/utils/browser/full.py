@@ -141,7 +141,7 @@ class FullBrowser(BaseModel):
                 [`Page`](page.md#conatus.utils.browser.page.Page) for the
                 available options. Defaults to {}.
         """
-        if PLAYWRIGHT_INSTANCE is None:
+        if PLAYWRIGHT_INSTANCE is None:  # pragma: no cover
             msg = "Please start Playwright before creating a FullBrowser."
             logger.error(msg)
             raise ValueError(msg)

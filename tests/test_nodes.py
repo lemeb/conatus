@@ -119,9 +119,9 @@ def test_dom_node_repr(
 def test_dom_node_str(
     example_com_dom_sample_node: DOMNode, example_com_sample_node_str: str
 ) -> None:
-    if str(example_com_dom_sample_node) != example_com_sample_node_str:
-        logger.error(f"Got: {example_com_dom_sample_node!s}")
-        assert str(example_com_dom_sample_node) == example_com_sample_node_str
+    # If you need to debug, uncomment the following line
+    # logger.error(f"Got: {example_com_dom_sample_node!s}") # noqa: ERA001
+    assert str(example_com_dom_sample_node) == example_com_sample_node_str
 
 
 ##############
@@ -268,6 +268,6 @@ def test_html_description_for_llm(
 def test_inner_text_of_nodes(
     inputtypes_com_dom_nodes_etc: ProcessedDOM,
 ) -> None:
-    assert (
-        inputtypes_com_dom_nodes_etc.nodes[6].inner_text == "Input Type Sandbox"
-    )
+    # Ensuring we are retrieving an inner_text that is recursive
+    nodes = inputtypes_com_dom_nodes_etc.nodes
+    assert nodes[78].inner_text == "Test AllAdd InputSave"
