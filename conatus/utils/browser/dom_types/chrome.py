@@ -557,8 +557,14 @@ class ChromeDOM(BaseModel):
         return self.documents[0]
 
     @property
-    def nodes(self) -> ChromeDOMNodeData:
-        """Get the nodes of the Chrome DOM.
+    def node_data(self) -> ChromeDOMNodeData:
+        """Get the node data of the Chrome DOM.
+
+        _Note:_ This is NOT a list of nodes, but rather a representation of the
+        data as it appears in the Chrome DOM snapshot. Please see the class
+        [`ChromeDOMNodeData`](
+        chrome.md#conatus.utils.browser.dom_types.chrome.ChromeDOMNodeData) for
+        more information.
 
         ```python
         from conatus.utils.browser.processing.dom import (
@@ -566,11 +572,11 @@ class ChromeDOM(BaseModel):
         )
 
         dom = _example_chrome_dom()
-        assert len(dom.nodes) == 198
+        assert len(dom.node_data.nodeName) == 198
         ```
 
         Returns:
-            ChromeDOMNodeData: The nodes of the Chrome DOM.
+            ChromeDOMNodeData: The node data of the Chrome DOM.
         """
         return self.document.nodes
 
@@ -803,17 +809,17 @@ class ChromeDOM(BaseModel):
         bounds: BoundsType | None = None
         center, input_value = None, None
         layout_index = self.layout.get_flipped_index()
-        input_value_index = self.nodes.get_flipped_index()
+        input_value_index = self.node_data.get_flipped_index()
         is_clickable, option_selected, input_checked = False, False, False
-        node_type = self.nodes.nodeType[index]
-        node_name = self.strings[self.nodes.nodeName[index]].lower()
+        node_type = self.node_data.nodeType[index]
+        node_name = self.strings[self.node_data.nodeName[index]].lower()
         node_value = (
-            self.strings[self.nodes.nodeValue[index]].strip()
-            if self.nodes.nodeValue[index] >= 0
+            self.strings[self.node_data.nodeValue[index]].strip()
+            if self.node_data.nodeValue[index] >= 0
             else None
         )
         attributes: dict[str, str] = {}
-        attrs = self.nodes.attributes[index]
+        attrs = self.node_data.attributes[index]
         for att1, att2 in zip(attrs[::2], attrs[1::2], strict=False):
             attributes[self.strings[att1]] = self.strings[att2]
         identifying_attributes = {
@@ -829,14 +835,14 @@ class ChromeDOM(BaseModel):
                 int(bounds[0] + bounds[2] / 2),
                 int(bounds[1] + bounds[3] / 2),
             )
-        if index in self.nodes.isClickable.index:
+        if index in self.node_data.isClickable.index:
             is_clickable = True
         if index in input_value_index:
-            v = self.nodes.inputValue.value[input_value_index[index]]
+            v = self.node_data.inputValue.value[input_value_index[index]]
             input_value = self.strings[v] if v >= 0 else ""
-        if index in self.nodes.optionSelected.index:
+        if index in self.node_data.optionSelected.index:
             option_selected = True
-        if index in self.nodes.inputChecked.index:
+        if index in self.node_data.inputChecked.index:
             input_checked = True
 
         node = DOMNode(
@@ -870,7 +876,7 @@ class ChromeDOM(BaseModel):
         nodes.append(node)
         child_indices = [
             i
-            for i, parent in enumerate(self.nodes.parentIndex)
+            for i, parent in enumerate(self.node_data.parentIndex)
             if parent == index
         ]
         for child_index in child_indices:
