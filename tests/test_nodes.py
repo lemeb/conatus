@@ -19,9 +19,7 @@ import pytest
 
 from conatus.utils.browser.dom_types.chrome import ChromeDOM
 from conatus.utils.browser.dom_types.nodes import DOMNode
-from conatus.utils.browser.processing.dom import (
-    create_all_dom_nodes,
-)
+from conatus.utils.browser.dom_types.processed import ProcessedDOM
 from conatus.utils.browser.processing.draw import (
     NodeInputClick,
     get_input_click_nodes,
@@ -32,9 +30,6 @@ from .utils import fixtures_folder
 
 logger = logging.getLogger("conatus")
 
-ChromeAllDOMNodesType = tuple[
-    list[DOMNode], dict[int, DOMNode], dict[int, DOMNode], int
-]
 
 ##############
 # EXAMPLE.COM
@@ -94,26 +89,18 @@ def example_com_dom(example_com_json_file: Path) -> ChromeDOM:
     return ChromeDOM.from_json(example_com_json_file)
 
 
-def test_conversion_to_dom_nodes(
-    example_com_dom: ChromeDOM, example_com_json_width: float
-) -> None:
-    nodes, input_elements, clickable_elements, elements_count = (
-        create_all_dom_nodes(example_com_dom, example_com_json_width)
-    )
-
-
 @pytest.fixture()
 def example_com_dom_nodes_etc(
     example_com_dom: ChromeDOM, example_com_json_width: float
-) -> ChromeAllDOMNodesType:
-    return create_all_dom_nodes(example_com_dom, example_com_json_width)
+) -> ProcessedDOM:
+    return ProcessedDOM.from_chrome_dom(example_com_dom, example_com_json_width)
 
 
 @pytest.fixture()
 def example_com_dom_nodes(
-    example_com_dom_nodes_etc: ChromeAllDOMNodesType,
+    example_com_dom_nodes_etc: ProcessedDOM,
 ) -> list[DOMNode]:
-    return example_com_dom_nodes_etc[0]
+    return example_com_dom_nodes_etc.nodes
 
 
 @pytest.fixture()
@@ -138,7 +125,7 @@ def test_dom_node_str(
 
 
 ##############
-# EXAMPLE.COM
+# INPUTTYPES.COM
 ##############
 
 
@@ -160,6 +147,18 @@ def inputtypes_com_json_width() -> int:
 @pytest.fixture()
 def inputtypes_com_dom(inputtypes_com_json_file: Path) -> ChromeDOM:
     return ChromeDOM.from_json(inputtypes_com_json_file)
+
+
+def test_conversion_to_dom_nodes(
+    inputtypes_com_dom: ChromeDOM, inputtypes_com_json_width: float
+) -> None:
+    processed_dom = ProcessedDOM.from_chrome_dom(
+        inputtypes_com_dom, inputtypes_com_json_width
+    )
+    assert len(processed_dom.nodes) == 198  # noqa: PLR2004
+    assert len(processed_dom.input_elements) == 2  # noqa: PLR2004
+    assert len(processed_dom.clickable_elements) == 6  # noqa: PLR2004
+    assert processed_dom.elements_count == 6  # noqa: PLR2004
 
 
 @pytest.fixture()
@@ -184,29 +183,31 @@ def inputtypes_element_count() -> int:
 @pytest.fixture()
 def inputtypes_com_dom_nodes_etc(
     inputtypes_com_dom: ChromeDOM, inputtypes_com_json_width: float
-) -> ChromeAllDOMNodesType:
-    return create_all_dom_nodes(inputtypes_com_dom, inputtypes_com_json_width)
+) -> ProcessedDOM:
+    return ProcessedDOM.from_chrome_dom(
+        inputtypes_com_dom, inputtypes_com_json_width
+    )
 
 
 @pytest.fixture()
 def inputtypes_com_input_elements(
-    inputtypes_com_dom_nodes_etc: ChromeAllDOMNodesType,
+    inputtypes_com_dom_nodes_etc: ProcessedDOM,
 ) -> dict[int, DOMNode]:
-    return inputtypes_com_dom_nodes_etc[1]
+    return inputtypes_com_dom_nodes_etc.input_elements
 
 
 @pytest.fixture()
 def inputtypes_com_clickable_elements(
-    inputtypes_com_dom_nodes_etc: ChromeAllDOMNodesType,
+    inputtypes_com_dom_nodes_etc: ProcessedDOM,
 ) -> dict[int, DOMNode]:
-    return inputtypes_com_dom_nodes_etc[2]
+    return inputtypes_com_dom_nodes_etc.clickable_elements
 
 
 @pytest.fixture()
 def inputtypes_com_elements_count(
-    inputtypes_com_dom_nodes_etc: ChromeAllDOMNodesType,
+    inputtypes_com_dom_nodes_etc: ProcessedDOM,
 ) -> int:
-    return inputtypes_com_dom_nodes_etc[3]
+    return inputtypes_com_dom_nodes_etc.elements_count
 
 
 @pytest.fixture()

@@ -144,7 +144,7 @@ def _rec_find_interactive_elements(
 #############################################
 
 
-def create_all_dom_nodes(
+def _create_all_dom_nodes(
     dom: ChromeDOM, width: float
 ) -> tuple[list[DOMNode], dict[int, DOMNode], dict[int, DOMNode], int]:
     """Create all DOM nodes.
@@ -155,7 +155,7 @@ def create_all_dom_nodes(
             Page object).
 
     ```python
-    from conatus.utils.browser.processing.dom import create_all_dom_nodes
+    from conatus.utils.browser.processing.dom import _create_all_dom_nodes
     from conatus.utils.browser.processing.dom import (
         _example_chrome_dom_inputtypes
     )
@@ -164,7 +164,7 @@ def create_all_dom_nodes(
     inputtypes_dom_width = 1100
 
     nodes, input_elements, clickable_elements, elements_count = (
-        create_all_dom_nodes(inputtypes_dom, inputtypes_dom_width)
+        _create_all_dom_nodes(inputtypes_dom, inputtypes_dom_width)
     )
     assert len(nodes) == 198
     assert len(input_elements) == 2
