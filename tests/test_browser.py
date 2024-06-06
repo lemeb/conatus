@@ -9,7 +9,7 @@ from conatus.utils.browser.config import BrowserConfig
 from conatus.utils.browser.context import BrowserContext
 from conatus.utils.browser.full import FullBrowser
 from conatus.utils.browser.page import Page
-from conatus.utils.browser.processing.draw import (
+from conatus.utils.browser.post_processing.draw import (
     draw_nodes,
     get_input_click_nodes,
 )
