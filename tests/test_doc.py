@@ -204,8 +204,8 @@ def get_codeblock_members() -> list[tuple[list[str], type]]:  # noqa: C901
             ]
         )
     for cls, filepath in all_classes:
-        module = import_module_from_file(filepath)
-        cl = getattr(module, cls.name)
+        module_with_class = import_module_from_file(filepath)
+        cl = getattr(module_with_class, cls.name)
         if not isinstance(cl, type):
             msg = f"Class {cls.name} from module {filepath} is not a class."
             logger.error(msg)
@@ -227,8 +227,8 @@ def get_codeblock_members() -> list[tuple[list[str], type]]:  # noqa: C901
                 docstrings.append(doc_split[1] if len(doc_split) > 1 else "")
                 validated_members.append(member)
     for func, filepath in all_methods:
-        module = import_module_from_file(filepath)
-        fn = getattr(module, func.name)
+        module_with_methods = import_module_from_file(filepath)
+        fn = getattr(module_with_methods, func.name)
         if not isinstance(fn, types.MethodType | types.FunctionType):
             msg = f"Func {func.name} from module {filepath} is not a class."
             logger.error(msg)
