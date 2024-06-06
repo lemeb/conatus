@@ -82,10 +82,15 @@ Sometimes, that index is `-1`, which means that the node doesn't have a value.
   these references and creating a list of [`DOMNode`s](
     nodes.md#conatus.utils.browser.dom.nodes.DOMNode).
 
-More information:
+## Additional references
 
-* [**Chrome DevTools Protocol**](https://chromedevtools.github.io/devtools-protocol/tot/DOMSnapshot/)
-* [**API: Processed DOM nodes**](nodes.md)
+* [**Chrome DevTools Protocol**](
+  https://chromedevtools.github.io/devtools-protocol/tot/DOMSnapshot/): The
+  specification of the Chrome DOM snapshot.
+* [**API: Processed DOM**](processed.md): The `ProcessedDOM` class, which is a
+  cleaned-up version of the Chrome DOM.
+* [**API: DOM nodes**](nodes.md): The `DOMNode` class, which is a
+  representation of a node in the DOM.
 
 """
 

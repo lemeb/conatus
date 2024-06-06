@@ -1,10 +1,57 @@
 """Processed DOM type.
 
-XXXXXX
-"""
+**🐴 Our DOM workhorse**: As explained on our [`Browser` concept page](
+../../explanation/browser.md), the class you will want to use if you
+want to build actions that leverage the DOM is [`ProcessedDOM`](
+processed.md#conatus.utils.browser.dom.processed.ProcessedDOM).
 
-# TODO (lemeb): Description of the class
-# CTUS-28
+* This class is not the raw representation of the DOM that we get from Chrome,
+  but a cleaned-up version of it.
+
+* Or to put it more visually:
+  ![How the DOM is processed](../../NarrativeSlides/NarrativeSlides.034.jpeg)
+
+## Two ways to get a `ProcessedDOM` object
+
+You can get a `ProcessedDOM` object either:
+
+* from a `ChromeDOM` object ([`from_chrome_dom`](
+processed.md#conatus.utils.browser.dom.processed.ProcessedDOM.from_chrome_dom))
+
+* or from a `Page` object ([`from_page`](
+processed.md#conatus.utils.browser.dom.processed.ProcessedDOM.from_page)).
+
+    * `Page` can be either a [Playwright Page](
+    https://playwright.dev/python/docs/pages) or a Conatus [`Page`](
+    page.md#conatus.utils.browser.page.Page).
+
+```python
+from conatus.utils.browser.dom.processed import ProcessedDOM
+
+# Example 1: From a Page object
+# from conatus.utils.browser import Browser
+# url = "https://example.com"
+# browser = Browser()
+# browser.goto(url)
+# page = browser.page
+# processed_dom = ProcessedDOM.from_page(page)
+
+# Example 2: From a ChromeDOM object
+from conatus.utils.browser.dom.fixtures import example_chrome_dom_inputtypes
+inputtypes_dom = example_chrome_dom_inputtypes()
+width = 1100
+processed_dom = ProcessedDOM.from_chrome_dom(inputtypes_dom, width)
+assert processed_dom.page_title == "Input Type Sandbox"
+```
+
+## Additional references
+
+* [**API: Chrome DOM**](chrome.md): The Chrome DOM classes, which this class
+  is derived from.
+* [**API: DOM nodes**](nodes.md): The `DOMNode` class, which you will want to
+  use in conjunction with this class.
+
+"""
 
 import typing
 
@@ -43,6 +90,9 @@ class ProcessedDOM(BaseModel):
     elements_count: int
     page_title: str
     page_url: str
+
+    # TODO (lemeb): Move this method to `DOMNode`
+    # CTUS-29
 
     @staticmethod
     def get_interactive_elements(
@@ -187,7 +237,10 @@ class ProcessedDOM(BaseModel):
 
     @staticmethod
     def from_page(page: "PWPage | Page") -> "ProcessedDOM":
-        """Create a `ProcessedDOM` object from a Page.
+        """Create a `ProcessedDOM` from a Page (either Playwright or Conatus).
+
+        _Note_: The expected type for a Playwright page is
+        `playwright.sync_api._generated.Page`.
 
         ```python
         from conatus.utils.browser import Browser
