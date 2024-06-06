@@ -706,5 +706,6 @@ class ChromeDOM(BaseModel):
         Returns:
             float: Device pixel ratio of the page.
         """
+        # The bounds of the screen are always the first element of the layout
         screen_bounds = self.documents[0].layout.bounds[0]
         return int(screen_bounds[2]) / width
