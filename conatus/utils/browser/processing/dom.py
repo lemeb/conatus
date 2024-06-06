@@ -94,7 +94,7 @@ def get_chrome_dom(client: CDPSession) -> ChromeDOM:
     Returns:
         ChromeDOM: Chrome DOM of the page.
     """
-    raw_dom = get_chrome_dom_snapshot(client)
+    raw_dom = ChromeDOM.get_snapshot(client)
     return get_chrome_dom_from_snapshot(raw_dom)
 
 
@@ -147,36 +147,6 @@ def get_chrome_dom_from_snapshot(raw_dom: dict[str, Any]) -> ChromeDOM:
         documents=raw_dom["documents"],
         strings=raw_dom["strings"],
         raw_dom=raw_dom,
-    )
-
-
-def get_chrome_dom_snapshot(client: CDPSession) -> dict[str, Any]:
-    """Get the raw Chrome DOM snapshot of the page.
-
-    ```python
-    from conatus.utils.browser import Browser
-    from conatus.utils.browser.processing.dom import get_chrome_dom_snapshot
-
-    browser = Browser()
-    browser.goto("https://example.com")
-    raw_dom = get_chrome_dom_snapshot(browser.page.cdp_session)
-    title_ptr = raw_dom["documents"][0]["title"]
-    assert raw_dom["strings"][title_ptr] == "Example Domain"
-    ```
-
-    Args:
-        client: CDPSession object.
-
-    Returns:
-        dict: Raw Chrome DOM of the page.
-    """
-    return client.send(
-        "DOMSnapshot.captureSnapshot",
-        {
-            "computedStyles": [],
-            "includeDOMRects": True,
-            "includePaintOrder": True,
-        },
     )
 
 

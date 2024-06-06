@@ -94,6 +94,9 @@ More information:
 
 from typing import Any
 
+from playwright.sync_api._generated import (
+    CDPSession,
+)
 from pydantic import BaseModel
 
 from conatus.utils.browser.dom_types.nodes import BoundsType, NodeTypeEnum
@@ -442,3 +445,33 @@ class ChromeDOM(BaseModel):
     documents: list[ChromeDOMDocument]
     strings: list[str]
     raw_dom: dict[str, Any]
+
+    @staticmethod
+    def get_snapshot(client: CDPSession) -> dict[str, Any]:
+        """Get the raw Chrome DOM snapshot of the page.
+
+        ```python
+        from conatus.utils.browser import Browser
+        from conatus.utils.browser.dom_types.chrome import ChromeDOM
+
+        browser = Browser()
+        browser.goto("https://example.com")
+        raw_dom = ChromeDOM.get_snapshot(browser.page.cdp_session)
+        title_ptr = raw_dom["documents"][0]["title"]
+        assert raw_dom["strings"][title_ptr] == "Example Domain"
+        ```
+
+        Args:
+            client: CDPSession object.
+
+        Returns:
+            dict: Raw Chrome DOM of the page.
+        """
+        return client.send(
+            "DOMSnapshot.captureSnapshot",
+            {
+                "computedStyles": [],
+                "includeDOMRects": True,
+                "includePaintOrder": True,
+            },
+        )
