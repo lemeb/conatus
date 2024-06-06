@@ -16,9 +16,9 @@ from pydantic import BaseModel
 
 from conatus.utils.browser.artifacts import StepArtifacts
 from conatus.utils.browser.config import BrowserConfig
-from conatus.utils.browser.dom_types.chrome import ChromeDOM
-from conatus.utils.browser.dom_types.nodes import DOMNode
-from conatus.utils.browser.dom_types.processed import ProcessedDOM
+from conatus.utils.browser.dom.chrome import ChromeDOM
+from conatus.utils.browser.dom.nodes import DOMNode
+from conatus.utils.browser.dom.processed import ProcessedDOM
 from conatus.utils.browser.processing.screenshot import get_screenshots
 
 logger = logging.getLogger("conatus")

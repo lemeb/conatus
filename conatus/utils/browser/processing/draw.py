@@ -11,7 +11,7 @@ import logging
 import time
 from pathlib import Path
 
-from conatus.utils.browser.dom_types.nodes import DOMNode
+from conatus.utils.browser.dom.nodes import DOMNode
 from conatus.utils.browser.page import Page
 
 logger = logging.getLogger("conatus")

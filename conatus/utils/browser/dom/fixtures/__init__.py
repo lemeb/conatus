@@ -5,7 +5,7 @@ These are useful for code snippets in docstrings.
 
 from pathlib import Path
 
-from conatus.utils.browser.dom_types.chrome import ChromeDOM
+from conatus.utils.browser.dom.chrome import ChromeDOM
 
 
 def example_chrome_dom() -> ChromeDOM:

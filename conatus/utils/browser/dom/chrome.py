@@ -2,7 +2,7 @@
 
 As explained on our [`Browser` concept page](../../explanation/browser.md), you
 probably don't need to use these classes directly. Instead, you should use the
-[`DOMNode`](nodes.md#conatus.utils.browser.dom_types.nodes.DOMNode) class, which
+[`DOMNode`](nodes.md#conatus.utils.browser.dom.nodes.DOMNode) class, which
 is a simplification of the `ChromeDOM` class.
 
 Or to put it more visually:
@@ -49,7 +49,7 @@ import json
 from pathlib import Path
 
 from conatus.utils.browser import Browser
-from conatus.utils.browser.dom_types.chrome import ChromeDOM
+from conatus.utils.browser.dom.chrome import ChromeDOM
 
 url = "https://example.com"
 file_name = "tests/tmp/example.com_dom.json"
@@ -106,7 +106,7 @@ from playwright.sync_api._generated import (
 )
 from pydantic import BaseModel
 
-from conatus.utils.browser.dom_types.nodes import (
+from conatus.utils.browser.dom.nodes import (
     BoundsType,
     DOMNode,
     NodeRef,
@@ -331,7 +331,7 @@ class ChromeDOMNodeData(BaseModel):
       the key is the index of the node in the DOM (corresponding to the index in
       the lists). For more
       information, see the class [`ChromeDOMIndexValue`](
-      chrome.md#conatus.utils.browser.dom_types.chrome.ChromeDOMIndexValue).
+      chrome.md#conatus.utils.browser.dom.chrome.ChromeDOMIndexValue).
 
         * The fields in questions are `inputValue`, `shadowRootType`,
         `textValue`, `contentDocumentIndex`, `pseudoType`, `pseudoIdentifier`,
@@ -339,7 +339,7 @@ class ChromeDOMNodeData(BaseModel):
 
     * List of indices, which store the index of the nodes in the DOM. For more
       information, see the class [`ChromeDOMIndexNoValue`](
-      chrome.md#conatus.utils.browser.dom_types.chrome.ChromeDOMIndexNoValue).
+      chrome.md#conatus.utils.browser.dom.chrome.ChromeDOMIndexNoValue).
 
         * The fields in question are `inputChecked` and `optionSelected`.
 
@@ -357,7 +357,7 @@ class ChromeDOMNodeData(BaseModel):
         parentIndex: Parent node index.
         nodeType: Type of the node.
             _See [`NodeTypeEnum`](
-            nodes.md#conatus.utils.browser.dom_types.nodes.NodeTypeEnum)._
+            nodes.md#conatus.utils.browser.dom.nodes.NodeTypeEnum)._
         nodeName: Name of the node. The value is a reference to
             `ChromeDOM.strings`.
             For more information, see [MDN Web Docs](
@@ -516,7 +516,7 @@ class ChromeDOM(BaseModel):
     document contains the information relating to the nodes in the DOM, and such
     information are typically references to the strings in the "strings" list.
     For more detail, in particular relating to the node structure, see the class
-    [`ChromeDOMNodeData`](chrome.md#conatus.utils.browser.dom_types.chrome.ChromeDOMNodeData).
+    [`ChromeDOMNodeData`](chrome.md#conatus.utils.browser.dom.chrome.ChromeDOMNodeData).
 
     As a general note: attributes are imported directly from the Chrome DevTools
     Protocol. Not all attributes are used. You might want to refer
@@ -543,7 +543,7 @@ class ChromeDOM(BaseModel):
         We only use the first one.
 
         ```python
-        from conatus.utils.browser.dom_types.fixtures import (
+        from conatus.utils.browser.dom.fixtures import (
             example_chrome_dom
         )
 
@@ -565,11 +565,11 @@ class ChromeDOM(BaseModel):
         _Note:_ This is NOT a list of nodes, but rather a representation of the
         data as it appears in the Chrome DOM snapshot. Please see the class
         [`ChromeDOMNodeData`](
-        chrome.md#conatus.utils.browser.dom_types.chrome.ChromeDOMNodeData) for
+        chrome.md#conatus.utils.browser.dom.chrome.ChromeDOMNodeData) for
         more information.
 
         ```python
-        from conatus.utils.browser.dom_types.fixtures import (
+        from conatus.utils.browser.dom.fixtures import (
             example_chrome_dom_inputtypes
         )
 
@@ -587,7 +587,7 @@ class ChromeDOM(BaseModel):
         """Get the layout of the Chrome DOM.
 
         ```python
-        from conatus.utils.browser.dom_types.fixtures import (
+        from conatus.utils.browser.dom.fixtures import (
             example_chrome_dom
         )
 
@@ -606,7 +606,7 @@ class ChromeDOM(BaseModel):
 
         ```python
         from conatus.utils.browser import Browser
-        from conatus.utils.browser.dom_types.chrome import ChromeDOM
+        from conatus.utils.browser.dom.chrome import ChromeDOM
 
         browser = Browser()
         browser.goto("https://example.com")
@@ -636,7 +636,7 @@ class ChromeDOM(BaseModel):
 
         ```python
         from conatus.utils.browser import Browser
-        from conatus.utils.browser.dom_types.chrome import ChromeDOM
+        from conatus.utils.browser.dom.chrome import ChromeDOM
 
         browser = Browser()
         browser.goto("https://example.com")
@@ -669,7 +669,7 @@ class ChromeDOM(BaseModel):
 
         ```python
         import json
-        from conatus.utils.browser.dom_types.chrome import ChromeDOM
+        from conatus.utils.browser.dom.chrome import ChromeDOM
 
         file = "tests/fixtures/example.com_dom.json"
         snapshot = json.load(open(file))
@@ -696,10 +696,10 @@ class ChromeDOM(BaseModel):
 
         _Note:_ If you want to pass a raw JSON object, you should use
         [`ChromeDOM.from_snapshot`](
-        chrome.md#conatus.utils.browser.dom_types.chrome.ChromeDOM.from_snapshot).
+        chrome.md#conatus.utils.browser.dom.chrome.ChromeDOM.from_snapshot).
 
         ```python
-        from conatus.utils.browser.dom_types.chrome import ChromeDOM
+        from conatus.utils.browser.dom.chrome import ChromeDOM
 
         file = "tests/fixtures/example.com_dom.json"
         dom = ChromeDOM.from_json(file)
@@ -732,7 +732,7 @@ class ChromeDOM(BaseModel):
         """Get the title of the page.
 
         ```python
-        from conatus.utils.browser.dom_types.fixtures import (
+        from conatus.utils.browser.dom.fixtures import (
             example_chrome_dom
         )
 
@@ -750,7 +750,7 @@ class ChromeDOM(BaseModel):
         """Get the URL of the page.
 
         ```python
-        from conatus.utils.browser.dom_types.fixtures import (
+        from conatus.utils.browser.dom.fixtures import (
             example_chrome_dom
         )
         dom = example_chrome_dom()
@@ -771,7 +771,7 @@ class ChromeDOM(BaseModel):
         can get the device pixel ratio.
 
         ```python
-        from conatus.utils.browser.dom_types.fixtures import (
+        from conatus.utils.browser.dom.fixtures import (
             example_chrome_dom,
         )
 
@@ -897,7 +897,7 @@ class ChromeDOM(BaseModel):
         """Process the nodes of the Chrome DOM to a list of DOMNode objects.
 
         ```python
-        from conatus.utils.browser.dom_types.fixtures import (
+        from conatus.utils.browser.dom.fixtures import (
             example_chrome_dom_inputtypes,
         )
 

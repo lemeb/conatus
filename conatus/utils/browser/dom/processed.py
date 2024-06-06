@@ -11,12 +11,12 @@ import typing
 from playwright.sync_api._generated import Page as PWPage
 from pydantic import BaseModel
 
-from conatus.utils.browser.dom_types.chrome import ChromeDOM
-from conatus.utils.browser.dom_types.html_elements import (
+from conatus.utils.browser.dom.chrome import ChromeDOM
+from conatus.utils.browser.dom.html_elements import (
     CLICKABLE_ELEMENTS,
     INPUT_ELEMENTS,
 )
-from conatus.utils.browser.dom_types.nodes import BoundsType, DOMNode
+from conatus.utils.browser.dom.nodes import BoundsType, DOMNode
 
 if typing.TYPE_CHECKING:  # pragma: no cover
     from conatus.utils.browser.page import Page
@@ -54,10 +54,10 @@ class ProcessedDOM(BaseModel):
         Under the hood, we call a recursive function to find these elements.
 
         ```python
-        from conatus.utils.browser.dom_types.fixtures import (
+        from conatus.utils.browser.dom.fixtures import (
             example_chrome_dom_inputtypes
         )
-        from conatus.utils.browser.dom_types.processed import ProcessedDOM
+        from conatus.utils.browser.dom.processed import ProcessedDOM
 
         inputtypes_dom = example_chrome_dom_inputtypes()
         width = 1100
@@ -144,10 +144,10 @@ class ProcessedDOM(BaseModel):
         """Create a `ProcessedDOM` object from a `ChromeDOM` object.
 
         ```python
-        from conatus.utils.browser.dom_types.fixtures import (
+        from conatus.utils.browser.dom.fixtures import (
             example_chrome_dom_inputtypes
         )
-        from conatus.utils.browser.dom_types.processed import ProcessedDOM
+        from conatus.utils.browser.dom.processed import ProcessedDOM
 
         inputtypes_dom = example_chrome_dom_inputtypes()
         inputtypes_dom_width = 1100
@@ -191,7 +191,7 @@ class ProcessedDOM(BaseModel):
 
         ```python
         from conatus.utils.browser import Browser
-        from conatus.utils.browser.dom_types.processed import ProcessedDOM
+        from conatus.utils.browser.dom.processed import ProcessedDOM
 
         url = "https://example.com"
 

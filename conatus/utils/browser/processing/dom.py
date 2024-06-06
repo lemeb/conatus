@@ -1,7 +1,7 @@
 """Utilities to process the DOM.
 
 This module is to be used in conjunction with the variety of modules in the
-`conatus.utils.browser.dom_types` package:
+`conatus.utils.browser.dom` package:
 
 * [`nodes`](nodes.md): Contains the `NodeRef` and `DOMNode` classes.
 * [`chrome_types`](chrome.md): Contains the various classes that are
@@ -21,7 +21,7 @@ The functions in this module belong to a few categories:
   directly. Under the hood, the `Browser` class uses these functions.
 
 * **Create DOM nodes**: Functions to create the list of [`DOMNode`s](
-  nodes.md#conatus.utils.browser.dom_types.nodes.DOMNode) from the Chrome DOM
+  nodes.md#conatus.utils.browser.dom.nodes.DOMNode) from the Chrome DOM
   snapshot.
 
 Visually, the process of getting from a raw Chrome snapshot to a clean list

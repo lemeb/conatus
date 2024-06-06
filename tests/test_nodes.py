@@ -17,9 +17,9 @@ from pathlib import Path
 
 import pytest
 
-from conatus.utils.browser.dom_types.chrome import ChromeDOM
-from conatus.utils.browser.dom_types.nodes import DOMNode
-from conatus.utils.browser.dom_types.processed import ProcessedDOM
+from conatus.utils.browser.dom.chrome import ChromeDOM
+from conatus.utils.browser.dom.nodes import DOMNode
+from conatus.utils.browser.dom.processed import ProcessedDOM
 from conatus.utils.browser.processing.draw import (
     NodeInputClick,
     get_input_click_nodes,
