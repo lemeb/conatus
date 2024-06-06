@@ -29,6 +29,8 @@ class ProcessedDOM(BaseModel):
         root_node: Root node of the DOM.
         input_elements: Input elements in the DOM.
         clickable_elements: Clickable elements in the DOM.
+        elements_count: Number of elements that are either clickable or
+            inputable in the DOM.
         title: Title of the web page.
         url: URL of the web page.
     """
@@ -37,6 +39,7 @@ class ProcessedDOM(BaseModel):
     root_node: DOMNode
     input_elements: dict[int, DOMNode]
     clickable_elements: dict[int, DOMNode]
+    elements_count: int
     page_title: str
     page_url: str
 
@@ -71,8 +74,8 @@ class ProcessedDOM(BaseModel):
         if root_node.bounds is None:
             err = "Root node bounds is None."
             raise ValueError(err)
-        input_elements, clickable_elements, _ = _get_interactive_elements(
-            root_node, root_node.bounds
+        input_elements, clickable_elements, elements_count = (
+            _get_interactive_elements(root_node, root_node.bounds)
         )
         return ProcessedDOM(
             nodes=nodes,
@@ -81,6 +84,7 @@ class ProcessedDOM(BaseModel):
             clickable_elements=clickable_elements,
             page_title=page_title,
             page_url=page_url,
+            elements_count=elements_count,
         )
 
     @staticmethod
