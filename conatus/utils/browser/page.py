@@ -30,6 +30,7 @@ import logging
 import time
 from typing import Any
 
+from PIL import Image
 from playwright.sync_api._generated import (
     BrowserContext as PWBrowserContext,
 )
@@ -184,3 +185,8 @@ class Page(BaseModel):
             raise ValueError(msg)
         self.wait_for_load()
         self.last_step = Step(self.pw_page, self.config)
+
+    @property
+    def last_screenshot(self) -> Image.Image:
+        """Get the last screenshot (of the last step)."""
+        return self.last_step.artifacts.screenshot

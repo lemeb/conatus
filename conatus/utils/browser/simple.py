@@ -23,12 +23,14 @@ functions:
 
 from typing import Any
 
+from PIL import Image
 from pydantic import BaseModel
 
 from conatus.io.file import FileWriter
 from conatus.utils.browser.config import BrowserConfig
 from conatus.utils.browser.full import FullBrowser
 from conatus.utils.browser.page import Page
+from conatus.utils.browser.step import Step
 
 
 class SimpleBrowser(BaseModel):
@@ -79,11 +81,26 @@ class SimpleBrowser(BaseModel):
         return self.b.current_page
 
     @property
+    def step(self) -> Step:
+        """The current step."""
+        return self.page.last_step
+
+    @property
     def page_title(self) -> str:
         """The title of the current page."""
-        return self.b.current_page.last_step.page_title
+        return self.step.page_title
 
     @property
     def page_url(self) -> str:
         """The URL of the current page."""
-        return self.b.current_page.last_step.page_url
+        return self.step.page_url
+
+    @property
+    def last_screenshot(self) -> Image.Image:
+        """The latest screenshot."""
+        return self.step.artifacts.screenshot
+
+    # TODO(lemeb): Add more properties to retrieve current step and step
+    # artifacts. And then modify the docstrings that aren't up-to-date (like
+    # browser.post_processing.draw)
+    # CTUS-31
