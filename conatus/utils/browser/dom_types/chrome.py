@@ -92,6 +92,8 @@ More information:
 
 """
 
+import json
+from pathlib import Path
 from typing import Any
 
 from playwright.sync_api._generated import (
@@ -439,12 +441,12 @@ class ChromeDOM(BaseModel):
         documents: List of DOM documents. (There is usually only one document,
             and we only use the first one.)
         strings: List of DOM strings.
-        raw_dom: Raw DOM data, as passed by the Chrome DevTools Protocol.
+        snapshot: Raw DOM snapshot, as passed by the Chrome DevTools Protocol.
     """
 
     documents: list[ChromeDOMDocument]
     strings: list[str]
-    raw_dom: dict[str, Any]
+    snapshot: dict[str, Any]
 
     @staticmethod
     def get_snapshot(client: CDPSession) -> dict[str, Any]:
@@ -456,9 +458,9 @@ class ChromeDOM(BaseModel):
 
         browser = Browser()
         browser.goto("https://example.com")
-        raw_dom = ChromeDOM.get_snapshot(browser.page.cdp_session)
-        title_ptr = raw_dom["documents"][0]["title"]
-        assert raw_dom["strings"][title_ptr] == "Example Domain"
+        snapshot = ChromeDOM.get_snapshot(browser.page.cdp_session)
+        title_ptr = snapshot["documents"][0]["title"]
+        assert snapshot["strings"][title_ptr] == "Example Domain"
         ```
 
         Args:
@@ -475,3 +477,67 @@ class ChromeDOM(BaseModel):
                 "includePaintOrder": True,
             },
         )
+
+    @staticmethod
+    def from_snapshot(snapshot: dict[str, Any]) -> "ChromeDOM":
+        """Get a Chrome DOM object from a DOM snapshot.
+
+        ```python
+        import json
+        from conatus.utils.browser.dom_types.chrome import ChromeDOM
+
+        file = "tests/fixtures/example.com_dom.json"
+        snapshot = json.load(open(file))
+        dom = ChromeDOM.from_snapshot(snapshot)
+        assert dom.strings[dom.documents[0].title] == "Example Domain"
+        ```
+
+
+        Args:
+            snapshot (dict): Chrome DOM snapshot of the page.
+
+        Returns:
+            ChromeDOM: Chrome DOM of the page.
+        """
+        return ChromeDOM(
+            documents=snapshot["documents"],
+            strings=snapshot["strings"],
+            snapshot=snapshot,
+        )
+
+    @staticmethod
+    def from_json(path_or_json: Path | str | dict[str, Any]) -> "ChromeDOM":
+        """Get the Chrome DOM snapshot of the page from a JSON file.
+
+        ```python
+        from conatus.utils.browser.dom_types.chrome import ChromeDOM
+
+        file = "tests/fixtures/example.com_dom.json"
+        dom = ChromeDOM.from_json(file)
+        assert dom.strings[dom.documents[0].title] == "Example Domain"
+        ```
+
+        Args:
+            path_or_json: Path to the JSON file or the JSON data. Note
+                that the JSON data must be a dictionary.
+
+        Returns:
+            ChromeDOM: Chrome DOM of the page.
+
+        Raises:
+            FileNotFoundError: If the file is not found.
+            TypeError: If the JSON file is not a dictionary.
+        """
+        if isinstance(path_or_json, str | Path):
+            path = Path(path_or_json)
+            if not path.exists():
+                msg = f"File not found: {path}"
+                raise FileNotFoundError(msg)
+            with path.open() as f:
+                snapshot = json.load(f)
+                if not isinstance(snapshot, dict):
+                    msg = f"Expected a dictionary: {path}"
+                    raise TypeError(msg)
+        else:
+            snapshot = path_or_json
+        return ChromeDOM.from_snapshot(snapshot)

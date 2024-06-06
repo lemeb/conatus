@@ -21,7 +21,6 @@ from conatus.utils.browser.dom_types.chrome import ChromeDOM
 from conatus.utils.browser.dom_types.nodes import DOMNode
 from conatus.utils.browser.processing.dom import (
     create_all_dom_nodes,
-    get_chrome_dom_from_json,
 )
 from conatus.utils.browser.processing.draw import (
     NodeInputClick,
@@ -40,14 +39,17 @@ ChromeAllDOMNodesType = tuple[
 ##############
 
 
+FIXTURE_FOLDER: Path = Path(__file__).parent / "fixtures"
+
+
 @pytest.fixture()
 def example_com_json_file() -> Path:
-    return Path(__file__).parent / "fixtures" / "example.com_dom.json"
+    return FIXTURE_FOLDER / "example.com_dom.json"
 
 
 @pytest.fixture()
 def example_com_node_repr_file() -> Path:
-    return Path(__file__).parent / "fixtures" / "example.com_node_rep.txt"
+    return FIXTURE_FOLDER / "example.com_node_rep.txt"
 
 
 @pytest.fixture()
@@ -70,17 +72,27 @@ def example_com_json_width() -> int:
 
 
 def test_import_dom_from_json(example_com_json_file: Path) -> None:
-    dom = get_chrome_dom_from_json(example_com_json_file)
+    dom = ChromeDOM.from_json(example_com_json_file)
     assert isinstance(dom, ChromeDOM)
     assert isinstance(dom.documents, list)
     assert isinstance(dom.strings, list)
-    assert isinstance(dom.raw_dom, dict)
+    assert isinstance(dom.snapshot, dict)
     # We trust Pydantic for the rest...
+
+
+def test_import_dom_from_json_wrong_path() -> None:
+    with pytest.raises(FileNotFoundError):
+        ChromeDOM.from_json(Path("wrong_path"))
+
+
+def test_import_dom_from_json_not_a_dict() -> None:
+    with pytest.raises(TypeError, match="Expected a dictionary"):
+        ChromeDOM.from_json(FIXTURE_FOLDER / "not_a_dict.json")
 
 
 @pytest.fixture()
 def example_com_dom(example_com_json_file: Path) -> ChromeDOM:
-    return get_chrome_dom_from_json(example_com_json_file)
+    return ChromeDOM.from_json(example_com_json_file)
 
 
 def test_conversion_to_dom_nodes(
@@ -133,14 +145,12 @@ def test_dom_node_str(
 
 @pytest.fixture()
 def inputtypes_com_json_file() -> Path:
-    return Path(__file__).parent / "fixtures" / "inputtypes.com_dom.json"
+    return FIXTURE_FOLDER / "inputtypes.com_dom.json"
 
 
 @pytest.fixture()
 def inputtypes_com_description_file() -> Path:
-    return (
-        Path(__file__).parent / "fixtures" / "inputtypes.com_html_desc_llm.txt"
-    )
+    return FIXTURE_FOLDER / "inputtypes.com_html_desc_llm.txt"
 
 
 @pytest.fixture()
@@ -150,7 +160,7 @@ def inputtypes_com_json_width() -> int:
 
 @pytest.fixture()
 def inputtypes_com_dom(inputtypes_com_json_file: Path) -> ChromeDOM:
-    return get_chrome_dom_from_json(inputtypes_com_json_file)
+    return ChromeDOM.from_json(inputtypes_com_json_file)
 
 
 @pytest.fixture()

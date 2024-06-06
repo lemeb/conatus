@@ -35,10 +35,8 @@ of `DOMNode`s is as follows:
 # class.
 # CTUS-26
 
-import json
 import os
 from pathlib import Path
-from typing import Any
 
 from playwright.sync_api._generated import (
     CDPSession,
@@ -65,14 +63,14 @@ def _example_chrome_dom() -> ChromeDOM:
     """Get an example Chrome DOM."""
     this_directory = Path(__file__).parent
     file = this_directory / "../../../../tests/fixtures/example.com_dom.json"
-    return get_chrome_dom_from_json(file)
+    return ChromeDOM.from_json(file)
 
 
 def _example_chrome_dom_inputtypes() -> ChromeDOM:
     """Get an example Chrome DOM with clickable and inputable elements."""
     this_directory = Path(__file__).parent
     file = this_directory / "../../../../tests/fixtures/inputtypes.com_dom.json"
-    return get_chrome_dom_from_json(file)
+    return ChromeDOM.from_json(file)
 
 
 def get_chrome_dom(client: CDPSession) -> ChromeDOM:
@@ -94,60 +92,8 @@ def get_chrome_dom(client: CDPSession) -> ChromeDOM:
     Returns:
         ChromeDOM: Chrome DOM of the page.
     """
-    raw_dom = ChromeDOM.get_snapshot(client)
-    return get_chrome_dom_from_snapshot(raw_dom)
-
-
-def get_chrome_dom_from_json(path: Path | str) -> ChromeDOM:
-    """Get the Chrome DOM snapshot of the page from a JSON file.
-
-    ```python
-    from conatus.utils.browser.processing.dom import get_chrome_dom_from_json
-
-    file = "tests/fixtures/example.com_dom.json"
-    dom = get_chrome_dom_from_json(file)
-    assert dom.strings[dom.documents[0].title] == "Example Domain"
-    ```
-
-    Args:
-        path (Path): Path to the JSON file.
-
-    Returns:
-        ChromeDOM: Chrome DOM of the page.
-    """
-    path = path if isinstance(path, Path) else Path(path)
-    with Path.open(path) as f:
-        raw_dom = json.load(f)
-    return get_chrome_dom_from_snapshot(raw_dom)
-
-
-def get_chrome_dom_from_snapshot(raw_dom: dict[str, Any]) -> ChromeDOM:
-    """Get the Chrome DOM snapshot of the page from a raw DOM.
-
-    ```python
-    import json
-    from conatus.utils.browser.processing.dom import (
-        get_chrome_dom_from_snapshot
-    )
-
-    file = "tests/fixtures/example.com_dom.json"
-    raw_dom = json.load(open(file))
-    dom = get_chrome_dom_from_snapshot(raw_dom)
-    assert dom.strings[dom.documents[0].title] == "Example Domain"
-    ```
-
-
-    Args:
-        raw_dom (dict): Raw Chrome DOM of the page.
-
-    Returns:
-        ChromeDOM: Chrome DOM of the page.
-    """
-    return ChromeDOM(
-        documents=raw_dom["documents"],
-        strings=raw_dom["strings"],
-        raw_dom=raw_dom,
-    )
+    snapshot = ChromeDOM.get_snapshot(client)
+    return ChromeDOM.from_snapshot(snapshot)
 
 
 #############################################
