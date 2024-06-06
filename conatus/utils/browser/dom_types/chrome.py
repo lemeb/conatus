@@ -105,7 +105,11 @@ from playwright.sync_api._generated import (
 )
 from pydantic import BaseModel
 
-from conatus.utils.browser.dom_types.nodes import BoundsType, NodeTypeEnum
+from conatus.utils.browser.dom_types.nodes import (
+    BoundsType,
+    DOMNode,
+    NodeTypeEnum,
+)
 
 # Avoiding circular imports
 if typing.TYPE_CHECKING:  # pragma: no cover
@@ -774,3 +778,15 @@ class ChromeDOM(BaseModel):
         # The bounds of the screen are always the first element of the layout
         screen_bounds = self.document.layout.bounds[0]
         return int(screen_bounds[2]) / width
+
+    def process_nodes(self, width: float) -> list[DOMNode]:
+        """Process the nodes of the Chrome DOM.
+
+        Args:
+            width: The width of the page. We need it to calculate the bounds
+                of the nodes.
+
+        Returns:
+            list[DOMNode]: The nodes of the Chrome DOM.
+        """
+        raise NotImplementedError
