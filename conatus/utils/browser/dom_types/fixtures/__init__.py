@@ -1,6 +1,6 @@
 """Fixtures for DOM types.
 
-These are super useful for code snippets in docstrings.
+These are useful for code snippets in docstrings.
 """
 
 from pathlib import Path
