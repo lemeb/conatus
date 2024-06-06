@@ -62,11 +62,13 @@ class Step(BaseModel):
         # Calling this method means we will create a new CDPSession
         # on top of the current page. We do this to make it easier to
         # create `Step` objects, but this might come at a performance cost.
-        dom = ChromeDOM.from_page(pw_page)
-        title, url = dom.page_title, dom.page_url
+        chrome_dom = ChromeDOM.from_page(pw_page)
         width = pw_page.evaluate("window.screen.width")
-        nodes, input_elements, clickable_elements, elements_count = (
-            create_all_dom_nodes(dom, width)
+        title = chrome_dom.page_title
+        url = chrome_dom.page_url
+        _ = chrome_dom.get_device_pixel_ratio(width)
+        nodes, input_elements, clickable_elements, _ = create_all_dom_nodes(
+            chrome_dom, width
         )
         last_html = pw_page.content()
         artifacts = StepArtifacts(
