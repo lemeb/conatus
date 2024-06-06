@@ -10,8 +10,8 @@ from conatus.utils.browser.context import BrowserContext
 from conatus.utils.browser.full import FullBrowser
 from conatus.utils.browser.page import Page
 from conatus.utils.browser.post_processing.draw import (
+    _get_input_click_nodes,
     draw_nodes,
-    get_input_click_nodes,
 )
 from conatus.utils.browser.simple import SimpleBrowser
 
@@ -76,7 +76,7 @@ def test_page_draw(full_browser_current_page: Page) -> None:
     page = full_browser_current_page
     step = page.last_step
     inputs, clickables = step.input_elements, step.clickable_elements
-    all_nodes = get_input_click_nodes(inputs, clickables)
+    all_nodes = _get_input_click_nodes(inputs, clickables)
     draw_nodes(page, all_nodes)
 
 
@@ -84,7 +84,7 @@ def test_page_draw_with_chaos(full_browser_current_page: Page) -> None:
     page = full_browser_current_page
     step = page.last_step
     inputs, clickables = step.input_elements, step.clickable_elements
-    all_nodes = get_input_click_nodes(inputs, clickables)
+    all_nodes = _get_input_click_nodes(inputs, clickables)
     with pytest.raises(TimeoutError, match="We couldn't draw the nodes"):
         draw_nodes(page, all_nodes, chaos=True)
 

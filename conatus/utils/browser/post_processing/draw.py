@@ -1,6 +1,6 @@
 """Utilities to draw nodes on a webpage.
 
-Inspired by WebVoyager...
+Heavily inspired by [WebVoyager](https://github.com/MinorJerry/WebVoyager).
 """
 
 # TODO (lemeb): Finish documentation
@@ -24,9 +24,9 @@ NodeInputClick = list[tuple[DOMNode, bool, bool]]
 def _bbox_to_dict(
     bb: tuple[float | int, float | int, float | int, float | int],
 ) -> dict[str, int]:
-    """Convert a bounding box to a dictionary.
+    """Convert a bounding box to a dictionary to pass to `mark_page.js`.
 
-    Essentially convert:
+    Essentially converts:
 
     `[808, 11, 102, 15]` to
 
@@ -37,12 +37,6 @@ def _bbox_to_dict(
 
     Returns:
         The bounding box as a dictionary.
-
-    Raises:
-        ValueError: If the bounding box is not of length 4, or if
-            Playwright's page is not initialized.
-        TimeoutError: If the nodes cannot be drawn on the page after
-            10 attempts
     """
     return {
         "left": int(bb[0]),
@@ -80,9 +74,9 @@ def draw_nodes(
             raise ValueError(msg)
         rect_object = {"rects": [_bbox_to_dict(item)]}
         bboxes.append((rect_object, i))
-    # Get this file folder
-    folder = Path(__file__).parent
-    with Path.open(Path(f"{folder}/mark_page.js")) as f:
+
+    # Load and run the script
+    with Path.open(Path(__file__).parent / "mark_page.js") as f:
         mark_page_script = f.read()
     page.pw_page.evaluate(mark_page_script)
     attempts = 2 if chaos else 10
@@ -107,17 +101,17 @@ def draw_nodes(
         raise TimeoutError(msg)
 
 
-def get_input_click_nodes(
+def _get_input_click_nodes(
     inputs: dict[int, DOMNode], clickables: dict[int, DOMNode]
 ) -> NodeInputClick:
-    """Get the input and clickable nodes from a page.
+    """Convert input and clickable nodes to a list that is easier to process.
 
     Args:
         inputs: The input nodes.
         clickables: The clickable nodes.
 
     Returns:
-        NodeInputClick: The input and clickable nodes.
+        NodeInputClick: A tuple of the form `(node, is_input, is_clickable)`.
     """
     all_nodes: NodeInputClick = []
     for k in inputs.keys() | clickables.keys():

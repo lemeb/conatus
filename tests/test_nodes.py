@@ -22,7 +22,7 @@ from conatus.utils.browser.dom.nodes import DOMNode
 from conatus.utils.browser.dom.processed import ProcessedDOM
 from conatus.utils.browser.post_processing.draw import (
     NodeInputClick,
-    get_input_click_nodes,
+    _get_input_click_nodes,
     html_description_for_llm,
 )
 
@@ -215,7 +215,7 @@ def inputtypes_com_input_click_nodes(
     inputtypes_com_input_elements: dict[int, DOMNode],
     inputtypes_com_clickable_elements: dict[int, DOMNode],
 ) -> NodeInputClick:
-    return get_input_click_nodes(
+    return _get_input_click_nodes(
         inputtypes_com_input_elements, inputtypes_com_clickable_elements
     )
 
