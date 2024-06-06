@@ -211,7 +211,7 @@ def get_codeblock_members() -> list[tuple[list[str], type]]:  # noqa: C901
             logger.error(msg)
             raise TypeError(msg)
         if cl.__doc__:
-            logger.debug(cl)
+            # logger.debug(cl) # noqa: ERA001
             doc_split = cl.__doc__.split("\n", 1)
             docstrings.append(doc_split[1] if len(doc_split) > 1 else "")
             validated_members.append(cl)
@@ -219,8 +219,10 @@ def get_codeblock_members() -> list[tuple[list[str], type]]:  # noqa: C901
             # Skip built-in and inherited methods
             if is_inherited_method(cl, name) or name.startswith("__"):
                 continue
-            # Skip if not a function or method
-            if not isinstance(member, types.MethodType | types.FunctionType):
+            # Skip if not a function or method or property
+            if not isinstance(
+                member, types.MethodType | types.FunctionType | property
+            ):
                 continue
             if member.__doc__:
                 doc_split = member.__doc__.split("\n", 1)
@@ -246,7 +248,12 @@ def get_codeblock_members() -> list[tuple[list[str], type]]:  # noqa: C901
 
 # This retrieves all methods/properties that have a docstring.
 member_codeblocks = get_codeblock_members()
-str_for_members = [str(m[1].__qualname__) for m in member_codeblocks]
+str_for_members: list[str] = []
+for _, member in member_codeblocks:
+    if isinstance(member, property):
+        str_for_members.append(f"{member.fget.__qualname__}")
+    else:
+        str_for_members.append(member.__qualname__)
 
 
 # Note the use of `__qualname__`, makes for pretty output

@@ -548,7 +548,9 @@ class ChromeDOM(BaseModel):
         )
 
         dom = _example_chrome_dom()
-        assert dom.document.title == "Example Domain"
+        dom_document = dom.document
+        title_idx = dom.document.title
+        assert dom.strings[title_idx]  == "Example Domain"
         ```
 
         Returns:
@@ -568,10 +570,10 @@ class ChromeDOM(BaseModel):
 
         ```python
         from conatus.utils.browser.processing.dom import (
-            _example_chrome_dom
+            _example_chrome_dom_inputtypes
         )
 
-        dom = _example_chrome_dom()
+        dom = _example_chrome_dom_inputtypes()
         assert len(dom.node_data.nodeName) == 198
         ```
 
@@ -752,7 +754,7 @@ class ChromeDOM(BaseModel):
             _example_chrome_dom
         )
         dom = _example_chrome_dom()
-        assert dom.page_url(dom) == "https://example.com/"
+        assert dom.page_url == "https://example.com/"
         ```
 
         Returns:
