@@ -251,7 +251,9 @@ member_codeblocks = get_codeblock_members()
 str_for_members: list[str] = []
 for _, member in member_codeblocks:
     if isinstance(member, property):
-        str_for_members.append(f"{member.fget.__qualname__}")
+        fget = member.fget
+        assert fget is not None, "Property has no getter."
+        str_for_members.append(f"{fget.__qualname__}")
     else:
         str_for_members.append(member.__qualname__)
 
