@@ -50,6 +50,8 @@ class ProcessedDOM(BaseModel):
         width = 1100
         processed_dom = ProcessedDOM.from_chrome_dom(chrome_dom, width)
         assert processed_dom.page_title == "Example Domain"
+        assert len(processed_dom.input_elements) == 2
+        assert len(processed_dom.clickable_elements) == 6
         ```
 
         Args:

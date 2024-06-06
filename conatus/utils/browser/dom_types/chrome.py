@@ -886,6 +886,17 @@ class ChromeDOM(BaseModel):
     def process_nodes(self, width: float) -> list[DOMNode]:
         """Process the nodes of the Chrome DOM to a list of DOMNode objects.
 
+        ```python
+        from conatus.utils.browser.processing.dom import (
+            _example_chrome_dom,
+        )
+
+        dom = _example_chrome_dom()
+        width = 1100
+        nodes = dom.process_nodes(width)
+        assert len(nodes) == 198
+        ```
+
         Args:
             width: The width of the page. We need it to calculate the bounds
                 of the nodes.
