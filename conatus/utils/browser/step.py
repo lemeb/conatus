@@ -23,7 +23,6 @@ from conatus.utils.browser.dom_types.chrome import ChromeDOM
 from conatus.utils.browser.dom_types.nodes import DOMNode
 from conatus.utils.browser.processing.dom import (
     create_all_dom_nodes,
-    get_page_title,
     get_page_url,
 )
 from conatus.utils.browser.processing.screenshot import get_screenshots
@@ -66,7 +65,7 @@ class Step(BaseModel):
         step_n = last_step_n + 1
         s_shot, s_shot_b64 = get_screenshots(pw_page)
         dom = ChromeDOM.from_session(cdp_session)
-        title = get_page_title(dom)
+        title = dom.page_title
         url = get_page_url(dom)
         width = pw_page.evaluate("window.screen.width")
         nodes, input_elements, clickable_elements, elements_count = (

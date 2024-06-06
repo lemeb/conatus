@@ -74,27 +74,6 @@ def _example_chrome_dom_inputtypes() -> ChromeDOM:
 #############################################
 
 
-def get_page_title(dom: ChromeDOM) -> str:
-    """Get the title of the page.
-
-    ```python
-    from conatus.utils.browser.processing.dom import (
-        _example_chrome_dom, get_page_title
-    )
-
-    dom = _example_chrome_dom()
-    assert get_page_title(dom) == "Example Domain"
-    ```
-
-    Args:
-        dom (conatus.utils.browser.dom_types.chrome.ChromeDOM): DOM of the page.
-
-    Returns:
-        str: Title of the page.
-    """
-    return dom.strings[dom.documents[0].title]
-
-
 def get_page_url(dom: ChromeDOM) -> str:
     """Get the URL of the page.
 

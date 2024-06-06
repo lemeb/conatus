@@ -565,3 +565,21 @@ class ChromeDOM(BaseModel):
         else:
             snapshot = path_or_json
         return ChromeDOM.from_snapshot(snapshot)
+
+    @property
+    def page_title(self) -> str:
+        """Get the title of the page.
+
+        ```python
+        from conatus.utils.browser.processing.dom import (
+            _example_chrome_dom
+        )
+
+        dom = _example_chrome_dom()
+        assert dom.page_title == "Example Domain"
+        ```
+
+        Returns:
+            str: Title of the page.
+        """
+        return self.strings[self.documents[0].title]
