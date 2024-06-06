@@ -35,7 +35,6 @@ of `DOMNode`s is as follows:
 # class.
 # CTUS-26
 
-import os
 from pathlib import Path
 
 from conatus.utils.browser.dom_types.chrome import (
@@ -48,7 +47,7 @@ from conatus.utils.browser.dom_types.html_elements import (
     CLICKABLE_ELEMENTS,
     INPUT_ELEMENTS,
 )
-from conatus.utils.browser.dom_types.nodes import BoundsType, DOMNode, NodeRef
+from conatus.utils.browser.dom_types.nodes import BoundsType, DOMNode
 
 #############################################
 # Acquire the ChromeDOM                     #
@@ -174,137 +173,6 @@ def _get_dom_categories(
     return dom_strings, document, dom_layout, dom_nodes
 
 
-def _create_dom_nodes(  # noqa: PLR0913, C901
-    # DEVELOPER NOTES
-    # TODO (lemeb): Maybe it makes sense to create a class for these arguments
-    # and pass that instead. Not sure.
-    # CTUS-7
-    # We could split this function into smaller functions, but
-    # I'm not sure if that would make it more readable.
-    dom_node_data: ChromeDOMNodeData,
-    dom_layout: ChromeDOMLayout,
-    dom_strings: list[str],
-    layout_node_index: dict[int, int],
-    input_value_node_index: dict[int, int],
-    device_pixel_ratio: float,
-    parent_node: DOMNode | None = None,
-    index: int = 0,
-    root_bounds: BoundsType = (0, 0, 0, 0),
-) -> tuple[list[DOMNode], DOMNode]:
-    """Create DOM nodes.
-
-    Args:
-        dom_node_data: Nodes in the DOM.
-        dom_layout: Layout of the DOM.
-        dom_strings: Strings in the DOM.
-        layout_node_index: Flipped index of the node index.
-        input_value_node_index: Flipped index of the input value.
-        device_pixel_ratio: Device pixel ratio of the page.
-        parent_node: Parent node of the DOM node. Defaults to None.
-        index: Index of the DOM node. Defaults to 0.
-        root_bounds: Bounds of the root node. Defaults to (0, 0, 0, 0).
-
-    Returns:
-        A tuple containing the following:
-            - `nodes`: List of DOM nodes.
-            - `node`: DOM node.
-    """
-    nodes = []
-    bounds: BoundsType | None = None
-    center, input_value = None, None
-    is_clickable, option_selected, input_checked = False, False, False
-
-    node_type = dom_node_data.nodeType[index]
-    node_name = dom_strings[dom_node_data.nodeName[index]].lower()
-    node_value = (
-        dom_strings[dom_node_data.nodeValue[index]].strip()
-        if dom_node_data.nodeValue[index] >= 0
-        else None
-    )
-    attributes: dict[str, str] = {}
-    attrs = dom_node_data.attributes[index]
-    for att1, att2 in zip(attrs[::2], attrs[1::2], strict=False):
-        attributes[dom_strings[att1]] = dom_strings[att2]
-    identifying_attributes = {
-        k: v
-        for k, v in attributes.items()
-        if k in ["id", "class", "name", "type", "value"]
-    }
-    if index in layout_node_index:
-        bounds_tmp = dom_layout.bounds[layout_node_index[index]]
-        bs = [int(b / device_pixel_ratio) for b in bounds_tmp]
-        bounds = bs[0], bs[1], bs[2], bs[3]
-        if index == 0:
-            root_bounds = bounds
-        center = (
-            int(bounds[0] + bounds[2] / 2),
-            int(bounds[1] + bounds[3] / 2),
-        )
-    if index in dom_node_data.isClickable.index:
-        is_clickable = True
-    if index in input_value_node_index:
-        v = dom_node_data.inputValue.value[input_value_node_index[index]]
-        input_value = dom_strings[v] if v >= 0 else ""
-    if index in dom_node_data.optionSelected.index:
-        option_selected = True
-    if index in dom_node_data.inputChecked.index:
-        input_checked = True
-
-    node = DOMNode(
-        index=index,
-        parent_node=parent_node,
-        node_type=node_type,
-        node_name=node_name,
-        node_value=node_value,
-        attributes=attributes,
-        identifying_attributes=identifying_attributes,
-        bounds=bounds,
-        center=center,
-        input_value=input_value,
-        input_checked=input_checked,
-        is_clickable=is_clickable,
-        option_selected=option_selected,
-        children=[],
-        llm_id=None,
-        node_ref=NodeRef(
-            id=attributes.get("id"),
-            href=attributes.get("href"),
-            class_name=attributes.get("class"),
-            type=attributes.get("type"),
-            bounds=bounds,
-            center=center,
-            onclick=attributes.get("onclick"),
-        ),
-    )
-    if parent_node:
-        parent_node.children.append(node)
-    nodes.append(node)
-
-    child_indices = [
-        i
-        for i, parent in enumerate(dom_node_data.parentIndex)
-        if parent == index
-    ]
-    for child_index in child_indices:
-        child_nodes, _ = _create_dom_nodes(
-            dom_node_data,
-            dom_layout,
-            dom_strings,
-            layout_node_index,
-            input_value_node_index,
-            device_pixel_ratio,
-            parent_node=node,
-            index=child_index,
-            root_bounds=root_bounds,
-        )
-        nodes.extend(child_nodes)
-
-    if os.getenv("TEST_CHAOS_REMOVE_BOUNDS") == "1":
-        node.bounds = None
-        node.center = None
-    return nodes, node
-
-
 def create_all_dom_nodes(
     dom: ChromeDOM, width: float
 ) -> tuple[list[DOMNode], dict[int, DOMNode], dict[int, DOMNode], int]:
@@ -343,17 +211,8 @@ def create_all_dom_nodes(
         ValueError: If the root node bounds is None.
     """
     dom_strings, _, dom_layout, dom_nodes = _get_dom_categories(dom)
-    device_pixel_ratio = dom.get_device_pixel_ratio(width)
-    layout_node_index = dom_layout.get_flipped_index()
-    input_value_node_index = dom_nodes.get_flipped_index()
-    nodes, root_node = _create_dom_nodes(
-        dom_nodes,
-        dom_layout,
-        dom_strings,
-        layout_node_index,
-        input_value_node_index,
-        device_pixel_ratio,
-    )
+    nodes = dom.process_nodes(width)
+    root_node = nodes[0]
     if root_node.bounds is None:
         err = "Root node bounds is None."
         raise ValueError(err)
