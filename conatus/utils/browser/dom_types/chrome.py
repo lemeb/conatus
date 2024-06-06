@@ -600,3 +600,31 @@ class ChromeDOM(BaseModel):
             str: URL of the page.
         """
         return self.strings[self.documents[0].documentURL]
+
+    def get_device_pixel_ratio(self, width: float) -> float:
+        """Get the device pixel ratio of the page.
+
+        The device pixel ratio is the ratio between two types of pixels: CSS
+        pixels and device pixels. Playwright knows the device pixels, and the
+        Chrome DOM snapshot knows the CSS pixels. By reconciling the two, we
+        can get the device pixel ratio.
+
+        ```python
+        from conatus.utils.browser.processing.dom import (
+            _example_chrome_dom,
+        )
+
+        dom = _example_chrome_dom()
+        width = 1100
+        assert dom.get_device_pixel_ratio(width) == 2.0
+        ```
+
+        Args:
+            width: The actual width of the page (generally obtained by
+                Playwright's Page object). Will work with an int.
+
+        Returns:
+            float: Device pixel ratio of the page.
+        """
+        screen_bounds = self.documents[0].layout.bounds[0]
+        return int(screen_bounds[2]) / width

@@ -74,41 +74,6 @@ def _example_chrome_dom_inputtypes() -> ChromeDOM:
 #############################################
 
 
-def get_device_pixel_ratio(width: float, dom_layout: ChromeDOMLayout) -> float:
-    """Get the device pixel ratio of the page.
-
-    The device pixel ratio is the ratio between two types of pixels: CSS pixels
-    and device pixels. Playwright knows the device pixels, and the Chrome DOM
-    snapshot knows the CSS pixels. By reconciling the two, we can get the
-    device pixel ratio.
-
-    ```python
-    from conatus.utils.browser.processing.dom import (
-        _example_chrome_dom, get_device_pixel_ratio
-    )
-
-    dom = _example_chrome_dom()
-    width = 1100
-    dom_layout = dom.documents[0].layout
-    assert get_device_pixel_ratio(width, dom_layout) == 2.0
-    ```
-
-    Args:
-        width: The actual width of the page (generally obtained by Playwright's
-            Page object).
-        dom_layout: Layout of the DOM, which will contain the screen bounds as
-            laid out in the DOM.
-
-    Returns:
-        float: Device pixel ratio of the page.
-
-    Raises:
-        TypeError: If the height of the screen bounds is not an integer.
-    """
-    screen_bounds = dom_layout.bounds[0]
-    return int(screen_bounds[2]) / width
-
-
 def _get_interactive_elements(
     node: DOMNode, root_bounds: BoundsType
 ) -> tuple[dict[int, DOMNode], dict[int, DOMNode], int]:
@@ -457,7 +422,7 @@ def create_all_dom_nodes(
         ValueError: If the root node bounds is None.
     """
     dom_strings, _, dom_layout, dom_nodes = _get_dom_categories(dom)
-    device_pixel_ratio = get_device_pixel_ratio(width, dom_layout)
+    device_pixel_ratio = dom.get_device_pixel_ratio(width)
     layout_node_index = _flip_layout_node_index(dom_layout)
     input_value_node_index = _flip_input_value_index(dom_nodes)
     nodes, root_node = _create_dom_nodes(
