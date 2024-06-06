@@ -31,7 +31,7 @@ of `DOMNode`s is as follows:
 
 """
 
-# TODO (lemeb): Implement `get_page_title` and `get_page_url` in the `Browser`
+# TODO (lemeb): Implement `age_title` and `get_page_url` in the `Browser`
 # class.
 # CTUS-26
 
@@ -72,26 +72,6 @@ def _example_chrome_dom_inputtypes() -> ChromeDOM:
 #############################################
 # Get DOM elements                          #
 #############################################
-
-
-def get_page_url(dom: ChromeDOM) -> str:
-    """Get the URL of the page.
-
-    ```python
-    from conatus.utils.browser.processing.dom import (
-        _example_chrome_dom, get_page_url
-    )
-    dom = _example_chrome_dom()
-    assert get_page_url(dom) == "https://example.com/"
-    ```
-
-    Args:
-        dom (conatus.utils.browser.dom_types.chrome.ChromeDOM): DOM of the page.
-
-    Returns:
-        str: URL of the page.
-    """
-    return dom.strings[dom.documents[0].documentURL]
 
 
 def get_device_pixel_ratio(width: float, dom_layout: ChromeDOMLayout) -> float:

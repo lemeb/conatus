@@ -583,3 +583,20 @@ class ChromeDOM(BaseModel):
             str: Title of the page.
         """
         return self.strings[self.documents[0].title]
+
+    @property
+    def page_url(self) -> str:
+        """Get the URL of the page.
+
+        ```python
+        from conatus.utils.browser.processing.dom import (
+            _example_chrome_dom
+        )
+        dom = _example_chrome_dom()
+        assert dom.page_url(dom) == "https://example.com/"
+        ```
+
+        Returns:
+            str: URL of the page.
+        """
+        return self.strings[self.documents[0].documentURL]
