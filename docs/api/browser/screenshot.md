@@ -1,1 +1,1 @@
-::: conatus.utils.browser.processing.screenshot
+::: conatus.utils.browser.post_processing.screenshot
