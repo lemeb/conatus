@@ -292,9 +292,6 @@ class ChromeDOMLayout(BaseModel):
         To make it easier to traverse the DOM, we flip the index. Here, the
         flipped index would be `{0: 0, 2: 1}`.
 
-        Args:
-            dom_layout: Layout of the DOM.
-
         Returns:
             dict[int, int]: Flipped index of the node index.
         """
@@ -431,9 +428,6 @@ class ChromeDOMNodeData(BaseModel):
 
         To make it easier to traverse the DOM, we flip the index. So, the
         flipped index would be: `{101: 0, 184: 1}`.
-
-        Args:
-            dom_nodes: Nodes in the DOM.
 
         Returns:
             dict[int, int]: Flipped index of the input value.
