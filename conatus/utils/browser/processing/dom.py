@@ -316,7 +316,6 @@ def create_all_dom_nodes(
             Page object).
 
     ```python
-    import logging
     from conatus.utils.browser.processing.dom import create_all_dom_nodes
     from conatus.utils.browser.processing.dom import (
         _example_chrome_dom_inputtypes
