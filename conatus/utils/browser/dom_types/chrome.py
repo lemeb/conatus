@@ -533,6 +533,8 @@ class ChromeDOM(BaseModel):
     strings: list[str]
     snapshot: dict[str, Any]
 
+    # TODO (lemeb): We only use the first document. Should we be more flexible?
+    # CTUS-24
     @property
     def document(self) -> ChromeDOMDocument:
         """Get the document of the Chrome DOM.

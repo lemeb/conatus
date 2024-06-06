@@ -39,9 +39,6 @@ from pathlib import Path
 
 from conatus.utils.browser.dom_types.chrome import (
     ChromeDOM,
-    ChromeDOMDocument,
-    ChromeDOMLayout,
-    ChromeDOMNodeData,
 )
 from conatus.utils.browser.dom_types.html_elements import (
     CLICKABLE_ELEMENTS,
@@ -147,32 +144,6 @@ def _rec_find_interactive_elements(
 #############################################
 
 
-def _get_dom_categories(
-    dom: ChromeDOM,
-) -> tuple[list[str], ChromeDOMDocument, ChromeDOMLayout, ChromeDOMNodeData]:
-    """From a 'raw' Chrome snapshot, get the different categories of the DOM.
-
-    Args:
-        dom (conatus.utils.browser.dom_types.chrome.ChromeDOM): DOM of the page.
-
-    Returns:
-        A tuple containing the following:
-            - `dom_strings`: Strings in the DOM.
-            - `document`: Document of the DOM.
-            - `dom_layout`: Layout of the DOM.
-            - `dom_nodes`: Nodes in the DOM.
-
-    """
-    # TODO (lemeb): We only use the first document. Should we be more flexible?
-    # CTUS-24
-
-    dom_strings: list[str] = dom.strings
-    document: ChromeDOMDocument = dom.document
-    dom_layout: ChromeDOMLayout = document.layout
-    dom_nodes: ChromeDOMNodeData = document.nodes
-    return dom_strings, document, dom_layout, dom_nodes
-
-
 def create_all_dom_nodes(
     dom: ChromeDOM, width: float
 ) -> tuple[list[DOMNode], dict[int, DOMNode], dict[int, DOMNode], int]:
@@ -210,7 +181,6 @@ def create_all_dom_nodes(
     Raises:
         ValueError: If the root node bounds is None.
     """
-    dom_strings, _, dom_layout, dom_nodes = _get_dom_categories(dom)
     nodes = dom.process_nodes(width)
     root_node = nodes[0]
     if root_node.bounds is None:
