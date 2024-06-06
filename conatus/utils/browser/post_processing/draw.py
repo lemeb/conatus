@@ -1,15 +1,25 @@
-"""Utilities to draw nodes on a webpage.
+"""🎨 Utilities to draw boxes on a webpage.
 
-Heavily inspired by [WebVoyager](https://github.com/MinorJerry/WebVoyager).
+**Annotated screenshots help the LLM think**. We have observed that an optimal
+approach to get LLMs to navigate the web efficiently is to give them annotated
+screenshots. These screenshots feature a box, with a number, around every part
+of the page that the LLM can act upon: input elements and clickable elements.
+
+* In practice, such screenshots will look like this:
+  ![How the DOM is processed](../../img/screenshot_annotated.png)
+
+## Additional references
+
+* [**WebVoyager**](https://github.com/MinorJerry/WebVoyager), a heavy
+  inspiration for this module.
 """
-
-# TODO (lemeb): Finish documentation
-# CTUS-12
 
 import json
 import logging
 import time
 from pathlib import Path
+
+from playwright.sync_api._generated import Page as PWPage
 
 from conatus.utils.browser.dom.nodes import DOMNode
 from conatus.utils.browser.page import Page
@@ -46,14 +56,25 @@ def _bbox_to_dict(
     }
 
 
-def draw_nodes(
+def _load_mark_page_script(pw_page: PWPage) -> None:
+    """Loads the script on Playwright page."""
+    # Load and run the script
+    with Path.open(Path(__file__).parent / "mark_page.js") as f:
+        mark_page_script = f.read()
+    pw_page.evaluate(mark_page_script)
+
+
+def draw_boxes(
     page: Page, all_nodes: NodeInputClick, *, chaos: bool = False
 ) -> None:
-    """Draws the nodes on the page.
+    """Draw the boxes on the page.
+
+    The drawing is performed in the background. When a new page is loaded,
+    the boxes will disappear.
 
     Args:
         page: The page to draw on.
-        all_nodes: The nodes to draw, in the format of
+        all_nodes: The nodes for which boxes will be drawn, in the format of
             `[(node, is_input, is_clickable), ...]`.
         chaos: Whether to artificially crash the drawing. Here for
             testing. Defaults to False.
@@ -75,10 +96,7 @@ def draw_nodes(
         rect_object = {"rects": [_bbox_to_dict(item)]}
         bboxes.append((rect_object, i))
 
-    # Load and run the script
-    with Path.open(Path(__file__).parent / "mark_page.js") as f:
-        mark_page_script = f.read()
-    page.pw_page.evaluate(mark_page_script)
+    _load_mark_page_script(page.pw_page)
     attempts = 2 if chaos else 10
     j = 0
     for i in range(attempts):  # pragma: no branch
@@ -99,6 +117,19 @@ def draw_nodes(
         msg = "We couldn't draw the nodes on the page."
         logger.error(msg)
         raise TimeoutError(msg)
+
+
+def undraw_boxes(page: Page) -> None:
+    """Undraw any boxes that have been drawn on the page.
+
+    Args:
+        page: The page to draw on.
+
+    Returns:
+        None
+    """
+    _load_mark_page_script(page.pw_page)
+    page.pw_page.evaluate("unmarkPage()")
 
 
 def _get_input_click_nodes(
@@ -128,6 +159,10 @@ def _get_input_click_nodes(
         elif node_click:  # pragma: no branch
             all_nodes.append((node_click, False, True))
     return all_nodes
+
+
+# TODO (lemeb): What is this doing here?
+# CTUS-30
 
 
 def html_description_for_llm(all_nodes: NodeInputClick) -> str:
