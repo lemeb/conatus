@@ -28,6 +28,8 @@ from conatus.utils.browser.processing.draw import (
     html_description_for_llm,
 )
 
+from .utils import fixtures_folder
+
 logger = logging.getLogger("conatus")
 
 ChromeAllDOMNodesType = tuple[
@@ -39,17 +41,14 @@ ChromeAllDOMNodesType = tuple[
 ##############
 
 
-FIXTURE_FOLDER: Path = Path(__file__).parent / "fixtures"
-
-
 @pytest.fixture()
 def example_com_json_file() -> Path:
-    return FIXTURE_FOLDER / "example.com_dom.json"
+    return fixtures_folder / "example.com_dom.json"
 
 
 @pytest.fixture()
 def example_com_node_repr_file() -> Path:
-    return FIXTURE_FOLDER / "example.com_node_rep.txt"
+    return fixtures_folder / "example.com_node_rep.txt"
 
 
 @pytest.fixture()
@@ -87,7 +86,7 @@ def test_import_dom_from_json_wrong_path() -> None:
 
 def test_import_dom_from_json_not_a_dict() -> None:
     with pytest.raises(TypeError, match="Expected a dictionary"):
-        ChromeDOM.from_json(FIXTURE_FOLDER / "not_a_dict.json")
+        ChromeDOM.from_json(fixtures_folder / "not_a_dict.json")
 
 
 @pytest.fixture()
@@ -145,12 +144,12 @@ def test_dom_node_str(
 
 @pytest.fixture()
 def inputtypes_com_json_file() -> Path:
-    return FIXTURE_FOLDER / "inputtypes.com_dom.json"
+    return fixtures_folder / "inputtypes.com_dom.json"
 
 
 @pytest.fixture()
 def inputtypes_com_description_file() -> Path:
-    return FIXTURE_FOLDER / "inputtypes.com_html_desc_llm.txt"
+    return fixtures_folder / "inputtypes.com_html_desc_llm.txt"
 
 
 @pytest.fixture()
