@@ -72,7 +72,7 @@ class NodeTypeEnum(IntEnum):
 class DOMNode(BaseModel):
     """Node in the DOM.
 
-    **A workhorse for HTML processing:** `DOMNode` is meant to be the primary
+    **🐴 A workhorse for HTML handling:** `DOMNode` is meant to be the primary
     interface for developers who need to manipulate the DOM. It is a tree
     structure that is derived from [`ChromeDOMNodeData`](
     chrome.md#conatus.utils.browser.dom.chrome.ChromeDOMNodeData) and its
@@ -80,10 +80,29 @@ class DOMNode(BaseModel):
 
     ![How the DOM is processed](../../NarrativeSlides/NarrativeSlides.034.jpeg)
 
+    * The `DOMNode` is generally used in conjunction with the[`ProcessedDOM`](
+      processed.md#conatus.utils.browser.dom.processed.ProcessedDOM) class, our
+      other workhorse for DOM handling.
+
     **DOM node ≠ HTML node**: The DOM, as a tree structure, is quite different
     from the HTML. For instance, a tag like `<div>Hi</div>` is represented by
     two nodes in the DOM: one for the `div` tag and one for the text inside it.
     For more information, see the [MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model/Introduction).
+
+    ```python
+    from conatus.utils.browser.dom.nodes import DOMNode, NodeTypeEnum
+    from conatus.utils.browser.dom.fixtures import example_chrome_dom_inputtypes
+
+    inputtypes_dom = example_chrome_dom_inputtypes()
+    width = 1100
+    node: DOMNode = inputtypes_dom.process_nodes(width)[78]
+    assert node.node_name == "div"
+    assert node.is_clickable == False
+    assert node.identifying_attributes["class"] == "header__buttons"
+    assert node.center == (730, 39)
+    assert len(node.children) == 3
+    assert node.node_type == NodeTypeEnum.Element
+    ```
 
     Attributes: Attributes specific to `DOMNode`:
         index: Index of the node in the DOM.
@@ -101,7 +120,7 @@ class DOMNode(BaseModel):
             nodes.md#conatus.utils.browser.dom.nodes.NodeRef)
             representation of the node.
 
-    Attributes: Attributes inherited from `ChromeDOMNodeData`:
+    Attributes: Attributes inherited from `ChromeDOM`:
         node_type: `nodeType` of the node.
             _See [`NodeTypeEnum`](nodes.md#conatus.utils.browser.dom.nodes.NodeTypeEnum)._
         node_name: `nodeName` of the node.
@@ -249,6 +268,20 @@ class NodeRef(BaseModel):
 
     `NodeRef` is used to disambiguate between different nodes in the HTML.
     If needed, we write it as YAML in the recipe folders.
+
+    ```python
+    from conatus.utils.browser.dom.nodes import NodeRef, DOMNode
+    from conatus.utils.browser.dom.fixtures import example_chrome_dom_inputtypes
+
+    inputtypes_dom = example_chrome_dom_inputtypes()
+    width = 1100
+    node: DOMNode = inputtypes_dom.process_nodes(width)[78]
+    node_ref: NodeRef = node.node_ref
+    assert node_ref.id == None
+    assert node_ref.class_name == "header__buttons"
+    assert node_ref.onclick == None
+    # etc.
+    ```
 
     Attributes:
         id: The `id` attribute of the node in the HTML.

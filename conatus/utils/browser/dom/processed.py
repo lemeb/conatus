@@ -1,9 +1,15 @@
 """Processed DOM type.
 
 **🐴 Our DOM workhorse**: As explained on our [`Browser` concept page](
-../../explanation/browser.md), the class you will want to use if you
-want to build actions that leverage the DOM is [`ProcessedDOM`](
-processed.md#conatus.utils.browser.dom.processed.ProcessedDOM).
+../../explanation/browser.md), [`ProcessedDOM`](
+processed.md#conatus.utils.browser.dom.processed.ProcessedDOM) is the class you
+will want to use if you want to build actions that leverage the DOM in its
+entirety.
+
+* The other workhorse is [`DOMNode`](
+  nodes.md#conatus.utils.browser.dom.nodes.DOMNode), which is the class you will
+  want to use if you want to build actions that leverage individual nodes in the
+  DOM.
 
 * This class is not the raw representation of the DOM that we get from Chrome,
   but a cleaned-up version of it.
