@@ -64,9 +64,7 @@ def _load_mark_page_script(pw_page: PWPage) -> None:
     pw_page.evaluate(mark_page_script)
 
 
-def draw_boxes(
-    page: Page, all_nodes: NodeInputClick, *, chaos: bool = False
-) -> None:
+def draw_boxes(page: Page, *, chaos: bool = False) -> None:
     """Draw the boxes on the page.
 
     The drawing is performed in the background. When a new page is loaded,
@@ -74,14 +72,15 @@ def draw_boxes(
 
     Args:
         page: The page to draw on.
-        all_nodes: The nodes for which boxes will be drawn, in the format of
-            `[(node, is_input, is_clickable), ...]`.
         chaos: Whether to artificially crash the drawing. Here for
             testing. Defaults to False.
 
     Returns:
         None
     """
+    all_nodes = _get_input_click_nodes(
+        page.last_step.input_elements, page.last_step.clickable_elements
+    )
     # left, top, width, height
     bboxes_list = [node[0].bounds for node in all_nodes]
 
@@ -130,6 +129,12 @@ def undraw_boxes(page: Page) -> None:
     """
     _load_mark_page_script(page.pw_page)
     page.pw_page.evaluate("unmarkPage()")
+
+
+# TODO (lemeb): Move this method away from post_processing.draw to make it
+# more user-friendly
+# Ideally we put it within `Step`
+# CTUS-32
 
 
 def _get_input_click_nodes(
