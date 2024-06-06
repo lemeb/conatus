@@ -49,14 +49,14 @@ import json
 from pathlib import Path
 
 from conatus.utils.browser import Browser
-from conatus.utils.browser.processing.dom import get_chrome_dom_snapshot
+from conatus.utils.browser.dom_types.chrome import ChromeDOM
 
 url = "https://example.com"
 file_name = "tests/tmp/example.com_dom.json"
 
 browser = Browser()
 browser.goto(url)
-dom = get_chrome_dom_snapshot(browser.b.current_page.cdp_session)
+dom = ChromeDOM.get_snapshot(browser.b.current_page.cdp_session)
 with Path.open(file_name, "w") as f:
     json.dump(dom, f)
 ```
