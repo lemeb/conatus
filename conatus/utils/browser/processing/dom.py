@@ -38,10 +38,6 @@ of `DOMNode`s is as follows:
 import os
 from pathlib import Path
 
-from playwright.sync_api._generated import (
-    CDPSession,
-)
-
 from conatus.utils.browser.dom_types.chrome import (
     ChromeDOM,
     ChromeDOMDocument,
@@ -71,29 +67,6 @@ def _example_chrome_dom_inputtypes() -> ChromeDOM:
     this_directory = Path(__file__).parent
     file = this_directory / "../../../../tests/fixtures/inputtypes.com_dom.json"
     return ChromeDOM.from_json(file)
-
-
-def get_chrome_dom(client: CDPSession) -> ChromeDOM:
-    """Get the Chrome DOM snapshot of the page.
-
-    ```python
-    from conatus.utils.browser import Browser
-    from conatus.utils.browser.processing.dom import get_chrome_dom
-
-    browser = Browser()
-    browser.goto("https://example.com")
-    dom = get_chrome_dom(browser.page.cdp_session)
-    assert dom.strings[dom.documents[0].title] == "Example Domain"
-    ```
-
-    Args:
-        client (playwright.sync_api._generated.CDPSession): CDPSession object.
-
-    Returns:
-        ChromeDOM: Chrome DOM of the page.
-    """
-    snapshot = ChromeDOM.get_snapshot(client)
-    return ChromeDOM.from_snapshot(snapshot)
 
 
 #############################################

@@ -19,10 +19,10 @@ from pydantic import BaseModel
 
 from conatus.utils.browser.artifacts import StepArtifacts
 from conatus.utils.browser.config import BrowserConfig
+from conatus.utils.browser.dom_types.chrome import ChromeDOM
 from conatus.utils.browser.dom_types.nodes import DOMNode
 from conatus.utils.browser.processing.dom import (
     create_all_dom_nodes,
-    get_chrome_dom,
     get_page_title,
     get_page_url,
 )
@@ -65,7 +65,7 @@ class Step(BaseModel):
         """Initialize the step."""
         step_n = last_step_n + 1
         s_shot, s_shot_b64 = get_screenshots(pw_page)
-        dom = get_chrome_dom(cdp_session)
+        dom = ChromeDOM.from_session(cdp_session)
         title = get_page_title(dom)
         url = get_page_url(dom)
         width = pw_page.evaluate("window.screen.width")

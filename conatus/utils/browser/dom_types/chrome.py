@@ -449,6 +449,30 @@ class ChromeDOM(BaseModel):
     snapshot: dict[str, Any]
 
     @staticmethod
+    def from_session(client: CDPSession) -> "ChromeDOM":
+        """Get the Chrome DOM of the page from a CDPSession object.
+
+        ```python
+        from conatus.utils.browser import Browser
+        from conatus.utils.browser.dom_types.chrome import ChromeDOM
+
+        browser = Browser()
+        browser.goto("https://example.com")
+        dom = ChromeDOM.from_session(browser.page.cdp_session)
+        assert dom.strings[dom.documents[0].title] == "Example Domain"
+        ```
+
+        Args:
+            client (playwright.sync_api._generated.CDPSession): CDPSession
+                object.
+
+        Returns:
+            ChromeDOM: Chrome DOM of the page.
+        """
+        snapshot = ChromeDOM.get_snapshot(client)
+        return ChromeDOM.from_snapshot(snapshot)
+
+    @staticmethod
     def get_snapshot(client: CDPSession) -> dict[str, Any]:
         """Get the raw Chrome DOM snapshot of the page.
 
