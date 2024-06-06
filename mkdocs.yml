@@ -82,7 +82,8 @@ nav:
     - Page: api/browser/page.md
     - Step: api/browser/step.md
     - StepArtifacts: api/browser/step_artifact.md
-    - (Nerdy 🤓) Processed DOM: api/browser/nodes.md
-    - (Nerdy 🤓) Raw Chrome DOM: api/browser/chrome.md
-    - (Nerdy 🤓) DOM Processing utilities: api/browser/dom_processing.md
+    - (Nerdy 🤓) Chrome DOM: api/browser/chrome.md
+    - (Nerdy 🤓) Processed DOM: api/browser/processed.md
+    - (Nerdy 🤓) DOM Nodes: api/browser/nodes.md
+    - (Nerdy 🤓) DOM Loading Fixtures: api/browser/fixtures.md
   - Preloaded Recipe Writers: api/preloaded_recipewriters.md

@@ -32,8 +32,8 @@ class ProcessedDOM(BaseModel):
         clickable_elements: Clickable elements in the DOM.
         elements_count: Number of elements that are either clickable or
             inputable in the DOM.
-        title: Title of the web page.
-        url: URL of the web page.
+        page_title: Title of the web page.
+        page_url: URL of the web page.
     """
 
     nodes: list[DOMNode]
