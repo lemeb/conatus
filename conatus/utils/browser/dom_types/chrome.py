@@ -108,7 +108,7 @@ from pydantic import BaseModel
 from conatus.utils.browser.dom_types.nodes import BoundsType, NodeTypeEnum
 
 # Avoiding circular imports
-if typing.TYPE_CHECKING:
+if typing.TYPE_CHECKING:  # pragma: no cover
     from conatus.utils.browser.page import Page
 
 
