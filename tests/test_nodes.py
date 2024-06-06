@@ -263,3 +263,11 @@ def test_html_description_for_llm(
     with Path.open(inputtypes_com_description_file, "r") as f:
         s = f.read()
     assert s == inputtypes_com_html_description_for_llm
+
+
+def test_inner_text_of_nodes(
+    inputtypes_com_dom_nodes_etc: ProcessedDOM,
+) -> None:
+    assert (
+        inputtypes_com_dom_nodes_etc.nodes[6].inner_text == "Input Type Sandbox"
+    )

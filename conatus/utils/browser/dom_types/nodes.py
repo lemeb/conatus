@@ -228,6 +228,7 @@ class DOMNode(BaseModel):
             and y + h > win_upper_bound
         )
 
+    @property
     def inner_text(self) -> str:
         """Get the inner text of the node.
 
@@ -240,7 +241,7 @@ class DOMNode(BaseModel):
         if self.node_type == NodeTypeEnum.Text:
             return self.node_value or ""
 
-        return "".join([child.inner_text() for child in self.children])
+        return "".join([child.inner_text for child in self.children])
 
 
 class NodeRef(BaseModel):
