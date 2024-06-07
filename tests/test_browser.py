@@ -110,7 +110,7 @@ impatient_browser = SimpleBrowser(
 )
 very_impatient_browser = SimpleBrowser(
     headless=True,
-    options={"page": {"hard_timeout": 200, "time_delta": 0.1}},
+    options={"page": {"hard_timeout": 70, "time_delta": 0.05}},
 )
 
 

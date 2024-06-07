@@ -47,6 +47,7 @@ want to retrieve a JSON file like these from an arbitrary webpage, you can do
 this:
 
 ```python
+import logging
 import json
 from pathlib import Path
 
@@ -56,6 +57,8 @@ from conatus.utils.browser.dom.chrome import ChromeDOM
 url = "https://example.com"
 file_name = "tests/tmp/example.com_dom.json"
 
+# Print the cwd
+logging.debug(f"Current working directory: {Path.cwd()}")
 browser = Browser()
 browser.goto(url)
 dom = ChromeDOM.get_snapshot(browser.b.current_page.cdp_session)
