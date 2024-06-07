@@ -408,8 +408,8 @@ def process_heading(heading: dict[str, Any]) -> BaseMdHeading:
     emoji = heading["content"][-1]
     if emoji not in status_map:
         print(
-            f"In {file_name} at line {heading["line_number"]}, the heading "
-            f"content {heading["content"]} does not end w/ a status emoji.",
+            f"In {file_name} at line {heading['line_number']}, the heading "
+            f"content {heading['content']} does not end w/ a status emoji.",
         )
         err_msg = "No emoji detected"
         raise ValueError(err_msg)
