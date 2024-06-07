@@ -70,6 +70,11 @@ clean: # Remove all generated files
 	find . -name "__pycache__" -type d -exec rm -rf {} +
 	find . -name "*.pyc" -type f -delete
 
+.PHONY: spell-check
+spell-check: # Run spell check on all files (experimental)
+	npx cspell lint "**/*.py" --quiet
+	npx cspell lint "**/*.md" --quiet
+
 .PHONY: check
 check: # Run all checks (Mypy then Ruff)
 	mypy --check-untyped-defs --strict . --ignore-missing-imports

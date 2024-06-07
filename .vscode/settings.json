@@ -10,46 +10,6 @@
       "tag:yaml.org,2002:python/name:material.extensions.emoji.twemoji",
       "tag:yaml.org,2002:python/name:pymdownx.superfences.fence_code_format"
     ],
-    "cSpell.words": [
-      "clickables",
-      "crossrefs",
-      "CTUS",
-      "CYOA",
-      "docstrings",
-      "dotenv",
-      "Globot",
-      "inputable",
-      "inputables",
-      "inputtypes",
-      "linenums",
-      "mkdocstrings",
-      "mktestdocs",
-      "pymdownx",
-      "recipefile",
-      "recipein",
-      "recipeout",
-      "recipewriter",
-      "recipewriters",
-      "Rects",
-      "superfences",
-      "UNCLICKABLE",
-      "unmark"
-    ],
-    "cSpell.ignorePaths": [
-      "package-lock.json",
-      "node_modules",
-      "vscode-extension",
-      ".git/objects",
-      ".vscode",
-      ".vscode-insiders",
-      "tests/fixtures",
-      "**/*.json",
-    ],
-    "cSpell.dictionaries": [
-      "en_US",
-      "python",
-      "html"
-    ],
     "python.testing.pytestArgs": [
       "tests"
     ],
