@@ -1,0 +1,58 @@
+{
+    "words": [
+        "Airbyte",
+        "clickables",
+        "crossrefs",
+        "CTUS",
+        "CYOA",
+        "docstrings",
+        "DSLs",
+        "Globot",
+        "inputable",
+        "inputables",
+        "inputtypes",
+        "inspectable",
+        "lemeb",
+        "mkdocstrings",
+        "mktestdocs",
+        "natbot",
+        "pymdownx",
+        "recipefile",
+        "Recipefiles",
+        "recipein",
+        "recipeout",
+        "recipewriter",
+        "recipewriters",
+        "Runfile",
+        "UNCLICKABLE"
+    ],
+    "ignorePaths": [
+        "package-lock.json",
+        "node_modules",
+        "vscode-extension",
+        ".git/objects",
+        ".vscode",
+        ".vscode-insiders",
+        "tests/fixtures",
+        "**/*.json"
+    ],
+    "dictionaries": [
+        "en_US",
+        "python",
+        "html"
+    ],
+    "ignoreWords": [
+        "Dockerfiles",
+        "dotenv",
+        "forex",
+        "funsies",
+        "leaderboard",
+        "levelname",
+        "levelno",
+        "linenums",
+        "Protobuf",
+        "Rects",
+        "superfences",
+        "unmark"
+    ]
+}

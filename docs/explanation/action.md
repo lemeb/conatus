@@ -95,7 +95,7 @@ programming language, and these constructs help us do the job of a compiler.
 `setup()` (and maybe `setup_all()` for all instances of a class)
 
 
-A subtelty is that ActionIn ≠ List[ActionParam]. The reason for it is that we want inputs and outputs to be declarative...
+A subtlety is that ActionIn ≠ List[ActionParam]. The reason for it is that we want inputs and outputs to be declarative...
 
 ActionIn and ActionOut
 

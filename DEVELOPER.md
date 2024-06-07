@@ -36,3 +36,4 @@ We also have a few checks through pre-commit, which you can look at [.pre-commit
 - [ ] Figure out how to split dependencies in ≠ buckets (dev etc)
 - [ ] Stack PRs
 - [ ] Add `make` commands to GitHub Actions
+- [ ] CSpell + VSCode config

@@ -219,7 +219,7 @@ for leaderboard in ["GAIA", "Chatbot Arena"]:
 Because each recipe is suited to different problems, we offer them both. Their internals differ; this is why extending `RecipeWriter` class is important.
 
 
-**👉 For all the recipe writers present out of the box: [conatus.recipewriters: Pre-loaded Recipe Writers refrence](../api/preloaded_recipewriters.md)**
+**👉 For all the recipe writers present out of the box: [conatus.recipewriters: Pre-loaded Recipe Writers reference](../api/preloaded_recipewriters.md)**
 
 **👉 How-Tos with our out-of-the-box recipe writers: [How-To: Make recipes](../how_tos/make_recipes.md)**
 

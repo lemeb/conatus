@@ -34,7 +34,7 @@ While these agents make for quite impressive demos, they have not proven to be u
 
 We'll evaluate these agents against a few different metrics in three buckets: trustworthiness, performance, and cost. We'll also try, as much as we can, to focus on the design of these CYOA agents, rather than the underlying LLMs they leverage, since these LLMs will change and improve over time, but the overall design will not.
 
-To make things more concrete, we'll take a real-world use case: the **California Reporting Project**. In California, [since 2019](https://www.sandiego.gov/police/data-transparency/mandated-disclosures/sb16-sb1421-ab748), police departments have to disclose any documents related to Officer-Involved Shootings (or OIS). But, since the departments themselves have the responsibility of publicising these documents, they end up scattered across many different websites. (There are 700 law enforcement agencies in California.) The California Reporting Project aims at collecting all of these documents in a single source of truth. To do that, they would need to scrape hundreds of government websites on a frequent (e.g. daily) basis.
+To make things more concrete, we'll take a real-world use case: the **California Reporting Project**. In California, [since 2019](https://www.sandiego.gov/police/data-transparency/mandated-disclosures/sb16-sb1421-ab748), police departments have to disclose any documents related to Officer-Involved Shootings (or OIS). But, since the departments themselves have the responsibility of publicizing these documents, they end up scattered across many different websites. (There are 700 law enforcement agencies in California.) The California Reporting Project aims at collecting all of these documents in a single source of truth. To do that, they would need to scrape hundreds of government websites on a frequent (e.g. daily) basis.
 
 Writing and maintaining 700 scrapers is a tall order, to say the least. This is where AI agents, in theory, could help. How do they fare on our three aforementioned categories: trustworthiness, performance, and cost?
 
@@ -50,7 +50,7 @@ It should be obvious why, for such a use case, trustworthiness is critical for t
 
 Once again, here, we're trying to think about performance irrespectively of the performance of the underlying LLM.
 
-* **Ability to take on complex tasks.** CYOA agents are designed to mimic human behavior, and can thus only execute a sequence of actions. This means they don’t handle things like loops or control flow. This is very problematic for the Califoria Reporting Project. Scraping government websites involves loops almost every timeXXXX
+* **Ability to take on complex tasks.** CYOA agents are designed to mimic human behavior, and can thus only execute a sequence of actions. This means they don’t handle things like loops or control flow. This is very problematic for the California Reporting Project. Scraping government websites involves loops almost every timeXXXX
 * **Speed.**
 
 #### Cost 🪫
@@ -93,7 +93,7 @@ Thirdly, **bigger and better code-generating models might in fact create new pro
 
 #### Performance 🚧
 
-Secondly, **code-generating agents, like CYOA agents, are inefficient**. Take the example of web browsing. Code that is intended to scrape and crawl websites usually consists of hundreds of lines or more. Large parts of that code are boilerplate and unoptimized, not to mention unsafe. And because the first pass of code is often rife with error, the process of correcting it through trial and error becomes long and costly.
+Secondly, **code-generating agents, like CYOA agents, are inefficient**. Take the example of web browsing. Code that is intended to scrape and crawl websites usually consists of hundreds of lines or more. Large parts of that code are boilerplate and un-optimized, not to mention unsafe. And because the first pass of code is often rife with error, the process of correcting it through trial and error becomes long and costly.
 
 #### Cost 🪫
 

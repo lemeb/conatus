@@ -107,19 +107,19 @@ def draw_boxes(page: Page, *, chaos: bool = False) -> None:
     all_nodes = _get_input_click_nodes(
         page.last_step.input_elements, page.last_step.clickable_elements
     )
-    # left, top, width, height
-    bboxes_list = [node[0].bounds for node in all_nodes]
+    # Bounding boxes: left, top, width, height
+    b_boxes_list = [node[0].bounds for node in all_nodes]
 
-    bboxes: list[tuple[dict[str, list[dict[str, int]]], int]] = []
-    for i, item in enumerate(bboxes_list):
+    b_boxes: list[tuple[dict[str, list[dict[str, int]]], int]] = []
+    for i, item in enumerate(b_boxes_list):
         if item is None or len(item) != 4:  # noqa: PLR2004 # pragma: no cover
             # This is is dependent on the Playwright page being initialized
             # correctly, and therefore is hard to test.
-            msg = f"We have a problem with our bboxes list:{bboxes_list}"
+            msg = f"We have a problem with our b_boxes list:{b_boxes_list}"
             logger.error(msg)
             raise ValueError(msg)
         rect_object = {"rects": [_bbox_to_dict(item)]}
-        bboxes.append((rect_object, i))
+        b_boxes.append((rect_object, i))
 
     _load_mark_page_script(page.pw_page)
     attempts = 2 if chaos else 10
@@ -131,7 +131,7 @@ def draw_boxes(page: Page, *, chaos: bool = False) -> None:
             if chaos:
                 page.pw_page.evaluate("chaos()")
             page.pw_page.evaluate("unmarkPage()")
-            page.pw_page.evaluate(f"boundBoxIter({json.dumps(bboxes)})")
+            page.pw_page.evaluate(f"boundBoxIter({json.dumps(b_boxes)})")
             break
         except Exception as e:  # noqa: BLE001
             # May be loading...

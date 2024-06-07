@@ -15,7 +15,7 @@ logging_map = {
 class CustomFormatter(logging.Formatter):
     """Our custom formatter.
 
-    Adds a few colors and opiniated settings. That's sort of it!
+    Adds a few colors and opinionated settings. That's sort of it!
     """
 
     grey: str = "\033[97;40m"

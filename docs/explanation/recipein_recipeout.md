@@ -18,7 +18,7 @@ Five formats:
 4. table
 5. file
 
-You have `check` which can be called at the beginnign of the function (like Airbyte, to check the connection to the IO is alive, and potentially reduce latency)
+You have `check` which can be called at the beginning of the function (like Airbyte, to check the connection to the IO is alive, and potentially reduce latency)
 
 First, `process` (basically convert the object to the five formats)
 

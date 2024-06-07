@@ -20,7 +20,7 @@ Some remarks about generation time, hashing, etc. Maybe? For disambiguation?
 
 ## How do you execute it? 🚧
 
-`executor` is the most imporant part. parameters depends based on the executor.
+`executor` is the most important part. parameters depends based on the executor.
 
 `type` is the mandatory field here.
 

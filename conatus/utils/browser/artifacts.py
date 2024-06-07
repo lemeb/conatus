@@ -7,6 +7,9 @@ In detail: this class is used in conjunction to the [`Step`](
 step.md#conatus.utils.browser.step.Step) class. Each time a step is executed,
 the artifacts are saved in the `StepArtifacts` object.
 
+As a reminder:
+![Browser hierarchy](../../NarrativeSlides/NarrativeSlides.032.jpeg)
+
 XXXXX SAVING STUFF
 XXXXX WHAT ABOUT THE DOM?
 """

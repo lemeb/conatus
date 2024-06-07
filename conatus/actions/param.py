@@ -177,7 +177,7 @@ class ActionIn(BaseModel):
     def validate_inputs(self) -> None:
         """Validate the inputs.
 
-        The validation heavy-lifing is done in the private `_validate` method.
+        The validation heavy-lifting is done in the private `_validate` method.
         This method is just a wrapper around it.
         """
         self._validate([], self.values)
@@ -189,7 +189,7 @@ class ActionIn(BaseModel):
     ) -> None:
         """Add the inputs for the action and validate them.
 
-        The validation heavy-lifing is done in the private `_validate` method.
+        The validation heavy-lifting is done in the private `_validate` method.
 
         Args:
             args: The positional arguments to the action.

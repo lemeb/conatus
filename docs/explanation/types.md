@@ -9,7 +9,7 @@ For instance, `Browser` cannot be an output.
 
 Types:
 - `Serializable`
-- `Filable`
+- `File-able`
 
 HTML -> STR: so we attempt_cast().
 We track types during execution and at write time.
