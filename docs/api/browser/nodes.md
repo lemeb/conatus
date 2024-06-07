@@ -5,3 +5,4 @@
         - DOMNode
         - NodeRef
         - NodeTypeEnum
+        - BoundsType
