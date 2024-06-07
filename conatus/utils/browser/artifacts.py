@@ -11,6 +11,7 @@ As a reminder:
 ![Browser hierarchy](../../NarrativeSlides/NarrativeSlides.032.jpeg)
 
 XXXXX SAVING STUFF
+
 XXXXX WHAT ABOUT THE DOM?
 """
 
