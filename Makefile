@@ -28,9 +28,6 @@ ACTIVATE_COMMAND := source .venv/bin/activate
 
 .PHONY: .playwright-install
 .playwright-install: .check-venv # Install playwright and its dependencies
-	# if ubuntu
-	OS=$(shell lsb_release -si) && \
-	if [ "$$OS" == "Ubuntu" ]; then make .ubuntu-playwright-deps; fi && \
 	${ACTIVATE_COMMAND} && \
 	echo $${VIRTUAL_ENV} && \
 	playwright install --with-deps || \
@@ -84,6 +81,7 @@ check: # Run all checks (Mypy then Ruff)
 
 .PHONY: check-strict
 check-strict: # Run all checks, but taking into account missing imports
+	${ACTIVATE_COMMAND} && \
 	mypy --check-untyped-defs --strict .
 
 .PHONY: .check-dotenv
@@ -93,17 +91,18 @@ check-strict: # Run all checks, but taking into account missing imports
 
 .PHONY: test
 test: # Run tests, except browser automation and API calls
-	export PYTHONPATH=.
+	${ACTIVATE_COMMAND} && \
 	pytest -k "not test_browser"
 
 .PHONY: test-verbose
 test-verbose: # Run tests, except browser automation and API calls (verbose)
-	export PYTHONPATH=.
+	${ACTIVATE_COMMAND} && \
 	pytest --log-cli-level=2 -k "not test_browser and not test_doc" -s -vv
 
 .PHONY: test-all
 test-all: .check-dotenv # Run all tests (needs .env file)
-	coverage run -m pytest --log-cli-level=2
+	${ACTIVATE_COMMAND} && \
+	coverage run -m pytest --log-cli-level=2 && \
 	coverage html
 
 .PHONY: docs
@@ -112,5 +111,6 @@ docs:
 
 .PHONY: doc
 doc:
-	python -m docs.doc_coverage
+	${ACTIVATE_COMMAND} && \
+	python -m docs.doc_coverage && \
 	mkdocs build
