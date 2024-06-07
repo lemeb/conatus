@@ -76,14 +76,16 @@ nav:
   - Browser internals:
     - BrowserConfig: api/browser/config.md
     - FullBrowser: api/browser/full.md
-    - Box-drawing utilities: api/browser/draw.md
-    - Screenshot utilities: api/browser/screenshot.md
     - BrowserContext: api/browser/context.md
     - Page: api/browser/page.md
     - Step: api/browser/step.md
     - StepArtifacts: api/browser/step_artifact.md
-    - Processed DOM: api/browser/processed.md
-    - DOM Nodes: api/browser/nodes.md
-    - (Nerdy 🤓) Chrome DOM: api/browser/chrome.md
-    - (Nerdy 🤓) DOM Loading Fixtures: api/browser/fixtures.md
+    - DOM processing:
+      - Processed DOM: api/browser/processed.md
+      - DOM Nodes: api/browser/nodes.md
+      - (Nerdy 🤓) Chrome DOM: api/browser/chrome.md
+      - (Nerdy 🤓) DOM Loading Fixtures: api/browser/fixtures.md
+    - Post-processing:
+      - Box-drawing utilities: api/browser/draw.md
+      - Screenshot utilities: api/browser/screenshot.md
   - Preloaded Recipe Writers: api/preloaded_recipewriters.md
