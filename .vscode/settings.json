@@ -11,11 +11,10 @@
       "tag:yaml.org,2002:python/name:pymdownx.superfences.fence_code_format"
     ],
     "cSpell.words": [
-      "bboxes",
       "clickables",
       "crossrefs",
       "CTUS",
-      "describedby",
+      "CYOA",
       "docstrings",
       "dotenv",
       "Globot",
@@ -43,7 +42,13 @@
       ".git/objects",
       ".vscode",
       ".vscode-insiders",
-      "tests/fixtures"
+      "tests/fixtures",
+      "**/*.json",
+    ],
+    "cSpell.dictionaries": [
+      "en_US",
+      "python",
+      "html"
     ],
     "python.testing.pytestArgs": [
       "tests"

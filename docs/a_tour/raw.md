@@ -28,7 +28,7 @@ I want to get a table of all the trending repositories on GitHub. I want the tab
 """
 
 blank_arl_recipe = ARLRecipe()
-github_repo_recipe = blank_arl_recipe.autowrite(
+github_repo_recipe = blank_arl_recipe.auto_write(
 	task=task,
 	actions=[
         AllBrowserActions,
@@ -40,7 +40,7 @@ github_repo_recipe = blank_arl_recipe.autowrite(
 ```
 ```
 Writing the recipe...
-Recipe succesfully written.
+Recipe successfully written.
 Recipe saved to disk in 'recipes/github-trending'. The entry point is 'code.arl'
 ```
 
@@ -152,7 +152,7 @@ Task, Actions, Variables, History (Actions + Messages), State
 
 #### Active Actions and Passive Actions 🪫
 
-(Note: For those familiar, yes, this is a loose reimplementation of a reinforcement learning loop.)
+(Note: For those familiar, yes, this is a loose re-implementation of a reinforcement learning loop.)
 
 For now, you must pass the actions you want the LLM to use.
 
