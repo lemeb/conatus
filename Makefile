@@ -77,8 +77,9 @@ spell-check: # Run spell check on all files (experimental)
 
 .PHONY: check
 check: # Run all checks (Mypy then Ruff)
-	mypy --check-untyped-defs --strict . --ignore-missing-imports
-	ruff check .
+	make .check-venv && \
+	mypy --check-untyped-defs --strict . --ignore-missing-imports && \
+	ruff check . && \
 	ruff format .
 
 .PHONY: check-strict
