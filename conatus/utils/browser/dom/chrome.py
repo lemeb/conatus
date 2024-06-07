@@ -64,7 +64,7 @@ logging.debug(f"Files in the current directory: {list(Path.cwd().iterdir())}")
 browser = Browser()
 browser.goto(url)
 dom = ChromeDOM.get_snapshot(browser.b.current_page.cdp_session)
-with Path.open(file_name, "w") as f:
+with open(file_name, "w") as f:
     json.dump(dom, f)
 ```
 
