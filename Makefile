@@ -1,5 +1,6 @@
 SHELL := /bin/bash # Let's ensure consistent shell behavior
 ACTIVATE_COMMAND := source .venv/bin/activate
+ROOT_DIR := $(shell git rev-parse --show-toplevel)
 
 .PHONY: .pip # Check that pip is installed
 .pip:
@@ -75,6 +76,7 @@ spell-check: # Run spell check on all files (experimental)
 .PHONY: check
 check: # Run all checks (Mypy then Ruff)
 	${ACTIVATE_COMMAND} && \
+	cd ${ROOT_DIR} && \
 	mypy --check-untyped-defs --strict . --ignore-missing-imports && \
 	ruff check . && \
 	ruff format .
@@ -82,6 +84,7 @@ check: # Run all checks (Mypy then Ruff)
 .PHONY: check-strict
 check-strict: # Run all checks, but taking into account missing imports
 	${ACTIVATE_COMMAND} && \
+	cd ${ROOT_DIR} && \
 	mypy --check-untyped-defs --strict .
 
 .PHONY: .check-dotenv
@@ -92,16 +95,19 @@ check-strict: # Run all checks, but taking into account missing imports
 .PHONY: test
 test: # Run tests, except browser automation and API calls
 	${ACTIVATE_COMMAND} && \
+	cd ${ROOT_DIR} && \
 	pytest -k "not test_browser"
 
 .PHONY: test-verbose
 test-verbose: # Run tests, except browser automation and API calls (verbose)
 	${ACTIVATE_COMMAND} && \
+	cd ${ROOT_DIR} && \
 	pytest --log-cli-level=2 -k "not test_browser and not test_doc" -s -vv
 
 .PHONY: test-all
 test-all: .check-dotenv # Run all tests (needs .env file)
 	${ACTIVATE_COMMAND} && \
+	cd ${ROOT_DIR} && \
 	coverage run -m pytest --log-cli-level=2 && \
 	coverage html
 
@@ -112,5 +118,6 @@ docs:
 .PHONY: doc
 doc:
 	${ACTIVATE_COMMAND} && \
+	cd ${ROOT_DIR} && \
 	python -m docs.doc_coverage && \
 	mkdocs build
