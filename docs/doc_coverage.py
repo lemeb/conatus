@@ -337,7 +337,7 @@ def print_scores(
         if file_name:
             print(f"File: {file_name}")
         print(
-            f"+{"-" * (length_col)}+-----------+----------+----------+",
+            f"+{'-' * (length_col)}+-----------+----------+----------+",
         )
         header = "Heading (Level)"
         print(
@@ -345,7 +345,7 @@ def print_scores(
             f"| Valid (%) | Complete | Partial  |",
         )
         print(
-            f"+{"-" * (length_col)}+-----------+----------+----------+",
+            f"+{'-' * (length_col)}+-----------+----------+----------+",
         )
 
     for node in tree:
@@ -386,7 +386,7 @@ def print_scores(
 
     if level == 0:
         print(
-            f"+{"-" * (length_col)}+-----------+----------+----------+",
+            f"+{'-' * (length_col)}+-----------+----------+----------+",
         )
         header = "Total"
         v = int(sum([node.valid_score for node in tree]) / len(tree) * 100)
@@ -399,7 +399,7 @@ def print_scores(
             f"{p:<8} |",
         )
         print(
-            f"+{"-" * (length_col)}+-----------+----------+----------+",
+            f"+{'-' * (length_col)}+-----------+----------+----------+",
         )
 
 
