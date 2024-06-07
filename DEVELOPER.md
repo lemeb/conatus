@@ -37,3 +37,4 @@ We also have a few checks through pre-commit, which you can look at [.pre-commit
 - [ ] Stack PRs
 - [ ] Add `make` commands to GitHub Actions
 - [ ] CSpell + VSCode config
+- [ ] `.env`
