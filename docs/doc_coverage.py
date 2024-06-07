@@ -341,7 +341,7 @@ def print_scores(
         )
         header = "Heading (Level)"
         print(
-            f"| {header}{" " * (length_col - len(header) - 2)} "
+            f"| {header}{' ' * (length_col - len(header) - 2)} "
             f"| Valid (%) | Complete | Partial  |",
         )
         print(
@@ -393,7 +393,7 @@ def print_scores(
         c = int(sum([node.complete_score for node in tree]) / len(tree) * 100)
         p = int(sum([node.partial_score for node in tree]) / len(tree) * 100)
         print(
-            f"| {header}{" " * (length_col - 2 - len(header))} | "
+            f"| {header}{' ' * (length_col - 2 - len(header))} | "
             f"{v:<9} | "
             f"{c:<8} | "
             f"{p:<8} |",
