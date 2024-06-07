@@ -59,6 +59,8 @@ file_name = "tests/tmp/example.com_dom.json"
 
 # Print the cwd
 logging.debug(f"Current working directory: {Path.cwd()}")
+# Lists the files in the current directory
+logging.debug(f"Files in the current directory: {list(Path.cwd().iterdir())}")
 browser = Browser()
 browser.goto(url)
 dom = ChromeDOM.get_snapshot(browser.b.current_page.cdp_session)
