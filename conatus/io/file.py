@@ -108,12 +108,7 @@ class FileWriter(BaseModel):
             file_name: The name of the file to write to.
             output_type: The type of output. Defaults to `OutputType.LOG`.
         """
-        if isinstance(data, bytes | str):
-            content = data
-        elif isinstance(data, BytesIO | StringIO):
-            content = data.read()
-        else:  # In case of bytearray or memoryview
-            content = bytes(data)
+        content = data.read() if isinstance(data, BytesIO | StringIO) else data
         mode = "w" if isinstance(data, str | StringIO) else "wb"
         folder = (
             self.log_folder

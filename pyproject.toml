@@ -87,6 +87,12 @@ ignore = [
 # pytest.fixture -- no parentheses
 fixture-parentheses = false
 
+[tool.ruff.lint.pylint]
+# We allow for up to 10 arguments per function...
+max-args = 10
+# But still keep the default (3 positional arguments max)
+max-positional-args = 3
+
 [tool.pyright]
 venvPath = "."
 venv = ".venv"

@@ -346,3 +346,8 @@ def test_express_action_from_other_action_class_with_wrong_class() -> None:
         @make_action(from_action=CustomAction)  # type: ignore[arg-type]
         def test_action(a: int, b: str) -> str:  # pragma: no branch
             return f"{a} {b}"  # pragma: no cover
+
+    with pytest.raises(
+        UnboundLocalError, match="cannot access local variable 'test_action'"
+    ):
+        test_action(1, "2")  # pyright: ignore[reportPossiblyUnboundVariable]
