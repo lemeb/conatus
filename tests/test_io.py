@@ -96,7 +96,7 @@ def test_write_file_bytearray() -> None:
     """Test writing a file."""
     random_name = f"test_bytearray{secrets.token_urlsafe(3)}.txt"
     data = bytearray(b"Hello world")
-    recurring_writer.write(data, random_name)
+    recurring_writer.write(bytes(data), random_name)
     assert (recurring_writer.run_folder / "log" / random_name).exists()
 
 
@@ -104,5 +104,5 @@ def test_write_file_memoryview() -> None:
     """Test writing a file."""
     random_name = f"test_memoryview{secrets.token_urlsafe(3)}.txt"
     data = memoryview(b"Hello world")
-    recurring_writer.write(data, random_name)
+    recurring_writer.write(bytes(data), random_name)
     assert (recurring_writer.run_folder / "log" / random_name).exists()

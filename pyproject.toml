@@ -83,6 +83,10 @@ ignore = [
 # Using print is the point of this script...
 "docs/doc_coverage.py" = ["T201"]
 
+[tool.ruff.lint.flake8-pytest-style]
+# pytest.fixture -- no parentheses
+fixture-parentheses = false
+
 [tool.pyright]
 venvPath = "."
 venv = ".venv"
