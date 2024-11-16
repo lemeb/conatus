@@ -54,21 +54,21 @@ class NodeTypeEnum(IntEnum):
     The descriptions below are taken from the MDN Web Docs.
     """
 
-    Element: int = 1
+    Element = 1
     """An Element node like `<p>` or `<div>`."""
-    Attribute: int = 2
+    Attribute = 2
     """An Attribute of an Element."""
-    Text: int = 3
+    Text = 3
     """The actual Text inside an Element or Attr."""
-    Cdata_section: int = 4
+    Cdata_section = 4
     """A CDATASection, such as `<!CDATA[[ … ]]>` (It's for unescaped text.)"""
-    Comment: int = 8
+    Comment = 8
     """A Comment node."""
-    Document: int = 9
+    Document = 9
     """A Document node."""
-    Document_type: int = 10
+    Document_type = 10
     """A DocumentType node, such as `<!DOCTYPE html>`."""
-    Document_fragment: int = 11
+    Document_fragment = 11
     """A DocumentFragment node."""
 
 
