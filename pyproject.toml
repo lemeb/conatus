@@ -86,6 +86,7 @@ ignore = [
 [tool.pyright]
 venvPath = "."
 venv = ".venv"
+exclude = ["scratch"]
 
 [tool.ruff.lint.pydocstyle]
 # I personally prefer numpy, but as of May 2024, Ruff
@@ -97,7 +98,7 @@ convention = "google"
 testpaths = ["tests"]
 
 [tool.mypy]
-# Ignoring docs artifacts
+# Ignoring docs artifacts as well as scratch, which is git-ignored
 exclude = ["build", "site", "scratch"]
 
 # nest_asyncio doesn't have type hints and is not maintained
