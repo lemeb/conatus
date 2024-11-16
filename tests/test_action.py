@@ -14,13 +14,13 @@ def test_action_param() -> None:
     """Test the ActionParam class."""
     action_param = ActionParam(
         name="test",
-        type=str,
+        type_=str,
         required=True,
         implicit=False,
         description="This is a test.",
     )
     assert action_param.name == "test"
-    assert isinstance(action_param, str)
+    assert action_param.type_ is str
     assert action_param.required
     assert not action_param.implicit
     assert action_param.description == "This is a test."
@@ -30,7 +30,7 @@ def test_passing_action_param() -> None:
     """Create a simple Action object where input == output."""
     action_param = ActionParam(
         name="a_string",
-        type=str,
+        type_=str,
         required=True,
         implicit=False,
         description="I'm just a string!",
@@ -49,14 +49,14 @@ def test_passing_action_param_as_list() -> None:
     """Create a simple Action object with 2 inputs."""
     action_param = ActionParam(
         name="a_string",
-        type=str,
+        type_=str,
         required=True,
         implicit=False,
         description="I'm just a string!",
     )
     action_param2 = ActionParam(
         name="an_int",
-        type=int,
+        type_=int,
         required=False,
         implicit=True,
         description="I'm just an int!",
@@ -75,14 +75,14 @@ def test_failing_action_because_same_params_in() -> None:
     """An Action should have distinct input parameters."""
     action_param = ActionParam(
         name="param",
-        type=str,
+        type_=str,
         required=True,
         implicit=False,
         description="This is a param.",
     )
     action_param2 = ActionParam(
         name="param",
-        type=int,
+        type_=int,
         required=False,
         implicit=True,
         description="Different param, same name",
@@ -99,14 +99,14 @@ def test_failing_action_because_same_params_out() -> None:
     """An Action should have distinct output parameters."""
     action_param = ActionParam(
         name="param",
-        type=str,
+        type_=str,
         required=True,
         implicit=False,
         description="This is a param.",
     )
     action_param2 = ActionParam(
         name="param",
-        type=int,
+        type_=int,
         required=False,
         implicit=True,
         description="Different param, same name",
@@ -163,7 +163,7 @@ def test_action_mismatch_inputs_1() -> None:
     """
     action_param = ActionParam(
         name="a_string",
-        type=str,
+        type_=str,
         required=True,
         implicit=False,
         description="I'm just a string!",
@@ -188,7 +188,7 @@ def test_action_mismatch_inputs_2() -> None:
     """
     action_param = ActionParam(
         name="a_string",
-        type=str,
+        type_=str,
         required=True,
         implicit=False,
         description="I'm just a string!",
@@ -211,7 +211,7 @@ def test_action_mismatch_inputs_3() -> None:
     """
     action_param = ActionParam(
         name="a_string",
-        type=str,
+        type_=str,
         required=True,
         implicit=False,
         description="I'm just a string!",
@@ -234,7 +234,7 @@ def test_action_mismatch_inputs_4() -> None:
     """
     action_param = ActionParam(
         name="a_string",
-        type=str,
+        type_=str,
         required=True,
         implicit=False,
         description="I'm just a string!",
@@ -257,7 +257,7 @@ def test_action_mismatch_inputs_5() -> None:
     """
     action_param = ActionParam(
         name="a_string",
-        type=str,
+        type_=str,
         required=True,
         implicit=False,
         description="I'm just a string!",
@@ -290,11 +290,11 @@ def test_express_action_from_other_action_class() -> None:
         pythonic_name: str = "custom_action"
         inputs: ActionIn = ActionIn(
             [
-                ActionParam(name="a", type=int),
-                ActionParam(name="b", type=str),
+                ActionParam(name="a", type_=int),
+                ActionParam(name="b", type_=str),
             ]
         )
-        outputs: ActionOut = ActionOut([ActionParam(name="result", type=str)])
+        outputs: ActionOut = ActionOut([ActionParam(name="result", type_=str)])
 
     @make_action(from_action=CustomAction)
     def test_action(a: int, b: str) -> str:
@@ -308,7 +308,7 @@ def test_express_action_from_other_action_class_with_wrong_input() -> None:
 
     @make_action(from_action=BaseAction)
     def test_action(a: int, b: str, c: int) -> None:
-        pass  # pragma: no cover
+        _ = (a, b, c)
 
     with pytest.raises(ActionParamValidationError, match="Missing required"):
         logger.debug(test_action(1, "2"))  # pyright: ignore[reportCallIssue]
@@ -318,7 +318,8 @@ def test_express_action_from_other_action_class_with_wrong_output() -> None:
     """Test the make_action function with a custom action class."""
 
     @make_action(from_action=BaseAction)
-    def test_action(a: int, b: str) -> str:  # noqa: ARG001
+    def test_action(a: int, b: str) -> str:
+        _ = b
         return a  # type: ignore[return-value] # pyright: ignore[reportReturnType]
 
     with pytest.raises(
@@ -334,11 +335,11 @@ def test_express_action_from_other_action_class_with_wrong_class() -> None:
         pythonic_name: str = "custom_action"
         inputs: ActionIn = ActionIn(
             [
-                ActionParam(name="a", type=int),
-                ActionParam(name="b", type=str),
+                ActionParam(name="a", type_=int),
+                ActionParam(name="b", type_=str),
             ]
         )
-        outputs: ActionOut = ActionOut([ActionParam(name="result", type=str)])
+        outputs: ActionOut = ActionOut([ActionParam(name="result", type_=str)])
 
     with pytest.raises(TypeError, match="must be a subclass of BaseAction"):
 

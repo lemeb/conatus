@@ -30,7 +30,8 @@ class ActionParam(BaseModel):
 
     Attributes:
         name: The name of the parameter.
-        type: The type of the parameter.
+        type_: The type of the parameter. (We use `type_` to disambiguate
+            from Python's built-in `type`.)
         required: Whether the parameter is required or not.
         implicit: Whether the parameter will be hidden from view
             to the end user or AI agents.
@@ -38,7 +39,7 @@ class ActionParam(BaseModel):
     """
 
     name: str
-    type: type
+    type_: type
     required: bool = True
     implicit: bool = False
     description: str = ""
@@ -100,10 +101,10 @@ class ActionIn(BaseModel):
             # We let the charade go on until we reach the limit of the inputs
             if len(values) >= len(self.inputs):
                 break
-            if not isinstance(arg, self.inputs[arg_i].type):
+            if not isinstance(arg, self.inputs[arg_i].type_):
                 msg = (
                     f"Parameter {self.inputs[arg_i].name} must be of "
-                    f"type {self.inputs[arg_i].type}."
+                    f"type {self.inputs[arg_i].type_}."
                 )
                 logger.error(msg)
                 raise ActionParamValidationError(msg)
@@ -157,13 +158,12 @@ class ActionIn(BaseModel):
                 if not param.implicit:
                     values[param.name] = None
             else:
-                if not isinstance(keyword_args[param.name], param.type):
+                if not isinstance(keyword_args[param.name], param.type_):
                     msg = (
-                        f"Parameter {param.name} must be of type {param.type}."
+                        f"Parameter {param.name} must be of type {param.type_}."
                     )
                     logger.error(msg)
                     raise ActionParamValidationError(msg)
-                    continue
                 values[param.name] = keyword_args[param.name]
         extra_params = set(keyword_args.keys()) - {
             param.name for param in self.inputs
@@ -280,7 +280,7 @@ class ActionOut(BaseModel):
             `outputs`. This might change in the future.
         """
         expected_types_in_order: list[type] = [
-            param.type for param in self.outputs
+            param.type_ for param in self.outputs
         ]
         inferred_types_in_order: list[type] = [type(res)]
         if isinstance(res, dict) and len(self.outputs) > 1:

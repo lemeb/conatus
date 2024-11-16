@@ -154,6 +154,7 @@ class BaseAction(BaseModel):
         Returns:
             The outputs of the action.
         """
+        _ = inputs  # Just to access the variable and suppress pyright's warning
         raise NotImplementedError
 
 
@@ -200,7 +201,7 @@ def generate_execute_wrapper(
         pythonic_name: str = func.__name__
         inputs: ActionIn = ActionIn(
             [
-                ActionParam(name=name, type=type_)
+                ActionParam(name=name, type_=type_)
                 for name, type_ in args_and_types.items()
                 if name != "return"
             ]
@@ -209,7 +210,7 @@ def generate_execute_wrapper(
         if return_type is None:
             return_type = type(None)
         outputs: ActionOut = ActionOut(
-            [ActionParam(name="result", type=return_type)]
+            [ActionParam(name="result", type_=return_type)]
         )
 
         def execute(self, inputs: ActionIn) -> ActionOut:
@@ -256,16 +257,16 @@ def make_action(
             pythonic_name: str = "custom_action"
             inputs: ActionIn = ActionIn(
                 [
-                    ActionParam(name="a", type=int),
-                    ActionParam(name="b", type=str),
+                    ActionParam(name="a", type_=int),
+                    ActionParam(name="b", type_=str),
                 ]
             )
             outputs: ActionOut = ActionOut(
-                [ActionParam(name="result", type=str)]
+                [ActionParam(name="result", type_=str)]
             )
             def execute(self, inputs: ActionIn) -> ActionOut:
                 return ActionOut(
-                    [ActionParam(name="result", type=str)]
+                    [ActionParam(name="result", type_=str)]
                 )
         @make_action(from_action=CustomAction)
         def test_action(a: int, b: str) -> str:

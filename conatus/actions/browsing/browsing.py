@@ -19,7 +19,7 @@ class StartBrowser(BaseAction):
     pythonic_name: str = "start_browser"
     inputs: ActionIn = ActionIn()
     outputs: ActionOut = ActionOut(
-        ActionParam(name="browser", type=SimpleBrowser)
+        ActionParam(name="browser", type_=SimpleBrowser)
     )
 
     def execute(self, inputs: ActionIn) -> ActionOut:
