@@ -36,17 +36,17 @@ logger = logging.getLogger("conatus")
 ##############
 
 
-@pytest.fixture()
+@pytest.fixture
 def example_com_json_file() -> Path:
     return fixtures_folder / "example.com_dom.json"
 
 
-@pytest.fixture()
+@pytest.fixture
 def example_com_node_repr_file() -> Path:
     return fixtures_folder / "example.com_node_rep.txt"
 
 
-@pytest.fixture()
+@pytest.fixture
 def example_com_sample_node_str(example_com_node_repr_file: Path) -> str:
     s = ""
     with Path.open(example_com_node_repr_file, "r") as f:
@@ -55,12 +55,12 @@ def example_com_sample_node_str(example_com_node_repr_file: Path) -> str:
     return s[:-1]
 
 
-@pytest.fixture()
+@pytest.fixture
 def example_com_sample_node_repr() -> str:
     return "<meta>"
 
 
-@pytest.fixture()
+@pytest.fixture
 def example_com_json_width() -> int:
     return 1100
 
@@ -84,26 +84,26 @@ def test_import_dom_from_json_not_a_dict() -> None:
         ChromeDOM.from_json(fixtures_folder / "not_a_dict.json")
 
 
-@pytest.fixture()
+@pytest.fixture
 def example_com_dom(example_com_json_file: Path) -> ChromeDOM:
     return ChromeDOM.from_json(example_com_json_file)
 
 
-@pytest.fixture()
+@pytest.fixture
 def example_com_dom_nodes_etc(
     example_com_dom: ChromeDOM, example_com_json_width: float
 ) -> ProcessedDOM:
     return ProcessedDOM.from_chrome_dom(example_com_dom, example_com_json_width)
 
 
-@pytest.fixture()
+@pytest.fixture
 def example_com_dom_nodes(
     example_com_dom_nodes_etc: ProcessedDOM,
 ) -> list[DOMNode]:
     return example_com_dom_nodes_etc.nodes
 
 
-@pytest.fixture()
+@pytest.fixture
 def example_com_dom_sample_node(
     example_com_dom_nodes: list[DOMNode],
 ) -> DOMNode:
@@ -129,22 +129,22 @@ def test_dom_node_str(
 ##############
 
 
-@pytest.fixture()
+@pytest.fixture
 def inputtypes_com_json_file() -> Path:
     return fixtures_folder / "inputtypes.com_dom.json"
 
 
-@pytest.fixture()
+@pytest.fixture
 def inputtypes_com_description_file() -> Path:
     return fixtures_folder / "inputtypes.com_html_desc_llm.txt"
 
 
-@pytest.fixture()
+@pytest.fixture
 def inputtypes_com_json_width() -> int:
     return 1100
 
 
-@pytest.fixture()
+@pytest.fixture
 def inputtypes_com_dom(inputtypes_com_json_file: Path) -> ChromeDOM:
     return ChromeDOM.from_json(inputtypes_com_json_file)
 
@@ -161,7 +161,7 @@ def test_conversion_to_dom_nodes(
     assert processed_dom.elements_count == 6  # noqa: PLR2004
 
 
-@pytest.fixture()
+@pytest.fixture
 def inputtypes_input_element_data() -> tuple[int, dict[str, str]]:
     return 5, {
         "id": "1716389868932-isRequired",
@@ -170,17 +170,17 @@ def inputtypes_input_element_data() -> tuple[int, dict[str, str]]:
     }
 
 
-@pytest.fixture()
+@pytest.fixture
 def inputtypes_clickable_element_data() -> tuple[int, dict[str, str]]:
     return 4, {"class": "button input-item__submit-button", "type": "submit"}
 
 
-@pytest.fixture()
+@pytest.fixture
 def inputtypes_element_count() -> int:
     return 6
 
 
-@pytest.fixture()
+@pytest.fixture
 def inputtypes_com_dom_nodes_etc(
     inputtypes_com_dom: ChromeDOM, inputtypes_com_json_width: float
 ) -> ProcessedDOM:
@@ -189,28 +189,28 @@ def inputtypes_com_dom_nodes_etc(
     )
 
 
-@pytest.fixture()
+@pytest.fixture
 def inputtypes_com_input_elements(
     inputtypes_com_dom_nodes_etc: ProcessedDOM,
 ) -> dict[int, DOMNode]:
     return inputtypes_com_dom_nodes_etc.input_elements
 
 
-@pytest.fixture()
+@pytest.fixture
 def inputtypes_com_clickable_elements(
     inputtypes_com_dom_nodes_etc: ProcessedDOM,
 ) -> dict[int, DOMNode]:
     return inputtypes_com_dom_nodes_etc.clickable_elements
 
 
-@pytest.fixture()
+@pytest.fixture
 def inputtypes_com_elements_count(
     inputtypes_com_dom_nodes_etc: ProcessedDOM,
 ) -> int:
     return inputtypes_com_dom_nodes_etc.elements_count
 
 
-@pytest.fixture()
+@pytest.fixture
 def inputtypes_com_input_click_nodes(
     inputtypes_com_input_elements: dict[int, DOMNode],
     inputtypes_com_clickable_elements: dict[int, DOMNode],
@@ -220,7 +220,7 @@ def inputtypes_com_input_click_nodes(
     )
 
 
-@pytest.fixture()
+@pytest.fixture
 def inputtypes_com_html_description_for_llm(
     inputtypes_com_input_click_nodes: NodeInputClick,
 ) -> str:

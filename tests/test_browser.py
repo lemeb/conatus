@@ -24,7 +24,7 @@ test_url = "https://example.com/"
 test_url_with_inputs = "https://inputtypes.com/"
 
 
-@pytest.fixture()
+@pytest.fixture
 def test_url_that_takes_time() -> str:
     url = os.environ.get("TEST_URL_THAT_TAKES_TIME")
     if url is None:  # pragma: no cover
@@ -42,7 +42,7 @@ full_browser = FullBrowser(
 simple_browser = SimpleBrowser(headless=True)
 
 
-@pytest.fixture()
+@pytest.fixture
 def full_browser_current_page() -> Page:
     return full_browser.current_page
 
@@ -188,7 +188,7 @@ def test_browser_goto_with_inputs_checked() -> None:
     p.locator('input[type="checkbox"]').click()
 
 
-@pytest.fixture()
+@pytest.fixture
 def test_browser_new_context() -> BrowserContext:
     pw = full_browser.pw
     instance = full_browser.instance

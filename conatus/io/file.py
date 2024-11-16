@@ -49,7 +49,7 @@ class FileWriter(BaseModel):
         base_folder = Path.cwd() / "runs"
         return base_folder, timestamp
 
-    def __init__(  # noqa: PLR0913
+    def __init__(
         # It's fine to have more than 5 arguments
         self,
         base_folder: Path | None = None,

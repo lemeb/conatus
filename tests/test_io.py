@@ -12,7 +12,7 @@ from conatus.io.file import FileWriter
 from .utils import recurring_writer, runs_base_folder
 
 
-@pytest.fixture()
+@pytest.fixture
 def runs_test_other_folder() -> Path:
     return Path(__file__).parent / "tmp" / "runs" / "other" / "log"
 

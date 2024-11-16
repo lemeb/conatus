@@ -20,7 +20,7 @@ def test_action_param() -> None:
         description="This is a test.",
     )
     assert action_param.name == "test"
-    assert action_param.type == str
+    assert isinstance(action_param, str)
     assert action_param.required
     assert not action_param.implicit
     assert action_param.description == "This is a test."
@@ -307,7 +307,7 @@ def test_express_action_from_other_action_class_with_wrong_input() -> None:
     """Test the make_action function with a custom action class."""
 
     @make_action(from_action=BaseAction)
-    def test_action(a: int, b: str, c: int) -> None:  # noqa: ARG001
+    def test_action(a: int, b: str, c: int) -> None:
         pass  # pragma: no cover
 
     with pytest.raises(ActionParamValidationError, match="Missing required"):

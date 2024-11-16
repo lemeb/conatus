@@ -21,7 +21,7 @@ from conatus.utils.browser.config import BrowserConfig
 logger = logging.getLogger("conatus")
 
 
-@pytest.fixture()
+@pytest.fixture
 def browser_config_dict() -> dict[str, Any]:
     return {
         "headless": True,
@@ -33,7 +33,7 @@ def browser_config_dict() -> dict[str, Any]:
     }
 
 
-@pytest.fixture()
+@pytest.fixture
 def browser_config_dict_full() -> dict[str, Any]:
     run_id = "20240523165243"
     return {
@@ -64,7 +64,7 @@ def browser_config_dict_full() -> dict[str, Any]:
     }
 
 
-@pytest.fixture()
+@pytest.fixture
 def browser_config_missing_key(
     browser_config_dict_full: dict[str, Any],
 ) -> dict[str, Any]:
@@ -73,7 +73,7 @@ def browser_config_missing_key(
     return new_d
 
 
-@pytest.fixture()
+@pytest.fixture
 def browser_config_missing_a_list(
     browser_config_dict_full: dict[str, Any],
 ) -> dict[str, Any]:
@@ -82,7 +82,7 @@ def browser_config_missing_a_list(
     return new_d
 
 
-@pytest.fixture()
+@pytest.fixture
 def browser_config_wrong_arg_type(
     browser_config_dict_full: dict[str, Any],
 ) -> dict[str, Any]:
@@ -91,7 +91,7 @@ def browser_config_wrong_arg_type(
     return new_d
 
 
-@pytest.fixture()
+@pytest.fixture
 def browser_config_wrong_type_in_list(
     browser_config_dict_full: dict[str, Any],
 ) -> dict[str, Any]:
