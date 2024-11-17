@@ -18,7 +18,7 @@ functions:
 * `scroll`: Scroll the page.
 """
 
-# TODO (lemeb): Support popups from a root page in `SimpleBrowser`.
+# TODO(lemeb): Support popups from a root page in `SimpleBrowser`.
 # CTUS-9
 
 from typing import Any

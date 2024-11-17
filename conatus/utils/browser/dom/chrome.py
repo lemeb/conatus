@@ -314,7 +314,7 @@ class ChromeDOMLayout(BaseModel):
         return {v: k for k, v in enumerate(self.nodeIndex)}
 
 
-# TODO (lemeb): Worth reconsidering some of the discarding choices here,
+# TODO(lemeb): Worth reconsidering some of the discarding choices here,
 # in particular backendNodeId and textValue.
 # CTUS-8
 class ChromeDOMNodeData(BaseModel):
@@ -536,7 +536,7 @@ class ChromeDOM(BaseModel):
     strings: list[str]
     snapshot: dict[str, Any]
 
-    # TODO (lemeb): We only use the first document. Should we be more flexible?
+    # TODO(lemeb): We only use the first document. Should we be more flexible?
     # CTUS-24
     @property
     def document(self) -> ChromeDOMDocument:

@@ -8,7 +8,7 @@ This test checks:
 the classes need to be passed manually, but I think I can automate this.)
 """
 
-# TODO (lemeb): Refactor to a more comprehensive module
+# TODO(lemeb): Refactor to a more comprehensive module
 # CTUS-26
 
 import ast
@@ -38,7 +38,7 @@ docs_path: Path = this_directory / ".." / "docs"
 
 all_files = docs_path.glob("**/*.md")
 
-# TODO (lemeb): Fix the files that are excluded.
+# TODO(lemeb): Fix the files that are excluded.
 # CTUS-23
 
 files_to_exclude = [

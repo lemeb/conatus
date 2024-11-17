@@ -117,7 +117,7 @@ def test_browser_soft_timeout(test_url_that_takes_time: str) -> None:
     impatient_browser.goto(test_url_that_takes_time)
 
 
-# TODO (lemeb): Get this test to work properly
+# TODO(lemeb): Get this test to work properly
 # CTUS-33
 # def test_browser_hard_timeout(test_url_that_takes_time: str) -> None:
 #    from playwright._impl._errors import TimeoutError   # noqa: ERA001

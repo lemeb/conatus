@@ -86,7 +86,7 @@ if not hasattr(sys.modules[__name__], "__imported_for_testing__"):
 
 DEFAULT_HEADLESS = True
 
-# TODO (lemeb): Use async api so that it's compatible with Jupyter.
+# TODO(lemeb): Use async api so that it's compatible with Jupyter.
 # CTUS-18
 
 
@@ -117,7 +117,7 @@ class FullBrowser(BaseModel):
         writer: FileWriter | None = None,
         config: BrowserConfig | None = None,
     ) -> None:
-        # TODO (lemeb): Better way to handle options?
+        # TODO(lemeb): Better way to handle options?
         # CTUS-11
         """Initialize the browser.
 

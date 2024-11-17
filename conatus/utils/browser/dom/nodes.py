@@ -38,7 +38,7 @@ from conatus.utils.browser.dom.html_elements import VOID_ELEMENTS
 BoundsType = tuple[int | float, int | float, int | float, int | float]
 """ Bounds of a node, represented as a tuple of 4 integers or floats. """
 
-# TODO (lemeb): Examples for the DOM types classes
+# TODO(lemeb): Examples for the DOM types classes
 # CTUS-25
 
 
@@ -169,11 +169,11 @@ class DOMNode(BaseModel):
     is_clickable: bool
     option_selected: bool
 
-    # TODO (lemeb): Add tag_type and potential other interesting things
+    # TODO(lemeb): Add tag_type and potential other interesting things
     # to the DOMNode for easier processing
     # CTUS-21
 
-    # TODO (lemeb): Change the representation to something more
+    # TODO(lemeb): Change the representation to something more
     # developer-friendly
     # CTUS-20
     def __repr__(self, indent: int = 0) -> str:

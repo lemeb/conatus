@@ -61,7 +61,7 @@ class BrowserContext(BaseModel):
     pages: list[Page]
     config: BrowserConfig
 
-    # TODO (lemeb): add ways to personalize this
+    # TODO(lemeb): add ways to personalize this
     # CTUS-13
     def _init_circumvention_measures(
         self, bc: PWBrowserContext | None = None

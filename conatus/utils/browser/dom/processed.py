@@ -97,7 +97,7 @@ class ProcessedDOM(BaseModel):
     page_title: str
     page_url: str
 
-    # TODO (lemeb): Move this method to `DOMNode`
+    # TODO(lemeb): Move this method to `DOMNode`
     # CTUS-29
 
     @staticmethod
@@ -162,7 +162,7 @@ class ProcessedDOM(BaseModel):
             clickable_elements = {}
         if input_elements is None:
             input_elements = {}
-        # TODO (lemeb): Move the detection of elements to what the ChromeDOM
+        # TODO(lemeb): Move the detection of elements to what the ChromeDOM
         # snapshot actually says.
         # CTUS-5
         clickable = (
@@ -180,7 +180,7 @@ class ProcessedDOM(BaseModel):
         ) and "visibility: hidden" not in node.attributes.get("style", "")
 
         if visible and (clickable or inputable):
-            # TODO (lemeb): Small gap in coverage: could we actually get
+            # TODO(lemeb): Small gap in coverage: could we actually get
             # inputable elements that are not actually clickable?
             # CTUS-6
             # CTUS-14

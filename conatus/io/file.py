@@ -1,6 +1,6 @@
 """WIP: FileWriter class."""
 
-# TODO (lemeb): Finish this
+# TODO(lemeb): Finish this
 # CTUS-16
 
 import datetime
@@ -72,7 +72,7 @@ class FileWriter(BaseModel):
             run_id: The ID of the run. Defaults to a Unix UTC timestamp.
         """
         # First, let's get the fallback base folder and the fallback run_id
-        # TODO (lemeb): Check for weird cases of run_id and base_folder defined
+        # TODO(lemeb): Check for weird cases of run_id and base_folder defined
         # together or separately
         # CTUS-17
         _bf, _rid = self._standard_base_folder()

@@ -31,7 +31,7 @@ configuration values and we can validate them.
 ```
 """
 
-# TODO (lemeb): Redo config so that it is uniform.
+# TODO(lemeb): Redo config so that it is uniform.
 # CTUS-22
 
 from typing import Any

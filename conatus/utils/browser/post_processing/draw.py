@@ -156,7 +156,7 @@ def undraw_boxes(page: Page) -> None:
     page.pw_page.evaluate("unmarkPage()")
 
 
-# TODO (lemeb): Move this method away from post_processing.draw to make it
+# TODO(lemeb): Move this method away from post_processing.draw to make it
 # more user-friendly
 # Ideally we put it within `Step`
 # CTUS-32
@@ -181,7 +181,7 @@ def _get_input_click_nodes(
         # Handling the case where a node is both inputable and clickable
         if node_inp and node_click:
             all_nodes.append((node_inp, True, True))
-        # TODO (lemeb): Find a URL where there are nodes that are inputs
+        # TODO(lemeb): Find a URL where there are nodes that are inputs
         # but are not clickable (is this a thing?)
         # CTUS-14
         elif node_inp:  # pragma: no cover
@@ -191,7 +191,7 @@ def _get_input_click_nodes(
     return all_nodes
 
 
-# TODO (lemeb): What is this doing here?
+# TODO(lemeb): What is this doing here?
 # CTUS-30
 
 

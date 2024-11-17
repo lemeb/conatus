@@ -3,5 +3,5 @@
 XXXXX
 """
 
-# TODO (lemeb): Finish documentation
+# TODO(lemeb): Finish documentation
 # CTUS-15

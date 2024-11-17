@@ -236,6 +236,6 @@ def test_config_browser_full(
     assert not s
 
 
-# TODO (lemeb): More writer tests
+# TODO(lemeb): More writer tests
 # What happens with writer overrides (see utils/browser/browser.py:139)
 # CTUS-18

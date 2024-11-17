@@ -48,7 +48,7 @@ from conatus.utils.browser.step import Step
 logger = logging.getLogger("conatus")
 
 
-# TODO (lemeb): Maybe worth it to move `artifacts` to `BrowserContext`?
+# TODO(lemeb): Maybe worth it to move `artifacts` to `BrowserContext`?
 # CTUS-10
 class Page(BaseModel):
     """Page module.
