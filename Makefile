@@ -112,11 +112,15 @@ test-all: .check-dotenv # Run all tests (needs .env file)
 docs:
 	make doc
 
+.PHONY: md-check
+md-check: .npx # Lints the markdown
+	npx prettier --write --prose-wrap always --print-width 80 docs/**/*.md ./*.md && \
+	npx markdownlint-cli2 "**/*.md" "#.venv"
+
 .PHONY: doc
 doc: .npx # Lints the Markdown, checks the doc coverage, then builds the documentation
 	${ACTIVATE_COMMAND} && \
-	npx prettier --write --prose-wrap always --print-width 80 docs/**/*.md ./*.md && \
-	npx markdownlint-cli2 "**/*.md" "#.venv" && \
+	make md-check && \
 	make spell-check && \
 	python -m docs.doc_coverage && \
 	mkdocs build
@@ -125,3 +129,6 @@ doc: .npx # Lints the Markdown, checks the doc coverage, then builds the documen
 doc-serve: # Serves the documentation in a browser; useful when writing doc
 	${ACTIVATE_COMMAND} && \
 	mkdocs serve
+
+.PHONY: all
+all: install-dev check check-strict test-all doc update-dev
