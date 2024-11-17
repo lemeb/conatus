@@ -142,7 +142,7 @@ class FullBrowser(BaseModel):
                 available options. Defaults to {}.
 
         Raises:
-            ValueError: if no Plawyright instance is started before creating a
+            ValueError: if no Playwright instance is started before creating a
                 `FullBrowser`.
         """
         if PLAYWRIGHT_INSTANCE is None:  # pragma: no cover

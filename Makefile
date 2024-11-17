@@ -81,7 +81,7 @@ check: # Run all checks (Mypy then Ruff)
 	ruff format .
 
 .PHONY: ruff-strict
-ruff-strict:
+ruff-strict: # Run Ruff with preview rules
 	${ACTIVATE_COMMAND} && \
 	cp pyproject.toml scratch/pyproject.toml && \
 	bat -p ruff-strict.toml >> scratch/pyproject.toml && \
@@ -89,7 +89,7 @@ ruff-strict:
 	rm scratch/pyproject.toml
 
 .PHONY: check-strict
-check-strict: # Run all checks, but taking into account missing imports
+check-strict: # Run all checks, but taking into account missing imports and Ruff preview
 	${ACTIVATE_COMMAND} && \
 	mypy --check-untyped-defs --strict . && \
 	make ruff-strict

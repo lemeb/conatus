@@ -16,7 +16,6 @@
     "mkdocstrings",
     "mktestdocs",
     "natbot",
-    "Playwright",
     "pymdownx",
     "recipefile",
     "Recipefiles",
