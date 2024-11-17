@@ -288,7 +288,7 @@ class ActionOut(BaseModel):
 
         Raises:
             ActionParamValidationError: if the number of outputs is different
-            from the number of expected outputs.
+                from the number of expected outputs.
         """
         expected_types_in_order: list[type] = [
             param.type_ for param in self.outputs

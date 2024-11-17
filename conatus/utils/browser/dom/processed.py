@@ -136,7 +136,7 @@ class ProcessedDOM(BaseModel):
 
         Raises:
             ValueError: If there are no bounds in the root node (which
-            probably indicates a bug on Chrome's side.)
+                probably indicates a bug on Chrome's side.)
         """
         root = nodes[0]
         if root.bounds is None:
