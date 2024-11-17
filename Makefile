@@ -45,6 +45,7 @@ update: .check-venv # Update all dependencies
 install-dev: .uv .check-venv # Install all dependencies, including dev
 	${ACTIVATE_COMMAND} && \
 	make .playwright-install && \
+	pre-commit install -t pre-push && \
 	pre-commit install --install-hooks && \
 	echo "Installation complete." && \
 	printf "\n\n\nPlease run 'source .venv/bin/activate' to activate the virtual environment\n\n\n"
