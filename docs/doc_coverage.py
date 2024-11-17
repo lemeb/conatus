@@ -203,7 +203,9 @@ def add_status(
     """
     new_tree = []
     for node in tree:
-        emoji = node.content[-1]
+        # We remove any "<!--" markdownlint comment
+        node_content_stripped = node.content.split("<!--")[0].rstrip()
+        emoji = node_content_stripped[-1]
         if emoji not in status_map:
             print(
                 f"In {file_name} at line {node.line_number}, the heading "

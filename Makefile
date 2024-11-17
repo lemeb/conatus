@@ -2,6 +2,9 @@ SHELL := /bin/bash # Let's ensure consistent shell behavior
 ACTIVATE_COMMAND := source .venv/bin/activate
 ROOT_DIR := $(shell git rev-parse --show-toplevel)
 
+.PHONY: .npx # Check that npx is installed. If not, try to install it.
+.npx:
+	@npx --version || echo "We couldn't find npx. Please install it."
 
 .PHONY: .uv # Check that uv is installed. If not, try to install it.
 .uv:
@@ -108,7 +111,9 @@ docs:
 	make doc
 
 .PHONY: doc
-doc:
+doc: .npx # Lints the Markdown, checks the doc coverage, then builds the documentation
 	${ACTIVATE_COMMAND} && \
+	npx prettier --write --prose-wrap always --print-width 80 docs/**/*.md && \
+	npx markdownlint-cli2 "**/*.md" "#.venv" && \
 	python -m docs.doc_coverage && \
 	mkdocs build
