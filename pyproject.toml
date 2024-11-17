@@ -15,8 +15,6 @@ dependencies = [
   "langchain-google-community",
   "python-dotenv",
   "pillow",
-  "pre-commit>=4.0.1",
-  "pyright[dev]>=1.1.388",
 ]
 requires-python = ">=3.10"
 

@@ -2,30 +2,19 @@ SHELL := /bin/bash # Let's ensure consistent shell behavior
 ACTIVATE_COMMAND := source .venv/bin/activate
 ROOT_DIR := $(shell git rev-parse --show-toplevel)
 
-.PHONY: .pip # Check that pip is installed
-.pip:
-	@pip -V || echo 'Please install pip: https://pip.pypa.io/en/stable/installing/'
 
-.PHONY: .pipx # Check that pipx is installed
-.pipx:
-	@pipx --version || echo 'Please install pipx: https://pipx.pypa.io/stable/'
-
-.PHONY: .pre-commit # Check that pre-commit is installed
-.pre-commit:
-	echo "running .pre-commit hook" && \
-	@pre-commit -V || make .pip && pip install pre-commit
-
-.PHONY: .uv # Check that uv is installed. If not, try to install it via pipx
+.PHONY: .uv # Check that uv is installed. If not, try to install it.
 .uv:
-	@uv --version || make .pipx && pipx install uv
+	@uv --version || wget -qO- https://astral.sh/uv/install.sh | sh
 
 .PHONY: .check-venv
 .check-venv: # Check that the virtual environment is activated
-	@if [ ! -d ".venv" ]; then uv venv; fi
+	@if [ ! -d ".venv" ]; then uv venv; fi && \
+	uv sync --extra dev
 
 .PHONY: .ubuntu-playwright-deps
 .ubuntu-playwright-deps: # Install dependencies for playwright on Ubuntu
-	sudo apt-get update
+	sudo apt-get update && \
 	sudo apt install -y libwoff1 libopus0 libwebpdemux2 libharfbuzz-icu0 libenchant-2-2 libhyphen0 libflite1 libegl1 libglx0 libgudev-1.0-0 libevdev2 libgles2 libx264-dev
 
 .PHONY: .playwright-install
@@ -38,30 +27,28 @@ ROOT_DIR := $(shell git rev-parse --show-toplevel)
 		exit 1)
 
 .PHONY: install
-install: .pre-commit .uv .check-venv # Install all dependencies
+install: .uv .check-venv # Install all dependencies
 	${ACTIVATE_COMMAND} && \
-	uv pip install -e .
-	make .playwright-install
-	echo "Installation complete."
+	make .playwright-install && \
+	echo "Installation complete." && \
 	printf "\n\n\nPlease run 'source .venv/bin/activate' to activate the virtual environment\n\n\n"
 
 .PHONY: update
 update: .check-venv # Update all dependencies
-	uv pip install -e .
+	uv sync && \
 	echo "Update complete."
 
 .PHONY: install-dev
-install-dev: .pre-commit .uv .check-venv # Install all dependencies
+install-dev: .uv .check-venv # Install all dependencies, including dev
 	${ACTIVATE_COMMAND} && \
-	uv pip install -e .[dev] && \
 	make .playwright-install && \
 	pre-commit install --install-hooks && \
 	echo "Installation complete." && \
 	printf "\n\n\nPlease run 'source .venv/bin/activate' to activate the virtual environment\n\n\n"
 
 .PHONY: update-dev
-update-dev: .check-venv # Update all dependencies
-	uv pip install -e .[dev]
+update-dev: .check-venv # Update all dependencies, including dev
+	uv sync --extra dev && \
 	echo "Update complete."
 
 .PHONY: clean
