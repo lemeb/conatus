@@ -65,7 +65,7 @@ To make things more concrete, we'll take a real-world use case: the **California
 Reporting Project**. In California,
 [since 2019](https://www.sandiego.gov/police/data-transparency/mandated-disclosures/sb16-sb1421-ab748),
 police departments have to disclose any documents related to Officer-Involved
-Shootings (or OIS). But, since the departments themselves have the
+Shootings (or O.I.S). But, since the departments themselves have the
 responsibility of publicizing these documents, they end up scattered across many
 different websites. (There are 700 law enforcement agencies in California.) The
 California Reporting Project aims at collecting all of these documents in a

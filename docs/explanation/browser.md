@@ -15,7 +15,7 @@ basic functions of web browsing, and takes care of the rest.
 
 **Part 3: The [`Browser`](../api/browser/full.md) class gives more
 flexibility**, such as opening multiple tabs at the same time. If you're curious
-about how it all works under the hood, look at the Browser class!
+about how it all works under the hood, look at the Browser class.
 
 ## The `Browser` class 🪫
 
