@@ -12,6 +12,7 @@ ROOT_DIR := $(shell git rev-parse --show-toplevel)
 
 .PHONY: .pre-commit # Check that pre-commit is installed
 .pre-commit:
+	echo "running .pre-commit hook" && \
 	@pre-commit -V || make .pip && pip install pre-commit
 
 .PHONY: .uv # Check that uv is installed. If not, try to install it via pipx
@@ -52,10 +53,10 @@ update: .check-venv # Update all dependencies
 .PHONY: install-dev
 install-dev: .pre-commit .uv .check-venv # Install all dependencies
 	${ACTIVATE_COMMAND} && \
-	uv pip install -e .[dev]
-	make .playwright-install
-	pre-commit install --install-hooks
-	echo "Installation complete."
+	uv pip install -e .[dev] && \
+	make .playwright-install && \
+	pre-commit install --install-hooks && \
+	echo "Installation complete." && \
 	printf "\n\n\nPlease run 'source .venv/bin/activate' to activate the virtual environment\n\n\n"
 
 .PHONY: update-dev
