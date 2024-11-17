@@ -1,3 +1,4 @@
+default_stages: [pre-commit]
 repos:
 -   repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
@@ -15,6 +16,7 @@ repos:
     rev: v1.1.389
     hooks:
     - id: pyright
+      stages: [pre-commit]
 -   repo: local
     hooks:
     - id: make-docs
@@ -23,5 +25,3 @@ repos:
       language: system
       always_run: true # Not the most subtle regex, I know
       stages: [pre-push]
-
-default_stages: [pre-commit]
