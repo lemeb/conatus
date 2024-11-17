@@ -40,4 +40,5 @@ repos:
     entry: make doc
     language: system
     always_run: true # Not the most subtle regex, I know
+    pass_filenames: false
     stages: [pre-push]
