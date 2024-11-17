@@ -15,3 +15,13 @@ repos:
     rev: v1.1.389
     hooks:
     - id: pyright
+-   repo: local
+    hooks:
+    - id: make-docs
+      name: Build Documentation
+      entry: make doc
+      language: system
+      pass_filenames: false
+      stages: [pre-push]
+
+default_stages: [pre-commit]

@@ -52,6 +52,7 @@ install-dev: .uv .check-venv # Install all dependencies, including dev
 .PHONY: update-dev
 update-dev: .check-venv # Update all dependencies, including dev
 	uv sync --extra dev && \
+	pre-commit install --install-hooks && \
 	echo "Update complete."
 
 .PHONY: clean
@@ -60,7 +61,7 @@ clean: # Remove all generated files
 	find . -name "*.pyc" -type f -delete
 
 .PHONY: spell-check
-spell-check: # Run spell check on all files (experimental)
+spell-check: .npx # Run spell check on all files (experimental)
 	npx cspell lint "**/*.py" --quiet
 	npx cspell lint "**/*.md" --quiet
 
@@ -113,7 +114,13 @@ docs:
 .PHONY: doc
 doc: .npx # Lints the Markdown, checks the doc coverage, then builds the documentation
 	${ACTIVATE_COMMAND} && \
-	npx prettier --write --prose-wrap always --print-width 80 docs/**/*.md && \
+	npx prettier --write --prose-wrap always --print-width 80 docs/**/*.md ./*.md && \
 	npx markdownlint-cli2 "**/*.md" "#.venv" && \
+	make spell-check && \
 	python -m docs.doc_coverage && \
 	mkdocs build
+
+.PHONY: doc-serve
+doc-serve: # Serves the documentation in a browser; useful when writing doc
+	${ACTIVATE_COMMAND} && \
+	mkdocs serve
