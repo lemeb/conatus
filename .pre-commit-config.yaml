@@ -18,10 +18,10 @@ repos:
 -   repo: local
     hooks:
     - id: make-docs
-      name: Build Documentation
+      name: Build Documentation (takes about 10 seconds)
       entry: make doc
       language: system
-      pass_filenames: false
+      always_run: true # Not the most subtle regex, I know
       stages: [pre-push]
 
 default_stages: [pre-commit]
