@@ -98,7 +98,7 @@ def get_top_docstring(file_path: Path) -> str:
 
     module = ast.parse(file_content)
     docstring = ast.get_docstring(module)
-    return docstring if docstring else ""
+    return docstring or ""
 
 
 library_dir = this_directory / ".." / "conatus"

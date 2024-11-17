@@ -9,6 +9,7 @@ the fly.
 """
 
 import logging
+from itertools import starmap
 from pathlib import Path
 from types import GenericAlias
 from typing import Any, get_args
@@ -139,8 +140,7 @@ def check_recursively(
                 return (False, s + f"Not a list {k}: {v} != {typ}")
             if len(v) == len(type_args):
                 is_compatible = all(
-                    isinstance(elem, arg)
-                    for elem, arg in zip(v, type_args, strict=True)
+                    starmap(isinstance, zip(v, type_args, strict=True))
                 )
                 if not is_compatible:
                     return (False, s + f"Wrong type in list {k}: {v} != {typ}")

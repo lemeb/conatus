@@ -117,7 +117,7 @@ class Page(BaseModel):
         logger.debug(
             f"Hard timeout: {self.config.page.hard_timeout}s; "
             f"Soft timeout: {self.config.page.soft_timeout}s; "
-            f"Time delta: {dt*1000}ms; "
+            f"Time delta: {dt * 1000}ms; "
             f"iterations: {iterations}"
         )
         start_time = time.time()

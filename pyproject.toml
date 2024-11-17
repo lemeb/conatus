@@ -16,6 +16,7 @@ dependencies = [
   "python-dotenv",
   "pillow",
   "pre-commit>=4.0.1",
+  "pyright[dev]>=1.1.388",
 ]
 requires-python = ">=3.10"
 
@@ -64,6 +65,9 @@ ignore = [
   "G004",
   # We allow the use of TODOs (under some formats)
   "FIX002",
+  # We don't need copyright notices
+  # (As of Nov 2024, this was in preview in Ruff)
+  "CPY",
 ]
 
 [tool.ruff.lint.per-file-ignores]
