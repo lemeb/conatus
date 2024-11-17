@@ -133,6 +133,10 @@ class ProcessedDOM(BaseModel):
             `input_elements`: Input elements in the DOM.
             `clickable_elements`: Clickable elements in the DOM.
             `count`: Count of the elements.
+
+        Raises:
+            ValueError: If there are no bounds in the root node (which
+            probably indicates a bug on Chrome's side.)
         """
         root = nodes[0]
         if root.bounds is None:
@@ -148,7 +152,12 @@ class ProcessedDOM(BaseModel):
         input_elements: dict[int, DOMNode] | None = None,
         count: int = 0,
     ) -> tuple[dict[int, DOMNode], dict[int, DOMNode], int]:
-        """See `_get_interactive_elements` for more information."""
+        """See `_get_interactive_elements` for more information.
+
+        Returns:
+            The input elements, the clickable elements, and the count
+            of the set of these elements.
+        """
         if clickable_elements is None:
             clickable_elements = {}
         if input_elements is None:

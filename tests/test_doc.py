@@ -92,7 +92,11 @@ def test_doc_markdown_memory(fpath: Path) -> None:
 
 
 def get_top_docstring(file_path: Path) -> str:
-    """Get the top docstring from a file."""
+    """Get the top docstring from a file.
+
+    Returns:
+        The docstring (or an empty string)
+    """
     with Path.open(file_path, encoding="utf-8") as file:
         file_content = file.read()
 
@@ -112,7 +116,11 @@ top_docstrings_with_path = [
 def docstrings_to_codeblocks(
     docstrings_with_path: list[tuple[str, Path]],
 ) -> list[tuple[list[str], Path]]:
-    """Converts docstrings to codeblocks."""
+    """Converts docstrings to codeblocks.
+
+    Returns:
+        A list of tuples of (codeblocks, path).
+    """
     codeblocks_with_path = []
     for docstring, path in docstrings_with_path:
         docstring_no_first_line = docstring.split("\n", 1)
@@ -179,6 +187,12 @@ def get_codeblock_members() -> list[tuple[list[str], type]]:  # noqa: C901
     """
     Grabs the docstrings of any methods of any classes that are passed in.
     Overrides mktestdocs
+
+    Raises:
+        TypeError: If a supposed class is not actually a class.
+
+    Returns:
+        A list of tuples of (codeblocks, members)
     """
     docstrings: list[str] = []
     validated_members: list[Any] = []

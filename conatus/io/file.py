@@ -30,7 +30,8 @@ class FileWriter(BaseModel):
     out_folder: Path
     run_id: str | None
 
-    def _standard_base_folder(self) -> tuple[Path, str]:
+    @staticmethod
+    def _standard_base_folder() -> tuple[Path, str]:
         """Retrieve the standard base folder.
 
         This is the default value for the base folder. It is the current
@@ -43,9 +44,7 @@ class FileWriter(BaseModel):
         Returns:
             The base folder and the run ID.
         """
-        timestamp = datetime.datetime.now(datetime.timezone.utc).strftime(
-            "%Y%m%d%H%M%S"
-        )
+        timestamp = datetime.datetime.now(datetime.UTC).strftime("%Y%m%d%H%M%S")
         base_folder = Path.cwd() / "runs"
         return base_folder, timestamp
 

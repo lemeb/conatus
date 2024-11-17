@@ -46,7 +46,14 @@ class ActionParam(BaseModel):
 
 
 def check_params_distinct(params: list[ActionParam]) -> list[ActionParam]:
-    """Check that the ActionParam given by the user are distinct."""
+    """Check that the ActionParam given by the user are distinct.
+
+    Raises:
+        ValueError: if the parameters don't have distinct names.
+
+    Returns:
+        A list of the action parameters
+    """
     names = [param.name for param in params]
     if len(names) != len(set(names)):
         msg = f"The parameters must have distinct names: {names}"
@@ -278,6 +285,10 @@ class ActionOut(BaseModel):
             We also check that the types are correct. For simplicity reasons,
             we only allow the list to have the exact type order as the
             `outputs`. This might change in the future.
+
+        Raises:
+            ActionParamValidationError: if the number of outputs is different
+            from the number of expected outputs.
         """
         expected_types_in_order: list[type] = [
             param.type_ for param in self.outputs

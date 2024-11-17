@@ -38,14 +38,22 @@ class CustomFormatter(logging.Formatter):
     }
 
     def format(self, record: logging.LogRecord) -> str:
-        """Format the log message."""
+        """Format the log record (a.k.a message).
+
+        Returns:
+            The formatted record.
+        """
         log_fmt = self.FORMATS.get(record.levelno)
         formatter = logging.Formatter(log_fmt)
         return formatter.format(record)
 
 
 def setup_logger(level: str = "DEBUG") -> logging.Logger:
-    """Set up the logger."""
+    """Set up the logger.
+
+    Returns:
+        The logger.
+    """
     logger = logging.getLogger("conatus")
     logger.setLevel(logging_map[level])
 

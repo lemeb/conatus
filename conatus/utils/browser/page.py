@@ -105,8 +105,7 @@ class Page(BaseModel):
     ) -> None:
         """Waits for the page to load.
 
-        Raises:
-            ValueError: If the CDP client is not initialized.
+        Will throw `ValueError` if the CDP client is not initialized.
         """
         dom: dict[str, Any] = {}
         dt = self.config.page.time_delta
@@ -167,6 +166,9 @@ class Page(BaseModel):
             direction: The direction to scroll. Can be `up`, `down`, `left`, or
                 `right`.
             height: The height to scroll. Default is the viewport height.
+
+        Raises:
+            ValueError: if the viewport size is None (should never happen.)
         """
         # Get real-time viewport size
         vp = self.pw_page.viewport_size

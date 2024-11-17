@@ -87,6 +87,7 @@ ignore = [
 # Using print is the point of this script...
 "docs/doc_coverage.py" = ["T201"]
 
+
 [tool.ruff.lint.flake8-pytest-style]
 # pytest.fixture -- no parentheses
 fixture-parentheses = false
@@ -97,16 +98,15 @@ max-args = 10
 # But still keep the default (3 positional arguments max)
 max-positional-args = 3
 
-[tool.pyright]
-venvPath = "."
-venv = ".venv"
-exclude = ["scratch"]
-
 [tool.ruff.lint.pydocstyle]
 # I personally prefer numpy, but as of May 2024, Ruff
 # only supports google in their pydocstyle configuration
 convention = "google"
 
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
+exclude = ["scratch"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

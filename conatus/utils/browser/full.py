@@ -140,6 +140,10 @@ class FullBrowser(BaseModel):
                 context.md#conatus.utils.browser.context.BrowserContext) and
                 [`Page`](page.md#conatus.utils.browser.page.Page) for the
                 available options. Defaults to {}.
+
+        Raises:
+            ValueError: if no Plawyright instance is started before creating a
+            `FullBrowser`.
         """
         if PLAYWRIGHT_INSTANCE is None:  # pragma: no cover
             msg = "Please start Playwright before creating a FullBrowser."

@@ -196,6 +196,10 @@ def add_status(
     Returns:
     -------
         Sequence[MdHeadingWithStatus]: The tree of headings with the status.
+
+    Raises:
+    ------
+        ValueError: if no emoji was detected.
     """
     new_tree = []
     for node in tree:
@@ -237,6 +241,10 @@ def calculate_scores(
     Returns:
     -------
         Sequence[MdHeadingWithScore]: The tree of headings with scores.
+
+    Raises:
+    ------
+        TypeError: if the tree is not of type `MdHeadingWithStatus`.
     """
     new_tree = []
 
@@ -247,30 +255,30 @@ def calculate_scores(
         node_valid_score = float(node.status == SectionStatus.Valid)
         node_complete_score = float(
             node.status
-            in [
+            in {
                 SectionStatus.Complete,
                 SectionStatus.Valid,
-            ]
+            }
         )
         node_partial_score = float(
             node.status
-            in [
+            in {
                 SectionStatus.Partial,
                 SectionStatus.Complete,
                 SectionStatus.Valid,
-            ]
+            }
         )
         new_children: Sequence[MdHeadingWithScore] = []
         if node.children:
             new_children = calculate_scores(node.children)
             node_valid_score = sum(
-                [child.valid_score for child in new_children],
+                (child.valid_score for child in new_children),
             ) / len(new_children)
             node_complete_score = sum(
-                [child.complete_score for child in new_children],
+                (child.complete_score for child in new_children),
             ) / len(new_children)
             node_partial_score = sum(
-                [child.partial_score for child in new_children],
+                (child.partial_score for child in new_children),
             ) / len(new_children)
         new_node = MdHeadingWithScore(
             level=node.level,
@@ -320,7 +328,16 @@ def print_scores(
     def clean_tree(
         tree: Sequence[MdHeadingWithScore | FileScore | BaseMdHeading],
     ) -> Sequence[MdHeadingWithScore | FileScore]:
-        """Remove the BaseMdHeading from the tree."""
+        """Remove the BaseMdHeading from the tree.
+
+        Returns:
+        -------
+            The new tree.
+
+        Raises:
+        ------
+            TypeError: If a node is not of `MdHeadingScore` or `FileScore`.
+        """
         new_tree = []
         for node in tree:
             if (not isinstance(node, MdHeadingWithScore)) and (
@@ -389,9 +406,9 @@ def print_scores(
             f"+{'-' * (length_col)}+-----------+----------+----------+",
         )
         header = "Total"
-        v = int(sum([node.valid_score for node in tree]) / len(tree) * 100)
-        c = int(sum([node.complete_score for node in tree]) / len(tree) * 100)
-        p = int(sum([node.partial_score for node in tree]) / len(tree) * 100)
+        v = int(sum({node.valid_score for node in tree}) / len(tree) * 100)
+        c = int(sum({node.complete_score for node in tree}) / len(tree) * 100)
+        p = int(sum({node.partial_score for node in tree}) / len(tree) * 100)
         print(
             f"| {header}{' ' * (length_col - 2 - len(header))} | "
             f"{v:<9} | "
@@ -404,7 +421,16 @@ def print_scores(
 
 
 def process_heading(heading: dict[str, Any]) -> BaseMdHeading:
-    """Convert a heading parsed by mistletoe to a MdHeading object."""
+    """Convert a heading parsed by mistletoe to a MdHeading object.
+
+    Returns:
+    -------
+        The heading with the level, the line number, and the heading content.
+
+    Raises:
+    ------
+        ValueError: if no emoji is detected.
+    """
     emoji = heading["content"][-1]
     if emoji not in status_map:
         print(
@@ -444,14 +470,14 @@ for file_name in md_files:
         continue
     file_scores = FileScore(
         content=file_name,
-        valid_score=sum([node.valid_score for node in headings_tree_w_score])
+        valid_score=sum({node.valid_score for node in headings_tree_w_score})
         / len(headings_tree_w_score),
         complete_score=sum(
-            [node.complete_score for node in headings_tree_w_score],
+            {node.complete_score for node in headings_tree_w_score},
         )
         / len(headings_tree_w_score),
         partial_score=sum(
-            [node.partial_score for node in headings_tree_w_score],
+            {node.partial_score for node in headings_tree_w_score},
         )
         / len(headings_tree_w_score),
     )

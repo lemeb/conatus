@@ -9,14 +9,22 @@ from conatus.utils.browser.dom.chrome import ChromeDOM
 
 
 def example_chrome_dom() -> ChromeDOM:
-    """Get an example Chrome DOM."""
+    """Get an example Chrome DOM.
+
+    Returns:
+        The example Chrome DOM.
+    """
     this_directory = Path(__file__).parent
     file = this_directory / "example.com_dom.json"
     return ChromeDOM.from_json(file)
 
 
 def example_chrome_dom_inputtypes() -> ChromeDOM:
-    """Get an example Chrome DOM with input and clickable elements."""
+    """Get an example Chrome DOM with input and clickable elements.
+
+    Returns:
+        The example Chrome DOM.
+    """
     this_directory = Path(__file__).parent
     file = this_directory / "inputtypes.com_dom.json"
     return ChromeDOM.from_json(file)

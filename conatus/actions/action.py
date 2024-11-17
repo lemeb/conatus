@@ -154,7 +154,7 @@ class BaseAction(BaseModel):
         Returns:
             The outputs of the action.
         """
-        _ = inputs  # Just to access the variable and suppress pyright's warning
+        _ = inputs, self  # Make pyright and ruff happy
         raise NotImplementedError
 
 

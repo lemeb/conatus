@@ -95,8 +95,8 @@ class BrowserContext(BaseModel):
         )
         return bc
 
+    @staticmethod
     def _set_device(
-        self,
         pw: Playwright,
         viewport: tuple[int, int],
         device_scale_factor: float,

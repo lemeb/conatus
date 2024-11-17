@@ -132,8 +132,8 @@ def check_recursively(
         typ = model.__annotations__[k]
         if isinstance(v, dict):
             _res, _s = check_recursively(v, typ)
-            res = res & _res
-            s = s + _s
+            res &= _res
+            s += _s
         elif isinstance(typ, GenericAlias) or typ == list | tuple:
             type_args = get_args(typ)
             if not isinstance(v, list | tuple):
@@ -233,7 +233,7 @@ def test_config_browser_full(
 ) -> None:
     res, s = check_recursively(browser_config_dict_full, BrowserConfig)
     assert res
-    assert s == ""
+    assert not s
 
 
 # TODO (lemeb): More writer tests

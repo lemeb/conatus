@@ -34,5 +34,5 @@ class StartBrowser(BaseAction):
             The outputs of the action.
         """
         SimpleBrowser(headless=False)
-        _ = inputs
+        _ = inputs, self  # Make pyright and ruff happy
         return ActionOut()

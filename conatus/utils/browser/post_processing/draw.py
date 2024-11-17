@@ -101,8 +101,10 @@ def draw_boxes(page: Page, *, chaos: bool = False) -> None:
         chaos: Whether to artificially crash the drawing. Here for
             testing. Defaults to False.
 
-    Returns:
-        None
+    Raises:
+        ValueError: If we detect an error in the bounding boxes list (e.g.
+        the bounding boxes list is None or its length is not 4)
+        TimeoutError: If the draws couldn't be drawn in time.
     """
     all_nodes = _get_input_click_nodes(
         page.last_step.input_elements, page.last_step.clickable_elements
@@ -149,9 +151,6 @@ def undraw_boxes(page: Page) -> None:
 
     Args:
         page: The page to draw on.
-
-    Returns:
-        None
     """
     _load_mark_page_script(page.pw_page)
     page.pw_page.evaluate("unmarkPage()")

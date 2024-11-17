@@ -837,7 +837,7 @@ class ChromeDOM(BaseModel):
         identifying_attributes = {
             k: v
             for k, v in attributes.items()
-            if k in ["id", "class", "name", "type", "value"]
+            if k in {"id", "class", "name", "type", "value"}
         }
         if index in layout_index:
             bounds_tmp = self.layout.bounds[layout_index[index]]

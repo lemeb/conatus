@@ -22,6 +22,9 @@ def load_node_ref(directory: str, node_ref_id: str) -> NodeRef:
 
     Returns:
         The NodeRef object.
+
+    Raises:
+        ValueError: If the NodeRef file couldn't be found.
     """
     n_ref_file = Path(f"{directory}/node_ref.yaml")
     node_refs = yaml.safe_load(Path.open(n_ref_file))
@@ -72,6 +75,9 @@ def get_node_ref(
 
     Returns:
         A tuple of the node reference and the node reference id.
+
+    Raises:
+        ValueError: If no `dir` argument was provided.
     """
     if "node_ref" in arguments:
         node_ref_id = str(arguments.get("node_ref"))
