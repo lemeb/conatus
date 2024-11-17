@@ -80,10 +80,19 @@ check: # Run all checks (Mypy then Ruff)
 	ruff check . && \
 	ruff format .
 
+.PHONY: ruff-strict
+ruff-strict:
+	${ACTIVATE_COMMAND} && \
+	cp pyproject.toml scratch/pyproject.toml && \
+	bat -p ruff-strict.toml >> scratch/pyproject.toml && \
+	ruff check . --preview --config scratch/pyproject.toml && \
+	rm scratch/pyproject.toml
+
 .PHONY: check-strict
 check-strict: # Run all checks, but taking into account missing imports
 	${ACTIVATE_COMMAND} && \
-	mypy --check-untyped-defs --strict .
+	mypy --check-untyped-defs --strict . && \
+	make ruff-strict
 
 .PHONY: .check-dotenv
 .check-dotenv: # Check that the .env file exists
