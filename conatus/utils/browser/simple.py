@@ -41,7 +41,7 @@ class SimpleBrowser(BaseModel):
     def __init__(
         self,
         *,
-        options: dict[str, dict[str, Any]] = {},  # noqa: B006
+        config: dict[str, dict[str, Any]] = {},  # noqa: B006
         # I promise we'll be a good steward of this mutable dict.
         headless: bool = True,
         writer: FileWriter | None = None,
@@ -49,8 +49,8 @@ class SimpleBrowser(BaseModel):
         """Initialize the simple browser.
 
         Args:
-            options: The options for the browser, browser contexts, and pages.
-                See the [`FullBrowser`](
+            config: The configuration for the browser, browser contexts, and\
+                pages. See the [`FullBrowser`](
                 full.md#conatus.utils.browser.full.FullBrowser) class for
                 more information.
             headless: Whether to run the browser in headless mode.
@@ -58,7 +58,7 @@ class SimpleBrowser(BaseModel):
         """
         b = FullBrowser(
             headless=headless,
-            config=BrowserConfig(options),
+            config=BrowserConfig(config),
             writer=writer,
         )
         super().__init__(b=b)

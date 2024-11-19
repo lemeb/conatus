@@ -105,11 +105,11 @@ def test_browser_bad_scroll(full_browser_current_page: Page) -> None:
 
 impatient_browser = SimpleBrowser(
     headless=True,
-    options={"page": {"soft_timeout": 400, "time_delta": 0.1}},
+    config={"page": {"soft_timeout": 400, "time_delta": 0.1}},
 )
 very_impatient_browser = SimpleBrowser(
     headless=True,
-    options={"page": {"hard_timeout": 150, "time_delta": 0.01}},
+    config={"page": {"hard_timeout": 150, "time_delta": 0.01}},
 )
 
 
@@ -142,7 +142,7 @@ def test_browser_bad_device() -> None:
     with pytest.raises(KeyError, match="'deficient'"):
         _ = SimpleBrowser(
             headless=True,
-            options={"context": {"device_type": "deficient"}},
+            config={"context": {"device_type": "deficient"}},
         )
 
 
@@ -207,7 +207,7 @@ def test_init_circum_measures_twice(
 
 browser_that_saves = SimpleBrowser(
     headless=True,
-    options={
+    config={
         "step": {
             "save_screenshot": True,
             "save_screenshot_b64": True,
