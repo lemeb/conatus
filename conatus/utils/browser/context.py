@@ -102,18 +102,19 @@ class BrowserContext(BaseModel):
         pw: Playwright,
         initial_viewport: tuple[int, int],
         device_scale_factor: float,
-        device: str,
+        device_type: str,
     ) -> dict[str, Any]:
         """Sets the device configuration for the browser context.
 
-        For now, we only use the `Desktop Chrome HiDPI` device. It's hardcoded.
+        For now, we only use the `Desktop Chrome HiDPI` device type. It's
+        hardcoded.
 
         Args:
             pw: The Playwright instance. Should be passed in from the
                 `FullBrowser` class.
             initial_viewport: The initial viewport size.
             device_scale_factor: The device scale factor.
-            device: The device type. Defaults to `Desktop Chrome HiDPI`.
+            device_type: The device type. Defaults to `Desktop Chrome HiDPI`.
 
         Returns:
             Dict[str, Any]: The device configuration.
@@ -122,7 +123,7 @@ class BrowserContext(BaseModel):
             TypeError: If `playwright.devices` somehow dysfunctions
                 and doesn't return a dict.
         """
-        device = pw.devices[device]
+        device = pw.devices[device_type]
         if not isinstance(device, dict):  # pragma: no cover
             # This is Playwright behavior that might be hard to test.
             msg = "playwright.devices is not a dict, indicating a problem."
