@@ -33,19 +33,16 @@ directly when you initialize it:
 
 ```python
 from conatus.utils.browser import Browser
-# Simulate a mobile device
-# mobile_browser = Browser(viewport=(1100, 700))
-# mobile_browser.goto("https://apple.com")
+
+browser = Browser(
+    headless=False, config={"context": {"initial_viewport": (550, 700)}}
+)
+browser.goto("https://news.ycombinator.com")
 ```
 
 Putting everything together, we get this:
 
 ![Screenshot of the browser demo](../img/screenshot_browser_demo.png)
-
-```python
-# mobile_browser.viewport # 🚨 Will throw an error
-# mobile_browser.config.viewport # ✅ Is accessible
-```
 
 ```python
 # Will write the log files at test_runs/<timestamp>/artifacts/log
