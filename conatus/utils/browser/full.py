@@ -131,7 +131,7 @@ class FullBrowser(BaseModel):
                 {
                     "context": {
                         // Options for new contexts, for ex:
-                        "viewport": (width, height),
+                        "initial_viewport": (width, height),
                     },
                     "page": { // Options for new pages },
                 }

@@ -93,8 +93,7 @@ class BrowserContextConfig(BaseModel):
     """Default configuration for the `BrowserContext` class.
 
     Attributes:
-        initial_viewport: The initial size of the viewport. Can be configured
-            with "viewport" in the options.
+        initial_viewport: The initial size of the viewport.
         device_scale_factor: The device scale factor.
         device_type: The device type.
     """

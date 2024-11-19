@@ -14,7 +14,9 @@ You can configure some parameters for the context:
 
 * **Screen size**: Settings related to the screen size.
 
-    * `viewport`: The size of the viewport. Default is `(1100, 700)`.
+    * `initial_viewport`: The initial size of the viewport. (The viewport size
+        can change during the browsing session, I believe.) Default is
+        `(1100, 700)`.
     * `device_scale_factor`: The device scale factor. Default is `1.0`.
 
 * **Device settings**: Settings related to the device.
@@ -98,7 +100,7 @@ class BrowserContext(BaseModel):
     @staticmethod
     def _set_device(
         pw: Playwright,
-        viewport: tuple[int, int],
+        initial_viewport: tuple[int, int],
         device_scale_factor: float,
         device: str,
     ) -> dict[str, Any]:
@@ -109,7 +111,7 @@ class BrowserContext(BaseModel):
         Args:
             pw: The Playwright instance. Should be passed in from the
                 `FullBrowser` class.
-            viewport: The viewport size.
+            initial_viewport: The initial viewport size.
             device_scale_factor: The device scale factor.
             device: The device type. Defaults to `Desktop Chrome HiDPI`.
 
@@ -126,8 +128,8 @@ class BrowserContext(BaseModel):
             msg = "playwright.devices is not a dict, indicating a problem."
             raise TypeError(msg)
         device["viewport"] = {
-            "width": viewport[0],
-            "height": viewport[1],
+            "width": initial_viewport[0],
+            "height": initial_viewport[1],
         }
         device["device_scale_factor"] = device_scale_factor
         return device
