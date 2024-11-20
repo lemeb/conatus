@@ -30,6 +30,7 @@ The three classes are :
 from __future__ import annotations
 
 from enum import IntEnum
+from typing import override
 
 from pydantic import BaseModel
 
@@ -176,6 +177,7 @@ class DOMNode(BaseModel):
     # TODO(lemeb): Change the representation to something more
     # developer-friendly
     # CTUS-20
+    @override
     def __repr__(self, indent: int = 0) -> str:
         """Return a string representation of the node.
 

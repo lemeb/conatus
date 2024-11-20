@@ -26,7 +26,7 @@ You can configure some parameters for the context:
 
 import logging
 import time
-from typing import Any
+from typing import Any, ClassVar
 
 from playwright.sync_api._generated import Browser as PlaywrightBrowser
 from playwright.sync_api._generated import (
@@ -43,10 +43,63 @@ from conatus.utils.browser.page import Page
 logger = logging.getLogger("conatus")
 
 
-DEFAULT_VIEWPORT = (1100, 700)
+DEFAULT_VIEWPORT = {"width": 1280, "height": 720}
 DEFAULT_SCALE_F = 1.0
 
 DEFAULT_DEVICE_TYPE = "Desktop Chrome HiDPI"
+
+
+class Viewport(BaseModel):
+    """Viewport size.
+
+    Similar to `playwright._impl._api_structures.ViewportSize`.
+
+    Attributes:
+        width: The width.
+        height: The height.
+    """
+
+    width: int
+    height: int
+
+
+class DeviceConfig(BaseModel):
+    """Device configuration.
+
+    Acts as a wrapper around what Playwright calls a device.
+
+    More information can be found in the Playwright documentation:
+    https://playwright.dev/python/docs/api/class-playwright#playwright-devices
+
+    Attributes:
+        user_agent: The user agent.
+        viewport: The viewport size.
+        device_scale_factor: The device scale factor.
+        is_mobile: Whether the device is mobile.
+        has_touch: Whether the device has touch.
+        default_browser_type: The default browser type.
+    """
+
+    user_agent: str
+    viewport: Viewport
+    device_scale_factor: float
+    is_mobile: bool
+    has_touch: bool
+    default_browser_type: str
+
+    def __init__(self, **data: str | Viewport | float | bool) -> None:
+        """Initialize the device configuration."""
+        if "viewport" not in data:
+            data["viewport"] = Viewport(**DEFAULT_VIEWPORT)
+        if "device_scale_factor" not in data:
+            data["device_scale_factor"] = DEFAULT_SCALE_F
+        if "is_mobile" not in data:
+            data["is_mobile"] = False
+        if "has_touch" not in data:
+            data["has_touch"] = False
+        if "default_browser_type" not in data:
+            data["default_browser_type"] = "firefox"
+        super().__init__(**data)
 
 
 class BrowserContext(BaseModel):
@@ -58,7 +111,9 @@ class BrowserContext(BaseModel):
         config: The browser configuration.
     """
 
-    model_config = ConfigDict(arbitrary_types_allowed=True)
+    model_config: ClassVar[ConfigDict] = ConfigDict(
+        arbitrary_types_allowed=True
+    )
     bc: PWBrowserContext
     pages: list[Page]
     config: BrowserConfig
@@ -103,7 +158,7 @@ class BrowserContext(BaseModel):
         initial_viewport: tuple[int, int],
         device_scale_factor: float,
         device_type: str,
-    ) -> dict[str, Any]:
+    ) -> DeviceConfig:
         """Sets the device configuration for the browser context.
 
         For now, we only use the `Desktop Chrome HiDPI` device type. It's
@@ -117,22 +172,17 @@ class BrowserContext(BaseModel):
             device_type: The device type. Defaults to `Desktop Chrome HiDPI`.
 
         Returns:
-            Dict[str, Any]: The device configuration.
-
-        Raises:
-            TypeError: If `playwright.devices` somehow dysfunctions
-                and doesn't return a dict.
+            DeviceConfig: The device configuration.
         """
-        device = pw.devices[device_type]
-        if not isinstance(device, dict):  # pragma: no cover
-            # This is Playwright behavior that might be hard to test.
-            msg = "playwright.devices is not a dict, indicating a problem."
-            raise TypeError(msg)
-        device["viewport"] = {
-            "width": initial_viewport[0],
-            "height": initial_viewport[1],
+        devices: dict[str, DeviceConfig] = {
+            str(name): DeviceConfig(**data)  # pyright: ignore[reportUnknownArgumentType]
+            for name, data in pw.devices.items()  # pyright: ignore[reportUnknownVariableType, reportUnknownMemberType]
         }
-        device["device_scale_factor"] = device_scale_factor
+        device = devices[device_type]
+        device.viewport = Viewport(
+            width=initial_viewport[0], height=initial_viewport[1]
+        )
+        device.device_scale_factor = device_scale_factor
         return device
 
     def __init__(
@@ -148,7 +198,7 @@ class BrowserContext(BaseModel):
         device = self._set_device(
             pw, initial_viewport, device_scale_f, device_type
         )
-        bc = instance.new_context(**device)
+        bc = instance.new_context(**device.model_dump())  # pyright: ignore[reportAny]
         bc = self._init_circumvention_measures(bc)
         page = Page(bc, config)
         data: dict[str, Any] = {}

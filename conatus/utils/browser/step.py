@@ -7,7 +7,6 @@ clicking a button, etc.
 """
 
 import logging
-from typing import Any
 
 from playwright.sync_api._generated import (
     Page as PWPage,
@@ -16,7 +15,6 @@ from pydantic import BaseModel
 
 from conatus.utils.browser.artifacts import StepArtifacts
 from conatus.utils.browser.config import BrowserConfig
-from conatus.utils.browser.dom.chrome import ChromeDOM
 from conatus.utils.browser.dom.nodes import DOMNode
 from conatus.utils.browser.dom.processed import ProcessedDOM
 from conatus.utils.browser.post_processing.screenshot import get_screenshots
@@ -52,7 +50,6 @@ class Step(BaseModel):
         pw_page: PWPage,
         config: BrowserConfig,
         last_step_n: int = -1,
-        **data: Any,  # noqa: ANN401
     ) -> None:
         """Initialize the step."""
         step_n = last_step_n + 1
@@ -60,9 +57,7 @@ class Step(BaseModel):
         # Calling this method means we will create a new CDPSession
         # on top of the current page. We do this to make it easier to
         # create `Step` objects, but this might come at a performance cost.
-        chrome_dom = ChromeDOM.from_page(pw_page)
-        width = pw_page.evaluate("window.screen.width")
-        processed_dom = ProcessedDOM.from_chrome_dom(chrome_dom, width)
+        processed_dom = ProcessedDOM.from_page(pw_page)
         last_html = pw_page.content()
         artifacts = StepArtifacts(
             screenshot=s_shot,
@@ -73,6 +68,15 @@ class Step(BaseModel):
             step_n=step_n,
         )
         artifacts.save()
+        data: dict[
+            str,
+            list[DOMNode]
+            | dict[int, DOMNode]
+            | str
+            | BrowserConfig
+            | StepArtifacts
+            | int,
+        ] = {}
         data["input_elements"] = processed_dom.input_elements
         data["clickable_elements"] = processed_dom.clickable_elements
         data["nodes"] = processed_dom.nodes

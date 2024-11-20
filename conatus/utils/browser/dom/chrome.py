@@ -92,6 +92,7 @@ Sometimes, that index is `-1`, which means that the node doesn't have a value.
   representation of a node in the DOM.
 
 """
+# pyright: reportImportCycles=false
 
 import json
 import os
@@ -664,7 +665,7 @@ class ChromeDOM(BaseModel):
         Returns:
             dict: Raw Chrome DOM of the page.
         """
-        return client.send(
+        return client.send(  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
             "DOMSnapshot.captureSnapshot",
             {
                 "computedStyles": [],
@@ -694,8 +695,8 @@ class ChromeDOM(BaseModel):
             ChromeDOM: Chrome DOM of the page.
         """
         return ChromeDOM(
-            documents=snapshot["documents"],
-            strings=snapshot["strings"],
+            documents=snapshot["documents"],  # pyright: ignore[reportAny]
+            strings=snapshot["strings"],  # pyright: ignore[reportAny]
             snapshot=snapshot,
         )
 
@@ -730,11 +731,11 @@ class ChromeDOM(BaseModel):
             msg = f"File not found: {path}"
             raise FileNotFoundError(msg)
         with path.open() as f:
-            snapshot = json.load(f)
+            snapshot = json.load(f)  # pyright: ignore[reportAny]
             if not isinstance(snapshot, dict):
                 msg = f"Expected a dictionary: {path}"
                 raise TypeError(msg)
-        return ChromeDOM.from_snapshot(snapshot)
+        return ChromeDOM.from_snapshot(snapshot)  # pyright: ignore[reportUnknownArgumentType]
 
     @property
     def page_title(self) -> str:

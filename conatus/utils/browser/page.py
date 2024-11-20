@@ -25,10 +25,11 @@ You can configure some parameters for the page:
         page stable if the DOM hasn't changed for this amount of time.
         Default is 0.99 seconds.
 """
+# pyright: reportImportCycles=false
 
 import logging
 import time
-from typing import Any
+from typing import Any, ClassVar
 
 from PIL import Image
 from playwright.sync_api._generated import (
@@ -60,7 +61,9 @@ class Page(BaseModel):
         config: The browser configuration.
     """
 
-    model_config = ConfigDict(arbitrary_types_allowed=True)
+    model_config: ClassVar[ConfigDict] = ConfigDict(
+        arbitrary_types_allowed=True
+    )
     pw_page: PWPage
     last_step: Step
     cdp_session: CDPSession
@@ -128,7 +131,7 @@ class Page(BaseModel):
             if time_elapsed_sec > timeout_sec:
                 logger.debug("Soft timeout reached.")
                 break
-            new_dom = self.cdp_session.send(
+            new_dom = self.cdp_session.send(  # pyright: ignore[reportUnknownVariableType, reportUnknownMemberType]
                 "DOMSnapshot.captureSnapshot",
                 {
                     "computedStyles": [],
@@ -155,7 +158,7 @@ class Page(BaseModel):
         Args:
             url: The URL to go to.
         """
-        self.pw_page.goto(url, timeout=self.config.page.hard_timeout)
+        _ = self.pw_page.goto(url, timeout=self.config.page.hard_timeout)
         self.wait_for_load()
         self.last_step = Step(self.pw_page, self.config)
 

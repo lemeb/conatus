@@ -27,7 +27,7 @@ def load_node_ref(directory: str, node_ref_id: str) -> NodeRef:
         ValueError: If the NodeRef file couldn't be found.
     """
     n_ref_file = Path(f"{directory}/node_ref.yaml")
-    node_refs = yaml.safe_load(Path.open(n_ref_file))
+    node_refs = yaml.safe_load(Path.open(n_ref_file))  # pyright: ignore[reportAny]
     if node_ref_id not in node_refs:
         msg = (
             "Mismatch between the NodeRef file and the code. "
@@ -40,7 +40,7 @@ def load_node_ref(directory: str, node_ref_id: str) -> NodeRef:
     for attr in NodeRef.__annotations__:
         if attr not in node_refs[node_ref_id]:
             node_refs[node_ref_id][attr] = None
-    return NodeRef(**node_refs[node_ref_id])
+    return NodeRef(**node_refs[node_ref_id])  # pyright: ignore[reportAny]
 
 
 def node_ref_from_kwargs(arguments: dict[str, Any]) -> NodeRef:
@@ -88,7 +88,7 @@ def get_node_ref(
             )
             logger.critical(msg)
             raise ValueError(msg)
-        node_ref = load_node_ref(directory, node_ref_id)
+        node_ref = load_node_ref(directory, node_ref_id)  # pyright: ignore[reportAny]
         logger.debug(f"Trying to retrieve node with ref {node_ref_id}")
     else:
         node_ref_id = "no node_ref_id"
@@ -127,7 +127,9 @@ def match_node_deterministically(
     no_fallback_yet = True
     fallback_attr: str = ""
     is_winning = False
-    for attr, value in node_ref.model_dump().items():
+    # NOTE: Right now there's no type checking at play because model_dump
+    # compresses everything. Might be worthwhile to find another way to do this.
+    for attr, value in node_ref.model_dump().items():  # pyright: ignore[reportAny]
         logger.debug(f"Trying {attr} == {value}...")
         if value is None:
             logger.debug(f"No value for {attr}, continuing...")
@@ -225,12 +227,21 @@ def get_node(
         The DOMNode object.
 
     Raises:
-        ValueError: If no node is found, or if there's no PageInfo to use.
+        ValueError: If no node is found, if there's no PageInfo to use, or
+            if arguments["llm_id"] is not a number.
     """
     winning_node: DOMNode | None = None
     step = browser.current_step
     # Get node at write time
     if "llm_id" in arguments:
+        if not isinstance(arguments["llm_id"], float | int):
+            msg = (
+                "The `llm_id` argument should be a float or an int. "
+                "We're aborting the execution because of this."
+                f"Arguments: {arguments}."
+            )
+            logging.critical(msg)
+            raise ValueError(msg)
         llm_id = int(arguments["llm_id"])
         if on == "clickables":
             return step.clickable_elements[llm_id]

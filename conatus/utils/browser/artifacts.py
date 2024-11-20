@@ -17,6 +17,7 @@ XXXXX WHAT ABOUT THE DOM?
 
 import io
 import logging
+from typing import ClassVar
 
 from PIL import Image
 from playwright.sync_api._generated import (
@@ -43,7 +44,9 @@ class StepArtifacts(BaseModel):
         config: The browser configuration.
     """
 
-    model_config = ConfigDict(arbitrary_types_allowed=True)
+    model_config: ClassVar[ConfigDict] = ConfigDict(
+        arbitrary_types_allowed=True
+    )
     step_n: int
     screenshot: Image.Image
     screenshot_b64: str
@@ -60,7 +63,7 @@ class StepArtifacts(BaseModel):
         if self.config.step.save_screenshot:
             buffer = io.BytesIO()
             self.screenshot.save(buffer, format="PNG")
-            buffer.seek(0)
+            _ = buffer.seek(0)
             self.config.writer.write(
                 buffer, f"screenshot_{self.step_n}.png", OutputType.LOG
             )

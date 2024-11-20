@@ -1,7 +1,7 @@
 """Humble logger."""
 
 import logging
-from typing import ClassVar
+from typing import ClassVar, override
 
 logging_map = {
     "DEBUG": logging.DEBUG,
@@ -37,6 +37,7 @@ class CustomFormatter(logging.Formatter):
         logging.CRITICAL: bold_red + fmt + reset,
     }
 
+    @override
     def format(self, record: logging.LogRecord) -> str:
         """Format the log record (a.k.a message).
 

@@ -58,6 +58,7 @@ assert processed_dom.page_title == "Input Type Sandbox"
   use in conjunction with this class.
 
 """
+# pyright: reportImportCycles=false
 
 import typing
 
@@ -276,6 +277,7 @@ class ProcessedDOM(BaseModel):
             The `ProcessedDOM` object.
         """
         pw_page = page if isinstance(page, PWPage) else page.pw_page
-        width = pw_page.evaluate("window.screen.width")
+        width = pw_page.evaluate("window.screen.width")  # pyright: ignore[reportAny]
+        width = width if isinstance(width, float | int) else 1000
         chrome_dom = ChromeDOM.from_page(pw_page)
         return ProcessedDOM.from_chrome_dom(chrome_dom, width)

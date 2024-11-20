@@ -58,7 +58,7 @@ provides a simpler interface to the browser (albeit with a few constraints).
 
 import logging
 import sys
-from typing import Any
+from typing import Any, ClassVar
 
 from playwright.sync_api import sync_playwright
 from playwright.sync_api._generated import Browser as PlaywrightBrowser
@@ -75,13 +75,14 @@ from conatus.utils.browser.step import Step
 
 logger = logging.getLogger("conatus")
 
-PLAYWRIGHT_INSTANCE = None
 
 if not hasattr(sys.modules[__name__], "__imported_for_testing__"):
     # We only want to start the Playwright instance once, but we may need to
     # import the rest of this module to check its docstrings.
     # See tests/test_doc.py
-    PLAYWRIGHT_INSTANCE = sync_playwright().start()
+    PLAYWRIGHT_INSTANCE: Playwright | None = sync_playwright().start()
+else:
+    PLAYWRIGHT_INSTANCE = None  # pyright: ignore[reportConstantRedefinition]
 
 
 DEFAULT_HEADLESS = True
@@ -103,7 +104,9 @@ class FullBrowser(BaseModel):
         config: The `BrowserConfig` instance that stores the configuration.
     """
 
-    model_config = ConfigDict(arbitrary_types_allowed=True)
+    model_config: ClassVar[ConfigDict] = ConfigDict(
+        arbitrary_types_allowed=True
+    )
     headless: bool = DEFAULT_HEADLESS
     pw: Playwright
     instance: PlaywrightBrowser

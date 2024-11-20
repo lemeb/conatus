@@ -104,6 +104,8 @@ convention = "google"
 venvPath = "."
 venv = ".venv"
 exclude = ["scratch"]
+# We allow for implicit string concatenation (which is recommended by Ruff: ISC003)
+reportImplicitStringConcatenation = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
