@@ -1,3 +1,5 @@
+#:schema https://json.schemastore.org/pyproject.json
+
 [build-system]
 requires = ['hatchling']
 build-backend = 'hatchling.build'
@@ -42,7 +44,13 @@ dev = [
   "mistletoe",
   # Type hinting libraries
   "types-pyYAML",
+  # Shiny!
+  "pydantic-ai>=0.0.5",
+  "euporie>=2.8.4",
 ]
+
+[tool.uv]
+prerelease = "explicit"
 
 [tool.ruff]
 line-length = 80
@@ -52,8 +60,6 @@ select = ["ALL"]
 ignore = [
   # Irrelevant rules
   "PD", # We don't need to worry about pandas
-  # Rules that are already identified as deprecated
-  "ANN101", # https://docs.astral.sh/ruff/rules/missing-type-self/,
   # Conflicting rules identified by Ruff
   # https://docs.astral.sh/ruff/formatter/#format-suppression
   "COM812",
@@ -75,10 +81,6 @@ ignore = [
 # We also don't want asserts to be an issue
 # Also, it's fine to call private members in testing
 'tests/*' = ['D', 'S101', 'SLF001']
-# We allow for camel case on a case-by-case basis (hope you appreciate the pun)
-# in particular because we import data that has attributes
-# in camelcase (ChromeDOM snapshots in particular)
-'conatus/utils/browser/dom/chrome.py' = ["N815"]
 # In general, scratch code can be laxer, including with docstrings, types
 # print statements, and commented-out code
 'scratch/*' = ['T201', 'D100', 'D101', 'D102', "ERA001"]
@@ -128,5 +130,8 @@ ignore_missing_imports = true
 # We add greenlet because it's what playwright uses
 branch = true
 concurrency = ["greenlet"]
+
+[dependency-groups]
+dev = ["pandas>=2.2.3"]
 # Concurrency tends to mess with coverage of this particular file
 # omit = ["tests/test_browser.py"]

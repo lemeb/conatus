@@ -107,6 +107,7 @@ from playwright.sync_api._generated import (
     Page as PWPage,
 )
 from pydantic import BaseModel
+from pydantic.fields import Field
 
 from conatus.utils.browser.dom.nodes import (
     BoundsType,
@@ -133,7 +134,7 @@ class ChromeDOMTextBoxes(BaseModel):
     and may change between versions.'
 
     Attributes:
-        layoutIndex: Index into the LayoutTreeSnapshot nodes.
+        layout_index: Index into the LayoutTreeSnapshot nodes.
             _Unused by the rest of the repository._
         bounds: The absolute position bounding box.
             _Unused by the rest of the repository._
@@ -143,7 +144,7 @@ class ChromeDOMTextBoxes(BaseModel):
             _Unused by the rest of the repository._
     """
 
-    layoutIndex: list[int]
+    layout_index: list[int] = Field(alias="layoutIndex")
     bounds: list[BoundsType]
     start: list[int]
     length: list[int]
@@ -190,7 +191,7 @@ class ChromeDOMIndexValue(BaseModel):
 class ChromeDOMIndexNoValue(BaseModel):
     """Stores the index of a node in the DOM.
 
-    Generally used for nodes that have a boolean value, such as `inputChecked`.
+    Generally used for nodes that have a boolean value, such as `input_checked`.
     """
 
     index: list[int]
@@ -200,7 +201,7 @@ class ChromeDOMLayout(BaseModel):
     """Chrome DOM layout data.
 
     This class stores the layout of the DOM. It stores the data only for nodes
-    with a layout object. The first attribute of the class, `nodeIndex`, is a
+    with a layout object. The first attribute of the class, `node_index`, is a
     list of indexes that point to the nodes that have a layout object. The other
     attributes are lists of the same size, which store either the values of the
     layout objects or references to the [`ChromeDOM.strings`](
@@ -210,7 +211,7 @@ class ChromeDOMLayout(BaseModel):
 
     ```json
     "layout": {
-        "nodeIndex": [
+        "node_index": [
             2,
             ...
         ],
@@ -240,7 +241,7 @@ class ChromeDOMLayout(BaseModel):
     DOMSnapshot.LayoutTreeSnapshot](https://chromedevtools.github.io/devtools-protocol/tot/DOMSnapshot/#type-LayoutTreeSnapshot).
 
     Attributes:
-        nodeIndex: Index of corresponding node in the NodeTreeSnapshot array.
+        node_index: Index of corresponding node in the NodeTreeSnapshot array.
         bounds: The absolute position bounding box.
         styles: Array of indexes specifying computed style strings. This is
             a reference to [`ChromeDOM.strings`](
@@ -250,29 +251,29 @@ class ChromeDOMLayout(BaseModel):
             [`ChromeDOM.strings`](
             chrome.md#conatus.utils.browser.dom.chrome.ChromeDOM)`.
             _Unused by the rest of the repository._
-        stackingContexts: Stacking context information.
+        stacking_contexts: Stacking context information.
             _Unused by the rest of the repository._
-        paintOrders: Global paint order index.
+        paint_orders: Global paint order index.
             _Unused by the rest of the repository._
-        offsetRects: The offset rect of nodes.
+        offset_rects: The offset rect of nodes.
             _Unused by the rest of the repository._
-        scrollRects: The scroll rect of nodes.
+        scroll_rects: The scroll rect of nodes.
             _Unused by the rest of the repository._
-        clientRects: The client rect of nodes.
+        client_rects: The client rect of nodes.
             _Unused by the rest of the repository._
     """
 
-    nodeIndex: list[int]
+    node_index: list[int] = Field(alias="nodeIndex")
     bounds: list[BoundsType]
 
     # Discarded attributes
     styles: list[list[int]]
     text: list[int]
-    stackingContexts: ChromeDOMIndexNoValue
-    paintOrders: list[int]
-    offsetRects: list[list[int]]
-    scrollRects: list[list[int]]
-    clientRects: list[list[int]]
+    stacking_contexts: ChromeDOMIndexNoValue = Field(alias="stackingContexts")
+    paint_orders: list[int] = Field(alias="paintOrders")
+    offset_rects: list[list[int]] = Field(alias="offsetRects")
+    scroll_rects: list[list[int]] = Field(alias="scrollRects")
+    client_rects: list[list[int]] = Field(alias="clientRects")
 
     def get_flipped_index(self) -> dict[int, int]:
         """Get a flipped index of nodes that are in the layout.
@@ -282,7 +283,7 @@ class ChromeDOMLayout(BaseModel):
 
         ```
         "layout": {
-            "nodeIndex": [
+            "node_index": [
                 0,
                 2
             ],
@@ -312,7 +313,7 @@ class ChromeDOMLayout(BaseModel):
         Returns:
             dict[int, int]: Flipped index of the node index.
         """
-        return {v: k for k, v in enumerate(self.nodeIndex)}
+        return {v: k for k, v in enumerate(self.node_index)}
 
 
 # TODO(lemeb): Worth reconsidering some of the discarding choices here,
@@ -327,8 +328,8 @@ class ChromeDOMNodeData(BaseModel):
       lists are traversed in parallel, the data of the nodes can be
       reconstructed.
 
-        * The fields in question are `parentIndex`, `nodeType`, `nodeName`,
-        `nodeValue`, `attributes`, and `backendNodeId`.
+        * The fields in question are `parent_index`, `node_type`, `node_name`,
+        `node_value`, `attributes`, and `backend_node_id`.
 
     * Key-value pairs, storing data for specific nodes in the DOM. Generally,
       the key is the index of the node in the DOM (corresponding to the index in
@@ -336,16 +337,16 @@ class ChromeDOMNodeData(BaseModel):
       information, see the class [`ChromeDOMIndexValue`](
       chrome.md#conatus.utils.browser.dom.chrome.ChromeDOMIndexValue).
 
-        * The fields in questions are `inputValue`, `shadowRootType`,
-        `textValue`, `contentDocumentIndex`, `pseudoType`, `pseudoIdentifier`,
-        `currentSourceURL`, and `originURL`.
+        * The fields in questions are `input_value`, `shadow_root_type`,
+        `text_value`, `content_document_index`, `pseudo_type`,
+        `pseudo_identifier`, `current_source_url`, and `origin_url`.
 
     * List of indices, which store the index of the nodes in the DOM. For more
       information, see the class [`ChromeDOMIndexNoValue`](
       chrome.md#conatus.utils.browser.dom.chrome.ChromeDOMIndexNoValue).
 
-        * The fields in question are `inputChecked`, `optionSelected`, and
-          `isClickable`.
+        * The fields in question are `input_checked`, `option_selected`, and
+          `is_clickable`.
 
     **General note for all ChromeDOM classes**: attributes are imported
     directly from the Chrome DevTools Protocol. Not all attributes are used.
@@ -353,17 +354,17 @@ class ChromeDOMNodeData(BaseModel):
     DOMSnapshot.NodeTreeSnapshot](https://chromedevtools.github.io/devtools-protocol/tot/DOMSnapshot/#type-NodeTreeSnapshot).
 
     Attributes:
-        parentIndex: List of parent node indexes (one for each node).
-        nodeType: List of DOM node types (one for each node).
+        parent_index: List of parent node indexes (one for each node).
+        node_type: List of DOM node types (one for each node).
             _See [`NodeTypeEnum`](
             nodes.md#conatus.utils.browser.dom.nodes.NodeTypeEnum)._
-        nodeName: List of names (one for each node). The value is a reference to
-            [`ChromeDOM.strings`](
+        node_name: List of names (one for each node). The value is a reference
+            to [`ChromeDOM.strings`](
             chrome.md#conatus.utils.browser.dom.chrome.ChromeDOM).
             For more information, see [MDN Web Docs](
             https://developer.mozilla.org/en-US/docs/Web/API/Node/nodeName).
-        nodeValue: List of values (one for each node.) Varies depending on the
-            `nodeType`. The value is a reference to [`ChromeDOM.strings`](
+        node_value: List of values (one for each node.) Varies depending on the
+            `node_type`. The value is a reference to [`ChromeDOM.strings`](
             chrome.md#conatus.utils.browser.dom.chrome.ChromeDOM).
             For more information, see [MDN Web Docs](
             https://developer.mozilla.org/en-US/docs/Web/API/Node/nodeValue).
@@ -371,54 +372,56 @@ class ChromeDOMNodeData(BaseModel):
         attributes: List of attributes of an Element node (one for each node).
             It's a list that is necessary of an even length. Each pair of
             elements is a key-value pair. _Values might contain `-1`s._
-        inputValue: Only for input elements: input's associated text value.
+        input_value: Only for input elements: input's associated text value.
             The value is a reference to [`ChromeDOM.strings`](
             chrome.md#conatus.utils.browser.dom.chrome.ChromeDOM).
-        inputChecked: Indices of radio and checkbox elements that are checked.
-        optionSelected: Indices of option elements that are selected.
-        isClickable: Indices for nodes with a click event listener.
-        shadowRootType: For specific nodes: Type of the shadow root the node is
-            in. For more information, see [MDN Web Docs](
+        input_checked: Indices of radio and checkbox elements that are checked.
+        option_selected: Indices of option elements that are selected.
+        is_clickable: Indices for nodes with a click event listener.
+        shadow_root_type: For specific nodes: Type of the shadow root the node
+            is in. For more information, see [MDN Web Docs](
             https://developer.mozilla.org/en-US/docs/Web/API/Node/shadowRoot).
             _Unused by the rest of the repository._
-        backendNodeId: List of more stable IDs (one for each node).
+        backend_node_id: List of more stable IDs (one for each node).
             For more information, see [DevTools Protocol GitHub](
                 https://github.com/WICG/devtools-protocol/issues/9)
             _Unused by the rest of the repository._
-        textValue: Only set for textarea elements, contains the text value. The
+        text_value: Only set for textarea elements, contains the text value. The
             value is a reference to `ChromeDOM.strings`.
             _Unused by the rest of the repository._
-        contentDocumentIndex: Index of document in the list of snapshot docs.
+        content_document_index: Index of document in the list of snapshot docs.
             _Unused by the rest of the repository._
-        pseudoType: Type of a pseudo element node.
+        pseudo_type: Type of a pseudo element node.
             _Unused by the rest of the repository._
-        pseudoIdentifier: Pseudo element identifier for this node.
+        pseudo_identifier: Pseudo element identifier for this node.
             _Unused by the rest of the repository._
-        currentSourceURL: The selected url for nodes with a srcset attribute.
+        current_source_url: The selected url for nodes with a srcset attribute.
             _Unused by the rest of the repository._
-        originURL: The url of the script (if any) that generates this node.
+        origin_url: The url of the script (if any) that generates this node.
             _Unused by the rest of the repository._
     """
 
-    parentIndex: list[int]
-    nodeType: list[NodeTypeEnum]
-    nodeName: list[int]
-    nodeValue: list[int]
+    parent_index: list[int] = Field(alias="parentIndex")
+    node_type: list[NodeTypeEnum] = Field(alias="nodeType")
+    node_name: list[int] = Field(alias="nodeName")
+    node_value: list[int] = Field(alias="nodeValue")
     attributes: list[list[int]]
-    inputValue: ChromeDOMIndexValue
-    inputChecked: ChromeDOMIndexNoValue
-    optionSelected: ChromeDOMIndexNoValue
-    isClickable: ChromeDOMIndexNoValue
+    input_value: ChromeDOMIndexValue = Field(alias="inputValue")
+    input_checked: ChromeDOMIndexNoValue = Field(alias="inputChecked")
+    option_selected: ChromeDOMIndexNoValue = Field(alias="optionSelected")
+    is_clickable: ChromeDOMIndexNoValue = Field(alias="isClickable")
 
     # Discarded by DOMNode
-    backendNodeId: list[int]
-    shadowRootType: ChromeDOMIndexValue
-    textValue: ChromeDOMIndexValue
-    contentDocumentIndex: ChromeDOMIndexValue
-    pseudoType: ChromeDOMIndexValue
-    pseudoIdentifier: ChromeDOMIndexValue
-    currentSourceURL: ChromeDOMIndexValue
-    originURL: ChromeDOMIndexValue
+    backend_node_id: list[int] = Field(alias="backendNodeId")
+    shadow_root_type: ChromeDOMIndexValue = Field(alias="shadowRootType")
+    text_value: ChromeDOMIndexValue = Field(alias="textValue")
+    content_document_index: ChromeDOMIndexValue = Field(
+        alias="contentDocumentIndex"
+    )
+    pseudo_type: ChromeDOMIndexValue = Field(alias="pseudoType")
+    pseudo_identifier: ChromeDOMIndexValue = Field(alias="pseudoIdentifier")
+    current_source_url: ChromeDOMIndexValue = Field(alias="currentSourceURL")
+    origin_url: ChromeDOMIndexValue = Field(alias="originURL")
 
     def get_flipped_input_value_index(self) -> dict[int, int]:
         """Create a flipped index of nodes that have input values.
@@ -427,7 +430,7 @@ class ChromeDOMNodeData(BaseModel):
         like this:
 
         ```
-        "inputValue": {
+        "input_value": {
             "index": [
                 101,
                 184
@@ -448,14 +451,14 @@ class ChromeDOMNodeData(BaseModel):
         Returns:
             dict[int, int]: Flipped index of the input value.
         """
-        return {v: k for k, v in enumerate(self.inputValue.index)}
+        return {v: k for k, v in enumerate(self.input_value.index)}
 
 
 class ChromeDOMDocument(BaseModel):
     """Chrome DOM document snapshot data.
 
     Most of the attributes are not used. We only use the `nodes`, `layout`, and
-    `textBoxes` attributes. We also use `contentWidth` and `contentHeight` to
+    `text_boxes` attributes. We also use `content_width` and `content_height` to
     calculate the device pixel ratio later on.
 
     **General note for all ChromeDOM classes**: attributes are imported
@@ -467,48 +470,48 @@ class ChromeDOMDocument(BaseModel):
     Attributes:
         nodes: A table with dom nodes.
         layout: The nodes in the layout tree.
-        contentWidth: Document content width.
-        contentHeight: Document content height.
-        documentURL: Document URL that Document node points to. Generally, this
+        content_width: Document content width.
+        content_height: Document content height.
+        document_url: Document URL that Document node points to. Generally, this
             is the URL of the page that the DOM snapshot was taken from.
         title: Document title.
-        baseURL: Base URL that Document node uses for URL completion.
+        base_url: Base URL that Document node uses for URL completion.
             _Unused by the rest of the repository._
-        contentLanguage: Contains the document's content language.
+        content_language: Contains the document's content language.
             _Unused by the rest of the repository._
-        encodingName: Contains the document's character set encoding.
+        encoding_name: Contains the document's character set encoding.
             _Unused by the rest of the repository._
-        publicId: DocumentType node's publicId.
+        public_id: DocumentType node's publicId.
             _Unused by the rest of the repository._
-        systemId: DocumentType node's systemId.
+        system_id: DocumentType node's systemId.
             _Unused by the rest of the repository._
-        frameId: Frame ID for document node.
+        frame_id: Frame ID for document node.
             _Unused by the rest of the repository._
-        textBoxes: The post-layout inline text nodes.
+        text_boxes: The post-layout inline text nodes.
             _Unused by the rest of the repository._
-        scrollOffsetX: Horizontal scroll offset.
+        scroll_offset_x: Horizontal scroll offset.
             _Unused by the rest of the repository._
-        scrollOffsetY: Vertical scroll offset.
+        scroll_offset_y: Vertical scroll offset.
             _Unused by the rest of the repository._
     """
 
     nodes: ChromeDOMNodeData
     layout: ChromeDOMLayout
-    contentWidth: int
-    contentHeight: int
-    documentURL: int
+    content_width: int = Field(alias="contentWidth")
+    content_height: int = Field(alias="contentHeight")
+    document_url: int = Field(alias="documentURL")
     title: int
 
     # Discarded attributes
-    baseURL: int
-    contentLanguage: int
-    encodingName: int
-    publicId: int
-    systemId: int
-    frameId: int
-    textBoxes: ChromeDOMTextBoxes
-    scrollOffsetX: int
-    scrollOffsetY: int
+    base_url: int = Field(alias="baseURL")
+    content_language: int = Field(alias="contentLanguage")
+    encoding_name: int = Field(alias="encodingName")
+    public_id: int = Field(alias="publicId")
+    system_id: int = Field(alias="systemId")
+    frame_id: int = Field(alias="frameId")
+    text_boxes: ChromeDOMTextBoxes = Field(alias="textBoxes")
+    scroll_offset_x: int = Field(alias="scrollOffsetX")
+    scroll_offset_y: int = Field(alias="scrollOffsetY")
 
 
 class ChromeDOM(BaseModel):
@@ -578,7 +581,7 @@ class ChromeDOM(BaseModel):
         )
 
         dom = example_chrome_dom_inputtypes()
-        assert len(dom.node_data.nodeName) == 198
+        assert len(dom.node_data.node_name) == 198
         ```
 
         Returns:
@@ -596,7 +599,7 @@ class ChromeDOM(BaseModel):
         )
 
         dom = example_chrome_dom()
-        assert len(dom.layout.nodeIndex) == 11
+        assert len(dom.layout.node_index) == 11
         ```
 
         Returns:
@@ -770,7 +773,7 @@ class ChromeDOM(BaseModel):
         Returns:
             str: URL of the page.
         """
-        return self.strings[self.document.documentURL]
+        return self.strings[self.document.document_url]
 
     def get_device_pixel_ratio(self, width: float) -> float:
         """Get the device pixel ratio of the page.
@@ -823,11 +826,11 @@ class ChromeDOM(BaseModel):
         layout_index = self.layout.get_flipped_index()
         input_value_index = self.node_data.get_flipped_input_value_index()
         is_clickable, option_selected, input_checked = False, False, False
-        node_type = self.node_data.nodeType[index]
-        node_name = self.strings[self.node_data.nodeName[index]].lower()
+        node_type = self.node_data.node_type[index]
+        node_name = self.strings[self.node_data.node_name[index]].lower()
         node_value = (
-            self.strings[self.node_data.nodeValue[index]].strip()
-            if self.node_data.nodeValue[index] >= 0
+            self.strings[self.node_data.node_value[index]].strip()
+            if self.node_data.node_value[index] >= 0
             else None
         )
         attributes: dict[str, str] = {}
@@ -848,14 +851,14 @@ class ChromeDOM(BaseModel):
                 int(bounds[0] + bounds[2] / 2),
                 int(bounds[1] + bounds[3] / 2),
             )
-        if index in self.node_data.isClickable.index:
+        if index in self.node_data.is_clickable.index:
             is_clickable = True
         if index in input_value_index:
-            v = self.node_data.inputValue.value[input_value_index[index]]
+            v = self.node_data.input_value.value[input_value_index[index]]
             input_value = self.strings[v] if v >= 0 else ""
-        if index in self.node_data.optionSelected.index:
+        if index in self.node_data.option_selected.index:
             option_selected = True
-        if index in self.node_data.inputChecked.index:
+        if index in self.node_data.input_checked.index:
             input_checked = True
 
         node = DOMNode(
@@ -889,7 +892,7 @@ class ChromeDOM(BaseModel):
         nodes.append(node)
         child_indices = [
             i
-            for i, parent in enumerate(self.node_data.parentIndex)
+            for i, parent in enumerate(self.node_data.parent_index)
             if parent == index
         ]
         for child_index in child_indices:
