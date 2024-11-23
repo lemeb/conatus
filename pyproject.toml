@@ -20,7 +20,7 @@ dependencies = [
 ]
 requires-python = ">=3.12"
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
   # Testing
   "coverage",
@@ -47,6 +47,7 @@ dev = [
   # Shiny!
   "pydantic-ai>=0.0.5",
   "euporie>=2.8.4",
+  "pandas",             # To test unconventional type hints
 ]
 
 [tool.uv]
@@ -130,8 +131,5 @@ ignore_missing_imports = true
 # We add greenlet because it's what playwright uses
 branch = true
 concurrency = ["greenlet"]
-
-[dependency-groups]
-dev = ["pandas>=2.2.3"]
 # Concurrency tends to mess with coverage of this particular file
 # omit = ["tests/test_browser.py"]

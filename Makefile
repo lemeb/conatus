@@ -38,7 +38,7 @@ install: .uv .check-venv # Install all dependencies
 
 .PHONY: update
 update: .check-venv # Update all dependencies
-	uv sync && \
+	uv sync -U && \
 	echo "Update complete."
 
 .PHONY: install-dev
@@ -52,7 +52,7 @@ install-dev: .uv .check-venv # Install all dependencies, including dev
 
 .PHONY: update-dev
 update-dev: .check-venv # Update all dependencies, including dev
-	uv sync --extra dev && \
+	uv sync --all-groups && \
 	pre-commit install --install-hooks && \
 	echo "Update complete."
 
@@ -69,23 +69,23 @@ spell-check: .npx # Run spell check on all files (experimental)
 .PHONY: check
 check: # Run all checks (Mypy then Ruff)
 	${ACTIVATE_COMMAND} && \
-	mypy --check-untyped-defs --strict . --ignore-missing-imports && \
 	ruff check . && \
-	ruff format .
+	ruff format . && \
+	mypy --check-untyped-defs --strict . --ignore-missing-imports
 
 .PHONY: ruff-strict
 ruff-strict: # Run Ruff with preview rules
 	${ACTIVATE_COMMAND} && \
 	cp pyproject.toml scratch/pyproject.toml && \
 	bat -p ruff-strict.toml >> scratch/pyproject.toml && \
-	ruff check . --preview --config scratch/pyproject.toml && \
+	ruff check . --preview --config scratch/pyproject.toml
 	rm scratch/pyproject.toml
 
 .PHONY: check-strict
 check-strict: # Run all checks, but taking into account missing imports and Ruff preview
 	${ACTIVATE_COMMAND} && \
-	mypy --check-untyped-defs --strict . && \
-	make ruff-strict
+	make ruff-strict && \
+	mypy --check-untyped-defs --strict .
 
 .PHONY: .check-dotenv
 .check-dotenv: # Check that the .env file exists
