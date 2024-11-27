@@ -21,11 +21,13 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from mktestdocs import (
-    check_md_file,
-    grab_code_blocks,
+from mktestdocs import (  # pyright: ignore[reportMissingTypeStubs]
+    check_md_file,  # pyright: ignore[reportUnknownVariableType]
+    grab_code_blocks,  # pyright: ignore[reportUnknownVariableType]
 )
-from mktestdocs.__main__ import exec_python
+from mktestdocs.__main__ import (  # pyright: ignore[reportMissingTypeStubs]
+    exec_python,  # pyright: ignore[reportUnknownVariableType]
+)
 
 logger = logging.getLogger("conatus")
 
@@ -39,6 +41,7 @@ docs_path: Path = this_directory / ".." / "docs"
 all_files = docs_path.glob("**/*.md")
 
 # TODO(lemeb): Fix the files that are excluded.
+# My two cents: use a Markdown comment (<!-- no-exec -->) in the files.
 # CTUS-23
 
 files_to_exclude = [
@@ -121,7 +124,7 @@ def docstrings_to_codeblocks(
     Returns:
         A list of tuples of (codeblocks, path).
     """
-    codeblocks_with_path = []
+    codeblocks_with_path: list[tuple[list[str], Path]] = []
     for docstring, path in docstrings_with_path:
         docstring_no_first_line = docstring.split("\n", 1)
         if len(docstring_no_first_line) == 1:
@@ -158,7 +161,7 @@ def is_from_base_type(member: object) -> bool:
 
 
 def is_inherited_method(cls: type, name: str) -> bool:
-    return any(hasattr(base, name) for base in cls.__bases__)  # pyright: ignore [reportAttributeAccessIssue]
+    return any(hasattr(base, name) for base in cls.__bases__)
 
 
 # Function to dynamically import a module from a file path
@@ -195,7 +198,7 @@ def get_codeblock_members() -> list[tuple[list[str], type]]:  # noqa: C901
         A list of tuples of (codeblocks, members)
     """
     docstrings: list[str] = []
-    validated_members: list[Any] = []
+    validated_members: list[Any] = []  # pyright: ignore[reportExplicitAny]
     # Get all classes defined in all_python_files
     all_classes: list[tuple[ast.ClassDef, Path]] = []
     all_methods: list[tuple[ast.FunctionDef, Path]] = []
@@ -219,7 +222,7 @@ def get_codeblock_members() -> list[tuple[list[str], type]]:  # noqa: C901
         )
     for cls, filepath in all_classes:
         module_with_class = import_module_from_file(filepath)
-        cl = getattr(module_with_class, cls.name)
+        cl = getattr(module_with_class, cls.name)  # pyright: ignore[reportAny]
         if not isinstance(cl, type):
             msg = f"Class {cls.name} from module {filepath} is not a class."
             logger.error(msg)
@@ -229,7 +232,7 @@ def get_codeblock_members() -> list[tuple[list[str], type]]:  # noqa: C901
             doc_split = cl.__doc__.split("\n", 1)
             docstrings.append(doc_split[1] if len(doc_split) > 1 else "")
             validated_members.append(cl)
-        for name, member in inspect.getmembers(cl):
+        for name, member in inspect.getmembers(cl):  # pyright: ignore[reportAny]
             # Skip built-in and inherited methods
             if is_inherited_method(cl, name) or name.startswith("__"):
                 continue
@@ -244,7 +247,7 @@ def get_codeblock_members() -> list[tuple[list[str], type]]:  # noqa: C901
                 validated_members.append(member)
     for func, filepath in all_methods:
         module_with_methods = import_module_from_file(filepath)
-        fn = getattr(module_with_methods, func.name)
+        fn = getattr(module_with_methods, func.name)  # pyright: ignore[reportAny]
         if not isinstance(fn, types.MethodType | types.FunctionType):
             msg = f"Func {func.name} from module {filepath} is not a class."
             logger.error(msg)

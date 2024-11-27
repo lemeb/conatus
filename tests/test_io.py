@@ -66,7 +66,7 @@ def test_write_file_pillow_image() -> None:
     img = Image.new("RGB", (100, 100), color="red")
     buffer = io.BytesIO()
     img.save(buffer, format="PNG")
-    buffer.seek(0)
+    _ = buffer.seek(0)
     recurring_writer.write(buffer, random_name)
     buffer.close()
     assert (recurring_writer.run_folder / "log" / random_name).exists()

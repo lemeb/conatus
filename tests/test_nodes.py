@@ -22,7 +22,7 @@ from conatus.utils.browser.dom.nodes import DOMNode
 from conatus.utils.browser.dom.processed import ProcessedDOM
 from conatus.utils.browser.post_processing.draw import (
     NodeInputClick,
-    _get_input_click_nodes,
+    _get_input_click_nodes,  # pyright: ignore[reportPrivateUsage]
     html_description_for_llm,
 )
 
@@ -76,12 +76,12 @@ def test_import_dom_from_json(example_com_json_file: Path) -> None:
 
 def test_import_dom_from_json_wrong_path() -> None:
     with pytest.raises(FileNotFoundError):
-        ChromeDOM.from_json(Path("wrong_path"))
+        _ = ChromeDOM.from_json(Path("wrong_path"))
 
 
 def test_import_dom_from_json_not_a_dict() -> None:
     with pytest.raises(TypeError, match="Expected a dictionary"):
-        ChromeDOM.from_json(fixtures_folder / "not_a_dict.json")
+        _ = ChromeDOM.from_json(fixtures_folder / "not_a_dict.json")
 
 
 @pytest.fixture
