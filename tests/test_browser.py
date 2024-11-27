@@ -18,7 +18,7 @@ from .utils import recurring_writer
 
 logger = logging.getLogger("conatus")
 
-load_dotenv()
+_ = load_dotenv()
 
 test_url = "https://example.com/"
 test_url_with_inputs = "https://inputtypes.com/"
@@ -198,7 +198,7 @@ def test_browser_new_context() -> BrowserContext:
 def test_init_circum_measures_twice(
     test_browser_new_context: BrowserContext,
 ) -> None:
-    test_browser_new_context._init_circumvention_measures()
+    _ = test_browser_new_context._init_circumvention_measures()  # pyright: ignore[reportPrivateUsage]
 
 
 ########
