@@ -114,6 +114,8 @@ convention = "google"
 venvPath = "."
 venv = ".venv"
 exclude = ["scratch"]
+# Let's just assume this file is dirty as hell
+ignore = ["tests/fixtures/raw_functions.py"]
 # We allow for implicit string concatenation (which is recommended by Ruff: ISC003)
 reportImplicitStringConcatenation = false
 
