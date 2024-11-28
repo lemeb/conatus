@@ -23,6 +23,7 @@
     "recipewriter",
     "recipewriters",
     "Runfile",
+    "typehint",
     "UNCLICKABLE"
   ],
   "ignorePaths": [
@@ -41,6 +42,10 @@
     "html"
   ],
   "ignoreWords": [
+    "Backlinks",
+    "ivar",
+    "vartype",
+    "rtype",
     "Dockerfiles",
     "dotenv",
     "forex",
@@ -53,6 +58,7 @@
     "Protobuf",
     "Rects",
     "superfences",
-    "unmark"
+    "unmark",
+    "actionv2",
   ]
 }
