@@ -41,7 +41,7 @@ class SimpleBrowser(BaseModel):
     def __init__(
         self,
         *,
-        config: dict[str, dict[str, Any]] = {},  # noqa: B006 # pyright: ignore[reportCallInDefaultInitializer]
+        config: dict[str, dict[str, Any]] | None = None,  # pyright: ignore[reportExplicitAny]
         # I promise we'll be a good steward of this mutable dict.
         headless: bool = True,
         writer: FileWriter | None = None,
@@ -58,7 +58,7 @@ class SimpleBrowser(BaseModel):
         """
         b = FullBrowser(
             headless=headless,
-            config=BrowserConfig(config),
+            config=BrowserConfig(config or {}),
             writer=writer,
         )
         super().__init__(b=b)

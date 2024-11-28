@@ -538,7 +538,7 @@ class ChromeDOM(BaseModel):
 
     documents: list[ChromeDOMDocument]
     strings: list[str]
-    snapshot: dict[str, Any]
+    snapshot: dict[str, Any]  # pyright: ignore[reportExplicitAny]
 
     # TODO(lemeb): We only use the first document. Should we be more flexible?
     # CTUS-24
@@ -643,7 +643,7 @@ class ChromeDOM(BaseModel):
     @staticmethod
     def get_snapshot(
         client: CDPSession,
-    ) -> dict[str, Any]:
+    ) -> dict[str, Any]:  # pyright: ignore[reportExplicitAny]
         """Get the raw Chrome DOM snapshot of the page.
 
         _Note_: The expected type for the `client` argument is
@@ -678,7 +678,7 @@ class ChromeDOM(BaseModel):
         )
 
     @staticmethod
-    def from_snapshot(snapshot: dict[str, Any]) -> "ChromeDOM":
+    def from_snapshot(snapshot: dict[str, Any]) -> "ChromeDOM":  # pyright: ignore[reportExplicitAny]
         """Get a Chrome DOM object from a DOM snapshot.
 
         ```python

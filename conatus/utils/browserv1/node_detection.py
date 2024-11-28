@@ -1,4 +1,6 @@
 """Node detection utilities."""
+# TODO(lemeb): Remove all the Any references
+# CTUS-38
 
 import logging
 from pathlib import Path
@@ -43,7 +45,7 @@ def load_node_ref(directory: str, node_ref_id: str) -> NodeRef:
     return NodeRef(**node_refs[node_ref_id])  # pyright: ignore[reportAny]
 
 
-def node_ref_from_kwargs(arguments: dict[str, Any]) -> NodeRef:
+def node_ref_from_kwargs(arguments: dict[str, Any]) -> NodeRef:  # pyright: ignore[reportExplicitAny]
     """Create a NodeRef from a dictionary of arguments.
 
     Args:
@@ -64,7 +66,7 @@ def node_ref_from_kwargs(arguments: dict[str, Any]) -> NodeRef:
 
 
 def get_node_ref(
-    arguments: dict[str, Any],
+    arguments: dict[str, Any],  # pyright: ignore[reportExplicitAny]
 ) -> tuple[NodeRef, str]:
     """Get the node reference from the arguments.
 
@@ -190,7 +192,7 @@ def match_node_probabilistically(
 
 def get_node(
     browser: FullBrowser,
-    arguments: dict[str, Any],
+    arguments: dict[str, Any],  # pyright: ignore[reportExplicitAny]
     maximum_tolerable_distance: int = 100,
     on: str | None = None,
 ) -> DOMNode:

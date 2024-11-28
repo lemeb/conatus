@@ -77,7 +77,7 @@ class Page(BaseModel):
         """Initialize the page."""
         pw_page = bc.new_page()
         cdp_session = pw_page.context.new_cdp_session(pw_page)
-        data: dict[str, Any] = {}
+        data: dict[str, PWPage | CDPSession | Step | BrowserConfig] = {}
         data["pw_page"] = pw_page
         data["cdp_session"] = cdp_session
         data["last_step"] = Step(pw_page, config)
@@ -110,7 +110,7 @@ class Page(BaseModel):
 
         Will throw `ValueError` if the CDP client is not initialized.
         """
-        dom: dict[str, Any] = {}
+        dom: dict[str, Any] = {}  # pyright: ignore[reportExplicitAny]
         dt = self.config.page.time_delta
         stable_time: float = 0.0
         iterations = int(self.config.page.soft_timeout // dt / 1000)

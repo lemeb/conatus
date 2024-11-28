@@ -1,7 +1,7 @@
 import logging
 
 import pytest
-from pydantic import BaseModel, ValidationError
+from pydantic import ValidationError
 
 from conatus.actions.action import BaseAction, make_action
 from conatus.actions.param import ActionIn, ActionOut, ActionParam
@@ -130,7 +130,7 @@ def test_call_action_execute() -> None:
         outputs=ActionOut(),
     )
     with pytest.raises(NotImplementedError):
-        action.execute(ActionIn())
+        _ = action.execute(ActionIn())
 
 
 def test_call_action_setup() -> None:
@@ -311,7 +311,7 @@ def test_express_action_from_other_action_class_with_wrong_input() -> None:
         _ = (a, b, c)
 
     with pytest.raises(ActionParamValidationError, match="Missing required"):
-        logger.debug(test_action(1, "2"))  # pyright: ignore[reportCallIssue]
+        logger.debug(test_action(1, "2"))
 
 
 def test_express_action_from_other_action_class_with_wrong_output() -> None:
@@ -331,7 +331,7 @@ def test_express_action_from_other_action_class_with_wrong_output() -> None:
 def test_express_action_from_other_action_class_with_wrong_class() -> None:
     """Test the make_action function with a custom action class."""
 
-    class CustomAction(BaseModel):
+    class CustomAction(BaseAction):
         pythonic_name: str = "custom_action"
         inputs: ActionIn = ActionIn(
             [
@@ -343,11 +343,11 @@ def test_express_action_from_other_action_class_with_wrong_class() -> None:
 
     with pytest.raises(TypeError, match="must be a subclass of BaseAction"):
 
-        @make_action(from_action=CustomAction)  # type: ignore[arg-type]
+        @make_action(from_action=CustomAction)
         def test_action(a: int, b: str) -> str:  # pragma: no branch
             return f"{a} {b}"  # pragma: no cover
 
     with pytest.raises(
         UnboundLocalError, match="cannot access local variable 'test_action'"
     ):
-        test_action(1, "2")  # pyright: ignore[reportPossiblyUnboundVariable]
+        _ = test_action(1, "2")  # pyright: ignore[reportPossiblyUnboundVariable]

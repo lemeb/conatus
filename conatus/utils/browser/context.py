@@ -26,7 +26,7 @@ You can configure some parameters for the context:
 
 import logging
 import time
-from typing import Any, ClassVar
+from typing import ClassVar
 
 from playwright.sync_api._generated import Browser as PlaywrightBrowser
 from playwright.sync_api._generated import (
@@ -201,7 +201,7 @@ class BrowserContext(BaseModel):
         bc = instance.new_context(**device.model_dump())  # pyright: ignore[reportAny]
         bc = self._init_circumvention_measures(bc)
         page = Page(bc, config)
-        data: dict[str, Any] = {}
+        data: dict[str, PWBrowserContext | list[Page] | BrowserConfig] = {}
         data["bc"] = bc
         data["pages"] = [page]
         data["config"] = config

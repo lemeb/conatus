@@ -125,7 +125,7 @@ class BrowserConfig(BaseModel):
     page: PageConfig = PageConfig()
     step: StepConfig = StepConfig()
 
-    def __init__(self, data_as_dict: dict[str, Any] | None = None) -> None:
+    def __init__(self, data_as_dict: dict[str, Any] | None = None) -> None:  # pyright: ignore[reportExplicitAny]
         """Initialize the configuration.
 
         Args:

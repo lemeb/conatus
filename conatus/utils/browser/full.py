@@ -58,7 +58,7 @@ provides a simpler interface to the browser (albeit with a few constraints).
 
 import logging
 import sys
-from typing import Any, ClassVar
+from typing import ClassVar
 
 from playwright.sync_api import sync_playwright
 from playwright.sync_api._generated import Browser as PlaywrightBrowser
@@ -158,7 +158,13 @@ class FullBrowser(BaseModel):
         # We override the writer if it was provided
         config.writer = writer if (writer is not None) else config.writer
         context = BrowserContext(pw, instance, config)
-        data: dict[str, Any] = {}
+        data: dict[
+            str,
+            Playwright
+            | PlaywrightBrowser
+            | list[BrowserContext]
+            | BrowserConfig,
+        ] = {}
         data["pw"] = pw
         data["instance"] = instance
         data["contexts"] = [context]

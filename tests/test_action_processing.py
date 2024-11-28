@@ -104,11 +104,11 @@ def test_function_validation(
     assert val1 == att1
 
     override_type_hint_for_llm = False
-    if func.__name__ in [
+    if func.__name__ in {
         "complex_annotations",
         "process_stream",
         "process_tree",
-    ]:
+    }:
         override_type_hint_for_llm = True
     if "function_info" in validation_dict:
         val3, att3 = (
