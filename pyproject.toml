@@ -50,6 +50,7 @@ dev = [
   "pandas",                          # To test unconventional type hints
   "mdx-truly-sane-lists>=1.3",
   "pandas-stubs>=2.2.3.241009",
+  "types-requests>=2.32.0.20241016",
 ]
 
 [tool.uv]
