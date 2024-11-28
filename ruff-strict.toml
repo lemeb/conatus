@@ -26,3 +26,6 @@
 "tests/test_nodes.py" = ["PLC2701", "FURB118"]
 # Fine to have 4 positional arguments for get_node()
 "conatus/utils/browserv1/node_detection.py" = ["PLR0917"]
+# Fine to import the module after it's created
+# Also, fine to import a private module
+"tests/fixtures/check_griffe_docstrings.py" = ["PLC0415", "PLC2701"]

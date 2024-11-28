@@ -14,11 +14,13 @@ repos:
     stages: [pre-commit]
   - id: debug-statements
     stages: [pre-commit]
+    exclude: "tests/fixtures/check_griffe_docstrings.py"
   - id: mixed-line-ending
     stages: [pre-commit]
   - id: name-tests-test
     args: [--pytest-test-first]
     stages: [pre-commit]
+    exclude: "tests/fixtures/*"
   - id: no-commit-to-branch # Default: main, master
     stages: [pre-commit, pre-push]
 - repo: https://github.com/astral-sh/ruff-pre-commit

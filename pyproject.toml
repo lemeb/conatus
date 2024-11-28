@@ -76,6 +76,8 @@ ignore = [
   # (As of Nov 2024, this was in preview in Ruff)
   "CPY",
 ]
+# Completely ignore the downloaded Griffe docstrings
+exclude = ["tests/fixtures/griffe_docstrings.py"]
 
 [tool.ruff.lint.per-file-ignores]
 # We don't need a docstring for this file
@@ -89,6 +91,8 @@ ignore = [
 'scratch/*' = ['T201', 'D100', 'D101', 'D102', "ERA001"]
 # Using print is the point of this script...
 "docs/doc_coverage.py" = ["T201"]
+# Using print is fine here as well
+"tests/fixtures/check_griffe_docstrings.py" = ["T201"]
 
 [tool.ruff.lint.flake8-pytest-style]
 # pytest.fixture -- no parentheses
