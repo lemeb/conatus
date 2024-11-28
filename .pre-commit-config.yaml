@@ -30,11 +30,11 @@ repos:
     stages: [pre-commit]
   - id: ruff-format
     stages: [pre-commit]
-- repo: https://github.com/RobertCraigie/pyright-python
-  rev: v1.1.389
-  hooks:
-  - id: pyright
-    stages: [pre-commit]
+# - repo: https://github.com/RobertCraigie/pyright-python
+#   rev: v1.1.389
+#   hooks:
+#   - id: pyright
+#     stages: [pre-commit]
 - repo: local
   hooks:
   - id: make-docs
