@@ -240,7 +240,7 @@ def get_node(
                 "We're aborting the execution because of this."
                 f"Arguments: {arguments}."
             )
-            logging.critical(msg)
+            logger.critical(msg)
             raise ValueError(msg)
         llm_id = int(arguments["llm_id"])
         if on == "clickables":
