@@ -63,8 +63,8 @@ clean: # Remove all generated files
 
 .PHONY: spell-check
 spell-check: .npx # Run spell check on all files (experimental)
-	npx cspell lint "**/*.py" --quiet
-	npx cspell lint "**/*.md" --quiet
+	npx cspell lint "**/*.py" --quiet --exclude "site/**" && \
+	npx cspell lint "**/*.md" --quiet --exclude "site/**"
 
 .PHONY: check
 check: # Run all checks (Mypy then Ruff)
