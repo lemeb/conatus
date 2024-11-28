@@ -181,6 +181,9 @@ def write_python_docstring_file(
     code = ast.unparse(module)
     with output_path.open("w") as f:
         _ = f.write(code)
+        # Add a new line at the end of the file
+        if not code.endswith("\n"):
+            _ = f.write("\n")
 
 
 def check_docstrings_work() -> None:
