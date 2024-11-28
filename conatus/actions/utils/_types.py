@@ -58,7 +58,7 @@ PRINT_TYPE_OF_TYPE = True
 # `create_model` call and when we create the `ParamInfoFromSignature`
 # instance. The problem is that Pydantic handles it differently in each case:
 #   - during `create_model`, Pydantic accepts pretty much anything, and handles
-#     something like `Literal['mean', 'median']` gracefully, presumsable thanks
+#     something like `Literal['mean', 'median']` gracefully, presumably thanks
 #     to their internal plumbing.
 #   - during the `ParamInfoFromSignature` instance creation, it doesn't
 #     accept `Literal['mean', 'median']` as a type and raises an error. And,
@@ -197,9 +197,9 @@ def get_description_from_typehint(
 def add_indentation(text: str, indentation: int) -> str:
     """Add indentation to a text.
 
-    If we detct a newline at the end of the text, we add a newline at the end
+    If we detect a newline at the end of the text, we add a newline at the end
     of the result. That way we don't get an ugly last line with dangling
-    identation.
+    indentation.
 
     Returns:
         The text with indentation added.

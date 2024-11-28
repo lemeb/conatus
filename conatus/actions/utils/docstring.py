@@ -27,7 +27,7 @@ More precisely, the logic goes as follows:
   is no type hint for the same argument in the signature. (See below for
   the exception.) We will try to evaluate that type hint to create the `Action`.
 - If there is a description for the argument in the docstring in addition to
-  a description found in the type hint, we will concanete the descriptions.
+  a description found in the type hint, we will concatenate the descriptions.
 
 ### Function description
 
@@ -96,7 +96,7 @@ the docstring. It will also apply to the return value.
 ## Limitations
 
 Griffe parses docstrings in a way that is quite robust. We also do our best to
-cross-reference the docstrings with what we can find in the typesignature.
+cross-reference the docstrings with what we can find in the signature.
 Nevertheless, there are some limitations to be aware of:
 
 1. The parsing of the `Returns` section generally requires a bit of care if
@@ -181,7 +181,7 @@ def info_from_docstring(  # noqa: C901
 
     # NOTE: As you can see from above, we're playing a little fast and
     # loose with Griffe's Docstring, since it expects a proper parent to
-    # be passed to the Docstring intialization. This means that, internally,
+    # be passed to the Docstring initialization. This means that, internally,
     # Griffe might be confused. As of this writing, in particular, Griffe
     # silently throws an AttributeError in
     # _griffe/expressions.py(1200)get_expression() (commit 2a8078a)
