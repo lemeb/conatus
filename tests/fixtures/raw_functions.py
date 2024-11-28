@@ -1,0 +1,1926 @@
+"""Functions with various annotations for testing."""
+
+# pyright: reportUnknownParameterType=false, reportUnknownVariableType=false, reportGeneralTypeIssues=false, reportUnknownArgumentType=false
+# pyright: reportUnusedParameter=false, reportUnannotatedClassAttribute=false
+import datetime
+from collections import OrderedDict
+from collections.abc import AsyncIterator, Callable
+from dataclasses import dataclass, field
+from enum import Enum, auto
+from functools import partial
+
+# Cell 1: Imports and basic setup
+from typing import (
+    Annotated,
+    Any,
+    ClassVar,
+    Final,
+    ForwardRef,
+    Generic,
+    Literal,
+    NotRequired,
+    Protocol,
+    TypedDict,
+    TypeVar,
+    TypeVarTuple,
+    Union,  # pyright: ignore[reportDeprecated]
+    Unpack,
+    runtime_checkable,
+)
+
+import numpy as np
+import pandas as pd
+from pandas import DataFrame
+from pydantic import PositiveInt, constr
+
+from conatus.actions.utils._types import (
+    FunctionInfo,
+    FunctionInfoFromDocstring,
+    FunctionInfoFromSignature,
+    ParamInfo,
+    ParamInfoFromDocstring,
+    ParamInfoFromSignature,
+    ParamKind,
+    ReturnInfo,
+    ReturnInfoFromDocstring,
+    ReturnInfoFromSignature,
+)
+
+# Custom types for testing
+T = TypeVar("T")
+
+
+class CustomGeneric(Generic[T]):
+    def __init__(self, value: T) -> None:
+        self.value = value
+
+
+class UserProfile(TypedDict):
+    name: str
+    age: int
+    is_active: bool
+
+
+# Cell 2: Base classes and types
+@runtime_checkable
+class Drawable(Protocol):
+    def draw(self) -> None: ...
+
+
+class Shape:
+    def draw(self) -> None:
+        pass
+
+
+class Tree:
+    value: Any
+    children: list["Tree"]
+
+
+class Status(Enum):
+    PENDING = auto()
+    ACTIVE = auto()
+    FAILED = auto()
+
+
+@dataclass
+class Metadata:
+    created_at: datetime.datetime
+    tags: list[str] = field(default_factory=list)
+
+
+@dataclass
+class Record:
+    id: int
+    status: Status = Status.PENDING
+    metadata: Metadata = field(
+        default_factory=lambda: Metadata(datetime.datetime.now(tz=datetime.UTC))
+    )
+    _private: str = field(init=False, default="hidden")
+
+
+# Cell 3: Type aliases and complex types
+type ComplexType = dict[str, list[int | str]]
+type Position = tuple[Annotated[float, "x"], Annotated[float, "y"]]
+Ts = TypeVarTuple("Ts")
+
+
+def simple_func_0(a: int, b: int) -> int:
+    return a + b
+
+
+validation_simple_func_0 = OrderedDict(
+    function_info_from_sig=FunctionInfoFromSignature(
+        parameters=OrderedDict(
+            a=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=int,
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            b=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=int,
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+        ),
+        returns=ReturnInfoFromSignature(
+            raw_type_hint=int,
+            description=None,
+        ),
+    ),
+    function_info_from_ds=FunctionInfoFromDocstring(
+        description=None, parameters=OrderedDict(), returns=[]
+    ),
+    function_info=FunctionInfo(
+        description=None,
+        parameters=OrderedDict(
+            a=ParamInfo(
+                type_hint=int,
+                type_hint_for_llm="int",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            b=ParamInfo(
+                type_hint=int,
+                type_hint_for_llm="int",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+        ),
+        returns=ReturnInfo(
+            type_hint=int,
+            type_hint_for_llm="int",
+            description=None,
+        ),
+    ),
+)
+
+
+def simple_func_1(  # type: ignore[no-untyped-def]
+    required_pos,  # noqa:ANN001
+    /,
+    pos_or_kw: Annotated[str, "A string to process."],
+    *numbers,  # noqa:ANN002
+    kw_only: int = 42,  # noqa:ARG001
+    **extra,  # noqa:ANN003
+) -> tuple[list, dict]:  # type: ignore[type-arg]
+    """Processes input data and returns processed results.
+
+    Args:
+        required_pos: Required input value (should be float but isn't typed)
+        pos_or_kw (str): A string to process
+        kw_only (bool): A keyword-only parameter
+
+    Returns:
+        list: Combined list of all positional inputs
+        keywords (dict): Processed keyword arguments
+    """
+    all_pos = [required_pos, pos_or_kw] + list(numbers)  # noqa: RUF005
+    return all_pos, extra
+
+
+validation_simple_func_1 = OrderedDict(
+    function_info_from_sig=FunctionInfoFromSignature(
+        parameters=OrderedDict(
+            required_pos=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_ONLY,
+                raw_type_hint=Any,
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            pos_or_kw=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=Annotated[str, "A string to process."],
+                description="A string to process.",
+                default_value=...,
+                is_required=True,
+            ),
+            numbers=ParamInfoFromSignature(
+                kind=ParamKind.VAR_POSITIONAL,
+                raw_type_hint=Any,
+                description=None,
+                default_value=...,
+                is_required=False,
+            ),
+            kw_only=ParamInfoFromSignature(
+                kind=ParamKind.KEYWORD_ONLY,
+                raw_type_hint=int,
+                description=None,
+                default_value=42,
+                is_required=False,
+            ),
+            extra=ParamInfoFromSignature(
+                kind=ParamKind.VAR_KEYWORD,
+                raw_type_hint=Any,
+                description=None,
+                default_value=...,
+                is_required=False,
+            ),
+        ),
+        returns=ReturnInfoFromSignature(
+            raw_type_hint=tuple[list, dict],  # type: ignore[type-arg]
+            description=None,
+        ),
+    ),
+    function_info_from_ds=FunctionInfoFromDocstring(
+        description="Processes input data and returns processed results.",
+        parameters=OrderedDict(
+            required_pos=ParamInfoFromDocstring(
+                raw_type_hint=Any,
+                description=(
+                    "Required input value (should be float but isn't typed)"
+                ),
+                default_value=...,
+            ),
+            pos_or_kw=ParamInfoFromDocstring(
+                raw_type_hint="str",
+                description="A string to process",
+                default_value=...,
+            ),
+            kw_only=ParamInfoFromDocstring(
+                raw_type_hint="bool",
+                description="A keyword-only parameter",
+                default_value=42,
+            ),
+        ),
+        returns=[
+            ReturnInfoFromDocstring(
+                name="list",
+                raw_type_hint=None,
+                description="Combined list of all positional inputs",
+            ),
+            ReturnInfoFromDocstring(
+                name="keywords",
+                raw_type_hint="dict",
+                description="Processed keyword arguments",
+            ),
+        ],
+    ),
+    function_info=FunctionInfo(
+        description="Processes input data and returns processed results.",
+        parameters=OrderedDict(
+            required_pos=ParamInfo(
+                type_hint=Any,
+                type_hint_for_llm="Any",
+                kind=ParamKind.POSITIONAL_ONLY,
+                description=(
+                    "Required input value (should be float but isn't typed)"
+                ),
+                default_value=...,
+                is_required=True,
+            ),
+            pos_or_kw=ParamInfo(
+                type_hint=Annotated[str, "A string to process."],
+                type_hint_for_llm="str",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description="A string to process.",
+                default_value=...,
+                is_required=True,
+            ),
+            numbers=ParamInfo(
+                type_hint=Any,
+                type_hint_for_llm="Any",
+                kind=ParamKind.VAR_POSITIONAL,
+                description=None,
+                default_value=...,
+                is_required=False,
+            ),
+            kw_only=ParamInfo(
+                type_hint=int,
+                type_hint_for_llm="int",
+                kind=ParamKind.KEYWORD_ONLY,
+                description="A keyword-only parameter",
+                default_value=42,
+                is_required=False,
+            ),
+            extra=ParamInfo(
+                type_hint=Any,
+                type_hint_for_llm="Any",
+                kind=ParamKind.VAR_KEYWORD,
+                description=None,
+                default_value=...,
+                is_required=False,
+            ),
+        ),
+        returns=[
+            ReturnInfo(
+                type_hint=list,
+                type_hint_for_llm="list",
+                description="list: Combined list of all positional inputs",
+            ),
+            ReturnInfo(
+                type_hint=dict,
+                type_hint_for_llm="dict",
+                description="keywords: Processed keyword arguments",
+            ),
+        ],
+    ),
+)
+
+
+# Function 1: No type hints, multiple args
+def calculate_score(base_score, multiplier, bonus_points, *args, **kwargs):  # type: ignore[no-untyped-def] # noqa: ANN001, ANN002, ANN003, ARG001, ANN201
+    final_score = base_score * multiplier + sum(bonus_points)
+    for arg in args:
+        if isinstance(arg, int | float):
+            final_score += arg
+    return final_score
+
+
+validation_calculate_score = OrderedDict(
+    function_info_from_sig=FunctionInfoFromSignature(
+        parameters=OrderedDict(
+            base_score=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=Any,
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            multiplier=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=Any,
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            bonus_points=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=Any,
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            args=ParamInfoFromSignature(
+                kind=ParamKind.VAR_POSITIONAL,
+                raw_type_hint=Any,
+                description=None,
+                default_value=...,
+                is_required=False,
+            ),
+            kwargs=ParamInfoFromSignature(
+                kind=ParamKind.VAR_KEYWORD,
+                raw_type_hint=Any,
+                description=None,
+                default_value=...,
+                is_required=False,
+            ),
+        ),
+        returns=ReturnInfoFromSignature(
+            raw_type_hint=Any,
+            description=None,
+        ),
+    ),
+    function_info_from_ds=FunctionInfoFromDocstring(
+        description=None,
+        parameters=OrderedDict(),
+        returns=[],
+    ),
+    function_info=FunctionInfo(
+        description=None,
+        parameters=OrderedDict(
+            base_score=ParamInfo(
+                type_hint=Any,
+                type_hint_for_llm="Any",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            multiplier=ParamInfo(
+                type_hint=Any,
+                type_hint_for_llm="Any",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            bonus_points=ParamInfo(
+                type_hint=Any,
+                type_hint_for_llm="Any",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            args=ParamInfo(
+                type_hint=Any,
+                type_hint_for_llm="Any",
+                kind=ParamKind.VAR_POSITIONAL,
+                description=None,
+                default_value=...,
+                is_required=False,
+            ),
+            kwargs=ParamInfo(
+                type_hint=Any,
+                type_hint_for_llm="Any",
+                kind=ParamKind.VAR_KEYWORD,
+                description=None,
+                default_value=...,
+                is_required=False,
+            ),
+        ),
+        returns=ReturnInfo(
+            type_hint=Any,
+            type_hint_for_llm="Any",
+            description=None,
+        ),
+    ),
+)
+
+
+# Function 2: Complex nested types
+def process_user_data(
+    users: dict[str, UserProfile],
+    settings: dict[str, str | int | bool] | None = None,  # noqa: ARG001
+    flags: set[Literal["active", "pending", "archived"]] = set(),  # noqa: ARG001, B006
+) -> list[tuple[str, int]]:
+    results = []
+    for user_id, profile in users.items():
+        if profile["is_active"]:
+            results.append((user_id, profile["age"]))
+    return results
+
+
+validation_process_user_data = OrderedDict(
+    function_info_from_sig=FunctionInfoFromSignature(
+        parameters=OrderedDict(
+            users=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=dict[str, UserProfile],
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            settings=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=dict[str, str | int | bool] | None,
+                description=None,
+                default_value=None,
+                is_required=False,
+            ),
+            flags=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=set[Literal["active", "pending", "archived"]],
+                description=None,
+                default_value=set(),
+                is_required=False,
+            ),
+        ),
+        returns=ReturnInfoFromSignature(
+            raw_type_hint=list[tuple[str, int]],
+            description=None,
+        ),
+    ),
+    function_info_from_ds=FunctionInfoFromDocstring(
+        description=None,
+        parameters=OrderedDict(),
+        returns=[],
+    ),
+    function_info=FunctionInfo(
+        description=None,
+        parameters=OrderedDict(
+            users=ParamInfo(
+                type_hint=dict[str, UserProfile],
+                type_hint_for_llm=(
+                    "dict[str, tests.fixtures.raw_functions.UserProfile]"
+                ),
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            settings=ParamInfo(
+                type_hint=dict[str, str | int | bool] | None,
+                type_hint_for_llm="dict[str, str | int | bool] | None",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description=None,
+                default_value=None,
+                is_required=False,
+            ),
+            flags=ParamInfo(
+                type_hint=set[Literal["active", "pending", "archived"]],
+                type_hint_for_llm=(
+                    "set[Literal['active', 'pending', 'archived']]"
+                ),
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description=None,
+                default_value=set(),
+                is_required=False,
+            ),
+        ),
+        returns=ReturnInfo(
+            type_hint=list[tuple[str, int]],
+            type_hint_for_llm="list[tuple[str, int]]",
+            description=None,
+        ),
+    ),
+)
+
+
+# Function 3:
+def transform_data(
+    data: DataFrame,  # pyright: ignore[reportInvalidTypeForm]
+    transformer: Callable[[Any], Any],
+    columns: list[str] | None = None,
+) -> pd.DataFrame:
+    df = data.value
+    if columns:
+        return transformer(df[columns])  # type: ignore[no-any-return]
+    return transformer(df)  # type: ignore[no-any-return]
+
+
+validation_transform_data = OrderedDict(
+    function_info_from_sig=FunctionInfoFromSignature(
+        parameters=OrderedDict(
+            data=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=DataFrame,
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            transformer=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=Callable[[Any], Any],
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            columns=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=list[str] | None,
+                description=None,
+                default_value=None,
+                is_required=False,
+            ),
+        ),
+        returns=ReturnInfoFromSignature(
+            raw_type_hint=pd.DataFrame,
+            description=None,
+        ),
+    ),
+    function_info_from_ds=FunctionInfoFromDocstring(
+        description=None,
+        parameters=OrderedDict(),
+        returns=[],
+    ),
+    function_info=FunctionInfo(
+        description=None,
+        parameters=OrderedDict(
+            data=ParamInfo(
+                type_hint=DataFrame,
+                type_hint_for_llm="pandas.DataFrame",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            transformer=ParamInfo(
+                type_hint=Callable[[Any], Any],
+                type_hint_for_llm="Callable[[Any], Any]",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            columns=ParamInfo(
+                type_hint=list[str] | None,
+                type_hint_for_llm="list[str] | None",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description=None,
+                default_value=None,
+                is_required=False,
+            ),
+        ),
+        returns=ReturnInfo(
+            type_hint=pd.DataFrame,
+            type_hint_for_llm="pandas.DataFrame",
+            description=None,
+        ),
+    ),
+)
+
+
+# Function3b: With custom generics
+def transform_data2(
+    data: CustomGeneric[ForwardRef("DataFrame")],  # type: ignore[valid-type] # pyright: ignore[reportInvalidTypeForm]
+    transformer: Callable[[Any], Any],
+    columns: list[str] | None = None,
+) -> "pd.DataFrame":
+    df = data.value
+    if columns:
+        return transformer(df[columns])  # type: ignore[no-any-return]
+    return transformer(df)  # type: ignore[no-any-return]
+
+
+validation_transform_data2 = OrderedDict(
+    function_info_from_sig=FunctionInfoFromSignature(
+        parameters=OrderedDict(
+            data=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=CustomGeneric[ForwardRef("DataFrame")],  # type: ignore[misc]
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            transformer=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=Callable[[Any], Any],
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            columns=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=list[str] | None,
+                description=None,
+                default_value=None,
+                is_required=False,
+            ),
+        ),
+        returns=ReturnInfoFromSignature(
+            raw_type_hint="pd.DataFrame",
+            description=None,
+        ),
+    ),
+    function_info_from_ds=FunctionInfoFromDocstring(
+        description=None,
+        parameters=OrderedDict(),
+        returns=[],
+    ),
+    function_info=FunctionInfo(
+        description=None,
+        parameters=OrderedDict(
+            data=ParamInfo(
+                type_hint=CustomGeneric[ForwardRef("DataFrame")],  # type: ignore[misc]
+                type_hint_for_llm="CustomGeneric[ForwardRef('DataFrame')]",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            transformer=ParamInfo(
+                type_hint=Callable[[Any], Any],
+                type_hint_for_llm="Callable[[Any], Any]",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            columns=ParamInfo(
+                type_hint=list[str] | None,
+                type_hint_for_llm="list[str] | None",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description=None,
+                default_value=None,
+                is_required=False,
+            ),
+        ),
+        returns=ReturnInfo(
+            type_hint="pd.DataFrame",
+            type_hint_for_llm="'pd.DataFrame'",
+            description=None,
+        ),
+    ),
+)
+
+
+# Function 4: Type variables and unions with numpy
+def analyze_numeric_data(
+    data: list[T] | np.ndarray,  # type: ignore[type-arg]
+    threshold: T,
+    operation: Literal["mean", "max", "min"] = "mean",
+) -> tuple[T, np.ndarray]:  # type: ignore[type-arg]
+    """Analyze numeric data based on a threshold and operation.
+
+    Args:
+        data (list[T]): The input data to analyze.
+        threshold: The threshold value for filtering.
+        operation: The operation to perform on the data.
+
+    Returns:
+        threshold (T): The threshold value used.
+        data (np.ndarray): The filtered data based on the threshold.
+    """
+    arr = np.array(data)
+    if operation == "mean":
+        result = np.mean(arr)
+    elif operation == "max":
+        result = np.max(arr)
+    else:
+        result = np.min(arr)  # noqa: F841
+    return threshold, arr[arr > threshold]
+
+
+validation_analyze_numeric_data = OrderedDict(
+    function_info_from_sig=FunctionInfoFromSignature(
+        parameters=OrderedDict(
+            data=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=list[T] | np.ndarray,  # type: ignore[valid-type] # pyright: ignore[reportGeneralTypeIssues]
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            threshold=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=T,
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            operation=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=Literal["mean", "max", "min"],
+                description=None,
+                default_value="mean",
+                is_required=False,
+            ),
+        ),
+        returns=ReturnInfoFromSignature(
+            raw_type_hint=tuple[T, np.ndarray],  # type: ignore[type-arg, valid-type]
+            # pyright: ignore[reportGeneralTypeIssues]
+            description=None,
+        ),
+    ),
+    function_info_from_ds=FunctionInfoFromDocstring(
+        description="Analyze numeric data based on a threshold and operation.",
+        parameters=OrderedDict(
+            data=ParamInfoFromDocstring(
+                raw_type_hint="list[T]",
+                description="The input data to analyze.",
+                default_value=...,
+            ),
+            threshold=ParamInfoFromDocstring(
+                raw_type_hint=T,
+                description="The threshold value for filtering.",
+                default_value=...,
+            ),
+            operation=ParamInfoFromDocstring(
+                raw_type_hint=Literal["mean", "max", "min"],
+                description="The operation to perform on the data.",
+                default_value="mean",
+            ),
+        ),
+        returns=[
+            ReturnInfoFromDocstring(
+                name="threshold",
+                raw_type_hint="T",
+                description="The threshold value used.",
+            ),
+            ReturnInfoFromDocstring(
+                name="data",
+                raw_type_hint="np.ndarray",
+                description="The filtered data based on the threshold.",
+            ),
+        ],
+    ),
+    function_info=FunctionInfo(
+        description="Analyze numeric data based on a threshold and operation.",
+        parameters=OrderedDict(
+            data=ParamInfo(
+                type_hint=list[T] | np.ndarray,  # type: ignore[valid-type]
+                type_hint_for_llm="list[~T] | numpy.ndarray",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description="The input data to analyze.",
+                default_value=...,
+                is_required=True,
+            ),
+            threshold=ParamInfo(
+                type_hint=T,
+                type_hint_for_llm="~T",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description="The threshold value for filtering.",
+                default_value=...,
+                is_required=True,
+            ),
+            operation=ParamInfo(
+                type_hint=Literal["mean", "max", "min"],
+                type_hint_for_llm="Literal['mean', 'max', 'min']",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description="The operation to perform on the data.",
+                default_value="mean",
+                is_required=False,
+            ),
+        ),
+        returns=[
+            ReturnInfo(
+                type_hint=T,
+                type_hint_for_llm="~T",
+                description="threshold: The threshold value used.",
+            ),
+            ReturnInfo(
+                type_hint=np.ndarray,
+                type_hint_for_llm="numpy.ndarray",
+                description="data: The filtered data based on the threshold.",
+            ),
+        ],
+    ),
+)
+
+
+# Function 5: Dataclass integration and complex return type
+@dataclass
+class ProcessingResult:
+    timestamp: datetime.datetime
+    success: bool
+    data: dict[str, Any]
+
+
+def batch_process(
+    items: list[dict[str, Any]],
+    processor: Callable[[dict[str, Any]], bool],
+    max_retries: int = 3 + 2,  # noqa: ARG001
+) -> ProcessingResult | list[Exception]:
+    errors = []
+    processed_data = {}
+
+    for item in items:
+        try:
+            success = processor(item)
+            processed_data[str(item.get("id", "unknown"))] = success
+        except Exception as e:  # noqa: BLE001
+            errors.append(e)
+
+    if errors:
+        return errors
+
+    return ProcessingResult(
+        timestamp=datetime.datetime.now(tz=datetime.UTC),
+        success=len(errors) == 0,
+        data=processed_data,
+    )
+
+
+validation_batch_process = OrderedDict(
+    function_info_from_sig=FunctionInfoFromSignature(
+        parameters=OrderedDict(
+            items=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=list[dict[str, Any]],
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            processor=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=Callable[[dict[str, Any]], bool],
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            max_retries=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=int,
+                description=None,
+                default_value=5,
+                is_required=False,
+            ),
+        ),
+        returns=ReturnInfoFromSignature(
+            raw_type_hint=ProcessingResult | list[Exception],
+            description=None,
+        ),
+    ),
+    function_info_from_ds=FunctionInfoFromDocstring(
+        description=None,
+        parameters=OrderedDict(),
+        returns=[],
+    ),
+    function_info=FunctionInfo(
+        description=None,
+        parameters=OrderedDict(
+            items=ParamInfo(
+                type_hint=list[dict[str, Any]],
+                type_hint_for_llm="list[dict[str, Any]]",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            processor=ParamInfo(
+                type_hint=Callable[[dict[str, Any]], bool],
+                type_hint_for_llm="Callable[[dict[str, Any]], bool]",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            max_retries=ParamInfo(
+                type_hint=int,
+                type_hint_for_llm="int",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description=None,
+                default_value=5,  # 3 + 2 evaluated
+                is_required=False,
+            ),
+        ),
+        returns=ReturnInfo(
+            type_hint=ProcessingResult | list[Exception],
+            type_hint_for_llm=(
+                "tests.fixtures.raw_functions.ProcessingResult"
+                " | list[Exception]"
+            ),
+            description=None,
+        ),
+    ),
+)
+
+
+# Function 6: Multiple forward refs and nested callables
+def create_pipeline(
+    preprocessor: Callable[["pd.DataFrame"], "pd.DataFrame"],
+    transformers: list[Callable[["pd.DataFrame"], "pd.DataFrame"]],
+    postprocessor: Callable[["pd.DataFrame"], dict[str, Any]] | None = None,
+) -> Callable[["pd.DataFrame"], Union["pd.DataFrame", dict[str, Any]]]:
+    def pipeline(data: "pd.DataFrame") -> Union["pd.DataFrame", dict[str, Any]]:
+        result = preprocessor(data)
+        for transformer in transformers:
+            result = transformer(result)
+        if postprocessor:
+            return postprocessor(result)
+        return result
+
+    return pipeline
+
+
+validation_create_pipeline = OrderedDict(
+    function_info_from_sig=FunctionInfoFromSignature(
+        parameters=OrderedDict(
+            preprocessor=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=Callable[["pd.DataFrame"], "pd.DataFrame"],
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            transformers=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=list[Callable[["pd.DataFrame"], "pd.DataFrame"]],
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            postprocessor=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=Callable[["pd.DataFrame"], dict[str, Any]] | None,
+                description=None,
+                default_value=None,
+                is_required=False,
+            ),
+        ),
+        returns=ReturnInfoFromSignature(
+            raw_type_hint=Callable[
+                ["pd.DataFrame"],
+                Union["pd.DataFrame", dict[str, Any]],
+            ],
+            description=None,
+        ),
+    ),
+    function_info_from_ds=FunctionInfoFromDocstring(
+        description=None,
+        parameters=OrderedDict(),
+        returns=[],
+    ),
+    function_info=FunctionInfo(
+        description=None,
+        parameters=OrderedDict(
+            preprocessor=ParamInfo(
+                type_hint=Callable[["pd.DataFrame"], "pd.DataFrame"],
+                type_hint_for_llm="Callable[['pd.DataFrame'], 'pd.DataFrame']",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            transformers=ParamInfo(
+                type_hint=list[Callable[["pd.DataFrame"], "pd.DataFrame"]],
+                type_hint_for_llm=(
+                    "list[Callable[['pd.DataFrame'], 'pd.DataFrame']]"
+                ),
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            postprocessor=ParamInfo(
+                type_hint=Callable[["pd.DataFrame"], dict[str, Any]] | None,
+                type_hint_for_llm=(
+                    "Callable[['pd.DataFrame'], dict[str, Any]] | None"
+                ),
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description=None,
+                default_value=None,
+                is_required=False,
+            ),
+        ),
+        returns=ReturnInfo(
+            type_hint=Callable[
+                ["pd.DataFrame"], Union["pd.DataFrame", dict[str, Any]]
+            ],
+            type_hint_for_llm=(
+                "Callable[['pd.DataFrame'], "
+                "ForwardRef('pd.DataFrame') | dict[str, Any]]"
+            ),
+            description=None,
+        ),
+    ),
+)
+
+
+# NOTE: Check `test_action_processing`: For this test, we do the processing
+# with `override_type_hint_for_llm = True`.`
+def complex_annotations(
+    user_id: Annotated[int, "User ID", PositiveInt],
+    name: Annotated[str, constr(min_length=2, max_length=50)],
+    scores: ComplexType,
+    position: Position = (0.0, 0.0),
+) -> None:
+    """Process user data with complex type annotations.
+
+    Args:
+        user_id (int > 0): Positive integer identifying the user
+        name: User's name between 2-50 characters
+        scores: Complex scoring data structure
+        position: Tuple representing x,y coordinates
+    """
+
+
+validation_complex_annotations = OrderedDict(
+    function_info_from_sig=FunctionInfoFromSignature(
+        parameters=OrderedDict(
+            user_id=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=Annotated[int, "User ID", PositiveInt],
+                description="User ID",
+                default_value=...,
+                is_required=True,
+            ),
+            name=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=Annotated[
+                    str, constr(min_length=2, max_length=50)
+                ],
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            scores=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=ComplexType,
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            position=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=Position,
+                description=None,
+                default_value=(0.0, 0.0),
+                is_required=False,
+            ),
+        ),
+        returns=ReturnInfoFromSignature(
+            raw_type_hint=None,
+            description=None,
+        ),
+    ),
+    function_info_from_ds=FunctionInfoFromDocstring(
+        description="Process user data with complex type annotations.",
+        parameters=OrderedDict(
+            user_id=ParamInfoFromDocstring(
+                raw_type_hint="int > 0",
+                description="Positive integer identifying the user",
+                default_value=...,
+            ),
+            name=ParamInfoFromDocstring(
+                raw_type_hint=Annotated[
+                    str, constr(min_length=2, max_length=50)
+                ],
+                description="User's name between 2-50 characters",
+                default_value=...,
+            ),
+            scores=ParamInfoFromDocstring(
+                raw_type_hint=ComplexType,
+                description="Complex scoring data structure",
+                default_value=...,
+            ),
+            position=ParamInfoFromDocstring(
+                raw_type_hint=Position,
+                description="Tuple representing x,y coordinates",
+                default_value=(0.0, 0.0),
+            ),
+        ),
+        returns=[],
+    ),
+    function_info=FunctionInfo(
+        description="Process user data with complex type annotations.",
+        parameters=OrderedDict(
+            user_id=ParamInfo(
+                type_hint=Annotated[int, "User ID", PositiveInt],
+                type_hint_for_llm="'int > 0'",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description="User ID",
+                default_value=...,
+                is_required=True,
+            ),
+            name=ParamInfo(
+                type_hint=Annotated[str, constr(min_length=2, max_length=50)],
+                type_hint_for_llm=(
+                    "Annotated[str, Annotated[str, "
+                    "StringConstraints(strip_whitespace=None,"
+                    " to_upper=None, to_lower=None, strict=None, min_length=2,"
+                    " max_length=50, pattern=None)]]"
+                ),
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description="User's name between 2-50 characters",
+                default_value=...,
+                is_required=True,
+            ),
+            scores=ParamInfo(
+                type_hint=ComplexType,
+                type_hint_for_llm="ComplexType",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description="Complex scoring data structure",
+                default_value=...,
+                is_required=True,
+            ),
+            position=ParamInfo(
+                type_hint=Position,
+                type_hint_for_llm="Position",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description="Tuple representing x,y coordinates",
+                default_value=(0.0, 0.0),
+                is_required=False,
+            ),
+        ),
+        returns=ReturnInfo(
+            type_hint=None,
+            type_hint_for_llm="None",
+            description=None,
+        ),
+    ),
+)
+
+
+def draw_shapes(
+    shapes: list[Drawable],
+    canvas: ClassVar[Any],  # type: ignore[misc] # pyright: ignore[reportInvalidTypeForm]
+    debug: Final[bool] = False,  # type: ignore[valid-type] # pyright: ignore[reportInvalidTypeForm, reportArgumentType] # noqa: FBT002
+) -> None:
+    """Draw shapes on a canvas.
+
+    Args:
+        shapes: List of drawable objects to render
+        canvas: Drawing surface
+        debug (bool): Enable debug mode
+        scale: Scale factor for shapes (not actually a parameter)
+
+    Returns:
+        None: Function draws directly on the canvas
+    """
+
+
+validation_draw_shapes = OrderedDict(
+    function_info_from_sig=FunctionInfoFromSignature(
+        parameters=OrderedDict(
+            shapes=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=list[Drawable],
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            canvas=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=ClassVar[Any],
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            debug=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=Final[bool],
+                description=None,
+                default_value=False,
+                is_required=False,
+            ),
+        ),
+        returns=ReturnInfoFromSignature(
+            raw_type_hint=None,
+            description=None,
+        ),
+    ),
+    function_info_from_ds=FunctionInfoFromDocstring(
+        description="Draw shapes on a canvas.",
+        parameters=OrderedDict(
+            shapes=ParamInfoFromDocstring(
+                raw_type_hint=list[Drawable],
+                description="List of drawable objects to render",
+                default_value=...,
+            ),
+            canvas=ParamInfoFromDocstring(
+                raw_type_hint=ClassVar[Any],
+                description="Drawing surface",
+                default_value=...,
+            ),
+            debug=ParamInfoFromDocstring(
+                raw_type_hint="bool",
+                description="Enable debug mode",
+                default_value=False,
+            ),
+            scale=ParamInfoFromDocstring(
+                raw_type_hint=None,
+                description=(
+                    "Scale factor for shapes (not actually a parameter)"
+                ),
+                default_value=None,
+            ),
+        ),
+        returns=[
+            ReturnInfoFromDocstring(
+                name="None",
+                raw_type_hint=None,
+                description="Function draws directly on the canvas",
+            ),
+        ],
+    ),
+    function_info=FunctionInfo(
+        description="Draw shapes on a canvas.",
+        parameters=OrderedDict(
+            shapes=ParamInfo(
+                type_hint=list[Drawable],
+                type_hint_for_llm="list[tests.fixtures.raw_functions.Drawable]",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description="List of drawable objects to render",
+                default_value=...,
+                is_required=True,
+            ),
+            canvas=ParamInfo(
+                type_hint=ClassVar[Any],
+                type_hint_for_llm="ClassVar[Any]",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description="Drawing surface",
+                default_value=...,
+                is_required=True,
+            ),
+            debug=ParamInfo(
+                type_hint=Final[bool],
+                type_hint_for_llm="Final[bool]",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description="Enable debug mode",
+                default_value=False,
+                is_required=False,
+            ),
+        ),
+        returns=ReturnInfo(
+            type_hint=None,
+            type_hint_for_llm="None",
+            description="None: Function draws directly on the canvas",
+        ),
+    ),
+)
+
+
+async def process_stream(
+    data: AsyncIterator[bytes],
+    chunk_size: NotRequired[int] = 1024,  # type: ignore[valid-type] # pyright: ignore[reportInvalidTypeForm, reportArgumentType] # noqa: ARG001
+    *transforms: Callable[[bytes], bytes],
+) -> AsyncIterator[str]:
+    """Process a stream of bytes asynchronously.
+
+    Args:
+        data: Input stream of bytes to process
+        chunk_size (int optional): Size of chunks to process at a time
+        buffer_size (int): Size of internal buffer (unused)
+        transforms: Functions to transform each chunk
+
+    Yields:
+        AsyncIterator[bytes]: Processed stream of decoded strings
+        with_name (AsyncIterator[bytes]): Processed stream of decoded strings
+    """
+    async for chunk in data:
+        chunk_ = chunk
+        for transform in transforms:
+            chunk_ = transform(chunk)
+        yield chunk_.decode()
+
+
+validation_process_stream = OrderedDict(
+    function_info_from_sig=FunctionInfoFromSignature(
+        parameters=OrderedDict(
+            data=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=AsyncIterator[bytes],
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            chunk_size=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=NotRequired[int],
+                description=None,
+                default_value=1024,
+                is_required=False,
+            ),
+            transforms=ParamInfoFromSignature(
+                kind=ParamKind.VAR_POSITIONAL,
+                raw_type_hint=Callable[[bytes], bytes],
+                description=None,
+                default_value=...,
+                is_required=False,
+            ),
+        ),
+        returns=ReturnInfoFromSignature(
+            raw_type_hint=AsyncIterator[str],
+            description=None,
+        ),
+    ),
+    function_info_from_ds=FunctionInfoFromDocstring(
+        description="Process a stream of bytes asynchronously.",
+        parameters=OrderedDict(
+            data=ParamInfoFromDocstring(
+                raw_type_hint=AsyncIterator[bytes],
+                description="Input stream of bytes to process",
+                default_value=...,
+            ),
+            chunk_size=ParamInfoFromDocstring(
+                raw_type_hint="int optional",
+                description="Size of chunks to process at a time",
+                default_value=1024,
+            ),
+            buffer_size=ParamInfoFromDocstring(
+                raw_type_hint="int",
+                description="Size of internal buffer (unused)",
+                default_value=None,
+            ),
+            transforms=ParamInfoFromDocstring(
+                raw_type_hint=Callable[[bytes], bytes],
+                description="Functions to transform each chunk",
+                default_value=...,
+            ),
+        ),
+        returns=[
+            ReturnInfoFromDocstring(
+                name="",
+                raw_type_hint=None,
+                description=(
+                    "AsyncIterator[bytes]: Processed stream of decoded strings"
+                ),
+            ),
+            ReturnInfoFromDocstring(
+                name="with_name",
+                raw_type_hint="AsyncIterator[bytes]",
+                description="Processed stream of decoded strings",
+            ),
+        ],
+    ),
+    function_info=FunctionInfo(
+        description="Process a stream of bytes asynchronously.",
+        parameters=OrderedDict(
+            data=ParamInfo(
+                type_hint=AsyncIterator[bytes],
+                type_hint_for_llm="AsyncIterator[bytes]",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description="Input stream of bytes to process",
+                default_value=...,
+                is_required=True,
+            ),
+            chunk_size=ParamInfo(
+                type_hint=NotRequired[int],
+                type_hint_for_llm="'int optional'",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description="Size of chunks to process at a time",
+                default_value=1024,
+                is_required=False,
+            ),
+            transforms=ParamInfo(
+                type_hint=Callable[[bytes], bytes],
+                type_hint_for_llm="Callable[[bytes], bytes]",
+                kind=ParamKind.VAR_POSITIONAL,
+                description="Functions to transform each chunk",
+                default_value=...,
+                is_required=False,
+            ),
+        ),
+        returns=ReturnInfo(
+            type_hint=AsyncIterator[str],
+            type_hint_for_llm="AsyncIterator[str]",
+            description=(
+                "AsyncIterator[bytes]: Processed stream of decoded strings "
+                "Processed stream of decoded strings"
+            ),
+        ),
+    ),
+)
+
+example_handler = field(default_factory=lambda: print)
+
+
+def process_record(
+    record: Record,
+    handler: Callable[[Record], None] = example_handler,
+) -> None:
+    """Process a record using the provided handler function.
+
+    Args:
+        record: The record to process
+        handler: Function to handle the record, defaults to print
+    """
+
+
+validation_process_record = OrderedDict(
+    function_info_from_sig=FunctionInfoFromSignature(
+        parameters=OrderedDict(
+            record=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=Record,
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            handler=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=Callable[[Record], None],
+                description=None,
+                default_value=example_handler,
+                is_required=False,
+            ),
+        ),
+        returns=ReturnInfoFromSignature(
+            raw_type_hint=None,
+            description=None,
+        ),
+    ),
+    function_info_from_ds=FunctionInfoFromDocstring(
+        description="Process a record using the provided handler function.",
+        parameters=OrderedDict(
+            record=ParamInfoFromDocstring(
+                raw_type_hint=Record,
+                description="The record to process",
+                default_value=...,
+            ),
+            handler=ParamInfoFromDocstring(
+                raw_type_hint=Callable[[Record], None],
+                description="Function to handle the record, defaults to print",
+                default_value=example_handler,
+            ),
+        ),
+        returns=[],
+    ),
+)
+
+
+def base_transformer(x: int, y: int, scale: float = 1.0) -> tuple[float, float]:
+    """Transform two integers using a scaling factor.
+
+    Args:
+        x: First input number
+        y: Second input number
+        scale: Scaling factor to apply
+
+    Returns:
+        float: Scaled sum of inputs
+        (float): Scaled product
+    """
+    return ((x + y) * scale, x * y * scale)
+
+
+validation_base_transformer = OrderedDict(
+    function_info_from_sig=FunctionInfoFromSignature(
+        parameters=OrderedDict(
+            x=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=int,
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            y=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=int,
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            scale=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=float,
+                description=None,
+                default_value=1.0,
+                is_required=False,
+            ),
+        ),
+        returns=ReturnInfoFromSignature(
+            raw_type_hint=tuple[float, float],
+            description=None,
+        ),
+    ),
+    function_info_from_ds=FunctionInfoFromDocstring(
+        description="Transform two integers using a scaling factor.",
+        parameters=OrderedDict(
+            x=ParamInfoFromDocstring(
+                raw_type_hint=int,
+                description="First input number",
+                default_value=...,
+            ),
+            y=ParamInfoFromDocstring(
+                raw_type_hint=int,
+                description="Second input number",
+                default_value=...,
+            ),
+            scale=ParamInfoFromDocstring(
+                raw_type_hint=float,
+                description="Scaling factor to apply",
+                default_value=1.0,
+            ),
+        ),
+        returns=[
+            ReturnInfoFromDocstring(
+                name="float",
+                raw_type_hint=None,
+                description="Scaled sum of inputs",
+            ),
+            ReturnInfoFromDocstring(
+                name="",
+                raw_type_hint="float",
+                description="Scaled product",
+            ),
+        ],
+    ),
+)
+
+
+example_extra_args = {"factor": 2.0}
+
+
+def higher_order_function(
+    func: Callable[[int, int], float]
+    | Callable[[int, int, float], float]
+    | partial[float],
+    data: tuple[int, int],
+    extra_args: dict[str, Any] = example_extra_args,
+) -> float:
+    if isinstance(func, partial):
+        return func(*data)
+    return func(*data, **extra_args)  # type: ignore[call-arg] # pyright: ignore[reportCallIssue]
+
+
+validation_higher_order_function = OrderedDict(
+    function_info_from_sig=FunctionInfoFromSignature(
+        parameters=OrderedDict(
+            func=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=Callable[[int, int], float]
+                | Callable[[int, int, float], float]
+                | partial[float],
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            data=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=tuple[int, int],
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            extra_args=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=dict[str, Any],
+                description=None,
+                default_value=example_extra_args,
+                is_required=False,
+            ),
+        ),
+        returns=ReturnInfoFromSignature(
+            raw_type_hint=float,
+            description=None,
+        ),
+    ),
+    function_info_from_ds=FunctionInfoFromDocstring(
+        description=None,
+        parameters=OrderedDict(),
+        returns=[],
+    ),
+)
+
+
+def process_tree(  # type: ignore[empty-body]
+    node: "Tree",
+    visitor: Callable[["Tree"], None],
+    depth: int = -1,
+    path: tuple[str, ...] = (),
+) -> list["Tree"]:  # pyright: ignore[reportReturnType]
+    """Process a tree structure using a visitor pattern.
+
+    Parameters
+    ----------
+    node : Tree
+        Root node to start processing from
+    visitor : callable
+        Function to apply to each node
+    depth : int, optional
+        Maximum depth to traverse, by default -1 (unlimited)
+    path : tuple of str
+        Current path in the tree, by default ()
+
+    Returns
+    -------
+    list of Tree
+        Processed nodes
+    """
+
+
+validation_process_tree = OrderedDict(
+    function_info_from_sig=FunctionInfoFromSignature(
+        parameters=OrderedDict(
+            node=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint="Tree",
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            visitor=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=Callable[["Tree"], None],
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            depth=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=int,
+                description=None,
+                default_value=-1,
+                is_required=False,
+            ),
+            path=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=tuple[str, ...],
+                description=None,
+                default_value=(),
+                is_required=False,
+            ),
+        ),
+        returns=ReturnInfoFromSignature(
+            raw_type_hint=list["Tree"],
+            description=None,
+        ),
+    ),
+    function_info_from_ds=FunctionInfoFromDocstring(
+        description="Process a tree structure using a visitor pattern.",
+        parameters=OrderedDict(
+            node=ParamInfoFromDocstring(
+                raw_type_hint="Tree",
+                description="Root node to start processing from",
+                default_value=...,
+            ),
+            visitor=ParamInfoFromDocstring(
+                raw_type_hint="callable",
+                description="Function to apply to each node",
+                default_value=...,
+            ),
+            depth=ParamInfoFromDocstring(
+                raw_type_hint="int",
+                description=(
+                    "Maximum depth to traverse, by default -1 (unlimited)"
+                ),
+                default_value=-1,
+            ),
+            path=ParamInfoFromDocstring(
+                raw_type_hint="tuple of str",
+                description="Current path in the tree, by default ()",
+                default_value=(),
+            ),
+        ),
+        returns=[
+            ReturnInfoFromDocstring(
+                name="",
+                raw_type_hint="list of Tree",
+                description="Processed nodes",
+            ),
+        ],
+    ),
+    function_info=FunctionInfo(
+        description="Process a tree structure using a visitor pattern.",
+        parameters=OrderedDict(
+            node=ParamInfo(
+                type_hint="Tree",  # Forward reference in quotes
+                type_hint_for_llm="'Tree'",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description="Root node to start processing from",
+                default_value=...,
+                is_required=True,
+            ),
+            visitor=ParamInfo(
+                type_hint=Callable[
+                    ["Tree"], None
+                ],  # Forward reference in quotes
+                type_hint_for_llm="'callable'",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description="Function to apply to each node",
+                default_value=...,
+                is_required=True,
+            ),
+            depth=ParamInfo(
+                type_hint=int,
+                type_hint_for_llm="'int'",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description=(
+                    "Maximum depth to traverse, by default -1 (unlimited)"
+                ),
+                default_value=-1,
+                is_required=False,
+            ),
+            path=ParamInfo(
+                type_hint=tuple[str, ...],
+                type_hint_for_llm="'tuple of str'",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description="Current path in the tree, by default ()",
+                default_value=(),
+                is_required=False,
+            ),
+        ),
+        returns=ReturnInfo(
+            type_hint=list["Tree"],  # Forward reference in quotes
+            type_hint_for_llm="list of Tree",
+            description="Processed nodes",
+        ),
+    ),
+)
+
+
+def ambiguous_none(
+    value: int | None,
+    fallback: str | list = [],  # type: ignore[type-arg] # noqa: B006
+    check: Callable[[], bool] | None = None,
+) -> str | None:
+    """Process value with fallback options.
+
+    :param value: Input integer or None
+    :param fallback: Default value if input is None
+    :param check: Optional validation callback
+    :return: Processed string or None
+    """
+
+
+validation_ambiguous_none = OrderedDict(
+    function_info_from_sig=FunctionInfoFromSignature(
+        parameters=OrderedDict(
+            value=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=int | None,
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            fallback=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=str | list,
+                description=None,
+                default_value=[],
+                is_required=False,
+            ),
+            check=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=Callable[[], bool] | None,
+                description=None,
+                default_value=None,
+                is_required=False,
+            ),
+        ),
+        returns=ReturnInfoFromSignature(
+            raw_type_hint=str | None,
+            description=None,
+        ),
+    ),
+    function_info_from_ds=FunctionInfoFromDocstring(
+        description="Process value with fallback options.",
+        parameters=OrderedDict(
+            value=ParamInfoFromDocstring(
+                raw_type_hint=int | None,
+                description="Input integer or None",
+                default_value=...,
+            ),
+            fallback=ParamInfoFromDocstring(
+                raw_type_hint=str | list,
+                description="Default value if input is None",
+                default_value=[],
+            ),
+            check=ParamInfoFromDocstring(
+                raw_type_hint=Callable[[], bool] | None,
+                description="Optional validation callback",
+                default_value=None,
+            ),
+        ),
+        returns=[
+            ReturnInfoFromDocstring(
+                name="",
+                raw_type_hint=None,
+                description="Processed string or None",
+            ),
+        ],
+    ),
+)
+
+
+def variadic_generic_function(  # type: ignore[empty-body]
+    x: tuple[Unpack[Ts], ...],  # type: ignore[valid-type] # pyright: ignore[reportInvalidTypeForm]
+    y: tuple[*Ts, ...],  # type: ignore[valid-type] # pyright: ignore[reportInvalidTypeForm]
+) -> tuple[Unpack[Ts], ...]:  # type: ignore[valid-type] # pyright: ignore[reportInvalidTypeForm] reportReturnType]
+    """Process tuples with variable types.
+
+    :param z: First tuple parameter (wrong parameter name)
+    :type z: List[Any]
+    :param y: Second variadic tuple
+    :type y: str
+    :returns: Dict[str, Any]
+    :rtype: Dict[str, Any]
+
+    This is a badly formatted
+    docstring with random indentation issues
+        and incorrect parameter info
+    """
+
+
+validation_variadic_generic_function = OrderedDict(
+    function_info_from_sig=FunctionInfoFromSignature(
+        parameters=OrderedDict(
+            x=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=tuple[Unpack[Ts], ...],  # type: ignore[valid-type] # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            y=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=tuple[*Ts, ...],  # type: ignore[valid-type] # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+        ),
+        returns=ReturnInfoFromSignature(
+            raw_type_hint=tuple[Unpack[Ts], ...],  # type: ignore[valid-type]  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]
+            description=None,
+        ),
+    ),
+    function_info_from_ds=FunctionInfoFromDocstring(
+        description="Process tuples with variable types.",
+        parameters=OrderedDict(
+            z=ParamInfoFromDocstring(
+                raw_type_hint="List[Any]",
+                description="First tuple parameter (wrong parameter name)",
+                default_value=None,
+            ),
+            y=ParamInfoFromDocstring(
+                raw_type_hint=tuple[*Ts, ...],  # type: ignore[valid-type] # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]
+                description="Second variadic tuple",
+                default_value=...,
+            ),
+        ),
+        returns=[
+            ReturnInfoFromDocstring(
+                name="",
+                raw_type_hint=(
+                    "Dict[str, Any]  This is a badly formatted docstring with"
+                    " random indentation issues and incorrect parameter info"
+                ),
+                description="Dict[str, Any]",
+            ),
+        ],
+    ),
+)
+
+all_functions = [
+    simple_func_0,
+    calculate_score,
+    process_user_data,
+    transform_data,
+    transform_data2,
+    analyze_numeric_data,
+    batch_process,
+    create_pipeline,
+    complex_annotations,
+    draw_shapes,
+    process_stream,
+    process_record,
+    base_transformer,
+    higher_order_function,
+    process_tree,
+    ambiguous_none,
+    variadic_generic_function,
+]
