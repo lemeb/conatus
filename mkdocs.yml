@@ -4,6 +4,8 @@ strict: true
 
 theme:
   name: material
+  palette:
+    scheme: slate
   features:
     - navigation.tabs
 
@@ -21,7 +23,13 @@ markdown_extensions:
   - pymdownx.highlight:
       anchor_linenums: true
   - pymdownx.superfences
+  - mdx_truly_sane_lists:
+      nested_indent: 2
+      truly_sane: true
+  - footnotes
 
+extra_css:
+  - stylesheet.css
 
 plugins:
 - mkdocstrings:
