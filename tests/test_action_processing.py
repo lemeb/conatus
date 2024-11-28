@@ -1,0 +1,123 @@
+"""Tests for the functions that process functions and extract info from them."""
+# pyright: reportUnknownVariableType=false, reportUnknownArgumentType=false, reportUnknownParameterType=false
+
+from collections import OrderedDict
+from collections.abc import Callable
+from inspect import signature
+from typing import Any
+
+import pytest
+
+from conatus.actions.utils._types import (
+    FunctionInfo,
+    FunctionInfoFromDocstring,
+    FunctionInfoFromSignature,
+)
+from conatus.actions.utils.docstring import info_from_docstring
+from conatus.actions.utils.schema_extraction import (
+    info_from_signature,
+    reconcile_info,
+)
+from tests.fixtures.raw_functions import (
+    ambiguous_none,
+    analyze_numeric_data,
+    base_transformer,
+    batch_process,
+    calculate_score,
+    complex_annotations,
+    create_pipeline,
+    draw_shapes,
+    higher_order_function,
+    process_record,
+    process_stream,
+    process_tree,
+    process_user_data,
+    simple_func_0,
+    simple_func_1,
+    transform_data,
+    transform_data2,
+    validation_ambiguous_none,
+    validation_analyze_numeric_data,
+    validation_base_transformer,
+    validation_batch_process,
+    validation_calculate_score,
+    validation_complex_annotations,
+    validation_create_pipeline,
+    validation_draw_shapes,
+    validation_higher_order_function,
+    validation_process_record,
+    validation_process_stream,
+    validation_process_tree,
+    validation_process_user_data,
+    validation_simple_func_0,
+    validation_simple_func_1,
+    validation_transform_data,
+    validation_transform_data2,
+    validation_variadic_generic_function,
+    variadic_generic_function,
+)
+
+test_cases = [
+    (simple_func_0, validation_simple_func_0),
+    (simple_func_1, validation_simple_func_1),
+    (calculate_score, validation_calculate_score),
+    (process_user_data, validation_process_user_data),
+    (transform_data, validation_transform_data),
+    (transform_data2, validation_transform_data2),
+    (analyze_numeric_data, validation_analyze_numeric_data),
+    (batch_process, validation_batch_process),
+    (create_pipeline, validation_create_pipeline),
+    (complex_annotations, validation_complex_annotations),
+    (draw_shapes, validation_draw_shapes),
+    (process_stream, validation_process_stream),
+    (process_record, validation_process_record),
+    (base_transformer, validation_base_transformer),
+    (higher_order_function, validation_higher_order_function),
+    (process_tree, validation_process_tree),
+    (ambiguous_none, validation_ambiguous_none),
+    (variadic_generic_function, validation_variadic_generic_function),
+]
+
+
+@pytest.mark.parametrize(
+    ("func", "validation_dict"),
+    test_cases,
+    ids=[f[0].__name__ for f in test_cases],
+)
+def test_function_validation(
+    func: Callable[..., Any],  # pyright: ignore[reportExplicitAny]
+    validation_dict: OrderedDict[
+        str,
+        FunctionInfoFromSignature | FunctionInfoFromDocstring | FunctionInfo,
+    ],
+) -> None:
+    val0, att0 = (
+        validation_dict["function_info_from_sig"],
+        info_from_signature(signature(func)),
+    )
+    assert val0 == att0
+
+    val1, att1 = (
+        validation_dict["function_info_from_ds"],
+        info_from_docstring(func, signature(func)),
+    )
+    assert val1 == att1
+
+    override_type_hint_for_llm = False
+    if func.__name__ in [
+        "complex_annotations",
+        "process_stream",
+        "process_tree",
+    ]:
+        override_type_hint_for_llm = True
+    if "function_info" in validation_dict:
+        val3, att3 = (
+            validation_dict["function_info"],
+            reconcile_info(
+                att0,
+                att1,
+                desc=None,
+                override_type_hint_for_llm=override_type_hint_for_llm,
+            ),
+        )
+        assert val3 == att3
