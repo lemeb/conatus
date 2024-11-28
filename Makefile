@@ -124,7 +124,7 @@ docs:
 .PHONY: md-check
 md-check: .npx # Lints the markdown
 	npx prettier --write --prose-wrap always --print-width 80 docs/**/*.md ./*.md && \
-	npx markdownlint-cli2 "**/*.md" "#.venv"
+	npx markdownlint-cli2 "**/*.md" "#.venv" "#scratch"
 
 .PHONY: doc
 doc: .npx # Lints the Markdown, checks the doc coverage, then builds the documentation
