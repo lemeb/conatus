@@ -1,6 +1,26 @@
+#####################
+# Environment setup #
+#####################
+
 SHELL := /bin/bash # Let's ensure consistent shell behavior
+.SHELLFLAGS := -e -c
+.ONESHELL:  # Ensures all lines in a target are run in the same shell
+
+# Enable parallel execution
+MAKEFLAGS += --jobs
+.NOTPARALLEL: install install-dev update update-dev  # These targets shouldn't run in parallel
+
+# Variables
 ACTIVATE_COMMAND := source .venv/bin/activate
 ROOT_DIR := $(shell git rev-parse --show-toplevel)
+
+# Default target
+.DEFAULT_GOAL := help
+.PHONY: help
+help:  ## Display this help message
+	@printf "Usage: make [target]\n\nTargets:\n"
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-30s\033[0m %s\n", $$1, $$2}'
+
 
 .PHONY: .npx # Check that npx is installed. If not, try to install it.
 .npx:
@@ -37,7 +57,7 @@ install: .uv .check-venv # Install all dependencies
 	printf "\n\n\nPlease run 'source .venv/bin/activate' to activate the virtual environment\n\n\n"
 
 .PHONY: update
-update: .check-venv # Update all dependencies
+update: .check-venv ## Update all dependencies
 	uv sync -U && \
 	echo "Update complete."
 
