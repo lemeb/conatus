@@ -42,6 +42,7 @@ check-uv:
 		echo "Installing uv..."; \
 		curl -LsSf https://astral.sh/uv/install.sh | sh; \
 	fi
+	$(eval UV := $(shell which uv))
 
 .PHONY: check-venv
 check-venv: check-uv ## Ensure virtual environment exists and is up to date
