@@ -3,7 +3,6 @@
 #####################
 
 SHELL := /bin/bash # Let's ensure consistent shell behavior
-.SHELLFLAGS := -e -c
 .ONESHELL:  # Ensures all lines in a target are run in the same shell
 
 # Enable parallel execution
