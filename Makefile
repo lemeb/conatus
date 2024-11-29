@@ -15,8 +15,8 @@ ACTIVATE_COMMAND := source $(VENV_BIN)/activate
 ROOT_DIR := $(shell git rev-parse --show-toplevel)
 
 # Define common tool paths
-UV := $(shell which uv)
-NPX := $(shell which npx)
+UV := uv
+NPX := npx
 
 # Define directory patterns for cleaning
 CLEANUP_PATTERNS := __pycache__/ *.pyc *.pyo *.pyd .coverage htmlcov/ .pytest_cache/
@@ -42,7 +42,6 @@ check-uv:
 		echo "Installing uv..."; \
 		curl -LsSf https://astral.sh/uv/install.sh | sh; \
 	fi
-	$(eval UV := $(shell which uv))
 
 .PHONY: check-venv
 check-venv: check-uv ## Ensure virtual environment exists and is up to date
