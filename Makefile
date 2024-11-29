@@ -20,6 +20,9 @@ ROOT_DIR := $(shell git rev-parse --show-toplevel)
 UV := $(shell which uv)
 NPX := $(shell which npx)
 
+# Define directory patterns for cleaning
+CLEANUP_PATTERNS := __pycache__/ *.pyc *.pyo *.pyd .coverage htmlcov/ .pytest_cache/
+
 # Default target
 .DEFAULT_GOAL := help
 .PHONY: help
@@ -105,9 +108,13 @@ update-dev: check-venv ## Update all dependencies including dev
 	@echo "Update complete."
 
 .PHONY: clean
-clean: # Remove all generated files
-	find . -name "__pycache__" -type d -exec rm -rf {} +
-	find . -name "*.pyc" -type f -delete
+clean: ## Remove generated files
+	@echo "Cleaning project..."
+	@for pattern in $(CLEANUP_PATTERNS); do \
+		find . -name "$$pattern" -type d -exec rm -rf {} + 2>/dev/null || true & \
+		find . -name "$$pattern" -type f -delete 2>/dev/null || true & \
+	done
+	wait
 
 .PHONY: spell-check
 spell-check: .npx # Run spell check on all files (experimental)
