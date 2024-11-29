@@ -11,8 +11,14 @@ MAKEFLAGS += --jobs
 .NOTPARALLEL: install install-dev update update-dev  # These targets shouldn't run in parallel
 
 # Variables
-ACTIVATE_COMMAND := source .venv/bin/activate
+VENV := .venv
+VENV_BIN := $(VENV)/bin
+ACTIVATE_COMMAND := source $(VENV_BIN)/activate
 ROOT_DIR := $(shell git rev-parse --show-toplevel)
+
+# Define common tool paths
+UV := $(shell which uv)
+NPX := $(shell which npx)
 
 # Default target
 .DEFAULT_GOAL := help
@@ -21,19 +27,26 @@ help:  ## Display this help message
 	@printf "Usage: make [target]\n\nTargets:\n"
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-30s\033[0m %s\n", $$1, $$2}'
 
+###################
+# Tool Validators #
+###################
 
-.PHONY: .npx # Check that npx is installed. If not, try to install it.
-.npx:
-	@npx --version || echo "We couldn't find npx. Please install it."
+.PHONY: check-npx
+check-npx: ## Check that npx is installed. If not, we tell the user to install it.
+	@command -v npx >/dev/null 2>&1 || echo "We couldn't find npx. Please install it."
 
-.PHONY: .uv # Check that uv is installed. If not, try to install it.
-.uv:
-	@uv --version || wget -qO- https://astral.sh/uv/install.sh | sh
+.PHONY: check-uv
+check-uv: ## Check that uv is installed. If not, we tell the user to install it.
+	@command -v uv >/dev/null 2>&1 || (echo "Installing uv..." && wget -qO- https://astral.sh/uv/install.sh | sh)
+	$(eval UV := $(shell command -v uv))
 
-.PHONY: .check-venv
-.check-venv: # Check that the virtual environment is activated
-	@if [ ! -d ".venv" ]; then uv venv; fi && \
-	uv sync --extra dev
+.PHONY: check-venv
+check-venv: check-uv ## Ensure virtual environment exists and is up to date
+	@if [ ! -d "$(VENV)" ]; then \
+        echo "Creating virtual environment..."; \
+        $(UV) venv; \
+	fi
+	@$(UV) sync --all-groups
 
 .PHONY: .ubuntu-playwright-deps
 .ubuntu-playwright-deps: # Install dependencies for playwright on Ubuntu
