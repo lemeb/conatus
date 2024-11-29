@@ -46,7 +46,6 @@ check-venv: check-uv ## Ensure virtual environment exists and is up to date
         echo "Creating virtual environment..."; \
         $(UV) venv; \
 	fi
-	@$(UV) sync --all-groups
 
 ###################
 # Playwright     #
@@ -75,34 +74,35 @@ playwright-deps-ubuntu: ## Install Playwright Ubuntu dependencies
 playwright-install: check-venv ## Install Playwright and its dependencies
 	@$(ACTIVATE_COMMAND) && \
 	playwright install --with-deps || \
-	(echo "Playwright installation failed. Automated dependencies only available for Ubuntu." && exit 1).
+	(echo "Playwright installation failed. Automated dependencies only available for Ubuntu." && exit 1)
 
 .PHONY: install
-install: .uv .check-venv # Install all dependencies
-	${ACTIVATE_COMMAND} && \
-	make .playwright-install && \
-	echo "Installation complete." && \
-	printf "\n\n\nPlease run 'source .venv/bin/activate' to activate the virtual environment\n\n\n"
-
-.PHONY: update
-update: .check-venv ## Update all dependencies
-	uv sync -U && \
-	echo "Update complete."
+install: check-venv ## Install basic dependencies
+	@echo "Installing dependencies..."
+	@echo "If you want to install development dependencies, use `make install-dev`"
+	@$(UV) sync
+	@make playwright-install
+	@echo "Installation complete. Run 'source $(VENV_BIN)/activate' to activate the environment"
 
 .PHONY: install-dev
-install-dev: .uv .check-venv # Install all dependencies, including dev
-	${ACTIVATE_COMMAND} && \
-	make .playwright-install && \
-	pre-commit install -t pre-push && \
-	pre-commit install --install-hooks && \
-	echo "Installation complete." && \
-	printf "\n\n\nPlease run 'source .venv/bin/activate' to activate the virtual environment\n\n\n"
+install-dev: check-venv ## Install development dependencies
+	@echo "Installing development dependencies..."
+	@$(UV) sync --all-groups
+	@make playwright-install
+	@$(UV) run pre-commit install -t pre-push
+	@$(UV) run pre-commit install --install-hooks
+	@echo "Installation complete. Run 'source $(VENV_BIN)/activate' to activate the environment"
+
+.PHONY: update
+update: check-venv ## Update dependencies
+	@$(UV) sync -U
+	@echo "Update complete."
 
 .PHONY: update-dev
-update-dev: .check-venv # Update all dependencies, including dev
-	uv sync --all-groups && \
-	pre-commit install --install-hooks && \
-	echo "Update complete."
+update-dev: check-venv ## Update all dependencies including dev
+	@$(UV) sync -U --all-groups
+	@$(UV) run pre-commit install --install-hooks
+	@echo "Update complete."
 
 .PHONY: clean
 clean: # Remove all generated files
