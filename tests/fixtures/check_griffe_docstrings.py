@@ -103,7 +103,7 @@ def get_triple_quoted_strings(source_code: str) -> list[ExtractedString]:
                 and source_segment
                 and '"""' in source_segment
             ):
-                value = cast(str, node.value)
+                value = cast("str", node.value)
                 self.strings.append(
                     ExtractedString(
                         value=value,

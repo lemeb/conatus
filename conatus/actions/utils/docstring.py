@@ -169,7 +169,7 @@ def info_from_docstring(  # noqa: C901
         )
 
     # see https://github.com/mkdocstrings/griffe/issues/293
-    parent = cast(GriffeObject, sig)  # pyright: ignore[reportInvalidCast]
+    parent = cast("GriffeObject", sig)  # pyright: ignore[reportInvalidCast]
 
     docstring = Docstring(
         doc,
