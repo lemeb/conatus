@@ -2,6 +2,7 @@ import logging
 
 import pytest
 from pydantic import ValidationError
+from pydantic.main import BaseModel
 
 from conatus.actions.action import BaseAction, make_action
 from conatus.actions.param import ActionIn, ActionOut, ActionParam
@@ -331,7 +332,7 @@ def test_express_action_from_other_action_class_with_wrong_output() -> None:
 def test_express_action_from_other_action_class_with_wrong_class() -> None:
     """Test the make_action function with a custom action class."""
 
-    class CustomAction(BaseAction):
+    class CustomAction(BaseModel):
         pythonic_name: str = "custom_action"
         inputs: ActionIn = ActionIn(
             [
@@ -343,7 +344,7 @@ def test_express_action_from_other_action_class_with_wrong_class() -> None:
 
     with pytest.raises(TypeError, match="must be a subclass of BaseAction"):
 
-        @make_action(from_action=CustomAction)
+        @make_action(from_action=CustomAction)  # type: ignore[call-arg]
         def test_action(a: int, b: str) -> str:  # pragma: no branch
             return f"{a} {b}"  # pragma: no cover
 

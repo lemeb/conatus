@@ -38,7 +38,7 @@ check-npx: ## Check that npx is installed. If not, we tell the user to install i
 
 .PHONY: check-uv
 check-uv:
-	if ! command -v uv >/dev/null 2>&1; then \
+	@if ! command -v uv >/dev/null 2>&1; then \
 		echo "Installing uv..."; \
 		curl -LsSf https://astral.sh/uv/install.sh | sh; \
 	fi
@@ -190,11 +190,11 @@ check-dotenv: ## Check that the .env file exists
 
 .PHONY: test
 test: ## Run basic tests
-	@$(UV) run pytest -j auto -k "not test_browser"
+	@$(UV) run pytest -k "not test_browser"
 
 .PHONY: test-verbose
 test-verbose: ## Run verbose tests
-	@$(UV) run pytest -j auto --log-cli-level=2 -k "not test_browser and not test_doc" -s -vv
+	@$(UV) run pytest --log-cli-level=2 -k "not test_browser and not test_doc" -s -vv
 
 .PHONY: test-all
 test-all: check-dotenv ## Run all tests with coverage
