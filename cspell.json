@@ -1,5 +1,6 @@
 {
   "words": [
+    "autogen",
     "Airbyte",
     "clickables",
     "crossrefs",
@@ -43,6 +44,9 @@
   ],
   "ignoreWords": [
     "Backlinks",
+    "duckduckgo",
+    "DDGS",
+    "iloc",
     "ivar",
     "vartype",
     "rtype",
@@ -60,5 +64,6 @@
     "superfences",
     "unmark",
     "actionv2",
+    "actionv3",
   ]
 }
