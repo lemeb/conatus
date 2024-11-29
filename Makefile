@@ -116,83 +116,116 @@ clean: ## Remove generated files
 	done
 	wait
 
+###################
+# Quality Checks  #
+###################
+
+.PHONY: spell-check-py spell-check-md
+spell-check-py: check-npx ## Run spell check on Python files
+	@$(NPX) cspell lint "**/*.py" --quiet --exclude "site/**" --exclude "scratch/**"
+
+spell-check-md: check-npx ## Run spell check on Markdown files
+	@$(NPX) cspell lint "**/*.md" --quiet --exclude "site/**" --exclude "scratch/**"
+
 .PHONY: spell-check
-spell-check: .npx # Run spell check on all files (experimental)
-	npx cspell lint "**/*.py" --quiet --exclude "site/**" --exclude "scratch/**" && \
-	npx cspell lint "**/*.md" --quiet --exclude "site/**" --exclude "scratch/**"
+spell-check: spell-check-py spell-check-md ## Run all spell checks in parallel
+
+.PHONY: ruff-check ruff-format mypy-check
+ruff-check: ## Run ruff checks
+	@$(ACTIVATE_COMMAND) && ruff check .
+
+ruff-format: ## Run ruff formatter
+	@$(ACTIVATE_COMMAND) && ruff format .
+
+mypy-check: ## Run mypy checks
+	@$(ACTIVATE_COMMAND) && mypy --check-untyped-defs --strict . --ignore-missing-imports
 
 .PHONY: check
-check: # Run all checks (Mypy then Ruff)
-	${ACTIVATE_COMMAND} && \
-	ruff check . && \
-	ruff format . && \
-	mypy --check-untyped-defs --strict . --ignore-missing-imports
-
-.PHONY: ruff-strict
-ruff-strict: # Run Ruff with preview rules
-	${ACTIVATE_COMMAND} && \
-	cp pyproject.toml scratch/pyproject.toml && \
-	cat ruff-strict.toml >> scratch/pyproject.toml && \
-	ruff check . --preview --config scratch/pyproject.toml
-	rm scratch/pyproject.toml
+check: ruff-check ruff-format mypy-check ## Run basic code quality checks in parallel
 
 .PHONY: check-strict
-check-strict: # Run all checks, but taking into account missing imports and Ruff preview
-	${ACTIVATE_COMMAND} && \
-	make ruff-strict && \
-	mypy --check-untyped-defs --strict .
+check-strict: ## Run enhanced code quality checks
+	make ruff-strict & \
+	mypy --check-untyped-defs --strict . & \
+	wait
+
+.PHONY: check-strict-file-prep check-strict-file-ruff check-strict-file-pyright check-strict-file-mypy
+check-strict-file-prep: ## Prepare config for strict file check
+	@if [ -z "$(FILE)" ]; then \
+		echo "Error: FILE parameter is required (e.g., make check-strict-file FILE=path/to/file)"; \
+		exit 1; \
+	fi
+	@cp pyproject.toml scratch/pyproject.toml
+	@cat ruff-strict.toml >> scratch/pyproject.toml
+
+check-strict-file-ruff: check-strict-file-prep ## Run ruff on single file
+	$(UV) run ruff check --preview $(FILE) --config scratch/pyproject.toml
+
+check-strict-file-pyright: check-strict-file-prep ## Run pyright on single file
+	@$(UV) tool run basedpyright $(FILE)
+
+check-strict-file-mypy: check-strict-file-prep ## Run mypy on single file
+	@$(UV) run mypy --strict $(FILE)
 
 .PHONY: check-strict-file
-check-strict-file: # Run a particularly hard set of checks against a single file
-	cp pyproject.toml scratch/pyproject.toml && \
-	cat ruff-strict.toml >> scratch/pyproject.toml && \
-	uv run ruff check --preview $(FILE) --config scratch/pyproject.toml && \
-	uv tool run basedpyright $(FILE) && \
-	uv run mypy --strict $(FILE) && \
-	rm scratch/pyproject.toml
+check-strict-file: check-strict-file-prep ## Run strict checks on a single file in parallel
+	@$(MAKE) -k -j3 check-strict-file-ruff check-strict-file-pyright check-strict-file-mypy
+	@rm scratch/pyproject.toml
 
-.PHONY: .check-dotenv
-.check-dotenv: # Check that the .env file exists
+.PHONY: check-strict-all
+check-strict-all: ## Run strict checks on all files
+	$(eval FILE := "conatus/ tests/ docs/")
+	@$(MAKE) check-strict-file-prep FILE=$(FILE)
+	@$(MAKE) -j3 -k check-strict-file-ruff FILE=$(FILE) check-strict-file-mypy check-strict-file-pyright FILE=$(FILE)
+	@rm scratch/pyproject.toml
+
+###################
+# Testing        #
+###################
+
+.PHONY: check-dotenv
+check-dotenv: ## Check that the .env file exists
 	@if [ ! -f ".env" ]; then \
 		echo "Please create a .env file with the necessary environment variables."; exit 1; fi
 
 .PHONY: test
-test: # Run tests, except browser automation and API calls
-	${ACTIVATE_COMMAND} && \
-	pytest -k "not test_browser"
+test: ## Run basic tests
+	@$(UV) run pytest -j auto -k "not test_browser"
 
 .PHONY: test-verbose
-test-verbose: # Run tests, except browser automation and API calls (verbose)
-	${ACTIVATE_COMMAND} && \
-	pytest --log-cli-level=2 -k "not test_browser and not test_doc" -s -vv
+test-verbose: ## Run verbose tests
+	@$(UV) run pytest -j auto --log-cli-level=2 -k "not test_browser and not test_doc" -s -vv
 
 .PHONY: test-all
-test-all: .check-dotenv # Run all tests (needs .env file)
-	${ACTIVATE_COMMAND} && \
-	coverage run -m pytest --log-cli-level=2 && \
-	coverage html
+test-all: check-dotenv ## Run all tests with coverage
+	@$(UV) run coverage run -m pytest --log-cli-level=2
+	@$(UV) run coverage html
 
-.PHONY: docs
-docs:
-	make doc
+###################
+# Documentation  #
+###################
+
+.PHONY: prettier-md markdownlint-md
+prettier-md: check-npx ## Format markdown files
+	@$(NPX) prettier --write --prose-wrap always --print-width 80 docs/**/*.md ./*.md
+
+markdownlint-md: check-npx ## Lint markdown files
+	@$(NPX) markdownlint-cli2 "**/*.md" "#.venv" "#scratch"
 
 .PHONY: md-check
-md-check: .npx # Lints the markdown
-	npx prettier --write --prose-wrap always --print-width 80 docs/**/*.md ./*.md && \
-	npx markdownlint-cli2 "**/*.md" "#.venv" "#scratch"
+md-check: prettier-md markdownlint-md ## Check markdown files in parallel
 
 .PHONY: doc
-doc: .npx # Lints the Markdown, checks the doc coverage, then builds the documentation
-	${ACTIVATE_COMMAND} && \
-	make md-check && \
-	make spell-check && \
-	python -m docs.doc_coverage && \
-	mkdocs build
+doc: check-npx ## Build documentation
+	make md-check & \
+	make spell-check & \
+	wait && \
+	$(UV) run python -m docs.doc_coverage && \
+	$(UV) run mkdocs build
 
 .PHONY: doc-serve
-doc-serve: # Serves the documentation in a browser; useful when writing doc
-	${ACTIVATE_COMMAND} && \
-	mkdocs serve
+doc-serve: ## Serve documentation locally
+	@$(UV) run mkdocs serve
 
 .PHONY: all
-all: install-dev check check-strict test-all doc update-dev
+all: install-dev check check-strict test-all doc update-dev ## Run all main tasks
