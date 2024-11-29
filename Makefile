@@ -3,7 +3,6 @@
 #####################
 
 SHELL := $(shell which bash) # Let's ensure consistent shell behavior
-.ONESHELL:  # Ensures all lines in a target are run in the same shell
 
 # Enable parallel execution
 MAKEFLAGS += --jobs
@@ -38,9 +37,11 @@ check-npx: ## Check that npx is installed. If not, we tell the user to install i
 	@command -v npx >/dev/null 2>&1 || echo "We couldn't find npx. Please install it."
 
 .PHONY: check-uv
-check-uv: ## Check that uv is installed. If not, we tell the user to install it.
-	command -v uv >/dev/null 2>&1 || (echo "Installing uv..." && wget -qO- https://astral.sh/uv/install.sh | sh)
-	$(eval UV := $(shell command -v uv))
+check-uv:
+	if ! command -v uv >/dev/null 2>&1; then \
+		echo "Installing uv..."; \
+		curl -LsSf https://astral.sh/uv/install.sh | sh; \
+	fi
 
 .PHONY: check-venv
 check-venv: check-uv ## Ensure virtual environment exists and is up to date
