@@ -39,7 +39,7 @@ check-npx: ## Check that npx is installed. If not, we tell the user to install i
 
 .PHONY: check-uv
 check-uv: ## Check that uv is installed. If not, we tell the user to install it.
-	@command -v uv >/dev/null 2>&1 || (echo "Installing uv..." && wget -qO- https://astral.sh/uv/install.sh | sh)
+	command -v uv >/dev/null 2>&1 || (echo "Installing uv..." && wget -qO- https://astral.sh/uv/install.sh | sh)
 	$(eval UV := $(shell command -v uv))
 
 .PHONY: check-venv
