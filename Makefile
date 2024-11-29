@@ -2,7 +2,7 @@
 # Environment setup #
 #####################
 
-SHELL := /bin/bash # Let's ensure consistent shell behavior
+SHELL := $(shell which bash) # Let's ensure consistent shell behavior
 .ONESHELL:  # Ensures all lines in a target are run in the same shell
 
 # Enable parallel execution
