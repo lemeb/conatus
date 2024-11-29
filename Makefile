@@ -48,19 +48,34 @@ check-venv: check-uv ## Ensure virtual environment exists and is up to date
 	fi
 	@$(UV) sync --all-groups
 
-.PHONY: .ubuntu-playwright-deps
-.ubuntu-playwright-deps: # Install dependencies for playwright on Ubuntu
-	sudo apt-get update && \
-	sudo apt install -y libwoff1 libopus0 libwebpdemux2 libharfbuzz-icu0 libenchant-2-2 libhyphen0 libflite1 libegl1 libglx0 libgudev-1.0-0 libevdev2 libgles2 libx264-dev
+###################
+# Playwright     #
+###################
 
-.PHONY: .playwright-install
-.playwright-install: .check-venv # Install playwright and its dependencies
-	${ACTIVATE_COMMAND} && \
-	echo $${VIRTUAL_ENV} && \
+.PHONY: playwright-deps-ubuntu
+playwright-deps-ubuntu: ## Install Playwright Ubuntu dependencies
+	@echo "Installing Playwright Ubuntu dependencies..."
+	@sudo apt-get update
+	@sudo apt-get install -y \
+        libwoff1 \
+        libopus0 \
+        libwebpdemux2 \
+        libharfbuzz-icu0 \
+        libenchant-2-2 \
+        libhyphen0 \
+        libflite1 \
+        libegl1 \
+        libglx0 \
+        libgudev-1.0-0 \
+        libevdev2 \
+        libgles2 \
+        libx264-dev
+
+.PHONY: playwright-install
+playwright-install: check-venv ## Install Playwright and its dependencies
+	@$(ACTIVATE_COMMAND) && \
 	playwright install --with-deps || \
-	(echo "Playwright installation failed. Please check the logs." && \
-		echo "We provide automated dependencies installation only for Ubuntu." && \
-		exit 1)
+	(echo "Playwright installation failed. Automated dependencies only available for Ubuntu." && exit 1).
 
 .PHONY: install
 install: .uv .check-venv # Install all dependencies
