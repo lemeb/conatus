@@ -25,6 +25,8 @@ from _griffe.docstrings.models import DocstringParameter
 from pydantic.config import ConfigDict
 from pydantic.main import BaseModel
 
+from conatus.utils.printshop import blue, green, grey
+
 AnnotatedPythonTypes = {Annotated, AnnotatedExt}
 IsLiteral = type[Any]  # pyright: ignore[reportExplicitAny]
 IsAnnotated = type[Any]  # pyright: ignore[reportExplicitAny]
@@ -395,6 +397,23 @@ class ReturnInfo(BaseModel):
     type_hint_for_llm: str
     description: str | None
 
+    @override
+    def __repr__(self) -> str:
+        return (
+            f"- {blue('Type hint')}: {self.type_hint}\n"  # pyright: ignore[reportAny]
+            + (
+                grey(
+                    "-- Type of type hint: " + str(type(self.type_hint)) + "\n"
+                )  # pyright: ignore[reportAny]
+                if PRINT_TYPE_OF_TYPE
+                else ""
+            )
+            + f"- {blue('Type hint shown to the LLM')}: '{
+                self.type_hint_for_llm
+            }'\n"
+            f"- {blue('Description')}: {self.description}\n"
+        )
+
 
 class ParamInfo(BaseModel):
     """Information about a parameter.
@@ -419,17 +438,24 @@ class ParamInfo(BaseModel):
     @override
     def __repr__(self) -> str:
         return (
-            f"- Type hint: {self.type_hint}\n"  # pyright: ignore[reportAny]
+            f"- {blue('Type hint')}: {self.type_hint}\n"  # pyright: ignore[reportAny]
             + (
-                f" -- type of type hint: {type(self.type_hint)}\n"  # pyright: ignore[reportAny]
+                grey(
+                    "-- Type of type hint: " + str(type(self.type_hint)) + "\n"
+                )  # pyright: ignore[reportAny]
                 if PRINT_TYPE_OF_TYPE
                 else ""
             )
-            + f"- Type hint for LLM: {self.type_hint_for_llm}\n"
-            f"- Kind: {self.kind}\n"
-            f"- Description: {self.description}\n"
-            f"- Default value: {self.default_value}\n"  # pyright: ignore[reportAny]
-            f"- Required: {self.is_required}\n"
+            + f"- {blue('Type hint shown to the LLM')}: '{
+                self.type_hint_for_llm
+            }'\n"
+            f"- {blue('Kind of parameter')}: {self.kind}\n"
+            f"- {blue('Description')}: {self.description}\n"
+            f"- {blue('Default value')}: {self.default_value
+                if self.default_value != Ellipsis
+                else grey('<No default value>')
+            }\n"  # pyright: ignore[reportAny]
+            f"- {blue('Required')}: {self.is_required}\n"
         )
 
 
@@ -446,3 +472,23 @@ class FunctionInfo(BaseModel):
     description: str | None
     parameters: OrderedDict[str, ParamInfo]
     returns: ReturnInfo | list[ReturnInfo]
+
+    @override
+    def __repr__(self) -> str:
+        repr_str = "Function info:\n"
+        repr_str += f"- {green('Description')}: '{self.description}'\n"
+        for param_name, param_info in self.parameters.items():
+            repr_str += f"  - {green('Parameter ' + param_name)}:\n"
+            repr_str += add_indentation(param_info.__repr__(), 4)
+        if isinstance(self.returns, list):
+            for i, return_info in enumerate(self.returns):
+                repr_str += f"  - {green('Return ' + str(i))}:\n"
+                repr_str += add_indentation(return_info.__repr__(), 4)
+        else:
+            repr_str += f"  - {green('Returns')}:\n"
+            repr_str += add_indentation(self.returns.__repr__(), 4)
+        return repr_str
+
+    @override
+    def __str__(self) -> str:
+        return self.__repr__()
