@@ -67,6 +67,8 @@ def generate_execute(
 
 def info_from_signature(
     sig: Signature,
+    *,
+    remove_self: bool = False,
 ) -> FunctionInfoFromSignature:
     """Extract information from a function signature.
 
@@ -74,8 +76,8 @@ def info_from_signature(
     parameters and return type.
 
     Args:
-        func: The function to extract the schema from.
         sig: The signature of the function.
+        remove_self: Whether to remove the first argument if it's `self`.
 
     Returns:
         The extracted information, which includes the function's parameters
@@ -83,6 +85,8 @@ def info_from_signature(
     """
     params: OrderedDict[str, ParamInfoFromSignature] = OrderedDict()
     for param in sig.parameters.values():
+        if remove_self and param.name == "self":
+            continue
         kind = ParamKind(param.kind)
         raw_type_hint: TypeOfType = get_annotation(param)
         description = get_description_from_typehint(raw_type_hint)
@@ -458,6 +462,7 @@ def reconcile_info(
 def extract_function_info(
     func: FunctionType,
     *,
+    is_action_function: bool = False,
     override_type_hint_for_llm: bool = False,
     desc: str | None = None,
 ) -> FunctionInfo:
@@ -468,6 +473,9 @@ def extract_function_info(
 
     Args:
         func: The function to extract the schema from.
+        is_action_function: Whether the function is an action function. This
+            will tell the schema extractor to remove `self` if it's the first
+            argument in the signature.
         override_type_hint_for_llm: Whether to override the type hint passed to
             the LLM.
         desc: The description of the function. Defaults to None.
@@ -478,7 +486,7 @@ def extract_function_info(
         inputs.
     """
     sig = signature(func)
-    func_info_sig = info_from_signature(sig)
+    func_info_sig = info_from_signature(sig, remove_self=is_action_function)
     func_info_doc = info_from_docstring(func, sig)
     return reconcile_info(
         func_info_sig,
