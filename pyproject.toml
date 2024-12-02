@@ -145,7 +145,7 @@ concurrency = ["greenlet"]
 # omit = ["tests/test_browser.py"]
 
 [tool.coverage.report]
-exclude_lines = [
+exclude_also = [
   "pragma: no cover",
   "@overload",
   "if .*TYPE_CHECKING",
