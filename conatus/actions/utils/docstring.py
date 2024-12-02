@@ -240,7 +240,7 @@ def info_from_docstring(  # noqa: C901
                 p.annotation,
                 type(p.annotation),
             )
-            if not isinstance(p.annotation, str | None):
+            if not isinstance(p.annotation, str | None):  # pragma: no cover
                 msg = f"Expected a str or None, got {type(p.annotation)}"
                 raise DocstringParsingError(msg)
             return_params.append(
