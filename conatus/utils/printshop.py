@@ -14,8 +14,3 @@ def green(text: str) -> str:
 def grey(text: str) -> str:
     """Return grey text."""
     return f"\033[90m{text}\033[0m"
-
-
-def red(text: str) -> str:
-    """Return red text."""
-    return f"\033[91m{text}\033[0m"
