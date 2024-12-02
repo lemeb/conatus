@@ -1,0 +1,373 @@
+"""Testing various utility functions in the action module."""
+
+from inspect import signature
+from typing import (
+    Annotated,
+    ClassVar,
+    Final,
+    Literal,
+    NotRequired,
+)
+
+import pytest
+
+from conatus.actions.utils._types import (
+    AnnotatedType,
+    ClassVarType,
+    FinalType,
+    LiteralType,
+    NotRequiredType,
+    ParamKind,
+    get_restricted_annotation,
+)
+from conatus.actions.utils.docstring import info_from_docstring
+from conatus.actions.utils.schema_extraction import (
+    extract_function_info,
+    info_from_signature,
+)
+from tests.fixtures.raw_functions import (
+    ambiguous_none,  # pyright: ignore[reportUnknownVariableType]
+    empty_fn,
+    simple_func_1,  # pyright: ignore[reportUnknownVariableType]
+)
+
+# TODO(lemeb): Finish the tests for the __repr__ and __str__ of the types
+# etc. But maybe we should wait until we're finished with it to properly do so.
+# CTUS-41
+
+
+def test_param_kind_str() -> None:
+    """Testing the __str__ and __repr__ are correct."""
+    assert str(ParamKind.POSITIONAL_OR_KEYWORD) == "POSITIONAL_OR_KEYWORD (1)"
+    assert str(ParamKind.VAR_POSITIONAL) == "VAR_POSITIONAL (2)"
+    assert str(ParamKind.KEYWORD_ONLY) == "KEYWORD_ONLY (3)"
+    assert repr(ParamKind.POSITIONAL_OR_KEYWORD) == "POSITIONAL_OR_KEYWORD (1)"
+
+
+def test_annotated_type() -> None:
+    # Create an Annotated type with some metadata
+    original = Annotated[str, "metadata"]
+    result = get_restricted_annotation(original)
+
+    assert isinstance(result, AnnotatedType)
+    assert result.metadata == ("metadata",)  # pyright: ignore[reportAny]
+
+
+def test_literal_type() -> None:
+    # Test with a Literal type containing multiple values
+    original = Literal["red", "blue", "green"]
+    result = get_restricted_annotation(original)
+
+    assert isinstance(result, LiteralType)
+    assert result.values == ["red", "blue", "green"]
+
+
+def test_classvar_type() -> None:
+    # Test with a ClassVar containing an int
+    original = ClassVar[int]
+    result = get_restricted_annotation(original)
+
+    assert isinstance(result, ClassVarType)
+    assert result.type_ is int
+
+
+def test_final_type() -> None:
+    # Test with a Final type containing a string
+    original = Final[str]
+    result = get_restricted_annotation(original)
+
+    assert isinstance(result, FinalType)
+    assert result.type_ is str
+
+
+def test_not_required_type() -> None:
+    # Test with a NotRequired type containing a float
+    original = NotRequired[float]
+    result = get_restricted_annotation(original)
+
+    assert type(result) is NotRequiredType
+    assert result.type_ is float
+
+
+def test_non_special_type() -> None:
+    # Test with a regular type that shouldn't be converted
+    original = str
+    result = get_restricted_annotation(original)
+
+    assert result is original
+
+
+def test_nested_types() -> None:
+    # Test with nested special types
+    original = Final[Annotated[int, "Something"]]
+    result = get_restricted_annotation(original)
+
+    assert isinstance(result, FinalType)
+    assert type(result.type_) is AnnotatedType
+    assert isinstance(result.type_, AnnotatedType)
+
+
+@pytest.mark.parametrize("type_hint", [int, str, float, list, dict, set, tuple])
+def test_basic_types_unchanged(type_hint: type) -> None:
+    # Test that basic types remain unchanged
+    result = get_restricted_annotation(type_hint)
+    assert result is type_hint
+
+
+@pytest.fixture
+def info_from_ds_simple_func_1() -> str:
+    return (
+        "Function info (inferred from docstring):\n  - \x1b[92mParameter"
+        " required_pos\x1b[0m:\n    - \x1b[94mDescription\x1b[0m: Required"
+        " input value (should be float but isn't typed)\n    - \x1b[94mType"
+        " hint\x1b[0m: typing.Any\n    \x1b[90m-- Type of type hint: <class"
+        " 'typing._AnyMeta'>\x1b[0m\n    - \x1b[94mDefault value\x1b[0m: "
+        "\x1b[90m<No default value>\x1b[0m\n  - \x1b[92mParameter pos_or_kw"
+        "\x1b[0m:\n    - \x1b[94mDescription\x1b[0m: A string to process\n   "
+        " - \x1b[94mType hint\x1b[0m: str\n    \x1b[90m-- Type of type hint:"
+        " <class 'str'>\x1b[0m\n    - \x1b[94mDefault value\x1b[0m: \x1b[90m"
+        "<No default value>\x1b[0m\n  - \x1b[92mParameter kw_only\x1b[0m:\n "
+        "   - \x1b[94mDescription\x1b[0m: A keyword-only parameter\n    - "
+        "\x1b[94mType hint\x1b[0m: bool\n    \x1b[90m-- Type of type hint: "
+        "<class 'str'>\x1b[0m\n    - \x1b[94mDefault value\x1b[0m: 42\n  - "
+        "\x1b[92mReturn #0\x1b[0m:\n    - \x1b[94mName\x1b[0m: list\n    - "
+        "\x1b[94mDescription\x1b[0m: Combined list of all positional inputs"
+        "\n    - \x1b[94mType hint\x1b[0m: None\n    \x1b[90m-- Type of type"
+        " hint: <class 'NoneType'>\x1b[0m\n  - \x1b[92mReturn #1\x1b[0m:\n  "
+        "  - \x1b[94mName\x1b[0m: keywords\n    - \x1b[94mDescription\x1b[0m:"
+        " Processed keyword arguments\n    - \x1b[94mType hint\x1b[0m: dict\n"
+        "    \x1b[90m-- Type of type hint: <class 'str'>\x1b[0m\n"
+    )
+
+
+@pytest.fixture
+def info_from_sig_simple_func_1() -> str:
+    return (
+        "Function info (inferred from signature):\n  - \x1b[92mParameter"
+        " required_pos\x1b[0m:\n    - \x1b[94mDescription (if in Annotated)"
+        "\x1b[0m: \x1b[90m<No description>\x1b[0m\n    - \x1b[94mType hint"
+        "\x1b[0m: typing.Any\n    \x1b[90m-- Type of type hint: <class"
+        " 'typing._AnyMeta'>\x1b[0m\n    - \x1b[94mRequired\x1b[0m: True\n "
+        "   - \x1b[94mDefault value\x1b[0m: \x1b[90m<No default value>"
+        "\x1b[0m\n  - \x1b[92mParameter pos_or_kw\x1b[0m:\n    - "
+        "\x1b[94mDescription (if in Annotated)\x1b[0m: A string to process."
+        "\n    - \x1b[94mType hint\x1b[0m: typing.Annotated[str, 'A string"
+        " to process.']\n    \x1b[90m-- Type of type hint: <class"
+        " 'typing._AnnotatedAlias'>\x1b[0m\n    - \x1b[94mRequired\x1b[0m:"
+        " True\n    - \x1b[94mKind of parameter\x1b[0m:"
+        " POSITIONAL_OR_KEYWORD (1)\n    - \x1b[94mDefault value\x1b[0m: "
+        "\x1b[90m<No default value>\x1b[0m\n  - \x1b[92mParameter numbers"
+        "\x1b[0m:\n    - \x1b[94mDescription (if in Annotated)\x1b[0m: "
+        "\x1b[90m<No description>\x1b[0m\n    - \x1b[94mType hint\x1b[0m:"
+        " typing.Any\n    \x1b[90m-- Type of type hint: <class"
+        " 'typing._AnyMeta'>\x1b[0m\n    - \x1b[94mRequired\x1b[0m: False"
+        "\n    - \x1b[94mKind of parameter\x1b[0m: VAR_POSITIONAL (2)\n    "
+        "- \x1b[94mDefault value\x1b[0m: \x1b[90m<No default value>\x1b[0m"
+        "\n  - \x1b[92mParameter kw_only\x1b[0m:\n    - \x1b[94mDescription"
+        " (if in Annotated)\x1b[0m: \x1b[90m<No description>\x1b[0m\n    - "
+        "\x1b[94mType hint\x1b[0m: <class 'int'>\n    \x1b[90m-- Type of type"
+        " hint: <class 'type'>\x1b[0m\n    - \x1b[94mRequired\x1b[0m: False"
+        "\n    - \x1b[94mKind of parameter\x1b[0m: KEYWORD_ONLY (3)\n    - "
+        "\x1b[94mDefault value\x1b[0m: 42\n  - \x1b[92mParameter extra\x1b[0m:"
+        "\n    - \x1b[94mDescription (if in Annotated)\x1b[0m: \x1b[90m<No"
+        " description>\x1b[0m\n    - \x1b[94mType hint\x1b[0m: typing.Any\n   "
+        " \x1b[90m-- Type of type hint: <class 'typing._AnyMeta'>\x1b[0m\n    "
+        "- \x1b[94mRequired\x1b[0m: False\n    - \x1b[94mKind of parameter"
+        "\x1b[0m: VAR_KEYWORD (4)\n    - \x1b[94mDefault value\x1b[0m: \x1b[90m"
+        "<No default value>\x1b[0m\n  - \x1b[92mReturns\x1b[0m:\n    - "
+        "\x1b[94mDescription (if in Annotated)\x1b[0m: \x1b[90m<No"
+        " description>\x1b[0m\n    - \x1b[94mType hint\x1b[0m: tuple[list,"
+        " dict]\n    \x1b[90m-- Type of type hint: <class 'types.GenericAlias'>"
+        "\x1b[0m\n"
+    )
+
+
+@pytest.fixture
+def function_info_simple_func_1() -> str:
+    return (
+        "Function info:\n- \x1b[92mDescription\x1b[0m: 'Processes input"
+        " data and returns processed results.'\n  - \x1b[92mParameter"
+        " required_pos\x1b[0m:\n    - \x1b[94mDescription\x1b[0m: Required"
+        " input value (should be float but isn't typed)\n    - \x1b[94mType"
+        " hint\x1b[0m: typing.Any\n    \x1b[90m-- Type of type hint: <class"
+        " 'typing._AnyMeta'>\x1b[0m\n    - \x1b[94mType hint shown to the"
+        " LLM\x1b[0m: 'Any'\n    - \x1b[94mRequired\x1b[0m: True\n   "
+        " - \x1b[94mDefault value\x1b[0m: \x1b[90m<No default"
+        " value>\x1b[0m\n  - \x1b[92mParameter pos_or_kw\x1b[0m:\n    -"
+        " \x1b[94mDescription\x1b[0m: A string to process.\n    - "
+        "\x1b[94mType hint\x1b[0m: typing.Annotated[str, 'A string to"
+        " process.']\n    \x1b[90m-- Type of type hint: <class "
+        "'typing._AnnotatedAlias'>\x1b[0m\n    - \x1b[94mType hint"
+        " shown to the LLM\x1b[0m: 'str'\n    - \x1b[94mRequired\x1b[0m:"
+        " True\n    - \x1b[94mKind of parameter\x1b[0m:"
+        " POSITIONAL_OR_KEYWORD (1)\n    - \x1b[94mDefault value\x1b[0m:"
+        " \x1b[90m<No default value>\x1b[0m\n  - \x1b[92mParameter"
+        " numbers\x1b[0m:\n    - \x1b[94mDescription\x1b[0m: \x1b[90m<No"
+        " description>\x1b[0m\n    - \x1b[94mType hint\x1b[0m: typing.Any\n"
+        "    \x1b[90m-- Type of type hint: <class 'typing._AnyMeta'>"
+        "\x1b[0m\n    - \x1b[94mType hint shown to the LLM\x1b[0m: 'Any'\n "
+        "   - \x1b[94mRequired\x1b[0m: False\n    - \x1b[94mKind of"
+        " parameter\x1b[0m: VAR_POSITIONAL (2)\n    - \x1b[94mDefault"
+        " value\x1b[0m: \x1b[90m<No default value>\x1b[0m\n  - "
+        "\x1b[92mParameter kw_only\x1b[0m:\n    - \x1b[94mDescription"
+        "\x1b[0m: A keyword-only parameter\n    - \x1b[94mType hint\x1b[0m:"
+        " <class 'int'>\n    \x1b[90m-- Type of type hint: <class 'type'>"
+        "\x1b[0m\n    - \x1b[94mType hint shown to the LLM\x1b[0m: 'int'\n"
+        "    - \x1b[94mRequired\x1b[0m: False\n    - \x1b[94mKind of"
+        " parameter\x1b[0m: KEYWORD_ONLY (3)\n    - \x1b[94mDefault"
+        " value\x1b[0m: 42\n  - \x1b[92mParameter extra\x1b[0m:\n    - "
+        "\x1b[94mDescription\x1b[0m: \x1b[90m<No description>\x1b[0m\n    -"
+        " \x1b[94mType hint\x1b[0m: typing.Any\n    \x1b[90m-- Type of type"
+        " hint: <class 'typing._AnyMeta'>\x1b[0m\n    - \x1b[94mType hint"
+        " shown to the LLM\x1b[0m: 'Any'\n    - \x1b[94mRequired\x1b[0m:"
+        " False\n    - \x1b[94mKind of parameter\x1b[0m: VAR_KEYWORD (4)\n "
+        "   - \x1b[94mDefault value\x1b[0m: \x1b[90m<No default value>"
+        "\x1b[0m\n  - \x1b[92mReturn 0\x1b[0m:\n    - \x1b[94mDescription"
+        "\x1b[0m: list: Combined list of all positional inputs\n    - "
+        "\x1b[94mType hint\x1b[0m: <class 'list'>\n    \x1b[90m-- Type of"
+        " type hint: <class 'type'>\x1b[0m\n    - \x1b[94mType hint shown"
+        " to the LLM\x1b[0m: 'list'\n  - \x1b[92mReturn 1\x1b[0m:\n    - "
+        "\x1b[94mDescription\x1b[0m: keywords: Processed keyword arguments"
+        "\n    - \x1b[94mType hint\x1b[0m: <class 'dict'>\n    \x1b[90m--"
+        " Type of type hint: <class 'type'>\x1b[0m\n    - \x1b[94mType hint"
+        " shown to the LLM\x1b[0m: 'dict'\n"
+    )
+
+
+@pytest.fixture
+def function_info_ambiguous_none() -> str:
+    return (
+        "Function info:\n- \x1b[92mDescription\x1b[0m: 'Process value with"
+        " fallback options.'\n  - \x1b[92mParameter value\x1b[0m:\n    - "
+        "\x1b[94mDescription\x1b[0m: Input integer or None\n    - \x1b[94m"
+        "Type hint\x1b[0m: int | None\n    \x1b[90m-- Type of type hint:"
+        " <class 'types.UnionType'>\x1b[0m\n    - \x1b[94mType hint shown"
+        " to the LLM\x1b[0m: 'int | None'\n    - \x1b[94mRequired\x1b[0m:"
+        " True\n    - \x1b[94mKind of parameter\x1b[0m: POSITIONAL_OR_KEYWORD"
+        " (1)\n    - \x1b[94mDefault value\x1b[0m: \x1b[90m<No default value>"
+        "\x1b[0m\n  - \x1b[92mParameter fallback\x1b[0m:\n    - \x1b[94m"
+        "Description\x1b[0m: Default value if input is None\n    - \x1b[94m"
+        "Type hint\x1b[0m: str | list\n    \x1b[90m-- Type of type hint: <class"
+        " 'types.UnionType'>\x1b[0m\n    - \x1b[94mType hint shown to the LLM"
+        "\x1b[0m: 'str | list'\n    - \x1b[94mRequired\x1b[0m: False\n    - "
+        "\x1b[94mKind of parameter\x1b[0m: POSITIONAL_OR_KEYWORD (1)\n  - "
+        "\x1b[92mParameter check\x1b[0m:\n    - \x1b[94mDescription\x1b[0m:"
+        " Optional validation callback\n    - \x1b[94mType hint\x1b[0m:"
+        " collections.abc.Callable[[], bool] | None\n    \x1b[90m-- Type of"
+        " type hint: <class 'types.UnionType'>\x1b[0m\n    - \x1b[94mType"
+        " hint shown to the LLM\x1b[0m: 'Callable[[], bool] | None'\n    - "
+        "\x1b[94mRequired\x1b[0m: False\n    - \x1b[94mKind of parameter"
+        "\x1b[0m: POSITIONAL_OR_KEYWORD (1)\n  - \x1b[92mReturns\x1b[0m:\n "
+        "   - \x1b[94mDescription\x1b[0m: Processed string or None\n    - "
+        "\x1b[94mType hint\x1b[0m: str | None\n    \x1b[90m-- Type of type"
+        " hint: <class 'types.UnionType'>\x1b[0m\n    - \x1b[94mType hint"
+        " shown to the LLM\x1b[0m: 'str | None'\n"
+    )
+
+
+@pytest.fixture
+def info_from_ds_empty_fn() -> str:
+    return (
+        "Function info (inferred from docstring):\n\x1b[90m  - No parameter "
+        "information\n\x1b[0m\x1b[90m  - No return information\n\x1b[0m"
+    )
+
+
+@pytest.fixture
+def info_from_sig_empty_fn() -> str:
+    return (
+        "Function info (inferred from signature):\n\x1b[90m  - No parameter"
+        " information\n\x1b[0m  - \x1b[92mReturns\x1b[0m:\n    - "
+        "\x1b[94mDescription (if in Annotated)\x1b[0m: \x1b[90m<No description>"
+        "\x1b[0m\n    - \x1b[94mType hint\x1b[0m: None\n    \x1b[90m-- Type"
+        " of type hint: <class 'NoneType'>\x1b[0m\n"
+    )
+
+
+@pytest.fixture
+def function_info_empty_fn() -> str:
+    return (
+        "Function info:\n- \x1b[92mDescription\x1b[0m: 'None'\n\x1b[90m  - No"
+        " parameter information\n\x1b[0m  - \x1b[92mReturns\x1b[0m:\n    - "
+        "\x1b[94mDescription\x1b[0m: \x1b[90m<No description>\x1b[0m\n    - "
+        "\x1b[94mType hint\x1b[0m: None\n    \x1b[90m-- Type of type hint:"
+        " <class 'NoneType'>\x1b[0m\n    - \x1b[94mType hint shown to the LLM"
+        "\x1b[0m: 'None'\n"
+    )
+
+
+def test_print_function_info_from_sig(info_from_sig_simple_func_1: str) -> None:
+    assert (
+        str(info_from_signature(signature(simple_func_1)))  # pyright: ignore[reportUnknownArgumentType]
+        == info_from_sig_simple_func_1
+    )
+    assert (
+        repr(info_from_signature(signature(simple_func_1)))  # pyright: ignore[reportUnknownArgumentType]
+        == info_from_sig_simple_func_1
+    )
+
+
+def test_print_function_info_from_ds(info_from_ds_simple_func_1: str) -> None:
+    assert (
+        str(info_from_docstring(simple_func_1, signature(simple_func_1)))  # pyright: ignore[reportUnknownArgumentType]
+        == info_from_ds_simple_func_1
+    )
+    assert (
+        repr(info_from_docstring(simple_func_1, signature(simple_func_1)))  # pyright: ignore[reportUnknownArgumentType]
+        == info_from_ds_simple_func_1
+    )
+
+
+def test_print_function_info(function_info_simple_func_1: str) -> None:
+    assert (
+        str(extract_function_info(simple_func_1))  # pyright: ignore[reportUnknownArgumentType]
+        == function_info_simple_func_1
+    )
+    assert (
+        repr(extract_function_info(simple_func_1))  # pyright: ignore[reportUnknownArgumentType]
+        == function_info_simple_func_1
+    )
+
+
+def test_print_function_info_one_return(
+    function_info_ambiguous_none: str,
+) -> None:
+    assert (
+        str(extract_function_info(ambiguous_none))  # pyright: ignore[reportUnknownArgumentType]
+        == function_info_ambiguous_none
+    )
+    assert (
+        repr(extract_function_info(ambiguous_none))  # pyright: ignore[reportUnknownArgumentType]
+        == function_info_ambiguous_none
+    )
+
+
+def test_print_function_info_empty_fn(
+    function_info_empty_fn: str,
+) -> None:
+    assert str(extract_function_info(empty_fn)) == function_info_empty_fn
+    assert repr(extract_function_info(empty_fn)) == function_info_empty_fn
+
+
+def test_print_function_info_from_sig_empty_fn(
+    info_from_sig_empty_fn: str,
+) -> None:
+    assert (
+        str(info_from_signature(signature(empty_fn))) == info_from_sig_empty_fn
+    )
+    assert (
+        repr(info_from_signature(signature(empty_fn))) == info_from_sig_empty_fn
+    )
+
+
+def test_print_function_info_from_ds_empty_fn(
+    info_from_ds_empty_fn: str,
+) -> None:
+    assert (
+        str(info_from_docstring(empty_fn, signature(empty_fn)))
+        == info_from_ds_empty_fn
+    )
+    assert (
+        repr(info_from_docstring(empty_fn, signature(empty_fn)))
+        == info_from_ds_empty_fn
+    )
