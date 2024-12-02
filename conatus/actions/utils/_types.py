@@ -16,6 +16,7 @@ from typing import (
     NotRequired,
     TypeAliasType,
     TypeVar,
+    cast,
     get_origin,
     override,
 )
@@ -232,6 +233,66 @@ class FunctionExtractionError(Exception):
     """
 
 
+class ArgForPrint(BaseModel):
+    """Argument for pretty printing.
+
+    Attributes:
+        type_hint: The type hint of the argument.
+        description: The description of the argument.
+        name: The name of the argument.
+        kind: The kind of the argument.
+        default_value: The default value of the argument.
+    """
+
+    # Mandatory attributes
+    description: str | None
+    type_hint: str | Any  # pyright: ignore[reportExplicitAny]
+
+    # Optional attributes
+    name: str | None = None
+    type_hint_for_llm: str | None = None
+    kind: ParamKind | None = None
+    default_value: ParamType | None = None  # pyright: ignore[reportExplicitAny]
+    is_required: bool | None = None
+
+    # Flags
+    from_signature: bool = False
+
+    @override
+    def __repr__(self) -> str:
+        repr_str: str = ""
+        if self.name:
+            repr_str += f"- {blue('Name')}: {self.name}\n"
+
+        desc = self.description or grey("<No description>")
+        fa = " (if in Annotated)" if self.from_signature else ""
+        repr_str += f"- {blue('Description' + fa)}: {desc}\n"
+        th = cast("type", self.type_hint)
+        type_hint, type_type_hint = str(th), str(type(th))
+        repr_str += f"- {blue('Type hint')}: {type_hint}\n"
+        repr_str += (
+            grey(f"-- Type of type hint: {type_type_hint}") + "\n"
+            if PRINT_TYPE_OF_TYPE
+            else ""
+        )
+
+        if self.type_hint_for_llm:
+            repr_str += (
+                f"- {blue('Type hint shown to the LLM')}: "
+                f"'{ self.type_hint_for_llm }'\n"
+            )
+        if self.is_required is not None:
+            repr_str += f"- {blue('Required')}: {self.is_required}\n"
+        if self.kind:
+            repr_str += f"- {blue('Kind of parameter')}: {self.kind}\n"
+        if dv := self.default_value:
+            default_value = (
+                str(dv) if dv != Ellipsis else grey("<No default value>")  # pyright: ignore[reportAny]
+            )
+            repr_str += f"- {blue('Default value')}: {default_value}\n"
+        return repr_str
+
+
 class ParamInfoFromDocstring(BaseModel):
     """Information about a raw parameter (according to the docstring).
 
@@ -247,15 +308,12 @@ class ParamInfoFromDocstring(BaseModel):
 
     @override
     def __repr__(self) -> str:
-        return (
-            f"- Type hint: {self.raw_type_hint}\n"
-            + (
-                f" -- type of type hint: {type(self.raw_type_hint)}\n"
-                if PRINT_TYPE_OF_TYPE
-                else ""
+        return repr(
+            ArgForPrint(
+                type_hint=self.raw_type_hint,
+                description=self.description,
+                default_value=self.default_value,
             )
-            + f"- Description: {self.description}\n"
-            f"- Default value: {self.default_value}\n"
         )
 
 
@@ -274,15 +332,12 @@ class ReturnInfoFromDocstring(BaseModel):
 
     @override
     def __repr__(self) -> str:
-        return (
-            f"- Name: {self.name}\n"
-            f"- Type hint: {self.raw_type_hint}\n"
-            + (
-                f" -- type of type hint: {type(self.raw_type_hint)}\n"
-                if PRINT_TYPE_OF_TYPE
-                else ""
+        return repr(
+            ArgForPrint(
+                name=self.name,
+                type_hint=self.raw_type_hint,
+                description=self.description,
             )
-            + f"- Description: {self.description}\n"
         )
 
 
@@ -298,16 +353,20 @@ class FunctionInfoFromDocstring(BaseModel):
     def __repr__(self) -> str:
         repr_str = "Function info (inferred from docstring):\n"
         if len(self.parameters) == 0:
-            repr_str += "  - No parameter information\n"
+            repr_str += grey("  - No parameter information\n")
         for param_name, param_info in self.parameters.items():
-            repr_str += f"  - Parameter {param_name}:\n"
+            repr_str += f"  - {green('Parameter ' + param_name)}:\n"
             repr_str += add_indentation(param_info.__repr__(), 4)
         if len(self.returns) == 0:
-            repr_str += "  - No return information\n"
-        for return_info in self.returns:
-            repr_str += f"  - Return {return_info.name}:\n"
+            repr_str += grey("  - No return information\n")
+        for i, return_info in enumerate(self.returns):
+            repr_str += f"  - {green('Return #' + str(i))}:\n"
             repr_str += add_indentation(return_info.__repr__(), 4)
         return repr_str
+
+    @override
+    def __str__(self) -> str:
+        return self.__repr__()
 
 
 class ReturnInfoFromSignature(BaseModel):
@@ -324,14 +383,12 @@ class ReturnInfoFromSignature(BaseModel):
 
     @override
     def __repr__(self) -> str:
-        return (
-            f"- Type hint: {self.raw_type_hint}\n"  # pyright: ignore[reportAny]
-            + (
-                f" -- type of type hint: {type(self.raw_type_hint)}\n"  # pyright: ignore[reportAny]
-                if PRINT_TYPE_OF_TYPE
-                else ""
+        return repr(
+            ArgForPrint(
+                type_hint=self.raw_type_hint,  # pyright: ignore[reportAny]
+                description=self.description,
+                from_signature=True,
             )
-            + f"- Description (if in Annotated): {self.description}\n"
         )
 
 
@@ -355,17 +412,15 @@ class ParamInfoFromSignature(BaseModel):
 
     @override
     def __repr__(self) -> str:
-        return (
-            f"- Type hint: {self.raw_type_hint}\n"  # pyright: ignore[reportAny]
-            + (
-                f" -- type of type hint: {type(self.raw_type_hint)}\n"  # pyright: ignore[reportAny]
-                if PRINT_TYPE_OF_TYPE
-                else ""
+        return repr(
+            ArgForPrint(
+                type_hint=self.raw_type_hint,  # pyright: ignore[reportAny]
+                kind=self.kind,
+                default_value=self.default_value,  # pyright: ignore[reportAny]
+                is_required=self.is_required,
+                description=self.description,
+                from_signature=True,
             )
-            + f"- Kind: {self.kind}\n"
-            f"- Description (if in Annotated): {self.description}\n"
-            f"- Default value: {self.default_value}\n"  # pyright: ignore[reportAny]
-            f"- Required: {self.is_required}\n"
         )
 
 
@@ -379,12 +434,18 @@ class FunctionInfoFromSignature(BaseModel):
     @override
     def __repr__(self) -> str:
         repr_str = "Function info (inferred from signature):\n"
+        if len(self.parameters) == 0:
+            repr_str += grey("  - No parameter information\n")
         for param_name, param_info in self.parameters.items():
-            repr_str += f"  - Parameter {param_name}:\n"
+            repr_str += f"  - {green('Parameter ' + param_name)}:\n"
             repr_str += add_indentation(param_info.__repr__(), 4)
-        repr_str += "  - Returns:\n"
+        repr_str += f"  - {green('Returns')}:\n"
         repr_str += add_indentation(self.returns.__repr__(), 4)
         return repr_str
+
+    @override
+    def __str__(self) -> str:
+        return self.__repr__()
 
 
 class ReturnInfo(BaseModel):
@@ -403,19 +464,12 @@ class ReturnInfo(BaseModel):
 
     @override
     def __repr__(self) -> str:
-        return (
-            f"- {blue('Type hint')}: {self.type_hint}\n"  # pyright: ignore[reportAny]
-            + (
-                grey(
-                    "-- Type of type hint: " + str(type(self.type_hint)) + "\n"
-                )  # pyright: ignore[reportAny]
-                if PRINT_TYPE_OF_TYPE
-                else ""
+        return repr(
+            ArgForPrint(
+                type_hint=self.type_hint,  # pyright: ignore[reportAny]
+                type_hint_for_llm=self.type_hint_for_llm,
+                description=self.description,
             )
-            + f"- {blue('Type hint shown to the LLM')}: '{
-                self.type_hint_for_llm
-            }'\n"
-            f"- {blue('Description')}: {self.description}\n"
         )
 
 
@@ -441,25 +495,15 @@ class ParamInfo(BaseModel):
 
     @override
     def __repr__(self) -> str:
-        return (
-            f"- {blue('Type hint')}: {self.type_hint}\n"  # pyright: ignore[reportAny]
-            + (
-                grey(
-                    "-- Type of type hint: " + str(type(self.type_hint)) + "\n"
-                )  # pyright: ignore[reportAny]
-                if PRINT_TYPE_OF_TYPE
-                else ""
+        return repr(
+            ArgForPrint(
+                type_hint=self.type_hint,  # pyright: ignore[reportAny]
+                type_hint_for_llm=self.type_hint_for_llm,
+                kind=self.kind,
+                description=self.description,
+                default_value=self.default_value,  # pyright: ignore[reportAny]
+                is_required=self.is_required,
             )
-            + f"- {blue('Type hint shown to the LLM')}: '{
-                self.type_hint_for_llm
-            }'\n"
-            f"- {blue('Kind of parameter')}: {self.kind}\n"
-            f"- {blue('Description')}: {self.description}\n"
-            f"- {blue('Default value')}: {self.default_value
-                if self.default_value != Ellipsis
-                else grey('<No default value>')
-            }\n"  # pyright: ignore[reportAny]
-            f"- {blue('Required')}: {self.is_required}\n"
         )
 
 
@@ -481,6 +525,8 @@ class FunctionInfo(BaseModel):
     def __repr__(self) -> str:
         repr_str = "Function info:\n"
         repr_str += f"- {green('Description')}: '{self.description}'\n"
+        if len(self.parameters) == 0:
+            repr_str += grey("  - No parameter information\n")
         for param_name, param_info in self.parameters.items():
             repr_str += f"  - {green('Parameter ' + param_name)}:\n"
             repr_str += add_indentation(param_info.__repr__(), 4)

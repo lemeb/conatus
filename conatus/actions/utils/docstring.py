@@ -123,7 +123,8 @@ Some of the code for these utilities comes from [Pydantic AI](https://github.com
 import re
 from collections import OrderedDict
 from collections.abc import Callable
-from inspect import Parameter, Signature
+from inspect import Signature
+from logging import Logger, getLogger
 from typing import Any, Literal, cast
 
 from _griffe.docstrings.models import (
@@ -143,6 +144,8 @@ from conatus.actions.utils._types import (
     get_annotation,
     get_default_value,
 )
+
+logger: Logger = getLogger("conatus")
 
 DocstringStyle = Literal["google", "numpy", "sphinx"]
 
@@ -196,7 +199,7 @@ def info_from_docstring(  # noqa: C901
         (p for p in sections if p.kind == DocstringSectionKind.parameters), None
     ):
         for p in parameters.value:  # pyright: ignore[reportAny]
-            if not (isinstance(p, DocstringParameter)):
+            if not (isinstance(p, DocstringParameter)):  # pragma: no cover
                 msg = f"Expected a DocstringParameter, got {type(p)}"  # pyright: ignore[reportAny]
                 raise DocstringParsingError(msg)
             annotation = get_annotation(p)
@@ -211,7 +214,7 @@ def info_from_docstring(  # noqa: C901
     if main := next(
         (p for p in sections if p.kind == DocstringSectionKind.text), None
     ):
-        if not (isinstance(main.value, str)):  # pyright: ignore[reportAny]
+        if not (isinstance(main.value, str)):  # pyright: ignore[reportAny] # pragma: no cover
             msg = f"Expected a str, got {type(main.value)}"  # pyright: ignore[reportAny]
             raise DocstringParsingError(msg)
         main_desc = main.value
@@ -227,17 +230,23 @@ def info_from_docstring(  # noqa: C901
         None,
     ):
         for p in returns.value:  # pyright: ignore[reportAny]
-            if not (isinstance(p, DocstringReturn | DocstringYield)):
+            if not (
+                isinstance(p, DocstringReturn | DocstringYield)
+            ):  # pragma: no cover
                 msg = f"Expected a DocstringReturn, got {type(p)}"  # pyright: ignore[reportAny]
                 raise DocstringParsingError(msg)
-            if isinstance(p.annotation, Parameter):
-                annotation = get_annotation(p.annotation)
-            else:
-                annotation = p.annotation
+            logger.warning(
+                "Return value annotation: %s, %s",
+                p.annotation,
+                type(p.annotation),
+            )
+            if not isinstance(p.annotation, str | None):
+                msg = f"Expected a str or None, got {type(p.annotation)}"
+                raise DocstringParsingError(msg)
             return_params.append(
                 ReturnInfoFromDocstring(
                     name=p.name,
-                    raw_type_hint=annotation,
+                    raw_type_hint=p.annotation,
                     description=p.description,
                 )
             )
