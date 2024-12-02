@@ -212,6 +212,8 @@ def add_indentation(text: str, indentation: int) -> str:
         The text with indentation added.
     """
     add_new_line = False
+    if len(text) == 0:
+        return text
     if text[-1] == "\n":
         text = text[:-1]
         add_new_line = True
