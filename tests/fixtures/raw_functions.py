@@ -105,6 +105,35 @@ type Position = tuple[Annotated[float, "x"], Annotated[float, "y"]]
 Ts = TypeVarTuple("Ts")
 
 
+def empty_fn() -> None:
+    return None
+
+
+validation_empty_fn = OrderedDict(
+    function_info_from_sig=FunctionInfoFromSignature(
+        parameters=OrderedDict(),
+        returns=ReturnInfoFromSignature(
+            raw_type_hint=None,
+            description=None,
+        ),
+    ),
+    function_info_from_ds=FunctionInfoFromDocstring(
+        description=None,
+        parameters=OrderedDict(),
+        returns=[],
+    ),
+    function_info=FunctionInfo(
+        description=None,
+        parameters=OrderedDict(),
+        returns=ReturnInfo(
+            type_hint=None,
+            type_hint_for_llm="None",
+            description=None,
+        ),
+    ),
+)
+
+
 def simple_func_0(a: int, b: int) -> int:
     return a + b
 
