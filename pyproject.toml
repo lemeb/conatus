@@ -143,3 +143,12 @@ branch = true
 concurrency = ["greenlet"]
 # Concurrency tends to mess with coverage of this particular file
 # omit = ["tests/test_browser.py"]
+
+[tool.coverage.report]
+exclude_lines = [
+  "pragma: no cover",
+  "@overload",
+  "if .*TYPE_CHECKING",
+  "if typing.TYPE_CHECKING",
+  "if __name__ == .__main__.",
+]
