@@ -106,7 +106,8 @@ Ts = TypeVarTuple("Ts")
 
 
 def empty_fn() -> None:
-    return None
+    """empty"""
+    return None  # noqa: RET501
 
 
 validation_empty_fn = OrderedDict(
@@ -118,12 +119,12 @@ validation_empty_fn = OrderedDict(
         ),
     ),
     function_info_from_ds=FunctionInfoFromDocstring(
-        description=None,
+        description="empty",
         parameters=OrderedDict(),
         returns=[],
     ),
     function_info=FunctionInfo(
-        description=None,
+        description="empty",
         parameters=OrderedDict(),
         returns=ReturnInfo(
             type_hint=None,

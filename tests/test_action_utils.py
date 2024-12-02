@@ -287,7 +287,7 @@ def info_from_sig_empty_fn() -> str:
 @pytest.fixture
 def function_info_empty_fn() -> str:
     return (
-        "Function info:\n- \x1b[92mDescription\x1b[0m: 'None'\n\x1b[90m  - No"
+        "Function info:\n- \x1b[92mDescription\x1b[0m: 'empty'\n\x1b[90m  - No"
         " parameter information\n\x1b[0m  - \x1b[92mReturns\x1b[0m:\n    - "
         "\x1b[94mDescription\x1b[0m: \x1b[90m<No description>\x1b[0m\n    - "
         "\x1b[94mType hint\x1b[0m: None\n    \x1b[90m-- Type of type hint:"
