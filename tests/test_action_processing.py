@@ -27,6 +27,7 @@ from tests.fixtures.raw_functions import (
     complex_annotations,
     create_pipeline,
     draw_shapes,
+    empty_fn,
     higher_order_function,
     process_record,
     process_stream,
@@ -44,6 +45,7 @@ from tests.fixtures.raw_functions import (
     validation_complex_annotations,
     validation_create_pipeline,
     validation_draw_shapes,
+    validation_empty_fn,
     validation_higher_order_function,
     validation_process_record,
     validation_process_stream,
@@ -58,6 +60,7 @@ from tests.fixtures.raw_functions import (
 )
 
 test_cases = [
+    (empty_fn, validation_empty_fn),
     (simple_func_0, validation_simple_func_0),
     (simple_func_1, validation_simple_func_1),
     (calculate_score, validation_calculate_score),
