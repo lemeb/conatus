@@ -33,3 +33,5 @@
 "tests/fixtures/check_griffe_docstrings.py" = ["PLC0415", "PLC2701"]
 # Fine to use _griffe for docstring parsing
 "conatus/actions/utils/docstring.py" = ["PLC2701"]
+# Fine to test our private _types file
+"tests/test_action_utils.py" = ["PLC2701"]
