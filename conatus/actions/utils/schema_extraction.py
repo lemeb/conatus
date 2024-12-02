@@ -38,33 +38,6 @@ from conatus.actions.utils.docstring import info_from_docstring
 logger = logging.getLogger("conatus")
 
 
-def generate_execute(
-    func: FunctionType,
-    *,
-    override_type_hint_for_llm: bool,
-    desc: str | None = None,
-) -> FunctionType:
-    """Generate the execute method for the action.
-
-    Args:
-        func: The function to be wrapped in the action.
-        override_type_hint_for_llm: Whether to override the type hint passed to
-            the LLM.
-        desc: The description of the action. Defaults to None.
-
-    Returns:
-        The execute method for the action.
-    """
-    _ = extract_function_info(
-        func, desc=desc, override_type_hint_for_llm=override_type_hint_for_llm
-    )
-    # NOTE: Where the type decomposition happens.
-    # 1. We decompose the function's signature (type, description)
-    # 2. We generate the pydantic model + JSON format
-    # 3. We return the function, and I think that's it!
-    return func
-
-
 def info_from_signature(
     sig: Signature,
     *,
