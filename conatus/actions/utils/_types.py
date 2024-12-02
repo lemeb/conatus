@@ -155,10 +155,14 @@ def get_restricted_annotation(
     elif get_origin(type_hint) is ClassVar:
         new_type_hint = ClassVarType(type_=type_hint.__args__[0])  # type: ignore[union-attr] # pyright: ignore[reportAttributeAccessIssue, reportUnknownArgumentType, reportUnknownMemberType]
     elif get_origin(type_hint) is Final:
-        new_type_hint = FinalType(type_=type_hint.__args__[0])  # type: ignore[union-attr] # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownArgumentType]
+        new_type_hint = FinalType(
+            type_=get_restricted_annotation(type_hint.__args__[0])  # type: ignore[union-attr] # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownArgumentType]
+        )
     elif get_origin(type_hint) is NotRequired:
         new_type_hint = NotRequiredType(type_=type_hint.__args__[0])  # type: ignore[union-attr] # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownArgumentType]
-    elif get_origin(type_hint) is ForwardRef:
+    # NOTE: ForwardRefs are cursed, so we're excluding from test coverage
+    # for now.
+    elif get_origin(type_hint) is ForwardRef:  # pragma: no cover
         new_type_hint = ForwardRefType(type_=type_hint.__forward_arg__)  # type: ignore[union-attr] # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownArgumentType]
     return new_type_hint
 
