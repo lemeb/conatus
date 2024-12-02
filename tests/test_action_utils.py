@@ -18,6 +18,7 @@ from conatus.actions.utils._types import (
     LiteralType,
     NotRequiredType,
     ParamKind,
+    add_indentation,
     get_restricted_annotation,
 )
 from conatus.actions.utils.docstring import info_from_docstring
@@ -371,3 +372,39 @@ def test_print_function_info_from_ds_empty_fn(
         repr(info_from_docstring(empty_fn, signature(empty_fn)))
         == info_from_ds_empty_fn
     )
+
+
+def test_add_indentation_with_trailing_newline() -> None:
+    text = "Hello\nWorld\n"
+    indentation = 4
+    expected = "    Hello\n    World\n"
+    assert add_indentation(text, indentation) == expected
+
+
+def test_add_indentation_without_trailing_newline() -> None:
+    text = "Hello\nWorld"
+    indentation = 8
+    expected = "        Hello\n        World"
+    assert add_indentation(text, indentation) == expected
+
+
+def test_add_indentation_empty_string() -> None:
+    text = ""
+    indentation = 4
+    expected = ""
+    assert add_indentation(text, indentation) == expected
+
+
+def test_nested_blocks_with_add_indentation() -> None:
+    first_block = "Line 1\nLine 2"
+    second_block = "first block:\n" + add_indentation(first_block, 4)
+    third_block = "second block:\n" + add_indentation(second_block, 4)
+
+    expected = (
+        "second block:\n"
+        "    first block:\n"
+        "        Line 1\n"
+        "        Line 2"
+    )
+
+    assert third_block == expected
