@@ -308,7 +308,7 @@ def test_express_action_from_other_action_class_with_wrong_input() -> None:
     """Test the make_action function with a custom action class."""
 
     @make_action(from_action=BaseAction)
-    def test_action(a: int, b: str, c: int) -> None:
+    def test_action(a: int, b: str, c: int) -> None:  # pragma: no cover
         _ = (a, b, c)
 
     with pytest.raises(ActionParamValidationError, match="Missing required"):
@@ -344,7 +344,7 @@ def test_express_action_from_other_action_class_with_wrong_class() -> None:
 
     with pytest.raises(TypeError, match="must be a subclass of BaseAction"):
 
-        @make_action(from_action=CustomAction)  # type: ignore[call-arg]
+        @make_action(from_action=CustomAction)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType]
         def test_action(a: int, b: str) -> str:  # pragma: no branch
             return f"{a} {b}"  # pragma: no cover
 
