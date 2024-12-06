@@ -178,6 +178,13 @@ def test_browser_page_url_matches_current_page() -> None:
     )
 
 
+def test_browser_last_screenshot_matches_current_page() -> None:
+    assert (
+        simple_browser.b.current_page.last_step.artifacts.screenshot
+        == simple_browser.last_screenshot
+    )
+
+
 def test_browser_goto_with_inputs() -> None:
     simple_browser.goto(test_url_with_inputs)
 
