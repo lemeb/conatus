@@ -17,13 +17,12 @@ XXXXX WHAT ABOUT THE DOM?
 
 import io
 import logging
-from typing import ClassVar
+from dataclasses import dataclass
 
 from PIL import Image
 from playwright.sync_api._generated import (
     Download,
 )
-from pydantic import BaseModel, ConfigDict
 
 from conatus.io.file import OutputType
 from conatus.utils.browser.config import BrowserConfig
@@ -31,7 +30,8 @@ from conatus.utils.browser.config import BrowserConfig
 logger = logging.getLogger("conatus")
 
 
-class StepArtifacts(BaseModel):
+@dataclass
+class StepArtifacts:
     """Artifacts related to a page.
 
     Attributes:
@@ -44,9 +44,6 @@ class StepArtifacts(BaseModel):
         config: The browser configuration.
     """
 
-    model_config: ClassVar[ConfigDict] = ConfigDict(
-        arbitrary_types_allowed=True
-    )
     step_n: int
     screenshot: Image.Image
     screenshot_b64: str

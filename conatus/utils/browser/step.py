@@ -11,7 +11,6 @@ import logging
 from playwright.sync_api._generated import (
     Page as PWPage,
 )
-from pydantic import BaseModel
 
 from conatus.utils.browser.artifacts import StepArtifacts
 from conatus.utils.browser.config import BrowserConfig
@@ -22,7 +21,7 @@ from conatus.utils.browser.post_processing.screenshot import get_screenshots
 logger = logging.getLogger("conatus")
 
 
-class Step(BaseModel):
+class Step:
     """Step module for a page.
 
     Attributes:
@@ -68,21 +67,11 @@ class Step(BaseModel):
             step_n=step_n,
         )
         artifacts.save()
-        data: dict[
-            str,
-            list[DOMNode]
-            | dict[int, DOMNode]
-            | str
-            | BrowserConfig
-            | StepArtifacts
-            | int,
-        ] = {}
-        data["input_elements"] = processed_dom.input_elements
-        data["clickable_elements"] = processed_dom.clickable_elements
-        data["nodes"] = processed_dom.nodes
-        data["page_title"] = processed_dom.page_title
-        data["page_url"] = processed_dom.page_url
-        data["config"] = config
-        data["artifacts"] = artifacts
-        data["step_n"] = step_n
-        super().__init__(**data)
+        self.input_elements = processed_dom.input_elements
+        self.clickable_elements = processed_dom.clickable_elements
+        self.nodes = processed_dom.nodes
+        self.page_title = processed_dom.page_title
+        self.page_url = processed_dom.page_url
+        self.config = config
+        self.artifacts = artifacts
+        self.step_n = step_n

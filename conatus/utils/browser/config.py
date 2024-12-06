@@ -34,7 +34,7 @@ configuration values and we can validate them.
 # TODO(lemeb): Redo config so that it is uniform.
 # CTUS-22
 
-from typing import Any
+from pathlib import Path
 
 from pydantic import BaseModel
 
@@ -105,6 +105,23 @@ class BrowserContextConfig(BaseModel):
 
 DEFAULT_HEADLESS = True
 
+# Types to make it easy for user to get type-checking on the dicts
+# they pass to config
+
+BrowserContextConfigDict = dict[str, tuple[int, int] | int | float | str]
+PageConfigDict = dict[str, int | float]
+StepConfigDict = dict[str, bool]
+FileWriterDict = dict[str, Path | str | None]
+
+BrowserConfigDict = dict[
+    str,
+    BrowserContextConfigDict
+    | PageConfigDict
+    | StepConfigDict
+    | FileWriterDict
+    | bool,
+]
+
 
 class BrowserConfig(BaseModel):
     """Default configuration for the `FullBrowser` class.
@@ -125,8 +142,41 @@ class BrowserConfig(BaseModel):
     page: PageConfig = PageConfig()
     step: StepConfig = StepConfig()
 
-    def __init__(self, data_as_dict: dict[str, Any] | None = None) -> None:  # pyright: ignore[reportExplicitAny]
+    def __init__(
+        self,
+        data_as_dict: BrowserConfigDict | None = None,
+    ) -> None:
         """Initialize the configuration.
+
+        Although you could use this class directly, it is intended to be used
+        with a dictionary of configuration values.
+
+        ```python
+        from conatus.utils.browser.config import BrowserConfig
+
+        browser_config = BrowserConfig({
+            "headless": True,
+            "context": {
+                "initial_viewport": (1100, 700),
+                "device_scale_factor": 1.0,
+                "device_type": "Desktop Chrome HiDPI"
+            },
+            "page": {
+                "hard_timeout": 20000,
+                "soft_timeout": 10000,
+                "time_delta": 0.5,
+                "stability_threshold": 0.99
+            },
+            "step": {
+                "save_screenshot": False,
+                "save_screenshot_b64": False,
+                "save_html": False
+            }
+        })
+
+        # You can access the values like this
+        assert browser_config.headless
+        ```
 
         Args:
             data_as_dict (dict, optional): The configuration as a dictionary.

@@ -21,12 +21,10 @@ functions:
 # TODO(lemeb): Support popups from a root page in `SimpleBrowser`.
 # CTUS-9
 
-from typing import Any
-
 from PIL import Image
 
 from conatus.io.file import FileWriter
-from conatus.utils.browser.config import BrowserConfig
+from conatus.utils.browser.config import BrowserConfig, BrowserConfigDict
 from conatus.utils.browser.full import FullBrowser
 from conatus.utils.browser.page import Page
 from conatus.utils.browser.step import Step
@@ -40,7 +38,7 @@ class SimpleBrowser:
     def __init__(
         self,
         *,
-        config: dict[str, dict[str, Any]] | None = None,  # pyright: ignore[reportExplicitAny]
+        config: BrowserConfigDict | None = None,
         # I promise we'll be a good steward of this mutable dict.
         headless: bool = True,
         writer: FileWriter | None = None,
@@ -48,7 +46,7 @@ class SimpleBrowser:
         """Initialize the simple browser.
 
         Args:
-            config: The configuration for the browser, browser contexts, and\
+            config: The configuration for the browser, browser contexts, and
                 pages. See the [`FullBrowser`](
                 full.md#conatus.utils.browser.full.FullBrowser) class for
                 more information.

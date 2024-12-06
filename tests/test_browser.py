@@ -142,7 +142,8 @@ def test_browser_bad_device() -> None:
     with pytest.raises(KeyError, match="'deficient'"):
         _ = SimpleBrowser(
             headless=True,
-            config={"context": {"device_type": "deficient"}},
+            # mypy bug here, hence the comment
+            config={"context": {"device_type": "deficient"}},  # type: ignore[dict-item]
         )
 
 

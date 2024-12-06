@@ -29,7 +29,7 @@ You can configure some parameters for the page:
 
 import logging
 import time
-from typing import Any, ClassVar
+from typing import Any
 
 from PIL import Image
 from playwright.sync_api._generated import (
@@ -41,7 +41,6 @@ from playwright.sync_api._generated import (
 from playwright.sync_api._generated import (
     Page as PWPage,
 )
-from pydantic import BaseModel, ConfigDict
 
 from conatus.utils.browser.config import BrowserConfig
 from conatus.utils.browser.step import Step
@@ -51,7 +50,7 @@ logger = logging.getLogger("conatus")
 
 # TODO(lemeb): Maybe worth it to move `artifacts` to `BrowserContext`?
 # CTUS-10
-class Page(BaseModel):
+class Page:
     """Page module.
 
     Attributes:
@@ -61,9 +60,6 @@ class Page(BaseModel):
         config: The browser configuration.
     """
 
-    model_config: ClassVar[ConfigDict] = ConfigDict(
-        arbitrary_types_allowed=True
-    )
     pw_page: PWPage
     last_step: Step
     cdp_session: CDPSession
@@ -75,14 +71,10 @@ class Page(BaseModel):
         config: BrowserConfig,
     ) -> None:
         """Initialize the page."""
-        pw_page = bc.new_page()
-        cdp_session = pw_page.context.new_cdp_session(pw_page)
-        data: dict[str, PWPage | CDPSession | Step | BrowserConfig] = {}
-        data["pw_page"] = pw_page
-        data["cdp_session"] = cdp_session
-        data["last_step"] = Step(pw_page, config)
-        data["config"] = config
-        super().__init__(**data)
+        self.pw_page = bc.new_page()
+        self.cdp_session = self.pw_page.context.new_cdp_session(self.pw_page)
+        self.config = config
+        self.last_step = Step(self.pw_page, self.config)
 
     def close(self) -> None:
         """Close the page.
