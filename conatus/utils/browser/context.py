@@ -36,15 +36,17 @@ from playwright.sync_api._generated import (
     Playwright,
 )
 from pydantic import BaseModel, ConfigDict
+from pydantic.fields import Field
 
-from conatus.utils.browser.config import BrowserConfig
+from conatus.utils.browser.config import (
+    DEFAULT_SCALE_F,
+    DEFAULT_VIEWPORT,
+    BrowserConfig,
+)
 from conatus.utils.browser.page import Page
 
 logger = logging.getLogger("conatus")
 
-
-DEFAULT_VIEWPORT = {"width": 1280, "height": 720}
-DEFAULT_SCALE_F = 1.0
 
 DEFAULT_DEVICE_TYPE = "Desktop Chrome HiDPI"
 
@@ -55,12 +57,22 @@ class Viewport(BaseModel):
     Similar to `playwright._impl._api_structures.ViewportSize`.
 
     Attributes:
-        width: The width.
-        height: The height.
+        width: The width, in pixels. Need to be greater than 200.
+        height: The height, in pixels. Need to be greater than 200.
     """
 
-    width: int
-    height: int
+    width: int = Field(gt=200)
+    height: int = Field(gt=200)
+
+
+DEFAULT_VIEWPORT_OBJ = Viewport(
+    width=DEFAULT_VIEWPORT[0], height=DEFAULT_VIEWPORT[1]
+)
+
+DEFAULT_USER_AGENT = (
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"
+    " (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+)
 
 
 class DeviceConfig(BaseModel):
@@ -77,7 +89,7 @@ class DeviceConfig(BaseModel):
         device_scale_factor: The device scale factor.
         is_mobile: Whether the device is mobile.
         has_touch: Whether the device has touch.
-        default_browser_type: The default browser type.
+        default_browser_type: The default browser type. Defaults to Chrome.
     """
 
     user_agent: str
@@ -90,7 +102,7 @@ class DeviceConfig(BaseModel):
     def __init__(self, **data: str | Viewport | float | bool) -> None:
         """Initialize the device configuration."""
         if "viewport" not in data:
-            data["viewport"] = Viewport(**DEFAULT_VIEWPORT)
+            data["viewport"] = DEFAULT_VIEWPORT_OBJ
         if "device_scale_factor" not in data:
             data["device_scale_factor"] = DEFAULT_SCALE_F
         if "is_mobile" not in data:
@@ -98,7 +110,9 @@ class DeviceConfig(BaseModel):
         if "has_touch" not in data:
             data["has_touch"] = False
         if "default_browser_type" not in data:
-            data["default_browser_type"] = "firefox"
+            data["default_browser_type"] = "chrome"
+        if "user_agent" not in data:
+            data["user_agent"] = DEFAULT_USER_AGENT
         super().__init__(**data)
 
 
