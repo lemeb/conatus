@@ -6,6 +6,8 @@ We do test aggressively the presence or absence of keys, including with
 the recursive function `check_recursively`. Why? Because Pydantic, as
 far as we can tell, does not have a way to disable default values on
 the fly.
+
+We also test `DeviceConfig` and `Viewport` from `conatus.utils.browser.context`.
 """
 # pyright: reportArgumentType=false, reportUnusedCallResult=false
 
@@ -18,7 +20,13 @@ from typing import Any, TypedDict, get_args
 import pytest
 from pydantic import BaseModel, ValidationError
 
-from conatus.utils.browser.config import BrowserConfig
+from conatus.utils.browser.config import DEFAULT_SCALE_F, BrowserConfig
+from conatus.utils.browser.context import (
+    DEFAULT_USER_AGENT,
+    DEFAULT_VIEWPORT_OBJ,
+    DeviceConfig,
+    Viewport,
+)
 
 logger = logging.getLogger("conatus")
 
@@ -249,6 +257,59 @@ def test_config_browser_full(
     res, s = check_recursively(browser_config_dict_full, BrowserConfig)  # type: ignore[arg-type]
     assert res
     assert not s
+
+
+##########
+# TEST VIEWPORT
+##########
+
+w, h = 1100, 700
+
+
+def test_viewport_correct() -> None:
+    vp = Viewport(width=w + 200, height=h + 300)
+    assert vp.width == w + 200
+    assert vp.height == h + 300
+
+
+def test_empty_viewport() -> None:
+    with pytest.raises(ValidationError):
+        _ = Viewport()  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]
+
+
+def test_viewport_incorrect_height() -> None:
+    with pytest.raises(ValidationError):
+        Viewport(width=w + 100, height=h * -1)
+
+
+def test_viewport_incorrect_width() -> None:
+    with pytest.raises(ValidationError):
+        Viewport(width=50, height=h - 100)
+
+
+def test_viewport_incorrect_type() -> None:
+    with pytest.raises(ValidationError):
+        Viewport(width="11x0", height="7x0")  # type: ignore[arg-type]
+
+
+def test_viewport_incorrect_keys() -> None:
+    with pytest.raises(ValidationError):
+        Viewport(height=h * 0.5, depth=1)  # type: ignore[call-arg, arg-type]  # pyright: ignore[reportCallIssue]
+
+
+##########
+# TEST DEVICE CONFIG
+##########
+
+
+def test_empty_device_config() -> None:
+    device_cfg = DeviceConfig()
+    assert device_cfg.viewport == DEFAULT_VIEWPORT_OBJ
+    assert device_cfg.device_scale_factor == DEFAULT_SCALE_F
+    assert device_cfg.is_mobile is False
+    assert device_cfg.has_touch is False
+    assert device_cfg.default_browser_type == "chrome"
+    assert device_cfg.user_agent == DEFAULT_USER_AGENT
 
 
 # TODO(lemeb): More writer tests
