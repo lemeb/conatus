@@ -24,7 +24,6 @@ functions:
 from typing import Any
 
 from PIL import Image
-from pydantic import BaseModel
 
 from conatus.io.file import FileWriter
 from conatus.utils.browser.config import BrowserConfig
@@ -33,7 +32,7 @@ from conatus.utils.browser.page import Page
 from conatus.utils.browser.step import Step
 
 
-class SimpleBrowser(BaseModel):
+class SimpleBrowser:
     """Simple browser class."""
 
     b: FullBrowser
@@ -56,12 +55,11 @@ class SimpleBrowser(BaseModel):
             headless: Whether to run the browser in headless mode.
             writer: The file writer that handles writing logs and outputs.
         """
-        b = FullBrowser(
+        self.b = FullBrowser(
             headless=headless,
             config=BrowserConfig(config or {}),
             writer=writer,
         )
-        super().__init__(b=b)
 
     def goto(self, url: str) -> None:
         """Go to a URL.

@@ -58,14 +58,12 @@ provides a simpler interface to the browser (albeit with a few constraints).
 
 import logging
 import sys
-from typing import ClassVar
 
 from playwright.sync_api import sync_playwright
 from playwright.sync_api._generated import Browser as PlaywrightBrowser
 from playwright.sync_api._generated import (
     Playwright,
 )
-from pydantic import BaseModel, ConfigDict
 
 from conatus.io.file import FileWriter
 from conatus.utils.browser.config import BrowserConfig
@@ -91,7 +89,7 @@ DEFAULT_HEADLESS = True
 # CTUS-18
 
 
-class FullBrowser(BaseModel):
+class FullBrowser:
     """FullBrowser instance module.
 
     Attributes:
@@ -104,9 +102,6 @@ class FullBrowser(BaseModel):
         config: The `BrowserConfig` instance that stores the configuration.
     """
 
-    model_config: ClassVar[ConfigDict] = ConfigDict(
-        arbitrary_types_allowed=True
-    )
     headless: bool = DEFAULT_HEADLESS
     pw: Playwright
     instance: PlaywrightBrowser
@@ -152,24 +147,14 @@ class FullBrowser(BaseModel):
             msg = "Please start Playwright before creating a FullBrowser."
             logger.error(msg)
             raise ValueError(msg)
-        pw = PLAYWRIGHT_INSTANCE
-        instance = pw.chromium.launch(headless=headless)
-        config = BrowserConfig() if config is None else config
+        self.pw = PLAYWRIGHT_INSTANCE
+        self.instance = self.pw.chromium.launch(headless=headless)
+        self.config = BrowserConfig() if config is None else config
         # We override the writer if it was provided
-        config.writer = writer if (writer is not None) else config.writer
-        context = BrowserContext(pw, instance, config)
-        data: dict[
-            str,
-            Playwright
-            | PlaywrightBrowser
-            | list[BrowserContext]
-            | BrowserConfig,
-        ] = {}
-        data["pw"] = pw
-        data["instance"] = instance
-        data["contexts"] = [context]
-        data["config"] = config
-        super().__init__(**data)
+        self.config.writer = (
+            writer if (writer is not None) else self.config.writer
+        )
+        self.contexts = [BrowserContext(self.pw, self.instance, self.config)]
 
     def close(self, *, including_pw: bool = False) -> None:
         """Close the browser.
