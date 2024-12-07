@@ -235,7 +235,7 @@ def info_from_docstring(  # noqa: C901
             ):  # pragma: no cover
                 msg = f"Expected a DocstringReturn, got {type(p)}"  # pyright: ignore[reportAny]
                 raise DocstringParsingError(msg)
-            logger.warning(
+            logger.debug(
                 "Return value annotation: %s, %s",
                 p.annotation,
                 type(p.annotation),
