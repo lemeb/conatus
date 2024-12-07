@@ -26,6 +26,8 @@
     "recipewriters",
     "Runfile",
     "typehint",
+    "typeify",
+    "typeified",
     "UNCLICKABLE"
   ],
   "ignorePaths": [

@@ -94,9 +94,10 @@ def test_function_validation(
         FunctionInfoFromSignature | FunctionInfoFromDocstring | FunctionInfo,
     ],
 ) -> None:
+    remove_self = getattr(func, "__is_action_function", False)
     val0, att0 = (
         validation_dict["function_info_from_sig"],
-        info_from_signature(signature(func)),
+        info_from_signature(signature(func), remove_self=remove_self),
     )
     assert val0 == att0
 
