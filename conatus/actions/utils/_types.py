@@ -137,10 +137,6 @@ class ParamKind(enum.IntEnum):
     VAR_KEYWORD = 4
 
     @override
-    def __repr__(self) -> str:
-        return f"{self.name} ({self.value})"
-
-    @override
     def __str__(self) -> str:
         return f"{self.name} ({self.value})"
 
@@ -261,7 +257,7 @@ class ArgForPrint(BaseModel):
     from_signature: bool = False
 
     @override
-    def __repr__(self) -> str:
+    def __str__(self) -> str:
         repr_str: str = ""
         if self.name:
             repr_str += f"- {blue('Name')}: {self.name}\n"
@@ -309,8 +305,8 @@ class ParamInfoFromDocstring(BaseModel):
     default_value: ParamType | None  # pyright: ignore[reportExplicitAny]
 
     @override
-    def __repr__(self) -> str:
-        return repr(
+    def __str__(self) -> str:
+        return str(
             ArgForPrint(
                 type_hint=self.raw_type_hint,
                 description=self.description,
@@ -333,8 +329,8 @@ class ReturnInfoFromDocstring(BaseModel):
     description: str | None
 
     @override
-    def __repr__(self) -> str:
-        return repr(
+    def __str__(self) -> str:
+        return str(
             ArgForPrint(
                 name=self.name,
                 type_hint=self.raw_type_hint,
@@ -352,23 +348,19 @@ class FunctionInfoFromDocstring(BaseModel):
     returns: list[ReturnInfoFromDocstring]
 
     @override
-    def __repr__(self) -> str:
+    def __str__(self) -> str:
         repr_str = "Function info (inferred from docstring):\n"
         if len(self.parameters) == 0:
             repr_str += grey("  - No parameter information\n")
         for param_name, param_info in self.parameters.items():
             repr_str += f"  - {green('Parameter ' + param_name)}:\n"
-            repr_str += add_indentation(param_info.__repr__(), 4)
+            repr_str += add_indentation(param_info.__str__(), 4)
         if len(self.returns) == 0:
             repr_str += grey("  - No return information\n")
         for i, return_info in enumerate(self.returns):
             repr_str += f"  - {green('Return #' + str(i))}:\n"
-            repr_str += add_indentation(return_info.__repr__(), 4)
+            repr_str += add_indentation(return_info.__str__(), 4)
         return repr_str
-
-    @override
-    def __str__(self) -> str:
-        return self.__repr__()
 
 
 class ReturnInfoFromSignature(BaseModel):
@@ -384,8 +376,8 @@ class ReturnInfoFromSignature(BaseModel):
     description: str | None
 
     @override
-    def __repr__(self) -> str:
-        return repr(
+    def __str__(self) -> str:
+        return str(
             ArgForPrint(
                 type_hint=self.raw_type_hint,  # pyright: ignore[reportAny]
                 description=self.description,
@@ -413,8 +405,8 @@ class ParamInfoFromSignature(BaseModel):
     is_required: bool
 
     @override
-    def __repr__(self) -> str:
-        return repr(
+    def __str__(self) -> str:
+        return str(
             ArgForPrint(
                 type_hint=self.raw_type_hint,  # pyright: ignore[reportAny]
                 kind=self.kind,
@@ -434,20 +426,16 @@ class FunctionInfoFromSignature(BaseModel):
     returns: ReturnInfoFromSignature
 
     @override
-    def __repr__(self) -> str:
+    def __str__(self) -> str:
         repr_str = "Function info (inferred from signature):\n"
         if len(self.parameters) == 0:
             repr_str += grey("  - No parameter information\n")
         for param_name, param_info in self.parameters.items():
             repr_str += f"  - {green('Parameter ' + param_name)}:\n"
-            repr_str += add_indentation(param_info.__repr__(), 4)
+            repr_str += add_indentation(param_info.__str__(), 4)
         repr_str += f"  - {green('Returns')}:\n"
-        repr_str += add_indentation(self.returns.__repr__(), 4)
+        repr_str += add_indentation(self.returns.__str__(), 4)
         return repr_str
-
-    @override
-    def __str__(self) -> str:
-        return self.__repr__()
 
 
 class ReturnInfo(BaseModel):
@@ -465,8 +453,8 @@ class ReturnInfo(BaseModel):
     description: str | None
 
     @override
-    def __repr__(self) -> str:
-        return repr(
+    def __str__(self) -> str:
+        return str(
             ArgForPrint(
                 type_hint=self.type_hint,  # pyright: ignore[reportAny]
                 type_hint_for_llm=self.type_hint_for_llm,
@@ -496,8 +484,8 @@ class ParamInfo(BaseModel):
     is_required: bool
 
     @override
-    def __repr__(self) -> str:
-        return repr(
+    def __str__(self) -> str:
+        return str(
             ArgForPrint(
                 type_hint=self.type_hint,  # pyright: ignore[reportAny]
                 type_hint_for_llm=self.type_hint_for_llm,
@@ -524,23 +512,19 @@ class FunctionInfo(BaseModel):
     returns: ReturnInfo | list[ReturnInfo]
 
     @override
-    def __repr__(self) -> str:
+    def __str__(self) -> str:
         repr_str = "Function info:\n"
         repr_str += f"- {green('Description')}: '{self.description}'\n"
         if len(self.parameters) == 0:
             repr_str += grey("  - No parameter information\n")
         for param_name, param_info in self.parameters.items():
             repr_str += f"  - {green('Parameter ' + param_name)}:\n"
-            repr_str += add_indentation(param_info.__repr__(), 4)
+            repr_str += add_indentation(param_info.__str__(), 4)
         if isinstance(self.returns, list):
             for i, return_info in enumerate(self.returns):
                 repr_str += f"  - {green('Return ' + str(i))}:\n"
-                repr_str += add_indentation(return_info.__repr__(), 4)
+                repr_str += add_indentation(return_info.__str__(), 4)
         else:
             repr_str += f"  - {green('Returns')}:\n"
-            repr_str += add_indentation(self.returns.__repr__(), 4)
+            repr_str += add_indentation(self.returns.__str__(), 4)
         return repr_str
-
-    @override
-    def __str__(self) -> str:
-        return self.__repr__()
