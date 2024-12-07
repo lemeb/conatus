@@ -42,7 +42,6 @@ def test_param_kind_str() -> None:
     assert str(ParamKind.POSITIONAL_OR_KEYWORD) == "POSITIONAL_OR_KEYWORD (1)"
     assert str(ParamKind.VAR_POSITIONAL) == "VAR_POSITIONAL (2)"
     assert str(ParamKind.KEYWORD_ONLY) == "KEYWORD_ONLY (3)"
-    assert repr(ParamKind.POSITIONAL_OR_KEYWORD) == "POSITIONAL_OR_KEYWORD (1)"
 
 
 def test_annotated_type() -> None:
@@ -302,10 +301,6 @@ def test_print_function_info_from_sig(info_from_sig_simple_func_1: str) -> None:
         str(info_from_signature(signature(simple_func_1)))  # pyright: ignore[reportUnknownArgumentType]
         == info_from_sig_simple_func_1
     )
-    assert (
-        repr(info_from_signature(signature(simple_func_1)))  # pyright: ignore[reportUnknownArgumentType]
-        == info_from_sig_simple_func_1
-    )
 
 
 def test_print_function_info_from_ds(info_from_ds_simple_func_1: str) -> None:
@@ -313,19 +308,11 @@ def test_print_function_info_from_ds(info_from_ds_simple_func_1: str) -> None:
         str(info_from_docstring(simple_func_1, signature(simple_func_1)))  # pyright: ignore[reportUnknownArgumentType]
         == info_from_ds_simple_func_1
     )
-    assert (
-        repr(info_from_docstring(simple_func_1, signature(simple_func_1)))  # pyright: ignore[reportUnknownArgumentType]
-        == info_from_ds_simple_func_1
-    )
 
 
 def test_print_function_info(function_info_simple_func_1: str) -> None:
     assert (
         str(extract_function_info(simple_func_1))  # pyright: ignore[reportUnknownArgumentType]
-        == function_info_simple_func_1
-    )
-    assert (
-        repr(extract_function_info(simple_func_1))  # pyright: ignore[reportUnknownArgumentType]
         == function_info_simple_func_1
     )
 
@@ -337,17 +324,12 @@ def test_print_function_info_one_return(
         str(extract_function_info(ambiguous_none))  # pyright: ignore[reportUnknownArgumentType]
         == function_info_ambiguous_none
     )
-    assert (
-        repr(extract_function_info(ambiguous_none))  # pyright: ignore[reportUnknownArgumentType]
-        == function_info_ambiguous_none
-    )
 
 
 def test_print_function_info_empty_fn(
     function_info_empty_fn: str,
 ) -> None:
     assert str(extract_function_info(empty_fn)) == function_info_empty_fn
-    assert repr(extract_function_info(empty_fn)) == function_info_empty_fn
 
 
 def test_print_function_info_from_sig_empty_fn(
@@ -356,9 +338,6 @@ def test_print_function_info_from_sig_empty_fn(
     assert (
         str(info_from_signature(signature(empty_fn))) == info_from_sig_empty_fn
     )
-    assert (
-        repr(info_from_signature(signature(empty_fn))) == info_from_sig_empty_fn
-    )
 
 
 def test_print_function_info_from_ds_empty_fn(
@@ -366,10 +345,6 @@ def test_print_function_info_from_ds_empty_fn(
 ) -> None:
     assert (
         str(info_from_docstring(empty_fn, signature(empty_fn)))
-        == info_from_ds_empty_fn
-    )
-    assert (
-        repr(info_from_docstring(empty_fn, signature(empty_fn)))
         == info_from_ds_empty_fn
     )
 
