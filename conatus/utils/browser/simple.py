@@ -21,6 +21,8 @@ functions:
 # TODO(lemeb): Support popups from a root page in `SimpleBrowser`.
 # CTUS-9
 
+from typing import Self
+
 from PIL import Image
 
 from conatus.io.file import FileWriter
@@ -59,17 +61,19 @@ class SimpleBrowser:
             writer=writer,
         )
 
-    def goto(self, url: str) -> None:
+    def goto(self, url: str) -> Self:
         """Go to a URL.
 
         Args:
             url: The URL to go to.
         """
         self.b.current_page.goto(url)
+        return self
 
-    def close(self) -> None:
+    def close(self) -> Self:
         """Close the browser."""
         self.b.close()
+        return self
 
     @property
     def page(self) -> Page:
