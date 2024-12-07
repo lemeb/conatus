@@ -154,9 +154,9 @@ def check_recursively(
     for k, v in d.items():  # pyright: ignore[reportAny]
         typ = model.__annotations__[k]  # pyright: ignore[reportAny]
         if isinstance(v, dict):
-            _res, _s = check_recursively(v, typ)  # pyright:ignore[reportUnknownArgumentType, reportAny]
-            res &= _res
-            s += _s
+            res_, s_ = check_recursively(v, typ)  # pyright:ignore[reportUnknownArgumentType, reportAny]
+            res &= res_
+            s += s_
         elif isinstance(typ, GenericAlias) or typ == list | tuple:  # pyright: ignore[reportMissingTypeArgument]
             type_args = get_args(typ)
             if not isinstance(v, list | tuple):
