@@ -459,18 +459,18 @@ def generate_pydantic_models(
             returns=(returns_type, ...),
         )
 
-    input_model = (  # pyright: ignore[reportUnknownVariableType]
-        create_model(  # type: ignore[call-overload] # pyright: ignore[reportCallIssue]
+    input_model = (  # pyright: ignore[reportUnknownVariableType, reportCallIssue]
+        create_model(  # type: ignore[call-overload]
             f"{function_info.fn_name}InputModel",
             __config__=cfg_all_types,
             **to_pass_to_create_model,  # pyright: ignore[reportArgumentType]
         )
     )
 
-    _ = input_model.model_rebuild(_types_namespace=func.__globals__)  # type: ignore[attr-defined] # pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue, reportUnknownVariableType]
+    _ = input_model.model_rebuild(_types_namespace=func.__globals__)  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
     if output_model:
         _ = output_model.model_rebuild(_types_namespace=func.__globals__)
     return FunctionPydanticModels(
-        input_model=input_model,  # type: ignore[arg-type] # pyright: ignore[reportArgumentType]
+        input_model=input_model,  # pyright: ignore[reportUnknownArgumentType]
         output_model=output_model,
     )
