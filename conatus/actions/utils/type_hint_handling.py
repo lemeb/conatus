@@ -69,7 +69,7 @@ def is_json_serializable_type(type_hint: Any) -> bool:  # noqa: PLR0912, PLR0911
     # Dataclasses and Pydantic: we check whether Pydantic serializes them
     # The proof is in the pudding!
     try:
-        if is_dataclass(type_hint) or issubclass(BaseModel, type_hint):
+        if is_dataclass(type_hint) or BaseModel in type_hint.__mro__:
             logger.warning(type_hint)
             if is_dataclass(type_hint):
                 try:
@@ -82,7 +82,7 @@ def is_json_serializable_type(type_hint: Any) -> bool:  # noqa: PLR0912, PLR0911
             except PydanticInvalidForJsonSchema:
                 return False
             return True
-    except TypeError:
+    except (TypeError, AttributeError):
         pass
 
     if is_typeddict(type_hint):
@@ -121,9 +121,7 @@ def is_json_serializable_type(type_hint: Any) -> bool:  # noqa: PLR0912, PLR0911
     # Handle Annotated
     if origin is Annotated:
         # Just check the first argument as the primary type
-        if args:
-            return is_json_serializable_type(args[0])
-        return False
+        return is_json_serializable_type(args[0])
 
     # Handle Literal
     if origin is Literal:
@@ -147,14 +145,11 @@ def is_json_serializable_type(type_hint: Any) -> bool:  # noqa: PLR0912, PLR0911
     if origin in {dict, Dict, Mapping}:  # noqa: UP006 # pyright: ignore[reportDeprecated]
         # Mappings must have a JSON-serializable key type (typically str)
         # and a JSON-serializable value type
-        if len(args) == 2:  # noqa: PLR2004
-            key_type, val_type = args
-            if key_type not in {str, Any}:
-                # If it's not str or Any (which might be str), fail
-                return False
-            return is_json_serializable_type(val_type)
-        # A dict without args -> "object"
-        return True
+        key_type, val_type = args
+        if key_type not in {str, Any}:
+            # If it's not str or Any (which might be str), fail
+            return False
+        return is_json_serializable_type(val_type)
 
     # If it's a Callable, that's not JSON-serializable
     if origin is Callable or origin is ABCCallable:

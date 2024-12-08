@@ -1,5 +1,7 @@
 """Testing various utility functions in the action module."""
 
+from collections.abc import Callable
+from dataclasses import dataclass
 from inspect import signature
 from typing import (
     Annotated,
@@ -10,6 +12,7 @@ from typing import (
 )
 
 import pytest
+from pydantic import BaseModel
 
 from conatus.actions.utils._types import (
     AnnotatedType,
@@ -26,6 +29,7 @@ from conatus.actions.utils.schema_extraction import (
     extract_function_info,
     info_from_signature,
 )
+from conatus.actions.utils.type_hint_handling import is_json_serializable_type
 from tests.fixtures.raw_functions import (
     ambiguous_none,  # pyright: ignore[reportUnknownVariableType]
     empty_fn,
@@ -35,6 +39,47 @@ from tests.fixtures.raw_functions import (
 # TODO(lemeb): Finish the tests for the __repr__ and __str__ of the types
 # etc. But maybe we should wait until we're finished with it to properly do so.
 # CTUS-41
+
+# Tests for is_json_serializable_type
+# We're interested in testing the cases not covered by `raw_functions`
+# as indicated by pycoverage.
+
+
+def test_json_serializable_pydantic_basemodel() -> None:
+    class PydanticModel(BaseModel):
+        name: str
+        age: int
+
+    assert is_json_serializable_type(PydanticModel)
+
+
+def test_non_json_serializable_pydantic_basemodel() -> None:
+    class PydanticModel(BaseModel):
+        name: Callable[[str], str]
+        age: int
+
+    assert not is_json_serializable_type(PydanticModel)
+
+
+def test_non_json_serializable_dataclass() -> None:
+    @dataclass
+    class WrongDataClass:
+        name: Callable[[str], str]
+        age: int
+
+    assert not is_json_serializable_type(WrongDataClass)
+
+
+def test_bare_dict_for_json_serialization() -> None:
+    assert is_json_serializable_type(dict)
+
+
+def test_dict_with_weird_key_type_for_json_serialization() -> None:
+    assert not is_json_serializable_type(dict[bool, str])
+
+
+def test_bare_annotated_for_json_serialization() -> None:
+    assert not is_json_serializable_type(Annotated)
 
 
 def test_param_kind_str() -> None:
