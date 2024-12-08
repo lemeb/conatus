@@ -4,6 +4,7 @@ import enum
 import inspect
 from collections import OrderedDict
 from collections.abc import Callable
+from dataclasses import dataclass
 from inspect import Parameter, Signature
 from types import GenericAlias, UnionType
 from typing import (
@@ -23,6 +24,7 @@ from typing import (
 from typing import Annotated as AnnotatedExt
 
 from _griffe.docstrings.models import DocstringParameter
+from pydantic._internal._model_construction import ModelMetaclass
 from pydantic.config import ConfigDict
 from pydantic.main import BaseModel
 
@@ -82,6 +84,12 @@ TypeOfType = (
     | TypeVar
     | str
 )
+
+
+class CallableType(BaseModel):
+    model_config = cfg_all_types  # pyright: ignore[reportUnannotatedClassAttribute]
+    params: list[TypeOfType]
+    return_: TypeOfType
 
 
 class AnnotatedType(BaseModel):
@@ -252,6 +260,7 @@ class ArgForPrint(BaseModel):
     kind: ParamKind | None = None
     default_value: ParamType | None = None  # pyright: ignore[reportExplicitAny]
     is_required: bool | None = None
+    json_serializable: bool | None = None
 
     # Flags
     from_signature: bool = False
@@ -259,15 +268,23 @@ class ArgForPrint(BaseModel):
     @override
     def __str__(self) -> str:
         repr_str: str = ""
+        json_ok = ""
         if self.name:
             repr_str += f"- {blue('Name')}: {self.name}\n"
+
+        if self.json_serializable is not None:
+            json_ok = " " + (
+                ("(" + green("JSON OK") + ")")
+                if self.json_serializable
+                else ("(" + grey("Not JSON OK") + ")")
+            )
 
         desc = self.description or grey("<No description>")
         fa = " (if in Annotated)" if self.from_signature else ""
         repr_str += f"- {blue('Description' + fa)}: {desc}\n"
         th = cast("type", self.type_hint)
         type_hint, type_type_hint = str(th), str(type(th))
-        repr_str += f"- {blue('Type hint')}: {type_hint}\n"
+        repr_str += f"- {blue('Type hint')}: {type_hint}{json_ok}\n"
         repr_str += (
             grey(f"-- Type of type hint: {type_type_hint}") + "\n"
             if PRINT_TYPE_OF_TYPE
@@ -395,6 +412,7 @@ class ParamInfoFromSignature(BaseModel):
         description: The description of the parameter.
         default_value: The default value of the parameter.
         is_required: Whether the parameter is required.
+        json_serializable: Whether the parameter is JSON serializable.
     """
 
     model_config = cfg_all_types  # pyright: ignore[reportUnannotatedClassAttribute]
@@ -403,6 +421,7 @@ class ParamInfoFromSignature(BaseModel):
     description: str | None
     default_value: ParamType  # pyright: ignore[reportExplicitAny]
     is_required: bool
+    json_serializable: bool = False
 
     @override
     def __str__(self) -> str:
@@ -414,6 +433,7 @@ class ParamInfoFromSignature(BaseModel):
                 is_required=self.is_required,
                 description=self.description,
                 from_signature=True,
+                json_serializable=self.json_serializable,
             )
         )
 
@@ -501,12 +521,14 @@ class FunctionInfo(BaseModel):
     """Structured function info.
 
     Attributes:
+        fn_name: The name of the function.
         description: The description of the function.
         parameters: The parameters of the function.
         returns: The return parameter of the function. (Can be multiple)
     """
 
     model_config = cfg_all_types  # pyright: ignore[reportUnannotatedClassAttribute]
+    fn_name: str
     description: str | None
     parameters: OrderedDict[str, ParamInfo]
     returns: ReturnInfo | list[ReturnInfo]
@@ -514,6 +536,7 @@ class FunctionInfo(BaseModel):
     @override
     def __str__(self) -> str:
         repr_str = "Function info:\n"
+        repr_str += f"- {green('Name')}: '{self.fn_name}'\n"
         repr_str += f"- {green('Description')}: '{self.description}'\n"
         if len(self.parameters) == 0:
             repr_str += grey("  - No parameter information\n")
@@ -528,3 +551,11 @@ class FunctionInfo(BaseModel):
             repr_str += f"  - {green('Returns')}:\n"
             repr_str += add_indentation(self.returns.__str__(), 4)
         return repr_str
+
+
+@dataclass
+class FunctionPydanticModels:
+    """Pydantic models for the function info."""
+
+    input_model: ModelMetaclass
+    output_model: ModelMetaclass | None
