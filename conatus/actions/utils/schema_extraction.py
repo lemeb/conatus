@@ -3,37 +3,45 @@
 import logging
 from collections import OrderedDict
 from inspect import Signature, signature
-from types import UnionType
 from typing import (
+    TYPE_CHECKING,
     Any,
-    Literal,
-    Union,  # pyright: ignore[reportDeprecated] (We're not the one using them!)
+    cast,
     get_args,
     get_origin,
 )
-from typing import Literal as LiteralExt
+
+from pydantic.fields import Field
+from pydantic.main import create_model
 
 from conatus.actions.utils._types import (
-    AnnotatedPythonTypes,
     FunctionInfo,
     FunctionInfoFromDocstring,
     FunctionInfoFromSignature,
+    FunctionPydanticModels,
     FunctionType,
     ParamInfo,
     ParamInfoFromDocstring,
     ParamInfoFromSignature,
     ParamKind,
-    ParamType,
     ReturnInfo,
     ReturnInfoFromDocstring,
     ReturnInfoFromSignature,
     TypeOfType,
+    cfg_all_types,
     get_annotation,
     get_default_value,
     get_description_from_typehint,
     get_return_annotation,
 )
 from conatus.actions.utils.docstring import info_from_docstring
+from conatus.actions.utils.type_hint_handling import (
+    generate_typehint_for_llm,
+    is_json_serializable_type,
+)
+
+if TYPE_CHECKING:
+    from pydantic.fields import FieldInfo
 
 logger = logging.getLogger("conatus")
 
@@ -62,6 +70,7 @@ def info_from_signature(
             continue
         kind = ParamKind(param.kind)
         raw_type_hint: TypeOfType = get_annotation(param)
+        json_serializable = is_json_serializable_type(raw_type_hint)
         description = get_description_from_typehint(raw_type_hint)
         default_value = get_default_value(param)  # pyright: ignore[reportAny]
         is_required = (
@@ -80,6 +89,7 @@ def info_from_signature(
             description=description,
             default_value=default_value,
             is_required=is_required,
+            json_serializable=json_serializable,
         )
     raw_type_hint = get_return_annotation(sig)
     description = get_description_from_typehint(raw_type_hint)
@@ -108,106 +118,6 @@ def reconcile_description(
     if desc is not None:
         return desc
     return docstring
-
-
-# This is a complex function, but it's fine, so we disable the Ruff checks.
-def generate_typehint_for_llm(type_hint: ParamType) -> str:  # pyright: ignore[reportAny, reportExplicitAny] # noqa: C901, PLR0911, PLR0912
-    """Generate the type hint for the LLM.
-
-    We use a few tricks and rules to make the generated type hint more 'human-
-    readable', which here means more likely to be understood by the LLM.
-
-    Args:
-        type_hint: The original type hint.
-
-    Returns:
-        The type hint for the LLM.
-    """
-    # Unpack some Annotated values
-    type_hint_str: str = ""
-
-    # If the type hint is Annotated, we unpack it
-    if get_origin(type_hint) in AnnotatedPythonTypes:  # type: ignore[comparison-overlap] # pyright: ignore[reportAny]
-        # new_args, devoid of the first string we find
-        # we don't extract the string because it was done elsewhere.
-        new_args: list[Any] = []  # pyright: ignore[reportExplicitAny]
-        found_first_string = False
-        for arg in get_args(type_hint):  # pyright: ignore[reportAny]
-            if isinstance(arg, str) and not found_first_string:
-                found_first_string = True
-            else:
-                new_args.append(arg)
-        if len(new_args) == 1:
-            return generate_typehint_for_llm(new_args[0])
-        # If we have multiple arguments in the expression
-        type_hint_str = "Annotated["
-        for arg in new_args:  # pyright: ignore[reportAny]
-            type_hint_str += f"{generate_typehint_for_llm(arg)}, "
-        return (
-            type_hint_str[:-2] + "]"
-            if type_hint_str[-2:] == ", "
-            else type_hint_str + "]"
-        )
-
-    # If the type hint is a Union, we unpack it
-    if get_origin(type_hint) in {Union, UnionType}:  # pyright: ignore[reportAny, reportDeprecated]
-        return " | ".join(
-            [generate_typehint_for_llm(arg) for arg in get_args(type_hint)]  # pyright: ignore[reportAny]
-        )
-
-    # If the type is a Literal, we unpack it but without unpack it recursively
-    if get_origin(type_hint) in {Literal, LiteralExt}:  # type: ignore[comparison-overlap] # pyright: ignore[reportAny]
-        literal_values = [
-            str(arg) if not isinstance(arg, str) else f"'{arg}'"  # pyright: ignore[reportAny]
-            for arg in get_args(type_hint)  # pyright: ignore[reportAny]
-        ]
-        return f"Literal[{', '.join(literal_values)}]"
-
-    # If there otherwise are arguments in the type_hint, we recursively
-    # generate the LLM hint
-    if len(get_args(type_hint)) > 0:
-        type_hint_str = f"{get_origin(type_hint).__name__}["  # pyright: ignore[reportAny]
-        type_hint_str += ", ".join(
-            [generate_typehint_for_llm(arg) for arg in get_args(type_hint)]  # pyright: ignore[reportAny]
-        )
-        return type_hint_str + "]"
-
-    if isinstance(type_hint, list | tuple) and len(type_hint) > 0:  # pyright: ignore[reportUnknownArgumentType]
-        args_ = [generate_typehint_for_llm(arg) for arg in type_hint]  # pyright: ignore[reportUnknownVariableType]
-        return f"[{", ".join(args_)}]"
-
-    type_hint_str = str(type_hint)  # pyright: ignore[reportUnknownArgumentType]
-
-    # If the type hint is a string, we add quotes around
-    # NOTE: This is an issue with forwardRefs, which become quoted. I'm sure
-    # there's a way to circumvent this, but it's probably a fair amount of
-    # effort.
-    if isinstance(type_hint, str):
-        type_hint_str = f"'{type_hint}'"
-
-    # Unpack types belonging to Typing
-    if (
-        getattr(type_hint, "__module__", None) == "typing"  # pyright: ignore[reportUnknownArgumentType]
-        and "typing." in type_hint_str
-    ):
-        type_hint_str = type_hint_str.split("typing.")[1]
-
-    # Remove the ugly <class '...'> from the string
-    if type_hint_str.startswith("<class '") and type_hint_str.endswith("'>"):
-        type_hint_str = str(type_hint)[8:-2]  # pyright: ignore[reportUnknownArgumentType]
-
-    # If the type hint is None, we return "None"
-    if type_hint_str == "NoneType":
-        return "None"
-
-    # Common other cases
-    type_hint_simplifications = {
-        "pandas.core.frame.DataFrame": "pandas.DataFrame",
-    }
-    if type_hint_str in type_hint_simplifications:
-        return type_hint_simplifications[type_hint_str]
-
-    return type_hint_str
 
 
 def reconcile_params(
@@ -393,6 +303,7 @@ def reconcile_info(
     func_info_sig: FunctionInfoFromSignature,
     func_info_doc: FunctionInfoFromDocstring,
     *,
+    fn_name: str,
     desc: str | None,
     override_type_hint_for_llm: bool,
 ) -> FunctionInfo:
@@ -404,6 +315,7 @@ def reconcile_info(
         func: The function to extract the schema from.
         func_info_sig: The information extracted from the function's signature.
         func_info_doc: The information extracted from the function's docstring.
+        fn_name: The name of the function.
         desc: The description of the function as passed in `Action` or `action`.
         override_type_hint_for_llm: Whether to override the type
 
@@ -426,6 +338,7 @@ def reconcile_info(
         override_type_hint_for_llm=override_type_hint_for_llm,
     )
     return FunctionInfo(
+        fn_name=fn_name,
         description=description,
         parameters=full_params,
         returns=full_returns,
@@ -464,6 +377,7 @@ def extract_function_info(
     return reconcile_info(
         func_info_sig,
         func_info_doc,
+        fn_name=func.__name__,
         desc=desc,
         override_type_hint_for_llm=override_type_hint_for_llm,
     )
@@ -476,3 +390,87 @@ def extract_function_info(
     # There should be a way to retrieve these parameters and filter
     # the functions that can be referenced by a LLM.
     # CTUS-37
+
+
+def get_enhanced_annotation(
+    annotation: TypeOfType, kind: ParamKind
+) -> TypeOfType:
+    """Take positional and keyword-only arguments into account.
+
+    Args:
+        annotation: The original annotation.
+        kind: The kind of parameter.
+
+    Returns:
+        The enhanced annotation.
+    """
+    if kind == ParamKind.VAR_POSITIONAL:
+        # NOTE: This might fail for type aliases... If this breaks you
+        # will know why :)
+        # https://mypy.readthedocs.io/en/stable/common_issues.html#variables-vs-type-aliases
+        return list[annotation]  # type: ignore[valid-type]
+    if kind == ParamKind.VAR_KEYWORD:
+        # NOTE: Ditto. See above.
+        return dict[str, annotation]  # type: ignore[valid-type]
+    return cast("type", annotation)
+
+
+def generate_pydantic_models(
+    function_info: FunctionInfo, func: FunctionType
+) -> FunctionPydanticModels:
+    """Generate Pydantic models from a function's schema.
+
+    Args:
+        function_info: The schema of the function.
+        func: The function to generate the models for.
+
+    Returns:
+        The Pydantic models representing the function's inputs.
+    """
+    # Start with parameters
+    to_pass_to_create_model: dict[str, tuple[type, FieldInfo]] = {}
+    for name, param in function_info.parameters.items():
+        default_or_not = (
+            {"default": param.default_value}  # pyright: ignore[reportAny]
+            if param.default_value is not ...  # pyright: ignore[reportAny]
+            else {}
+        )
+        default_or_not["title"] = param.description or "<No description>"
+        annotation = param.type_hint  # pyright: ignore[reportAny]
+        enhanced_annotation = get_enhanced_annotation(annotation, param.kind)  # pyright: ignore[reportAny]
+        to_pass_to_create_model[name] = (
+            cast("type", enhanced_annotation),
+            cast("FieldInfo", Field(**default_or_not)),  # pyright: ignore[reportAny]
+        )
+
+    # Continue with return values
+    returns = function_info.returns
+    if not isinstance(returns, list) and returns.type_hint is None:  # pyright: ignore[reportAny]
+        output_model = None
+    else:
+        returns_type = (
+            tuple[*list(ret.type_hint for ret in returns)]  # type: ignore[misc]  # noqa: C400 # pyright: ignore[reportAny]
+            if isinstance(returns, list)
+            else returns.type_hint  # pyright: ignore[reportAny]
+        )
+        output_model = create_model(
+            f"{function_info.fn_name}OutputModel",
+            __config__=cfg_all_types,
+            returns=(returns_type, ...),
+        )
+
+    input_model = (  # pyright: ignore[reportUnknownVariableType]
+        create_model(  # type: ignore[call-overload] # pyright: ignore[reportCallIssue]
+            f"{function_info.fn_name}InputModel",
+            __config__=cfg_all_types,
+            **to_pass_to_create_model,  # pyright: ignore[reportArgumentType]
+        )
+    )
+
+    _ = input_model.model_rebuild(_types_namespace=func.__globals__)  # type: ignore[attr-defined] # pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue, reportUnknownVariableType]
+    if output_model:
+        _ = output_model.model_rebuild(_types_namespace=func.__globals__)
+    return FunctionPydanticModels(
+        input_model=input_model,  # type: ignore[arg-type] # pyright: ignore[reportArgumentType]
+        output_model=output_model,
+    )
