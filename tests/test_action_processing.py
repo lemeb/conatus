@@ -15,6 +15,7 @@ from conatus.actions.utils._types import (
 )
 from conatus.actions.utils.docstring import info_from_docstring
 from conatus.actions.utils.schema_extraction import (
+    generate_pydantic_models,
     info_from_signature,
     reconcile_info,
 )
@@ -82,6 +83,7 @@ test_cases = [
 ]
 
 
+@pytest.mark.filterwarnings("ignore:typing.NotRequired is not a Python type")
 @pytest.mark.parametrize(
     ("func", "validation_dict"),
     test_cases,
@@ -121,7 +123,9 @@ def test_function_validation(
                 att0,
                 att1,
                 desc=None,
+                fn_name=func.__name__,
                 override_type_hint_for_llm=override_type_hint_for_llm,
             ),
         )
         assert val3 == att3
+        _ = generate_pydantic_models(att3, func)
