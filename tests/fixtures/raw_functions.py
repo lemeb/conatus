@@ -124,6 +124,7 @@ validation_empty_fn = OrderedDict(
         returns=[],
     ),
     function_info=FunctionInfo(
+        fn_name="empty_fn",
         description="empty",
         parameters=OrderedDict(),
         returns=ReturnInfo(
@@ -148,6 +149,7 @@ validation_simple_func_0 = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=True,
             ),
             b=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -155,6 +157,7 @@ validation_simple_func_0 = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=True,
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -166,6 +169,7 @@ validation_simple_func_0 = OrderedDict(
         description=None, parameters=OrderedDict(), returns=[]
     ),
     function_info=FunctionInfo(
+        fn_name="simple_func_0",
         description=None,
         parameters=OrderedDict(
             a=ParamInfo(
@@ -175,6 +179,7 @@ validation_simple_func_0 = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=True,
             ),
             b=ParamInfo(
                 type_hint=int,
@@ -183,6 +188,7 @@ validation_simple_func_0 = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=True,
             ),
         ),
         returns=ReturnInfo(
@@ -226,6 +232,7 @@ validation_simple_func_1 = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=True,
             ),
             pos_or_kw=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -233,6 +240,7 @@ validation_simple_func_1 = OrderedDict(
                 description="A string to process.",
                 default_value=...,
                 is_required=True,
+                json_serializable=True,
             ),
             numbers=ParamInfoFromSignature(
                 kind=ParamKind.VAR_POSITIONAL,
@@ -240,6 +248,7 @@ validation_simple_func_1 = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=False,
+                json_serializable=True,
             ),
             kw_only=ParamInfoFromSignature(
                 kind=ParamKind.KEYWORD_ONLY,
@@ -247,6 +256,7 @@ validation_simple_func_1 = OrderedDict(
                 description=None,
                 default_value=42,
                 is_required=False,
+                json_serializable=True,
             ),
             extra=ParamInfoFromSignature(
                 kind=ParamKind.VAR_KEYWORD,
@@ -254,6 +264,7 @@ validation_simple_func_1 = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=False,
+                json_serializable=True,
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -296,6 +307,7 @@ validation_simple_func_1 = OrderedDict(
         ],
     ),
     function_info=FunctionInfo(
+        fn_name="simple_func_1",
         description="Processes input data and returns processed results.",
         parameters=OrderedDict(
             required_pos=ParamInfo(
@@ -307,6 +319,7 @@ validation_simple_func_1 = OrderedDict(
                 ),
                 default_value=...,
                 is_required=True,
+                json_serializable=True,
             ),
             pos_or_kw=ParamInfo(
                 type_hint=Annotated[str, "A string to process."],
@@ -315,6 +328,7 @@ validation_simple_func_1 = OrderedDict(
                 description="A string to process.",
                 default_value=...,
                 is_required=True,
+                json_serializable=True,
             ),
             numbers=ParamInfo(
                 type_hint=Any,
@@ -323,6 +337,7 @@ validation_simple_func_1 = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=False,
+                json_serializable=True,
             ),
             kw_only=ParamInfo(
                 type_hint=int,
@@ -331,6 +346,7 @@ validation_simple_func_1 = OrderedDict(
                 description="A keyword-only parameter",
                 default_value=42,
                 is_required=False,
+                json_serializable=True,
             ),
             extra=ParamInfo(
                 type_hint=Any,
@@ -339,6 +355,7 @@ validation_simple_func_1 = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=False,
+                json_serializable=True,
             ),
         ),
         returns=[
@@ -375,6 +392,7 @@ validation_calculate_score = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=True,
             ),
             multiplier=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -382,6 +400,7 @@ validation_calculate_score = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=True,
             ),
             bonus_points=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -389,6 +408,7 @@ validation_calculate_score = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=True,
             ),
             args=ParamInfoFromSignature(
                 kind=ParamKind.VAR_POSITIONAL,
@@ -396,6 +416,7 @@ validation_calculate_score = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=False,
+                json_serializable=True,
             ),
             kwargs=ParamInfoFromSignature(
                 kind=ParamKind.VAR_KEYWORD,
@@ -403,6 +424,7 @@ validation_calculate_score = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=False,
+                json_serializable=True,
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -416,6 +438,7 @@ validation_calculate_score = OrderedDict(
         returns=[],
     ),
     function_info=FunctionInfo(
+        fn_name="calculate_score",
         description=None,
         parameters=OrderedDict(
             base_score=ParamInfo(
@@ -425,6 +448,7 @@ validation_calculate_score = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=True,
             ),
             multiplier=ParamInfo(
                 type_hint=Any,
@@ -433,6 +457,7 @@ validation_calculate_score = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=True,
             ),
             bonus_points=ParamInfo(
                 type_hint=Any,
@@ -441,6 +466,7 @@ validation_calculate_score = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=True,
             ),
             args=ParamInfo(
                 type_hint=Any,
@@ -449,6 +475,7 @@ validation_calculate_score = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=False,
+                json_serializable=True,
             ),
             kwargs=ParamInfo(
                 type_hint=Any,
@@ -457,6 +484,7 @@ validation_calculate_score = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=False,
+                json_serializable=True,
             ),
         ),
         returns=ReturnInfo(
@@ -490,6 +518,7 @@ validation_process_user_data = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=True,
             ),
             settings=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -497,6 +526,7 @@ validation_process_user_data = OrderedDict(
                 description=None,
                 default_value=None,
                 is_required=False,
+                json_serializable=True,
             ),
             flags=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -504,6 +534,7 @@ validation_process_user_data = OrderedDict(
                 description=None,
                 default_value=set(),
                 is_required=False,
+                json_serializable=True,
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -517,6 +548,7 @@ validation_process_user_data = OrderedDict(
         returns=[],
     ),
     function_info=FunctionInfo(
+        fn_name="process_user_data",
         description=None,
         parameters=OrderedDict(
             users=ParamInfo(
@@ -528,6 +560,7 @@ validation_process_user_data = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=True,
             ),
             settings=ParamInfo(
                 type_hint=dict[str, str | int | bool] | None,
@@ -536,6 +569,7 @@ validation_process_user_data = OrderedDict(
                 description=None,
                 default_value=None,
                 is_required=False,
+                json_serializable=True,
             ),
             flags=ParamInfo(
                 type_hint=set[Literal["active", "pending", "archived"]],
@@ -546,6 +580,7 @@ validation_process_user_data = OrderedDict(
                 description=None,
                 default_value=set(),
                 is_required=False,
+                json_serializable=True,
             ),
         ),
         returns=ReturnInfo(
@@ -578,6 +613,7 @@ validation_transform_data = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=False,
             ),
             transformer=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -585,6 +621,7 @@ validation_transform_data = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=False,
             ),
             columns=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -592,6 +629,7 @@ validation_transform_data = OrderedDict(
                 description=None,
                 default_value=None,
                 is_required=False,
+                json_serializable=True,
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -605,6 +643,7 @@ validation_transform_data = OrderedDict(
         returns=[],
     ),
     function_info=FunctionInfo(
+        fn_name="transform_data",
         description=None,
         parameters=OrderedDict(
             data=ParamInfo(
@@ -614,6 +653,7 @@ validation_transform_data = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=False,
             ),
             transformer=ParamInfo(
                 type_hint=Callable[[Any], Any],
@@ -622,6 +662,7 @@ validation_transform_data = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=False,
             ),
             columns=ParamInfo(
                 type_hint=list[str] | None,
@@ -630,6 +671,7 @@ validation_transform_data = OrderedDict(
                 description=None,
                 default_value=None,
                 is_required=False,
+                json_serializable=True,
             ),
         ),
         returns=ReturnInfo(
@@ -662,6 +704,7 @@ validation_transform_data2 = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=False,
             ),
             transformer=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -669,6 +712,7 @@ validation_transform_data2 = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=False,
             ),
             columns=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -676,6 +720,7 @@ validation_transform_data2 = OrderedDict(
                 description=None,
                 default_value=None,
                 is_required=False,
+                json_serializable=True,
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -689,6 +734,7 @@ validation_transform_data2 = OrderedDict(
         returns=[],
     ),
     function_info=FunctionInfo(
+        fn_name="transform_data2",
         description=None,
         parameters=OrderedDict(
             data=ParamInfo(
@@ -698,6 +744,7 @@ validation_transform_data2 = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=False,
             ),
             transformer=ParamInfo(
                 type_hint=Callable[[Any], Any],
@@ -706,6 +753,7 @@ validation_transform_data2 = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=False,
             ),
             columns=ParamInfo(
                 type_hint=list[str] | None,
@@ -714,6 +762,7 @@ validation_transform_data2 = OrderedDict(
                 description=None,
                 default_value=None,
                 is_required=False,
+                json_serializable=True,
             ),
         ),
         returns=ReturnInfo(
@@ -761,6 +810,7 @@ validation_analyze_numeric_data = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=False,
             ),
             threshold=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -768,6 +818,7 @@ validation_analyze_numeric_data = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=False,
             ),
             operation=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -775,6 +826,7 @@ validation_analyze_numeric_data = OrderedDict(
                 description=None,
                 default_value="mean",
                 is_required=False,
+                json_serializable=True,
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -816,6 +868,7 @@ validation_analyze_numeric_data = OrderedDict(
         ],
     ),
     function_info=FunctionInfo(
+        fn_name="analyze_numeric_data",
         description="Analyze numeric data based on a threshold and operation.",
         parameters=OrderedDict(
             data=ParamInfo(
@@ -825,6 +878,7 @@ validation_analyze_numeric_data = OrderedDict(
                 description="The input data to analyze.",
                 default_value=...,
                 is_required=True,
+                json_serializable=False,
             ),
             threshold=ParamInfo(
                 type_hint=T,
@@ -833,6 +887,7 @@ validation_analyze_numeric_data = OrderedDict(
                 description="The threshold value for filtering.",
                 default_value=...,
                 is_required=True,
+                json_serializable=False,
             ),
             operation=ParamInfo(
                 type_hint=Literal["mean", "max", "min"],
@@ -841,6 +896,7 @@ validation_analyze_numeric_data = OrderedDict(
                 description="The operation to perform on the data.",
                 default_value="mean",
                 is_required=False,
+                json_serializable=True,
             ),
         ),
         returns=[
@@ -901,6 +957,7 @@ validation_batch_process = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=True,
             ),
             processor=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -908,6 +965,7 @@ validation_batch_process = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=False,
             ),
             max_retries=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -915,6 +973,7 @@ validation_batch_process = OrderedDict(
                 description=None,
                 default_value=5,
                 is_required=False,
+                json_serializable=True,
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -928,6 +987,7 @@ validation_batch_process = OrderedDict(
         returns=[],
     ),
     function_info=FunctionInfo(
+        fn_name="batch_process",
         description=None,
         parameters=OrderedDict(
             items=ParamInfo(
@@ -937,6 +997,7 @@ validation_batch_process = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=True,
             ),
             processor=ParamInfo(
                 type_hint=Callable[[dict[str, Any]], bool],
@@ -945,6 +1006,7 @@ validation_batch_process = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=False,
             ),
             max_retries=ParamInfo(
                 type_hint=int,
@@ -953,6 +1015,7 @@ validation_batch_process = OrderedDict(
                 description=None,
                 default_value=5,  # 3 + 2 evaluated
                 is_required=False,
+                json_serializable=True,
             ),
         ),
         returns=ReturnInfo(
@@ -993,6 +1056,7 @@ validation_create_pipeline = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=False,
             ),
             transformers=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1000,6 +1064,7 @@ validation_create_pipeline = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=False,
             ),
             postprocessor=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1007,6 +1072,7 @@ validation_create_pipeline = OrderedDict(
                 description=None,
                 default_value=None,
                 is_required=False,
+                json_serializable=False,
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -1023,6 +1089,7 @@ validation_create_pipeline = OrderedDict(
         returns=[],
     ),
     function_info=FunctionInfo(
+        fn_name="create_pipeline",
         description=None,
         parameters=OrderedDict(
             preprocessor=ParamInfo(
@@ -1032,6 +1099,7 @@ validation_create_pipeline = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=False,
             ),
             transformers=ParamInfo(
                 type_hint=list[Callable[["pd.DataFrame"], "pd.DataFrame"]],
@@ -1042,6 +1110,7 @@ validation_create_pipeline = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=False,
             ),
             postprocessor=ParamInfo(
                 type_hint=Callable[["pd.DataFrame"], dict[str, Any]] | None,
@@ -1052,6 +1121,7 @@ validation_create_pipeline = OrderedDict(
                 description=None,
                 default_value=None,
                 is_required=False,
+                json_serializable=False,
             ),
         ),
         returns=ReturnInfo(
@@ -1095,6 +1165,7 @@ validation_complex_annotations = OrderedDict(
                 description="User ID",
                 default_value=...,
                 is_required=True,
+                json_serializable=True,
             ),
             name=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1104,6 +1175,7 @@ validation_complex_annotations = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=True,
             ),
             scores=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1111,11 +1183,13 @@ validation_complex_annotations = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=True,
             ),
             position=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
                 raw_type_hint=Position,
                 description=None,
+                json_serializable=True,
                 default_value=(0.0, 0.0),
                 is_required=False,
             ),
@@ -1154,6 +1228,7 @@ validation_complex_annotations = OrderedDict(
         returns=[],
     ),
     function_info=FunctionInfo(
+        fn_name="complex_annotations",
         description="Process user data with complex type annotations.",
         parameters=OrderedDict(
             user_id=ParamInfo(
@@ -1163,6 +1238,7 @@ validation_complex_annotations = OrderedDict(
                 description="User ID",
                 default_value=...,
                 is_required=True,
+                json_serializable=True,
             ),
             name=ParamInfo(
                 type_hint=Annotated[str, constr(min_length=2, max_length=50)],
@@ -1176,6 +1252,7 @@ validation_complex_annotations = OrderedDict(
                 description="User's name between 2-50 characters",
                 default_value=...,
                 is_required=True,
+                json_serializable=True,
             ),
             scores=ParamInfo(
                 type_hint=ComplexType,
@@ -1184,6 +1261,7 @@ validation_complex_annotations = OrderedDict(
                 description="Complex scoring data structure",
                 default_value=...,
                 is_required=True,
+                json_serializable=True,
             ),
             position=ParamInfo(
                 type_hint=Position,
@@ -1192,6 +1270,7 @@ validation_complex_annotations = OrderedDict(
                 description="Tuple representing x,y coordinates",
                 default_value=(0.0, 0.0),
                 is_required=False,
+                json_serializable=True,
             ),
         ),
         returns=ReturnInfo(
@@ -1230,6 +1309,7 @@ validation_draw_shapes = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=False,
             ),
             canvas=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1237,6 +1317,7 @@ validation_draw_shapes = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=True,
             ),
             debug=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1244,6 +1325,7 @@ validation_draw_shapes = OrderedDict(
                 description=None,
                 default_value=False,
                 is_required=False,
+                json_serializable=True,
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -1286,6 +1368,7 @@ validation_draw_shapes = OrderedDict(
         ],
     ),
     function_info=FunctionInfo(
+        fn_name="draw_shapes",
         description="Draw shapes on a canvas.",
         parameters=OrderedDict(
             shapes=ParamInfo(
@@ -1295,6 +1378,7 @@ validation_draw_shapes = OrderedDict(
                 description="List of drawable objects to render",
                 default_value=...,
                 is_required=True,
+                json_serializable=False,
             ),
             canvas=ParamInfo(
                 type_hint=ClassVar[Any],
@@ -1303,6 +1387,7 @@ validation_draw_shapes = OrderedDict(
                 description="Drawing surface",
                 default_value=...,
                 is_required=True,
+                json_serializable=True,
             ),
             debug=ParamInfo(
                 type_hint=Final[bool],
@@ -1311,6 +1396,7 @@ validation_draw_shapes = OrderedDict(
                 description="Enable debug mode",
                 default_value=False,
                 is_required=False,
+                json_serializable=True,
             ),
         ),
         returns=ReturnInfo(
@@ -1355,6 +1441,7 @@ validation_process_stream = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=False,
             ),
             chunk_size=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1362,6 +1449,7 @@ validation_process_stream = OrderedDict(
                 description=None,
                 default_value=1024,
                 is_required=False,
+                json_serializable=True,
             ),
             transforms=ParamInfoFromSignature(
                 kind=ParamKind.VAR_POSITIONAL,
@@ -1369,6 +1457,7 @@ validation_process_stream = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=False,
+                json_serializable=False,
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -1416,6 +1505,7 @@ validation_process_stream = OrderedDict(
         ],
     ),
     function_info=FunctionInfo(
+        fn_name="process_stream",
         description="Process a stream of bytes asynchronously.",
         parameters=OrderedDict(
             data=ParamInfo(
@@ -1425,6 +1515,7 @@ validation_process_stream = OrderedDict(
                 description="Input stream of bytes to process",
                 default_value=...,
                 is_required=True,
+                json_serializable=False,
             ),
             chunk_size=ParamInfo(
                 type_hint=NotRequired[int],
@@ -1433,6 +1524,7 @@ validation_process_stream = OrderedDict(
                 description="Size of chunks to process at a time",
                 default_value=1024,
                 is_required=False,
+                json_serializable=True,
             ),
             transforms=ParamInfo(
                 type_hint=Callable[[bytes], bytes],
@@ -1441,6 +1533,7 @@ validation_process_stream = OrderedDict(
                 description="Functions to transform each chunk",
                 default_value=...,
                 is_required=False,
+                json_serializable=False,
             ),
         ),
         returns=ReturnInfo(
@@ -1478,6 +1571,7 @@ validation_process_record = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=True,
             ),
             handler=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1485,6 +1579,7 @@ validation_process_record = OrderedDict(
                 description=None,
                 default_value=example_handler,
                 is_required=False,
+                json_serializable=False,
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -1535,6 +1630,7 @@ validation_base_transformer = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=True,
             ),
             y=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1542,6 +1638,7 @@ validation_base_transformer = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=True,
             ),
             scale=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1549,6 +1646,7 @@ validation_base_transformer = OrderedDict(
                 description=None,
                 default_value=1.0,
                 is_required=False,
+                json_serializable=True,
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -1617,6 +1715,7 @@ validation_higher_order_function = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=False,
             ),
             data=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1624,6 +1723,7 @@ validation_higher_order_function = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=True,
             ),
             extra_args=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1631,6 +1731,7 @@ validation_higher_order_function = OrderedDict(
                 description=None,
                 default_value=example_extra_args,
                 is_required=False,
+                json_serializable=True,
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -1681,6 +1782,7 @@ validation_process_tree = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=False,
             ),
             visitor=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1688,6 +1790,7 @@ validation_process_tree = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=False,
             ),
             depth=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1695,6 +1798,7 @@ validation_process_tree = OrderedDict(
                 description=None,
                 default_value=-1,
                 is_required=False,
+                json_serializable=True,
             ),
             path=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1702,6 +1806,7 @@ validation_process_tree = OrderedDict(
                 description=None,
                 default_value=(),
                 is_required=False,
+                json_serializable=True,
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -1744,6 +1849,7 @@ validation_process_tree = OrderedDict(
         ],
     ),
     function_info=FunctionInfo(
+        fn_name="process_tree",
         description="Process a tree structure using a visitor pattern.",
         parameters=OrderedDict(
             node=ParamInfo(
@@ -1753,6 +1859,7 @@ validation_process_tree = OrderedDict(
                 description="Root node to start processing from",
                 default_value=...,
                 is_required=True,
+                json_serializable=False,
             ),
             visitor=ParamInfo(
                 type_hint=Callable[
@@ -1763,6 +1870,7 @@ validation_process_tree = OrderedDict(
                 description="Function to apply to each node",
                 default_value=...,
                 is_required=True,
+                json_serializable=False,
             ),
             depth=ParamInfo(
                 type_hint=int,
@@ -1773,6 +1881,7 @@ validation_process_tree = OrderedDict(
                 ),
                 default_value=-1,
                 is_required=False,
+                json_serializable=True,
             ),
             path=ParamInfo(
                 type_hint=tuple[str, ...],
@@ -1781,6 +1890,7 @@ validation_process_tree = OrderedDict(
                 description="Current path in the tree, by default ()",
                 default_value=(),
                 is_required=False,
+                json_serializable=True,
             ),
         ),
         returns=ReturnInfo(
@@ -1815,6 +1925,7 @@ validation_ambiguous_none = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=True,
             ),
             fallback=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1822,6 +1933,7 @@ validation_ambiguous_none = OrderedDict(
                 description=None,
                 default_value=[],
                 is_required=False,
+                json_serializable=True,
             ),
             check=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1829,6 +1941,7 @@ validation_ambiguous_none = OrderedDict(
                 description=None,
                 default_value=None,
                 is_required=False,
+                json_serializable=False,
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -1843,16 +1956,19 @@ validation_ambiguous_none = OrderedDict(
                 raw_type_hint=int | None,
                 description="Input integer or None",
                 default_value=...,
+                json_serializable=True,
             ),
             fallback=ParamInfoFromDocstring(
                 raw_type_hint=str | list,
                 description="Default value if input is None",
                 default_value=[],
+                json_serializable=True,
             ),
             check=ParamInfoFromDocstring(
                 raw_type_hint=Callable[[], bool] | None,
                 description="Optional validation callback",
                 default_value=None,
+                json_serializable=False,
             ),
         ),
         returns=[
@@ -1894,6 +2010,7 @@ validation_variadic_generic_function = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=False,
             ),
             y=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1901,6 +2018,7 @@ validation_variadic_generic_function = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                json_serializable=False,
             ),
         ),
         returns=ReturnInfoFromSignature(
