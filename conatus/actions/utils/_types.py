@@ -493,6 +493,7 @@ class ParamInfo(BaseModel):
         description: The description of the parameter.
         default_value: The default value of the parameter.
         is_required: Whether the parameter is required.
+        json_serializable: Whether the paramter can be serialized to JSON.
     """
 
     model_config = cfg_all_types  # pyright: ignore[reportUnannotatedClassAttribute]
@@ -502,6 +503,7 @@ class ParamInfo(BaseModel):
     description: str | None
     default_value: ParamType  # pyright: ignore[reportExplicitAny]
     is_required: bool
+    json_serializable: bool | None = None
 
     @override
     def __str__(self) -> str:
@@ -513,6 +515,7 @@ class ParamInfo(BaseModel):
                 description=self.description,
                 default_value=self.default_value,  # pyright: ignore[reportAny]
                 is_required=self.is_required,
+                json_serializable=self.json_serializable,
             )
         )
 
