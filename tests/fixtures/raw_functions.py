@@ -1956,19 +1956,16 @@ validation_ambiguous_none = OrderedDict(
                 raw_type_hint=int | None,
                 description="Input integer or None",
                 default_value=...,
-                json_serializable=True,
             ),
             fallback=ParamInfoFromDocstring(
                 raw_type_hint=str | list,
                 description="Default value if input is None",
                 default_value=[],
-                json_serializable=True,
             ),
             check=ParamInfoFromDocstring(
                 raw_type_hint=Callable[[], bool] | None,
                 description="Optional validation callback",
                 default_value=None,
-                json_serializable=False,
             ),
         ),
         returns=[
