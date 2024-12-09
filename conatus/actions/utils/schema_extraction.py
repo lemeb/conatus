@@ -173,6 +173,7 @@ def reconcile_params(
             description=description,
             default_value=default_value,
             is_required=is_required,
+            json_serializable=param_info_sig.json_serializable,
         )
         logger.debug("Parameters reconciled: \n%s", params[param_name])
     return params
