@@ -120,9 +120,11 @@ Nevertheless, there are some limitations to be aware of:
 Some of the code for these utilities comes from [Pydantic AI](https://github.com/pydantic/pydantic-ai/blob/4060f48dcdeb605d33984217496530f337c9a3db/pydantic_ai/_griffe.py).
 """
 
+import logging
 import re
 from collections import OrderedDict
 from collections.abc import Callable
+from contextlib import contextmanager
 from inspect import Signature
 from logging import Logger, getLogger
 from typing import TYPE_CHECKING, Literal, cast
@@ -152,6 +154,16 @@ if TYPE_CHECKING:
 logger: Logger = getLogger("conatus")
 
 DocstringStyle = Literal["google", "numpy", "sphinx"]
+
+
+# from: https://github.com/mkdocstrings/griffe/issues/293
+@contextmanager
+def disable_logging():  # type: ignore[no-untyped-def] # noqa: ANN201
+    """Temporarily disable logging."""
+    old_level = logging.root.getEffectiveLevel()
+    logging.root.setLevel(logging.CRITICAL + 1)
+    yield
+    logging.root.setLevel(old_level)
 
 
 def info_from_docstring(  # noqa: C901
@@ -184,7 +196,8 @@ def info_from_docstring(  # noqa: C901
         parser=style or infer_docstring_style(doc),
         parent=parent,
     )
-    sections = docstring.parse()
+    with disable_logging():
+        sections = docstring.parse()
 
     # NOTE: As you can see from above, we're playing a little fast and
     # loose with Griffe's Docstring, since it expects a proper parent to
