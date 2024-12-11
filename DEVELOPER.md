@@ -76,3 +76,48 @@ We also have a few checks through pre-commit, which you can look at
 - [ ] Add `make` commands to GitHub Actions
 - [ ] CSpell + VSCode config
 - [ ] `.env`
+
+## Scratchpad for conventional commits
+
+With normal scopes:
+
+- `feat`: A new feature.
+- `fix`: A bug fix
+- `refactor`: A code change that neither fixes a bug nor adds a feature
+  - Also acceptable: `general` (for general refactors)
+- `perf`: A code change that improves performance
+
+With other scopes:
+
+- `test`: Adding missing tests or correcting existing tests
+  - Scopes: library-wide (see below), `pytest`, `coverage`, or `test-util`
+- `style`: A change that fixes linter errors (style, type-checking...)
+  - Scopes: library-wide (see below) or `ruff`, `pyright`, `mypy`, `cspell`
+  - Also acceptable: `general` (for general style changes)
+  - Note: use `ruff` (or `pyright`, etc.) for general settings, not a
+    file-specific change.
+- `doc` / `docs`: Documentation only changes
+  - Scopes: library-wide (see below) or `doc-util`
+- `build`: Changes that affect the build system or external dependencies
+  - Scopes: `make`, `uv`
+- `ci`: Changes to our CI configuration files and scripts
+  - Scopes: `gh`, `pre-commit`
+
+With any or no scope:
+
+- `chore`: Other changes that don't modify the codebase
+- `revert`: Reverts a previous commit
+
+Library-wide scopes:
+
+- `action-core` for `conatus.actions.action` and `conatus.actions.utils`
+- `action-std` for `conatus.actions.browsing` etc.
+- `io` for `conatus.io`
+- `browser` for `conatus.utils.browser`
+- `utils` for `conatus.utils`
+
+Other scopes:
+
+- `test-util` for scripts / files related to testing (including pytest config)
+- `doc-util` for scripts / files related to the documentation (including
+  `mkdocs.yml`)
