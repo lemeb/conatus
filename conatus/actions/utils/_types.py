@@ -31,12 +31,11 @@ from pydantic.main import BaseModel
 from conatus.utils.printshop import blue, green, grey
 
 AnnotatedPythonTypes = {Annotated, AnnotatedExt}
-IsLiteral = type[Any]  # pyright: ignore[reportExplicitAny]
-IsAnnotated = type[Any]  # pyright: ignore[reportExplicitAny]
 
-ParamType = Any  # pyright: ignore[reportExplicitAny]
-FunctionType = Callable[..., Any]  # pyright: ignore[reportExplicitAny]
-
+ParamType = object | None
+FunctionType = Callable[..., ParamType]
+IsLiteral = type[ParamType]
+IsAnnotated = type[ParamType]
 PRINT_TYPE_OF_TYPE = True
 
 # NOTE: We have this weird construct because, when we build the type-hinting
@@ -76,32 +75,27 @@ PRINT_TYPE_OF_TYPE = True
 
 cfg_all_types = ConfigDict(arbitrary_types_allowed=True)
 
-TypeOfType = (
-    Any  # pyright: ignore[reportExplicitAny]
-    | GenericAlias
-    | TypeAliasType
-    | UnionType
-    | TypeVar
-    | str
-)
+TypeOfType = object | GenericAlias | TypeAliasType | UnionType | TypeVar | str
 
 
-class CallableType(BaseModel):
+class ArbitraryBaseModel(BaseModel):
     model_config = cfg_all_types  # pyright: ignore[reportUnannotatedClassAttribute]
+
+
+class CallableType(ArbitraryBaseModel):
     params: list[TypeOfType]
     return_: TypeOfType
 
 
 class AnnotatedType(BaseModel):
-    metadata: Any  # pyright: ignore[reportExplicitAny]
+    metadata: ParamType
 
 
 class LiteralType(BaseModel):
-    values: list[Any]  # pyright: ignore[reportExplicitAny]
+    values: list[ParamType]
 
 
-class ClassVarType(BaseModel):
-    model_config = cfg_all_types  # pyright: ignore[reportUnannotatedClassAttribute]
+class ClassVarType(ArbitraryBaseModel):
     type_: TypeOfType
 
 
@@ -154,7 +148,7 @@ def get_restricted_annotation(
 ) -> TypeOfTypeRestrictive:
     new_type_hint = type_hint
     if get_origin(type_hint) in AnnotatedPythonTypes:
-        new_type_hint = AnnotatedType(metadata=type_hint.__metadata__)  # type: ignore[union-attr] # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
+        new_type_hint = AnnotatedType(metadata=type_hint.__metadata__)  # type: ignore[union-attr] # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownArgumentType]
     elif get_origin(type_hint) is Literal:
         new_type_hint = LiteralType(values=type_hint.__args__)  # type: ignore[union-attr, arg-type] # pyright: ignore[reportAttributeAccessIssue, reportArgumentType, reportUnknownMemberType]
     elif get_origin(type_hint) is ClassVar:
@@ -173,24 +167,28 @@ def get_restricted_annotation(
 
 
 def get_annotation(param: Parameter | DocstringParameter) -> TypeOfType:
+    annot = cast("ParamType", param.annotation)
     if isinstance(param, Parameter):
-        return param.annotation if param.annotation != param.empty else Any  # pyright: ignore[reportAny]
-    return param.annotation if param.annotation != inspect._empty else Any  # type: ignore[comparison-overlap] # noqa: SLF001 # pyright: ignore[ reportPrivateUsage]
+        return annot if annot != param.empty else Any
+    return annot if annot != inspect._empty else Any  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
 
 
 def get_return_annotation(sig: Signature) -> TypeOfType:
-    return_annotation = getattr(sig, "return_annotation", None)
+    return_annotation = cast(
+        "ParamType", getattr(sig, "return_annotation", None)
+    )
     if return_annotation is None:
         return None
     if return_annotation == sig.empty:
         return Any
-    return return_annotation  # pyright: ignore[reportAny]
+    return return_annotation
 
 
-def get_default_value(param: Parameter | DocstringParameter) -> ParamType:  # pyright: ignore[reportExplicitAny, reportAny]
+def get_default_value(param: Parameter | DocstringParameter) -> ParamType:
+    default = cast("ParamType", param.default)
     if isinstance(param, Parameter):
-        return param.default if param.default != param.empty else ...  # pyright: ignore[reportAny]
-    return param.default if param.default != inspect._empty else ...  # type: ignore[comparison-overlap] # noqa: SLF001 # pyright: ignore[ reportPrivateUsage]
+        return default if default != param.empty else ...
+    return default if default != inspect._empty else ...  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
 
 
 def get_description_from_typehint(
@@ -199,7 +197,7 @@ def get_description_from_typehint(
     if get_origin(type_hint) in AnnotatedPythonTypes and (
         metadata := getattr(type_hint, "__metadata__", None)
     ):
-        for m in metadata:  # pyright: ignore[reportAny]
+        for m in cast("list[ParamType]", metadata):
             if isinstance(m, str):
                 return m
     return None
@@ -252,13 +250,13 @@ class ArgForPrint(BaseModel):
 
     # Mandatory attributes
     description: str | None
-    type_hint: str | Any  # pyright: ignore[reportExplicitAny]
+    type_hint: str | ParamType
 
     # Optional attributes
     name: str | None = None
     type_hint_for_llm: str | None = None
     kind: ParamKind | None = None
-    default_value: ParamType | None = None  # pyright: ignore[reportExplicitAny]
+    default_value: ParamType | None = None
     is_required: bool | None = None
     json_serializable: bool | None = None
 
@@ -302,7 +300,7 @@ class ArgForPrint(BaseModel):
             repr_str += f"- {blue('Kind of parameter')}: {self.kind}\n"
         if dv := self.default_value:
             default_value = (
-                str(dv) if dv != Ellipsis else grey("<No default value>")  # pyright: ignore[reportAny]
+                str(dv) if dv != Ellipsis else grey("<No default value>")
             )
             repr_str += f"- {blue('Default value')}: {default_value}\n"
         return repr_str
@@ -317,9 +315,9 @@ class ParamInfoFromDocstring(BaseModel):
         default_value: The default value of the parameter.
     """
 
-    raw_type_hint: str | Any  # pyright: ignore[reportExplicitAny]
+    raw_type_hint: str | ParamType
     description: str | None
-    default_value: ParamType | None  # pyright: ignore[reportExplicitAny]
+    default_value: ParamType | None
 
     @override
     def __str__(self) -> str:
@@ -342,7 +340,7 @@ class ReturnInfoFromDocstring(BaseModel):
     """
 
     name: str | None
-    raw_type_hint: str | Any  # pyright: ignore[reportExplicitAny]
+    raw_type_hint: str | ParamType
     description: str | None
 
     @override
@@ -356,10 +354,9 @@ class ReturnInfoFromDocstring(BaseModel):
         )
 
 
-class FunctionInfoFromDocstring(BaseModel):
+class FunctionInfoFromDocstring(ArbitraryBaseModel):
     """Structured function info from docstring."""
 
-    model_config = cfg_all_types  # pyright: ignore[reportUnannotatedClassAttribute]
     description: str | None
     parameters: OrderedDict[str, ParamInfoFromDocstring]
     returns: list[ReturnInfoFromDocstring]
@@ -380,7 +377,7 @@ class FunctionInfoFromDocstring(BaseModel):
         return repr_str
 
 
-class ReturnInfoFromSignature(BaseModel):
+class ReturnInfoFromSignature(ArbitraryBaseModel):
     """Information about a raw return parameter (according to the signature).
 
     Attributes:
@@ -388,22 +385,21 @@ class ReturnInfoFromSignature(BaseModel):
         description: The description of the return parameter.
     """
 
-    model_config = cfg_all_types  # pyright: ignore[reportUnannotatedClassAttribute]
-    raw_type_hint: Any  # pyright: ignore[reportExplicitAny]
+    raw_type_hint: ParamType
     description: str | None
 
     @override
     def __str__(self) -> str:
         return str(
             ArgForPrint(
-                type_hint=self.raw_type_hint,  # pyright: ignore[reportAny]
+                type_hint=self.raw_type_hint,
                 description=self.description,
                 from_signature=True,
             )
         )
 
 
-class ParamInfoFromSignature(BaseModel):
+class ParamInfoFromSignature(ArbitraryBaseModel):
     """Information about a raw parameter (according to the signature).
 
     Attributes:
@@ -415,11 +411,10 @@ class ParamInfoFromSignature(BaseModel):
         json_serializable: Whether the parameter is JSON serializable.
     """
 
-    model_config = cfg_all_types  # pyright: ignore[reportUnannotatedClassAttribute]
     kind: ParamKind
-    raw_type_hint: Any  # pyright: ignore[reportExplicitAny]
+    raw_type_hint: ParamType
     description: str | None
-    default_value: ParamType  # pyright: ignore[reportExplicitAny]
+    default_value: ParamType
     is_required: bool
     json_serializable: bool = False
 
@@ -427,9 +422,9 @@ class ParamInfoFromSignature(BaseModel):
     def __str__(self) -> str:
         return str(
             ArgForPrint(
-                type_hint=self.raw_type_hint,  # pyright: ignore[reportAny]
+                type_hint=self.raw_type_hint,
                 kind=self.kind,
-                default_value=self.default_value,  # pyright: ignore[reportAny]
+                default_value=self.default_value,
                 is_required=self.is_required,
                 description=self.description,
                 from_signature=True,
@@ -438,10 +433,9 @@ class ParamInfoFromSignature(BaseModel):
         )
 
 
-class FunctionInfoFromSignature(BaseModel):
+class FunctionInfoFromSignature(ArbitraryBaseModel):
     """Structured function info from signature."""
 
-    model_config = cfg_all_types  # pyright: ignore[reportUnannotatedClassAttribute]
     parameters: OrderedDict[str, ParamInfoFromSignature]
     returns: ReturnInfoFromSignature
 
@@ -458,7 +452,7 @@ class FunctionInfoFromSignature(BaseModel):
         return repr_str
 
 
-class ReturnInfo(BaseModel):
+class ReturnInfo(ArbitraryBaseModel):
     """Information about a return parameter.
 
     Attributes:
@@ -467,8 +461,7 @@ class ReturnInfo(BaseModel):
         description: The description of the return parameter.
     """
 
-    model_config = cfg_all_types  # pyright: ignore[reportUnannotatedClassAttribute]
-    type_hint: Any  # pyright: ignore[reportExplicitAny]
+    type_hint: ParamType
     type_hint_for_llm: str
     description: str | None
 
@@ -476,14 +469,14 @@ class ReturnInfo(BaseModel):
     def __str__(self) -> str:
         return str(
             ArgForPrint(
-                type_hint=self.type_hint,  # pyright: ignore[reportAny]
+                type_hint=self.type_hint,
                 type_hint_for_llm=self.type_hint_for_llm,
                 description=self.description,
             )
         )
 
 
-class ParamInfo(BaseModel):
+class ParamInfo(ArbitraryBaseModel):
     """Information about a parameter.
 
     Attributes:
@@ -496,12 +489,11 @@ class ParamInfo(BaseModel):
         json_serializable: Whether the paramter can be serialized to JSON.
     """
 
-    model_config = cfg_all_types  # pyright: ignore[reportUnannotatedClassAttribute]
-    type_hint: Any  # pyright: ignore[reportExplicitAny]
+    type_hint: ParamType
     type_hint_for_llm: str
     kind: ParamKind
     description: str | None
-    default_value: ParamType  # pyright: ignore[reportExplicitAny]
+    default_value: ParamType
     is_required: bool
     json_serializable: bool | None = None
 
@@ -509,18 +501,18 @@ class ParamInfo(BaseModel):
     def __str__(self) -> str:
         return str(
             ArgForPrint(
-                type_hint=self.type_hint,  # pyright: ignore[reportAny]
+                type_hint=self.type_hint,
                 type_hint_for_llm=self.type_hint_for_llm,
                 kind=self.kind,
                 description=self.description,
-                default_value=self.default_value,  # pyright: ignore[reportAny]
+                default_value=self.default_value,
                 is_required=self.is_required,
                 json_serializable=self.json_serializable,
             )
         )
 
 
-class FunctionInfo(BaseModel):
+class FunctionInfo(ArbitraryBaseModel):
     """Structured function info.
 
     Attributes:
@@ -530,7 +522,6 @@ class FunctionInfo(BaseModel):
         returns: The return parameter of the function. (Can be multiple)
     """
 
-    model_config = cfg_all_types  # pyright: ignore[reportUnannotatedClassAttribute]
     fn_name: str
     description: str | None
     parameters: OrderedDict[str, ParamInfo]

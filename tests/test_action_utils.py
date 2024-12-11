@@ -95,7 +95,7 @@ def test_annotated_type() -> None:
     result = get_restricted_annotation(original)
 
     assert isinstance(result, AnnotatedType)
-    assert result.metadata == ("metadata",)  # pyright: ignore[reportAny]
+    assert result.metadata == ("metadata",)
 
 
 def test_literal_type() -> None:

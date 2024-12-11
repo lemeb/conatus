@@ -24,6 +24,7 @@ from conatus.actions.utils._types import (
     ParamInfoFromDocstring,
     ParamInfoFromSignature,
     ParamKind,
+    ParamType,
     ReturnInfo,
     ReturnInfoFromDocstring,
     ReturnInfoFromSignature,
@@ -41,9 +42,13 @@ from conatus.actions.utils.type_hint_handling import (
 )
 
 if TYPE_CHECKING:
+    from pydantic._internal._model_construction import ModelMetaclass
     from pydantic.fields import FieldInfo
 
 logger = logging.getLogger("conatus")
+
+# Default values
+NO_DESC = "<No description>"
 
 
 def info_from_signature(
@@ -72,7 +77,7 @@ def info_from_signature(
         raw_type_hint: TypeOfType = get_annotation(param)
         json_serializable = is_json_serializable_type(raw_type_hint)
         description = get_description_from_typehint(raw_type_hint)
-        default_value = get_default_value(param)  # pyright: ignore[reportAny]
+        default_value = get_default_value(param)
         is_required = (
             default_value == ...
             if kind
@@ -150,12 +155,12 @@ def reconcile_params(
             param_info_doc = params_doc[param_name]
         logger.debug("Reconciling %s from signature and docstring", param_name)
         # We take the type hint from the signature. No exception.
-        type_hint = param_info_sig.raw_type_hint  # pyright: ignore[reportAny]
+        type_hint = param_info_sig.raw_type_hint
         # We allow the user to override the type hint passed to the LLM.
         type_hint_for_llm = (
             generate_typehint_for_llm(param_info_doc.raw_type_hint)
             if override_type_hint_for_llm and param_info_doc
-            else generate_typehint_for_llm(param_info_sig.raw_type_hint)  # pyright: ignore[reportAny]
+            else generate_typehint_for_llm(param_info_sig.raw_type_hint)
         )
         # We take the description from the signature if it exists.
         # Otherwise, we take it from the docstring.
@@ -164,7 +169,7 @@ def reconcile_params(
             or (param_info_doc and param_info_doc.description)
             or None
         )
-        default_value = param_info_sig.default_value  # pyright: ignore[reportAny]
+        default_value = param_info_sig.default_value
         is_required = param_info_sig.is_required
         params[param_name] = ParamInfo(
             type_hint=type_hint,
@@ -203,9 +208,10 @@ def _reconcile_one_return(
 ) -> ReturnInfo:
     # Type hints: keep the signature
     if just_one_return:
-        type_hint = return_sig.raw_type_hint  # pyright: ignore[reportAny]
+        type_hint = return_sig.raw_type_hint
     else:
         type_hint = get_args(return_sig.raw_type_hint)[i]  # pyright: ignore[reportAny]
+    type_hint = cast("ParamType", type_hint)
     # Type hints for LLM: keep the signature unless overridden
     type_hint_for_llm = (
         str(return_doc.raw_type_hint)
@@ -251,9 +257,9 @@ def reconcile_return(
             "More than one return detected."
             " Let's see if the docstring mentions a Union..."
         )
-        is_tuple = get_origin(return_sig.raw_type_hint) in {tuple, tuple}  # pyright: ignore[reportAny]
-        same_length = len(get_args(return_sig.raw_type_hint)) == len(return_doc)  # pyright: ignore[reportAny]
-        implied_sig_str = str(return_sig.raw_type_hint)  # pyright: ignore[reportAny]
+        is_tuple = get_origin(return_sig.raw_type_hint) in {tuple, tuple}
+        same_length = len(get_args(return_sig.raw_type_hint)) == len(return_doc)
+        implied_sig_str = str(return_sig.raw_type_hint)
         implied_doc_str = ", ".join(
             [str(return_info.raw_type_hint) for return_info in return_doc]
         )
@@ -431,28 +437,26 @@ def generate_pydantic_models(
     # Start with parameters
     to_pass_to_create_model: dict[str, tuple[type, FieldInfo]] = {}
     for name, param in function_info.parameters.items():
-        default_or_not = (
-            {"default": param.default_value}  # pyright: ignore[reportAny]
-            if param.default_value is not ...  # pyright: ignore[reportAny]
-            else {}
-        )
-        default_or_not["title"] = param.description or "<No description>"
-        annotation = param.type_hint  # pyright: ignore[reportAny]
-        enhanced_annotation = get_enhanced_annotation(annotation, param.kind)  # pyright: ignore[reportAny]
+        desc: str = param.description or NO_DESC
+        annotation = param.type_hint
+        enhanced_annotation = get_enhanced_annotation(annotation, param.kind)
         to_pass_to_create_model[name] = (
             cast("type", enhanced_annotation),
-            cast("FieldInfo", Field(**default_or_not)),  # pyright: ignore[reportAny]
+            cast(
+                "FieldInfo",
+                Field(param.default_value, description=desc),
+            ),
         )
 
     # Continue with return values
     returns = function_info.returns
-    if not isinstance(returns, list) and returns.type_hint is None:  # pyright: ignore[reportAny]
+    if not isinstance(returns, list) and returns.type_hint is None:
         output_model = None
     else:
         returns_type = (
-            tuple[*list(ret.type_hint for ret in returns)]  # type: ignore[misc]  # noqa: C400 # pyright: ignore[reportAny]
+            tuple[*list(ret.type_hint for ret in returns)]  # type: ignore[misc]  # noqa: C400
             if isinstance(returns, list)
-            else returns.type_hint  # pyright: ignore[reportAny]
+            else returns.type_hint
         )
         output_model = create_model(
             f"{function_info.fn_name}OutputModel",
@@ -460,18 +464,19 @@ def generate_pydantic_models(
             returns=(returns_type, ...),
         )
 
-    input_model = (  # pyright: ignore[reportUnknownVariableType, reportCallIssue]
-        create_model(  # type: ignore[call-overload]
+    input_model = cast(
+        "ModelMetaclass",
+        create_model(  # type: ignore[call-overload] # pyright: ignore[reportCallIssue]
             f"{function_info.fn_name}InputModel",
             __config__=cfg_all_types,
             **to_pass_to_create_model,  # pyright: ignore[reportArgumentType]
-        )
+        ),
     )
 
-    _ = input_model.model_rebuild(_types_namespace=func.__globals__)  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
+    _ = input_model.model_rebuild(_types_namespace=func.__globals__)  # type: ignore[attr-defined]  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType, reportAttributeAccessIssue]
     if output_model:
         _ = output_model.model_rebuild(_types_namespace=func.__globals__)
     return FunctionPydanticModels(
-        input_model=input_model,  # pyright: ignore[reportUnknownArgumentType]
+        input_model=input_model,
         output_model=output_model,
     )

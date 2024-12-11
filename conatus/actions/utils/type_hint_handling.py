@@ -3,10 +3,9 @@
 We do so here partially for type-checking, since so many values are
 `Any` or `Unknown`.
 """
-# pyright: reportAny=false
 
 import logging
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence, ValuesView
 from collections.abc import Callable as ABCCallable
 from dataclasses import is_dataclass
 from types import UnionType
@@ -19,6 +18,7 @@ from typing import (  # noqa: UP035
     NotRequired,
     Tuple,  # pyright: ignore[reportDeprecated]
     Union,  # pyright: ignore[reportDeprecated]
+    cast,
     get_args,
     get_origin,
     get_type_hints,
@@ -35,7 +35,7 @@ from conatus.actions.utils._types import AnnotatedPythonTypes, ParamType
 logger = logging.getLogger("conatus")
 
 
-def is_json_serializable_type(type_hint: Any) -> bool:  # noqa: PLR0912, PLR0911, C901, ANN401 # pyright: ignore[reportExplicitAny]
+def is_json_serializable_type(type_hint: ParamType) -> bool:  # noqa: PLR0912, PLR0911, C901
     """Check if a type hint is JSON-serializable.
 
     This is not a perfect check, but it should cover most common cases.
@@ -56,20 +56,26 @@ def is_json_serializable_type(type_hint: Any) -> bool:  # noqa: PLR0912, PLR0911
 
     Returns:
         Whether the type hint is JSON-serializable.
+
+    Raises:
+        ValueError: If the type hint is a `dict` or `Mapping` without at least
+            two args.
     """
     # Base JSON-compatible scalar types
     json_scalars = {int, float, str, bool, type(None)}
 
-    if type_hint in json_scalars:
+    if type_hint in json_scalars or type_hint is None:
         return True
 
-    origin = get_origin(type_hint)
-    args = get_args(type_hint)
+    origin = cast("ParamType", get_origin(type_hint))
+    args = cast("tuple[ParamType]", get_args(type_hint))
 
     # Dataclasses and Pydantic: we check whether Pydantic serializes them
     # The proof is in the pudding!
     try:
-        if is_dataclass(type_hint) or BaseModel in type_hint.__mro__:
+        if is_dataclass(type_hint) or BaseModel in cast(
+            "list[type]", getattr(type_hint, "__mro__", [])
+        ):
             logger.warning(type_hint)
             if is_dataclass(type_hint):
                 try:
@@ -78,7 +84,7 @@ def is_json_serializable_type(type_hint: Any) -> bool:  # noqa: PLR0912, PLR0911
                     return False
                 return True
             try:
-                _ = type_hint.model_json_schema()
+                _ = type_hint.model_json_schema()  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownVariableType, reportUnknownMemberType]
             except PydanticInvalidForJsonSchema:
                 return False
             return True
@@ -88,7 +94,9 @@ def is_json_serializable_type(type_hint: Any) -> bool:  # noqa: PLR0912, PLR0911
     if is_typeddict(type_hint):
         return all(
             is_json_serializable_type(a)
-            for a in get_type_hints(type_hint).values()
+            for a in cast(
+                "ValuesView[ParamType]", get_type_hints(type_hint).values()
+            )
         )
 
     # If no origin, could be a plain type like `int` or `Any` or a forward ref
@@ -105,7 +113,7 @@ def is_json_serializable_type(type_hint: Any) -> bool:  # noqa: PLR0912, PLR0911
             return True
         # Maybe a `type` alias, which we need to unpack
         try:
-            return is_json_serializable_type(type_hint.__value__)  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
+            return is_json_serializable_type(type_hint.__value__)  # type: ignore[attr-defined] # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownArgumentType]
         except AttributeError:
             pass
         return type_hint in json_scalars
@@ -145,7 +153,10 @@ def is_json_serializable_type(type_hint: Any) -> bool:  # noqa: PLR0912, PLR0911
     if origin in {dict, Dict, Mapping}:  # noqa: UP006 # pyright: ignore[reportDeprecated]
         # Mappings must have a JSON-serializable key type (typically str)
         # and a JSON-serializable value type
-        key_type, val_type = args
+        if len(args) < 2:  # noqa: PLR2004
+            msg = f"Expected 2 arguments for {origin}, got {args}"
+            raise ValueError(msg)
+        key_type, val_type = args[0], args[1]
         if key_type not in {str, Any}:
             # If it's not str or Any (which might be str), fail
             return False
@@ -164,7 +175,7 @@ def is_json_serializable_type(type_hint: Any) -> bool:  # noqa: PLR0912, PLR0911
 
 
 # This is a complex function, but it's fine, so we disable the Ruff checks.
-def generate_typehint_for_llm(type_hint: ParamType) -> str:  # pyright: ignore[reportExplicitAny] # noqa: C901, PLR0911, PLR0912
+def generate_typehint_for_llm(type_hint: ParamType) -> str:  # noqa: C901, PLR0911, PLR0912
     """Generate the type hint for the LLM.
 
     We use a few tricks and rules to make the generated type hint more 'human-
@@ -175,17 +186,23 @@ def generate_typehint_for_llm(type_hint: ParamType) -> str:  # pyright: ignore[r
 
     Returns:
         The type hint for the LLM.
+
+    Raises:
+        ValueError: If the type hint is such that `get_origin` yields None
+            and `get_args` yields a non-empty tuple. (Shouldn't happen.)
     """
     # Unpack some Annotated values
     type_hint_str: str = ""
+    origin = cast("ParamType", get_origin(type_hint))
+    args = cast("tuple[ParamType]", get_args(type_hint))
 
     # If the type hint is Annotated, we unpack it
-    if get_origin(type_hint) in AnnotatedPythonTypes:  # type: ignore[comparison-overlap]
+    if origin in AnnotatedPythonTypes:
         # new_args, devoid of the first string we find
         # we don't extract the string because it was done elsewhere.
-        new_args: list[Any] = []  # pyright: ignore[reportExplicitAny]
+        new_args: list[ParamType] = []
         found_first_string = False
-        for arg in get_args(type_hint):
+        for arg in args:
             if isinstance(arg, str) and not found_first_string:
                 found_first_string = True
             else:
@@ -203,33 +220,35 @@ def generate_typehint_for_llm(type_hint: ParamType) -> str:  # pyright: ignore[r
         )
 
     # If the type hint is a Union, we unpack it
-    if get_origin(type_hint) in {Union, UnionType}:  # pyright: ignore[reportDeprecated]
-        return " | ".join(
-            [generate_typehint_for_llm(arg) for arg in get_args(type_hint)]
-        )
+    if origin in {Union, UnionType}:  # pyright: ignore[reportDeprecated]
+        return " | ".join([generate_typehint_for_llm(arg) for arg in args])
 
     # If the type is a Literal, we unpack it but without unpack it recursively
-    if get_origin(type_hint) in {Literal, LiteralExt}:  # type: ignore[comparison-overlap]
+    if origin in {Literal, LiteralExt}:
         literal_values = [
-            str(arg) if not isinstance(arg, str) else f"'{arg}'"
-            for arg in get_args(type_hint)
+            str(arg) if not isinstance(arg, str) else f"'{arg}'" for arg in args
         ]
         return f"Literal[{', '.join(literal_values)}]"
 
     # If there otherwise are arguments in the type_hint, we recursively
     # generate the LLM hint
     if len(get_args(type_hint)) > 0:
-        type_hint_str = f"{get_origin(type_hint).__name__}["
+        if origin is None:  # pragma: no cover
+            msg = f"Origin is None for type hint {type_hint}"
+            msg += f" with args {args}"
+            raise ValueError(msg)
+        type_hint_str = f'{getattr(origin, "__name__", "")}['
         type_hint_str += ", ".join(
-            [generate_typehint_for_llm(arg) for arg in get_args(type_hint)]
+            [generate_typehint_for_llm(arg) for arg in args]
         )
         return type_hint_str + "]"
 
-    if isinstance(type_hint, list | tuple) and len(type_hint) > 0:  # pyright: ignore[reportUnknownArgumentType]
-        args_ = [generate_typehint_for_llm(arg) for arg in type_hint]  # pyright: ignore[reportUnknownVariableType]
+    if isinstance(type_hint, list | tuple):
+        type_hint = cast("list[ParamType]|tuple[ParamType]", type_hint)
+        args_ = [generate_typehint_for_llm(arg) for arg in type_hint]
         return f"[{", ".join(args_)}]"
 
-    type_hint_str = str(type_hint)  # pyright: ignore[reportUnknownArgumentType]
+    type_hint_str = str(type_hint)
 
     # If the type hint is a string, we add quotes around
     # NOTE: This is an issue with forwardRefs, which become quoted. I'm sure
@@ -240,14 +259,14 @@ def generate_typehint_for_llm(type_hint: ParamType) -> str:  # pyright: ignore[r
 
     # Unpack types belonging to Typing
     if (
-        getattr(type_hint, "__module__", None) == "typing"  # pyright: ignore[reportUnknownArgumentType]
+        getattr(type_hint, "__module__", None) == "typing"
         and "typing." in type_hint_str
     ):
         type_hint_str = type_hint_str.split("typing.")[1]
 
     # Remove the ugly <class '...'> from the string
     if type_hint_str.startswith("<class '") and type_hint_str.endswith("'>"):
-        type_hint_str = str(type_hint)[8:-2]  # pyright: ignore[reportUnknownArgumentType]
+        type_hint_str = str(type_hint)[8:-2]
 
     # If the type hint is None, we return "None"
     if type_hint_str == "NoneType":

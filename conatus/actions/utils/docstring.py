@@ -125,7 +125,7 @@ from collections import OrderedDict
 from collections.abc import Callable
 from inspect import Signature
 from logging import Logger, getLogger
-from typing import Any, Literal, cast
+from typing import TYPE_CHECKING, Literal, cast
 
 from _griffe.docstrings.models import (
     DocstringParameter,
@@ -134,16 +134,20 @@ from _griffe.docstrings.models import (
 )
 from _griffe.enumerations import DocstringSectionKind
 from _griffe.models import Docstring
-from _griffe.models import Object as GriffeObject
 
 from conatus.actions.utils._types import (
     DocstringParsingError,
     FunctionInfoFromDocstring,
     ParamInfoFromDocstring,
+    ParamType,
     ReturnInfoFromDocstring,
     get_annotation,
     get_default_value,
 )
+
+if TYPE_CHECKING:
+    from _griffe.models import Object as GriffeObject
+
 
 logger: Logger = getLogger("conatus")
 
@@ -151,7 +155,7 @@ DocstringStyle = Literal["google", "numpy", "sphinx"]
 
 
 def info_from_docstring(  # noqa: C901
-    func: Callable[..., Any],  # pyright: ignore[reportExplicitAny]
+    func: Callable[..., ParamType],
     sig: Signature,
     *,
     style: DocstringStyle | None = None,
@@ -203,11 +207,11 @@ def info_from_docstring(  # noqa: C901
                 msg = f"Expected a DocstringParameter, got {type(p)}"  # pyright: ignore[reportAny]
                 raise DocstringParsingError(msg)
             annotation = get_annotation(p)
-            default_value = get_default_value(p)  # pyright: ignore[reportAny]
+            default_value = get_default_value(p)
             params[p.name] = ParamInfoFromDocstring(
                 raw_type_hint=annotation,
                 description=p.description,
-                default_value=default_value,  # pyright: ignore[reportAny]
+                default_value=default_value,
             )
 
     main_desc = ""
