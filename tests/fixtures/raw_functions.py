@@ -2083,6 +2083,24 @@ class ProductTypedDict(TypedDict):
     sku: str
 
 
+class Attributes(TypedDict):
+    price: float
+    quantity: int
+    nothing: None  # To test None type hint
+
+
+class PartiallyUntypedAttributes(TypedDict):
+    price: float
+    quantity: int
+    extra: list  # to test untyped list
+    untyped: Any  # to test untyped Any
+
+
+class NestedProductTypedDict(TypedDict):
+    sku: str
+    attributes: NotRequired[Attributes]
+
+
 # Function with no arguments
 def get_default_config() -> Configuration:
     """Get the default configuration.
@@ -2385,6 +2403,39 @@ validation_create_product = OrderedDict(
     ),
 )
 
+
+def write_product_to_db(product: Product) -> None:
+    """Write a product to the database.
+
+    Args:
+        product: Product instance to write
+    """
+
+
+default_product = NestedProductTypedDict(
+    sku="AB123456",
+    attributes={"price": 99.99, "quantity": 100, "nothing": None},
+)
+
+
+def write_nested_product_to_db(
+    product: NestedProductTypedDict = default_product,
+) -> None:
+    """Write a product to the database.
+    Args:
+        product: Product instance to write
+    """
+
+
+def write_nested_untyped_product_to_db(
+    product: PartiallyUntypedAttributes,
+) -> None:
+    """Write a product to the database.
+    Args:
+        product: Product instance to write
+    """
+
+
 all_functions = [
     simple_func_0,
     calculate_score,
@@ -2407,6 +2458,9 @@ all_functions = [
     process_coordinates,
     update_user_settings,
     create_product,
+    write_product_to_db,
+    write_nested_product_to_db,
+    write_nested_untyped_product_to_db,
 ]
 
 # TODO(lemeb): More test cases, including:
