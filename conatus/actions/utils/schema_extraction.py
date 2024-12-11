@@ -452,6 +452,7 @@ def generate_pydantic_json_schema_model(
     to_pass_to_create_model: dict[str, tuple[type, FieldInfo]] = {}
     for name, param in function_info.parameters.items():
         desc: str = param.description or NO_DESC
+        default_value = param.default_value
         if param.json_serializable:
             annotation = param.type_hint
             enhanced_annotation = get_enhanced_annotation(
@@ -475,20 +476,21 @@ def generate_pydantic_json_schema_model(
                 " For your convenience, we have filtered compatible variables."
                 f" Choose among the following: {variables}"
             )
+            default_value = str(default_value) if default_value else None
 
         to_pass_to_create_model[name] = (
             cast("type", enhanced_annotation),
             cast(
                 "FieldInfo",
-                Field(param.default_value, description=desc),
+                Field(default_value, description=desc),
             ),
         )
-
     return cast(
         "ModelMetaclass",
         create_model(  # type: ignore[call-overload] # pyright: ignore[reportCallIssue]
             f"{function_info.fn_name}JSONSchema",
             __config__=cfg_all_types,
+            __doc__=function_info.description,
             **to_pass_to_create_model,  # pyright: ignore[reportArgumentType]
         ),
     )
@@ -541,6 +543,7 @@ def generate_pydantic_models(
         create_model(  # type: ignore[call-overload] # pyright: ignore[reportCallIssue]
             f"{function_info.fn_name}InputModel",
             __config__=cfg_all_types,
+            __doc__=function_info.description,
             **to_pass_to_create_model,  # pyright: ignore[reportArgumentType]
         ),
     )
