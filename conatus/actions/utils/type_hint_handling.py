@@ -16,6 +16,7 @@ from typing import (  # noqa: UP035
     List,  # pyright: ignore[reportDeprecated]
     Literal,
     NotRequired,
+    Required,
     Tuple,  # pyright: ignore[reportDeprecated]
     Union,  # pyright: ignore[reportDeprecated]
     cast,
@@ -59,7 +60,7 @@ def is_json_serializable_type(type_hint: ParamType) -> bool:  # noqa: PLR0912, P
 
     Raises:
         ValueError: If the type hint is a `dict` or `Mapping` without at least
-            two args.
+            two args. (Shouldn't happen.)
     """
     # Base JSON-compatible scalar types
     json_scalars = {int, float, str, bool, type(None)}
@@ -88,7 +89,9 @@ def is_json_serializable_type(type_hint: ParamType) -> bool:  # noqa: PLR0912, P
             except PydanticInvalidForJsonSchema:
                 return False
             return True
-    except (TypeError, AttributeError):
+    # This is a catch-all for cases where we can't access __mro__ or json_schema
+    # but it shoudn't happen in practice.
+    except (TypeError, AttributeError):  # pragma: no cover
         pass
 
     if is_typeddict(type_hint):
@@ -118,7 +121,7 @@ def is_json_serializable_type(type_hint: ParamType) -> bool:  # noqa: PLR0912, P
             pass
         return type_hint in json_scalars
 
-    if origin is NotRequired:
+    if origin in {Required, NotRequired}:
         return is_json_serializable_type(args[0])
 
     # Handle Union and Optional
@@ -153,7 +156,8 @@ def is_json_serializable_type(type_hint: ParamType) -> bool:  # noqa: PLR0912, P
     if origin in {dict, Dict, Mapping}:  # noqa: UP006 # pyright: ignore[reportDeprecated]
         # Mappings must have a JSON-serializable key type (typically str)
         # and a JSON-serializable value type
-        if len(args) < 2:  # noqa: PLR2004
+        # If it's a dict, we need at least two args. This below will not happen.
+        if len(args) < 2:  # noqa: PLR2004 # pragma: no cover
             msg = f"Expected 2 arguments for {origin}, got {args}"
             raise ValueError(msg)
         key_type, val_type = args[0], args[1]

@@ -9,6 +9,7 @@ from typing import (
     Final,
     Literal,
     NotRequired,
+    Required,
 )
 
 import pytest
@@ -80,6 +81,14 @@ def test_dict_with_weird_key_type_for_json_serialization() -> None:
 
 def test_bare_annotated_for_json_serialization() -> None:
     assert not is_json_serializable_type(Annotated)
+
+
+def test_required_type_for_json_serialization() -> None:
+    assert is_json_serializable_type(Required[int])
+
+
+def test_notrequired_type_for_json_serialization() -> None:
+    assert is_json_serializable_type(NotRequired[str])
 
 
 def test_param_kind_str() -> None:
