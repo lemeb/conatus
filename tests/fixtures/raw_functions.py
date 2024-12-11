@@ -31,7 +31,7 @@ from typing import (
 import numpy as np
 import pandas as pd
 from pandas import DataFrame
-from pydantic import BaseModel, Field, PositiveInt, constr
+from pydantic import BaseModel, Field, PositiveInt, SkipValidation, constr
 
 from conatus.actions.utils._types import (
     FunctionInfo,
@@ -1980,9 +1980,9 @@ validation_ambiguous_none = OrderedDict(
 
 
 def variadic_generic_function(  # type: ignore[empty-body]
-    x: tuple[Unpack[Ts], ...],  # type: ignore[valid-type] # pyright: ignore[reportInvalidTypeForm]
+    x: Annotated[tuple[Unpack[Ts], ...], SkipValidation],  # type: ignore[valid-type] # pyright: ignore[reportInvalidTypeForm]
     y: tuple[*Ts, ...],  # type: ignore[valid-type] # pyright: ignore[reportInvalidTypeForm]
-) -> tuple[Unpack[Ts], ...]:  # type: ignore[valid-type] # pyright: ignore[reportInvalidTypeForm] reportReturnType]
+) -> Annotated[tuple[Unpack[Ts], ...], SkipValidation]:  # type: ignore[valid-type] # pyright: ignore[reportInvalidTypeForm] reportReturnType]
     """Process tuples with variable types.
 
     :param z: First tuple parameter (wrong parameter name)
@@ -2003,7 +2003,7 @@ validation_variadic_generic_function = OrderedDict(
         parameters=OrderedDict(
             x=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
-                raw_type_hint=tuple[Unpack[Ts], ...],  # type: ignore[valid-type] # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]
+                raw_type_hint=Annotated[tuple[Unpack[Ts], ...], SkipValidation],  # type: ignore[valid-type] # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]
                 description=None,
                 default_value=...,
                 is_required=True,
@@ -2019,7 +2019,7 @@ validation_variadic_generic_function = OrderedDict(
             ),
         ),
         returns=ReturnInfoFromSignature(
-            raw_type_hint=tuple[Unpack[Ts], ...],  # type: ignore[valid-type]  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]
+            raw_type_hint=Annotated[tuple[Unpack[Ts], ...], SkipValidation],  # type: ignore[valid-type]  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]
             description=None,
         ),
     ),
