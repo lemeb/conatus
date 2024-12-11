@@ -1,6 +1,5 @@
 """Utilities to extract schema information from a function."""
 
-import logging
 from collections import OrderedDict
 from enum import StrEnum
 from inspect import Signature, signature
@@ -42,11 +41,11 @@ from conatus.actions.utils.type_hint_handling import (
     generate_typehint_for_llm,
     is_json_serializable_type,
 )
+from conatus.utils.logger import logger
 
 if TYPE_CHECKING:
     from pydantic.fields import FieldInfo
 
-logger = logging.getLogger("conatus")
 
 # Default values
 NO_DESC = "<No description>"
