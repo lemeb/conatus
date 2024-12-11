@@ -9,26 +9,52 @@ from typing import (
     cast,
     get_args,
     get_origin,
+    overload,
 )
 
+from openai.types.shared_params.function_definition import FunctionDefinition
 from pydantic._internal._model_construction import ModelMetaclass
 from pydantic.fields import Field
 from pydantic.main import create_model
 
 from conatus.actions.utils._types import (
+    AnyOfOpenAIStrictJSON,
+    AnyOfPydanticJSON,
+    AnyPydanticJSON,
+    ArrayOpenAIStrictJSON,
+    ArrayPydanticJSON,
+    BooleanOpenAIStrictJSON,
+    BooleanPydanticJSON,
     FunctionInfo,
     FunctionInfoFromDocstring,
     FunctionInfoFromSignature,
     FunctionPydanticModels,
     FunctionType,
+    NullOpenAIStrictJSON,
+    NullPydanticJSON,
+    NumberOpenAIStrictJSON,
+    NumberPydanticJSON,
+    ObjectOpenAIStrictJSON,
+    ObjectPydanticJSON,
+    OpenAIJSONSchema,
+    OpenAIJSONSchemaParameters,
+    OpenAIJSONStrictSchema,
+    OpenAIJSONStrictSchemaParameters,
     ParamInfo,
     ParamInfoFromDocstring,
     ParamInfoFromSignature,
     ParamKind,
     ParamType,
+    PropertyOpenAIStrictJSON,
+    PropertyPydanticJSON,
+    PydanticJSONSchema,
+    RefOpenAIStrictJSON,
+    RefPydanticJSON,
     ReturnInfo,
     ReturnInfoFromDocstring,
     ReturnInfoFromSignature,
+    StringOpenAIStrictJSON,
+    StringPydanticJSON,
     TypeOfType,
     cfg_all_types,
     get_annotation,
@@ -558,4 +584,342 @@ def generate_pydantic_models(
         input_model=input_model,
         output_model=output_model,
         json_schema=json_schema,
+    )
+
+
+@overload
+def cast_strict_prop(
+    jsc: AnyOfPydanticJSON, key_reference: list[str]
+) -> tuple[AnyOfOpenAIStrictJSON, list[str]]: ...
+
+
+@overload
+def cast_strict_prop(
+    jsc: AnyPydanticJSON, key_reference: list[str]
+) -> tuple[AnyPydanticJSON, list[str]]: ...
+
+
+@overload
+def cast_strict_prop(
+    jsc: RefPydanticJSON, key_reference: list[str]
+) -> tuple[RefOpenAIStrictJSON, list[str]]: ...
+
+
+@overload
+def cast_strict_prop(
+    jsc: StringPydanticJSON, key_reference: list[str]
+) -> tuple[StringOpenAIStrictJSON, list[str]]: ...
+
+
+@overload
+def cast_strict_prop(
+    jsc: ObjectPydanticJSON, key_reference: list[str]
+) -> tuple[ObjectOpenAIStrictJSON, list[str]]: ...
+
+
+@overload
+def cast_strict_prop(
+    jsc: ArrayPydanticJSON, key_reference: list[str]
+) -> tuple[ArrayOpenAIStrictJSON, list[str]]: ...
+
+
+@overload
+def cast_strict_prop(
+    jsc: NumberPydanticJSON, key_reference: list[str]
+) -> tuple[NumberOpenAIStrictJSON, list[str]]: ...
+
+
+@overload
+def cast_strict_prop(
+    jsc: BooleanPydanticJSON, key_reference: list[str]
+) -> tuple[BooleanOpenAIStrictJSON, list[str]]: ...
+
+
+@overload
+def cast_strict_prop(
+    jsc: NullPydanticJSON, key_reference: list[str]
+) -> tuple[NullOpenAIStrictJSON, list[str]]: ...
+
+
+def cast_strict_prop(  # noqa: C901, PLR0911, PLR0912, PLR0915
+    jsc: PropertyPydanticJSON, key_reference: list[str]
+) -> tuple[PropertyOpenAIStrictJSON, list[str]]:
+    """Cast a Pydantic JSON schema to a strict OpenAI-compatible one.
+
+    Args:
+        jsc: The Pydantic JSON schema.
+        key_reference: The key reference.
+
+    Returns:
+        The OpenAI-compatible JSON schema and any errors.
+    """
+    errors: list[str] = []
+    desc = jsc.description or NO_DESC
+    if getattr(jsc, "default", None):
+        desc += f" -- Default: {getattr(jsc, "default", None)}"
+
+    match jsc:
+        case AnyPydanticJSON():
+            msg = "Missing 'type', '$ref', or 'anyOf' in "
+            msg += f"{'.'.join(key_reference)}"
+            msg += " This likely means you didn't specify a type."
+            return jsc, [msg]
+
+        case RefPydanticJSON():
+            return RefOpenAIStrictJSON(**{"$ref": jsc.ref}), errors
+
+        case AnyOfPydanticJSON():
+            any_of_res = [
+                cast_strict_prop(sub_jsc, [*key_reference, f"anyOf[{i}]"])
+                for i, sub_jsc in enumerate(jsc.any_of)
+            ]
+            any_of = [res[0] for res in any_of_res]
+            err_delta = [err for res in any_of_res for err in res[1]]
+            errors.extend(err_delta)
+            if jsc.default is not None and not any(
+                isinstance(element, NullOpenAIStrictJSON) for element in any_of
+            ):
+                any_of.append(NullOpenAIStrictJSON(type="null"))
+            return AnyOfOpenAIStrictJSON(
+                anyOf=any_of,
+                title=jsc.title,
+                description=desc,
+            ), errors
+
+        case StringPydanticJSON():
+            if jsc.format:
+                desc += f" -- Format: {jsc.format}"
+            if jsc.pattern:
+                desc += f" -- Pattern: {jsc.pattern}"
+            if jsc.min_length or jsc.max_length:
+                desc += f" -- Length: {jsc.min_length or 0} to "
+                desc += f"{jsc.max_length or 'infinity'}"
+            return StringOpenAIStrictJSON(
+                title=jsc.title,
+                description=desc,
+                enum=jsc.enum,
+                type="string" if jsc.default is None else ("string", "null"),
+            ), errors
+
+        case ObjectPydanticJSON():
+            properties: dict[str, PropertyOpenAIStrictJSON] = {}
+            # Because Pydantic is relatively aggressive with 'defs', you
+            # generally don't see nested properties. So this is fallback.
+            if (
+                isinstance(jsc.properties, dict) and len(jsc.properties) > 0
+            ):  # pragma: no cover
+                for arg_name, sub_jsc in jsc.properties.items():
+                    properties[arg_name], err_delta = cast_strict_prop(
+                        sub_jsc, [*key_reference, "properties", arg_name]
+                    )
+                    errors.extend(err_delta)
+            else:
+                msg = f"Empty 'properties' in {'.'.join(key_reference)}."
+                msg += " This means you expect a dict with unspecified keys."
+                msg += " But in strict mode, the LLM will return '{}'."
+                errors.append(msg)
+                properties = {}
+            return ObjectOpenAIStrictJSON(
+                title=jsc.title,
+                description=desc,
+                type="object" if jsc.default is None else ("object", "null"),
+                properties=properties,
+                required=list(properties.keys()),
+                additionalProperties=False,
+            ), errors
+
+        case ArrayPydanticJSON():
+            if jsc.unique_items:
+                desc += " -- Items NEED to be distinct. NO DUPLICATES."
+            if jsc.max_items or jsc.min_items:
+                desc += f" -- Number of items: {jsc.min_items or 0}"
+                desc += f" to {jsc.max_items or "infinity"}"
+            if isinstance(jsc.items, AnyPydanticJSON) and jsc.prefix_items:
+                jsc.items = AnyOfPydanticJSON(anyOf=jsc.prefix_items)
+            items, err_delta = cast_strict_prop(
+                jsc.items, [*key_reference, "items"]
+            )
+            errors.extend(err_delta)
+            return ArrayOpenAIStrictJSON(
+                title=jsc.title,
+                description=desc,
+                items=items,
+                type="array" if jsc.default is None else ("array", "null"),
+            ), errors
+
+        case NumberPydanticJSON():
+            display_range = any(
+                [
+                    jsc.minimum,
+                    jsc.maximum,
+                    jsc.exclusive_maximum,
+                    jsc.exclusive_minimum,
+                ]
+            )
+            if display_range:
+                desc += " -- Range: "
+                desc += f"{jsc.minimum or jsc.exclusive_minimum or 0} to "
+                desc += f"{jsc.maximum or jsc.exclusive_maximum or 'infinity'}"
+            return NumberOpenAIStrictJSON(
+                title=jsc.title,
+                description=desc,
+                enum=jsc.enum,
+                type="number" if jsc.default is None else ("number", "null"),
+            ), errors
+
+        case BooleanPydanticJSON():
+            desc = jsc.description or NO_DESC
+            return BooleanOpenAIStrictJSON(
+                title=jsc.title,
+                description=desc,
+                type="boolean" if jsc.default is None else ("boolean", "null"),
+            ), errors
+
+        # Should be comprehensive pattern matching
+        case NullPydanticJSON():  # pragma: no branch
+            return NullOpenAIStrictJSON(
+                title=jsc.title,
+                description=desc,
+                type="null",
+            ), errors
+
+
+CAST_STRICT_ERR_MSG = """😰 Incorrect schema for strict mode.
+Schema: """
+
+
+def cast_strict_mode(oai_jsc: OpenAIJSONSchema) -> OpenAIJSONStrictSchema:  # noqa: C901
+    """Cast the OpenAI JSON schema to strict mode.
+
+    Args:
+        oai_jsc: The OpenAI JSON schema.
+
+    Returns:
+        The OpenAI JSON schema in strict mode.
+
+    Raises:
+        ValueError: If the schema is incorrect.
+    """
+    errors: list[str] = []
+    props = oai_jsc.parameters.properties
+    defs = oai_jsc.parameters.defs
+
+    new_props: dict[str, PropertyOpenAIStrictJSON] = {}
+    for arg, arg_schema in props.items():
+        # Process the properties
+        new_props[arg], err_delta = cast_strict_prop(
+            arg_schema, ["properties", arg]
+        )
+        errors.extend(err_delta)
+
+    new_defs: dict[str, PropertyOpenAIStrictJSON] = {}
+    oai_strict_jsc = OpenAIJSONStrictSchema(
+        name=oai_jsc.name,
+        description=oai_jsc.description,
+        strict=True,
+        parameters=OpenAIJSONStrictSchemaParameters(
+            properties=new_props,
+            required=list(new_props.keys()),
+            additionalProperties=False,
+            type="object",
+            **{"$defs": None},
+        ),
+    )
+    if not defs:
+        if errors:
+            msg = CAST_STRICT_ERR_MSG + str(oai_jsc) + "\n"
+            msg += "\n".join(errors)
+            logger.exception(msg)
+            raise ValueError(msg)
+        return oai_strict_jsc
+
+    for arg_schema in props.values():
+        # Transfer the description and title to the ref
+        if (
+            isinstance(arg_schema, RefPydanticJSON)
+            and defs
+            and ((arg_schema_ref := arg_schema.ref.split("/")[-1]) in defs)
+        ):
+            defs[arg_schema_ref].description = arg_schema.description
+            defs[arg_schema_ref].title = arg_schema.title
+    for def_key, def_ in defs.items():
+        desc = def_.description or NO_DESC
+        # Doesn't seem like there's ever a default for $defs, but keeping
+        # this in case.
+        if getattr(def_, "default", None):  # pragma: no cover
+            desc += f" -- Default: {getattr(def_, "default", None)}"
+        if isinstance(def_, ObjectPydanticJSON) and def_.properties:
+            new_def_prop_dict: dict[str, PropertyOpenAIStrictJSON] = {}
+            if isinstance(def_.properties, AnyPydanticJSON):
+                msg = f"Empty 'properties' in '$defs.{def_key}'."
+                msg += " This means you expect a dict with unspecified keys."
+                msg += " But in strict mode, the LLM will return '{}'."
+                errors.append(msg)
+                continue
+            for arg, arg_schema in def_.properties.items():
+                new_def_prop_dict[arg], err_delta = cast_strict_prop(
+                    arg_schema, ["$defs", def_key, "properties", arg]
+                )
+                errors.extend(err_delta)
+            new_defs[def_key] = ObjectOpenAIStrictJSON(
+                title=def_.title,
+                description=def_.description,
+                type="object",
+                properties=new_def_prop_dict,
+                required=list(new_def_prop_dict.keys()),
+                additionalProperties=False,
+            )
+        else:
+            new_defs[def_key], err_delta = cast_strict_prop(
+                def_, ["$defs", def_key]
+            )
+
+    if errors:
+        msg = CAST_STRICT_ERR_MSG + str(oai_jsc) + "\n"
+        msg += "\n".join(errors)
+        logger.exception(msg)
+        raise ValueError(msg)
+
+    oai_strict_jsc.parameters.defs = new_defs
+    return oai_strict_jsc
+
+
+def generate_openai_json_schema(
+    pydantic_models: FunctionPydanticModels,
+    *,
+    strict_mode: bool = False,
+) -> FunctionDefinition:
+    """Transform the Pydantic JSON Schema into an OpenAI-compatible one.
+
+    Args:
+        pydantic_models: The Pydantic models representing the function's inputs.
+        strict_mode: Whether to generate the schema in strict mode.
+
+    Returns:
+        The OpenAI-compatible JSON schema.
+    """
+    # Validation of the Pydantic model before the transformation to a dict
+    pyd_jsc = PydanticJSONSchema(
+        **pydantic_models.json_schema.model_json_schema()  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownArgumentType]
+    )
+    desc = pyd_jsc.description or NO_DESC
+    name = pyd_jsc.title.split("JSONSchema")[0]
+
+    oai_jsc = OpenAIJSONSchema(
+        name=name,
+        description=desc,
+        parameters=OpenAIJSONSchemaParameters(
+            **pyd_jsc.model_dump(by_alias=True)  # pyright: ignore[reportAny]
+        ),
+    )
+
+    return cast(  # pyright: ignore[reportInvalidCast]
+        "FunctionDefinition",
+        (
+            cast_strict_mode(oai_jsc).model_dump(
+                by_alias=True, exclude_none=True
+            )
+            if strict_mode
+            else oai_jsc.model_dump(by_alias=True, exclude_none=True)
+        ),
     )
