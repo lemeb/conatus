@@ -26,7 +26,9 @@ from typing import Annotated as AnnotatedExt
 from _griffe.docstrings.models import DocstringParameter
 from pydantic._internal._model_construction import ModelMetaclass
 from pydantic.config import ConfigDict
+from pydantic.fields import Field
 from pydantic.main import BaseModel
+from pydantic.types import Discriminator, Tag
 
 from conatus.utils.printshop import blue, green, grey
 
@@ -553,3 +555,153 @@ class FunctionPydanticModels:
 
     input_model: ModelMetaclass
     output_model: ModelMetaclass | None
+    json_schema: ModelMetaclass
+
+
+# Pydantic JSON Schema types
+
+JSONPrimitives = str | int | float | bool | None
+JSONLevel1 = JSONPrimitives | dict[str, JSONPrimitives] | list[JSONPrimitives]
+JSONLevel2 = JSONPrimitives | dict[str, JSONLevel1] | list[JSONLevel1]
+JSONLevel3 = JSONPrimitives | dict[str, JSONLevel2] | list[JSONLevel2]
+ConstJSONSchema = JSONPrimitives | dict[str, JSONLevel3] | list[JSONLevel3]
+
+
+class NoExtraBaseModel(BaseModel):
+    model_config = ConfigDict(extra="forbid")  # pyright: ignore[reportUnannotatedClassAttribute]
+
+
+class PropertyAnyPydJSONSchema(NoExtraBaseModel):
+    title: str | None = None
+    description: str | None = None
+
+
+class PropertyStringPydJSONSchema(NoExtraBaseModel):
+    title: str | None = None
+    description: str | None = None
+    enum: list[str] | None = None
+    default: str | None = None
+    format: str | None = None
+    type_: Literal["string"] = Field(alias="type")
+
+
+class PropertyNumberPydJSONSchema(NoExtraBaseModel):
+    title: str | None = None
+    description: str | None = None
+    enum: list[int | float] | None = None
+    default: int | float | None = None
+    type_: Literal["number", "integer"] = Field(alias="type")
+
+
+class PropertyBooleanPydJSONSchema(NoExtraBaseModel):
+    description: str | None = None
+    title: str | None = None
+    type_: Literal["boolean"] = Field(alias="type")
+
+
+class PropertyPydDictJSONSchema(NoExtraBaseModel):
+    title: str | None = None
+    type_: Literal["object"] = Field(alias="type")
+    description: str | None = None
+    properties: (
+        dict[str, "PropertyPydJSONSchema"] | PropertyAnyPydJSONSchema | None
+    ) = Field(PropertyAnyPydJSONSchema())
+    additional_properties: "PropertyPydJSONSchema | bool | None" = Field(
+        None, alias="additionalProperties"
+    )
+    default: dict[str, ConstJSONSchema] | None = None
+    required: list[str] | None = None
+
+
+class PropertyArrayPydJSONSchema(NoExtraBaseModel):
+    title: str | None = None
+    description: str | None = None
+    items: "PropertyPydJSONSchema | None" = Field(PropertyAnyPydJSONSchema())
+    max_items: int | None = Field(None, alias="maxItems")
+    min_items: int | None = Field(None, alias="minItems")
+    prefix_items: list["PropertyPydJSONSchema"] | None = Field(
+        None, alias="prefixItems"
+    )
+    default: list[ConstJSONSchema] | None = None
+    unique_items: bool | None = Field(None, alias="uniqueItems")
+    type_: Literal["array"] = Field(alias="type")
+
+
+class PropertyNullPydJSONSchema(NoExtraBaseModel):
+    title: str | None = None
+    description: str | None = None
+    type_: Literal["null"] = Field(alias="type")
+
+
+PropertyPydConstJSONSchema = (
+    Annotated[PropertyStringPydJSONSchema, Tag("string")]
+    | Annotated[PropertyPydDictJSONSchema, Tag("object")]
+    | Annotated[PropertyArrayPydJSONSchema, Tag("array")]
+    | Annotated[PropertyNumberPydJSONSchema, Tag("number")]
+    | Annotated[PropertyNumberPydJSONSchema, Tag("integer")]
+    | Annotated[PropertyBooleanPydJSONSchema, Tag("boolean")]
+    | Annotated[PropertyNullPydJSONSchema, Tag("null")]
+    | Annotated[PropertyAnyPydJSONSchema, Tag("any")]
+)
+
+
+class PropertyRefPydJSONSchema(NoExtraBaseModel):
+    title: str | None = None
+    description: str | None = None
+    ref: str = Field(alias="$ref")
+    default: ConstJSONSchema | None = None
+
+
+class PropertyAnyOfPydJSONSchema(NoExtraBaseModel):
+    title: str | None = None
+    description: str | None = None
+    any_of: list[PropertyPydConstJSONSchema] = Field(alias="anyOf")
+    default: ConstJSONSchema | None = None
+
+
+def get_pyd_json_schema_type(v: dict[str, object] | BaseModel) -> str:
+    """Get the type of a PydJSONSchema object.
+
+    JSONSchema objects generally have a 'type' element associated with
+    them, but if they don't, it's generally a sign that they are a union
+    (`anyOf`) or a reference (`$ref`). This function helps Pydantic
+    determine which type of JSONSchema object it is.
+
+    For more information, see the [Pydantic documentation on unions and
+    discriminators](https://docs.pydantic.dev/2.10/concepts/unions/#discriminated-unions-with-callable-discriminator)
+
+    Args:
+        v (dict | BaseModel): The JSONSchema object.
+
+    Returns:
+        str: The tag of the Pydantic JSONSchema object.
+    """
+    if isinstance(v, dict):
+        if "anyOf" in v:
+            return "anyOf"
+        if "$ref" in v:
+            return "ref"
+        return str(v.get("type", "any"))
+
+    if getattr(v, "anyOf", None):
+        return "anyOf"
+    if getattr(v, "$ref", None):
+        return "ref"
+    return getattr(v, "type", "any")
+
+
+PropertyPydJSONSchema = Annotated[
+    Annotated[PropertyAnyOfPydJSONSchema, Tag("anyOf")]
+    | PropertyPydConstJSONSchema
+    | Annotated[PropertyRefPydJSONSchema, Tag("ref")],
+    Discriminator(get_pyd_json_schema_type),
+]
+
+
+class PydJSONSchema(NoExtraBaseModel):
+    properties: dict[str, PropertyPydJSONSchema]
+    required: list[str] | None = None
+    title: str
+    description: str | None = None
+    type_: str = Field(alias="type")
+    defs: dict[str, "PropertyPydJSONSchema"] | None = Field(None, alias="$defs")
