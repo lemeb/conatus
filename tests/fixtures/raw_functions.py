@@ -8,8 +8,6 @@ from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass, field
 from enum import Enum, auto
 from functools import partial
-
-# Cell 1: Imports and basic setup
 from typing import (
     Annotated,
     Any,
@@ -19,7 +17,9 @@ from typing import (
     Generic,
     Literal,
     NotRequired,
+    Optional,
     Protocol,
+    Required,
     TypedDict,
     TypeVar,
     TypeVarTuple,
@@ -31,7 +31,7 @@ from typing import (
 import numpy as np
 import pandas as pd
 from pandas import DataFrame
-from pydantic import PositiveInt, constr
+from pydantic import BaseModel, Field, PositiveInt, constr
 
 from conatus.actions.utils._types import (
     FunctionInfo,
@@ -1410,7 +1410,7 @@ validation_draw_shapes = OrderedDict(
 
 async def process_stream(
     data: AsyncIterator[bytes],
-    chunk_size: NotRequired[int] = 1024,  # type: ignore[valid-type] # pyright: ignore[reportInvalidTypeForm, reportArgumentType] # noqa: ARG001
+    chunk_size: Optional[int] = 1024,  # type: ignore[valid-type] # pyright: ignore[reportInvalidTypeForm, reportArgumentType] # noqa: ARG001, UP007
     *transforms: Callable[[bytes], bytes],
 ) -> AsyncIterator[str]:
     """Process a stream of bytes asynchronously.
@@ -1445,7 +1445,7 @@ validation_process_stream = OrderedDict(
             ),
             chunk_size=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
-                raw_type_hint=NotRequired[int],
+                raw_type_hint=Optional[int],  # noqa: UP007
                 description=None,
                 default_value=1024,
                 is_required=False,
@@ -1518,7 +1518,7 @@ validation_process_stream = OrderedDict(
                 json_serializable=False,
             ),
             chunk_size=ParamInfo(
-                type_hint=NotRequired[int],
+                type_hint=Optional[int],  # noqa: UP007
                 type_hint_for_llm="'int optional'",
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
                 description="Size of chunks to process at a time",
@@ -2050,6 +2050,341 @@ validation_variadic_generic_function = OrderedDict(
     ),
 )
 
+
+# TypedDict with Required and NotRequired fields
+class UserSettings(TypedDict):
+    username: Required[str]  # Must be provided
+    email: Required[str]  # Must be provided
+    age: NotRequired[int]  # Optional
+    preferences: NotRequired[dict[str, str]]  # Optional
+
+
+# Dataclass example
+@dataclass
+class Configuration:
+    name: str
+    version: float
+    enabled: bool = True
+    tags: list[str] = field(default_factory=list)
+
+
+# Pydantic model with validators
+class Product(BaseModel):
+    name: str = Field(..., min_length=1, max_length=100)
+    price: float = Field(..., gt=0, lt=1000000)
+    quantity: int = Field(..., ge=0, le=10000)
+    sku: str = Field(..., pattern=r"^[A-Z]{2}\d{6}$")
+
+
+class ProductTypedDict(TypedDict):
+    name: str
+    price: float
+    quantity: int
+    sku: str
+
+
+# Function with no arguments
+def get_default_config() -> Configuration:
+    """Get the default configuration.
+
+    Returns:
+        Configuration: Default configuration object
+    """
+    return Configuration(name="default", version=1.0)
+
+
+validation_get_default_config = OrderedDict(
+    function_info_from_sig=FunctionInfoFromSignature(
+        parameters=OrderedDict(),
+        returns=ReturnInfoFromSignature(
+            raw_type_hint=Configuration,
+            description=None,
+        ),
+    ),
+    function_info_from_ds=FunctionInfoFromDocstring(
+        description="Get the default configuration.",
+        parameters=OrderedDict(),
+        returns=[
+            ReturnInfoFromDocstring(
+                name="Configuration",
+                raw_type_hint=None,
+                description="Default configuration object",
+            ),
+        ],
+    ),
+    function_info=FunctionInfo(
+        fn_name="get_default_config",
+        description="Get the default configuration.",
+        parameters=OrderedDict(),
+        returns=ReturnInfo(
+            type_hint=Configuration,
+            type_hint_for_llm="tests.fixtures.raw_functions.Configuration",
+            description="Configuration: Default configuration object",
+        ),
+    ),
+)
+
+
+# Function with tuple type hints
+def process_coordinates(
+    points: tuple[float, float, float],
+    scale: tuple[float, float, float] = (1.0, 1.0, 1.0),
+) -> tuple[float, float, float]:
+    """Process 3D coordinates with scaling.
+
+    Args:
+        points: Tuple of (x, y, z) coordinates
+        scale: Scaling factors for each dimension
+
+    Returns:
+        tuple[float, float, float]: Scaled coordinates
+    """
+    return (points[0] * scale[0], points[1] * scale[1], points[2] * scale[2])
+
+
+validation_process_coordinates = OrderedDict(
+    function_info_from_sig=FunctionInfoFromSignature(
+        parameters=OrderedDict(
+            points=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=tuple[float, float, float],
+                description=None,
+                default_value=...,
+                is_required=True,
+                json_serializable=True,
+            ),
+            scale=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=tuple[float, float, float],
+                description=None,
+                default_value=(1.0, 1.0, 1.0),
+                is_required=False,
+                json_serializable=True,
+            ),
+        ),
+        returns=ReturnInfoFromSignature(
+            raw_type_hint=tuple[float, float, float],
+            description=None,
+        ),
+    ),
+    function_info_from_ds=FunctionInfoFromDocstring(
+        description="Process 3D coordinates with scaling.",
+        parameters=OrderedDict(
+            points=ParamInfoFromDocstring(
+                raw_type_hint=tuple[float, float, float],
+                description="Tuple of (x, y, z) coordinates",
+                default_value=...,
+            ),
+            scale=ParamInfoFromDocstring(
+                raw_type_hint=tuple[float, float, float],
+                description="Scaling factors for each dimension",
+                default_value=(1.0, 1.0, 1.0),
+            ),
+        ),
+        returns=[
+            ReturnInfoFromDocstring(
+                name="",
+                raw_type_hint=None,
+                description="tuple[float, float, float]: Scaled coordinates",
+            ),
+        ],
+    ),
+    function_info=FunctionInfo(
+        fn_name="process_coordinates",
+        description="Process 3D coordinates with scaling.",
+        parameters=OrderedDict(
+            points=ParamInfo(
+                type_hint=tuple[float, float, float],
+                type_hint_for_llm="tuple[float, float, float]",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description="Tuple of (x, y, z) coordinates",
+                default_value=...,
+                is_required=True,
+                json_serializable=True,
+            ),
+            scale=ParamInfo(
+                type_hint=tuple[float, float, float],
+                type_hint_for_llm="tuple[float, float, float]",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description="Scaling factors for each dimension",
+                default_value=(1.0, 1.0, 1.0),
+                is_required=False,
+                json_serializable=True,
+            ),
+        ),
+        returns=ReturnInfo(
+            type_hint=tuple[float, float, float],
+            type_hint_for_llm="tuple[float, float, float]",
+            description="tuple[float, float, float]: Scaled coordinates",
+        ),
+    ),
+)
+
+
+# Function using the TypedDict
+def update_user_settings(
+    current_settings: UserSettings, updates: dict[str, Any]
+) -> UserSettings:
+    """Update user settings with new values.
+
+    Args:
+        current_settings: Current user settings
+        updates: New values to apply
+
+    Returns:
+        UserSettings: Updated settings
+    """
+    return {**current_settings, **updates}
+
+
+validation_update_user_settings = OrderedDict(
+    function_info_from_sig=FunctionInfoFromSignature(
+        parameters=OrderedDict(
+            current_settings=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=UserSettings,
+                description=None,
+                default_value=...,
+                is_required=True,
+                json_serializable=True,
+            ),
+            updates=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=dict[str, Any],
+                description=None,
+                default_value=...,
+                is_required=True,
+                json_serializable=True,
+            ),
+        ),
+        returns=ReturnInfoFromSignature(
+            raw_type_hint=UserSettings,
+            description=None,
+        ),
+    ),
+    function_info_from_ds=FunctionInfoFromDocstring(
+        description="Update user settings with new values.",
+        parameters=OrderedDict(
+            current_settings=ParamInfoFromDocstring(
+                raw_type_hint=UserSettings,
+                description="Current user settings",
+                default_value=...,
+            ),
+            updates=ParamInfoFromDocstring(
+                raw_type_hint=dict[str, Any],
+                description="New values to apply",
+                default_value=...,
+            ),
+        ),
+        returns=[
+            ReturnInfoFromDocstring(
+                name="UserSettings",
+                raw_type_hint=None,
+                description="Updated settings",
+            ),
+        ],
+    ),
+    function_info=FunctionInfo(
+        fn_name="update_user_settings",
+        description="Update user settings with new values.",
+        parameters=OrderedDict(
+            current_settings=ParamInfo(
+                type_hint=UserSettings,
+                type_hint_for_llm="tests.fixtures.raw_functions.UserSettings",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description="Current user settings",
+                default_value=...,
+                is_required=True,
+                json_serializable=True,
+            ),
+            updates=ParamInfo(
+                type_hint=dict[str, Any],
+                type_hint_for_llm="dict[str, Any]",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description="New values to apply",
+                default_value=...,
+                is_required=True,
+                json_serializable=True,
+            ),
+        ),
+        returns=ReturnInfo(
+            type_hint=UserSettings,
+            type_hint_for_llm="tests.fixtures.raw_functions.UserSettings",
+            description="UserSettings: Updated settings",
+        ),
+    ),
+)
+
+
+# Function using the Pydantic model
+def create_product(product_data: ProductTypedDict) -> Product:
+    """Create a new product from data.
+
+    Args:
+        product_data: Raw product data
+
+    Returns:
+        Product: Validated product instance
+    """
+    return Product(**product_data)
+
+
+validation_create_product = OrderedDict(
+    function_info_from_sig=FunctionInfoFromSignature(
+        parameters=OrderedDict(
+            product_data=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=ProductTypedDict,
+                description=None,
+                default_value=...,
+                is_required=True,
+                json_serializable=True,
+            ),
+        ),
+        returns=ReturnInfoFromSignature(
+            raw_type_hint=Product,
+            description=None,
+        ),
+    ),
+    function_info_from_ds=FunctionInfoFromDocstring(
+        description="Create a new product from data.",
+        parameters=OrderedDict(
+            product_data=ParamInfoFromDocstring(
+                raw_type_hint=ProductTypedDict,
+                description="Raw product data",
+                default_value=...,
+            ),
+        ),
+        returns=[
+            ReturnInfoFromDocstring(
+                name="Product",
+                raw_type_hint=None,
+                description="Validated product instance",
+            ),
+        ],
+    ),
+    function_info=FunctionInfo(
+        fn_name="create_product",
+        description="Create a new product from data.",
+        parameters=OrderedDict(
+            product_data=ParamInfo(
+                type_hint=ProductTypedDict,
+                type_hint_for_llm="tests.fixtures.raw_functions.ProductTypedDict",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description="Raw product data",
+                default_value=...,
+                is_required=True,
+                json_serializable=True,
+            ),
+        ),
+        returns=ReturnInfo(
+            type_hint=Product,
+            type_hint_for_llm="tests.fixtures.raw_functions.Product",
+            description="Product: Validated product instance",
+        ),
+    ),
+)
+
 all_functions = [
     simple_func_0,
     calculate_score,
@@ -2068,4 +2403,16 @@ all_functions = [
     process_tree,
     ambiguous_none,
     variadic_generic_function,
+    get_default_config,
+    process_coordinates,
+    update_user_settings,
+    create_product,
 ]
+
+# TODO(lemeb): More test cases, including:
+# * A TypedDict (with NotRequired, Required, etc.)
+# * A dataclass
+# * A function that doesn't take any arguments
+# * A tuple!
+# * A BaseModel with things like `gt`, `lt`, etc.
+# CTUS-44
