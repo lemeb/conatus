@@ -2,6 +2,7 @@
 
 import logging
 from collections import OrderedDict
+from enum import StrEnum
 from inspect import Signature, signature
 from typing import (
     TYPE_CHECKING,
@@ -11,6 +12,7 @@ from typing import (
     get_origin,
 )
 
+from pydantic._internal._model_construction import ModelMetaclass
 from pydantic.fields import Field
 from pydantic.main import create_model
 
@@ -42,7 +44,6 @@ from conatus.actions.utils.type_hint_handling import (
 )
 
 if TYPE_CHECKING:
-    from pydantic._internal._model_construction import ModelMetaclass
     from pydantic.fields import FieldInfo
 
 logger = logging.getLogger("conatus")
@@ -422,6 +423,78 @@ def get_enhanced_annotation(
     return cast("type", annotation)
 
 
+def generate_pydantic_json_schema_model(
+    function_info: FunctionInfo,
+    compatible_variables: dict[str, list[str]] | None = None,
+) -> ModelMetaclass:
+    """Generate the Pydantic model representing the function's JSON schema.
+
+    Unlike the action's `input_model`, which is used to validate the inputs
+    and outputs of the action function, the `json_schema_model` is used to
+    display the JSON schema of the action function in the LLM. The main
+    difference here is arguments whose types are not JSON serializable are
+    converted to string references; the role of the LLM is to choose
+    among the runtime variables that are compatible with the argument in
+    question.
+
+    This function is called when the `Action` is being created. It is also
+    called after each LLM step, to update the JSON schema model with the
+    latest compatible variables. The variables need to be passed to this
+    function; otherwise, the `enum`s will be filled with test values.
+
+    Args:
+        function_info: The schema of the function.
+        compatible_variables: The variables that are compatible with the
+            function's arguments; of the format `{arg_name: [var_name]}`.
+
+    Returns:
+        The Pydantic model representing the function's JSON schema.
+    """
+    to_pass_to_create_model: dict[str, tuple[type, FieldInfo]] = {}
+    for name, param in function_info.parameters.items():
+        desc: str = param.description or NO_DESC
+        if param.json_serializable:
+            annotation = param.type_hint
+            enhanced_annotation = get_enhanced_annotation(
+                annotation,
+                param.kind,
+            )
+        # Substitute non-JSON-serializable types with string enums
+        else:
+            enum_name = f"{name}_possible_variables"
+            variables = (
+                compatible_variables[name]
+                if compatible_variables
+                else ["test_var0"]
+            )
+            var_enum = StrEnum(enum_name, variables)  # type: ignore[misc]
+            enhanced_annotation = var_enum
+            desc += (
+                " -- INTERNAL NOTE: You are passing a variable by reference."
+                "You MUST pass a string that matches the name of the variable."
+                f" The variable is of type '{param.type_hint_for_llm}'"
+                " For your convenience, we have filtered compatible variables."
+                f" Choose among the following: {variables}"
+            )
+
+        to_pass_to_create_model[name] = (
+            cast("type", enhanced_annotation),
+            cast(
+                "FieldInfo",
+                Field(param.default_value, description=desc),
+            ),
+        )
+
+    return cast(
+        "ModelMetaclass",
+        create_model(  # type: ignore[call-overload] # pyright: ignore[reportCallIssue]
+            f"{function_info.fn_name}JSONSchema",
+            __config__=cfg_all_types,
+            **to_pass_to_create_model,  # pyright: ignore[reportArgumentType]
+        ),
+    )
+
+
 def generate_pydantic_models(
     function_info: FunctionInfo, func: FunctionType
 ) -> FunctionPydanticModels:
@@ -473,10 +546,14 @@ def generate_pydantic_models(
         ),
     )
 
+    json_schema = generate_pydantic_json_schema_model(function_info)
+
     _ = input_model.model_rebuild(_types_namespace=func.__globals__)  # type: ignore[attr-defined]  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType, reportAttributeAccessIssue]
+    _ = json_schema.model_rebuild(_types_namespace=func.__globals__)  # type: ignore[attr-defined] # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType,  reportAttributeAccessIssue]
     if output_model:
         _ = output_model.model_rebuild(_types_namespace=func.__globals__)
     return FunctionPydanticModels(
         input_model=input_model,
         output_model=output_model,
+        json_schema=json_schema,
     )
