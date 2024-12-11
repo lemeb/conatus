@@ -14,7 +14,7 @@ from conatus.utils.logger import (
 
 
 @pytest.fixture
-def reset_logger():  # noqa: ANN201
+def reset_logger():  # type: ignore[no-untyped-def] # noqa: ANN201
     """Reset logger state between tests."""
     logger = logging.getLogger(LOGGER_NAME)
     old_handlers = logger.handlers[:]
