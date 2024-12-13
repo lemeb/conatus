@@ -80,8 +80,8 @@ nav:
   - Create a custom Executor: tutorials/executor.md
 - API:
   - API Reference Home: api/index.md
-  - Action: api/action.md
-  - Action (WIP): api/actionv3.md
+  - Action (Legacy): api/actionv1.md
+  - Action (WIP): api/action.md
   - Action utils: api/action_utils.md
   - Browser: api/browser/browser.md
   - Browser internals:

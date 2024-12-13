@@ -4,7 +4,7 @@ import pytest
 from pydantic import ValidationError
 from pydantic.main import BaseModel
 
-from conatus.actions.action import BaseAction, make_action
+from conatus.actions.actionv1 import BaseAction, make_action
 from conatus.actions.param import ActionIn, ActionOut, ActionParam
 from conatus.utils.errors import ActionParamValidationError
 
