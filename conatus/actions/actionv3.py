@@ -1,10 +1,13 @@
 """`Action` class."""
 
+import copy
 from typing import (  # noqa: UP035
     Any,
     Callable,
+    Generic,
     ParamSpec,
     TypeVar,
+    cast,
     overload,
 )
 
@@ -241,6 +244,75 @@ class ActionBlueprint(type):
 X = TypeVar("X", bound="Action")
 
 Y = TypeVar("Y")
+
+
+class WithConfigDescriptor(Generic[Y]):
+    """Descriptor to set configuration attributes on the class.
+
+    This is not meant to be used directly, but through the `with_config`
+    attribute of the `Action` class.
+    """
+
+    @overload
+    def __get__(
+        self, instance: None, owner: type[Y]
+    ) -> Callable[..., type[Y]]: ...
+
+    @overload
+    def __get__(self, instance: Y, owner: type[Y]) -> Callable[..., Y]: ...
+
+    def __get__(
+        self, instance: Y | None, owner: type[Y]
+    ) -> Callable[..., Y | type[Y]]:
+        """Get the configuration attributes of the class.
+
+        This method is called when the `with_config` attribute is accessed
+        on the class or on an instance of the class. It returns
+        a function that will set the configuration attributes on the class
+        or on the instance.
+
+        Args:
+            instance: The instance of the class, or None if
+                accessed on the class.
+            owner: The class itself.
+
+        Returns:
+            A function that will set the configuration attributes on the
+            class or on the instance.
+        """
+
+        # TODO(lemeb): Make ActionConfig an actual typed parameter to
+        # constrain user behavior
+        # CTUS-43
+        # Returned when accessed via class: Action.with_config(...)
+        def class_with_config(**kwargs: Any) -> type[Y]:  # pyright: ignore[reportExplicitAny, reportAny] # noqa: ANN401
+            if "inplace" in kwargs and kwargs["inplace"] is True:
+                for k, v in kwargs.items():  # pyright: ignore[reportAny]
+                    setattr(owner, k, v)
+                return owner
+            return cast(
+                "type[Y]",
+                type(
+                    owner.__name__,
+                    (owner,),
+                    {**owner.__dict__, **kwargs},
+                ),
+            )
+
+        if instance is None:
+            return class_with_config
+
+        # Returned when accessed via instance: Action().with_config(...)
+        def instance_with_config(**kwargs: Any) -> Y:  # pyright: ignore[reportExplicitAny, reportAny] # noqa: ANN401
+            if "inplace" not in kwargs or kwargs["inplace"] is False:
+                instance_or_instance_copy = copy.deepcopy(instance)
+            else:
+                instance_or_instance_copy = instance
+            for k, v in kwargs.items():  # pyright: ignore[reportAny]
+                setattr(instance_or_instance_copy, k, v)
+            return instance_or_instance_copy
+
+        return instance_with_config
 
 
 class Action(
