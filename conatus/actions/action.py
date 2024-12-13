@@ -56,7 +56,7 @@ Ps = ParamSpec("Ps")
 R = TypeVar("R")
 
 
-def _action_function(func: Callable[P, R]) -> Callable[P, R]:
+def _mark_action_function(func: Callable[P, R]) -> Callable[P, R]:
     """Internal function to mark a method as an action function.
 
     Yes, this is a hack and it makes type-checkers unhappy. Unfortunately,
@@ -136,8 +136,8 @@ def action_function(
     # NOTE: If we end up allowing users to pass arguments to this decorator,
     # we'll have to use a wrapper function here.
     if func is None:
-        return _action_function
-    return _action_function(func)
+        return _mark_action_function
+    return _mark_action_function(func)
 
 
 class ActionFunctionNotFoundError(Exception):
