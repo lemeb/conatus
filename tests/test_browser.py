@@ -114,7 +114,7 @@ very_impatient_browser = SimpleBrowser(
 
 
 def test_browser_soft_timeout(test_url_that_takes_time: str) -> None:
-    impatient_browser.goto(test_url_that_takes_time)
+    _ = impatient_browser.goto(test_url_that_takes_time)
 
 
 # TODO(lemeb): Get this test to work properly
@@ -126,11 +126,11 @@ def test_browser_soft_timeout(test_url_that_takes_time: str) -> None:
 
 
 def test_impatient_browser_close() -> None:
-    impatient_browser.close()
+    _ = impatient_browser.close()
 
 
 def test_very_impatient_browser_close() -> None:
-    very_impatient_browser.close()
+    _ = very_impatient_browser.close()
 
 
 #######################
@@ -153,7 +153,7 @@ def test_browser_bad_device() -> None:
 
 
 def test_simple_browser_goto() -> None:
-    simple_browser.goto(test_url)
+    _ = simple_browser.goto(test_url)
 
 
 def test_browser_current_page_name() -> None:
@@ -186,11 +186,11 @@ def test_browser_last_screenshot_matches_current_page() -> None:
 
 
 def test_browser_goto_with_inputs() -> None:
-    simple_browser.goto(test_url_with_inputs)
+    _ = simple_browser.goto(test_url_with_inputs)
 
 
 def test_browser_goto_with_inputs_checked() -> None:
-    simple_browser.goto(test_url_with_inputs)
+    _ = simple_browser.goto(test_url_with_inputs)
     p = simple_browser.b.current_page.pw_page
     assert p is not None
     p.locator('input[type="checkbox"]').click()
@@ -227,13 +227,13 @@ browser_that_saves = SimpleBrowser(
 
 
 def test_browser_save_all() -> None:
-    browser_that_saves.goto(test_url)
+    _ = browser_that_saves.goto(test_url)
 
 
 def test_browser_goto_remove_bounds() -> None:
     os.environ["TEST_CHAOS_REMOVE_BOUNDS"] = "1"
     with pytest.raises(ValueError, match="Root node bounds is None"):
-        simple_browser.goto(test_url)
+        _ = simple_browser.goto(test_url)
     os.environ["TEST_CHAOS_REMOVE_BOUNDS"] = "0"
 
 
@@ -251,4 +251,4 @@ def test_browser_close() -> None:
 
 
 def test_simple_browser_close() -> None:
-    simple_browser.close()
+    _ = simple_browser.close()
