@@ -1411,7 +1411,7 @@ validation_draw_shapes = OrderedDict(
 
 async def process_stream(
     data: AsyncIterator[bytes],
-    chunk_size: Optional[int] = 1024,  # type: ignore[valid-type] # pyright: ignore[reportInvalidTypeForm, reportArgumentType] # noqa: ARG001, UP007
+    chunk_size: Optional[int] = 1024,  # pyright: ignore[reportInvalidTypeForm, reportArgumentType] # noqa: ARG001, UP007
     *transforms: Callable[[bytes], bytes],
 ) -> AsyncIterator[str]:
     """Process a stream of bytes asynchronously.
@@ -2175,7 +2175,7 @@ class Attributes(TypedDict):
 class PartiallyUntypedAttributes(TypedDict):
     price: float
     quantity: int
-    extra: list  # to test untyped list
+    extra: list  # type: ignore[type-arg] # to test untyped list
     untyped: Any  # to test untyped Any
 
 
@@ -2335,7 +2335,7 @@ def update_user_settings(
     Returns:
         UserSettings: Updated settings
     """
-    return {**current_settings, **updates}
+    return {**current_settings, **updates}  # type: ignore[typeddict-item]
 
 
 validation_update_user_settings = OrderedDict(
