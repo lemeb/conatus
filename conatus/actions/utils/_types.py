@@ -169,10 +169,10 @@ def get_restricted_annotation(
 
 
 def get_annotation(param: Parameter | DocstringParameter) -> TypeOfType:
-    annot = cast("ParamType", param.annotation)
+    annotation = cast("ParamType", param.annotation)
     if isinstance(param, Parameter):
-        return annot if annot != param.empty else Any
-    return annot if annot != inspect._empty else Any  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
+        return annotation if annotation != param.empty else Any
+    return annotation if annotation != inspect._empty else Any  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
 
 
 def get_return_annotation(sig: Signature) -> TypeOfType:
