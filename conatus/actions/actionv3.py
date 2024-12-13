@@ -4,6 +4,7 @@ import copy
 from typing import (  # noqa: UP035
     Any,
     Callable,
+    ClassVar,
     Generic,
     ParamSpec,
     TypeVar,
@@ -331,3 +332,73 @@ class Action(
             `Action` class is created through the `@action` decorator. This
             is a private attribute and should not be accessed directly.
     """
+
+    with_config: ClassVar[WithConfigDescriptor["Action"]] = (
+        WithConfigDescriptor["Action"]()
+    )
+    """Descriptor to set configuration attributes on the class.
+
+    # How to use `with_config`
+
+    This meant to be used like a function, and it allows you to set
+    configuration attributes on the class.
+
+    You can use it on the class itself, or on an instance of the class:
+
+    ```python
+    from conatus.actions.actionv3 import Action, action_function
+
+    class MyAction(Action):
+
+        desc = "Old description"
+
+        @action_function
+        def my_action(self, a: int, b: int) -> int:
+            return a + b
+
+    # Set the configuration attribute on the class
+    new_action_class = MyAction.with_config(desc="New description")
+    assert new_action_class.desc == "New description"
+
+    # Set the configuration attribute on an instance of the class
+    instance = MyAction(direct_execute=False)
+    new_instance = instance.with_config(desc="New description")
+    assert new_instance.desc == "New description"
+    ```
+
+    You can, for now, set any attribute you want on the class. We might
+    restrict that functionality in the future, in order to make the behavior
+    of `with_config`, and action configuration in general, more predictable.
+
+    # Known issues
+
+    One known issue with `with_config` is that its return type is either
+    `Action` or `TypedAction`, depending on what is passed to it. This means
+    that type checkers will not recognize your custom subclasses. This is not
+    a problem if you don't define custom attributes in the class, but it you do,
+    and try to access these attributes on your subclass or an instance thereof,
+    the type checker might report attribute access issues. One work around is
+    to override the `with_config` attribute in your subclass, like so:
+
+    ```python
+    from conatus.actions.actionv3 import Action, WithConfigDescriptor
+
+    class MyAction(Action):
+        with_config: WithConfigDescriptor["MyAction"] = (
+            WithConfigDescriptor["MyAction"]()
+        )
+    ```
+
+    Args:
+        inplace (bool): If True, the configuration attributes will be set on the
+            class or instance directly, rather than creating a new class or
+            instance. **Discouraged**. Defaults to False.
+        **kwargs (Any): Configuration attributes to set on the class.
+
+    Returns:
+        (Action as class or instance): An instance of the class with the
+            configuration attributes set, or the class itself if called on
+            the class.
+    """
+
+    _action_function: Callable[..., Any]  # pyright: ignore[reportUninitializedInstanceVariable, reportExplicitAny]
