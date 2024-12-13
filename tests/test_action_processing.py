@@ -20,6 +20,8 @@ from conatus.actions.utils.schema_extraction import (
     reconcile_info,
 )
 from tests.fixtures.raw_functions import (
+    ActionTest3,
+    action3_function_info,
     ambiguous_none,
     analyze_numeric_data,
     base_transformer,
@@ -88,6 +90,7 @@ test_cases = [
     (process_tree, validation_process_tree),
     (ambiguous_none, validation_ambiguous_none),
     (variadic_generic_function, validation_variadic_generic_function),
+    (ActionTest3.add_record_and_return_average, action3_function_info),
     (get_default_config, validation_get_default_config),
     (process_coordinates, validation_process_coordinates),
     (update_user_settings, validation_update_user_settings),

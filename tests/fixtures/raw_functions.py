@@ -33,6 +33,7 @@ import pandas as pd
 from pandas import DataFrame
 from pydantic import BaseModel, Field, PositiveInt, SkipValidation, constr
 
+from conatus.actions.actionv3 import Action, action_function
 from conatus.actions.utils._types import (
     FunctionInfo,
     FunctionInfoFromDocstring,
@@ -2047,6 +2048,88 @@ validation_variadic_generic_function = OrderedDict(
                 description="Dict[str, Any]",
             ),
         ],
+    ),
+)
+
+
+class ActionTest3(Action):
+    """Test action class #3"""
+
+    logs: list[tuple[str, int]]
+
+    @action_function
+    def add_record_and_return_average(self, record: tuple[str, int]) -> float:
+        """Test action function that adds a record and returns the average.
+
+        Args:
+            record: Tuple of name and value to add
+
+        Returns:
+            float: Average value of all records
+        """
+        self.logs.append(record)
+        return sum([x[1] for x in self.logs]) / len(self.logs)
+
+
+action3_function_info: OrderedDict[
+    str, FunctionInfoFromSignature | FunctionInfoFromDocstring | FunctionInfo
+] = OrderedDict(
+    function_info_from_sig=FunctionInfoFromSignature(
+        parameters=OrderedDict(
+            record=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=tuple[str, int],
+                description=None,
+                default_value=...,
+                is_required=True,
+                json_serializable=True,
+            ),
+        ),
+        returns=ReturnInfoFromSignature(
+            raw_type_hint=float,
+            description=None,
+        ),
+    ),
+    function_info_from_ds=FunctionInfoFromDocstring(
+        description=(
+            "Test action function that adds a record and returns the average."
+        ),
+        parameters=OrderedDict(
+            record=ParamInfoFromDocstring(
+                raw_type_hint=tuple[str, int],
+                description="Tuple of name and value to add",
+                default_value=...,
+            ),
+        ),
+        returns=[
+            ReturnInfoFromDocstring(
+                name="float",
+                raw_type_hint=None,
+                description="Average value of all records",
+            ),
+        ],
+    ),
+    function_info=FunctionInfo(
+        fn_name="add_record_and_return_average",
+        description=(
+            "Test action function that adds a record and returns the average."
+        ),
+        parameters=OrderedDict(
+            record=ParamInfo(
+                type_hint=tuple[str, int],
+                type_hint_for_llm="tuple[str, int]",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description="Tuple of name and value to add",
+                default_value=...,
+                is_required=True,
+                json_serializable=True,
+            ),
+        ),
+        returns=ReturnInfo(
+            type_hint=float,
+            type_hint_for_llm="float",
+            description="float: Average value of all records",
+        ),
     ),
 )
 
