@@ -7,10 +7,539 @@
 
 ---
 
+## What are actions? 🪫
+
+_Feel free to skip this section if you're familiar with the internals of AI
+agents._
+
+One of the fundamental features of AI agents is their ability to perform
+**actions**. (Different AI agent frameworks might refer to actions by various
+other names.[^1])
+
+[^1]:
+    Pydantic AI refers to actions as
+    [retrievers](https://github.com/pydantic/pydantic-ai/issues/83), LangChain
+    refers to actions as
+    [tools](https://python.langchain.com/docs/concepts/tools/), while OpenAI
+    talks about
+    [function calling](https://platform.openai.com/docs/guides/function-calling).
+
+The way it works is always broadly the same, no matter what AI agent framework
+you use:
+
+1. The conversation between the user and the LLM is mediated by a computer
+   program (we will call it the **runtime**).
+2. At the start of the conversation, the user will provide the runtime a task to
+   accomplish as well as some actions. For instance, the task could be to figure
+   out whether it will rain, and the action will be to search the web.
+3. The runtime then will keep a registry of all the actions that can be used
+   (the **action registry**).
+4. Then, it will send the LLM the task, the list of the actions that the LLM can
+   take, and ask the LLM to either print the answer, or to use one of the
+   actions. (This will look like
+   [this prompt](https://smith.langchain.com/hub/langchain-ai/react-agent-template).)
+5. If the LLM wants to use one of these actions, it will say so to the runtime
+   in a standardized format. The runtime will then parse the response, execute
+   the action, get the result of the action, append the result to the
+   conversation with the LLM, and go back to step 3.
+6. Generally, the runtime continues the conversation with the LLM until the LLM
+   tells the runtime that it has completed the task.
+
+As you can see, this relies on the sleight of hand. The LLM cannot actually
+execute anything, but it can tell the runtime to do it instead. This means that
+the actions need to be defined ahead of time. These actions are **akin to a
+function call**.
+
+In this situation, the AI agent behaves like a programming language: it has
+access to functions, it can use these functions to create variables and store
+them in memory, and this process continues until the LLM thinks it has
+accomplished the task. `ARL` pushes the concept to its logical conclusion, and
+`Actions` are construct that ensure that the functions can be used in the most
+optimal way.
+
+## Overview 🪫
+
+### Summary 🪫
+
+In Conatus, an `Action` is the fundamental building block of a `Recipe`. It
+essentially is a wrapper around Python functions, to which it adds important
+features:
+
+1. It auto-generates a documentation of the function, its parameters, and its
+   return type to pass to the LLM.
+
+2. It performs optional type-checking on inputs and outputs, which is generally
+   important when dealing with unpredictable LLMs.
+
+3. It enables the function to not simply return its result, but also to tell the
+   runtime that the context passed to the LLM needs to be changed.
+
+4. It is designed to be called by an AI agent as well as a traditional Python
+   runtime. (This might not seem meaningful, but it is.)
+
+Nevertheless, creating an `Action` is very easy. In fact, as long as you don't
+care about (3) in the list above, the only thing you have to do is to add
+`@action` decorator to the function you want to pass to the LLM.
+
+### Converting a function into an `Action` 🪫
+
+The simplest way to convert a function into an `Action` is to use the `@action`
+decorator. If you use it in the most basic way, `@action` will look like it does
+nothing:
+
+```python
+from conatus import action
+from duckduckgo_search import DDGS
+
+@action
+def search_web(query):
+    return DDGS().text(query)
+
+results = search_web("Chicago Bulls tickets")
+assert results[0]["href"] == "https://www.nba.com/bulls/tickets"
+```
+
+In reality, `search_web` is now an `Action` under the hood. For instance, you
+can print the JSON schema that will be passed to the LLM:
+
+```python
+from conatus import action
+from duckduckgo_search import DDGS
+
+# Let's add type hints to see how this is reflected to the LLM
+@action
+def search_web(query: str) -> dict[str, str]:
+    """Search web with DuckDuckGo and return the results."""
+    return DDGS().text(query)
+
+print(search_web.llm_schema())
+# {
+#     "name": "search_web",
+#     "description": "Search web with DuckDuckGo and return the results.",
+#     "input_schema": {
+#       "type": "object",
+#       "properties": {
+#           "query": {"type": "string"}
+#       },
+#       "required": ["query"]
+#     },
+# }
+```
+
+### Using with complex types 🪫
+
+A LLM can only communicate with the runtime with text or JSON. This means that
+it can't pass around complex objects like a `Browser` object or a pandas
+`DataFrame`. An `Action` can still handle this situation by telling the LLM to
+pass such objects by reference. Here's an example:
+
+```python
+from conatus import action
+from pandas import DataFrame
+
+@action
+def row_wise_mean(df: DataFrame) -> DataFrame:
+    """Calculate the mean of each row of a DataFrame."""
+    return df.mean(axis=1)
+
+@action
+def column_wise_mean(df: DataFrame) -> DataFrame:
+    """Calculate the mean of each column of a DataFrame."""
+    return df.mean(axis=0)
+
+@action(capture_print=True, passive=True)
+def print_top_rows(df: DataFrame, n: int) -> None:
+    """Print the top rows of a DataFrame."""
+    print(df.head(n))
+
+@action
+def pandas_iloc_on(df: DataFrame, row: int, column: int) -> float:
+    """Get the value of a cell in a DataFrame."""
+    return df.iloc[row, column]
+
+example_df = DataFrame([[1, 2], [3, 4]])
+
+# This works
+assert (row_wise_mean(example_df).values == [1.5, 3.5]).all()
+
+# from conatus import AIRuntime
+# runtime = AIRuntime(
+#   actions=[row_wise_mean, column_wise_mean, print_top_rows, get_value],
+#   variables = example_df,
+#   task = "Calculate the total mean of all the cells in the DataFrame.",
+#   output_type: float,
+#   deterministic_return = True,
+#   write = False,
+# )
+# runtime.run()
+```
+
+## Pydantic validation models internals 🪫
+
+- We generate two Pydantic models for the validation of the inputs and outputs
+  (`input_models` and `output_models`). These models are meant to be generated
+  once.
+- We generate one Pydantic model for the _JSON Schema_ that will be passed to
+  the LLM. The most important part here is that we transform the variables that
+  are of non-JSON serializable types to a reference to a variable that is known
+  to us. This is generated once at action creation, but is recreated every time
+  we tell the LLM it can execute the function (because enum).
+
+## How it's passed to the LLM 🪫
+
+- Strict mode -> Ensures that the output is correct
+  -> If variable is not typed: assumed it's a constant "bool, number, str"
+  -> Remove additional properties
+  -> Remove `uniqueItems` and other properties that are incompatible with
+  OpenAI's API.
+  -> Change tuple to List (eventually I'll translate that to a TypedDict)
+  -> `dict` that have no set fields will be empty, essentially
+
+## Limitations 🪫
+
+### We make some assumptions about your functions 🪫
+
+- In particular, we assume that if you mark a value with
+  `Annotated[type, metadata]`, and one of the values in metadata is a raw
+  string, we assume that the string is the description. And that this
+  description is LLM-friendly (like AutoGen.) You can add other metadata
+  markers, which will also be passed to the LLM.
+
+For instance, the following function:
+
+```python
+from typing import Annotated
+from pydantic import Field
+
+def divide(
+    a: Annotated[float, "Numerator"],
+    b: Annotated[float, "Denominator", Field(not_eq=0)]
+) -> float:
+  """Divide a by b."""
+  return a / b
+```
+
+will be shown to the LLM like this:
+
+```text
+Description: Divide a by b.
+Arguments:
+  a (float): Numerator
+  b (Annotated[float, Field(not_eq=0)]): Denominator
+Returns:
+  (float)
+```
+
+### Some functions are not accepted 🪫
+
+There are some functions that cannot be converted into an `Action`:
+
+- Functions where one of the parameters has a `None` type hint. It's not clear
+  how you would pass that to a LLM.
+- Functions where one of the parameters has a `...` type hint.
+- For now, some functions where the arguments are types, or types of types, will
+  not work. For instance, an argument with type `ClassVar[ClassVar[X]]` is
+  probably not going to work. We might support this in the future, but it
+  doesn't look like the sorts of functions that will be useful to LLMs.
+- If a function has both a `Yields` and a `Returns` sections in the docstring,
+  we will take whichever section comes first.
+
+NOTE: Like other functions in this file, these methods meant to extract types
+and type hints are not fool-proof. Right now, they are implemented to work with
+a relatively wide amount of cases,
+
+### Function 'transparency' 🪫
+
+- For simple functions, the @`action` decorator is essentially 'transparent'.
+  This means that the function will behave as if it was not decorated, except
+  that it will be useful by LLMs and that type-checking will be provided.
+- For class methods, things are not so simple. Class methods belonging to a
+  class need, by definition, the first argument to be an instance of the class.
+  This is fine if the class is an `Action` or one of its subclasses -- we
+  control these. But if the class is not an `Action`, we need to find a way to
+  pass that instance as an argument, either explicitly or implicitly.
+- Here's why this happens: when you create a method within a class, every time a
+  new instance of the class is created, the rest of the instance and the method
+  are connected. This happens essentially through the `__init__()` function. But
+  when you put the `@action` decorator on a method, that link is essentially
+  severed, because the underlying function is now an `Action`. So you will need
+  to re-establish the link, unless you've already created the instance.
+
+Concretely:
+
+```python
+from conatus.actions import action
+
+from dataclasses import dataclass
+
+
+@dataclass
+class YearsSince:
+    reference_year: int = 1970
+
+    def calculate_years_since(self, year: int) -> int:
+        """Calculate the number of years since the reference year."""
+        return year - self.reference_year
+
+
+# An instance of ArbitraryClass is 'baked' into the new action
+years_since_action = action(YearsSince().calculate_years_since)
+years_since_action(2024)  # Will return 54
+
+# No instance is baked into the new action
+# This means that you have to instantiate the class. It is more rigorous,
+# but it gives you more flexibility.
+years_since_action2 = action(YearsSince.calculate_years_since)
+years_since_action2(YearsSince(reference_year=2000), 2024)  # Will return 24
+
+# Let's redefine the class, but now with the decorator inside it
+@dataclass
+class YearsSince:
+    reference_year: int = 1970
+
+    @action
+    def calculate_years_since(self, year: int) -> int:
+        """Calculate the number of years since the reference year."""
+        return year - self.reference_year
+
+# Creating an instance of a class here does nothing. You will
+# have to re-instantiate the class.
+years_since_action3 = YearsSince().calculate_years_since
+years_since_action3(YearsSince(), 2024)
+years_since_action4 = YearsSince.calculate_years_since
+years_since_action4(YearsSince(reference_year=2000), 2024)  # Will return 24
+```
+
+### `Callable`s are not checked 🪫
+
+If one of the arguments of your function is itself a function (a `Callable`),
+the only 'hard' check that will be performed by Pydantic is that the argument is
+callable. The arguments themselves won't be checked. It's known behavior from
+Pydantic:
+[Pydantic doc](https://docs.pydantic.dev/2.10/api/standard_library_types/#callable)
+
+### Dealing with circular imports 🪫
+
+We use Pydantic to perform type-checking on the inputs and outputs of the
+action. This has one main limitation: if you use a forward reference to
+circumvent circular imports, you will have to write a wrapper function around it
+to make it work.
+
+For example:
+
+```python
+# module_a.py
+from module_b import ClassB
+
+# module_b.py
+import typing
+if typing.TYPE_CHECKING:
+    from module_a import ClassA
+
+class ClassB:
+    def do_something(self, a: "ClassA") -> None:
+      """Do something with a."""
+      pass
+
+# module_c.py
+from conatus.actions import action
+
+# This will fail
+action_do_something = action(do_something)
+```
+
+Instead, you should do this:
+
+```python
+# module_c.py
+from conatus.actions import action
+from module_a import ClassA
+
+# This will work, but it will not import the docstring from
+# the original function
+@action
+def action_do_something(a: ClassA) -> None:
+    return do_something(a)
+```
+
+If you're curious, here's why this is happening:
+
+- When you use `@action`, we create a Pydantic `BaseModel`. This model is
+  created in the `conatus.action.action` module, because it is created within
+  the `Action` class.
+- If the type hints in the function refer to types that have already been
+  imported or created, everything is fine. But if you use a forward annotation
+  (e.g., a string), Pydantic will almost certainly not know what it is.
+  [^forward-refs]
+- What Pydantic does in this situation is that it will silently freeze the
+  creation of the model, and wait for a more opportune time. For instance, if
+  you were to validate the model later in your script, it would look again for
+  types that have been imported. This is what's called
+  [model rebuild](https://docs.pydantic.dev/latest/internals/resolving_annotations/).
+- The problem is that, when Pydantic does so, it looks for the references in the
+  module where the _model_ has been defined -- that is `conatus.action.action`.
+  We then have to manually import the module where the function has been
+  defined, which here is `module_b`. If the forward reference is about a type
+  that is imported later in the module, it's fine. But if the forward reference
+  exists to avoid circular imports, this will not work, because during execution
+  `typing.TYPE_CHECKING` will be False.
+- We perform model rebuild when we create the `Action` class, because we need to
+  retrieve the model schema in its entirety before calling the action.
+- The solution, then, is to create a function in a module where it is safe to
+  import the type that causes circular imports.
+
+[^forward-refs]:
+    The exception is if the forward reference matches a type that is accessible
+    within the `Action`, but that is basically useless.
+
+### type-checking 🪫
+
+While `Action`s can perform some type-checking at runtime, they don't play well
+with the traditional Python type checkers. If type safety correctness is
+important to you, you might want to read this section.
+
+Consider this:
+
+```python
+from typing import reveal_type
+
+class NormalAction(Action):
+    @action
+    def normal_action(self, x: int) -> int:
+        return x * 2
+
+result = NormalAction(10)
+reveal_type(result) # Pyright will say this is a `NormalAction` object
+print(result, type(result)) # This will print `20 <class 'int'>`
+print(result + 2) # Will succeed, even though Pyright and mypy say it's impossible
+```
+
+```python
+# Alternative 1: cast or assert
+# This will ensure that the type checker knows that the result is an int,
+# but it will not prevent potential runtime errors.
+from ty 🪫
+ping import cast
+
+result = cast(int, NormalAction(10))
+assert isinstance(result, int)
+
+# Alternative 2: delay the runtime execution
+# This way, the result is only given from a function that is not __new__(),
+# and therefore will return `Any`.
+result = NormalAction.init_without_execute().explicit_execute(15)
+
+# We also provide statically checked Action classes
+
+# Alternative 3: `TypedReturnAction` guarantees the return type.
+# This is enough if you only care about handling the result of the `Action`.
+# But if you want to check the inputs you give to the `Action`, this will not
+# be enough
+from conatus.actions import TypedReturnAction
+
+class ActionWithIntReturn(TypedReturnAction[int]):
+    @action
+    def action_with_int_return(self, x: int) -> int:
+      return x * 3
+
+result = ActionWithIntReturn(100)
+reveal_type(result) # Pyright will say `int`, mypy will say `ActionWithIntReturn`
+result = ActionWithIntReturn.init_without_execute().explicit_execute(100)
+reveal_type(result) # Pyright and mypy will say `int`
+# result = ActionWithIntReturn(100, "string") # Will fail at runtime
+
+# Alternative 4: `TypedAction` guarantees the return type and the input types.
+# The main downside is that you can only define ONE input.
+# If you need to define multiple inputs and have them checked, consider
+# using a Pydantic BaseModel or a TypedDict.
+from conatus.actions import TypedAction
+
+class ActionWithIntInputAndReturn(TypedAction[int, int]):
+    @action
+    def action_with_int_input_and_return(self, x: int) -> int:
+      return x * 3
+
+result = ActionWithIntInputAndReturn(100)
+# result = ActionWithIntInputAndReturn(100, "string") # Pyright will throw an error
+reveal_type(result) # Works with Pyright
+result = ActionWithIntInputAndReturn.init_without_execute().explicit_execute(100)
+reveal_type(result) # Works with Pyright and mypy
+
+# Alternative 5: `TypedComplexAction` can let you define the return type and the
+# specification of the input parameters. We use Python's `ParamSpec` under the
+# hood. It's still an imperfect solution:
+#   - it has the relatively awkward syntax of `Concatenate`
+#   - it has to accept a `...` in the input parameters, which means that
+#     additional arguments beyond the pre-defined ones will still be accepted.
+#   - it is fundamentally made for positional arguments.
+from conatus.actions import TypedComplexAction
+from typing import Concatenate
+
+class ComplexCalculation(
+    TypedComplexAction[Concatenate[int, float, str, ...], float]
+):
+    @action
+    def my_action(self, x: int, y: float, label: str = "default") -> float:
+        """Complex calculation with multiple arguments."""
+        print(f"Label: {label}")
+        return x * y
+```
+
+---
+
+### Goals 🪫
+
+- Provide a stable interface in which essentially any arbitrary Python function
+  can be transformed to be used smoothly by a LLM and a Conatus script.
+
+- Provide optional type-checking to the inputs and the outputs through Pydantic.
+
+- Infer the fully typed signature of the parameters, as well their description,
+  through various mechanisms (docstrings, annotations, type hints)
+
+- Convert the signature of the function to a JSON schema that can be passed to a
+  LLM.
+
+- This JSON schema should tell LLMs to explicit set the value of every variable
+  that is JSON serializable, and for the other ones reference a variable known
+  to Conatus that is of the correct type.
+
+### Non-goals 🪫
+
+- Support async functions (for now).
+- Support overloaded functions (for now).
+
+## Background 🪫
+
+### Context 🪫
+
+### Existing solutions 🪫
+
+### What should be the requirements of the new system 🪫
+
+---
+
+Idea dump:
+
+- Core concept of agent: tool use with actions that can be called through JSON
+  schemas
+- A lot of libraries make use of that concept:
+  - `pydantic-ai` uses the `retriever` concept
+  - `langchain` uses the `tool` concept
+  - `autogen` also uses the concept of `tool`.
+- The problem with these libraries is that they essentially assume that all
+  actions can have JSON-serializable input and output. But not every useful
+  function is like that.
+- Concept of 'pass by value' and 'pass by reference'
+- We need to de-couple the actual function that's run from the JSON schema that
+  can be passed to the LLM.
+
+---
+
 🧱 **Basic bricks**: The essential building block of ARL is an `Action`: a
 modular piece of code that is meant to be called by an AI agent.
 
-- If you’ve dabbled with AI agents before, an action is similar to a function
+- If you've dabbled with AI agents before, an action is similar to a function
   call or a tool.
 - An `Action` == a function in ARL.
 
