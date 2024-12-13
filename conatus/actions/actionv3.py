@@ -1,6 +1,7 @@
 """`Action` class."""
 
 from typing import (  # noqa: UP035
+    Any,
     Callable,
     ParamSpec,
     TypeVar,
@@ -99,3 +100,60 @@ class MultipleActionFunctionsError(Exception):
         super().__init__(
             f"Multiple action functions found in class {class_name}"
         )
+
+
+class ActionBlueprint(type):
+    """Metaclass for the `Action` base classes.
+
+    This metaclass will be called whenever an `Action` class (not an instance)
+    will be defined. Note that this will be called even for subclasses at
+    class creation time. (At class instantiation type, it's `Action.__new__`
+    that should be called.)
+    """
+
+    # NOTE: This function does not check for the presence of the
+    # `__is_action_function` in attributes of the base classes of the action
+    # method. (This is different from the MRO, by the way: base classes are
+    # just the classes that are passed as parameters when creating the
+    # class.) This could be implemented later if need be, since we
+    # obviously have access to the bases in `ActionBlueprint.__new__`.
+
+    @staticmethod
+    def identify_action_function(
+        name: str,
+        namespace: dict[str, Any],  # pyright: ignore[reportExplicitAny]
+    ) -> Callable[..., Any]:  # pyright: ignore[reportExplicitAny]
+        """Identify the action function in the class namespace.
+
+        We use the `__is_action_function` attribute to identify the action
+        function. This attribute is added by the `@action_function` decorator.
+
+        Unfortunately, there's no easy way to implement this logic in the
+        `@action_function` decorator, since we're dealing at this stage with
+        classes that haven't been fully created. So we have to wait until
+        we are in the metaclass to do this check.
+
+        Args:
+            name: The class name. It can't be retrieved from namespace.
+            namespace: The class namespace
+
+        Returns:
+            The action function.
+
+        Raises:
+            ActionFunctionNotFoundError: If no action function was found in the
+                class namespace.
+            MultipleActionFunctionsError: If multiple action functions were
+                found in the class namespace.
+        """
+        executable: Callable[..., Any] | None = None  # pyright: ignore[reportExplicitAny]
+
+        for value in namespace.values():  # pyright: ignore[reportAny]
+            if hasattr(value, "__is_action_function"):  # pyright: ignore[reportAny]
+                if executable is not None:
+                    raise MultipleActionFunctionsError(name)
+                executable = value
+
+        if executable is None:
+            raise ActionFunctionNotFoundError(name)
+        return executable
