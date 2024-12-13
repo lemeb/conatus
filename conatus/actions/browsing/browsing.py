@@ -1,38 +1,39 @@
 """Pre-loaded browsing actions."""
 
-from conatus.actions import ActionIn, ActionOut, ActionParam, BaseAction
+from conatus.actions.actionv3 import action
 from conatus.utils.browser import SimpleBrowser
 
 
-class StartBrowser(BaseAction):
-    """Start the browser.
+def start_browser() -> SimpleBrowser:
+    """Start a browser."""
+    return SimpleBrowser(headless=False)
 
-    This action starts the browser. It is a wrapper around the `SimpleBrowser`
-    class.
 
-    Attributes:
-        pythonic_name: The name of the action in Pythonic form.
-        inputs: The inputs to the action.
-        outputs: The outputs of the action.
+def goto_url(browser: SimpleBrowser, url: str) -> SimpleBrowser:
+    """Go to a URL.
+
+    Args:
+        browser: The browser to use.
+        url: The URL to go to.
+
+    Returns:
+        (SimpleBrowser): The browser.
     """
+    return browser.goto(url)
 
-    pythonic_name: str = "start_browser"
-    inputs: ActionIn = ActionIn()
-    outputs: ActionOut = ActionOut(
-        ActionParam(name="browser", type_=SimpleBrowser)
-    )
 
-    def execute(self, inputs: ActionIn) -> ActionOut:
-        """Execute the action.
+def close_browser(browser: SimpleBrowser) -> SimpleBrowser:
+    """Close the browser.
 
-        This method starts the browser.
+    Args:
+        browser: The browser to close.
 
-        Args:
-            inputs: The inputs to the action.
+    Returns:
+        (SimpleBrowser): The browser
+    """
+    return browser.close()
 
-        Returns:
-            The outputs of the action.
-        """
-        SimpleBrowser(headless=False)
-        _ = inputs, self  # Make pyright and ruff happy
-        return ActionOut()
+
+BrowserStart = action(start_browser)
+BrowserGoTo = action(goto_url)
+BrowserClose = action(close_browser)
