@@ -470,6 +470,22 @@ class Action(
     _function_info: FunctionInfo  # pyright: ignore[reportUninitializedInstanceVariable]
     _pydantic_models: FunctionPydanticModels  # pyright: ignore[reportUninitializedInstanceVariable]
 
+    def _action_function_wrapper(self, *args: Any, **kwargs: Any) -> Any:  # noqa: ANN401 # pyright: ignore[reportAny, reportExplicitAny]
+        """Wrapper for the action function.
+
+        This wrapper is used to call the action function, and optionally
+        perform pre- and post-processing on the arguments (e.g. type checking).
+
+        Args:
+            *args: Positional arguments passed to the action function.
+            **kwargs: Keyword arguments passed to the action function.
+
+        Returns:
+            The result of the action function.
+        """
+        res = self._action_function(*args, **kwargs)  # pyright: ignore[reportAny]
+        return res  # pyright: ignore[reportAny] # noqa: RET504
+
     @overload
     def __new__(
         cls,
@@ -522,7 +538,7 @@ class Action(
         is_deepcopy = detect_deepcopy(inspect.stack())
         instance.__init__(*args, **kwargs)  # type: ignore[misc]
         if direct_execute and not is_deepcopy:
-            return cls._action_function(instance, *args, **kwargs)  # pyright: ignore[reportAny]
+            return cls._action_function_wrapper(instance, *args, **kwargs)  # pyright: ignore[reportAny]
         return instance
 
     def __call__(self, *args: Any, **kwargs: Any) -> Any:  # noqa: ANN401 # pyright: ignore[reportExplicitAny, reportAny]
@@ -538,7 +554,7 @@ class Action(
         Returns:
             The result of the action function.
         """
-        return type(self)._action_function(self, *args, **kwargs)  # noqa: SLF001 # pyright: ignore[reportAny]
+        return type(self)._action_function_wrapper(self, *args, **kwargs)  # noqa: SLF001 # pyright: ignore[reportAny]
 
     def execute(self, *args: Any, **kwargs: Any) -> Any:  # noqa: ANN401 # pyright: ignore[reportExplicitAny, reportAny]
         """Explicit execution of the action function.
@@ -571,7 +587,7 @@ class Action(
         Returns:
             The result of the action function.
         """
-        return self._action_function(*args, **kwargs)  # pyright: ignore[reportAny]
+        return self._action_function_wrapper(*args, **kwargs)  # pyright: ignore[reportAny]
 
 
 # NOTE: Despite our best efforts, mypy will *not* recognize the outputs
@@ -608,6 +624,18 @@ class TypedAction(Action, Generic[Ps, R]):
     )
     _action_function: Callable[Ps, R]
     _function_info: FunctionInfo
+
+    @override
+    def _action_function_wrapper(
+        self, *args: Ps.args, **kwargs: Ps.kwargs
+    ) -> R:
+        """Wrapper for the action function.
+
+        This wrapper is used to call the action function, and optionally
+        perform pre- and post-processing on the arguments (e.g. type checking).
+        """
+        res = self._action_function(*args, **kwargs)
+        return res  # noqa: RET504
 
     @overload
     def __new__(
@@ -660,7 +688,7 @@ class TypedAction(Action, Generic[Ps, R]):
         instance.__init__()  # type: ignore[misc]
         if kwargs.get("direct_execute", True) and not is_deepcopy:
             kwargs.pop("direct_execute", None)
-            return instance._action_function(*args, **kwargs)  # noqa: SLF001  #pyright: ignore[reportAny]
+            return instance._action_function_wrapper(*args, **kwargs)  # noqa: SLF001  #pyright: ignore[reportAny]
         return instance
 
     @override
@@ -677,7 +705,7 @@ class TypedAction(Action, Generic[Ps, R]):
         Returns:
             The result of the action function.
         """
-        return self._action_function(*args, **kwargs)
+        return self._action_function_wrapper(*args, **kwargs)
 
     # TODO(lemeb): A quirk of the current implementation (this goes also with
     # the normal `Action` class) is that when you execute the action function
@@ -721,7 +749,7 @@ class TypedAction(Action, Generic[Ps, R]):
         Returns:
             The result of the action function.
         """
-        return self._action_function(*args, **kwargs)
+        return self._action_function_wrapper(*args, **kwargs)
 
 
 @overload
