@@ -51,6 +51,12 @@ def _action_function(func: Callable[P, R]) -> Callable[P, R]:
     return func
 
 
+# TODO(lemeb): I think we can probably say OK for Action subclasses that
+# define just one method, no? And what about subclasses that define
+# one `execute` function?
+# CTUS-39
+
+
 @overload
 def action_function() -> Callable[[Callable[P, R]], Callable[P, R]]: ...
 
