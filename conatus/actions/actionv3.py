@@ -6,6 +6,7 @@ from typing import (  # noqa: UP035
     Any,
     Callable,
     ClassVar,
+    Concatenate,
     Generic,
     Literal,
     ParamSpec,
@@ -786,3 +787,73 @@ def action(
     if func:
         return wrapper(func)
     return wrapper
+
+
+def typeify(
+    func: Callable[Concatenate[X, Ps], R],
+) -> TypedAction[Ps, R]:
+    """Utility to tell mypy or pyright the type hints of an Action.
+
+    This really should be used only if you are struggling or annoyed by type
+    checkers not recognizing the type hints of your `Action`, and in particular
+    not correctly inferring the return type of the action function.
+
+    !!! note
+        When to use this function:
+
+        - For `pyright`: when you've defined a subclass of `Action`. If you've
+        defined a subclass of `TypedAction`, this should not be necessary.
+
+        - For `mypy`: when you've defined a subclass of `Action` or
+        `TypedAction`.
+
+    Why not the entire `Action` class, you may ask? This has to do with the
+    type hinting. Only by passing the action function itself will mypy be able
+    to see its arguments and return types. It's not something it can see from
+    the class itself.
+
+    ```python
+    from conatus.actions.actionv3 import (
+        typeify, Action, action_function, TypedAction
+    )
+    from typing import Concatenate
+
+    # The emojis indicate whether the type checkers recognize the right types
+
+    class MyAction(Action):
+        @action_function
+        def my_action(self, a: int, b: int) -> int:
+            return a + b
+
+    result = MyAction(1, 2) # Pyright: 👎, mypy: 👎
+    typeified = typeify(MyAction.my_action)(1, 2) # Pyright: ✅, mypy: ✅
+
+    class MyTypedAction(TypedAction[Concatenate[int, int, ...], int]):
+        @action_function
+        def now_typed(self, a: int, b: int) -> int:
+            return a + b
+
+    result = MyTypedAction(1, 2) # Pyright: ✅, mypy: 👎
+    typeified = typeify(MyTypedAction.now_typed)(1, 2) # Pyright: ✅, mypy: ✅
+    ```
+
+    !!! warning
+        This function returns an *instance* of `TypedAction`, not a class.
+        Most of the time, you won't notice or care, but this might be a
+        cause for bugs.
+
+    Args:
+        func: The action function (not the class!)
+
+    Returns:
+        An instance of the `TypedAction` class with the correct
+        type hints.
+
+    Raises:
+        TypeError: If the function is not part of an `Action` subclass.
+    """
+    cls_ = func.__globals__[func.__qualname__.split(".")[0]]  # pyright: ignore[reportAny]
+    if not issubclass(cls_, Action):
+        msg = f"The function must be part of an Action subclass, not {cls_}"
+        raise TypeError(msg)
+    return cast("TypedAction[Ps, R]", cls_(direct_execute=False))
