@@ -8,6 +8,13 @@ from typing import (  # noqa: UP035
     overload,
 )
 
+from conatus.actions.utils.schema_extraction import (
+    extract_function_info,
+    generate_pydantic_models,
+)
+
+ACTION_BASE_CLASSES: set[str] = {"Action", "TypedAction"}
+
 # ParamSpec for the `TypedAction` class that represents the input parameters
 # of an action function.
 P = ParamSpec("P")
@@ -175,3 +182,57 @@ class ActionBlueprint(type):
                 otherwise.
         """
         return any(hasattr(base, "_action_function") for base in bases)
+
+    def __new__(
+        cls,
+        name: str,
+        bases: tuple[type, ...],
+        namespace: dict[str, Any],  # pyright: ignore[reportExplicitAny]
+    ) -> type:
+        """Create a new Action class or subclass.
+
+        As part of that process, the action function is identified and stored
+        in the class dictionary, unless the class is a base class.
+
+        Args:
+            name: Name of the class
+            bases: Base classes
+            namespace: Class dictionary
+
+        Returns:
+            New Action class
+
+        Raises:
+            TypeError: If the action function is not a callable.
+        """
+        if name in ACTION_BASE_CLASSES:
+            return super().__new__(cls, name, bases, namespace)
+        if cls.detect_action_function_in_bases(bases):
+            return super().__new__(cls, name, bases, namespace)
+        # If the _action_function has already been identified, we skip the
+        # discovery. This is necessary when you use `with_config`.
+        if not namespace.get("_action_function"):
+            func = cls.identify_action_function(name, namespace)
+            namespace["_action_function"] = func
+        else:
+            func = namespace.get("_action_function")  # type: ignore[assignment]
+            if not isinstance(func, Callable):  # type: ignore[arg-type]
+                msg = f"Expected a callable, got {type(func)}"
+                raise TypeError(msg)
+        override_th_raw = namespace.get("override_type_hint_for_llm")
+        override_th = isinstance(override_th_raw, bool) and override_th_raw
+        # Normally, this should defer to None if desc == ""
+        desc: str | None = namespace.get("desc") or None
+        namespace["_function_info"] = extract_function_info(
+            func,  # pyright: ignore[reportUnknownArgumentType]
+            is_action_function=True,
+            override_type_hint_for_llm=override_th,
+            desc=desc,
+        )
+        namespace["_pydantic_models"] = generate_pydantic_models(
+            namespace["_function_info"],
+            func,  # pyright: ignore[reportUnknownArgumentType]
+        )
+
+        # Here, super().__new__(*args) is equivalent to type(*args)
+        return super().__new__(cls, name, bases, namespace)
