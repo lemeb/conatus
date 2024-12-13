@@ -690,3 +690,99 @@ class TypedAction(Action, Generic[Ps, R]):
             The result of the action function.
         """
         return self._action_function(*args, **kwargs)
+
+
+@overload
+def action() -> Callable[[Callable[P, R]], TypedAction[P, R]]: ...
+
+
+@overload
+def action(func: Callable[P, R], /) -> TypedAction[P, R]: ...
+
+
+@overload
+def action(
+    func: Callable[P, R],
+    /,
+    *,
+    override_type_hint_for_llm: bool = False,
+    desc: str | None = None,
+) -> TypedAction[P, R]: ...
+
+
+@overload
+def action(
+    *,
+    override_type_hint_for_llm: bool = False,
+    desc: str | None = None,
+) -> Callable[[Callable[P, R]], TypedAction[P, R]]: ...
+
+
+def action(
+    func: Callable[P, R] | None = None,
+    /,
+    *,
+    override_type_hint_for_llm: bool = False,
+    desc: str | None = None,
+) -> TypedAction[P, R] | Callable[[Callable[P, R]], TypedAction[P, R]]:
+    """Decorator to create an `Action` subclass.
+
+    This decorator takes a function and returns an `Action` in a somewhat
+    transparent way. You can use it as a decorator or a function, with or
+    without arguments.
+
+    ```python
+    from conatus.actions.actionv3 import action
+
+    # You can use `action` as a decorator
+    @action
+    def multiply_by_two(x: int) -> int:
+        return x * 2
+
+    # It looks like a normal function, but you get things like type-checking,
+    # meaning `multiply_by_two("five")` will not work
+    assert multiply_by_two(5) == 10
+
+    # You can also use `action` as a function
+    def multiply_by_ten(x: int) -> int:
+        return x * 10
+
+    MultiplyByTen = action(multiply_by_ten)
+    assert MultiplyByTen(5) == 50
+    ```
+
+    Args:
+        func: The function that the action will call.
+        override_type_hint_for_llm: If True, the type hints of the function
+            will be ignored and replaced by a more LLM-friendly version.
+        desc: Description of the action function. If None, the docstring of
+            the function will be used.
+
+    Returns:
+        If `func` is not provided, a function that takes a function and
+        returns an `Action` subclass. If `func` is provided, an `Action`
+        subclass.
+    """
+
+    def wrapper(func: Callable[P, R]) -> TypedAction[P, R]:
+        cls_ = TypedAction[P, R]  # type: ignore[valid-type]
+        instance = cls_(direct_execute=False)
+        instance._action_function = (  # pyright: ignore[reportPrivateUsage] # noqa: SLF001
+            staticmethod(func)
+        )
+        instance._function_info = extract_function_info(  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
+            func,
+            is_action_function=True,
+            override_type_hint_for_llm=override_type_hint_for_llm,
+            desc=desc,
+        )
+
+        instance._pydantic_models = generate_pydantic_models(  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
+            instance._function_info,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
+            func,
+        )
+        return instance
+
+    if func:
+        return wrapper(func)
+    return wrapper
