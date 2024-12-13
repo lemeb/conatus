@@ -76,10 +76,10 @@ class FileWriter(BaseModel):
         # together or separately
         # CTUS-17
 
-        _bf, _rid = self._standard_base_folder()
-        _bf = _bf if base_folder is None else Path(base_folder)
-        run_id = _rid if run_id is None else run_id
-        base_folder = Path(_bf)
+        bf, rid = self._standard_base_folder()
+        bf = bf if base_folder is None else Path(base_folder)
+        run_id = rid if run_id is None else run_id
+        base_folder = Path(bf)
         run_folder = (
             base_folder / run_id if run_folder is None else Path(run_folder)
         )
