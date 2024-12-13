@@ -95,6 +95,7 @@ exclude = ["tests/fixtures/griffe_docstrings.py"]
 "docs/doc_coverage.py" = ["T201"]
 # Using print is fine here as well
 "tests/fixtures/check_griffe_docstrings.py" = ["T201"]
+"tests/action_core/test_action_decorator.py" = ["ERA001"]
 
 [tool.ruff.lint.flake8-pytest-style]
 # pytest.fixture -- no parentheses
