@@ -156,4 +156,22 @@ class ActionBlueprint(type):
 
         if executable is None:
             raise ActionFunctionNotFoundError(name)
+
         return executable
+
+    @staticmethod
+    def detect_action_function_in_bases(bases: tuple[type, ...]) -> bool:
+        """Check if an action function is present in the base classes.
+
+        To be clear, the check is very crude: we just look for the presence
+        of the `_action_function` attribute in the base classes.
+
+        Args:
+            bases: Base classes of the class being created. Does not need
+                to be only `Action` subclasses.
+
+        Returns:
+            True if an action function is found in the base classes, False
+                otherwise.
+        """
+        return any(hasattr(base, "_action_function") for base in bases)
