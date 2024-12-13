@@ -12,6 +12,7 @@ from typing import (  # noqa: UP035
     overload,
 )
 
+from conatus.actions.utils._types import FunctionInfo, FunctionPydanticModels
 from conatus.actions.utils.schema_extraction import (
     extract_function_info,
     generate_pydantic_models,
@@ -420,3 +421,7 @@ class Action(
     """
 
     _action_function: Callable[..., Any]  # pyright: ignore[reportUninitializedInstanceVariable, reportExplicitAny]
+    override_type_hint_for_llm: bool = False
+    desc: str = ""
+    _function_info: FunctionInfo  # pyright: ignore[reportUninitializedInstanceVariable]
+    _pydantic_models: FunctionPydanticModels  # pyright: ignore[reportUninitializedInstanceVariable]
