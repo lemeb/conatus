@@ -187,12 +187,10 @@ assert (row_wise_mean(example_df).values == [1.5, 3.5]).all()
 
 ## How it's passed to the LLM 🪫
 
-- Strict mode -> Ensures that the output is correct
-  -> If variable is not typed: assumed it's a constant "bool, number, str"
-  -> Remove additional properties
-  -> Remove `uniqueItems` and other properties that are incompatible with
-  OpenAI's API.
-  -> Change tuple to List (eventually I'll translate that to a TypedDict)
+- Strict mode -> Ensures that the output is correct -> If variable is not typed:
+  assumed it's a constant "bool, number, str" -> Remove additional properties ->
+  Remove `uniqueItems` and other properties that are incompatible with OpenAI's
+  API. -> Change tuple to List (eventually I'll translate that to a TypedDict)
   -> `dict` that have no set fields will be empty, essentially
 
 ## Limitations 🪫
