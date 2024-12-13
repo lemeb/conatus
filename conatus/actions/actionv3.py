@@ -13,6 +13,7 @@ from typing import (  # noqa: UP035
     TypeVar,
     cast,
     overload,
+    override,
 )
 
 from conatus.actions.utils._types import FunctionInfo, FunctionPydanticModels
@@ -27,6 +28,7 @@ ACTION_BASE_CLASSES: set[str] = {"Action", "TypedAction"}
 # ParamSpec for the `TypedAction` class that represents the input parameters
 # of an action function.
 P = ParamSpec("P")
+Ps = ParamSpec("Ps")
 # TypeVar for the return type of an action function.
 R = TypeVar("R")
 
@@ -532,3 +534,153 @@ class Action(
             The result of the action function.
         """
         return self._action_function(*args, **kwargs)  # pyright: ignore[reportAny]
+
+
+# NOTE: Despite our best efforts, mypy will *not* recognize the outputs
+# of `TypedAction.__new__()` as being typed correctly. It seems that this is
+# because it cannot accept that `TypedAction.__new__()` can return anything
+# other than a class instance. Pyright is cool with it, though.
+# Other options that were considered:
+#   - Abandon the whole __new__ hijacking, and stick to a classic model
+#     of class instantiation. This would mean that the user would have
+#     to write `NewAction()()` instead of `NewAction()`. Arf.
+#   - A variety of other `TypedAction` classes (`ReturnTypedAction[..., R]`,
+#     `OneInputTypedAction[I,R]`, etc.) which would alleviate the need to use
+#     this unfortunate `TypedAction[Concatenate[x, y, ...], z]` syntax. But
+#     it seems that sticking to a single `TypedAction`, and providing the
+#     `typify_action` is a better compromise.
+
+
+class TypedAction(Action, Generic[Ps, R]):
+    """Base class for typed actions.
+
+    !!! warning
+        This class should not be instantiated directly. Instead, you should
+        create a subclass of `TypedAction` and define an action function within
+        it.
+
+    Attributes:
+        _action_function: The function that the action will call. See more in
+            the `Action` class docstring. The difference with the equivalent
+            `Action` attribute is that this one is typed.
+    """
+
+    with_config: WithConfigDescriptor["TypedAction[Ps, R]"] = (  # type: ignore[misc] # pyright: ignore[reportIncompatibleVariableOverride]
+        WithConfigDescriptor["TypedAction[Ps,R]"]()  # type: ignore[assignment]
+    )
+    _action_function: Callable[Ps, R]
+    _function_info: FunctionInfo
+
+    @overload
+    def __new__(
+        cls: type[Self],
+        direct_execute: Literal[False],
+        *args: None,
+        **kwargs: None,
+    ) -> Self: ...
+
+    @overload
+    def __new__(  # type: ignore[misc]
+        cls: type[Self],
+        direct_execute: Literal[True],
+        *args: None,
+        **kwargs: None,
+    ) -> R: ...
+
+    @overload
+    def __new__(  # type: ignore[misc]
+        cls: type[Self],
+        *args: Ps.args,
+        **kwargs: Ps.kwargs,
+    ) -> R: ...
+
+    def __new__(  # type: ignore[misc]
+        cls: type[Self],
+        *args: Any,  # pyright: ignore[reportExplicitAny, reportAny]
+        **kwargs: Any,  # pyright: ignore[reportExplicitAny, reportAny]
+    ) -> R | Self:
+        """Create a new TypedAction instance.
+
+        This method is called when a new instance of a `TypedAction` class is
+        created. It will call the action function with the arguments passed and
+        return the result, or the instance itself if `direct_execute` is set to
+        False.
+
+        Args:
+            *args: Positional arguments passed to the action function.
+            direct_execute: If True, the action function will be called with
+                the arguments passed to the constructor. If False, the instance
+                will be returned.
+            **kwargs: Keyword arguments passed to the action function.
+
+        Returns:
+            The result of the action function if `direct_execute` is True, or
+            the instance itself otherwise.
+        """
+        is_deepcopy = detect_deepcopy(inspect.stack())
+        instance = super(Action, cls).__new__(cls)
+        instance.__init__()  # type: ignore[misc]
+        if kwargs.get("direct_execute", True) and not is_deepcopy:
+            kwargs.pop("direct_execute", None)
+            return instance._action_function(*args, **kwargs)  # noqa: SLF001  #pyright: ignore[reportAny]
+        return instance
+
+    @override
+    def __call__(self, *args: Ps.args, **kwargs: Ps.kwargs) -> R:
+        """Call the action function.
+
+        This is a convenience method that allows you to call the action
+        function directly on the instance of the `TypedAction` class.
+
+        Args:
+            *args: Positional arguments passed to the action function.
+            **kwargs: Keyword arguments passed to the action function.
+
+        Returns:
+            The result of the action function.
+        """
+        return self._action_function(*args, **kwargs)
+
+    # TODO(lemeb): A quirk of the current implementation (this goes also with
+    # the normal `Action` class) is that when you execute the action function
+    # from the CLASS with the data of the INSTANCE. I think this is fine?
+    # Maybe I need to think about it? Could there be situations where you would
+    # want to change the method while forking the action? Also: forks have the
+    # same __name__...
+    # CTUS-42
+
+    @override
+    def execute(self, *args: Ps.args, **kwargs: Ps.kwargs) -> R:
+        """Explicit execution of the action function.
+
+        This is useful if you've created an instance of an `Action` class with
+        `direct_execute=False` and you want to execute the action function
+        afterwards. This is also a way to make type checkers happy.
+
+        ```python
+        from conatus.actions.actionv3 import TypedAction, action_function
+        from typing import Concatenate
+
+        class MyTypedAction(TypedAction[Concatenate[int, int], int]):
+
+            @action_function
+            def my_action(self, a: int, b: int) -> int:
+                return a + b
+
+        assert MyTypedAction(1, 2) == 3  # This will work like a function...
+
+        # ... unless you want to separate it in two steps
+        instance = MyTypedAction(direct_execute=False)
+        assert type(instance) == MyTypedAction
+        assert instance.execute(1, 2) == 3
+        ```
+
+
+        Args:
+            *args: Positional arguments passed to the action function.
+            **kwargs: Keyword arguments passed to the action function.
+
+        Returns:
+            The result of the action function.
+        """
+        return self._action_function(*args, **kwargs)
