@@ -345,7 +345,6 @@ def reconcile_info(
     See the precise logic at the top of this file.
 
     Args:
-        func: The function to extract the schema from.
         func_info_sig: The information extracted from the function's signature.
         func_info_doc: The information extracted from the function's docstring.
         fn_name: The name of the function.
