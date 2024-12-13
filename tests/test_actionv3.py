@@ -1,0 +1,314 @@
+"""Tests the `Action` class."""
+
+import logging
+from typing import Concatenate
+
+import pytest
+
+from conatus.actions.actionv3 import (
+    Action,
+    ActionFunctionNotFoundError,
+    MultipleActionFunctionsError,
+    TypedAction,
+    action,
+    action_function,
+    typeify,
+)
+from tests.fixtures.raw_functions import (
+    ActionTest3,
+    action3_function_info,
+)
+
+logger = logging.getLogger("conatus")
+
+
+class ActionTest0(Action):
+    """Test action class #0"""
+
+    attr_0: str = "value at init"
+
+    @action_function
+    def action_function_0(self, x: int, text_to_add: str) -> float:
+        """Test action function #0
+
+        Args:
+            x: An integer
+            text_to_add: A string
+
+        Returns:
+            the float of x
+        """
+        self.attr_0 += text_to_add
+        return float(x)
+
+
+class ActionTest1(Action):
+    """Test action class #1"""
+
+    counter: int = 0
+
+    @action_function()
+    def multiply_and_count(self, a: float, b: float) -> float:
+        """Test action function that multiplies two numbers and tracks calls
+
+        Args:
+            a: First number to multiply
+            b: Second number to multiply
+
+        Returns:
+            The product of a and b
+        """
+        self.counter += 1
+        return a * b
+
+
+# We don't annotate the type of `TypedAction` even though we should
+class ActionTest2(TypedAction):  # type: ignore[type-arg] # pyright: ignore[reportMissingTypeArgument]
+    """Test action class #2"""
+
+    attr_2: str = "value at init for test2"
+
+    @action_function
+    def action_function_2(self, x: int, text_to_add: str) -> float:
+        """Test action function #2
+
+        Args:
+            x: An integer
+            text_to_add: A string
+
+        Returns:
+            the float of x
+        """
+        self.attr_2 += text_to_add
+        return float(x)
+
+
+def test_action_function_decorator() -> None:
+    """Test the `action_function` decorator"""
+    action = ActionTest0(direct_execute=False)
+    assert action.action_function_0(1, " test") == 1.0
+    assert action.attr_0 == "value at init test"
+    assert ActionTest0(1, "test") == 1.0  # type: ignore[comparison-overlap]
+    assert ActionTest0(direct_execute=False).execute(1, "test") == 1.0
+
+
+def test_action_fn_decorator_properly_sets_name() -> None:
+    """Test that the decorator properly sets the name of the function"""
+    action = ActionTest0(direct_execute=False)
+    assert action.action_function_0.__is_action_function  # type: ignore[attr-defined] # pyright: ignore[reportFunctionMemberAccess, reportAny]
+    assert ActionTest0.action_function_0.__is_action_function  # type: ignore[attr-defined] # pyright: ignore[reportFunctionMemberAccess, reportAny]
+
+
+def test_action_function_decorator_with_parentheses() -> None:
+    """Test the `action_function` decorator with parentheses"""
+    action = ActionTest1(direct_execute=False)
+    a, b = 2.0, 3.0
+    assert action.multiply_and_count(a, b) == a * b
+    assert action.counter == 1
+
+
+def test_action_different_ways_of_executing() -> None:
+    """Test the execution in different ways."""
+    a, b = 2.0, 3.0
+    assert ActionTest1(a, b) == a * b  # type: ignore[comparison-overlap]
+    assert ActionTest1(direct_execute=False).execute(a, b) == a * b
+    assert ActionTest1(direct_execute=False)(a, b) == a * b
+
+
+def test_action_fn_decorator_with_parentheses_properly_sets_name() -> None:
+    """Test that the decorator properly sets the name of the function"""
+    action = ActionTest1(direct_execute=False)
+    assert action.multiply_and_count.__is_action_function  # type: ignore[attr-defined] # pyright: ignore[reportFunctionMemberAccess, reportAny]
+    assert ActionTest1.multiply_and_count.__is_action_function  # type: ignore[attr-defined] # pyright: ignore[reportFunctionMemberAccess, reportAny]
+    assert ActionTest1._action_function == ActionTest1.multiply_and_count  # pyright: ignore[reportPrivateUsage]
+
+
+def test_typed_action_function_decorator() -> None:
+    """Test the `action_function` decorator for typed actions"""
+    action = ActionTest2(direct_execute=False)
+    assert action.execute(1, "test") == 1.0
+    assert action.attr_2 == "value at init for test2test"
+
+
+def test_typed_action_fn_decorator_properly_sets_name() -> None:
+    """Test that the decorator properly sets the name of the function"""
+    action = ActionTest2(direct_execute=False)
+    assert action.action_function_2.__is_action_function  # type: ignore[attr-defined] # pyright: ignore[reportFunctionMemberAccess, reportAny]
+    assert ActionTest2.action_function_2.__is_action_function  # type: ignore[attr-defined] # pyright: ignore[reportFunctionMemberAccess, reportAny]
+    assert ActionTest2._action_function == ActionTest2.action_function_2  # type: ignore[misc] # pyright: ignore[reportPrivateUsage]
+
+
+def test_typed_action_different_ways_of_executing() -> None:
+    """Test the execution in different ways."""
+    a, b = 2.0, "mamma mia"
+    assert ActionTest2(a, b) == a  # type: ignore[comparison-overlap]
+    assert ActionTest2(direct_execute=False).execute(a, b) == a
+    assert ActionTest2(direct_execute=False)(a, b) == a
+
+
+def test_action_function_not_found() -> None:
+    """Test the `ActionFunctionNotFoundError` exception"""
+    with pytest.raises(
+        ActionFunctionNotFoundError,
+        match="No action function found in class TestAction3",
+    ):
+
+        class TestAction3(Action):  # pyright: ignore[reportUnusedClass]
+            """Offending action (no action function)"""
+
+
+def test_two_action_functions() -> None:
+    """Test the `MultipleActionFunctionsError` exception.
+
+    We also ensure that this works even with two different instantiations
+    of the decorator.
+    """
+    with pytest.raises(
+        MultipleActionFunctionsError,
+        match="Multiple action functions found in class TestAction4",
+    ):
+
+        class TestAction4(Action):  # pyright: ignore[reportUnusedClass]
+            """Offending action (two action functions)"""
+
+            @action_function
+            def action_function_0(self) -> None:
+                """Test action function"""
+
+            @action_function()
+            def action_function_1(self) -> None:
+                """Test action function"""
+
+
+def test_schema_extraction() -> None:
+    assert ActionTest3._function_info == action3_function_info["function_info"]  # pyright: ignore[reportPrivateUsage]
+
+
+def test_schema_extraction_with_desc_in_decorator() -> None:
+    """Test that if we pass a description to the decorator, it is used."""
+
+    class ActionTest5(Action):
+        """Test action class #5"""
+
+        desc: str = "This is a test action"
+
+        @action_function()
+        def action_function_5(self, x: int, i: str) -> float:
+            """Conflicting description that shouldn't be passed.
+
+            Returns:
+                A float
+            """
+            _ = self.desc, i
+            return float(x)
+
+    assert ActionTest5._function_info.description == "This is a test action"  # pyright: ignore[reportPrivateUsage]
+    assert ActionTest5(10, "will be ignored") == float(10)  # type: ignore[comparison-overlap]
+
+
+def test_schema_extraction_with_desc_in_docstring() -> None:
+    """Test that the docstring is used."""
+
+    class ActionTest6(Action):
+        """Test action class #6"""
+
+        @action_function
+        def action_function_6(self, x: float, i: str) -> int:
+            """This is a test action.
+
+            Returns:
+                An int
+            """
+            _ = self.desc, i
+            return int(x)
+
+    assert ActionTest6._function_info.description == "This is a test action."  # pyright: ignore[reportPrivateUsage]
+    assert type(ActionTest6.desc) is str
+    assert not ActionTest6.desc
+    assert ActionTest6(10.0, "will be ignored") == int(10.0)  # type: ignore[comparison-overlap]
+
+
+class NewAction2(TypedAction[Concatenate[int, ...], float]):
+    """New action class."""
+
+    @action_function
+    def my_new_action2(self, x: int) -> float:
+        """My new action.
+
+        Args:
+            x: An integer
+
+        Returns:
+            A float
+        """
+        _ = self._function_info
+        return float(x)
+
+
+def test_subclass_action() -> None:
+    class EmptySubclass(NewAction2):
+        """Empty subclass of `NewAction2`. The action function is inherited."""
+
+    assert EmptySubclass._action_function == NewAction2._action_function  # type: ignore[misc] # pyright: ignore[reportPrivateUsage]
+
+    assert EmptySubclass(10) == float(10)  # type: ignore[comparison-overlap]
+    assert EmptySubclass._action_function.__name__ == "my_new_action2"  # type: ignore[misc] # pyright: ignore[reportPrivateUsage]
+
+
+def test_high_effort_typed_action() -> None:
+    assert NewAction2(10) == float(10)  # type: ignore[comparison-overlap]
+    assert NewAction2._action_function.__name__ == "my_new_action2"  # type: ignore[misc] # pyright: ignore[reportPrivateUsage]
+    assert NewAction2(direct_execute=False).execute(30) == float(30)
+    assert NewAction2(direct_execute=False)(40) == float(40)
+    # Normally, pyright should find the right type,
+    # but not mypy
+    # if TYPE_CHECKING:
+    #     reveal_type(NewAction2.my_new_action2)
+    #     reveal_type(NewAction2(10))
+
+    # A little hacky, but this should do the job to get mypy to recognize
+    # the types. Typeify is what we want to use.
+    typed_new_act2 = action(NewAction2(direct_execute=False).my_new_action2)
+    # if TYPE_CHECKING:
+    #     reveal_type(typed_new_act2)
+    #     reveal_type(typed_new_act2(10))
+    assert typed_new_act2(60) == float(60)
+
+
+def test_high_effort_typed_action_with_typeify() -> None:
+    """Test the `typeify` function."""
+    # See above in reveal_type to see you would need this for mypy
+    NewAction2b = typeify(NewAction2.my_new_action2)  # noqa: N806
+    assert NewAction2b(90) == float(90)
+    # Normally, pyright **and** mypy should find the right type and not
+    # throw any errors
+    # if TYPE_CHECKING:
+    #     reveal_type(NewAction2b)
+    #     reveal_type(NewAction2b(10))
+
+
+def test_empty_action_with_action_function_defined() -> None:
+    # Really an edge case, but it matters for one of the branches in
+    # ActionBlueprint.__new__
+
+    with pytest.raises(TypeError, match="Expected a callable"):
+
+        class EmptyAction(Action):  # pyright: ignore[reportUnusedClass]
+            """Empty action class."""
+
+            _action_function = "I don't exist"  # type: ignore[assignment] # pyright: ignore[reportAssignmentType, reportUnannotatedClassAttribute]
+
+    # But this works
+    class NotSoEmptyAction(Action):
+        """Not so empty action class."""
+
+        def _action_function(self, small_txt: str) -> str:  # pyright: ignore[reportImplicitOverride]
+            """Not so empty action function.
+
+            Returns:
+                An uppercase string
+            """
+            _ = self.__annotations__
+            return small_txt.upper()
+
+    assert NotSoEmptyAction("hello") == "HELLO"  # type: ignore[comparison-overlap]
