@@ -484,3 +484,51 @@ class Action(
         if direct_execute and not is_deepcopy:
             return cls._action_function(instance, *args, **kwargs)  # pyright: ignore[reportAny]
         return instance
+
+    def __call__(self, *args: Any, **kwargs: Any) -> Any:  # noqa: ANN401 # pyright: ignore[reportExplicitAny, reportAny]
+        """Call the action function.
+
+        This is a convenience method that allows you to call the action
+        function directly on the instance of the `Action` class.
+
+        Args:
+            *args: Positional arguments passed to the action function.
+            **kwargs: Keyword arguments passed to the action function.
+
+        Returns:
+            The result of the action function.
+        """
+        return type(self)._action_function(self, *args, **kwargs)  # noqa: SLF001 # pyright: ignore[reportAny]
+
+    def execute(self, *args: Any, **kwargs: Any) -> Any:  # noqa: ANN401 # pyright: ignore[reportExplicitAny, reportAny]
+        """Explicit execution of the action function.
+
+        This is useful if you've created an instance of an `Action` class with
+        `direct_execute=False` and you want to execute the action function
+        afterwards. This is also a way to make type checkers happy.
+
+        ```python
+        from conatus.actions.actionv3 import Action, action_function
+
+        class MyAction(Action):
+
+            @action_function
+            def my_action(self, a: int, b: int) -> int:
+                return a + b
+
+        assert MyAction(1, 2) == 3  # This will work like a function call...
+
+        # ... unless you want to separate it in two steps
+        instance = MyAction(direct_execute=False)
+        assert type(instance) == MyAction
+        assert instance.execute(1, 2) == 3
+        ```
+
+        Args:
+            *args: Positional arguments passed to the action function.
+            **kwargs: Keyword arguments passed to the action function.
+
+        Returns:
+            The result of the action function.
+        """
+        return self._action_function(*args, **kwargs)  # pyright: ignore[reportAny]
