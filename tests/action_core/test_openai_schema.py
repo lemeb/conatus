@@ -7,7 +7,7 @@ import pytest
 from conatus.actions.actionv3 import action
 from conatus.actions.utils.schema_extraction import generate_openai_json_schema
 from tests.fixtures.raw_functions import (
-    all_functions,
+    all_functions,  # pyright: ignore[reportUnknownVariableType]
     variadic_generic_function,
 )
 
@@ -22,11 +22,11 @@ non_strict_functions = [
     "write_nested_untyped_product_to_db",
 ]
 
-all_functions_copy = all_functions.copy()
-all_functions_copy.remove(variadic_generic_function)
+all_functions_copy = all_functions.copy()  # pyright: ignore[reportUnknownVariableType]
+all_functions_copy.remove(variadic_generic_function)  # pyright: ignore[reportUnknownMemberType]
 
 
-@pytest.mark.parametrize("fn", all_functions_copy)
+@pytest.mark.parametrize("fn", all_functions_copy)  # pyright: ignore[reportUnknownArgumentType]
 def test_openai_schema_strict(fn: Callable[..., object | None]) -> None:
     """Test the conversion of JSONSchema to OpenAI's schema. (strict)"""
     a = action(fn)
@@ -35,20 +35,23 @@ def test_openai_schema_strict(fn: Callable[..., object | None]) -> None:
             ValueError, match="Incorrect schema for strict mode"
         ):
             tool_res = generate_openai_json_schema(
-                a._pydantic_models, strict_mode=True
+                a._pydantic_models,  # pyright: ignore[reportPrivateUsage]
+                strict_mode=True,
             )
     else:
         tool_res = generate_openai_json_schema(
-            a._pydantic_models, strict_mode=True
+            a._pydantic_models,  # pyright: ignore[reportPrivateUsage]
+            strict_mode=True,
         )
         assert type(tool_res) is dict
 
 
-@pytest.mark.parametrize("fn", all_functions_copy)
+@pytest.mark.parametrize("fn", all_functions_copy)  # pyright: ignore[reportUnknownArgumentType]
 def test_openai_schema_non_strict(fn: Callable[..., object | None]) -> None:
     """Test the conversion of JSONSchema to OpenAI's schema. (non-strict)"""
     a = action(fn)
     tool_res = generate_openai_json_schema(
-        a._pydantic_models, strict_mode=False
+        a._pydantic_models,  # pyright: ignore[reportPrivateUsage]
+        strict_mode=False,
     )
     assert type(tool_res) is dict

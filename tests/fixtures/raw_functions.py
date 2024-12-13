@@ -2068,7 +2068,7 @@ class ActionTest3(Action):
             float: Average value of all records
         """
         self.logs.append(record)
-        return sum([x[1] for x in self.logs]) / len(self.logs)
+        return sum(x[1] for x in self.logs) / len(self.logs)
 
 
 action3_function_info: OrderedDict[
