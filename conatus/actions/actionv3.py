@@ -67,6 +67,24 @@ def action_function(
     metadata to the function so that the class can later find it and properly
     execute it.
 
+    ```python
+    from conatus.actions.actionv3 import Action, action_function
+
+    class MyAction(Action):
+
+        attr0 = 999
+
+        def useful_method(self, a: int) -> int:
+            return a + self.attr0
+
+        # Now we know this is the action function
+        @action_function
+        def my_action(self, a: int, b: int) -> int:
+            return self.useful_method(a) + b
+
+    MyAction(1, 2)  # This will work and return 1002
+    ```
+
     One of the effects of this decorator is that it will essentially ensure
     that the `self` argument is removed from the schema we build out of the
     signature and docstring of the function. This is fine 99.9% of the
