@@ -236,3 +236,26 @@ class ActionBlueprint(type):
 
         # Here, super().__new__(*args) is equivalent to type(*args)
         return super().__new__(cls, name, bases, namespace)
+
+
+X = TypeVar("X", bound="Action")
+
+Y = TypeVar("Y")
+
+
+class Action(
+    metaclass=ActionBlueprint,
+):
+    """Base class for actions.
+
+    !!! warning
+        This class should not be instantiated directly. Instead, you should
+        create a subclass of `Action` and define an action function within it.
+
+    Attributes:
+        _action_function: The function that the action will call. This
+            function is created automatically if a method in a subclass
+            is marked with the `@action_function` decorator, or if an
+            `Action` class is created through the `@action` decorator. This
+            is a private attribute and should not be accessed directly.
+    """
