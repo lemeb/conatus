@@ -1,18 +1,22 @@
 """`Action` class."""
 
 import copy
+import inspect
 from typing import (  # noqa: UP035
     Any,
     Callable,
     ClassVar,
     Generic,
+    Literal,
     ParamSpec,
+    Self,
     TypeVar,
     cast,
     overload,
 )
 
 from conatus.actions.utils._types import FunctionInfo, FunctionPydanticModels
+from conatus.actions.utils.misc import detect_deepcopy
 from conatus.actions.utils.schema_extraction import (
     extract_function_info,
     generate_pydantic_models,
@@ -425,3 +429,58 @@ class Action(
     desc: str = ""
     _function_info: FunctionInfo  # pyright: ignore[reportUninitializedInstanceVariable]
     _pydantic_models: FunctionPydanticModels  # pyright: ignore[reportUninitializedInstanceVariable]
+
+    @overload
+    def __new__(
+        cls,
+        *args: Any,  # noqa: ANN401 # pyright: ignore[reportExplicitAny, reportAny]
+        direct_execute: Literal[False],
+        **kwargs: Any,  # noqa: ANN401 # pyright: ignore[reportExplicitAny, reportAny]
+    ) -> Self: ...
+
+    @overload
+    def __new__(  # pyright: ignore[reportAny]
+        cls,
+        *args: Any,  # noqa: ANN401 # pyright: ignore[reportExplicitAny, reportAny]
+        direct_execute: Literal[True],
+        **kwargs: Any,  # noqa: ANN401 # pyright: ignore[reportExplicitAny, reportAny]
+    ) -> Any: ...  # noqa: ANN401 # pyright: ignore[reportExplicitAny]
+
+    @overload
+    def __new__(  # pyright: ignore[reportAny]
+        cls,
+        *args: Any,  # noqa: ANN401 # pyright: ignore[reportExplicitAny, reportAny]
+        **kwargs: Any,  # noqa: ANN401 # pyright: ignore[reportExplicitAny, reportAny]
+    ) -> Any: ...  # noqa: ANN401 # pyright: ignore[reportExplicitAny]
+
+    def __new__(  # type: ignore[misc]
+        cls,
+        *args: Any,  # pyright: ignore[reportExplicitAny, reportAny]
+        direct_execute: bool = True,
+        **kwargs: Any,  # pyright: ignore[reportExplicitAny, reportAny]
+    ) -> Any | Self:  # pyright: ignore[reportExplicitAny]
+        """Create a new Action instance.
+
+        This method is called when a new instance of an `Action` class is
+        created. It will call the action function with the arguments passed and
+        return the result, or the instance itself if `direct_execute` is set to
+        False.
+
+        Args:
+            *args: Positional arguments passed to the action function.
+            direct_execute: If True, the action function will be called with
+                the arguments passed to the constructor. If False, the instance
+                will be returned.
+            **kwargs: Keyword arguments passed to the action function.
+
+        Returns:
+            The result of the action function if `direct_execute` is True, or
+            the instance itself otherwise.
+        """
+        # Equivalent to calling `object.__new__(cls)`
+        instance = super().__new__(cls)
+        is_deepcopy = detect_deepcopy(inspect.stack())
+        instance.__init__(*args, **kwargs)  # type: ignore[misc]
+        if direct_execute and not is_deepcopy:
+            return cls._action_function(instance, *args, **kwargs)  # pyright: ignore[reportAny]
+        return instance
