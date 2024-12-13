@@ -8,5 +8,5 @@ browser = Browser(
     headless=False,
     config={"context": {"initial_viewport": (550, 700)}},  # type: ignore[dict-item]
 )
-browser.goto("https://news.ycombinator.com")
+_ = browser.goto("https://news.ycombinator.com")
 time.sleep(5)
