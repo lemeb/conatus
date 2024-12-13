@@ -4,6 +4,11 @@ import os
 import pytest
 from dotenv import load_dotenv
 
+from conatus.actions.browsing.browsing import (
+    BrowserClose,
+    BrowserGoTo,
+    BrowserStart,
+)
 from conatus.utils.browser.config import BrowserConfig
 from conatus.utils.browser.context import BrowserContext
 from conatus.utils.browser.full import FullBrowser
@@ -252,3 +257,25 @@ def test_browser_close() -> None:
 
 def test_simple_browser_close() -> None:
     _ = simple_browser.close()
+
+
+########################
+# ACTIONS TESTS
+########################
+
+
+@pytest.fixture
+def browser_from_action() -> SimpleBrowser:
+    return BrowserStart(headless=True)
+
+
+def test_browser_from_action(browser_from_action: SimpleBrowser) -> None:
+    assert isinstance(browser_from_action, SimpleBrowser)
+
+
+def test_browser_from_action_goto(browser_from_action: SimpleBrowser) -> None:
+    _ = BrowserGoTo(browser_from_action, test_url)
+
+
+def test_browser_from_action_close(browser_from_action: SimpleBrowser) -> None:
+    _ = BrowserClose(browser_from_action)
