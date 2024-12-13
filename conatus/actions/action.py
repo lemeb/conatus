@@ -1,4 +1,26 @@
 """`Action` class."""
+#
+# GENERAL NOTES:
+#
+# If you create the following class:
+# ```python
+# class SomeAction(Action):
+#    @action_function
+#    def some_action(self) -> None:
+#       pass
+# ```
+# The order of execution will be the following:
+# - for class creation:
+#    - @action_function (which triggers _action_function)
+#    - ActionBlueprint.__new__ (which triggers identify_action_function)
+# - for class instantiation:
+#   - Action.__new__:
+#     - which will create a new instance
+#     - and call Action.__init__
+
+# TODO(lemeb): for now, the doc is in the explanation section. when the class
+# is done, it should be also moved here.
+# CTUS-35
 
 import copy
 import inspect
@@ -82,7 +104,7 @@ def action_function(
     execute it.
 
     ```python
-    from conatus.actions.actionv3 import Action, action_function
+    from conatus.actions.action import Action, action_function
 
     class MyAction(Action):
 
@@ -269,6 +291,15 @@ class ActionBlueprint(type):
             namespace["_function_info"],
             func,  # pyright: ignore[reportUnknownArgumentType]
         )
+        # <> generate_pydantic_models(namespace["_function_info"])
+        # <> generate_llm_friendly(namespace["_function_info"])
+        # TODO(lemeb): Finish this, which means
+        # 1. Writing the Pydantic schema for input + output
+        # 2. The LLM-friendly version
+        # 3. Testing that the I and O are correct with the inputs (thx pydantic)
+        # 4. with_config / with_runtime
+        # 6. We can move on to better things...
+        # CTUS-40
 
         # Here, super().__new__(*args) is equivalent to type(*args)
         return super().__new__(cls, name, bases, namespace)
@@ -378,7 +409,7 @@ class Action(
     You can use it on the class itself, or on an instance of the class:
 
     ```python
-    from conatus.actions.actionv3 import Action, action_function
+    from conatus.actions.action import Action, action_function
 
     class MyAction(Action):
 
@@ -413,7 +444,7 @@ class Action(
     to override the `with_config` attribute in your subclass, like so:
 
     ```python
-    from conatus.actions.actionv3 import Action, WithConfigDescriptor
+    from conatus.actions.action import Action, WithConfigDescriptor
 
     class MyAction(Action):
         with_config: WithConfigDescriptor["MyAction"] = (
@@ -517,7 +548,7 @@ class Action(
         afterwards. This is also a way to make type checkers happy.
 
         ```python
-        from conatus.actions.actionv3 import Action, action_function
+        from conatus.actions.action import Action, action_function
 
         class MyAction(Action):
 
@@ -665,7 +696,7 @@ class TypedAction(Action, Generic[Ps, R]):
         afterwards. This is also a way to make type checkers happy.
 
         ```python
-        from conatus.actions.actionv3 import TypedAction, action_function
+        from conatus.actions.action import TypedAction, action_function
         from typing import Concatenate
 
         class MyTypedAction(TypedAction[Concatenate[int, int], int]):
@@ -733,7 +764,7 @@ def action(
     without arguments.
 
     ```python
-    from conatus.actions.actionv3 import action
+    from conatus.actions.action import action
 
     # You can use `action` as a decorator
     @action
@@ -813,7 +844,7 @@ def typeify(
     the class itself.
 
     ```python
-    from conatus.actions.actionv3 import (
+    from conatus.actions.action import (
         typeify, Action, action_function, TypedAction
     )
     from typing import Concatenate

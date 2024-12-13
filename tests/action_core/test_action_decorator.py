@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 import pytest
 
-from conatus.actions.actionv3 import (
+from conatus.actions.action import (
     TypedAction,
     action,
     typeify,

@@ -33,7 +33,7 @@ import pandas as pd
 from pandas import DataFrame
 from pydantic import BaseModel, Field, PositiveInt, SkipValidation, constr
 
-from conatus.actions.actionv3 import Action, action_function
+from conatus.actions.action import Action, action_function
 from conatus.actions.utils._types import (
     FunctionInfo,
     FunctionInfoFromDocstring,

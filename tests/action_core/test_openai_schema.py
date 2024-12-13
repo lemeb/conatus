@@ -4,7 +4,7 @@ from collections.abc import Callable
 
 import pytest
 
-from conatus.actions.actionv3 import action
+from conatus.actions.action import action
 from conatus.actions.utils.schema_extraction import generate_openai_json_schema
 from tests.fixtures.raw_functions import (
     all_functions,  # pyright: ignore[reportUnknownVariableType]

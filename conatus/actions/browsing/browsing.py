@@ -1,6 +1,6 @@
 """Pre-loaded browsing actions."""
 
-from conatus.actions.actionv3 import action
+from conatus.actions.action import action
 from conatus.utils.browser import SimpleBrowser
 
 

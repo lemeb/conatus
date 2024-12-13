@@ -5,7 +5,7 @@ from typing import Concatenate
 
 import pytest
 
-from conatus.actions.actionv3 import (
+from conatus.actions.action import (
     Action,
     ActionFunctionNotFoundError,
     MultipleActionFunctionsError,

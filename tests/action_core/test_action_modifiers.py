@@ -2,7 +2,7 @@
 
 from typing import Concatenate
 
-from conatus.actions.actionv3 import (
+from conatus.actions.action import (
     Action,
     TypedAction,
     WithConfigDescriptor,
