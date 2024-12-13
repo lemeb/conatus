@@ -78,8 +78,6 @@ ignore = [
   # (As of Nov 2024, this was in preview in Ruff)
   "CPY",
 ]
-# Completely ignore the downloaded Griffe docstrings
-exclude = ["tests/fixtures/griffe_docstrings.py"]
 
 [tool.ruff.lint.per-file-ignores]
 # We don't need a docstring for this file
@@ -98,6 +96,8 @@ exclude = ["tests/fixtures/griffe_docstrings.py"]
 # We comment out some code for reveal_type
 "tests/action_core/test_action.py" = ["ERA001"]
 "tests/action_core/test_action_decorator.py" = ["ERA001"]
+# Ignore the downloaded Griffe docstrings
+"tests/fixtures/griffe_docstrings.py" = ["E501"]
 
 [tool.ruff.lint.flake8-pytest-style]
 # pytest.fixture -- no parentheses
@@ -118,8 +118,16 @@ convention = "google"
 venvPath = "."
 venv = ".venv"
 exclude = ["scratch"]
-# Let's just assume this file is dirty as hell
-ignore = ["tests/fixtures/raw_functions.py"]
+# raw_functions: Let's just assume this file is dirty as hell
+# griffe_docstrings: Auto-generated file
+# param / actionv2 / actionv1: old, obsolete files
+ignore = [
+  "tests/fixtures/raw_functions.py",
+  "tests/fixtures/griffe_docstrings.py",
+  "conatus/actions/param.py",
+  "conatus/actions/actionv2.py",
+  "conatus/actions/actionv1.py",
+]
 # We allow for implicit string concatenation (which is recommended by Ruff: ISC003)
 reportImplicitStringConcatenation = false
 
