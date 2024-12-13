@@ -43,10 +43,10 @@ from tests.fixtures.raw_functions import (
 
 # Tests for is_json_serializable_type
 # We're interested in testing the cases not covered by `raw_functions`
-# as indicated by pycoverage.
+# as indicated by coverage.py.
 
 
-def test_json_serializable_pydantic_basemodel() -> None:
+def test_json_serializable_pydantic_base_model() -> None:
     class PydanticModel(BaseModel):
         name: str
         age: int
@@ -54,7 +54,7 @@ def test_json_serializable_pydantic_basemodel() -> None:
     assert is_json_serializable_type(PydanticModel)
 
 
-def test_non_json_serializable_pydantic_basemodel() -> None:
+def test_non_json_serializable_pydantic_base_model() -> None:
     class PydanticModel(BaseModel):
         name: Callable[[str], str]
         age: int

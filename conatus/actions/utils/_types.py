@@ -488,7 +488,7 @@ class ParamInfo(ArbitraryBaseModel):
         description: The description of the parameter.
         default_value: The default value of the parameter.
         is_required: Whether the parameter is required.
-        json_serializable: Whether the paramter can be serialized to JSON.
+        json_serializable: Whether the parameter can be serialized to JSON.
     """
 
     type_hint: ParamType

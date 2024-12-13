@@ -90,7 +90,7 @@ def is_json_serializable_type(type_hint: ParamType) -> bool:  # noqa: PLR0912, P
                 return False
             return True
     # This is a catch-all for cases where we can't access __mro__ or json_schema
-    # but it shoudn't happen in practice.
+    # but it shouldn't happen in practice.
     except (TypeError, AttributeError):  # pragma: no cover
         pass
 
