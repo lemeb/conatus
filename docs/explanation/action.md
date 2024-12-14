@@ -202,6 +202,8 @@ assert (row_wise_mean(example_df).values == [1.5, 3.5]).all()
   string, we assume that the string is the description. And that this
   description is LLM-friendly (like AutoGen.) You can add other metadata
   markers, which will also be passed to the LLM.
+- If you pass a function that is within a class and has self as the first
+  argument, we assume that it is an instance method.
 
 For instance, the following function:
 
