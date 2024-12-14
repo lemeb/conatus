@@ -80,6 +80,18 @@ class YearsSince:
         """
         return year - self.reference_year
 
+    @classmethod
+    def calculate_years_since_as_cls_method(cls, year: int) -> int:
+        """Calculate the number of years since the reference year.
+
+        Args:
+            year: The year to calculate the difference from
+
+        Returns:
+            The number of years since the reference year
+        """
+        return year - cls.reference_year
+
 
 def test_typeify_does_not_work_on_random_class() -> None:
     """Test that `typeify` does not work on a random class."""
@@ -110,17 +122,29 @@ def test_action_decorator_on_method_with_parentheses() -> None:
     assert years_since(2021) == exp_res
 
 
-def test_action_decorator_on_class_method() -> None:
-    """Test the `action` decorator on a class method."""
+def test_action_decorator_on_unbound_instance_method() -> None:
+    """Test the `action` decorator on a class method.
+
+    The subtle difference here is that the method is not bound to an instance.
+    And it's also not a function within an `Action`!
+    """
     years_since = action(YearsSince.calculate_years_since)
     assert type(years_since) is TypedAction
     exp_res = 2021 - 1970
     assert years_since(YearsSince(), 2021) == exp_res
 
 
+def test_action_decorator_on_class_method() -> None:
+    """Test the `action` decorator on a class method."""
+    years_since = action(YearsSince.calculate_years_since_as_cls_method)
+    assert type(years_since) is TypedAction
+    exp_res = 2021 - 1970
+    assert years_since(2021) == exp_res
+
+
 # Let's redefine the class, but now with the decorator inside it
 @dataclass
-class YearsSinceWithActionInside:
+class YSWithActionInside:
     reference_year: int = 1970
 
     @action
@@ -138,19 +162,52 @@ class YearsSinceWithActionInside:
 
 def test_action_decorator_inside_class() -> None:
     """Test the `action` decorator inside a class."""
-    years_since = YearsSinceWithActionInside().calculate_years_since
+    years_since = YSWithActionInside().calculate_years_since
+
     assert type(years_since) is TypedAction
-    with pytest.raises(TypeError):
-        years_since(2021)  # type: ignore[call-arg, arg-type] # pyright: ignore[reportCallIssue]
+
+    assert (
+        YSWithActionInside.calculate_years_since(YSWithActionInside(), 2021)
+        == 2021 - 1970
+    )
 
 
-def test_action_decorator_inside_class_with_parentheses() -> None:
-    """Test the `action` decorator inside a class with parentheses."""
-    # WARN: The reference_year passed in the line below SHOULD NOT have
-    # an effect on the final result. It is intended, albeit not ideal, behavior.
-    years_since = YearsSinceWithActionInside(
-        reference_year=1960
-    ).calculate_years_since
-    assert type(years_since) is TypedAction
-    exp_res = 2021 - 1970
-    assert years_since(YearsSinceWithActionInside(), 2021) == exp_res
+# Let's redefine the class, but now with as_passthrough
+@dataclass
+class YSWithActionInsidePassthrough:
+    reference_year: int = 1970
+
+    @action(as_passthrough=True)
+    def calculate_years_since(self, year: int) -> int:
+        """Calculate the number of years since the reference year.
+
+        Args:
+            year: The year to calculate the difference from
+
+        Returns:
+            The number of years since the reference year
+        """
+        return year - self.reference_year
+
+
+def test_action_decorator_inside_class_passthrough() -> None:
+    """Test the `action` decorator inside a class."""
+    years_since = YSWithActionInsidePassthrough().calculate_years_since
+    assert type(years_since) is not TypedAction  # type: ignore[comparison-overlap]
+
+    assert (
+        YSWithActionInsidePassthrough(
+            reference_year=1990
+        ).calculate_years_since(2021)
+        == 2021 - 1990
+    )
+    assert (
+        YSWithActionInsidePassthrough().calculate_years_since(2021)
+        == 2021 - 1970
+    )
+    assert (
+        YSWithActionInsidePassthrough.calculate_years_since(
+            YSWithActionInsidePassthrough(), 2021
+        )
+        == 2021 - 1970
+    )
