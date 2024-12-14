@@ -39,6 +39,7 @@ from typing import (  # noqa: UP035
     override,
 )
 
+from openai.types.shared_params.function_definition import FunctionDefinition
 from pydantic import ValidationError
 
 from conatus.actions.utils.custom_types import (
@@ -48,13 +49,16 @@ from conatus.actions.utils.custom_types import (
 )
 from conatus.actions.utils.errors import (
     ActionParamValidationError,
+    OpenAIStrictCastError,
 )
 from conatus.actions.utils.misc import detect_deepcopy
 from conatus.actions.utils.schema_extraction import (
     extract_function_info,
+    generate_openai_json_schema,
     generate_pydantic_models,
 )
 from conatus.actions.utils.validation import validate_params
+from conatus.utils.logger import logger
 
 ACTION_BASE_CLASSES: set[str] = {"Action", "TypedAction"}
 
@@ -301,6 +305,25 @@ class ActionBlueprint(type):
             namespace["_function_info"],
             func,  # pyright: ignore[reportUnknownArgumentType]
         )
+        if namespace.get("strict_mode") is None:
+            try:
+                _ = generate_openai_json_schema(
+                    namespace["_pydantic_models"],
+                    strict_mode=True,
+                )
+            except OpenAIStrictCastError as e:
+                logger.debug(e)
+                logger.warning(
+                    f"{func.__name__} cannot be represented in "
+                    "OpenAI's strict mode, so it will be passed to OpenAI "
+                    "in non-strict mode. For more information, set the "
+                    "`strict_mode` keyword to `False` and read the errors."
+                )
+                namespace["strict_mode"] = False
+            else:
+                namespace["strict_mode"] = True
+        else:
+            namespace["strict_mode"] = namespace.get("strict_mode")
         # <> generate_pydantic_models(namespace["_function_info"])
         # <> generate_llm_friendly(namespace["_function_info"])
         # TODO(lemeb): Finish this, which means
@@ -479,6 +502,8 @@ class Action(
     desc: str = ""
     _function_info: FunctionInfo  # pyright: ignore[reportUninitializedInstanceVariable]
     _pydantic_models: FunctionPydanticModels  # pyright: ignore[reportUninitializedInstanceVariable]
+    action_function = action_function  # pyright: ignore[reportUnannotatedClassAttribute]
+    strict_mode: bool  # pyright: ignore[reportUninitializedInstanceVariable]
 
     def _check_params(
         self, *args: ParamType, **kwargs: ParamType
@@ -632,6 +657,35 @@ class Action(
         """
         return self._action_function_wrapper(*args, **kwargs)  # pyright: ignore[reportAny]
 
+    def get_openai_schema(self, *, strict_mode: bool) -> FunctionDefinition:
+        """The OpenAI schema of the action function.
+
+        This method is meant to be used if you want to explicitly pass the
+        `strict_mode` argument to the `get_openai_schema` method. Otherwise,
+        you should use the `openai_schema` property. This is why `strict_mode`
+        is a required argument.
+
+        Args:
+            strict_mode: If True, the schema will be generated in strict mode.
+                If False, the schema will be generated in non-strict mode.
+
+        Returns:
+            The OpenAI schema of the action function.
+        """
+        return generate_openai_json_schema(
+            self._pydantic_models,
+            strict_mode=strict_mode,
+        )
+
+    @property
+    def openai_schema(self) -> FunctionDefinition:
+        """The OpenAI schema of the action function."""
+        return self.get_openai_schema(strict_mode=self.strict_mode)
+
+    def pretty_function_info(self) -> None:
+        """Pretty-print the function information."""
+        print(self._function_info)  # noqa: T201
+
 
 # NOTE: Despite our best efforts, mypy will *not* recognize the outputs
 # of `TypedAction.__new__()` as being typed correctly. It seems that this is
@@ -668,6 +722,7 @@ class TypedAction(Action, Generic[Ps, R]):
     _action_function: Callable[Ps, R]
     _function_info: FunctionInfo
     _is_instance_method: bool = False
+    strict_mode: bool
 
     @override
     def _action_function_wrapper(
@@ -1000,6 +1055,7 @@ def action(
     def wrapper(func: Callable[P, R]) -> TypedAction[P, R]:
         cls_ = TypedAction[P, R]  # type: ignore[valid-type]
         instance = cls_(direct_execute=False)
+        super(TypedAction, instance).__init__()
         instance._action_function = func  # pyright: ignore[reportPrivateUsage] # noqa: SLF001
         instance._function_info = extract_function_info(  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
             func,
@@ -1012,6 +1068,22 @@ def action(
             instance._function_info,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
             func,
         )
+        try:
+            _ = generate_openai_json_schema(
+                instance._pydantic_models,  # pyright: ignore[reportPrivateUsage] # noqa: SLF001
+                strict_mode=True,
+            )
+        except OpenAIStrictCastError as e:
+            logger.debug(e)
+            logger.warning(
+                f"{func.__name__} cannot be represented in "
+                "OpenAI's strict mode, so it will be passed to OpenAI "
+                "in non-strict mode. For more information, set the "
+                "`strict_mode` keyword to `False` and read the errors."
+            )
+            instance.strict_mode = False
+        else:
+            instance.strict_mode = True
         return instance
 
     if func:
