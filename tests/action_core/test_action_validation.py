@@ -2,11 +2,10 @@
 
 import pytest
 
-from conatus.actions.action import Action, action
+from conatus.actions.action import action
 from conatus.actions.utils.custom_types import (
     ActionWrongParamsError,
     FunctionType,
-    ParamKind,
     ParamType,
 )
 from conatus.utils.logger import logger
@@ -20,21 +19,6 @@ def check_params_of(
     res = a._check_params(*args, **kwargs)  # pyright: ignore[reportPrivateUsage]
     _ = func(*args, **kwargs)
     return res
-
-
-def get_params(a: Action) -> list[tuple[str, ParamKind, bool]]:
-    """Get the parameters of the action.
-
-    Args:
-        a: The action to get the parameters from.
-
-    Returns:
-        The parameters of the action.
-    """
-    return [  # tuple[str, ParamKind, bool]
-        (k, v.kind, v.is_required)
-        for k, v in a._function_info.parameters.items()  # pyright: ignore[reportPrivateUsage]
-    ]
 
 
 def advanced_params(
@@ -156,6 +140,14 @@ def test_func_3_d() -> None:
     assert check_params_of(func_3, 1, 2, 3) == {"a": 1, "b": 2, "c": 3}
 
 
+def test_func_3_e() -> None:
+    with pytest.raises(
+        ActionWrongParamsError,
+        match=r"Missing required positional argument: b \(seems like you",
+    ):
+        _ = check_params_of(func_3, 1, c=3, b=10)
+
+
 def func_4(a: int, b: int = 2, /) -> None:
     _ = (a, b)
 
@@ -212,6 +204,48 @@ def test_func_5_e() -> None:
         ),
     ):
         _ = check_params_of(func_5, 1, 2, 4, 5, 6, 7, d=10, e=20)
+
+
+def func_6(a: int, b: int, /, d: int, **kwargs: int | str) -> None:
+    _ = (a, b, d, kwargs)
+
+
+def test_func_6_a() -> None:
+    with pytest.raises(
+        ActionWrongParamsError,
+        match="Missing required positional or keyword argument: d",
+    ):
+        _ = check_params_of(func_6, 1, 2)
+
+
+def test_func_6_b() -> None:
+    assert check_params_of(func_6, 1, 2, d=10, e=20) == {
+        "a": 1,
+        "b": 2,
+        "d": 10,
+        "kwargs": {"e": 20},
+    }
+
+
+def func_7(a: int, b: int, *, d: int, **kwargs: int | str) -> None:
+    _ = a, b, d, kwargs
+
+
+def test_func_7_a() -> None:
+    with pytest.raises(
+        ActionWrongParamsError,
+        match="Missing required keyword-only argument: d",
+    ):
+        _ = check_params_of(func_7, 1, 2)
+
+
+def test_func_7_b() -> None:
+    assert check_params_of(func_7, 1, 2, d=10, e=20) == {
+        "a": 1,
+        "b": 2,
+        "d": 10,
+        "kwargs": {"e": 20},
+    }
 
 
 def test_advanced_params_2() -> None:

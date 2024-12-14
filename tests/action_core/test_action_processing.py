@@ -152,7 +152,8 @@ def test_info_from_signature(info_sig: FunctionInfoFromSignature) -> None:
                     f"but it seems that we've already processed optional "
                     f"parameters, meaning the order of parameters is incorrect."
                 )
-            case False:
+            # Comprehensive pattern matching
+            case False:  # pragma: no branch
                 is_required_for_category = False
 
 
