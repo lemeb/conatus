@@ -138,7 +138,6 @@ from _griffe.enumerations import DocstringSectionKind
 from _griffe.models import Docstring
 
 from conatus.actions.utils.custom_types import (
-    DocstringParsingError,
     FunctionInfoFromDocstring,
     ParamInfoFromDocstring,
     ParamType,
@@ -146,6 +145,7 @@ from conatus.actions.utils.custom_types import (
     get_annotation,
     get_default_value,
 )
+from conatus.actions.utils.errors import DocstringParsingError
 
 if TYPE_CHECKING:
     from _griffe.models import Object as GriffeObject
