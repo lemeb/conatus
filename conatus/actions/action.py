@@ -39,11 +39,14 @@ from typing import (  # noqa: UP035
     override,
 )
 
-from conatus.actions.utils._types import FunctionInfo, FunctionPydanticModels
 from conatus.actions.utils.misc import detect_deepcopy
 from conatus.actions.utils.schema_extraction import (
     extract_function_info,
     generate_pydantic_models,
+)
+from conatus.actions.utils.types import (
+    FunctionInfo,
+    FunctionPydanticModels,
 )
 
 ACTION_BASE_CLASSES: set[str] = {"Action", "TypedAction"}

@@ -8,16 +8,16 @@ from typing import Any
 
 import pytest
 
-from conatus.actions.utils._types import (
-    FunctionInfo,
-    FunctionInfoFromDocstring,
-    FunctionInfoFromSignature,
-)
 from conatus.actions.utils.docstring import info_from_docstring
 from conatus.actions.utils.schema_extraction import (
     generate_pydantic_models,
     info_from_signature,
     reconcile_info,
+)
+from conatus.actions.utils.types import (
+    FunctionInfo,
+    FunctionInfoFromDocstring,
+    FunctionInfoFromSignature,
 )
 from tests.fixtures.raw_functions import (
     ActionTest3,

@@ -81,37 +81,85 @@ TypeOfType = object | GenericAlias | TypeAliasType | UnionType | TypeVar | str
 
 
 class ArbitraryBaseModel(BaseModel):
+    """Base model for arbitrary types.
+
+    This model is used to allow arbitrary types in the models.
+    """
+
     model_config = cfg_all_types  # pyright: ignore[reportUnannotatedClassAttribute]
 
 
 class CallableType(ArbitraryBaseModel):
+    """Type of a callable.
+
+    Attributes:
+        params: The parameters of the callable.
+        return_: The return type of the callable.
+    """
+
     params: list[TypeOfType]
     return_: TypeOfType
 
 
 class AnnotatedType(BaseModel):
+    """Type of an Annotated type.
+
+    Attributes:
+        metadata: The metadata of the Annotated type.
+    """
+
     metadata: ParamType
 
 
 class LiteralType(BaseModel):
+    """Type of a Literal type.
+
+    Attributes:
+        values: The values of the Literal type.
+    """
+
     values: list[ParamType]
 
 
 class ClassVarType(ArbitraryBaseModel):
+    """Type of a ClassVar type.
+
+    Attributes:
+        type_: The type of the ClassVar type.
+    """
+
     type_: TypeOfType
 
 
 class FinalType(BaseModel):
+    """Type of a Final type.
+
+    Attributes:
+        type_: The type of the Final type.
+    """
+
     model_config = cfg_all_types  # pyright: ignore[reportUnannotatedClassAttribute]
     type_: TypeOfType
 
 
 class NotRequiredType(BaseModel):
+    """Type of a NotRequired type.
+
+    Attributes:
+        type_: The type of the NotRequired type.
+    """
+
     model_config = cfg_all_types  # pyright: ignore[reportUnannotatedClassAttribute]
     type_: TypeOfType
 
 
 class ForwardRefType(BaseModel):
+    """Type of a ForwardRef type.
+
+    Attributes:
+        type_: The type of the ForwardRef type.
+    """
+
     model_config = cfg_all_types  # pyright: ignore[reportUnannotatedClassAttribute]
     type_: TypeOfType
 
@@ -148,6 +196,14 @@ class ParamKind(enum.IntEnum):
 def get_restricted_annotation(
     type_hint: TypeOfType,
 ) -> TypeOfTypeRestrictive:
+    """Get the restricted annotation of a type hint.
+
+    Args:
+        type_hint: The type hint to get the restricted annotation from.
+
+    Returns:
+        The restricted annotation of the type hint.
+    """
     new_type_hint = type_hint
     if get_origin(type_hint) in AnnotatedPythonTypes:
         new_type_hint = AnnotatedType(metadata=type_hint.__metadata__)  # type: ignore[union-attr] # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownArgumentType]
@@ -169,15 +225,31 @@ def get_restricted_annotation(
 
 
 def get_annotation(param: Parameter | DocstringParameter) -> TypeOfType:
-    annotation = cast("ParamType", param.annotation)
+    """Get the annotation of a parameter.
+
+    Args:
+        param: The parameter to get the annotation from.
+
+    Returns:
+        The annotation of the parameter.
+    """
+    annotation = cast("ParamType | type", param.annotation)
     if isinstance(param, Parameter):
         return annotation if annotation != param.empty else Any
     return annotation if annotation != inspect._empty else Any  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
 
 
 def get_return_annotation(sig: Signature) -> TypeOfType:
+    """Get the return annotation of a signature.
+
+    Args:
+        sig: The signature to get the return annotation from.
+
+    Returns:
+        The return annotation of the signature.
+    """
     return_annotation = cast(
-        "ParamType", getattr(sig, "return_annotation", None)
+        "ParamType | type", getattr(sig, "return_annotation", None)
     )
     if return_annotation is None:
         return None
@@ -187,7 +259,15 @@ def get_return_annotation(sig: Signature) -> TypeOfType:
 
 
 def get_default_value(param: Parameter | DocstringParameter) -> ParamType:
-    default = cast("ParamType", param.default)
+    """Get the default value of a parameter.
+
+    Args:
+        param: The parameter to get the default value from.
+
+    Returns:
+        The default value of the parameter.
+    """
+    default = cast("ParamType | type", param.default)
     if isinstance(param, Parameter):
         return default if default != param.empty else ...
     return default if default != inspect._empty else ...  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
@@ -196,6 +276,14 @@ def get_default_value(param: Parameter | DocstringParameter) -> ParamType:
 def get_description_from_typehint(
     type_hint: TypeOfType,
 ) -> str | None:
+    """Get the description from a type hint.
+
+    Args:
+        type_hint: The type hint to get the description from.
+
+    Returns:
+        The description of the type hint.
+    """
     if get_origin(type_hint) in AnnotatedPythonTypes and (
         metadata := getattr(type_hint, "__metadata__", None)
     ):
@@ -236,6 +324,19 @@ class FunctionExtractionError(Exception):
     This error is meant to be raised when logical errors are found (e.g.
     there is a mismatch between what's written in the docstring and what's
     written in the signature.)
+    """
+
+
+class ActionWrongParamsError(Exception):
+    """Error raised when the action is called with wrong parameters."""
+
+
+class ActionParamValidationError(Exception):
+    """Error raised when the action is called with wrong parameters.
+
+    This errors should be raised when Pydantic rejects the input arguments.
+    For now, the program will crash. Eventually, we'll want to catch it and
+    enable the LLM to try to fix the input arguments.
     """
 
 
@@ -568,19 +669,27 @@ ConstJSONSchema = JSONPrimitives | dict[str, JSONLevel3] | list[JSONLevel3]
 
 
 class NoExtraBaseModel(BaseModel):
+    """Base model that forbids extra fields."""
+
     model_config = ConfigDict(extra="forbid")  # pyright: ignore[reportUnannotatedClassAttribute]
 
 
 class IgnoreExtraBaseModel(BaseModel):
+    """Base model that ignores extra fields."""
+
     model_config = ConfigDict(extra="ignore")  # pyright: ignore[reportUnannotatedClassAttribute]
 
 
 class AnyPydanticJSON(NoExtraBaseModel):
+    """Base model for any JSON schema."""
+
     title: str | None = None
     description: str | None = None
 
 
 class StringPydanticJSON(NoExtraBaseModel):
+    """Pydantic JSON schema for a string."""
+
     title: str | None = None
     description: str | None = None
     enum: list[str] | None = None
@@ -593,6 +702,8 @@ class StringPydanticJSON(NoExtraBaseModel):
 
 
 class NumberPydanticJSON(NoExtraBaseModel):
+    """Pydantic JSON schema for a number (int or float)."""
+
     title: str | None = None
     description: str | None = None
     enum: list[int | float] | None = None
@@ -608,6 +719,8 @@ class NumberPydanticJSON(NoExtraBaseModel):
 
 
 class BooleanPydanticJSON(NoExtraBaseModel):
+    """Pydantic JSON schema for a boolean."""
+
     description: str | None = None
     default: bool | None = None
     title: str | None = None
@@ -617,6 +730,8 @@ class BooleanPydanticJSON(NoExtraBaseModel):
 
 
 class ObjectPydanticJSON(NoExtraBaseModel):
+    """Pydantic JSON schema for an object."""
+
     title: str | None = None
     type_: Literal["object"] = Field(alias="type")
     description: str | None = None
@@ -631,6 +746,8 @@ class ObjectPydanticJSON(NoExtraBaseModel):
 
 
 class ArrayPydanticJSON(NoExtraBaseModel):
+    """Pydantic JSON schema for an array."""
+
     title: str | None = None
     description: str | None = None
     items: "PropertyPydanticJSON" = Field(AnyPydanticJSON())
@@ -645,6 +762,8 @@ class ArrayPydanticJSON(NoExtraBaseModel):
 
 
 class NullPydanticJSON(NoExtraBaseModel):
+    """Pydantic JSON schema for a null value."""
+
     title: str | None = None
     description: str | None = None
     type_: Literal["null"] = Field("null", alias="type")
@@ -663,6 +782,8 @@ PropertyConstPydanticJSON = (
 
 
 class RefPydanticJSON(NoExtraBaseModel):
+    """Pydantic JSON schema for a reference."""
+
     title: str | None = None
     description: str | None = None
     ref: str = Field(alias="$ref")
@@ -670,6 +791,8 @@ class RefPydanticJSON(NoExtraBaseModel):
 
 
 class AnyOfPydanticJSON(NoExtraBaseModel):
+    """Pydantic JSON schema for a union of types."""
+
     title: str | None = None
     description: str | None = None
     any_of: list["PropertyPydanticJSON"] = Field(alias="anyOf")
@@ -727,6 +850,11 @@ PropertyPydanticJSON = Annotated[
 
 
 class PydanticJSONSchema(NoExtraBaseModel):
+    """Pydantic JSON schema.
+
+    This should be what Pydantic returns with `model_json_schema()`.
+    """
+
     properties: dict[str, PropertyPydanticJSON]
     required: list[str] | None = None
     title: str
@@ -736,6 +864,8 @@ class PydanticJSONSchema(NoExtraBaseModel):
 
 
 class OpenAIJSONSchemaParameters(IgnoreExtraBaseModel):
+    """OpenAI JSON schema for function parameters (lenient mode)."""
+
     properties: dict[str, PropertyPydanticJSON]
     required: list[str] | None = None
     type_: str = Field(alias="type")
@@ -743,6 +873,11 @@ class OpenAIJSONSchemaParameters(IgnoreExtraBaseModel):
 
 
 class OpenAIJSONSchema(NoExtraBaseModel):
+    """OpenAI JSON schema for functions (lenient mode).
+
+    This represents an individual function.
+    """
+
     name: str
     description: str | None
     parameters: OpenAIJSONSchemaParameters
@@ -750,6 +885,8 @@ class OpenAIJSONSchema(NoExtraBaseModel):
 
 
 class ArrayOpenAIStrictJSON(NoExtraBaseModel):
+    """OpenAI JSON schema for an array (strict mode)."""
+
     title: str | None = None
     description: str | None = None
     items: "PropertyOpenAIStrictJSON"
@@ -761,6 +898,8 @@ class ArrayOpenAIStrictJSON(NoExtraBaseModel):
 
 
 class StringOpenAIStrictJSON(NoExtraBaseModel):
+    """OpenAI JSON schema for a string (strict mode)."""
+
     title: str | None = None
     description: str | None = None
     enum: list[str] | None = None
@@ -771,6 +910,8 @@ class StringOpenAIStrictJSON(NoExtraBaseModel):
 
 
 class ObjectOpenAIStrictJSON(NoExtraBaseModel):
+    """OpenAI JSON schema for an object (strict mode)."""
+
     title: str | None = None
     type_: Literal["object"] | tuple[Literal["object"], Literal["null"]] = (
         Field(alias="type")
@@ -785,6 +926,8 @@ class ObjectOpenAIStrictJSON(NoExtraBaseModel):
 
 
 class NumberOpenAIStrictJSON(NoExtraBaseModel):
+    """OpenAI JSON schema for a number (strict mode)."""
+
     title: str | None = None
     description: str | None = None
     enum: list[int | float] | None = None
@@ -812,10 +955,14 @@ PropertyConstOpenAIStrictJSON = (
 
 
 class RefOpenAIStrictJSON(NoExtraBaseModel):
+    """OpenAI JSON schema for a reference (strict mode)."""
+
     ref: str = Field(alias="$ref")
 
 
 class AnyOfOpenAIStrictJSON(NoExtraBaseModel):
+    """OpenAI JSON schema for a union of types (strict mode)."""
+
     title: str | None = None
     description: str | None = None
     any_of: list["PropertyOpenAIStrictJSON"] = Field(alias="anyOf")
@@ -831,6 +978,8 @@ PropertyOpenAIStrictJSON = Annotated[
 
 
 class OpenAIJSONStrictSchemaParameters(IgnoreExtraBaseModel):
+    """OpenAI JSON schema for function parameters (strict mode)."""
+
     properties: dict[str, PropertyOpenAIStrictJSON]
     required: list[str] | None = None
     type_: Literal["object"] = Field("object", alias="type")
@@ -841,6 +990,8 @@ class OpenAIJSONStrictSchemaParameters(IgnoreExtraBaseModel):
 
 
 class OpenAIJSONStrictSchema(NoExtraBaseModel):
+    """OpenAI JSON schema for functions (strict mode)."""
+
     name: str
     description: str | None
     parameters: OpenAIJSONStrictSchemaParameters
