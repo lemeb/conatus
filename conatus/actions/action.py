@@ -768,6 +768,7 @@ def action(
     func: Callable[P, R],
     /,
     *,
+    as_passthrough: bool = False,
     override_type_hint_for_llm: bool = False,
     desc: str | None = None,
 ) -> TypedAction[P, R]: ...
@@ -776,18 +777,33 @@ def action(
 @overload
 def action(
     *,
+    as_passthrough: Literal[False] = False,
     override_type_hint_for_llm: bool = False,
     desc: str | None = None,
 ) -> Callable[[Callable[P, R]], TypedAction[P, R]]: ...
+
+
+@overload
+def action(
+    *,
+    as_passthrough: Literal[True],
+    override_type_hint_for_llm: bool = False,
+    desc: str | None = None,
+) -> Callable[[Callable[P, R]], Callable[P, R]]: ...
 
 
 def action(
     func: Callable[P, R] | None = None,
     /,
     *,
+    as_passthrough: bool = False,
     override_type_hint_for_llm: bool = False,
     desc: str | None = None,
-) -> TypedAction[P, R] | Callable[[Callable[P, R]], TypedAction[P, R]]:
+) -> (
+    TypedAction[P, R]
+    | Callable[[Callable[P, R]], TypedAction[P, R]]
+    | Callable[[Callable[P, R]], Callable[P, R]]
+):
     """Decorator to create an `Action` subclass.
 
     This decorator takes a function and returns an `Action` in a somewhat
@@ -814,8 +830,101 @@ def action(
     assert MultiplyByTen(5) == 50
     ```
 
+    # Passthrough mode
+
+    Passthrough mode is useful when you want to use the `action` decorator
+    to transform an instance method into an `Action` subclass. Doing so is
+    actually tricker than it appears. Consider this:
+
+    ```python
+    from dataclasses import dataclass
+
+    @dataclass
+    class MyClass:
+
+        attribute: 10
+
+        def my_fn(self, x: int) -> int:
+            return x + self.attribute
+
+    # You can call the function in two ways:
+    assert MyClass.my_fn(MyClass(), 5) == 15
+    assert MyClass(attribute=20).my_fn(5) == 25
+    ```
+
+    The problem is that `my_fn` has two different signatures based on the
+    context in which it is called. Unfortunately, if we convert `my_fn` to
+    an `Action`, the type-checker will lose the ability to understand that
+    nuance. There's really no way around it.
+
+    Which means that, if you want to use the `@action` decorator on an
+    instance method, you have two choices:
+
+    1. You can use `@action` as is, and the method will be transformed to
+       a `TypedAction`. But this means that the type-checker will be demand
+       that you pass an instance of your class as the first argument of your
+       method, regardless of whether that method is attached to a live instance.
+       Concretely:
+
+       ```python
+       from conatus.actions.action import action, TypedAction
+
+       @dataclass
+       class MyClass:
+
+            attribute: 10
+
+            @action
+            def my_fn(self, x: int) -> int:
+                return x + self.attribute
+
+
+       assert type(MyClass.my_fn) is TypedAction
+       # Works fine with your type-checker
+       assert MyClass.my_fn(MyClass(), 5) == 15
+
+       # This works, but your type checker will want you to write instead:
+       # MyClass().my_fn(attribute=20, 5)
+       assert MyClass(attribute=20).my_fn(5) == 25
+       ```
+
+
+    2. You can use `@action(as_passthrough=True)`. This will tell the type
+       checker that the function is returned without any changes, even though
+       it is actually a `TypedAction`. This will solve the problem above. But
+       it comes with one trade-off: you will not be able to access properties
+       traditionally associated with an `Action`:
+
+       ```python
+       from conatus.actions.action import action, TypedAction
+
+       @dataclass
+       class MyClass:
+
+            attribute: 10
+
+            @action(as_passthrough=True)
+            def my_fn(self, x: int) -> int:
+                return x + self.attribute
+
+       assert type(MyClass.my_fn) is not TypedAction
+       # Works fine now with your type-checker
+       assert MyClass(attribute=20).my_fn(5) == 25
+       # This will not work anymore, since MyClass is a callable
+       assert getattr("_function_info", MyClass.my_fn, None) is None
+       # But you can retrieve the underlying action as such:
+       assert type(getattr("_action", MyClass.my_fn, None)) is TypedAction
+       ```
+
+    Because the passthrough mode approach forces us to return something that is
+    not an `Action`, it is disabled by default, even when we detect that the
+    `@action` decorator is being used on an instance method.
+
     Args:
         func: The function that the action will call.
+        as_passthrough: If True, we will pretend we're returning a function.
+            This is useful if you use the `action` decorator for an instance
+            method and don't want to have type-checkers yelling at you.
         override_type_hint_for_llm: If True, the type hints of the function
             will be ignored and replaced by a more LLM-friendly version.
         desc: Description of the action function. If None, the docstring of
@@ -830,12 +939,10 @@ def action(
     def wrapper(func: Callable[P, R]) -> TypedAction[P, R]:
         cls_ = TypedAction[P, R]  # type: ignore[valid-type]
         instance = cls_(direct_execute=False)
-        instance._action_function = (  # pyright: ignore[reportPrivateUsage] # noqa: SLF001
-            staticmethod(func)
-        )
+        instance._action_function = func  # pyright: ignore[reportPrivateUsage] # noqa: SLF001
         instance._function_info = extract_function_info(  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
             func,
-            is_action_function=True,
+            is_action_function=False,
             override_type_hint_for_llm=override_type_hint_for_llm,
             desc=desc,
         )
@@ -848,6 +955,19 @@ def action(
 
     if func:
         return wrapper(func)
+    if as_passthrough:
+
+        def passthrough_wrapper(func: Callable[P, R]) -> Callable[P, R]:
+            typed_action = wrapper(func)
+
+            def passthrough_exec(*args: P.args, **kwargs: P.kwargs) -> R:
+                return typed_action.execute(*args, **kwargs)
+
+            passthrough_exec.__action = typed_action  # type: ignore[attr-defined] # pyright: ignore[reportFunctionMemberAccess] # noqa: SLF001
+
+            return passthrough_exec
+
+        return passthrough_wrapper
     return wrapper
 
 
