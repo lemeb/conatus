@@ -5,6 +5,7 @@ from collections.abc import Callable
 import pytest
 
 from conatus.actions.action import action
+from conatus.actions.utils.errors import OpenAIStrictCastError
 from conatus.actions.utils.schema_extraction import generate_openai_json_schema
 from tests.fixtures.raw_functions import (
     all_functions,  # pyright: ignore[reportUnknownVariableType]
@@ -31,14 +32,16 @@ def test_openai_schema_strict(fn: Callable[..., object | None]) -> None:
     """Test the conversion of JSONSchema to OpenAI's schema. (strict)"""
     a = action(fn)
     if fn.__name__ in non_strict_functions:
+        assert a.strict_mode is False
         with pytest.raises(
-            ValueError, match="Incorrect schema for strict mode"
+            OpenAIStrictCastError, match="Incorrect schema for strict mode"
         ):
             tool_res = generate_openai_json_schema(
                 a._pydantic_models,  # pyright: ignore[reportPrivateUsage]
                 strict_mode=True,
             )
     else:
+        assert a.strict_mode is True
         tool_res = generate_openai_json_schema(
             a._pydantic_models,  # pyright: ignore[reportPrivateUsage]
             strict_mode=True,
