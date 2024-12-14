@@ -39,15 +39,20 @@ from typing import (  # noqa: UP035
     override,
 )
 
+from pydantic import ValidationError
+
 from conatus.actions.utils.misc import detect_deepcopy
 from conatus.actions.utils.schema_extraction import (
     extract_function_info,
     generate_pydantic_models,
 )
 from conatus.actions.utils.types import (
+    ActionParamValidationError,
     FunctionInfo,
     FunctionPydanticModels,
+    ParamType,
 )
+from conatus.actions.utils.validation import validate_params
 
 ACTION_BASE_CLASSES: set[str] = {"Action", "TypedAction"}
 
@@ -473,6 +478,26 @@ class Action(
     _function_info: FunctionInfo  # pyright: ignore[reportUninitializedInstanceVariable]
     _pydantic_models: FunctionPydanticModels  # pyright: ignore[reportUninitializedInstanceVariable]
 
+    def _check_params(
+        self, *args: ParamType, **kwargs: ParamType
+    ) -> dict[str, ParamType | list[ParamType] | dict[str, ParamType]]:
+        """Check the parameters of the action function.
+
+        This method is used to check the parameters of the action function.
+
+        Args:
+            *args: Positional arguments passed to the action function.
+            **kwargs: Keyword arguments passed to the action function.
+
+        Returns:
+            The inferred arguments.
+        """
+        params = [
+            (k, p.kind, p.is_required)
+            for k, p in self._function_info.parameters.items()
+        ]
+        return validate_params(params, args, kwargs)
+
     def _action_function_wrapper(self, *args: Any, **kwargs: Any) -> Any:  # noqa: ANN401 # pyright: ignore[reportAny, reportExplicitAny]
         """Wrapper for the action function.
 
@@ -485,7 +510,20 @@ class Action(
 
         Returns:
             The result of the action function.
+
+        Raises:
+            ActionParamValidationError: If the parameters are not valid.
         """
+        input_args_for_pydantic = self._check_params(*args, **kwargs)  # pyright: ignore[reportAny]
+        try:
+            _ = self._pydantic_models.input_model(**input_args_for_pydantic)  # pyright: ignore[reportAny]
+        except ValidationError as e:
+            msg = "Pydantic rejected the input arguments."
+            msg += " The arguments are correctly passed, but the values"
+            msg += " are not compatible with the expected types."
+            msg += f"\n- Input arguments: {input_args_for_pydantic}"
+            msg += f"\n- Errors: {e.errors()}"
+            raise ActionParamValidationError(msg) from e
         res = self._action_function(*args, **kwargs)  # pyright: ignore[reportAny]
         return res  # pyright: ignore[reportAny] # noqa: RET504
 
@@ -627,6 +665,7 @@ class TypedAction(Action, Generic[Ps, R]):
     )
     _action_function: Callable[Ps, R]
     _function_info: FunctionInfo
+    _is_instance_method: bool = False
 
     @override
     def _action_function_wrapper(
@@ -636,7 +675,27 @@ class TypedAction(Action, Generic[Ps, R]):
 
         This wrapper is used to call the action function, and optionally
         perform pre- and post-processing on the arguments (e.g. type checking).
+
+        Args:
+            *args: Positional arguments passed to the action function.
+            **kwargs: Keyword arguments passed to the action function.
+
+        Returns:
+            The result of the action function.
+
+        Raises:
+            ActionParamValidationError: If the parameters are not valid.
         """
+        input_args_for_pydantic = self._check_params(*args, **kwargs)
+        try:
+            _ = self._pydantic_models.input_model(**input_args_for_pydantic)  # pyright: ignore[reportAny]
+        except ValidationError as e:
+            msg = "Pydantic rejected the input arguments."
+            msg += " The arguments are correctly passed, but the values"
+            msg += " are not compatible with the expected types."
+            msg += f"\n- Input arguments: {input_args_for_pydantic}"
+            msg += f"\n- Errors: {e.errors()}"
+            raise ActionParamValidationError(msg) from e
         res = self._action_function(*args, **kwargs)
         return res  # noqa: RET504
 
