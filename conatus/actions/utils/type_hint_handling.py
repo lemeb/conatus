@@ -31,7 +31,7 @@ from pydantic import TypeAdapter
 from pydantic.errors import PydanticInvalidForJsonSchema
 from pydantic.main import BaseModel
 
-from conatus.actions.utils.types import AnnotatedPythonTypes, ParamType
+from conatus.actions.utils.custom_types import AnnotatedPythonTypes, ParamType
 
 logger = logging.getLogger("conatus")
 

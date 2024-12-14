@@ -41,16 +41,16 @@ from typing import (  # noqa: UP035
 
 from pydantic import ValidationError
 
-from conatus.actions.utils.misc import detect_deepcopy
-from conatus.actions.utils.schema_extraction import (
-    extract_function_info,
-    generate_pydantic_models,
-)
-from conatus.actions.utils.types import (
+from conatus.actions.utils.custom_types import (
     ActionParamValidationError,
     FunctionInfo,
     FunctionPydanticModels,
     ParamType,
+)
+from conatus.actions.utils.misc import detect_deepcopy
+from conatus.actions.utils.schema_extraction import (
+    extract_function_info,
+    generate_pydantic_models,
 )
 from conatus.actions.utils.validation import validate_params
 

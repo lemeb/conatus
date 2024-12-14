@@ -17,12 +17,7 @@ from pydantic._internal._model_construction import ModelMetaclass
 from pydantic.fields import Field
 from pydantic.main import create_model
 
-from conatus.actions.utils.docstring import info_from_docstring
-from conatus.actions.utils.type_hint_handling import (
-    generate_typehint_for_llm,
-    is_json_serializable_type,
-)
-from conatus.actions.utils.types import (
+from conatus.actions.utils.custom_types import (
     AnyOfOpenAIStrictJSON,
     AnyOfPydanticJSON,
     AnyPydanticJSON,
@@ -66,6 +61,11 @@ from conatus.actions.utils.types import (
     get_default_value,
     get_description_from_typehint,
     get_return_annotation,
+)
+from conatus.actions.utils.docstring import info_from_docstring
+from conatus.actions.utils.type_hint_handling import (
+    generate_typehint_for_llm,
+    is_json_serializable_type,
 )
 from conatus.utils.logger import logger
 

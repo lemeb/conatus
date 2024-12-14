@@ -15,13 +15,7 @@ from typing import (
 import pytest
 from pydantic import BaseModel
 
-from conatus.actions.utils.docstring import info_from_docstring
-from conatus.actions.utils.schema_extraction import (
-    extract_function_info,
-    info_from_signature,
-)
-from conatus.actions.utils.type_hint_handling import is_json_serializable_type
-from conatus.actions.utils.types import (
+from conatus.actions.utils.custom_types import (
     AnnotatedType,
     ClassVarType,
     FinalType,
@@ -31,6 +25,12 @@ from conatus.actions.utils.types import (
     add_indentation,
     get_restricted_annotation,
 )
+from conatus.actions.utils.docstring import info_from_docstring
+from conatus.actions.utils.schema_extraction import (
+    extract_function_info,
+    info_from_signature,
+)
+from conatus.actions.utils.type_hint_handling import is_json_serializable_type
 from tests.fixtures.raw_functions import (
     ambiguous_none,  # pyright: ignore[reportUnknownVariableType]
     empty_fn,

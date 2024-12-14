@@ -3,7 +3,7 @@
 import pytest
 
 from conatus.actions.action import Action, action
-from conatus.actions.utils.types import (
+from conatus.actions.utils.custom_types import (
     ActionWrongParamsError,
     FunctionType,
     ParamKind,
