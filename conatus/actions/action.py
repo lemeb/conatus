@@ -901,7 +901,7 @@ def action(
     @dataclass
     class MyClass:
 
-        attribute: 10
+        attribute: int = 10
 
         def my_fn(self, x: int) -> int:
             return x + self.attribute
@@ -931,7 +931,7 @@ def action(
        @dataclass
        class MyClass:
 
-            attribute: 10
+            attribute: int = 10
 
             @action
             def my_fn(self, x: int) -> int:
@@ -960,7 +960,7 @@ def action(
        @dataclass
        class MyClass:
 
-            attribute: 10
+            attribute: int = 10
 
             @action(as_passthrough=True)
             def my_fn(self, x: int) -> int:
