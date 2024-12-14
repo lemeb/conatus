@@ -130,7 +130,7 @@ def validate_params(  # noqa: C901, PLR0912, PLR0915
 
             # Var keyword parameters (e.g., **kwargs)
             # We put all of the unprocessed keyword arguments there.
-            case (name, ParamKind.VAR_KEYWORD, _):
+            case (name, ParamKind.VAR_KEYWORD, _):  # pragma: no branch
                 kwargs_dict: dict[str, ParamType] = {}
                 for kw_name, value in kwargs.items():
                     if (
@@ -147,10 +147,6 @@ def validate_params(  # noqa: C901, PLR0912, PLR0915
                 if len(kwargs_dict) > 0:
                     kw_par_i += 1
                     inferred_arguments[name] = kwargs_dict
-
-            case _:
-                msg = f"Unknown parameter kind: {param}"
-                raise ValueError(msg)
 
     if kw_par_i < len(kwargs) and not any(
         p[1] == ParamKind.VAR_KEYWORD for p in params
