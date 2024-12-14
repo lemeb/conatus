@@ -18,6 +18,9 @@ from conatus.actions.utils.types import (
     FunctionInfo,
     FunctionInfoFromDocstring,
     FunctionInfoFromSignature,
+    ParamInfoFromSignature,
+    ParamKind,
+    ReturnInfoFromSignature,
 )
 from tests.fixtures.raw_functions import (
     ActionTest3,
@@ -96,6 +99,128 @@ test_cases = [
     (update_user_settings, validation_update_user_settings),
     (create_product, validation_create_product),
 ]
+
+function_info_sigs = [
+    info_from_signature(
+        signature(f[0]),  # type: ignore[arg-type]
+        remove_self=getattr(f[0], "__is_action_function", False),
+    )
+    for f in test_cases
+]
+
+
+@pytest.mark.parametrize("info_sig", function_info_sigs)
+def test_info_from_signature(info_sig: FunctionInfoFromSignature) -> None:
+    """Test that the FunctionInfoFromSignature parameters are correctly formed.
+
+    We check for the following:
+    - The parameters are in the correct order. (meaning that the `ParamKind` of
+      the parameter is greater than or equal to the kind of the previous
+      parameter)
+    - The parameters are required or optional correctly. (meaning that the
+      is_required attribute is True for required parameters and False for
+      optional parameters, and that when we start processing optional
+      arguments for a `ParamKind`, no required arguments should be encountered.
+
+    Args:
+        info_sig: the function info gathered from the signature of the function.
+
+    Raises:
+        AssertionError: If the parameters are not in the correct order or if
+            required parameters are encountered after optional parameters.
+    """
+    current_kind = ParamKind.POSITIONAL_ONLY  # equal to 0
+    is_required_for_category = True
+    for k, v in info_sig.parameters.items():
+        match int(v.kind - current_kind):
+            case 0:
+                pass
+            case 1 | 2 | 3 | 4 | 5:  # Right order
+                current_kind = v.kind
+                is_required_for_category = True
+            case _:
+                msg = (
+                    f"We expect a parameter of kind {current_kind} or higher"
+                    f" but got {v.kind} for parameter {k}, meaning the order"
+                    f" of parameters is incorrect"
+                )
+                raise AssertionError(msg)
+        match v.is_required:
+            case True:
+                assert is_required_for_category, (
+                    f"Parameter {k} is required for category {current_kind} "
+                    f"but it seems that we've already processed optional "
+                    f"parameters, meaning the order of parameters is incorrect."
+                )
+            case False:
+                is_required_for_category = False
+
+
+deficient_info_from_signature_wrong_order = FunctionInfoFromSignature(
+    parameters=OrderedDict(
+        extra=ParamInfoFromSignature(
+            kind=ParamKind.VAR_KEYWORD,
+            raw_type_hint=Any,
+            description=None,
+            default_value=...,
+            is_required=False,
+            json_serializable=True,
+        ),
+        required_pos=ParamInfoFromSignature(
+            kind=ParamKind.POSITIONAL_ONLY,
+            raw_type_hint=Any,
+            description=None,
+            default_value=...,
+            is_required=True,
+            json_serializable=True,
+        ),
+    ),
+    returns=ReturnInfoFromSignature(
+        raw_type_hint=tuple[list, dict],  # type: ignore[type-arg] # pyright: ignore[reportMissingTypeArgument]
+        description=None,
+    ),
+)
+
+deficient_info_from_signature_missing_required_pos = FunctionInfoFromSignature(
+    parameters=OrderedDict(
+        numbers=ParamInfoFromSignature(
+            kind=ParamKind.VAR_POSITIONAL,
+            raw_type_hint=Any,
+            description=None,
+            default_value=...,
+            is_required=False,
+            json_serializable=True,
+        ),
+        numbers2=ParamInfoFromSignature(
+            kind=ParamKind.VAR_POSITIONAL,
+            raw_type_hint=Any,
+            description=None,
+            default_value=...,
+            is_required=True,
+            json_serializable=True,
+        ),
+    ),
+    returns=ReturnInfoFromSignature(
+        raw_type_hint=None,
+        description=None,
+    ),
+)
+
+
+def test_deficient_info_from_signature() -> None:
+    """Test that the info_from_signature function is correctly formed."""
+    with pytest.raises(AssertionError, match="We expect a parameter of kind"):
+        test_info_from_signature(deficient_info_from_signature_wrong_order)
+
+
+def test_deficient_info_from_signature_missing_required_pos() -> None:
+    """Test that the info_from_signature function is correctly formed."""
+    with pytest.raises(
+        AssertionError, match="Parameter numbers2 is required for category"
+    ):
+        test_info_from_signature(
+            deficient_info_from_signature_missing_required_pos
+        )
 
 
 @pytest.mark.filterwarnings("ignore:typing.NotRequired is not a Python type")
