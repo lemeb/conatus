@@ -35,3 +35,7 @@
 "conatus/actions/utils/docstring.py" = ["PLC2701"]
 # Fine to test our private _types file
 "tests/action_core/test_action_utils.py" = ["PLC2701"]
+# Fine to have a big function in validation
+"conatus/actions/utils/validation.py" = ["PLR0914"]
+# Fine to have a big function in validation
+"tests/action_core/test_action_validation.py" = ["PLR0917"]
