@@ -63,6 +63,7 @@ from conatus.actions.utils.custom_types import (
     get_return_annotation,
 )
 from conatus.actions.utils.docstring import info_from_docstring
+from conatus.actions.utils.errors import OpenAIStrictCastError
 from conatus.actions.utils.type_hint_handling import (
     generate_typehint_for_llm,
     is_json_serializable_type,
@@ -156,6 +157,7 @@ def reconcile_params(
     params_doc: OrderedDict[str, ParamInfoFromDocstring],
     *,
     override_type_hint_for_llm: bool,
+    fn_name: str,
 ) -> OrderedDict[str, ParamInfo]:
     """Reconcile the parameters extracted from the signature and docstring.
 
@@ -164,6 +166,7 @@ def reconcile_params(
         params_doc: The parameters extracted from the function's docstring.
         override_type_hint_for_llm: Whether to override the type hint passed to
             the LLM.
+        fn_name: The name of the function.
 
     Returns:
         The reconciled parameters.
@@ -173,9 +176,11 @@ def reconcile_params(
     for param_name, param_info_sig in params_sig.items():
         param_info_doc: ParamInfoFromDocstring | None
         if param_name not in params_doc:
-            logger.warning(
-                "Parameter %s was not found in the docstring", param_name
+            msg = (
+                f"{fn_name}: Parameter {param_name} was not "
+                "found in the docstring."
             )
+            logger.warning(msg)
             param_info_doc = None
         else:
             param_info_doc = params_doc[param_name]
@@ -362,6 +367,7 @@ def reconcile_info(
         func_info_sig.parameters,
         func_info_doc.parameters,
         override_type_hint_for_llm=override_type_hint_for_llm,
+        fn_name=fn_name,
     )
     # Return values
     full_returns = reconcile_return(
@@ -477,6 +483,13 @@ def generate_pydantic_json_schema_model(
     to_pass_to_create_model: dict[str, tuple[type, FieldInfo]] = {}
     for name, param in function_info.parameters.items():
         desc: str = param.description or NO_DESC
+        if param.kind == ParamKind.VAR_POSITIONAL:
+            th_llm = f"list[{param.type_hint_for_llm}]"
+        elif param.kind == ParamKind.VAR_KEYWORD:
+            th_llm = f"dict[str, {param.type_hint_for_llm}]"
+        else:
+            th_llm = param.type_hint_for_llm
+        desc = f"(type: {th_llm}) {desc}"
         default_value = param.default_value
         if param.json_serializable:
             annotation = param.type_hint
@@ -767,7 +780,6 @@ def cast_strict_prop(  # noqa: C901, PLR0911, PLR0912, PLR0915
             ), errors
 
         case BooleanPydanticJSON():
-            desc = jsc.description or NO_DESC
             return BooleanOpenAIStrictJSON(
                 title=jsc.title,
                 description=desc,
@@ -828,8 +840,7 @@ def cast_strict_mode(oai_jsc: OpenAIJSONSchema) -> OpenAIJSONStrictSchema:  # no
         if errors:
             msg = CAST_STRICT_ERR_MSG + str(oai_jsc) + "\n"
             msg += "\n".join(errors)
-            logger.exception(msg)
-            raise ValueError(msg)
+            raise OpenAIStrictCastError(msg)
         return oai_strict_jsc
 
     for arg_schema in props.values():
@@ -876,8 +887,7 @@ def cast_strict_mode(oai_jsc: OpenAIJSONSchema) -> OpenAIJSONStrictSchema:  # no
     if errors:
         msg = CAST_STRICT_ERR_MSG + str(oai_jsc) + "\n"
         msg += "\n".join(errors)
-        logger.exception(msg)
-        raise ValueError(msg)
+        raise OpenAIStrictCastError(msg)
 
     oai_strict_jsc.parameters.defs = new_defs
     return oai_strict_jsc
