@@ -64,7 +64,7 @@ def validate_params(  # noqa: C901, PLR0912, PLR0915
                     inferred_arguments[name] = args[pos_par_i]
                     inferred_args_msgs.append(f"{name} = {args[pos_par_i]}")
                     pos_par_i += 1
-            case (name, ParamKind.POSITIONAL_ONLY, False):
+            case (name, ParamKind.POSITIONAL_ONLY, _):
                 if pos_par_i >= len(args):
                     continue
                 inferred_arguments[name] = args[pos_par_i]
@@ -90,7 +90,7 @@ def validate_params(  # noqa: C901, PLR0912, PLR0915
                     inferred_args_msgs.append(f"{pk} = {args[pos_par_i]}")
                     pos_par_i += 1
 
-            case (name, ParamKind.POSITIONAL_OR_KEYWORD, False):
+            case (name, ParamKind.POSITIONAL_OR_KEYWORD, _):
                 if pos_par_i >= len(args) and name not in kwargs:
                     continue
                 inferred_arguments[name] = args[pos_par_i]
@@ -119,7 +119,7 @@ def validate_params(  # noqa: C901, PLR0912, PLR0915
                     )
                     kw_par_i += 1
 
-            case (name, ParamKind.KEYWORD_ONLY, False):
+            case (name, ParamKind.KEYWORD_ONLY, _):
                 if name not in kwargs:
                     continue
                 inferred_arguments[name] = kwargs.pop(name)
