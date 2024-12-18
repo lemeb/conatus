@@ -1,16 +1,16 @@
 # Internals: `Action` 🪫
 
-## Scratchpad  🪫
+## Scratchpad 🪫
 
 Why are `Action`s different than their equivalents in LangChain / Autogen?
 
-1. Allow arbitrary types: it doesn't need to be JSON-serializable, because
-   we allow passing variables by reference
+1. Allow arbitrary types: it doesn't need to be JSON-serializable, because we
+   allow passing variables by reference
 2. Action transparency: you can use it like any other traditional function.
 3. Allow access to runtime: you can modify the state and context etc.
 4. Building blocks of a DSL, essentially
 
-## Vocabulary  🪫
+## Vocabulary 🪫
 
 ### `Action`s can be defined in multiple ways 🪫
 
@@ -20,7 +20,8 @@ Why are `Action`s different than their equivalents in LangChain / Autogen?
 2. With the `@action` decorator
    - Base case: a static method / a standalone function
    - Special case: a class method
-3. Special special case: conversion from `Action` to `TypedAction` using `typeify`
+3. Special special case: conversion from `Action` to `TypedAction` using
+   `typeify`
 
 In any case, the result is a class.
 
@@ -57,31 +58,31 @@ which basically adds a `__is_action_function` attribute to the function object.
 Afterwards, we'll define the attribute of the `Action` subclass under the name
 [`_action_function`](../api/action.md#conatus.actions.action.Action--private-attributes).
 
-!!! note "Why we did it that way"
-    Adding an arbitrary attribute to a function is dirty and it makes
-    type-checkers unhappy. Unfortunately, cleaner solutions (such as creating
-    a new class or use a
-    [`Protocol`](https://docs.python.org/3/library/typing.html#typing.Protocol)
-    ) were not able to propagate the types of the
-    function properly to the aforementioned type-checkers.
+!!! note "Why we did it that way" Adding an arbitrary attribute to a function is
+dirty and it makes type-checkers unhappy. Unfortunately, cleaner solutions (such
+as creating a new class or use a
+[`Protocol`](https://docs.python.org/3/library/typing.html#typing.Protocol) )
+were not able to propagate the types of the function properly to the
+aforementioned type-checkers.
 
 #### Action function checks ✅
 
 We do a few checks on action functions :
 
-1. **We permit only one action function per class**, though this may change
-in the future. This constraint is enforced by
-[`ActionBlueprint.identify_action_function`](../api/action.md#conatus.actions.action.ActionBlueprint.identify_action_function),
-which ensures that a class contains at least one action function and no more
-than one. If these conditions are violated, it raises either
-[`ActionFunctionNotFoundError`](../api/action/exceptions.md#conatus.actions.exceptions.ActionFunctionNotFoundError)
-or [`MultipleActionFunctionsError`](../api/action/exceptions.md#conatus.actions.exceptions.MultipleActionFunctionsError),
-respectively.
+1. **We permit only one action function per class**, though this may change in
+   the future. This constraint is enforced by
+   [`ActionBlueprint.identify_action_function`](../api/action.md#conatus.actions.action.ActionBlueprint.identify_action_function),
+   which ensures that a class contains at least one action function and no more
+   than one. If these conditions are violated, it raises either
+   [`ActionFunctionNotFoundError`](../api/action/exceptions.md#conatus.actions.exceptions.ActionFunctionNotFoundError)
+   or
+   [`MultipleActionFunctionsError`](../api/action/exceptions.md#conatus.actions.exceptions.MultipleActionFunctionsError),
+   respectively.
 
-2. **Inheriting action functions is OK**. If a class inherits from another
-class that has an action function, the child class will inherit the action
-function as well. This is done by
-[`ActionBlueprint.detect_action_function_in_bases`](../api/action.md#conatus.actions.action.ActionBlueprint.detect_action_function_in_bases),
+2. **Inheriting action functions is OK**. If a class inherits from another class
+   that has an action function, the child class will inherit the action function
+   as well. This is done by
+   [`ActionBlueprint.detect_action_function_in_bases`](../api/action.md#conatus.actions.action.ActionBlueprint.detect_action_function_in_bases),
 
 3. **It's OK for a base class not to have an action function.**
 
@@ -92,9 +93,9 @@ function as well. This is done by
 
 ## Schema extraction ✅
 
-One of the core features of `Action` is the ability to extract a schema from
-the function signature and docstring. This schema is used to validate the
-inputs and outputs of the function.
+One of the core features of `Action` is the ability to extract a schema from the
+function signature and docstring. This schema is used to validate the inputs and
+outputs of the function.
 
 The schema extraction process is done in three steps:
 
@@ -108,36 +109,36 @@ The schema extraction process is done in three steps:
 Some notes on how we parse the function signature:
 
 - **Parameters**:
-  - For each parameter in the function signature, we store the name, as well
-    as the annotation and default value if we find any.
+  - For each parameter in the function signature, we store the name, as well as
+    the annotation and default value if we find any.
   - If a parameter has no type hint, we will infer that the type is `Any`.
-  - We determine whether the type hint indicates a JSON-serializable value
-    with [`is_json_serializable_type`](../api/action_utils.md#conatus.actions.utils.type_hint_handling.is_json_serializable_type).
-  - If the parameter has a default value, we will infer that the argument
-    is not required.
-  - If the parameter has no default value, we will infer that the argument
-    is required and put default value as `Ellipsis`.
-  - If any of the parameters has a type hint of the form `Annotated[<type>,
-    *<metadata>]`, we will look in the `<metadata>` arguments for a simple
-    string. If we find one, we will use that as the description for the
-    argument. We only use the first string we find. See
-    [`get_description_from_typehint`](  
-    ../api/action_utils.md#conatus.actions.utils.type_hint_handling.get_description_from_typehint).
+  - We determine whether the type hint indicates a JSON-serializable value with
+    [`is_json_serializable_type`](../api/action_utils.md#conatus.actions.utils.type_hint_handling.is_json_serializable_type).
+  - If the parameter has a default value, we will infer that the argument is not
+    required.
+  - If the parameter has no default value, we will infer that the argument is
+    required and put default value as `Ellipsis`.
+  - If any of the parameters has a type hint of the form
+    `Annotated[<type>, *<metadata>]`, we will look in the `<metadata>` arguments
+    for a simple string. If we find one, we will use that as the description for
+    the argument. We only use the first string we find. See
+    [`get_description_from_typehint`](../api/action_utils.md#conatus.actions.utils.type_hint_handling.get_description_from_typehint).
   - We also store the kind of the parameter (e.g. `POSITIONAL_OR_KEYWORD`).
-  - For each parameter, we store all of this in a [`ParamInfoFromSignature`](
-    ../api/action_utils.md#conatus.actions.utils.custom_types.ParamInfoFromSignature)
+  - For each parameter, we store all of this in a
+    [`ParamInfoFromSignature`](../api/action_utils.md#conatus.actions.utils.custom_types.ParamInfoFromSignature)
     object.
 - **Return value**:
   - If there is a return type hint in the function signature, we will use that.
-  - If there is no return type hint, we will infer that the return type is `Any`.
+  - If there is no return type hint, we will infer that the return type is
+    `Any`.
   - If the type hint is of the form `Annotated[<type>, *<metadata>]`, we will
     look for a simple string in the `<metadata>` arguments and use that as the
     description.
-  - We store this return value in a [`ReturnInfoFromSignature`](
-    ../api/action_utils.md#conatus.actions.utils.custom_types.ReturnInfoFromSignature)
+  - We store this return value in a
+    [`ReturnInfoFromSignature`](../api/action_utils.md#conatus.actions.utils.custom_types.ReturnInfoFromSignature)
     object.
-- We store of params and return values in a [`FunctionInfoFromSignature`](
-    ../api/action_utils.md#conatus.actions.utils.custom_types.FunctionInfoFromSignature)
+- We store of params and return values in a
+  [`FunctionInfoFromSignature`](../api/action_utils.md#conatus.actions.utils.custom_types.FunctionInfoFromSignature)
   object.
 
 ### Parsing docstrings ✅
@@ -146,24 +147,27 @@ We use Griffe's docstring parser to extract information from the docstring.
 
 Some notes on how we parse docstrings:
 
-- **Style**: We automatically detect the style of the docstring (Google,
-  Numpy, or Sphinx).
-  - For more, see the documentations of [`infer_docstring_style`](../api/action_utils.md#conatus.actions.utils.docstring.infer_docstring_style)
-  and [`DocstringStyle`](../api/action_utils.md#conatus.actions.utils.docstring.DocstringStyle).
+- **Style**: We automatically detect the style of the docstring (Google, Numpy,
+  or Sphinx).
+  - For more, see the documentations of
+    [`infer_docstring_style`](../api/action_utils.md#conatus.actions.utils.docstring.infer_docstring_style)
+    and
+    [`DocstringStyle`](../api/action_utils.md#conatus.actions.utils.docstring.DocstringStyle).
 - **Parameters**:
-  - We only look for the description associated with the name of
-    the parameter. Lines in the arguments section that do not have a parameter at
-    the beginning will be discarded. (_This is Griffe's default behavior._)
+  - We only look for the description associated with the name of the parameter.
+    Lines in the arguments section that do not have a parameter at the beginning
+    will be discarded. (_This is Griffe's default behavior._)
   - The type hint in the docstring is never used to infer the type of the
     parameter. We always use the type hint in the function signature. If there
     is no type hint in the signature, we will infer that the type is `Any`. [^g]
 - **Returns**:
+
   - If you return multiple items (e.g. `tuple[int, str]`), you can write one
     line per item.
-  - Griffe expects a specific format for the `Returns` section. You can
-    have multiple returns, but each return needs to precisely indent each
-    line. In other words, it's very easy to get multiple returns by accident
-    if you are not careful with the indentation.
+  - Griffe expects a specific format for the `Returns` section. You can have
+    multiple returns, but each return needs to precisely indent each line. In
+    other words, it's very easy to get multiple returns by accident if you are
+    not careful with the indentation.
 
     ```python
     """Function description.
@@ -179,34 +183,35 @@ Some notes on how we parse docstrings:
     parentheses, which can also lead to bugs.
   - We only support `Returns` sections, but not `Yields` sections. We don't
     support asynchronous functions yet.
-- We return all of this information in a [`FunctionInfoFromDocstring`](
-    ../api/action_utils.md#conatus.actions.utils.custom_types.FunctionInfoFromDocstring)
+
+- We return all of this information in a
+  [`FunctionInfoFromDocstring`](../api/action_utils.md#conatus.actions.utils.custom_types.FunctionInfoFromDocstring)
   object.
 
-[^g]: This is a limitation of Griffe. Whenever there's a discrepancy between
-    the types in the signature and the docstring, Griffe returns a string of
-    the type hint in the docstring. It is a little complex to `eval` this
-    string to transform it into an actual type, and we so we default to using
-    the type hint in the signature.
+[^g]:
+    This is a limitation of Griffe. Whenever there's a discrepancy between the
+    types in the signature and the docstring, Griffe returns a string of the
+    type hint in the docstring. It is a little complex to `eval` this string to
+    transform it into an actual type, and we so we default to using the type
+    hint in the signature.
 
 ### Reconciling the function signature and docstring ✅
 
-One core assumption of the `Action` function parser is that what is written
-in the function signature (e.g. the type hints) takes precedence over what is
+One core assumption of the `Action` function parser is that what is written in
+the function signature (e.g. the type hints) takes precedence over what is
 written in the docstring. [^p]
 
 - **Function description**: The user has the option of providing a `desc`
-  argument to the [`@action`](
-  ../api/action.md#conatus.actions.action.action) decorator. If this is provided,
-  we will use this
-  description and nothing else. If it is not provided, we will use the
-  description in the docstring if it is present.
+  argument to the [`@action`](../api/action.md#conatus.actions.action.action)
+  decorator. If this is provided, we will use this description and nothing else.
+  If it is not provided, we will use the description in the docstring if it is
+  present.
 - **Parameters**
   - **Type hint**: We _always_ use the type hint in the signature to infer the
     type of the parameter.
   - **Type hint for LLM**: We use the type hint in the signature to generate the
-    type hint for LLMs, unless `override_type_hint_for_llm=True` is passed to the
-    `@action` decorator. (See below for more information.)
+    type hint for LLMs, unless `override_type_hint_for_llm=True` is passed to
+    the `@action` decorator. (See below for more information.)
   - **Description**: We use the description of a parameter if it is present in
     the signature, and if it is not present in the signature, we use the
     description in the docstring.
@@ -226,21 +231,23 @@ written in the docstring. [^p]
       list of
       [`ReturnInfo`](../api/action_utils.md#conatus.actions.utils.custom_types.ReturnInfo)
       objects.
-    - **If that is not the case**: We raise a warning, flatten the return
-      values in the docstring, and return a single
+    - **If that is not the case**: We raise a warning, flatten the return values
+      in the docstring, and return a single
       [`ReturnInfo`](../api/action_utils.md#conatus.actions.utils.custom_types.ReturnInfo)
-      object. The description of the return value will be a concatenation of
-      the descriptions of the individual return values.
+      object. The description of the return value will be a concatenation of the
+      descriptions of the individual return values.
 
-[^p]: There a few reasons for this. First, type hints in the signature are more
+[^p]:
+    There a few reasons for this. First, type hints in the signature are more
     likely to be correct than the ones in the docstring. Second, we assume that
     if a function describes a parameter both in the signature (through
     `Annotated`, say) and in the docstring, the description in the signature has
     been intentionally written for the LLM.
 
-[^t]: We support multiple return values ONLY if the return type is a raw `tuple`. For instance,
-  `Annotated[tuple[int, str], *metadata]` will not be treated as a tuple, but
-  a single value.
+[^t]:
+    We support multiple return values ONLY if the return type is a raw `tuple`.
+    For instance, `Annotated[tuple[int, str], *metadata]` will not be treated as
+    a tuple, but a single value.
 
 ### Type hint for LLM ✅
 
@@ -255,9 +262,9 @@ these raw types to the LLM:
 
 #### Automated LLM-friendly type hint generation ✅
 
-To solve this problem, we have implemented [`generate_typehint_for_llm`](../api/action_utils.md#conatus.actions.utils.type_hint_handling.generate_typehint_for_llm)
-to generate a type hint that is more succinct and that can be passed to the
-LLM:
+To solve this problem, we have implemented
+[`generate_typehint_for_llm`](../api/action_utils.md#conatus.actions.utils.type_hint_handling.generate_typehint_for_llm)
+to generate a type hint that is more succinct and that can be passed to the LLM:
 
 ```python
 from conatus import action
@@ -289,8 +296,8 @@ Internally, this function does the following:
 2. It replaces `Literal` types with the actual value.
 3. It removes `typing.` and `<class '...'>` from the type hint
 4. It replaces `NoneType` with `None`.
-5. It makes some popular types more succinct
-   (e.g. `pandas.core.series.Series` -> `pandas.Series`).
+5. It makes some popular types more succinct (e.g. `pandas.core.series.Series`
+   -> `pandas.Series`).
 
 It's also a recursive function, so it can handle nested types.
 
@@ -323,9 +330,8 @@ is passed to the LLM, you can import your function with
 will be preserved for type-checking, but if there's a type hint in the docstring
 it will be that one that will be passed to the LLM.
 
-!!! warning
-    You cannot override type hints per parameter. It will apply to every
-    parameter that has a type hint in the docstring, as well as the return value.
+!!! warning You cannot override type hints per parameter. It will apply to every
+parameter that has a type hint in the docstring, as well as the return value.
 
 Here is `override_type_hint_for_llm=True` in action:
 
