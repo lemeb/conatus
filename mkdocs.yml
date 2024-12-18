@@ -87,6 +87,8 @@ nav:
   - API Reference Home: api/index.md
   - Action (Legacy): api/actionv1.md
   - Action (WIP): api/action.md
+  - Action internals:
+    - Exceptions: api/action/exceptions.md
   - Action utils: api/action_utils.md
   - Browser: api/browser/browser.md
   - Browser internals:
@@ -105,3 +107,5 @@ nav:
       - Box-drawing utilities: api/browser/draw.md
       - Screenshot utilities: api/browser/screenshot.md
   - Preloaded Recipe Writers: api/preloaded_recipewriters.md
+- Internals:
+  - Action: internals/action.md
