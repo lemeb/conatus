@@ -20,6 +20,7 @@ from pydantic._internal._model_construction import ModelMetaclass
 from pydantic.fields import Field
 from pydantic.main import create_model
 
+from conatus.actions.exceptions import OpenAIStrictCastError
 from conatus.actions.utils.custom_types import (
     AnyOfOpenAIStrictJSON,
     AnyOfPydanticJSON,
@@ -32,7 +33,6 @@ from conatus.actions.utils.custom_types import (
     FunctionInfoFromDocstring,
     FunctionInfoFromSignature,
     FunctionPydanticModels,
-    FunctionType,
     NullOpenAIStrictJSON,
     NullPydanticJSON,
     NumberOpenAIStrictJSON,
@@ -58,19 +58,19 @@ from conatus.actions.utils.custom_types import (
     ReturnInfoFromSignature,
     StringOpenAIStrictJSON,
     StringPydanticJSON,
+)
+from conatus.actions.utils.docstring import info_from_docstring
+from conatus.actions.utils.type_hint_handling import (
+    FunctionType,
     TypeOfType,
-    cfg_all_types,
+    generate_typehint_for_llm,
     get_annotation,
     get_default_value,
     get_description_from_typehint,
     get_return_annotation,
-)
-from conatus.actions.utils.docstring import info_from_docstring
-from conatus.actions.utils.errors import OpenAIStrictCastError
-from conatus.actions.utils.type_hint_handling import (
-    generate_typehint_for_llm,
     is_json_serializable_type,
 )
+from conatus.utils.common_types import cfg_all_types
 from conatus.utils.logger import logger
 
 if TYPE_CHECKING:

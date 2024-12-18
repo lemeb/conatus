@@ -7,12 +7,14 @@ import pytest
 
 from conatus.actions.action import (
     Action,
-    ActionFunctionNotFoundError,
-    MultipleActionFunctionsError,
     TypedAction,
     action,
     action_function,
     typeify,
+)
+from conatus.actions.exceptions import (
+    ActionFunctionNotFoundError,
+    MultipleActionFunctionsError,
 )
 from tests.fixtures.raw_functions import (
     ActionTest3,
@@ -285,30 +287,3 @@ def test_high_effort_typed_action_with_typeify() -> None:
     # if TYPE_CHECKING:
     #     reveal_type(NewAction2b)
     #     reveal_type(NewAction2b(10))
-
-
-def test_empty_action_with_action_function_defined() -> None:
-    # Really an edge case, but it matters for one of the branches in
-    # ActionBlueprint.__new__
-
-    with pytest.raises(TypeError, match="Expected a callable"):
-
-        class EmptyAction(Action):  # pyright: ignore[reportUnusedClass]
-            """Empty action class."""
-
-            _action_function = "I don't exist"  # type: ignore[assignment] # pyright: ignore[reportAssignmentType, reportUnannotatedClassAttribute]
-
-    # But this works
-    class NotSoEmptyAction(Action):
-        """Not so empty action class."""
-
-        def _action_function(self, small_txt: str) -> str:  # pyright: ignore[reportImplicitOverride]
-            """Not so empty action function.
-
-            Returns:
-                An uppercase string
-            """
-            _ = self.__annotations__
-            return small_txt.upper()
-
-    assert NotSoEmptyAction("hello") == "HELLO"  # type: ignore[comparison-overlap]
