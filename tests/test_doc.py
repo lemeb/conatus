@@ -29,6 +29,8 @@ from mktestdocs.__main__ import (  # pyright: ignore[reportMissingTypeStubs]
     exec_python,  # pyright: ignore[reportUnknownVariableType]
 )
 
+from conatus.actions.action import Action
+
 logger = logging.getLogger("conatus")
 
 this_directory: Path = Path(__file__).parent
@@ -248,7 +250,7 @@ def get_codeblock_members() -> list[tuple[list[str], type]]:  # noqa: C901
     for func, filepath in all_methods:
         module_with_methods = import_module_from_file(filepath)
         fn = getattr(module_with_methods, func.name)  # pyright: ignore[reportAny]
-        if not isinstance(fn, types.MethodType | types.FunctionType):
+        if not isinstance(fn, types.MethodType | types.FunctionType | Action):
             msg = f"Func {func.name} from module {filepath} is not a class."
             logger.error(msg)
             raise TypeError(msg)
