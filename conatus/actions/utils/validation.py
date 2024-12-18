@@ -1,10 +1,10 @@
 """Utilities for validation and type-checking of Action input and output."""
 
+from conatus.actions.exceptions import ActionWrongParamsError
 from conatus.actions.utils.custom_types import (
     ParamKind,
     ParamType,
 )
-from conatus.actions.utils.errors import ActionWrongParamsError
 
 
 def validate_params(  # noqa: C901, PLR0912, PLR0915
