@@ -7,16 +7,44 @@
 
 ---
 
-## What are actions? 🪫
+Design docs
 
-_Feel free to skip this section if you're familiar with the internals of AI
-agents._
+1. Allow arbitrary types
+2. Action transparency
+3. Allow access to runtime
+4. Building blocks of a DSL, essentially
 
-One of the fundamental features of AI agents is their ability to perform
-**actions**. (Different AI agent frameworks might refer to actions by various
-other names.[^1])
+## Table of contents ✅
 
-[^1]:
+1. Intro: Why AI agents need actions
+2. Quickstart: Converting a function into an `Action`
+   - Using the function after it's been defined as a tool (transparent passthrough)
+   - `defuse`, `with_config`, etc.
+   - `__call__` vs `execute`
+   - passthrough mode
+3. Advanced: Writing an `Action` that communicates with the LLM (and `@action_function`)
+   - Only one act func per class
+   - `typeify`
+4. `Action` Schema, JSON Schema, and LLM Schema
+   - `override_type_hint_for_llm`
+5. Type-checking
+6. Internals
+   - Marking the action function / Resolution of the action function
+   - `ActionBlueprint`
+   - `TypedAction` vs `Action` and `typeify`
+   - Errors
+   - Resolution of type hints, parameters, signature
+
+## Intro: Why AI Agents need actions ✅
+
+_**☝️ Already know how AI agents work? Feel free to skip this section.**_
+
+One of the key capabilities of AI agents is their ability to perform
+**actions**. Every AI agent framework implements this capability in one way
+or another. [^1]
+
+[^1]: If you have already used such a framework, you might have encountered
+    this concept under another name.
     Pydantic AI refers to actions as
     [retrievers](https://github.com/pydantic/pydantic-ai/issues/83), LangChain
     refers to actions as
@@ -24,38 +52,115 @@ other names.[^1])
     talks about
     [function calling](https://platform.openai.com/docs/guides/function-calling).
 
-The way it works is always broadly the same, no matter what AI agent framework
-you use:
+### How AI agents use actions ✅
 
-1. The conversation between the user and the LLM is mediated by a computer
-   program (we will call it the **runtime**).
-2. At the start of the conversation, the user will provide the runtime a task to
-   accomplish as well as some actions. For instance, the task could be to figure
-   out whether it will rain, and the action will be to search the web.
-3. The runtime then will keep a registry of all the actions that can be used
-   (the **action registry**).
-4. Then, it will send the LLM the task, the list of the actions that the LLM can
-   take, and ask the LLM to either print the answer, or to use one of the
-   actions. (This will look like
-   [this prompt](https://smith.langchain.com/hub/langchain-ai/react-agent-template).)
-5. If the LLM wants to use one of these actions, it will say so to the runtime
-   in a standardized format. The runtime will then parse the response, execute
-   the action, get the result of the action, append the result to the
-   conversation with the LLM, and go back to step 3.
-6. Generally, the runtime continues the conversation with the LLM until the LLM
-   tells the runtime that it has completed the task.
+No matter the framework, the process typically follows this pattern:
 
-As you can see, this relies on the sleight of hand. The LLM cannot actually
-execute anything, but it can tell the runtime to do it instead. This means that
-the actions need to be defined ahead of time. These actions are **akin to a
-function call**.
+1. **Runtime as orchestrator**: The conversation between the user and the LLM
+   is mediated by a computer program, which we will call runtime.
+2. **Tasks and actions setup**: At the outset, the user provides a task — for
+    example, checking if it will rain — along with a set of actions that can be
+    used to complete that task (e.g., searching the web).
+3. **Action registry**: The runtime maintains an action registry, which lists
+    all available actions.
+4. **LLM prompting**: The runtime supplies the LLM with the task and the list of
+   possible actions, prompting the LLM to either produce an answer or call an
+   action. (See
+   [this prompt](https://smith.langchain.com/hub/langchain-ai/react-agent-template)
+   for an example.) For better performance, the list of actions often have to be
+   passed to the LLM in a standardized JSON format.
+5. **Action execution**: If the LLM chooses to invoke an action, it signals
+   it to the runtime in another standardized JSON format. The runtime executes
+   the action, retrieves the result, and appends that result to the
+   conversation.
+6. **...and repeat**: Steps 4 and 5 are repeated until the LLM decides it has
+   enough information to complete the task.
 
-In this situation, the AI agent behaves like a programming language: it has
-access to functions, it can use these functions to create variables and store
-them in memory, and this process continues until the LLM thinks it has
-accomplished the task. `ARL` pushes the concept to its logical conclusion, and
-`Actions` are construct that ensure that the functions can be used in the most
-optimal way.
+### The AI agent sleight of hand ✅
+
+As you can see, AI agents rely on a sleight of hand. While it seems that LLMs
+are performing actions, they in fact rely on the runtime to do so. Conceptually,
+executing an action is akin to calling a function in traditional programming.
+
+In this setup, the AI agent behaves like a programming language: it’s “calling”
+functions it has access to, using them to manipulate information, store results,
+and iterate until it achieves the desired outcome. `ARL` pushes this concept to
+its logical conclusion.
+
+```
+2. Quickstart: Converting a function into an `Action`
+   - Using the function after it's been defined as a tool (transparent passthrough)
+   - `defuse`, `with_config`, etc.
+   - `__call__` vs `execute`
+   - passthrough mode
+```
+
+## Quickstart: Converting a function into an `Action`
+
+Like in many AI agents framework, the first step is to transform your function
+into a more advanced data type XXXX
+
+```python
+from conatus import action
+
+@action
+def add(a: int, b: int) -> int:
+    """Adds a and b."""
+    return a + b
+```
+
+Unlike other frameworks, however, the result of that transformation will be XXX
+
+```python
+# ... continuing from last cell
+from conatus.actions.utils.errors import ActionWrongParamsError
+
+assert add(1, 2) == 3
+
+try:
+  add(1)
+except ActionWrongParamsError as e:
+  print(e)
+# ActionWrongParamsError: Errors while parsing the arguments:
+# - Expected parameters:
+#     - name: a, kind: POSITIONAL_OR_KEYWORD (1), is_required: True
+#     - name: b, kind: POSITIONAL_OR_KEYWORD (1), is_required: True
+# - Passed arguments: (1,), {}
+# - Inferred arguments: ['a = 1']
+# - Errors: Missing required positional or keyword argument: b
+```
+
+You get other bells and whistles.... XXX
+
+```python
+# ... continuing from last cell
+
+add.pretty_function_info()
+# Function info:
+# - Name: 'add'
+# - Description: 'Adds a and b.'
+#   - Parameter a:
+#     - Description: <No description>
+#     - Type hint: <class 'int'> (JSON OK)
+#     -- Type of type hint: <class 'type'>
+#     - Type hint shown to the LLM: 'int'
+#     - Required: True
+#     - Kind of parameter: POSITIONAL_OR_KEYWORD (1)
+#     - Default value: <No default value>
+#   - Parameter b:
+#     - Description: <No description>
+#     - Type hint: <class 'int'> (JSON OK)
+#     -- Type of type hint: <class 'type'>
+#     - Type hint shown to the LLM: 'int'
+#     - Required: True
+#     - Kind of parameter: POSITIONAL_OR_KEYWORD (1)
+#     - Default value: <No default value>
+#   - Returns:
+#     - Description: <No description>
+#     - Type hint: <class 'int'>
+#     -- Type of type hint: <class 'type'>
+#     - Type hint shown to the LLM: 'int'
+```
 
 ## Overview 🪫
 
@@ -250,6 +355,8 @@ a relatively wide amount of cases,
 
 ### Function 'transparency' 🪫
 
+_NOTE: Actually, let's just bite the bullet and only allow clsmethods, partly
+for design reasons (imagine if we have 100 Browser objects, each with 50 functions)_
 - For simple functions, the @`action` decorator is essentially 'transparent'.
   This means that the function will behave as if it was not decorated, except
   that it will be useful by LLMs and that type-checking will be provided.
