@@ -7,13 +7,6 @@
 
 ---
 
-Design docs
-
-1. Allow arbitrary types
-2. Action transparency
-3. Allow access to runtime
-4. Building blocks of a DSL, essentially
-
 ## Table of contents ✅
 
 1. Intro: Why AI agents need actions
