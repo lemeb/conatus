@@ -1,5 +1,7 @@
 """Utilities to extract schema information from a function."""
 
+import inspect
+import sys
 from collections import OrderedDict
 from enum import StrEnum
 from inspect import Signature, signature
@@ -13,6 +15,7 @@ from typing import (
 )
 
 from openai.types.shared_params.function_definition import FunctionDefinition
+from pydantic import BaseModel
 from pydantic._internal._model_construction import ModelMetaclass
 from pydantic.fields import Field
 from pydantic.main import create_model
@@ -451,6 +454,52 @@ def get_enhanced_annotation(
         # NOTE: Ditto. See above.
         return dict[str, annotation]  # type: ignore[valid-type]
     return cast("type", annotation)
+
+
+@overload
+def _attempt_model_rebuild(
+    __model: type[BaseModel], __func: FunctionType, /
+) -> type[BaseModel]: ...
+
+
+@overload
+def _attempt_model_rebuild(__model: None, __func: FunctionType, /) -> None: ...
+
+
+def _attempt_model_rebuild(
+    __model: type[BaseModel] | None, __func: FunctionType, /
+) -> type[BaseModel] | None:
+    """Attempt to rebuild the model from the function.
+
+    If the Pydantic create_model cannot resolve the types, presumably due
+    to forward references, we trigger model_rebuild. We import the namespace
+    of the module where the function is defined, because otherwise Pydantic
+    will only consider the locals of the namespace where the _model_ was
+    defined.
+
+    See: https://docs.pydantic.dev/2.10/internals/resolving_annotations/
+
+    Use as thus: `input_model = _attempt_model_rebuild(input_model, func)`
+
+    Args:
+        __model: The model to be rebuilt.
+        __func: The function to extract the schema from.
+
+    Returns:
+        The rebuilt model (if successful), or the original model.
+    """
+    # If the model is already a dict, we don't need to rebuild it
+    if __model is None or type(__model.__pydantic_core_schema__) is dict:  # pyright: ignore[reportUnnecessaryComparison]
+        return __model
+
+    # Thanks to: https://stackoverflow.com/questions/1450275/any-way-to-modify-locals-dictionary
+    ___ns = sys.modules[__func.__module__].__dict__
+    for ___var in ___ns:
+        current_locals = inspect.currentframe().f_locals  # type: ignore[union-attr] # pyright: ignore[reportOptionalMemberAccess]
+        if not ___var.startswith("__") and ___var not in current_locals:
+            inspect.currentframe().f_locals[___var] = ___ns[___var]  # type: ignore[union-attr] # pyright: ignore[reportOptionalMemberAccess]
+    _ = __model.model_rebuild()
+    return __model
 
 
 def generate_pydantic_json_schema_model(
