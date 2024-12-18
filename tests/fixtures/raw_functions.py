@@ -4,7 +4,7 @@
 # pyright: reportUnusedParameter=false, reportUnannotatedClassAttribute=false
 import datetime
 from collections import OrderedDict
-from collections.abc import AsyncIterator, Callable
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum, auto
 from functools import partial
@@ -17,7 +17,6 @@ from typing import (
     Generic,
     Literal,
     NotRequired,
-    Optional,
     Protocol,
     Required,
     TypedDict,
@@ -1409,145 +1408,6 @@ validation_draw_shapes = OrderedDict(
 )
 
 
-async def process_stream(
-    data: AsyncIterator[bytes],
-    chunk_size: Optional[int] = 1024,  # pyright: ignore[reportInvalidTypeForm, reportArgumentType] # noqa: ARG001, UP007
-    *transforms: Callable[[bytes], bytes],
-) -> AsyncIterator[str]:
-    """Process a stream of bytes asynchronously.
-
-    Args:
-        data: Input stream of bytes to process
-        chunk_size (int optional): Size of chunks to process at a time
-        buffer_size (int): Size of internal buffer (unused)
-        transforms: Functions to transform each chunk
-
-    Yields:
-        AsyncIterator[bytes]: Processed stream of decoded strings
-        with_name (AsyncIterator[bytes]): Processed stream of decoded strings
-    """
-    async for chunk in data:
-        chunk_ = chunk
-        for transform in transforms:
-            chunk_ = transform(chunk)
-        yield chunk_.decode()
-
-
-validation_process_stream = OrderedDict(
-    function_info_from_sig=FunctionInfoFromSignature(
-        parameters=OrderedDict(
-            data=ParamInfoFromSignature(
-                kind=ParamKind.POSITIONAL_OR_KEYWORD,
-                raw_type_hint=AsyncIterator[bytes],
-                description=None,
-                default_value=...,
-                is_required=True,
-                json_serializable=False,
-            ),
-            chunk_size=ParamInfoFromSignature(
-                kind=ParamKind.POSITIONAL_OR_KEYWORD,
-                raw_type_hint=Optional[int],  # noqa: UP007
-                description=None,
-                default_value=1024,
-                is_required=False,
-                json_serializable=True,
-            ),
-            transforms=ParamInfoFromSignature(
-                kind=ParamKind.VAR_POSITIONAL,
-                raw_type_hint=Callable[[bytes], bytes],
-                description=None,
-                default_value=...,
-                is_required=False,
-                json_serializable=False,
-            ),
-        ),
-        returns=ReturnInfoFromSignature(
-            raw_type_hint=AsyncIterator[str],
-            description=None,
-        ),
-    ),
-    function_info_from_ds=FunctionInfoFromDocstring(
-        description="Process a stream of bytes asynchronously.",
-        parameters=OrderedDict(
-            data=ParamInfoFromDocstring(
-                raw_type_hint=AsyncIterator[bytes],
-                description="Input stream of bytes to process",
-                default_value=...,
-            ),
-            chunk_size=ParamInfoFromDocstring(
-                raw_type_hint="int optional",
-                description="Size of chunks to process at a time",
-                default_value=1024,
-            ),
-            buffer_size=ParamInfoFromDocstring(
-                raw_type_hint="int",
-                description="Size of internal buffer (unused)",
-                default_value=None,
-            ),
-            transforms=ParamInfoFromDocstring(
-                raw_type_hint=Callable[[bytes], bytes],
-                description="Functions to transform each chunk",
-                default_value=...,
-            ),
-        ),
-        returns=[
-            ReturnInfoFromDocstring(
-                name="",
-                raw_type_hint=None,
-                description=(
-                    "AsyncIterator[bytes]: Processed stream of decoded strings"
-                ),
-            ),
-            ReturnInfoFromDocstring(
-                name="with_name",
-                raw_type_hint="AsyncIterator[bytes]",
-                description="Processed stream of decoded strings",
-            ),
-        ],
-    ),
-    function_info=FunctionInfo(
-        fn_name="process_stream",
-        description="Process a stream of bytes asynchronously.",
-        parameters=OrderedDict(
-            data=ParamInfo(
-                type_hint=AsyncIterator[bytes],
-                type_hint_for_llm="AsyncIterator[bytes]",
-                kind=ParamKind.POSITIONAL_OR_KEYWORD,
-                description="Input stream of bytes to process",
-                default_value=...,
-                is_required=True,
-                json_serializable=False,
-            ),
-            chunk_size=ParamInfo(
-                type_hint=Optional[int],  # noqa: UP007
-                type_hint_for_llm="'int optional'",
-                kind=ParamKind.POSITIONAL_OR_KEYWORD,
-                description="Size of chunks to process at a time",
-                default_value=1024,
-                is_required=False,
-                json_serializable=True,
-            ),
-            transforms=ParamInfo(
-                type_hint=Callable[[bytes], bytes],
-                type_hint_for_llm="Callable[[bytes], bytes]",
-                kind=ParamKind.VAR_POSITIONAL,
-                description="Functions to transform each chunk",
-                default_value=...,
-                is_required=False,
-                json_serializable=False,
-            ),
-        ),
-        returns=ReturnInfo(
-            type_hint=AsyncIterator[str],
-            type_hint_for_llm="AsyncIterator[str]",
-            description=(
-                "AsyncIterator[bytes]: Processed stream of decoded strings "
-                "Processed stream of decoded strings"
-            ),
-        ),
-    ),
-)
-
 example_handler = field(default_factory=lambda: print)
 
 
@@ -2530,7 +2390,6 @@ all_functions = [
     create_pipeline,
     complex_annotations,
     draw_shapes,
-    process_stream,
     process_record,
     base_transformer,
     higher_order_function,
