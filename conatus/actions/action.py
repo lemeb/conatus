@@ -60,7 +60,7 @@ from conatus.actions.utils.schema_extraction import (
 from conatus.actions.utils.validation import validate_params
 from conatus.utils.logger import logger
 
-ACTION_BASE_CLASSES: set[str] = {"Action", "TypedAction"}
+ACTION_BASE_CLASSES: set[str] = {"Action", "TypedAction", "UntypedAction"}
 
 # ParamSpec for the `TypedAction` class that represents the input parameters
 # of an action function.
@@ -869,6 +869,10 @@ class TypedAction(Action, Generic[Ps, R]):
             The result of the action function.
         """
         return self._action_function_wrapper(*args, **kwargs)
+
+
+class UntypedAction(TypedAction[Concatenate[ParamType, ...], ParamType]):
+    """Untyped action."""
 
 
 @overload
