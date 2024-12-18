@@ -1,43 +1,27 @@
 """Types used in the actions module."""
 
 import enum
-import inspect
 from collections import OrderedDict
-from collections.abc import Callable
 from dataclasses import dataclass
-from inspect import Parameter, Signature
-from types import GenericAlias, UnionType
 from typing import (
     Annotated,
-    Any,
-    ClassVar,
-    Final,
-    ForwardRef,
     Literal,
-    NotRequired,
-    TypeAliasType,
-    TypeVar,
     cast,
-    get_origin,
     override,
 )
-from typing import Annotated as AnnotatedExt
 
-from _griffe.docstrings.models import DocstringParameter
 from pydantic._internal._model_construction import ModelMetaclass
 from pydantic.config import ConfigDict
 from pydantic.fields import Field
 from pydantic.main import BaseModel
 from pydantic.types import Discriminator, Tag
 
+from conatus.actions.utils.type_hint_handling import (
+    ParamType,
+)
+from conatus.utils.common_types import ArbitraryBaseModel
 from conatus.utils.printshop import blue, green, grey
 
-AnnotatedPythonTypes = {Annotated, AnnotatedExt}
-
-ParamType = object | None
-FunctionType = Callable[..., ParamType]
-IsLiteral = type[ParamType]
-IsAnnotated = type[ParamType]
 PRINT_TYPE_OF_TYPE = True
 
 # NOTE: We have this weird construct because, when we build the type-hinting
@@ -77,104 +61,6 @@ PRINT_TYPE_OF_TYPE = True
 
 cfg_all_types = ConfigDict(arbitrary_types_allowed=True)
 
-TypeOfType = object | GenericAlias | TypeAliasType | UnionType | TypeVar | str
-
-
-class ArbitraryBaseModel(BaseModel):
-    """Base model for arbitrary types.
-
-    This model is used to allow arbitrary types in the models.
-    """
-
-    model_config = cfg_all_types  # pyright: ignore[reportUnannotatedClassAttribute]
-
-
-class CallableType(ArbitraryBaseModel):
-    """Type of a callable.
-
-    Attributes:
-        params: The parameters of the callable.
-        return_: The return type of the callable.
-    """
-
-    params: list[TypeOfType]
-    return_: TypeOfType
-
-
-class AnnotatedType(BaseModel):
-    """Type of an Annotated type.
-
-    Attributes:
-        metadata: The metadata of the Annotated type.
-    """
-
-    metadata: ParamType
-
-
-class LiteralType(BaseModel):
-    """Type of a Literal type.
-
-    Attributes:
-        values: The values of the Literal type.
-    """
-
-    values: list[ParamType]
-
-
-class ClassVarType(ArbitraryBaseModel):
-    """Type of a ClassVar type.
-
-    Attributes:
-        type_: The type of the ClassVar type.
-    """
-
-    type_: TypeOfType
-
-
-class FinalType(BaseModel):
-    """Type of a Final type.
-
-    Attributes:
-        type_: The type of the Final type.
-    """
-
-    model_config = cfg_all_types  # pyright: ignore[reportUnannotatedClassAttribute]
-    type_: TypeOfType
-
-
-class NotRequiredType(BaseModel):
-    """Type of a NotRequired type.
-
-    Attributes:
-        type_: The type of the NotRequired type.
-    """
-
-    model_config = cfg_all_types  # pyright: ignore[reportUnannotatedClassAttribute]
-    type_: TypeOfType
-
-
-class ForwardRefType(BaseModel):
-    """Type of a ForwardRef type.
-
-    Attributes:
-        type_: The type of the ForwardRef type.
-    """
-
-    model_config = cfg_all_types  # pyright: ignore[reportUnannotatedClassAttribute]
-    type_: TypeOfType
-
-
-OtherType = (
-    AnnotatedType
-    | LiteralType
-    | ClassVarType
-    | FinalType
-    | NotRequiredType
-    | ForwardRefType
-)
-
-TypeOfTypeRestrictive = TypeOfType | OtherType
-
 
 class ParamKind(enum.IntEnum):
     """Copy of the `_ParameterKind` enum from the `inspect` module.
@@ -191,106 +77,6 @@ class ParamKind(enum.IntEnum):
     @override
     def __str__(self) -> str:
         return f"{self.name} ({self.value})"
-
-
-def get_restricted_annotation(
-    type_hint: TypeOfType,
-) -> TypeOfTypeRestrictive:
-    """Get the restricted annotation of a type hint.
-
-    Args:
-        type_hint: The type hint to get the restricted annotation from.
-
-    Returns:
-        The restricted annotation of the type hint.
-    """
-    new_type_hint = type_hint
-    if get_origin(type_hint) in AnnotatedPythonTypes:
-        new_type_hint = AnnotatedType(metadata=type_hint.__metadata__)  # type: ignore[union-attr] # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownArgumentType]
-    elif get_origin(type_hint) is Literal:
-        new_type_hint = LiteralType(values=type_hint.__args__)  # type: ignore[union-attr, arg-type] # pyright: ignore[reportAttributeAccessIssue, reportArgumentType, reportUnknownMemberType]
-    elif get_origin(type_hint) is ClassVar:
-        new_type_hint = ClassVarType(type_=type_hint.__args__[0])  # type: ignore[union-attr] # pyright: ignore[reportAttributeAccessIssue, reportUnknownArgumentType, reportUnknownMemberType]
-    elif get_origin(type_hint) is Final:
-        new_type_hint = FinalType(
-            type_=get_restricted_annotation(type_hint.__args__[0])  # type: ignore[union-attr] # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownArgumentType]
-        )
-    elif get_origin(type_hint) is NotRequired:
-        new_type_hint = NotRequiredType(type_=type_hint.__args__[0])  # type: ignore[union-attr] # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownArgumentType]
-    # NOTE: ForwardRefs are cursed, so we're excluding from test coverage
-    # for now.
-    elif get_origin(type_hint) is ForwardRef:  # pragma: no cover
-        new_type_hint = ForwardRefType(type_=type_hint.__forward_arg__)  # type: ignore[union-attr] # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownArgumentType]
-    return new_type_hint
-
-
-def get_annotation(param: Parameter | DocstringParameter) -> TypeOfType:
-    """Get the annotation of a parameter.
-
-    Args:
-        param: The parameter to get the annotation from.
-
-    Returns:
-        The annotation of the parameter.
-    """
-    annotation = cast("ParamType | type", param.annotation)
-    if isinstance(param, Parameter):
-        return annotation if annotation != param.empty else Any
-    return annotation if annotation != inspect._empty else Any  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
-
-
-def get_return_annotation(sig: Signature) -> TypeOfType:
-    """Get the return annotation of a signature.
-
-    Args:
-        sig: The signature to get the return annotation from.
-
-    Returns:
-        The return annotation of the signature.
-    """
-    return_annotation = cast(
-        "ParamType | type", getattr(sig, "return_annotation", None)
-    )
-    if return_annotation is None:
-        return None
-    if return_annotation == sig.empty:
-        return Any
-    return return_annotation
-
-
-def get_default_value(param: Parameter | DocstringParameter) -> ParamType:
-    """Get the default value of a parameter.
-
-    Args:
-        param: The parameter to get the default value from.
-
-    Returns:
-        The default value of the parameter.
-    """
-    default = cast("ParamType | type", param.default)
-    if isinstance(param, Parameter):
-        return default if default != param.empty else ...
-    return default if default != inspect._empty else ...  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
-
-
-def get_description_from_typehint(
-    type_hint: TypeOfType,
-) -> str | None:
-    """Get the description from a type hint.
-
-    Args:
-        type_hint: The type hint to get the description from.
-
-    Returns:
-        The description of the type hint.
-    """
-    if get_origin(type_hint) in AnnotatedPythonTypes and (
-        metadata := getattr(type_hint, "__metadata__", None)
-    ):
-        for m in cast("list[ParamType]", metadata):
-            if isinstance(m, str):
-                return m
-    return None
 
 
 def add_indentation(text: str, indentation: int) -> str:
