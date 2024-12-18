@@ -13,6 +13,8 @@
     "inputables",
     "inputtypes",
     "lemeb",
+    "LLM",
+    "metaclass",
     "mkdocstrings",
     "mktestdocs",
     "natbot",
