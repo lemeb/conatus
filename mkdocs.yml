@@ -28,6 +28,8 @@ markdown_extensions:
       nested_indent: 2
       truly_sane: true
   - footnotes
+  - toc:
+      permalink: true
 
 extra_css:
   - stylesheet.css
@@ -39,6 +41,7 @@ plugins:
         paths: [.]
         options:
           inherited_members: true
+          group_by_category: true
           members_order: source
           separate_signature: true
           filters: ["!^_(?!defer_build_mode)"]
@@ -48,6 +51,8 @@ plugins:
           show_signature_annotations: true
           show_root_members_full_path: false
           signature_crossrefs: true
+          show_symbol_type_heading: true
+          show_symbol_type_toc: true
         import:
           - https://docs.python.org/3/objects.inv
 
