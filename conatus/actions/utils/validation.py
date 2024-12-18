@@ -1,7 +1,7 @@
 """Utilities for validation and type-checking of Action input and output."""
 
 from conatus.actions.exceptions import ActionWrongParamsError
-from conatus.actions.utils.custom_types import (
+from conatus.actions.utils.function_info_types import (
     ParamKind,
     ParamType,
 )

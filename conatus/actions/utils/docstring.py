@@ -27,7 +27,7 @@ from _griffe.enumerations import DocstringSectionKind
 from _griffe.models import Docstring
 
 from conatus.actions.exceptions import DocstringParsingError
-from conatus.actions.utils.custom_types import (
+from conatus.actions.utils.function_info_types import (
     FunctionInfoFromDocstring,
     ParamInfoFromDocstring,
     ParamType,

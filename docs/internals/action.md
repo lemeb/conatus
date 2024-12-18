@@ -67,7 +67,7 @@ Afterwards, we'll define the attribute of the `Action` subclass under the name
 were not able to propagate the types of the function properly to the
 aforementioned type-checkers.
 
-#### Action function checks ✅
+### Action function checks ✅
 
 We do a few checks on action functions :
 
@@ -127,7 +127,7 @@ Some notes on how we parse the function signature:
     [`get_description_from_typehint`](../api/action_utils.md#conatus.actions.utils.type_hint_handling.get_description_from_typehint).
   - We also store the kind of the parameter (e.g. `POSITIONAL_OR_KEYWORD`).
   - For each parameter, we store all of this in a
-    [`ParamInfoFromSignature`](../api/action_utils.md#conatus.actions.utils.custom_types.ParamInfoFromSignature)
+    [`ParamInfoFromSignature`](../api/action_utils.md#conatus.actions.utils.function_info_types.ParamInfoFromSignature)
     object.
 - **Return value**:
   - If there is a return type hint in the function signature, we will use that.
@@ -137,10 +137,10 @@ Some notes on how we parse the function signature:
     look for a simple string in the `<metadata>` arguments and use that as the
     description.
   - We store this return value in a
-    [`ReturnInfoFromSignature`](../api/action_utils.md#conatus.actions.utils.custom_types.ReturnInfoFromSignature)
+    [`ReturnInfoFromSignature`](../api/action_utils.md#conatus.actions.utils.function_info_types.ReturnInfoFromSignature)
     object.
 - We store of params and return values in a
-  [`FunctionInfoFromSignature`](../api/action_utils.md#conatus.actions.utils.custom_types.FunctionInfoFromSignature)
+  [`FunctionInfoFromSignature`](../api/action_utils.md#conatus.actions.utils.function_info_types.FunctionInfoFromSignature)
   object.
 
 ### Parsing docstrings ✅
@@ -187,7 +187,7 @@ Some notes on how we parse docstrings:
     support asynchronous functions yet.
 
 - We return all of this information in a
-  [`FunctionInfoFromDocstring`](../api/action_utils.md#conatus.actions.utils.custom_types.FunctionInfoFromDocstring)
+  [`FunctionInfoFromDocstring`](../api/action_utils.md#conatus.actions.utils.function_info_types.FunctionInfoFromDocstring)
   object.
 
 [^g]:
@@ -223,7 +223,7 @@ written in the docstring. [^p]
   - **If there's only one return value in the docstring**: We reconcile the
     values for the return values according to the same rules that apply for
     parameters, and we return a
-    [`ReturnInfo`](../api/action_utils.md#conatus.actions.utils.custom_types.ReturnInfo)
+    [`ReturnInfo`](../api/action_utils.md#conatus.actions.utils.function_info_types.ReturnInfo)
     object.
   - **If there are multiple return values in the docstring**: We first check
     that the return value in the signature is a tuple [^t] of the same length as
@@ -231,11 +231,11 @@ written in the docstring. [^p]
     - **If that is the case**: We reconcile the values for the return values
       according to the same rules that apply for parameters, and we return a
       list of
-      [`ReturnInfo`](../api/action_utils.md#conatus.actions.utils.custom_types.ReturnInfo)
+      [`ReturnInfo`](../api/action_utils.md#conatus.actions.utils.function_info_types.ReturnInfo)
       objects.
     - **If that is not the case**: We raise a warning, flatten the return values
       in the docstring, and return a single
-      [`ReturnInfo`](../api/action_utils.md#conatus.actions.utils.custom_types.ReturnInfo)
+      [`ReturnInfo`](../api/action_utils.md#conatus.actions.utils.function_info_types.ReturnInfo)
       object. The description of the return value will be a concatenation of the
       descriptions of the individual return values.
 

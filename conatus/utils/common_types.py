@@ -13,3 +13,15 @@ class ArbitraryBaseModel(BaseModel):
     """
 
     model_config = cfg_all_types  # pyright: ignore[reportUnannotatedClassAttribute]
+
+
+class NoExtraBaseModel(BaseModel):
+    """Base model that forbids extra fields."""
+
+    model_config = ConfigDict(extra="forbid")  # pyright: ignore[reportUnannotatedClassAttribute]
+
+
+class IgnoreExtraBaseModel(BaseModel):
+    """Base model that ignores extra fields."""
+
+    model_config = ConfigDict(extra="ignore")  # pyright: ignore[reportUnannotatedClassAttribute]

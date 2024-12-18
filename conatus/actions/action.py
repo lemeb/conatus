@@ -48,14 +48,14 @@ from conatus.actions.exceptions import (
     MultipleActionFunctionsError,
     OpenAIStrictCastError,
 )
-from conatus.actions.utils.custom_types import (
+from conatus.actions.json_schema import generate_openai_json_schema
+from conatus.actions.utils.function_info_types import (
     FunctionInfo,
     FunctionPydanticModels,
 )
 from conatus.actions.utils.misc import detect_deepcopy
 from conatus.actions.utils.schema_extraction import (
     extract_function_info,
-    generate_openai_json_schema,
     generate_pydantic_models,
 )
 from conatus.actions.utils.type_hint_handling import ParamType

@@ -15,11 +15,11 @@ from typing import (
 import pytest
 from pydantic import BaseModel
 
-from conatus.actions.utils.custom_types import (
+from conatus.actions.utils.docstring import info_from_docstring
+from conatus.actions.utils.function_info_types import (
     ParamKind,
     add_indentation,
 )
-from conatus.actions.utils.docstring import info_from_docstring
 from conatus.actions.utils.schema_extraction import (
     extract_function_info,
     info_from_signature,

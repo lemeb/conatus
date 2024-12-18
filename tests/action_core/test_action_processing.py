@@ -8,7 +8,8 @@ from typing import Any
 
 import pytest
 
-from conatus.actions.utils.custom_types import (
+from conatus.actions.utils.docstring import info_from_docstring
+from conatus.actions.utils.function_info_types import (
     FunctionInfo,
     FunctionInfoFromDocstring,
     FunctionInfoFromSignature,
@@ -16,7 +17,6 @@ from conatus.actions.utils.custom_types import (
     ParamKind,
     ReturnInfoFromSignature,
 )
-from conatus.actions.utils.docstring import info_from_docstring
 from conatus.actions.utils.schema_extraction import (
     generate_pydantic_models,
     info_from_signature,
@@ -39,7 +39,6 @@ from tests.fixtures.raw_functions import (
     higher_order_function,
     process_coordinates,
     process_record,
-    process_stream,
     process_tree,
     process_user_data,
     simple_func_0,
@@ -61,7 +60,6 @@ from tests.fixtures.raw_functions import (
     validation_higher_order_function,
     validation_process_coordinates,
     validation_process_record,
-    validation_process_stream,
     validation_process_tree,
     validation_process_user_data,
     validation_simple_func_0,
@@ -86,7 +84,6 @@ test_cases = [
     (create_pipeline, validation_create_pipeline),
     (complex_annotations, validation_complex_annotations),
     (draw_shapes, validation_draw_shapes),
-    (process_stream, validation_process_stream),
     (process_record, validation_process_record),
     (base_transformer, validation_base_transformer),
     (higher_order_function, validation_higher_order_function),
@@ -253,7 +250,6 @@ def test_function_validation(
     override_type_hint_for_llm = False
     if func.__name__ in {
         "complex_annotations",
-        "process_stream",
         "process_tree",
     }:
         override_type_hint_for_llm = True

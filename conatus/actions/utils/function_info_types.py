@@ -4,22 +4,20 @@ import enum
 from collections import OrderedDict
 from dataclasses import dataclass
 from typing import (
-    Annotated,
-    Literal,
     cast,
     override,
 )
 
 from pydantic._internal._model_construction import ModelMetaclass
 from pydantic.config import ConfigDict
-from pydantic.fields import Field
 from pydantic.main import BaseModel
-from pydantic.types import Discriminator, Tag
 
 from conatus.actions.utils.type_hint_handling import (
     ParamType,
 )
-from conatus.utils.common_types import ArbitraryBaseModel
+from conatus.utils.common_types import (
+    ArbitraryBaseModel,
+)
 from conatus.utils.printshop import blue, green, grey
 
 PRINT_TYPE_OF_TYPE = True
@@ -218,7 +216,13 @@ class ReturnInfoFromDocstring(BaseModel):
 
 
 class FunctionInfoFromDocstring(ArbitraryBaseModel):
-    """Structured function info from docstring."""
+    """Structured function info from docstring.
+
+    Attributes:
+        description: The description of the function.
+        parameters: The parameters of the function.
+        returns: The return parameters of the function. (Can be multiple)
+    """
 
     description: str | None
     parameters: OrderedDict[str, ParamInfoFromDocstring]
@@ -297,7 +301,12 @@ class ParamInfoFromSignature(ArbitraryBaseModel):
 
 
 class FunctionInfoFromSignature(ArbitraryBaseModel):
-    """Structured function info from signature."""
+    """Structured function info from signature.
+
+    Attributes:
+        parameters: The parameters of the function.
+        returns: The return parameter of the function.
+    """
 
     parameters: OrderedDict[str, ParamInfoFromSignature]
     returns: ReturnInfoFromSignature
@@ -410,6 +419,10 @@ class FunctionInfo(ArbitraryBaseModel):
         return repr_str
 
 
+# Default values
+NO_DESC = "<No description>"
+
+
 @dataclass
 class FunctionPydanticModels:
     """Pydantic models for the function info."""
@@ -417,342 +430,3 @@ class FunctionPydanticModels:
     input_model: ModelMetaclass
     output_model: ModelMetaclass | None
     json_schema: ModelMetaclass
-
-
-# Pydantic JSON Schema types
-
-JSONPrimitives = str | int | float | bool | None
-JSONLevel1 = JSONPrimitives | dict[str, JSONPrimitives] | list[JSONPrimitives]
-JSONLevel2 = JSONPrimitives | dict[str, JSONLevel1] | list[JSONLevel1]
-JSONLevel3 = JSONPrimitives | dict[str, JSONLevel2] | list[JSONLevel2]
-ConstJSONSchema = JSONPrimitives | dict[str, JSONLevel3] | list[JSONLevel3]
-
-
-class NoExtraBaseModel(BaseModel):
-    """Base model that forbids extra fields."""
-
-    model_config = ConfigDict(extra="forbid")  # pyright: ignore[reportUnannotatedClassAttribute]
-
-
-class IgnoreExtraBaseModel(BaseModel):
-    """Base model that ignores extra fields."""
-
-    model_config = ConfigDict(extra="ignore")  # pyright: ignore[reportUnannotatedClassAttribute]
-
-
-class AnyPydanticJSON(NoExtraBaseModel):
-    """Base model for any JSON schema."""
-
-    title: str | None = None
-    description: str | None = None
-
-
-class StringPydanticJSON(NoExtraBaseModel):
-    """Pydantic JSON schema for a string."""
-
-    title: str | None = None
-    description: str | None = None
-    enum: list[str] | None = None
-    default: str | None = None
-    max_length: int | None = Field(None, alias="maxLength")
-    min_length: int | None = Field(None, alias="minLength")
-    pattern: str | None = None
-    format: str | None = None
-    type_: Literal["string"] = Field(alias="type")
-
-
-class NumberPydanticJSON(NoExtraBaseModel):
-    """Pydantic JSON schema for a number (int or float)."""
-
-    title: str | None = None
-    description: str | None = None
-    enum: list[int | float] | None = None
-    default: int | float | None = None
-    type_: (
-        Literal["number", "integer"]
-        | tuple[Literal["number", "integer"], Literal["null"]]
-    ) = Field(alias="type")
-    exclusive_maximum: int | None = Field(None, alias="exclusiveMaximum")
-    exclusive_minimum: int | None = Field(None, alias="exclusiveMinimum")
-    maximum: int | float | None = None
-    minimum: int | float | None = None
-
-
-class BooleanPydanticJSON(NoExtraBaseModel):
-    """Pydantic JSON schema for a boolean."""
-
-    description: str | None = None
-    default: bool | None = None
-    title: str | None = None
-    type_: Literal["boolean"] | tuple[Literal["boolean"], Literal["null"]] = (
-        Field(alias="type")
-    )
-
-
-class ObjectPydanticJSON(NoExtraBaseModel):
-    """Pydantic JSON schema for an object."""
-
-    title: str | None = None
-    type_: Literal["object"] = Field(alias="type")
-    description: str | None = None
-    properties: dict[str, "PropertyPydanticJSON"] | AnyPydanticJSON | None = (
-        Field(AnyPydanticJSON())
-    )
-    additional_properties: "PropertyPydanticJSON | bool | None" = Field(
-        None, alias="additionalProperties"
-    )
-    default: dict[str, ConstJSONSchema] | None = None
-    required: list[str] | None = None
-
-
-class ArrayPydanticJSON(NoExtraBaseModel):
-    """Pydantic JSON schema for an array."""
-
-    title: str | None = None
-    description: str | None = None
-    items: "PropertyPydanticJSON" = Field(AnyPydanticJSON())
-    max_items: int | None = Field(None, alias="maxItems")
-    min_items: int | None = Field(None, alias="minItems")
-    prefix_items: list["PropertyPydanticJSON"] | None = Field(
-        None, alias="prefixItems"
-    )
-    default: list[ConstJSONSchema] | None = None
-    unique_items: bool | None = Field(None, alias="uniqueItems")
-    type_: Literal["array"] = Field(alias="type")
-
-
-class NullPydanticJSON(NoExtraBaseModel):
-    """Pydantic JSON schema for a null value."""
-
-    title: str | None = None
-    description: str | None = None
-    type_: Literal["null"] = Field("null", alias="type")
-
-
-PropertyConstPydanticJSON = (
-    Annotated[StringPydanticJSON, Tag("string")]
-    | Annotated[ObjectPydanticJSON, Tag("object")]
-    | Annotated[ArrayPydanticJSON, Tag("array")]
-    | Annotated[NumberPydanticJSON, Tag("number")]
-    | Annotated[NumberPydanticJSON, Tag("integer")]
-    | Annotated[BooleanPydanticJSON, Tag("boolean")]
-    | Annotated[NullPydanticJSON, Tag("null")]
-    | Annotated[AnyPydanticJSON, Tag("any")]
-)
-
-
-class RefPydanticJSON(NoExtraBaseModel):
-    """Pydantic JSON schema for a reference."""
-
-    title: str | None = None
-    description: str | None = None
-    ref: str = Field(alias="$ref")
-    default: ConstJSONSchema | None = None
-
-
-class AnyOfPydanticJSON(NoExtraBaseModel):
-    """Pydantic JSON schema for a union of types."""
-
-    title: str | None = None
-    description: str | None = None
-    any_of: list["PropertyPydanticJSON"] = Field(alias="anyOf")
-    default: ConstJSONSchema | None = None
-
-
-def get_pyd_json_schema_type(v: dict[str, object] | BaseModel) -> str:  # noqa: PLR0911
-    """Get the type of a PydJSONSchema object.
-
-    JSONSchema objects generally have a 'type' element associated with
-    them, but if they don't, it's generally a sign that they are a union
-    (`anyOf`) or a reference (`$ref`). This function helps Pydantic
-    determine which type of JSONSchema object it is.
-
-    For more information, see the [Pydantic documentation on unions and
-    discriminators](https://docs.pydantic.dev/2.10/concepts/unions/#discriminated-unions-with-callable-discriminator)
-
-    Args:
-        v (dict | BaseModel): The JSONSchema object.
-
-    Returns:
-        str: The tag of the Pydantic JSONSchema object.
-    """
-    if isinstance(v, dict):
-        if "anyOf" in v:
-            return "anyOf"
-        if "$ref" in v:
-            return "ref"
-        type_val_dict: list[str] | tuple[str] | str = cast(
-            "list[str] | tuple[str] | str", v.get("type", "any")
-        )
-        # In practice, Pydantic never returns a JSON Schema where `type` is
-        # a list or a tuple, but rather uses `anyOf` for that. So this
-        # shouldn't happen.
-        if isinstance(type_val_dict, list | tuple):  # pragma: no cover
-            return type_val_dict[0]
-        return type_val_dict
-
-    if getattr(v, "any_of", None):
-        return "anyOf"
-    if getattr(v, "ref", None):
-        return "ref"
-    type_val: list[str] | tuple[str] | str = getattr(v, "type_", "any")
-    if isinstance(type_val, list | tuple):
-        return type_val[0]
-    return type_val
-
-
-PropertyPydanticJSON = Annotated[
-    Annotated[AnyOfPydanticJSON, Tag("anyOf")]
-    | PropertyConstPydanticJSON
-    | Annotated[RefPydanticJSON, Tag("ref")],
-    Discriminator(get_pyd_json_schema_type),
-]
-
-
-class PydanticJSONSchema(NoExtraBaseModel):
-    """Pydantic JSON schema.
-
-    This should be what Pydantic returns with `model_json_schema()`.
-    """
-
-    properties: dict[str, PropertyPydanticJSON]
-    required: list[str] | None = None
-    title: str
-    description: str | None = None
-    type_: str = Field(alias="type")
-    defs: dict[str, "PropertyPydanticJSON"] | None = Field(None, alias="$defs")
-
-
-class OpenAIJSONSchemaParameters(IgnoreExtraBaseModel):
-    """OpenAI JSON schema for function parameters (lenient mode)."""
-
-    properties: dict[str, PropertyPydanticJSON]
-    required: list[str] | None = None
-    type_: str = Field(alias="type")
-    defs: dict[str, "PropertyPydanticJSON"] | None = Field(None, alias="$defs")
-
-
-class OpenAIJSONSchema(NoExtraBaseModel):
-    """OpenAI JSON schema for functions (lenient mode).
-
-    This represents an individual function.
-    """
-
-    name: str
-    description: str | None
-    parameters: OpenAIJSONSchemaParameters
-    strict: bool = False
-
-
-class ArrayOpenAIStrictJSON(NoExtraBaseModel):
-    """OpenAI JSON schema for an array (strict mode)."""
-
-    title: str | None = None
-    description: str | None = None
-    items: "PropertyOpenAIStrictJSON"
-    type_: Literal["array"] | tuple[Literal["array"], Literal["null"]] = Field(
-        alias="type"
-    )
-    # maxItems, minItems, prefixItems, uniqueItems, default is not allowed
-    # in OpenAI strict mode
-
-
-class StringOpenAIStrictJSON(NoExtraBaseModel):
-    """OpenAI JSON schema for a string (strict mode)."""
-
-    title: str | None = None
-    description: str | None = None
-    enum: list[str] | None = None
-    type_: Literal["string"] | tuple[Literal["string"], Literal["null"]] = (
-        Field(alias="type")
-    )
-    # format, pattern, default are not allowed in OpenAI strict mode
-
-
-class ObjectOpenAIStrictJSON(NoExtraBaseModel):
-    """OpenAI JSON schema for an object (strict mode)."""
-
-    title: str | None = None
-    type_: Literal["object"] | tuple[Literal["object"], Literal["null"]] = (
-        Field(alias="type")
-    )
-    description: str | None = None
-    properties: dict[str, "PropertyOpenAIStrictJSON"]
-    additional_properties: "PropertyOpenAIStrictJSON | bool | None" = Field(
-        None, alias="additionalProperties"
-    )
-    required: list[str] | None = None
-    # default is not allowed in OpenAI strict mode
-
-
-class NumberOpenAIStrictJSON(NoExtraBaseModel):
-    """OpenAI JSON schema for a number (strict mode)."""
-
-    title: str | None = None
-    description: str | None = None
-    enum: list[int | float] | None = None
-    type_: (
-        Literal["number", "integer"]
-        | tuple[Literal["number", "integer"], Literal["null"]]
-    ) = Field(alias="type")
-    # exclusiveMaximum, exclusiveMinimum, maximum, minimum, default
-    # are not allowed in OpenAI strict mode
-
-
-BooleanOpenAIStrictJSON = BooleanPydanticJSON
-NullOpenAIStrictJSON = NullPydanticJSON
-
-PropertyConstOpenAIStrictJSON = (
-    Annotated[StringOpenAIStrictJSON, Tag("string")]
-    | Annotated[ObjectOpenAIStrictJSON, Tag("object")]
-    | Annotated[ArrayOpenAIStrictJSON, Tag("array")]
-    | Annotated[NumberOpenAIStrictJSON, Tag("number")]
-    | Annotated[NumberOpenAIStrictJSON, Tag("integer")]
-    | Annotated[BooleanOpenAIStrictJSON, Tag("boolean")]
-    | Annotated[NullOpenAIStrictJSON, Tag("null")]
-    | Annotated[AnyPydanticJSON, Tag("any")]
-)
-
-
-class RefOpenAIStrictJSON(NoExtraBaseModel):
-    """OpenAI JSON schema for a reference (strict mode)."""
-
-    ref: str = Field(alias="$ref")
-
-
-class AnyOfOpenAIStrictJSON(NoExtraBaseModel):
-    """OpenAI JSON schema for a union of types (strict mode)."""
-
-    title: str | None = None
-    description: str | None = None
-    any_of: list["PropertyOpenAIStrictJSON"] = Field(alias="anyOf")
-    # default is not allowed in OpenAI strict schemas for anyOf
-
-
-PropertyOpenAIStrictJSON = Annotated[
-    Annotated[AnyOfOpenAIStrictJSON, Tag("anyOf")]
-    | PropertyConstOpenAIStrictJSON
-    | Annotated[RefOpenAIStrictJSON, Tag("ref")],
-    Discriminator(get_pyd_json_schema_type),
-]
-
-
-class OpenAIJSONStrictSchemaParameters(IgnoreExtraBaseModel):
-    """OpenAI JSON schema for function parameters (strict mode)."""
-
-    properties: dict[str, PropertyOpenAIStrictJSON]
-    required: list[str] | None = None
-    type_: Literal["object"] = Field("object", alias="type")
-    defs: dict[str, "PropertyOpenAIStrictJSON"] | None = Field(
-        None, alias="$defs"
-    )
-    additional_properties: Literal[False] = Field(alias="additionalProperties")
-
-
-class OpenAIJSONStrictSchema(NoExtraBaseModel):
-    """OpenAI JSON schema for functions (strict mode)."""
-
-    name: str
-    description: str | None
-    parameters: OpenAIJSONStrictSchemaParameters
-    strict: Literal[True]

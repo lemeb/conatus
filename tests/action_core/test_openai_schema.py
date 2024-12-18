@@ -5,8 +5,8 @@ from collections.abc import Callable
 import pytest
 
 from conatus.actions.action import action
-from conatus.actions.utils.errors import OpenAIStrictCastError
-from conatus.actions.utils.schema_extraction import generate_openai_json_schema
+from conatus.actions.exceptions import OpenAIStrictCastError
+from conatus.actions.json_schema import generate_openai_json_schema
 from tests.fixtures.raw_functions import (
     all_functions,  # pyright: ignore[reportUnknownVariableType]
     variadic_generic_function,
