@@ -1,4 +1,4 @@
-"""Common types shared accros the project."""
+"""Common types shared across the project."""
 
 from pydantic.config import ConfigDict
 from pydantic.main import BaseModel
