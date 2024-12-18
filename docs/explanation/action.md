@@ -18,11 +18,13 @@ Design docs
 
 1. Intro: Why AI agents need actions
 2. Quickstart: Converting a function into an `Action`
-   - Using the function after it's been defined as a tool (transparent passthrough)
+   - Using the function after it's been defined as a tool (transparent
+     passthrough)
    - `defuse`, `with_config`, etc.
    - `__call__` vs `execute`
    - passthrough mode
-3. Advanced: Writing an `Action` that communicates with the LLM (and `@action_function`)
+3. Advanced: Writing an `Action` that communicates with the LLM (and
+   `@action_function`)
    - Only one act func per class
    - `typeify`
 4. `Action` Schema, JSON Schema, and LLM Schema
@@ -40,12 +42,12 @@ Design docs
 _**☝️ Already know how AI agents work? Feel free to skip this section.**_
 
 One of the key capabilities of AI agents is their ability to perform
-**actions**. Every AI agent framework implements this capability in one way
-or another. [^1]
+**actions**. Every AI agent framework implements this capability in one way or
+another. [^1]
 
-[^1]: If you have already used such a framework, you might have encountered
-    this concept under another name.
-    Pydantic AI refers to actions as
+[^1]:
+    If you have already used such a framework, you might have encountered this
+    concept under another name. Pydantic AI refers to actions as
     [retrievers](https://github.com/pydantic/pydantic-ai/issues/83), LangChain
     refers to actions as
     [tools](https://python.langchain.com/docs/concepts/tools/), while OpenAI
@@ -56,23 +58,22 @@ or another. [^1]
 
 No matter the framework, the process typically follows this pattern:
 
-1. **Runtime as orchestrator**: The conversation between the user and the LLM
-   is mediated by a computer program, which we will call runtime.
+1. **Runtime as orchestrator**: The conversation between the user and the LLM is
+   mediated by a computer program, which we will call runtime.
 2. **Tasks and actions setup**: At the outset, the user provides a task — for
-    example, checking if it will rain — along with a set of actions that can be
-    used to complete that task (e.g., searching the web).
+   example, checking if it will rain — along with a set of actions that can be
+   used to complete that task (e.g., searching the web).
 3. **Action registry**: The runtime maintains an action registry, which lists
-    all available actions.
+   all available actions.
 4. **LLM prompting**: The runtime supplies the LLM with the task and the list of
    possible actions, prompting the LLM to either produce an answer or call an
    action. (See
    [this prompt](https://smith.langchain.com/hub/langchain-ai/react-agent-template)
    for an example.) For better performance, the list of actions often have to be
    passed to the LLM in a standardized JSON format.
-5. **Action execution**: If the LLM chooses to invoke an action, it signals
-   it to the runtime in another standardized JSON format. The runtime executes
-   the action, retrieves the result, and appends that result to the
-   conversation.
+5. **Action execution**: If the LLM chooses to invoke an action, it signals it
+   to the runtime in another standardized JSON format. The runtime executes the
+   action, retrieves the result, and appends that result to the conversation.
 6. **...and repeat**: Steps 4 and 5 are repeated until the LLM decides it has
    enough information to complete the task.
 
@@ -87,7 +88,7 @@ functions it has access to, using them to manipulate information, store results,
 and iterate until it achieves the desired outcome. `ARL` pushes this concept to
 its logical conclusion.
 
-```
+```text
 2. Quickstart: Converting a function into an `Action`
    - Using the function after it's been defined as a tool (transparent passthrough)
    - `defuse`, `with_config`, etc.
@@ -95,7 +96,7 @@ its logical conclusion.
    - passthrough mode
 ```
 
-## Quickstart: Converting a function into an `Action`
+## Quickstart: Converting a function into an `Action` 🪫
 
 Like in many AI agents framework, the first step is to transform your function
 into a more advanced data type XXXX
@@ -355,8 +356,10 @@ a relatively wide amount of cases,
 
 ### Function 'transparency' 🪫
 
-_NOTE: Actually, let's just bite the bullet and only allow clsmethods, partly
-for design reasons (imagine if we have 100 Browser objects, each with 50 functions)_
+_NOTE: Actually, let's just bite the bullet and only allow class methods, partly
+for design reasons (imagine if we have 100 Browser objects, each with 50
+functions)_
+
 - For simple functions, the @`action` decorator is essentially 'transparent'.
   This means that the function will behave as if it was not decorated, except
   that it will be useful by LLMs and that type-checking will be provided.
