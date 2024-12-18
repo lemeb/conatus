@@ -1,5 +1,5 @@
 """Conatus."""
 
-from conatus.actions import action
+from conatus.actions import Action, action
 
-__all__ = ["action"]
+__all__ = ["Action", "action"]
