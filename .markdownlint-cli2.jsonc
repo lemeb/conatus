@@ -1,0 +1,6 @@
+{
+  "config": {
+    // Necessary to avoid errors for admonitions
+    "code-block-style": false
+  }
+}

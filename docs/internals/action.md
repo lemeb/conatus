@@ -58,9 +58,11 @@ which basically adds a `__is_action_function` attribute to the function object.
 Afterwards, we'll define the attribute of the `Action` subclass under the name
 [`_action_function`](../api/action.md#conatus.actions.action.Action--private-attributes).
 
-!!! note "Why we did it that way" Adding an arbitrary attribute to a function is
-dirty and it makes type-checkers unhappy. Unfortunately, cleaner solutions (such
-as creating a new class or use a
+!!! note "Why we did it that way"
+
+    Adding an arbitrary attribute to a function is
+    dirty and it makes type-checkers unhappy. Unfortunately, cleaner solutions (such
+    as creating a new class or use a
 [`Protocol`](https://docs.python.org/3/library/typing.html#typing.Protocol) )
 were not able to propagate the types of the function properly to the
 aforementioned type-checkers.
@@ -330,8 +332,10 @@ is passed to the LLM, you can import your function with
 will be preserved for type-checking, but if there's a type hint in the docstring
 it will be that one that will be passed to the LLM.
 
-!!! warning You cannot override type hints per parameter. It will apply to every
-parameter that has a type hint in the docstring, as well as the return value.
+!!! warning
+
+    You cannot override type hints per parameter. It will apply to every
+    parameter that has a type hint in the docstring, as well as the return value.
 
 Here is `override_type_hint_for_llm=True` in action:
 
@@ -362,3 +366,7 @@ print(complicated_function._function_info.parameters["x"].type_hint)
 print(complicated_function._function_info.parameters["x"].type_hint_for_llm)
 # 'dict[str, list] | list'
 ```
+
+### Converting to OpenAI's strict JSON Schema format 🪫
+
+TODO
