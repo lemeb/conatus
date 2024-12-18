@@ -42,14 +42,15 @@ from typing import (  # noqa: UP035
 from openai.types.shared_params.function_definition import FunctionDefinition
 from pydantic import ValidationError
 
+from conatus.actions.exceptions import (
+    ActionFunctionNotFoundError,
+    ActionParamValidationError,
+    MultipleActionFunctionsError,
+    OpenAIStrictCastError,
+)
 from conatus.actions.utils.custom_types import (
     FunctionInfo,
     FunctionPydanticModels,
-    ParamType,
-)
-from conatus.actions.utils.errors import (
-    ActionParamValidationError,
-    OpenAIStrictCastError,
 )
 from conatus.actions.utils.misc import detect_deepcopy
 from conatus.actions.utils.schema_extraction import (
@@ -57,6 +58,7 @@ from conatus.actions.utils.schema_extraction import (
     generate_openai_json_schema,
     generate_pydantic_models,
 )
+from conatus.actions.utils.type_hint_handling import ParamType
 from conatus.actions.utils.validation import validate_params
 from conatus.utils.logger import logger
 
@@ -70,14 +72,50 @@ Ps = ParamSpec("Ps")
 R = TypeVar("R")
 
 
-def _mark_action_function(func: Callable[P, R]) -> Callable[P, R]:
+def is_action_function(func: Callable[..., ParamType]) -> bool:
+    """Internal function to check if a function is an action function.
+
+    To be used in conjunction with [`@action_function`](
+    ../api/action.md#conatus.actions.action.action_function) and
+    [`mark_action_function`](../api/action.md#conatus.actions.action.mark_action_function)
+
+    ```python
+    from conatus.actions.action import is_action_function, Action
+
+    class MyAction(Action):
+
+            @Action.action_function
+            def my_action(self, a: int, b: int) -> int:
+                return a + b
+
+    assert is_action_function(MyAction.my_action)  # True
+    ```
+
+    Args:
+        func: The function to check.
+
+    Returns:
+        True if the function is an action function, False otherwise.
+    """
+    return hasattr(func, "__is_action_function")
+
+
+def mark_action_function(func: Callable[P, R]) -> Callable[P, R]:
     """Internal function to mark a method as an action function.
 
-    Yes, this is a hack and it makes type-checkers unhappy. Unfortunately,
-    cleaner solutions (such as creating a new class or Protocol) were not
-    able to propagate the types of the function properly to the aforementioned
-    type-checkers.
+    Can be used in conjunction with [`is_action_function`](
+    ../api/action.md#conatus.actions.action.is_action_function) and
+    [`@action_function`](../api/action.md#conatus.actions.action.action_function)
 
+    ```python
+    from conatus.actions.action import mark_action_function, is_action_function
+
+    def a_function(a: int, b: int) -> int:
+        return a + b
+
+    assert not is_action_function(a_function)  # False
+    assert is_action_function(mark_action_function(a_function))  # True
+    ```
     Args:
         func: The function that the action will call.
 
@@ -150,35 +188,8 @@ def action_function(
     # NOTE: If we end up allowing users to pass arguments to this decorator,
     # we'll have to use a wrapper function here.
     if func is None:
-        return _mark_action_function
-    return _mark_action_function(func)
-
-
-class ActionFunctionNotFoundError(Exception):
-    """Error raised when no action function was found in a class."""
-
-    def __init__(self, class_name: str) -> None:
-        """Initialize the exception.
-
-        Args:
-            class_name: Name of the class where no action function was found.
-        """
-        super().__init__(f"No action function found in class {class_name}")
-
-
-class MultipleActionFunctionsError(Exception):
-    """Error raised when multiple action functions were found in a class."""
-
-    def __init__(self, class_name: str) -> None:
-        """Initialize the exception.
-
-        Args:
-            class_name: Name of the class where multiple action functions
-                were found.
-        """
-        super().__init__(
-            f"Multiple action functions found in class {class_name}"
-        )
+        return mark_action_function
+    return mark_action_function(func)
 
 
 class ActionBlueprint(type):
@@ -228,7 +239,7 @@ class ActionBlueprint(type):
         executable: Callable[..., Any] | None = None  # pyright: ignore[reportExplicitAny]
 
         for value in namespace.values():  # pyright: ignore[reportAny]
-            if hasattr(value, "__is_action_function"):  # pyright: ignore[reportAny]
+            if is_action_function(value):  # pyright: ignore[reportAny]
                 if executable is not None:
                     raise MultipleActionFunctionsError(name)
                 executable = value
@@ -273,37 +284,31 @@ class ActionBlueprint(type):
 
         Returns:
             New Action class
-
-        Raises:
-            TypeError: If the action function is not a callable.
         """
+        # It's OK for a base class not to have an action function
         if name in ACTION_BASE_CLASSES:
             return super().__new__(cls, name, bases, namespace)
-        if cls.detect_action_function_in_bases(bases):
+        # Skip all the validation steps if the action function is already there
+        has_af_already = namespace.get("action_function") is not None
+        inherits_action_function = cls.detect_action_function_in_bases(bases)
+        if has_af_already or inherits_action_function:
             return super().__new__(cls, name, bases, namespace)
-        # If the _action_function has already been identified, we skip the
-        # discovery. This is necessary when you use `with_config`.
-        if not namespace.get("_action_function"):
-            func = cls.identify_action_function(name, namespace)
-            namespace["_action_function"] = func
-        else:
-            func = namespace.get("_action_function")  # type: ignore[assignment]
-            if not isinstance(func, Callable):  # type: ignore[arg-type]
-                msg = f"Expected a callable, got {type(func)}"
-                raise TypeError(msg)
+
+        func = cls.identify_action_function(name, namespace)
+        namespace["_action_function"] = func
         override_th_raw = namespace.get("override_type_hint_for_llm")
         override_th = isinstance(override_th_raw, bool) and override_th_raw
         # Normally, this should defer to None if desc == ""
         desc: str | None = namespace.get("desc") or None
         namespace["_function_info"] = extract_function_info(
-            func,  # pyright: ignore[reportUnknownArgumentType]
+            func,
             is_action_function=True,
             override_type_hint_for_llm=override_th,
             desc=desc,
         )
         namespace["_pydantic_models"] = generate_pydantic_models(
             namespace["_function_info"],
-            func,  # pyright: ignore[reportUnknownArgumentType]
+            func,
         )
         if namespace.get("strict_mode") is None:
             try:
@@ -421,6 +426,8 @@ class Action(
         This class should not be instantiated directly. Instead, you should
         create a subclass of `Action` and define an action function within it.
 
+    # Private attributes
+
     Attributes:
         _action_function: The function that the action will call. This
             function is created automatically if a method in a subclass
@@ -428,6 +435,13 @@ class Action(
             `Action` class is created through the `@action` decorator. This
             is a private attribute and should not be accessed directly.
     """
+
+    # NOTE: The private attributes are not documented automatically. If you
+    # want them to be documented, please modify the docstring above accordingly.
+
+    _action_function: Callable[..., Any]  # pyright: ignore[reportUninitializedInstanceVariable, reportExplicitAny]
+    _function_info: FunctionInfo  # pyright: ignore[reportUninitializedInstanceVariable]
+    _pydantic_models: FunctionPydanticModels  # pyright: ignore[reportUninitializedInstanceVariable]
 
     with_config: ClassVar[WithConfigDescriptor["Action"]] = (
         WithConfigDescriptor["Action"]()
@@ -497,12 +511,17 @@ class Action(
             the class.
     """
 
-    _action_function: Callable[..., Any]  # pyright: ignore[reportUninitializedInstanceVariable, reportExplicitAny]
     override_type_hint_for_llm: bool = False
+    """If True, the type hints of the function will be ignored and replaced
+    by a more LLM-friendly version.
+    """
     desc: str = ""
-    _function_info: FunctionInfo  # pyright: ignore[reportUninitializedInstanceVariable]
-    _pydantic_models: FunctionPydanticModels  # pyright: ignore[reportUninitializedInstanceVariable]
     action_function = action_function  # pyright: ignore[reportUnannotatedClassAttribute]
+    """Decorator to specify an action function within an `Action` subclass.
+
+    This is a shortcut to [`action_function`](
+    ../api/action.md#conatus.actions.action.action_function).
+    """
     strict_mode: bool  # pyright: ignore[reportUninitializedInstanceVariable]
 
     def _check_params(
