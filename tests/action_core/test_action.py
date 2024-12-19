@@ -287,3 +287,41 @@ def test_high_effort_typed_action_with_typeify() -> None:
     # if TYPE_CHECKING:
     #     reveal_type(NewAction2b)
     #     reveal_type(NewAction2b(10))
+
+
+def test_action_with_tuple_arg_can_do_strict() -> None:
+    class ActionWithTupleArg(Action):
+        """Action with tuple argument."""
+
+        @action_function
+        def action_with_tuple_arg(self, x: tuple[int, str]) -> tuple[int, str]:
+            """Action with tuple argument.
+
+            Args:
+                x: A tuple of an integer and a string
+
+            Returns:
+                The same tuple
+            """
+            return x
+
+    assert ActionWithTupleArg.strict_mode is True
+
+
+def test_action_with_generic_list_no_strict() -> None:
+    class ActionWithGenericList(Action):
+        """Action with generic list."""
+
+        @action_function
+        def action_with_generic_list(self, x: list) -> list[int]:
+            """Action with generic list.
+
+            Args:
+                x: A list of integers
+
+            Returns:
+                The same list
+            """
+            return x
+
+    assert ActionWithGenericList.strict_mode is False
