@@ -6,14 +6,16 @@ We do so here partially for type-checking, since so many values are
 
 import inspect
 import logging
-from collections.abc import Callable, Mapping, Sequence, ValuesView
 from collections.abc import Callable as ABCCallable
+from collections.abc import Mapping, Sequence, ValuesView
 from dataclasses import is_dataclass
+from enum import IntEnum, StrEnum
 from inspect import Parameter, Signature
 from types import GenericAlias, UnionType
 from typing import (  # noqa: UP035
     Annotated,
     Any,
+    Callable,
     ClassVar,
     Dict,  # pyright: ignore[reportDeprecated]
     Final,
@@ -279,7 +281,6 @@ def is_json_serializable_type(type_hint: ParamType) -> bool:  # noqa: PLR0912, P
         if is_dataclass(type_hint) or BaseModel in cast(
             "list[type]", getattr(type_hint, "__mro__", [])
         ):
-            logger.warning(type_hint)
             if is_dataclass(type_hint):
                 try:
                     _ = TypeAdapter(type_hint).json_schema()
@@ -310,6 +311,11 @@ def is_json_serializable_type(type_hint: ParamType) -> bool:  # noqa: PLR0912, P
         # extremely unlikely to be JSON-serializable.
         if isinstance(type_hint, str):
             return False
+        # Check for string and int Enums
+        if inspect.isclass(type_hint) and (
+            issubclass(type_hint, StrEnum) or issubclass(type_hint, IntEnum)
+        ):
+            return True
         # Any is fine
         if type_hint is Any:
             return True
