@@ -307,6 +307,7 @@ class RefOpenAIStrictJSON(NoExtraBaseModel):
     """OpenAI JSON schema for a reference (strict mode)."""
 
     ref: str = Field(alias="$ref")
+    # description is not allowed in OpenAI strict mode, sadly
 
 
 class AnyOfOpenAIStrictJSON(NoExtraBaseModel):
@@ -547,7 +548,7 @@ CAST_STRICT_ERR_MSG = """😰 Incorrect schema for strict mode.
 Schema: """
 
 
-def cast_strict_mode(oai_jsc: OpenAIJSONSchema) -> OpenAIJSONStrictSchema:  # noqa: C901
+def cast_strict_mode(oai_jsc: OpenAIJSONSchema) -> OpenAIJSONStrictSchema:  # noqa: C901, PLR0912
     """Cast the OpenAI JSON schema to strict mode.
 
     Args:
@@ -591,15 +592,23 @@ def cast_strict_mode(oai_jsc: OpenAIJSONSchema) -> OpenAIJSONStrictSchema:  # no
             raise OpenAIStrictCastError(msg)
         return oai_strict_jsc
 
-    for arg_schema in props.values():
+    for arg_name, arg_schema in props.items():
         # Transfer the description and title to the ref
         if (
             isinstance(arg_schema, RefPydanticJSON)
             and defs
             and ((arg_schema_ref := arg_schema.ref.split("/")[-1]) in defs)
         ):
-            defs[arg_schema_ref].description = arg_schema.description
-            defs[arg_schema_ref].title = arg_schema.title
+            def_desc = (
+                f"Description for parameter '{arg_name}': "
+                f"{arg_schema.description}"
+            )
+            if defs[arg_schema_ref].description is None:
+                defs[arg_schema_ref].description = def_desc
+            else:
+                defs[arg_schema_ref].description += f" -- {def_desc}"
+            if not defs[arg_schema_ref].title:
+                defs[arg_schema_ref].title = arg_schema.title
     for def_key, def_ in defs.items():
         desc = def_.description or NO_DESC
         # Doesn't seem like there's ever a default for $defs, but keeping
