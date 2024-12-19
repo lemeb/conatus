@@ -2379,6 +2379,245 @@ def write_nested_untyped_product_to_db(
     """
 
 
+def function_with_tuple_return() -> tuple[int, str]:
+    """Function with tuple return.
+
+    Returns:
+        (tuple[int, str]): Tuple with integer and string
+    """
+    return 1, "test"
+
+
+validation_function_with_tuple_return = OrderedDict(
+    function_info_from_sig=FunctionInfoFromSignature(
+        parameters=OrderedDict(),
+        returns=ReturnInfoFromSignature(
+            raw_type_hint=tuple[int, str],
+            description=None,
+        ),
+    ),
+    function_info_from_ds=FunctionInfoFromDocstring(
+        description="Function with tuple return.",
+        parameters=OrderedDict(),
+        returns=[
+            ReturnInfoFromDocstring(
+                name="",
+                raw_type_hint="tuple[int, str]",
+                description="Tuple with integer and string",
+            ),
+        ],
+    ),
+    function_info=FunctionInfo(
+        fn_name="function_with_tuple_return",
+        description="Function with tuple return.",
+        parameters=OrderedDict(),
+        returns=ReturnInfo(
+            type_hint=tuple[int, str],
+            type_hint_for_llm="tuple[int, str]",
+            description="Tuple with integer and string",
+        ),
+    ),
+)
+
+
+def function_with_other_tuple_return() -> tuple[int, str]:
+    """Function with tuple return.
+
+    Returns:
+        (int): An integer
+        (str): A string
+    """
+    return 1, "test"
+
+
+validation_function_with_other_tuple_return = OrderedDict(
+    function_info_from_sig=FunctionInfoFromSignature(
+        parameters=OrderedDict(),
+        returns=ReturnInfoFromSignature(
+            raw_type_hint=tuple[int, str],
+            description=None,
+        ),
+    ),
+    function_info_from_ds=FunctionInfoFromDocstring(
+        description="Function with tuple return.",
+        parameters=OrderedDict(),
+        returns=[
+            ReturnInfoFromDocstring(
+                name="",
+                raw_type_hint="int",
+                description="An integer",
+            ),
+            ReturnInfoFromDocstring(
+                name="",
+                raw_type_hint="str",
+                description="A string",
+            ),
+        ],
+    ),
+    function_info=FunctionInfo(
+        fn_name="function_with_other_tuple_return",
+        description="Function with tuple return.",
+        parameters=OrderedDict(),
+        returns=[
+            ReturnInfo(
+                type_hint=int,
+                type_hint_for_llm="int",
+                description="An integer",
+            ),
+            ReturnInfo(
+                type_hint=str,
+                type_hint_for_llm="str",
+                description="A string",
+            ),
+        ],
+    ),
+)
+
+
+def function_with_fake_tuple_return(arg: tuple[int, str]) -> tuple[int, str]:
+    """Function with tuple return.
+
+    Args:
+        arg: A tuple
+
+    Returns:
+        int: An integer
+        str: A string
+        bool: A boolean
+    """
+    return arg
+
+
+validation_function_with_fake_tuple_return = OrderedDict(
+    function_info_from_sig=FunctionInfoFromSignature(
+        parameters=OrderedDict(
+            arg=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=tuple[int, str],
+                description=None,
+                default_value=...,
+                is_required=True,
+                json_serializable=True,
+            ),
+        ),
+        returns=ReturnInfoFromSignature(
+            raw_type_hint=tuple[int, str],
+            description=None,
+        ),
+    ),
+    function_info_from_ds=FunctionInfoFromDocstring(
+        description="Function with tuple return.",
+        parameters=OrderedDict(
+            arg=ParamInfoFromDocstring(
+                raw_type_hint=tuple[int, str],
+                description="A tuple",
+                default_value=...,
+            ),
+        ),
+        returns=[
+            ReturnInfoFromDocstring(
+                name="int",
+                raw_type_hint=None,
+                description="An integer",
+            ),
+            ReturnInfoFromDocstring(
+                name="str",
+                raw_type_hint=None,
+                description="A string",
+            ),
+            ReturnInfoFromDocstring(
+                name="bool",
+                raw_type_hint=None,
+                description="A boolean",
+            ),
+        ],
+    ),
+    function_info=FunctionInfo(
+        fn_name="function_with_fake_tuple_return",
+        description="Function with tuple return.",
+        parameters=OrderedDict(
+            arg=ParamInfo(
+                type_hint=tuple[int, str],
+                type_hint_for_llm="tuple[int, str]",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description="A tuple",
+                default_value=...,
+                is_required=True,
+                json_serializable=True,
+            ),
+        ),
+        returns=ReturnInfo(
+            type_hint=tuple[int, str],
+            type_hint_for_llm="tuple[int, str]",
+            description="An integer A string A boolean",
+        ),
+    ),
+)
+
+
+class FunctionWithTupleArg(Action):
+    strict_mode: bool = False
+
+    @Action.action_function
+    def process_data(self, data: tuple[int, str]) -> None:
+        """Process data tuple.
+
+        Args:
+            data: Tuple with integer and string
+        """
+
+
+validation_function_with_tuple_arg = OrderedDict(
+    function_info_from_sig=FunctionInfoFromSignature(
+        parameters=OrderedDict(
+            data=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=tuple[int, str],
+                description=None,
+                default_value=...,
+                is_required=True,
+                json_serializable=True,
+            ),
+        ),
+        returns=ReturnInfoFromSignature(
+            raw_type_hint=None,
+            description=None,
+        ),
+    ),
+    function_info_from_ds=FunctionInfoFromDocstring(
+        description="Process data tuple.",
+        parameters=OrderedDict(
+            data=ParamInfoFromDocstring(
+                raw_type_hint=tuple[int, str],
+                description="Tuple with integer and string",
+                default_value=...,
+            ),
+        ),
+        returns=[],
+    ),
+    function_info=FunctionInfo(
+        fn_name="process_data",
+        description="Process data tuple.",
+        parameters=OrderedDict(
+            data=ParamInfo(
+                type_hint=tuple[int, str],
+                type_hint_for_llm="tuple[int, str]",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description="Tuple with integer and string",
+                default_value=...,
+                is_required=True,
+                json_serializable=True,
+            ),
+        ),
+        returns=ReturnInfo(
+            type_hint=None,
+            type_hint_for_llm="None",
+            description=None,
+        ),
+    ),
+)
+
+
 all_functions = [
     simple_func_0,
     calculate_score,
@@ -2403,6 +2642,9 @@ all_functions = [
     write_product_to_db,
     write_nested_product_to_db,
     write_nested_untyped_product_to_db,
+    function_with_tuple_return,
+    function_with_other_tuple_return,
+    function_with_fake_tuple_return,
 ]
 
 # TODO(lemeb): More test cases, including:

@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 
+from conatus import action
 from conatus.actions.utils.docstring import info_from_docstring
 from conatus.actions.utils.function_info_types import (
     FunctionInfo,
@@ -24,6 +25,7 @@ from conatus.actions.utils.schema_extraction import (
 )
 from tests.fixtures.raw_functions import (
     ActionTest3,
+    FunctionWithTupleArg,
     action3_function_info,
     ambiguous_none,
     analyze_numeric_data,
@@ -35,6 +37,9 @@ from tests.fixtures.raw_functions import (
     create_product,
     draw_shapes,
     empty_fn,
+    function_with_fake_tuple_return,
+    function_with_other_tuple_return,
+    function_with_tuple_return,
     get_default_config,
     higher_order_function,
     process_coordinates,
@@ -56,6 +61,10 @@ from tests.fixtures.raw_functions import (
     validation_create_product,
     validation_draw_shapes,
     validation_empty_fn,
+    validation_function_with_fake_tuple_return,
+    validation_function_with_other_tuple_return,
+    validation_function_with_tuple_arg,
+    validation_function_with_tuple_return,
     validation_get_default_config,
     validation_higher_order_function,
     validation_process_coordinates,
@@ -95,6 +104,16 @@ test_cases = [
     (process_coordinates, validation_process_coordinates),
     (update_user_settings, validation_update_user_settings),
     (create_product, validation_create_product),
+    (function_with_tuple_return, validation_function_with_tuple_return),
+    (
+        function_with_other_tuple_return,
+        validation_function_with_other_tuple_return,
+    ),
+    (
+        function_with_fake_tuple_return,
+        validation_function_with_fake_tuple_return,
+    ),
+    (FunctionWithTupleArg.process_data, validation_function_with_tuple_arg),
 ]
 
 function_info_sigs = [
@@ -104,6 +123,8 @@ function_info_sigs = [
     )
     for f in test_cases
 ]
+
+all_funcs = [f[0] for f in test_cases]
 
 
 @pytest.mark.parametrize("info_sig", function_info_sigs)
@@ -266,3 +287,14 @@ def test_function_validation(
         )
         assert val3 == att3
         _ = generate_pydantic_models(att3, func)
+
+
+@pytest.mark.parametrize("func", all_funcs)
+def test_make_action_from_func(func: Callable[..., Any]) -> None:
+    """Test that the make_action_from_func function works for all functions."""
+    # We skip these functions because they raise superfluous warnings
+    if func.__name__ in {
+        "variadic_generic_function",
+    }:
+        assert True
+    _ = action(func)
