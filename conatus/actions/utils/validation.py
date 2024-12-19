@@ -93,9 +93,16 @@ def validate_params(  # noqa: C901, PLR0912, PLR0915
             case (name, ParamKind.POSITIONAL_OR_KEYWORD, _):
                 if pos_par_i >= len(args) and name not in kwargs:
                     continue
-                inferred_arguments[name] = args[pos_par_i]
-                inferred_args_msgs.append(f"{name} = {args[pos_par_i]}")
-                pos_par_i += 1
+                if pos_par_i >= len(args) and name in kwargs:
+                    inferred_arguments[name] = kwargs.pop(name)
+                    inferred_args_msgs.append(
+                        f"{name} = {inferred_arguments[name]}"
+                    )
+                    kw_par_i += 1
+                else:
+                    inferred_arguments[name] = args[pos_par_i]
+                    inferred_args_msgs.append(f"{name} = {args[pos_par_i]}")
+                    pos_par_i += 1
 
             # Var positional parameters (e.g., *args)
             # We put all of the unprocessed positional arguments there.
