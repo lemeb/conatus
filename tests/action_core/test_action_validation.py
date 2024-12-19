@@ -162,31 +162,31 @@ def func_5(a: int, b: int = 2, /, d: int = 5, *args: int | str) -> None:
 
 
 def test_func_5_a() -> None:
-    assert check_params_of(func_5, 1, 2, 4, 5, 6, 7) == {
+    assert check_params_of(func_5, 1, 20, 4, 5, 6, 7) == {
         "a": 1,
-        "b": 2,
+        "b": 20,
         "d": 4,
         "args": (5, 6, 7),
     }
 
 
 def test_func_5_b() -> None:
-    assert check_params_of(func_5, 1, 2) == {"a": 1, "b": 2}
+    assert check_params_of(func_5, 1, 200) == {"a": 1, "b": 200}
 
 
 def test_func_5_c() -> None:
-    assert check_params_of(func_5, 1, 2, 4, 5, 6, 7) == {
+    assert check_params_of(func_5, 1, 201, 4, 5, 6, 7) == {
         "a": 1,
-        "b": 2,
+        "b": 201,
         "d": 4,
         "args": (5, 6, 7),
     }
 
 
 def test_func_5_d() -> None:
-    assert check_params_of(func_5, 1, 2, 4, 5, 6) == {
+    assert check_params_of(func_5, 1, 201, 4, 5, 6) == {
         "a": 1,
-        "b": 2,
+        "b": 201,
         "d": 4,
         "args": (5, 6),
     }
@@ -200,7 +200,7 @@ def test_func_5_e() -> None:
             " but we got 2 keyword arguments."
         ),
     ):
-        _ = check_params_of(func_5, 1, 2, 4, 5, 6, 7, d=10, e=20)
+        _ = check_params_of(func_5, 1, 2, 4, 5, 6, 7, d=10, e=1999)
 
 
 def func_6(a: int, b: int, /, d: int, **kwargs: int | str) -> None:
