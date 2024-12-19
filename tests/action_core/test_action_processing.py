@@ -124,7 +124,7 @@ function_info_sigs = [
     for f in test_cases
 ]
 
-all_funcs = [f[0] for f in test_cases]
+all_fns = [f[0] for f in test_cases]
 
 
 @pytest.mark.parametrize("info_sig", function_info_sigs)
@@ -289,7 +289,7 @@ def test_function_validation(
         _ = generate_pydantic_models(att3, func)
 
 
-@pytest.mark.parametrize("func", all_funcs)
+@pytest.mark.parametrize("func", all_fns)
 def test_make_action_from_func(func: Callable[..., Any]) -> None:
     """Test that the make_action_from_func function works for all functions."""
     # We skip these functions because they raise superfluous warnings

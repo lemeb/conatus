@@ -63,6 +63,7 @@ Afterwards, we'll define the attribute of the `Action` subclass under the name
     Adding an arbitrary attribute to a function is
     dirty and it makes type-checkers unhappy. Unfortunately, cleaner solutions (such
     as creating a new class or use a
+
 [`Protocol`](https://docs.python.org/3/library/typing.html#typing.Protocol) )
 were not able to propagate the types of the function properly to the
 aforementioned type-checkers.
