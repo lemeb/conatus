@@ -391,7 +391,7 @@ def is_json_serializable_type(type_hint: ParamType) -> tuple[bool, ParamType]:  
     Ellipsis as the second value. If the type hint is always JSON-serializable,
     we return the type hint itself.
 
-    More information on why we need to check for JSON-serializability,
+    More information on why we need to check for JSON-serializable-ness,
     and why we need to determine a JSON-serializable subtype of a type hint
     can be found in the [`Action` internals](
     ../internals/action.md#what-is-a-json-serializable-type) documentation.
