@@ -376,8 +376,8 @@ TODO
 
 ### What is a JSON-serializable type? 🪫
 
-One of the core distinguishing features of `Action` is that it allows you to
-use any arbitrary type as a parameter or return value. This is in contrast to
+One of the core distinguishing features of `Action` is that it allows you to use
+any arbitrary type as a parameter or return value. This is in contrast to
 libraries like LangChain or Autogen, which require that all types be JSON-
 serializable.
 
@@ -404,17 +404,17 @@ b: pd.Series | pd.DataFrame
 c: list[pd.Series | list[int]] # list[int] is JSON-serializable
 ```
 
-In the first case, **the type hint is always JSON-serializable**. This means that
-the LLM can represent the parameter `a` as an integer or a string. It can create
-these values "on the fly" if it wants; in fact, that is the only way that
+In the first case, **the type hint is always JSON-serializable**. This means
+that the LLM can represent the parameter `a` as an integer or a string. It can
+create these values "on the fly" if it wants; in fact, that is the only way that
 traditional AI agents libraries can call functions. But it can also pass a
 variable by reference as well, if we find a variable of the correct type. In
 other words, we tell the LLM that it can represent `a` in three different ways:
 an integer, a string, or as a reference to a variable of type `int` or `str`
 (which is itself a string).
 
-In the second case, **the type hint is never JSON-serializable**. This means that
-the LLM can only pass a variable by reference. If an `Action` requires a
+In the second case, **the type hint is never JSON-serializable**. This means
+that the LLM can only pass a variable by reference. If an `Action` requires a
 parameter like `b`, we only expose it to the LLM if we find a variable of the
 correct type in the runtime.
 
@@ -422,8 +422,8 @@ The third case is trickier: **the type hint is JSON-serializable, but only
 partially**. If we take `c` as an example, the LLM can represent it as a list of
 list of integers (which it can always do), or as a reference to a variable of
 type `list[pd.Series | list[int]]`. This means that if we have a compatible
-variable in the runtime, we expose the `Action` to the LLM and allow it
-to represent the parameter in both ways. But if we don't have a compatible
+variable in the runtime, we expose the `Action` to the LLM and allow it to
+represent the parameter in both ways. But if we don't have a compatible
 variable, we can expose the action, but only allow the LLM to represent the
 parameter as a list of list of integers.
 
@@ -437,8 +437,10 @@ This is why we need **two pieces of information**:
    runtime. If the type hint is always JSON-serializable, this subtype will be
    the type hint itself.
 
-In [`ParamInfoFromSignature`](../api/action_utils.md#conatus.actions.utils.function_info_types.ParamInfoFromSignature)
-and [`ParamInfo`](../api/action_utils.md#conatus.actions.utils.function_info_types.ParamInfo),
+In
+[`ParamInfoFromSignature`](../api/action_utils.md#conatus.actions.utils.function_info_types.ParamInfoFromSignature)
+and
+[`ParamInfo`](../api/action_utils.md#conatus.actions.utils.function_info_types.ParamInfo),
 we store these two pieces of information in the `is_json_serializable` and
 `json_serializable_subtype` attributes, respectively.
 
