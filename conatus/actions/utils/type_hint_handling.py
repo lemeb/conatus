@@ -382,7 +382,7 @@ def _is_json_serializable_type_handle_mapping(
     return True, type_hint
 
 
-def is_json_serializable_type(type_hint: ParamType) -> tuple[bool, ParamType]:  # noqa: PLR0911, C901, PLR0912
+def is_json_serializable_type(type_hint: ParamType) -> tuple[bool, ParamType]:  # noqa: PLR0911, C901
     """Check whether part of all of a type hint is JSON-serializable.
 
     This function returns two values: a boolean indicating whether the type
@@ -448,18 +448,12 @@ def is_json_serializable_type(type_hint: ParamType) -> tuple[bool, ParamType]:  
         return _is_json_serializable_type_handle_mapping(args, type_hint)
 
     # Handle wrapper types like Required, NotRequired, Annotated, Literal, etc.
-    if origin in {Required, NotRequired}:
-        return is_json_serializable_type(args[0])
-    if origin is Annotated:
+    if origin in {Required, NotRequired, Annotated} or (
+        str(origin).endswith("ClassVar") or str(origin).endswith("Final")
+    ):
         return is_json_serializable_type(args[0])
     if origin is Literal:
         return _is_json_serializable_type_handle_literal(args)
-    if str(origin).endswith("ClassVar") or str(origin).endswith("Final"):
-        res2 = [is_json_serializable_type(a) for a in args]
-        for bool_value, _ in res2:
-            if not bool_value:
-                return False, ...
-        return True, args[0]
 
     # Handle Optional: we need to add None to the type hint
     if origin is Optional:  # pyright: ignore[reportDeprecated]
