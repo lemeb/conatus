@@ -23,6 +23,7 @@ from conatus.actions.utils.schema_extraction import (
     info_from_signature,
     reconcile_info,
 )
+from conatus.actions.utils.type_hint_handling import ParamType
 from tests.fixtures.raw_functions import (
     ActionTest3,
     FunctionWithTupleArg,
@@ -289,12 +290,15 @@ def test_function_validation(
         _ = generate_pydantic_models(att3, func)
 
 
+functions_with_superfluous_warnings = [
+    variadic_generic_function,
+]
+
+
 @pytest.mark.parametrize("func", all_fns)
-def test_make_action_from_func(func: Callable[..., Any]) -> None:
+def test_make_action_from_func(func: Callable[..., ParamType]) -> None:
     """Test that the make_action_from_func function works for all functions."""
     # We skip these functions because they raise superfluous warnings
-    if func.__name__ in {
-        "variadic_generic_function",
-    }:
+    if func in functions_with_superfluous_warnings:
         assert True
     _ = action(func)
