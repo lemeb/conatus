@@ -341,26 +341,24 @@ class ActionBlueprint(type):
         override_th = isinstance(override_th_raw, bool) and override_th_raw
         # Normally, this should defer to None if desc == ""
         desc: str | None = namespace.get("desc") or None
-        namespace["_function_info"] = extract_function_info(
+        function_info = extract_function_info(
             func,
             is_action_function=True,
             override_type_hint_for_llm=override_th,
             desc=desc,
         )
-        namespace["name"] = namespace.get("name", _to_snake_case(name))
+        namespace["_function_info"] = function_info
+        action_name = cast("str", namespace.get("name", _to_snake_case(name)))
+        namespace["name"] = action_name
         namespace["always_available"], namespace["discriminator_keys"] = (
-            determine_always_available(
-                namespace["_function_info"], namespace["name"]
-            )
+            determine_always_available(function_info, action_name)
         )
-        namespace["_pydantic_models"] = generate_pydantic_models(
-            namespace["_function_info"],
-            func,
-        )
+        pyd_models = generate_pydantic_models(function_info, func)
+        namespace["_pydantic_models"] = pyd_models
         if namespace.get("strict_mode") is None:
             try:
                 _ = generate_openai_json_schema(
-                    namespace["_pydantic_models"].json_schema,
+                    pyd_models.json_schema,
                     strict_mode=True,
                 )
             except OpenAIStrictCastError as e:
@@ -490,7 +488,7 @@ class Action(
     _function_info: FunctionInfo  # pyright: ignore[reportUninitializedInstanceVariable]
     _pydantic_models: FunctionPydanticModels  # pyright: ignore[reportUninitializedInstanceVariable]
 
-    name: str
+    name: str  # pyright: ignore[reportUninitializedInstanceVariable]
     """The name of the action function.
 
     It is automatically set at class creation time:
@@ -502,7 +500,7 @@ class Action(
     It can also be set manually.
     """
 
-    always_available: bool
+    always_available: bool  # pyright: ignore[reportUninitializedInstanceVariable]
     """If True, the action is always available to the agent.
 
     We determine this automatically by checking if all the parameters of the
@@ -513,7 +511,7 @@ class Action(
         breaking the agent's behavior.
     """
 
-    discriminator_keys: list[str]
+    discriminator_keys: list[str]  # pyright: ignore[reportUninitializedInstanceVariable]
     """Keys of the discriminator parameters
 
     If not empty, the action will be available only if the agent has access to
@@ -778,7 +776,7 @@ class Action(
         """The OpenAI schema of the action function."""
         return self.get_openai_schema(strict_mode=self.strict_mode)
 
-    def pretty_function_info(self) -> None:
+    def pretty_function_info(self) -> None:  # pragma: no cover
         """Pretty-print the function information."""
         print(self._function_info)  # noqa: T201
 
@@ -1165,7 +1163,7 @@ def action(
         )
         instance.name = func.__qualname__
         instance.always_available, instance.discriminator_keys = (
-            determine_always_available(instance._function_info, instance.name)  # noqa: SLF001
+            determine_always_available(instance._function_info, instance.name)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
         )
 
         instance._pydantic_models = generate_pydantic_models(  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]

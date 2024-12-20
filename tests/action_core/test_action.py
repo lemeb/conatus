@@ -294,7 +294,9 @@ def test_action_with_tuple_arg_can_do_strict() -> None:
         """Action with tuple argument."""
 
         @action_function
-        def action_with_tuple_arg(self, x: tuple[int, str]) -> tuple[int, str]:
+        def action_with_tuple_arg(
+            self, x: tuple[int, str]
+        ) -> tuple[int, str]:  # pragma: no cover
             """Action with tuple argument.
 
             Args:
@@ -314,7 +316,7 @@ def test_action_with_generic_list_no_strict() -> None:
         """Action with generic list."""
 
         @action_function
-        def action_with_generic_list(self, x: list) -> list[int]:  # type: ignore[type-arg] # pyright: ignore[reportMissingTypeArgument, reportUnknownParameterType]
+        def action_with_generic_list(self, x: list) -> list[int]:  # type: ignore[type-arg] # pyright: ignore[reportMissingTypeArgument, reportUnknownParameterType] # pragma: no cover
             """Action with generic list.
 
             Args:

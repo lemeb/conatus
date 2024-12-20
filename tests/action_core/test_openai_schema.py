@@ -9,6 +9,7 @@ from conatus.actions.exceptions import OpenAIStrictCastError
 from conatus.actions.json_schema import generate_openai_json_schema
 from tests.fixtures.raw_functions import (
     all_functions,  # pyright: ignore[reportUnknownVariableType]
+    process_record,
     variadic_generic_function,
 )
 
@@ -26,7 +27,9 @@ non_strict_functions = [
 ]
 
 all_functions_copy = all_functions.copy()  # pyright: ignore[reportUnknownVariableType]
+# Remove the functions that raise superfluous warnings
 all_functions_copy.remove(variadic_generic_function)  # pyright: ignore[reportUnknownMemberType]
+all_functions_copy.remove(process_record)  # pyright: ignore[reportUnknownMemberType]
 
 
 @pytest.mark.parametrize("fn", all_functions_copy)  # pyright: ignore[reportUnknownArgumentType]

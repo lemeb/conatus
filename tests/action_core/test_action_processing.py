@@ -306,6 +306,5 @@ functions_with_superfluous_warnings = [variadic_generic_function]
 @pytest.mark.parametrize("func", all_fns)
 def test_make_action_from_func(func: Callable[..., ParamType]) -> None:
     """Test that the make_action_from_func function works for all functions."""
-    # We skip these functions because they raise superfluous warnings
     if func not in functions_with_superfluous_warnings:
         _ = action(func)

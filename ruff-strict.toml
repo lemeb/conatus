@@ -39,3 +39,5 @@
 "conatus/actions/utils/validation.py" = ["PLR0914"]
 # Fine to have a big function in validation
 "tests/action_core/test_action_validation.py" = ["PLR0917"]
+# Fine to present formatted references
+"conatus/actions/utils/schema_extraction.py" = ["RUF027"]

@@ -14,7 +14,7 @@ from tests.fixtures.raw_functions import simple_func_0, transform_data
 
 def test_correct_pydantic_schema_creation() -> None:
     """Testing the pydantic JSON schema creation."""
-    function_info = action(simple_func_0)._function_info
+    function_info = action(simple_func_0)._function_info  # pyright: ignore[reportPrivateUsage]
     _ = generate_pydantic_json_schema_model(
         function_info, compatible_variables=None
     )
@@ -22,7 +22,7 @@ def test_correct_pydantic_schema_creation() -> None:
 
 def test_incorrect_pydantic_schema_creation() -> None:
     """Testing the pydantic JSON schema creation."""
-    function_info = action(transform_data)._function_info
+    function_info = action(transform_data)._function_info  # pyright: ignore[reportPrivateUsage]
     with pytest.raises(NoCompatibleVariablesFoundForNonJSONSerializableError):
         _ = generate_pydantic_json_schema_model(
             function_info, compatible_variables={}

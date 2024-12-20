@@ -3,11 +3,11 @@
 from collections import OrderedDict
 from enum import StrEnum
 from inspect import Signature, signature
-from types import NoneType
+from types import NoneType, UnionType
 from typing import (
     TYPE_CHECKING,
     Any,
-    Union,
+    Union,  # pyright: ignore[reportDeprecated]
     cast,
     get_args,
     get_origin,
@@ -461,8 +461,13 @@ def generate_pydantic_json_schema_model(
 
     Returns:
         The Pydantic model representing the function's JSON schema.
+
+    Raises:
+        NoCompatibleVariablesFoundForNonJSONSerializableError: If no
+            compatible variables are found for a non-JSON serializable
+            argument.
     """
-    to_pass_to_create_model: dict[str, tuple[type, FieldInfo]] = {}
+    to_pass_to_create_model: dict[str, tuple[type | UnionType, FieldInfo]] = {}
     for name, param in function_info.parameters.items():
         desc: str = param.description or NO_DESC
         if param.kind == ParamKind.VAR_POSITIONAL:
@@ -519,7 +524,7 @@ def generate_pydantic_json_schema_model(
             raise NoCompatibleVariablesFoundForNonJSONSerializableError(msg)
 
         to_pass_to_create_model[name] = (
-            cast("type", Union[*annotation_lst]),  # pyright: ignore[reportInvalidTypeForm]
+            cast("type | UnionType", Union[*annotation_lst]),  # pyright: ignore[reportDeprecated]
             cast("FieldInfo", Field(default_value, description=desc)),
         )
     return cast(
