@@ -926,7 +926,7 @@ class ProcessingResult:
 
 def batch_process(
     items: list[dict[str, Any]],
-    processor: Callable[[dict[str, Any]], bool],
+    processor: Callable[[dict[str, Any]], bool] | None,
     max_retries: int = 3 + 2,  # noqa: ARG001
 ) -> ProcessingResult | list[Exception]:
     errors = []
@@ -934,7 +934,7 @@ def batch_process(
 
     for item in items:
         try:
-            success = processor(item)
+            success = processor(item)  # type: ignore[misc]
             processed_data[str(item.get("id", "unknown"))] = success
         except Exception as e:  # noqa: BLE001
             errors.append(e)
@@ -962,7 +962,7 @@ validation_batch_process = OrderedDict(
             ),
             processor=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
-                raw_type_hint=Callable[[dict[str, Any]], bool],
+                raw_type_hint=Callable[[dict[str, Any]], bool] | None,
                 description=None,
                 default_value=...,
                 is_required=True,
@@ -1001,8 +1001,8 @@ validation_batch_process = OrderedDict(
                 json_serializable=True,
             ),
             processor=ParamInfo(
-                type_hint=Callable[[dict[str, Any]], bool],
-                type_hint_for_llm="Callable[[dict[str, Any]], bool]",
+                type_hint=Callable[[dict[str, Any]], bool] | None,
+                type_hint_for_llm="Callable[[dict[str, Any]], bool] | None",
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
                 description=None,
                 default_value=...,
