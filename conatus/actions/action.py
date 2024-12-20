@@ -208,6 +208,31 @@ def _to_snake_case(name: str) -> str:
     return pattern.sub("_", name).lower()
 
 
+def determine_always_available(
+    function_info: FunctionInfo,
+    action_name: str,
+) -> tuple[bool, list[str]]:
+    """Determine what the action needs to be available.
+
+    Args:
+        function_info: The function info.
+        action_name: The name of the action.
+
+    Returns:
+        (bool): True if the action is always available, False otherwise.
+        (list[str]): The discriminator keys if the action is sometimes
+            available, an empty list otherwise.
+    """
+    always_available = True
+    discriminator_keys: list[str] = []
+    for param_name, param in function_info.parameters.items():
+        is_discriminator = param.is_required and not param.is_json_serializable
+        if is_discriminator:
+            discriminator_keys.append(f"{action_name}${param_name}")
+            always_available = False
+    return always_available, discriminator_keys
+
+
 class ActionBlueprint(type):
     """Metaclass for the `Action` base classes.
 
@@ -323,6 +348,11 @@ class ActionBlueprint(type):
             desc=desc,
         )
         namespace["name"] = namespace.get("name", _to_snake_case(name))
+        namespace["always_available"], namespace["discriminator_keys"] = (
+            determine_always_available(
+                namespace["_function_info"], namespace["name"]
+            )
+        )
         namespace["_pydantic_models"] = generate_pydantic_models(
             namespace["_function_info"],
             func,
@@ -470,6 +500,24 @@ class Action(
       the snake case version of the class name.
 
     It can also be set manually.
+    """
+
+    always_available: bool
+    """If True, the action is always available to the agent.
+
+    We determine this automatically by checking if all the parameters of the
+    action are either JSON-serializable or optional.
+
+    !!! warning
+        Please do not set this attribute manually. If you do so, you risk
+        breaking the agent's behavior.
+    """
+
+    discriminator_keys: list[str]
+    """Keys of the discriminator parameters
+
+    If not empty, the action will be available only if the agent has access to
+    variables compatible with the discriminator parameters.
     """
 
     with_config: ClassVar[WithConfigDescriptor["Action"]] = (
@@ -1116,6 +1164,9 @@ def action(
             desc=desc,
         )
         instance.name = func.__qualname__
+        instance.always_available, instance.discriminator_keys = (
+            determine_always_available(instance._function_info, instance.name)  # noqa: SLF001
+        )
 
         instance._pydantic_models = generate_pydantic_models(  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
             instance._function_info,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
