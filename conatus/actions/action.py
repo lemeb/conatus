@@ -313,7 +313,7 @@ class ActionBlueprint(type):
         if namespace.get("strict_mode") is None:
             try:
                 _ = generate_openai_json_schema(
-                    namespace["_pydantic_models"],
+                    namespace["_pydantic_models"].json_schema,
                     strict_mode=True,
                 )
             except OpenAIStrictCastError as e:
@@ -692,7 +692,7 @@ class Action(
             The OpenAI schema of the action function.
         """
         return generate_openai_json_schema(
-            self._pydantic_models,
+            self._pydantic_models.json_schema,
             strict_mode=strict_mode,
         )
 
@@ -1093,7 +1093,7 @@ def action(
         )
         try:
             _ = generate_openai_json_schema(
-                instance._pydantic_models,  # pyright: ignore[reportPrivateUsage] # noqa: SLF001
+                instance._pydantic_models.json_schema,  # pyright: ignore[reportPrivateUsage] # noqa: SLF001
                 strict_mode=True,
             )
         except OpenAIStrictCastError as e:

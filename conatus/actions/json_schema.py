@@ -9,13 +9,13 @@ from typing import (
 
 from openai.types.shared_params.function_definition import FunctionDefinition
 from pydantic import BaseModel
+from pydantic._internal._model_construction import ModelMetaclass
 from pydantic.fields import Field
 from pydantic.types import Discriminator, Tag
 
 from conatus.actions.exceptions import OpenAIStrictCastError
 from conatus.actions.utils.function_info_types import (
     NO_DESC,
-    FunctionPydanticModels,
 )
 from conatus.utils.common_types import (
     IgnoreExtraBaseModel,
@@ -656,14 +656,15 @@ def cast_strict_mode(oai_jsc: OpenAIJSONSchema) -> OpenAIJSONStrictSchema:  # no
 
 
 def generate_openai_json_schema(
-    pydantic_models: FunctionPydanticModels,
+    json_schema_pydantic_model: ModelMetaclass,
     *,
     strict_mode: bool = False,
 ) -> FunctionDefinition:
     """Transform the Pydantic JSON Schema into an OpenAI-compatible one.
 
     Args:
-        pydantic_models: The Pydantic models representing the function's inputs.
+        json_schema_pydantic_model: The Pydantic model representing the JSON
+            schema of the action.
         strict_mode: Whether to generate the schema in strict mode.
 
     Returns:
@@ -671,7 +672,7 @@ def generate_openai_json_schema(
     """
     # Validation of the Pydantic model before the transformation to a dict
     pyd_jsc = PydanticJSONSchema(
-        **pydantic_models.json_schema.model_json_schema()  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownArgumentType]
+        **cast("BaseModel", json_schema_pydantic_model).model_json_schema()
     )
     desc = pyd_jsc.description or NO_DESC
     name = pyd_jsc.title.split("JSONSchema")[0]

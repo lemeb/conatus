@@ -39,13 +39,13 @@ def test_openai_schema_strict(fn: Callable[..., object | None]) -> None:
             OpenAIStrictCastError, match="Incorrect schema for strict mode"
         ):
             tool_res = generate_openai_json_schema(
-                a._pydantic_models,  # pyright: ignore[reportPrivateUsage]
+                a._pydantic_models.json_schema,  # pyright: ignore[reportPrivateUsage]
                 strict_mode=True,
             )
     else:
         assert a.strict_mode is True
         tool_res = generate_openai_json_schema(
-            a._pydantic_models,  # pyright: ignore[reportPrivateUsage]
+            a._pydantic_models.json_schema,  # pyright: ignore[reportPrivateUsage]
             strict_mode=True,
         )
         assert type(tool_res) is dict
@@ -56,7 +56,7 @@ def test_openai_schema_non_strict(fn: Callable[..., object | None]) -> None:
     """Test the conversion of JSONSchema to OpenAI's schema. (non-strict)"""
     a = action(fn)
     tool_res = generate_openai_json_schema(
-        a._pydantic_models,  # pyright: ignore[reportPrivateUsage]
+        a._pydantic_models.json_schema,  # pyright: ignore[reportPrivateUsage]
         strict_mode=False,
     )
     assert type(tool_res) is dict
