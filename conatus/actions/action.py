@@ -322,7 +322,7 @@ class ActionBlueprint(type):
                     f"{func.__name__} cannot be represented in "
                     "OpenAI's strict mode, so it will be passed to OpenAI "
                     "in non-strict mode. For more information, set the "
-                    "`strict_mode` keyword to `False` and read the errors."
+                    "`strict_mode` keyword to `True` and read the errors."
                 )
                 namespace["strict_mode"] = False
             else:
@@ -1102,7 +1102,7 @@ def action(
                 f"{func.__name__} cannot be represented in "
                 "OpenAI's strict mode, so it will be passed to OpenAI "
                 "in non-strict mode. For more information, set the "
-                "`strict_mode` keyword to `False` and read the errors."
+                "`strict_mode` keyword to `True` and read the errors."
             )
             instance.strict_mode = False
         else:
