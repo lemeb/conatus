@@ -218,7 +218,9 @@ def simple_func_1(  # type: ignore[no-untyped-def]
     Args:
         required_pos: Required input value (should be float but isn't typed)
         pos_or_kw (str): A string to process
+        numbers (list): A list of numbers to process
         kw_only (bool): A keyword-only parameter
+        extra (dict): Extra keyword arguments
 
     Returns:
         list: Combined list of all positional inputs
@@ -297,10 +299,20 @@ validation_simple_func_1 = OrderedDict(
                 description="A string to process",
                 default_value=...,
             ),
+            numbers=ParamInfoFromDocstring(
+                raw_type_hint="list",
+                description="A list of numbers to process",
+                default_value=...,
+            ),
             kw_only=ParamInfoFromDocstring(
                 raw_type_hint="bool",
                 description="A keyword-only parameter",
                 default_value=42,
+            ),
+            extra=ParamInfoFromDocstring(
+                raw_type_hint="dict",
+                description="Extra keyword arguments",
+                default_value=...,
             ),
         ),
         returns=[
@@ -346,7 +358,7 @@ validation_simple_func_1 = OrderedDict(
                 type_hint=Any,
                 type_hint_for_llm="Any",
                 kind=ParamKind.VAR_POSITIONAL,
-                description=None,
+                description="A list of numbers to process",
                 default_value=...,
                 is_required=False,
                 is_json_serializable=True,
@@ -366,7 +378,7 @@ validation_simple_func_1 = OrderedDict(
                 type_hint=Any,
                 type_hint_for_llm="Any",
                 kind=ParamKind.VAR_KEYWORD,
-                description=None,
+                description="Extra keyword arguments",
                 default_value=...,
                 is_required=False,
                 is_json_serializable=True,
