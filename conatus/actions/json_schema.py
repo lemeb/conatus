@@ -186,7 +186,10 @@ def get_pyd_json_schema_type(v: dict[str, object] | BaseModel) -> str:  # noqa: 
     if getattr(v, "ref", None):
         return "ref"
     type_val: list[str] | tuple[str] | str = getattr(v, "type_", "any")
-    if isinstance(type_val, list | tuple):
+    # Check for a type_val like ["string", "null"]
+    # In practice, Pydantic prefers to use `anyOf` anyway, so we shouldn't
+    # encounter this.
+    if isinstance(type_val, list | tuple):  # pragma: no cover
         return type_val[0]
     return type_val
 
@@ -672,7 +675,7 @@ def generate_openai_json_schema(
     """
     # Validation of the Pydantic model before the transformation to a dict
     pyd_jsc = PydanticJSONSchema(
-        **cast("BaseModel", json_schema_pydantic_model).model_json_schema()
+        **cast("BaseModel", json_schema_pydantic_model).model_json_schema()  # pyright: ignore[reportInvalidCast, reportAny]
     )
     desc = pyd_jsc.description or NO_DESC
     name = pyd_jsc.title.split("JSONSchema")[0]
