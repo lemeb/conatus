@@ -24,6 +24,7 @@
 
 import copy
 import inspect
+import re
 from typing import (  # noqa: UP035
     Any,
     Callable,
@@ -192,6 +193,21 @@ def action_function(
     return mark_action_function(func)
 
 
+def _to_snake_case(name: str) -> str:
+    """Convert a camel case string to snake case.
+
+    See: https://stackoverflow.com/questions/1175208/
+
+    Args:
+        name: The camel case string to convert.
+
+    Returns:
+        The snake case string.
+    """
+    pattern = re.compile(r"(?<!^)(?=[A-Z])")
+    return pattern.sub("_", name).lower()
+
+
 class ActionBlueprint(type):
     """Metaclass for the `Action` base classes.
 
@@ -306,6 +322,7 @@ class ActionBlueprint(type):
             override_type_hint_for_llm=override_th,
             desc=desc,
         )
+        namespace["name"] = namespace.get("name", _to_snake_case(name))
         namespace["_pydantic_models"] = generate_pydantic_models(
             namespace["_function_info"],
             func,
@@ -442,6 +459,18 @@ class Action(
     _action_function: Callable[..., Any]  # pyright: ignore[reportUninitializedInstanceVariable, reportExplicitAny]
     _function_info: FunctionInfo  # pyright: ignore[reportUninitializedInstanceVariable]
     _pydantic_models: FunctionPydanticModels  # pyright: ignore[reportUninitializedInstanceVariable]
+
+    name: str
+    """The name of the action function.
+
+    It is automatically set at class creation time:
+    - If the class is created through the `@action` decorator, the name will
+      be the name of the function that was decorated.
+    - If the class is created through the `Action` class, the name will be
+      the snake case version of the class name.
+
+    It can also be set manually.
+    """
 
     with_config: ClassVar[WithConfigDescriptor["Action"]] = (
         WithConfigDescriptor["Action"]()
@@ -1086,6 +1115,7 @@ def action(
             override_type_hint_for_llm=override_type_hint_for_llm,
             desc=desc,
         )
+        instance.name = func.__qualname__
 
         instance._pydantic_models = generate_pydantic_models(  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
             instance._function_info,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
