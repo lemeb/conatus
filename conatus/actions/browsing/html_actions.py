@@ -5,8 +5,12 @@ If that's not the case, you can install them with:
 
 """
 
+import hashlib
 import re
 from dataclasses import dataclass
+from enum import StrEnum
+from pathlib import Path
+from typing import cast, override
 
 from bs4 import BeautifulSoup
 from bs4.element import ResultSet, Tag
@@ -19,6 +23,66 @@ class HTML:
     """HTML object."""
 
     soup: BeautifulSoup
+    url: str | None = None
+    is_file: bool = False
+    hash: str | None = None
+
+    def repr_html_body(self) -> str:
+        """Get a preview of the HTML body.
+
+        We return the first 500 characters of the HTML body.
+
+        Returns:
+            A preview of the HTML body.
+        """
+        html_body = self.soup.body
+        if html_body is None:
+            return "No body found"
+        # Remove SVG elements for clarity
+        for svg in html_body.find_all("svg"):  # pyright: ignore[reportAny]
+            cast("Tag", svg).decompose()
+        return html_body.prettify()[:500]
+
+    @staticmethod
+    def from_file(file_path: str, *, encoding: str = "utf-8") -> "HTML":
+        """Create an HTML object from a file.
+
+        Args:
+            file_path: The path to the file.
+            encoding: The encoding of the file. Default is "utf-8".
+
+        Returns:
+            The HTML object.
+        """
+        with Path(file_path).open(encoding=encoding) as file:
+            html_content = file.read()
+        soup = BeautifulSoup(html_content, "html.parser")
+        hsh = hashlib.sha256(html_content.encode()).hexdigest()[:10]
+        return HTML(soup=soup, url=file_path, is_file=True, hash=hsh)
+
+    @override
+    def __repr__(self) -> str:
+        """Get the string representation of the HTML object.
+
+        Returns:
+            The string representation of the HTML object.
+        """
+        url = self.url if not self.is_file else f"file://{self.url}"
+        return (
+            f"HTML(url={url}, hash={self.hash}, soup={self.repr_html_body()})"
+        )
+
+    @override
+    def __str__(self) -> str:
+        """Get the string representation of the HTML object.
+
+        Returns:
+            The string representation of the HTML object.
+        """
+        url = self.url if not self.is_file else f"file://{self.url}"
+        return (
+            f"HTML(url={url}, hash={self.hash}, soup={self.repr_html_body()})"
+        )
 
 
 @dataclass
@@ -27,10 +91,55 @@ class HTMLElements:
 
     result_set: ResultSet[Tag]
 
+    @override
+    def __str__(self) -> str:
+        """Get the string representation of the HTMLElements object.
+
+        Returns:
+            The string representation of the HTMLElements object.
+        """
+        length_set = len(self.result_set)
+        preview = [str(elem)[:100] for elem in self.result_set[:3]]
+        return f"HTMLElements(length={length_set}, preview={preview})"
+
+    @override
+    def __repr__(self) -> str:
+        """Get the string representation of the HTMLElements object.
+
+        Returns:
+            The string representation of the HTMLElements object.
+        """
+        return str(self)
+
+    def full_view(self, nth_element: int = 0) -> str:
+        """Get the full view of the nth element in the result set.
+
+        (Actually, we still return only the first 500 characters of the
+        element.)
+
+        Args:
+            nth_element: The index of the element to get the full view of.
+
+        Returns:
+            The full view of the nth element in the result set.
+        """
+        return str(self.result_set[nth_element])[:500]
+
+
+class HTMLElementsAttributes(StrEnum):
+    """Select attributes of HTML elements."""
+
+    HREF = "href"
+    ID = "id"
+    NAME = "name"
+    TAG = "tag"
+    CLASS = "class"
+
 
 @action
 def html_find_all(
     html: HTML,
+    *,
     class_: str | None = None,
     href: str | None = None,
     id: str | None = None,  # noqa: A002
@@ -80,3 +189,22 @@ def html_find_all(
             criteria_dict[criterion_name] = re.compile(criterion)
     result_set = soup.find_all(attrs=criteria_dict)
     return HTMLElements(result_set=result_set)
+
+
+@action
+def get_attributes_from_list(
+    elements: HTMLElements,
+    attr: HTMLElementsAttributes,
+) -> list[str | list[str] | None]:
+    """Get the attributes from the list of elements.
+
+    Args:
+        elements: The list of elements.
+        attr: The attribute to get from the elements, among the following:
+            "href", "id", "name", "tag", "class".
+        addtl_attrs: Additional attributes to get from the elements.
+
+    Returns:
+        The list of attributes from the elements.
+    """
+    return [elem.get(attr) for elem in elements.result_set]
