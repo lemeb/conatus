@@ -14,6 +14,7 @@ from conatus.actions.action import (
 )
 from conatus.actions.exceptions import (
     ActionFunctionNotFoundError,
+    ActionParamValidationError,
     MultipleActionFunctionsError,
 )
 from tests.fixtures.raw_functions import (
@@ -329,3 +330,25 @@ def test_action_with_generic_list_no_strict() -> None:
             return [1, 2]
 
     assert ActionWithGenericList.strict_mode is False
+
+
+def test_action_execute_with_wrong_args() -> None:
+    with pytest.raises(
+        ActionParamValidationError,
+        match="Pydantic rejected the input arguments",
+    ):
+        ActionTest0("Hello", 2)
+
+
+def test_typed_action_execute_with_wrong_args() -> None:
+    @action
+    def add_two_numbers_and_two_as_well(
+        a: int, b: int
+    ) -> int:  # pragma: no cover
+        return a + b + 2
+
+    with pytest.raises(
+        ActionParamValidationError,
+        match="Pydantic rejected the input arguments",
+    ):
+        add_two_numbers_and_two_as_well(1, "Hello")  # pyright: ignore[reportArgumentType]
