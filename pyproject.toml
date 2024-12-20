@@ -44,6 +44,7 @@ dev = [
   "mistletoe",
   # Type hinting libraries
   "types-pyYAML",
+  "types-beautifulsoup4",
   # Shiny!
   "pydantic-ai>=0.0.5",
   "euporie>=2.8.4",
