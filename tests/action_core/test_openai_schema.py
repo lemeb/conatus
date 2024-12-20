@@ -24,6 +24,7 @@ non_strict_functions = [
     "write_nested_untyped_product_to_db",
     "draw_shapes",
     "function_with_generic_dict",
+    "simple_untyped_func",
 ]
 
 all_functions_copy = all_functions.copy()  # pyright: ignore[reportUnknownVariableType]
@@ -62,4 +63,12 @@ def test_openai_schema_non_strict(fn: Callable[..., object | None]) -> None:
         a._pydantic_models.json_schema,  # pyright: ignore[reportPrivateUsage]
         strict_mode=False,
     )
+    assert type(tool_res) is dict
+
+
+@pytest.mark.parametrize("fn", all_functions_copy)  # pyright: ignore[reportUnknownArgumentType]
+def test_openai_schema_thru_property(fn: Callable[..., object | None]) -> None:
+    """Test the conversion of JSONSchema to OpenAI's schema. (thru property)"""
+    a = action(fn)
+    tool_res = a.openai_schema
     assert type(tool_res) is dict
