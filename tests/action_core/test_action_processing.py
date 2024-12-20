@@ -190,7 +190,8 @@ deficient_info_from_signature_wrong_order = FunctionInfoFromSignature(
             description=None,
             default_value=...,
             is_required=False,
-            json_serializable=True,
+            is_json_serializable=True,
+            json_serializable_subtype=Any,
         ),
         required_pos=ParamInfoFromSignature(
             kind=ParamKind.POSITIONAL_ONLY,
@@ -198,7 +199,8 @@ deficient_info_from_signature_wrong_order = FunctionInfoFromSignature(
             description=None,
             default_value=...,
             is_required=True,
-            json_serializable=True,
+            is_json_serializable=True,
+            json_serializable_subtype=Any,
         ),
     ),
     returns=ReturnInfoFromSignature(
@@ -215,7 +217,8 @@ deficient_info_from_signature_missing_required_pos = FunctionInfoFromSignature(
             description=None,
             default_value=...,
             is_required=False,
-            json_serializable=True,
+            is_json_serializable=True,
+            json_serializable_subtype=Any,
         ),
         numbers2=ParamInfoFromSignature(
             kind=ParamKind.VAR_POSITIONAL,
@@ -223,7 +226,8 @@ deficient_info_from_signature_missing_required_pos = FunctionInfoFromSignature(
             description=None,
             default_value=...,
             is_required=True,
-            json_serializable=True,
+            is_json_serializable=True,
+            json_serializable_subtype=Any,
         ),
     ),
     returns=ReturnInfoFromSignature(

@@ -53,7 +53,7 @@ def test_json_serializable_pydantic_base_model() -> None:
         name: str
         age: int
 
-    assert is_json_serializable_type(PydanticModel)
+    assert is_json_serializable_type(PydanticModel)[0]
 
 
 def test_non_json_serializable_pydantic_base_model() -> None:
@@ -61,7 +61,7 @@ def test_non_json_serializable_pydantic_base_model() -> None:
         name: Callable[[str], str]
         age: int
 
-    assert not is_json_serializable_type(PydanticModel)
+    assert not is_json_serializable_type(PydanticModel)[0]
 
 
 def test_non_json_serializable_dataclass() -> None:
@@ -70,27 +70,27 @@ def test_non_json_serializable_dataclass() -> None:
         name: Callable[[str], str]
         age: int
 
-    assert not is_json_serializable_type(WrongDataClass)
+    assert not is_json_serializable_type(WrongDataClass)[0]
 
 
 def test_bare_dict_for_json_serialization() -> None:
-    assert is_json_serializable_type(dict)
+    assert is_json_serializable_type(dict)[0]
 
 
 def test_dict_with_weird_key_type_for_json_serialization() -> None:
-    assert not is_json_serializable_type(dict[bool, str])
+    assert is_json_serializable_type(dict[bool, str])[0]
 
 
 def test_bare_annotated_for_json_serialization() -> None:
-    assert not is_json_serializable_type(Annotated)
+    assert not is_json_serializable_type(Annotated)[0]
 
 
 def test_required_type_for_json_serialization() -> None:
-    assert is_json_serializable_type(Required[int])
+    assert is_json_serializable_type(Required[int])[0]
 
 
 def test_notrequired_type_for_json_serialization() -> None:
-    assert is_json_serializable_type(NotRequired[str])
+    assert is_json_serializable_type(NotRequired[str])[0]
 
 
 def test_param_kind_str() -> None:
@@ -199,47 +199,48 @@ def info_from_ds_simple_func_1() -> str:
 @pytest.fixture
 def info_from_sig_simple_func_1() -> str:
     return (
-        "Function info (inferred from signature):\n  - \x1b[92mParameter"
-        " required_pos\x1b[0m:\n    - \x1b[94mDescription (if in Annotated)"
+        "Function info (inferred from signature):\n  - \x1b[92mParameter "
+        "required_pos\x1b[0m:\n    - \x1b[94mDescription (if in Annotated)"
         "\x1b[0m: \x1b[90m<No description>\x1b[0m\n    - \x1b[94mType hint"
-        "\x1b[0m: typing.Any (\x1b[92mJSON OK\x1b[0m)\n    \x1b[90m-- Type "
-        "of type hint: <class"
-        " 'typing._AnyMeta'>\x1b[0m\n    - \x1b[94mRequired\x1b[0m: True\n "
-        "   - \x1b[94mDefault value\x1b[0m: \x1b[90m<No default value>"
-        "\x1b[0m\n  - \x1b[92mParameter pos_or_kw\x1b[0m:\n    - "
-        "\x1b[94mDescription (if in Annotated)\x1b[0m: A string to process."
-        "\n    - \x1b[94mType hint\x1b[0m: typing.Annotated[str, 'A string"
-        " to process.'] (\x1b[92mJSON OK\x1b[0m)\n    \x1b[90m-- Type of type "
-        "hint: <class"
-        " 'typing._AnnotatedAlias'>\x1b[0m\n    - \x1b[94mRequired\x1b[0m:"
-        " True\n    - \x1b[94mKind of parameter\x1b[0m:"
-        " POSITIONAL_OR_KEYWORD (1)\n    - \x1b[94mDefault value\x1b[0m: "
-        "\x1b[90m<No default value>\x1b[0m\n  - \x1b[92mParameter numbers"
-        "\x1b[0m:\n    - \x1b[94mDescription (if in Annotated)\x1b[0m: "
-        "\x1b[90m<No description>\x1b[0m\n    - \x1b[94mType hint\x1b[0m:"
-        " typing.Any (\x1b[92mJSON OK\x1b[0m)\n    \x1b[90m-- "
-        "Type of type hint: <class"
-        " 'typing._AnyMeta'>\x1b[0m\n    - \x1b[94mRequired\x1b[0m: False"
-        "\n    - \x1b[94mKind of parameter\x1b[0m: VAR_POSITIONAL (2)\n    "
-        "- \x1b[94mDefault value\x1b[0m: \x1b[90m<No default value>\x1b[0m"
-        "\n  - \x1b[92mParameter kw_only\x1b[0m:\n    - \x1b[94mDescription"
-        " (if in Annotated)\x1b[0m: \x1b[90m<No description>\x1b[0m\n    - "
-        "\x1b[94mType hint\x1b[0m: <class 'int'> (\x1b[92mJSON OK\x1b[0m)\n  "
-        "  \x1b[90m-- Type of type"
+        "\x1b[0m: typing.Any (\x1b[92mJSON OK\x1b[0m)\x1b[90m\n    -- "
+        "JSON-serializable subtype: typing.Any\x1b[0m\n    \x1b[90m-- "
+        "Type of type hint: <class 'typing._AnyMeta'>\x1b[0m\n    - "
+        "\x1b[94mRequired\x1b[0m: True\n    - \x1b[94mDefault value\x1b[0m: "
+        "\x1b[90m<No default value>\x1b[0m\n  - \x1b[92mParameter pos_or_kw\x1b"
+        "[0m:\n    - \x1b[94mDescription (if in Annotated)\x1b[0m: A string to "
+        "process.\n    - \x1b[94mType hint\x1b[0m: typing.Annotated[str, "
+        "'A string to process.'] (\x1b[92mJSON OK\x1b[0m)\x1b[90m\n    -- "
+        "JSON-serializable subtype: <class 'str'>\x1b[0m\n    \x1b[90m-- "
+        "Type of type hint: <class 'typing._AnnotatedAlias'>\x1b[0m\n    "
+        "- \x1b[94mRequired\x1b[0m: True\n    - \x1b[94mKind of parameter"
+        "\x1b[0m: POSITIONAL_OR_KEYWORD (1)\n    - \x1b[94mDefault value"
+        "\x1b[0m: \x1b[90m<No default value>\x1b[0m\n  - \x1b[92mParameter "
+        "numbers\x1b[0m:\n    - \x1b[94mDescription (if in Annotated)\x1b"
+        "[0m: \x1b[90m<No description>"
+        "\x1b[0m\n    - \x1b[94mType hint\x1b[0m: typing.Any (\x1b[92mJSON "
+        "OK\x1b[0m)\x1b[90m\n    -- JSON-serializable subtype: typing.Any"
+        "\x1b[0m\n    \x1b[90m-- Type of type hint: <class 'typing._AnyMeta'>"
+        "\x1b[0m\n    - \x1b[94mRequired\x1b[0m: False\n    - \x1b[94mKind "
+        "of parameter\x1b[0m: VAR_POSITIONAL (2)\n    - \x1b[94mDefault "
+        "value\x1b[0m: \x1b[90m<No default value>\x1b[0m\n  - \x1b[92mParameter"
+        " kw_only\x1b[0m:\n    - \x1b[94mDescription (if in Annotated)\x1b[0m"
+        ": \x1b[90m<No description>\x1b[0m\n    - \x1b[94mType hint\x1b[0m:"
+        " <class 'int'> (\x1b[92mJSON OK\x1b[0m)\x1b[90m\n    -- JSON-seria"
+        "lizable subtype: <class 'int'>\x1b[0m\n    \x1b[90m-- Type of type"
         " hint: <class 'type'>\x1b[0m\n    - \x1b[94mRequired\x1b[0m: False"
         "\n    - \x1b[94mKind of parameter\x1b[0m: KEYWORD_ONLY (3)\n    - "
-        "\x1b[94mDefault value\x1b[0m: 42\n  - \x1b[92mParameter extra\x1b[0m:"
-        "\n    - \x1b[94mDescription (if in Annotated)\x1b[0m: \x1b[90m<No"
-        " description>\x1b[0m\n    - \x1b[94mType hint\x1b[0m: typing.Any "
-        "(\x1b[92mJSON OK\x1b[0m)\n   "
-        " \x1b[90m-- Type of type hint: <class 'typing._AnyMeta'>\x1b[0m\n    "
-        "- \x1b[94mRequired\x1b[0m: False\n    - \x1b[94mKind of parameter"
-        "\x1b[0m: VAR_KEYWORD (4)\n    - \x1b[94mDefault value\x1b[0m: \x1b[90m"
-        "<No default value>\x1b[0m\n  - \x1b[92mReturns\x1b[0m:\n    - "
-        "\x1b[94mDescription (if in Annotated)\x1b[0m: \x1b[90m<No"
-        " description>\x1b[0m\n    - \x1b[94mType hint\x1b[0m: tuple[list,"
-        " dict]\n    \x1b[90m-- Type of type hint: <class 'types.GenericAlias'>"
-        "\x1b[0m\n"
+        "\x1b[94mDefault value\x1b[0m: 42\n  - \x1b[92mParameter extra\x1b["
+        "0m:\n    - \x1b[94mDescription (if in Annotated)\x1b[0m: \x1b[90m<"
+        "No description>\x1b[0m\n    - \x1b[94mType hint\x1b[0m: typing.Any"
+        " (\x1b[92mJSON OK\x1b[0m)\x1b[90m\n    -- JSON-serializable subtyp"
+        "e: typing.Any\x1b[0m\n    \x1b[90m-- Type of type hint: <class 'ty"
+        "ping._AnyMeta'>\x1b[0m\n    - \x1b[94mRequired\x1b[0m: False\n    "
+        "- \x1b[94mKind of parameter\x1b[0m: VAR_KEYWORD (4)\n    - \x1b[9"
+        "4mDefault value\x1b[0m: \x1b[90m<No default value>\x1b[0m\n  - \x1b"
+        "[92mReturns\x1b[0m:\n    - \x1b[94mDescription (if in Annotated"
+        ")\x1b[0m: \x1b[90m<No description>\x1b[0m\n    - \x1b[94mType h"
+        "int\x1b[0m: tuple[list, dict]\n    \x1b[90m-- Type of type hint:"
+        " <class 'types.GenericAlias'>\x1b[0m\n"
     )
 
 
@@ -247,92 +248,101 @@ def info_from_sig_simple_func_1() -> str:
 def function_info_simple_func_1() -> str:
     return (
         "Function info:\n- \x1b[92mName\x1b[0m: 'simple_func_1'\n- "
-        "\x1b[92mDescription\x1b[0m: 'Processes input"
-        " data and returns processed results.'\n  - \x1b[92mParameter"
-        " required_pos\x1b[0m:\n    - \x1b[94mDescription\x1b[0m: Required"
-        " input value (should be float but isn't typed)\n    - \x1b[94mType"
-        " hint\x1b[0m: typing.Any (\x1b[92mJSON OK\x1b[0m)\n    \x1b[90m--"
-        " Type of type hint: <class"
-        " 'typing._AnyMeta'>\x1b[0m\n    - \x1b[94mType hint shown to the"
-        " LLM\x1b[0m: 'Any'\n    - \x1b[94mRequired\x1b[0m: True\n   "
-        " - \x1b[94mDefault value\x1b[0m: \x1b[90m<No default"
-        " value>\x1b[0m\n  - \x1b[92mParameter pos_or_kw\x1b[0m:\n    -"
-        " \x1b[94mDescription\x1b[0m: A string to process.\n    - "
-        "\x1b[94mType hint\x1b[0m: typing.Annotated[str, 'A string to"
-        " process.'] (\x1b[92mJSON OK\x1b[0m)\n    \x1b[90m-- Type of type "
-        "hint: <class "
-        "'typing._AnnotatedAlias'>\x1b[0m\n    - \x1b[94mType hint"
-        " shown to the LLM\x1b[0m: 'str'\n    - \x1b[94mRequired\x1b[0m:"
-        " True\n    - \x1b[94mKind of parameter\x1b[0m:"
-        " POSITIONAL_OR_KEYWORD (1)\n    - \x1b[94mDefault value\x1b[0m:"
-        " \x1b[90m<No default value>\x1b[0m\n  - \x1b[92mParameter"
-        " numbers\x1b[0m:\n    - \x1b[94mDescription\x1b[0m: \x1b[90m<No"
-        " description>\x1b[0m\n    - \x1b[94mType hint\x1b[0m: typing.Any "
-        "(\x1b[92mJSON OK\x1b[0m)\n"
-        "    \x1b[90m-- Type of type hint: <class 'typing._AnyMeta'>"
-        "\x1b[0m\n    - \x1b[94mType hint shown to the LLM\x1b[0m: 'Any'\n "
-        "   - \x1b[94mRequired\x1b[0m: False\n    - \x1b[94mKind of"
-        " parameter\x1b[0m: VAR_POSITIONAL (2)\n    - \x1b[94mDefault"
-        " value\x1b[0m: \x1b[90m<No default value>\x1b[0m\n  - "
-        "\x1b[92mParameter kw_only\x1b[0m:\n    - \x1b[94mDescription"
-        "\x1b[0m: A keyword-only parameter\n    - \x1b[94mType hint\x1b[0m:"
-        " <class 'int'> (\x1b[92mJSON OK\x1b[0m)\n    \x1b[90m-- Type of type"
-        " hint: <class 'type'>"
-        "\x1b[0m\n    - \x1b[94mType hint shown to the LLM\x1b[0m: 'int'\n"
-        "    - \x1b[94mRequired\x1b[0m: False\n    - \x1b[94mKind of"
-        " parameter\x1b[0m: KEYWORD_ONLY (3)\n    - \x1b[94mDefault"
-        " value\x1b[0m: 42\n  - \x1b[92mParameter extra\x1b[0m:\n    - "
-        "\x1b[94mDescription\x1b[0m: \x1b[90m<No description>\x1b[0m\n    -"
-        " \x1b[94mType hint\x1b[0m: typing.Any (\x1b[92mJSON OK\x1b[0m)\n    "
-        "\x1b[90m-- Type of type"
-        " hint: <class 'typing._AnyMeta'>\x1b[0m\n    - \x1b[94mType hint"
-        " shown to the LLM\x1b[0m: 'Any'\n    - \x1b[94mRequired\x1b[0m:"
-        " False\n    - \x1b[94mKind of parameter\x1b[0m: VAR_KEYWORD (4)\n "
-        "   - \x1b[94mDefault value\x1b[0m: \x1b[90m<No default value>"
-        "\x1b[0m\n  - \x1b[92mReturn 0\x1b[0m:\n    - \x1b[94mDescription"
-        "\x1b[0m: list: Combined list of all positional inputs\n    - "
-        "\x1b[94mType hint\x1b[0m: <class 'list'>\n    \x1b[90m-- Type of"
-        " type hint: <class 'type'>\x1b[0m\n    - \x1b[94mType hint shown"
-        " to the LLM\x1b[0m: 'list'\n  - \x1b[92mReturn 1\x1b[0m:\n    - "
-        "\x1b[94mDescription\x1b[0m: keywords: Processed keyword arguments"
-        "\n    - \x1b[94mType hint\x1b[0m: <class 'dict'>\n    \x1b[90m--"
-        " Type of type hint: <class 'type'>\x1b[0m\n    - \x1b[94mType hint"
-        " shown to the LLM\x1b[0m: 'dict'\n"
+        "\x1b[92mDescription\x1b[0m: 'Processes input data and returns processe"
+        "d results.'\n  - \x1b[92mParameter required_pos\x1b[0m:\n    -"
+        " \x1b[94mDescription\x1b[0m: Required input value (should be float"
+        " but isn't typed)"
+        "\n    - \x1b[94mType hint\x1b[0m: typing.Any "
+        "(\x1b[92mJSON OK\x1b[0m)\x1b"
+        "[90m\n "
+        "   -- JSON-serializable subtype: typing.Any\x1b[0m\n    \x1b[90m-- "
+        "Type of type hint: <class 'typing._AnyMeta'>\x1b[0m\n  "
+        "  - \x1b[94mType "
+        "hint shown to the LLM\x1b[0m: 'Any'\n  "
+        "  - \x1b[94mRequired\x1b[0m: True"
+        "\n    - \x1b[94mDefault value\x1b[0m:"
+        " \x1b[90m<No default value>\x1b[0m\n"
+        "  - \x1b[92mParameter pos_or_kw\x1b[0m:\n  "
+        "  - \x1b[94mDescription\x1b[0m:"
+        " A string to process.\n    - \x1b[94mType hint\x1b[0m: "
+        "typing.Annotated[str, 'A string to process.'] (\x1b[92mJSON OK\x1b[0m)"
+        "\x1b[90m\n    -- JSON-serializable subtype: <class 'str'>\x1b[0m\n    "
+        "\x1b[90m-- Type of type hint: <class "
+        "'typing._AnnotatedAlias'>\x1b[0m\n  "
+        "  - \x1b[94mType hint shown to the LLM\x1b[0m: 'str'\n    -"
+        " \x1b[94mRequired\x1b[0m: True\n   "
+        " - \x1b[94mKind of parameter\x1b[0m: POSITIONAL_OR_KEYWORD (1)\n  "
+        "  - \x1b[94mDefault value\x1b[0m: "
+        "\x1b[90m<No default value>\x1b[0m\n  -"
+        " \x1b[92mParameter numbers\x1b[0m:\n    - \x1b[94mDescription\x1b[0m:"
+        " \x1b[90m<No description>\x1b[0m\n    - \x1b[94mType hint\x1b[0m:"
+        " typing.Any (\x1b[92mJSON OK\x1b[0m)\x1b[90m\n    -- JSON-serializable"
+        " subtype: typing.Any\x1b[0m\n    \x1b[90m-- Type of type hint: <class "
+        "'typing._AnyMeta'>\x1b[0m\n    - \x1b[94mType hint shown to the LLM"
+        "\x1b[0m: 'Any'\n    - \x1b[94mRequired\x1b[0m: False\n   "
+        " - \x1b[94mKind"
+        " of parameter\x1b[0m: VAR_POSITIONAL (2)\n    - \x1b[94mDefault value"
+        "\x1b[0m: \x1b[90m<No default value>\x1b[0m\n  - \x1b[92mParameter "
+        "kw_only\x1b[0m:\n    - \x1b[94mDescription\x1b[0m: A keyword-only "
+        "parameter\n    - \x1b[94mType hint\x1b[0m: <class 'int'>"
+        " (\x1b[92mJSON OK\x1b[0m)\x1b[90m\n    -- JSON-serializable subtype:"
+        " <class 'int'>\x1b[0m\n    \x1b[90m-- "
+        "Type of type hint: <class 'type'>"
+        "\x1b[0m\n    - \x1b[94mType hint shown to the LLM\x1b[0m: 'int'\n   "
+        " - \x1b[94mRequired\x1b[0m: False\n    - \x1b[94mKind of parameter\x1b"
+        "[0m: KEYWORD_ONLY (3)\n    - \x1b[94mDefault value\x1b[0m: 42\n  -"
+        " \x1b[92mParameter extra\x1b[0m:\n    - \x1b[94mDescription\x1b[0m: "
+        "\x1b[90m<No description>\x1b[0m\n    - \x1b[94mType hint\x1b[0m:"
+        " typing.Any (\x1b[92mJSON OK\x1b[0m)\x1b[90m\n    -- JSON-serializable"
+        " subtype: typing.Any\x1b[0m\n    \x1b[90m-- Type of type hint:"
+        " <class 'typing._AnyMeta'>\x1b[0m\n    - \x1b[94mType hint shown "
+        "to the LLM\x1b[0m: 'Any'\n    - \x1b[94mRequired\x1b[0m: False\n  "
+        "  - \x1b[94mKind of parameter\x1b[0m: VAR_KEYWORD (4)\n    -"
+        " \x1b[94mDefault value\x1b[0m: \x1b[90m<No default value>\x1b[0m\n "
+        " - \x1b[92mReturn 0\x1b[0m:\n    - \x1b[94mDescription\x1b[0m: list:"
+        " Combined list of all positional inputs\n    -"
+        " \x1b[94mType hint\x1b[0m: <class 'list'>\n   "
+        " \x1b[90m-- Type of type hint: <class 'type'>\x1b[0m\n    - \x1b[94m"
+        "Type hint shown to the LLM\x1b[0m: 'list'\n  - \x1b[92mReturn 1\x1b"
+        "[0m:\n    - \x1b[94mDescription\x1b[0m: keywords: Processed keyword "
+        "arguments\n    - \x1b[94mType hint\x1b[0m: <class 'dict'>\n    \x1b"
+        "[90m-- Type of type hint: <class 'type'>\x1b[0m\n    - \x1b[94mType"
+        " hint shown to the LLM\x1b[0m: 'dict'\n"
     )
 
 
 @pytest.fixture
 def function_info_ambiguous_none() -> str:
     return (
-        "Function info:\n- \x1b[92mName\x1b[0m: 'ambiguous_none'\n- "
-        "\x1b[92mDescription\x1b[0m: 'Process value with"
-        " fallback options.'\n  - \x1b[92mParameter value\x1b[0m:\n    - "
-        "\x1b[94mDescription\x1b[0m: Input integer or None\n    - \x1b[94m"
-        "Type hint\x1b[0m: int | None (\x1b[92mJSON OK\x1b[0m)\n   "
-        " \x1b[90m-- Type of type hint:"
-        " <class 'types.UnionType'>\x1b[0m\n    - \x1b[94mType hint shown"
-        " to the LLM\x1b[0m: 'int | None'\n    - \x1b[94mRequired\x1b[0m:"
-        " True\n    - \x1b[94mKind of parameter\x1b[0m: POSITIONAL_OR_KEYWORD"
-        " (1)\n    - \x1b[94mDefault value\x1b[0m: \x1b[90m<No default value>"
-        "\x1b[0m\n  - \x1b[92mParameter fallback\x1b[0m:\n    - \x1b[94m"
-        "Description\x1b[0m: Default value if input is None\n    - \x1b[94m"
-        "Type hint\x1b[0m: str | list (\x1b[92mJSON OK\x1b[0m)\n    \x1b[90m"
-        "-- Type of type hint: <class"
-        " 'types.UnionType'>\x1b[0m\n    - \x1b[94mType hint shown to the LLM"
-        "\x1b[0m: 'str | list'\n    - \x1b[94mRequired\x1b[0m: False\n    - "
-        "\x1b[94mKind of parameter\x1b[0m: POSITIONAL_OR_KEYWORD (1)\n  - "
-        "\x1b[92mParameter check\x1b[0m:\n    - \x1b[94mDescription\x1b[0m:"
-        " Optional validation callback\n    - \x1b[94mType hint\x1b[0m:"
-        " collections.abc.Callable[[], bool] | None (\x1b[90mNot JSON OK"
-        "\x1b[0m)\n    \x1b[90m-- Type of"
-        " type hint: <class 'types.UnionType'>\x1b[0m\n    - \x1b[94mType"
-        " hint shown to the LLM\x1b[0m: 'Callable[[], bool] | None'\n    - "
-        "\x1b[94mRequired\x1b[0m: False\n    - \x1b[94mKind of parameter"
-        "\x1b[0m: POSITIONAL_OR_KEYWORD (1)\n  - \x1b[92mReturns\x1b[0m:\n "
-        "   - \x1b[94mDescription\x1b[0m: Processed string or None\n    - "
-        "\x1b[94mType hint\x1b[0m: str | None\n    \x1b[90m-- Type of type"
-        " hint: <class 'types.UnionType'>\x1b[0m\n    - \x1b[94mType hint"
-        " shown to the LLM\x1b[0m: 'str | None'\n"
+        "Function info:\n- \x1b[92mName\x1b[0m: 'ambiguous_none'\n- \x1b"
+        "[92mDescription\x1b[0m: 'Process value with fallback options.'"
+        "\n  - \x1b[92mParameter value\x1b[0m:\n    - \x1b[94mDescription"
+        "\x1b[0m: Input integer or None\n    - \x1b[94mType hint\x1b[0m: "
+        "int | None (\x1b[92mJSON OK\x1b[0m)\x1b[90m\n    -- JSON-serializable "
+        "subtype: typing.Optional[int]\x1b[0m\n    \x1b[90m-- Type of type hint"
+        ": <class 'types.UnionType'>\x1b[0m\n    - \x1b[94mType hint shown to "
+        "the LLM\x1b[0m: 'int | None'\n    - \x1b[94mRequired\x1b[0m: True\n  "
+        "  - \x1b[94mKind of parameter\x1b[0m: POSITIONAL_OR_KEYWORD (1)\n    "
+        "- \x1b[94mDefault value\x1b[0m: \x1b[90m<No default value>\x1b[0m\n "
+        " - \x1b[92mParameter fallback\x1b[0m:\n    - \x1b[94mDescription\x1b"
+        "[0m: Default value if input is None\n    - \x1b[94mType hint\x1b[0m:"
+        " str | list (\x1b[92mJSON OK\x1b[0m)\x1b[90m\n    -- JSON-serializable"
+        " subtype: typing.Union[str, list]\x1b[0m\n    \x1b[90m-- Type of type"
+        " hint: <class 'types.UnionType'>\x1b[0m\n    - \x1b[94mType hint shown"
+        " to the LLM\x1b[0m: 'str | list'\n    - \x1b[94mRequired\x1b[0m: False"
+        "\n    - \x1b[94mKind of parameter\x1b[0m: POSITIONAL_OR_KEYWORD (1)\n "
+        " - \x1b[92mParameter check\x1b[0m:\n    - \x1b[94mDescription\x1b[0m: "
+        "Optional validation callback\n    - \x1b[94mType hint\x1b[0m: "
+        "collections.abc.Callable[[], bool] | None (\x1b[92mJSON OK\x1b[0m)"
+        "\x1b[90m\n    -- JSON-serializable subtype: None\x1b[0m\n   "
+        " \x1b[90m-- Type of type hint: <class 'types.UnionType'>\x1b[0m\n"
+        "    - \x1b[94mType hint shown to the LLM\x1b[0m: 'Callable[[], bool] |"
+        " None'\n    - \x1b[94mRequired\x1b[0m: False\n    "
+        "- \x1b[94mKind of parameter\x1b[0m: POSITIONAL_OR_KEYWORD (1)\n "
+        " - \x1b[92mReturns\x1b[0m:\n    - \x1b[94mDescription\x1b[0m: "
+        "Processed string or None\n    - \x1b[94mType hint\x1b[0m: str | None\n"
+        "    \x1b[90m-- Type of type hint: <class 'types.UnionType'>\x1b[0m\n  "
+        "  - \x1b[94mType hint shown to the LLM\x1b[0m: 'str | None'\n"
     )
 
 

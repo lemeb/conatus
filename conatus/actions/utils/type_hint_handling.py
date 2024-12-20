@@ -11,7 +11,7 @@ from collections.abc import Mapping, Sequence, ValuesView
 from dataclasses import is_dataclass
 from enum import IntEnum, StrEnum
 from inspect import Parameter, Signature
-from types import GenericAlias, UnionType
+from types import GenericAlias, NoneType, UnionType
 from typing import (  # noqa: UP035
     Annotated,
     Any,
@@ -23,6 +23,7 @@ from typing import (  # noqa: UP035
     List,  # pyright: ignore[reportDeprecated]
     Literal,
     NotRequired,
+    Optional,  # pyright: ignore[reportDeprecated]
     Required,
     Tuple,  # pyright: ignore[reportDeprecated]
     TypeAliasType,
@@ -240,10 +241,160 @@ def get_description_from_typehint(
     return None
 
 
-def is_json_serializable_type(type_hint: ParamType) -> bool:  # noqa: PLR0912, PLR0911, C901
-    """Check if a type hint is JSON-serializable.
+# Base JSON-compatible scalar types
+json_scalars = {int, float, str, bool, type(None)}
 
-    This is not a perfect check, but it should cover most common cases.
+
+def _is_json_serializable_type_handle_dataclass(
+    type_hint: ParamType,
+) -> tuple[bool, ParamType] | None:
+    # NOTE: Will never happen in practice, but we keep it to tell type-checkers
+    # that type_hint is never None.
+    if type_hint is None:  # pragma: no cover
+        return True, None
+    # Dataclasses and Pydantic: we check whether Pydantic serializes them
+    # The proof is in the pudding!
+    try:
+        if is_dataclass(type_hint) or BaseModel in cast(
+            "list[type]", getattr(type_hint, "__mro__", [])
+        ):
+            if is_dataclass(type_hint):
+                try:
+                    _ = TypeAdapter(type_hint).json_schema()
+                except PydanticInvalidForJsonSchema:
+                    return False, ...
+                return True, type_hint
+            try:
+                _ = type_hint.model_json_schema()  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownVariableType, reportUnknownMemberType]
+            except PydanticInvalidForJsonSchema:
+                return False, ...
+            return True, type_hint
+    # This is a catch-all for cases where we can't access __mro__ or json_schema
+    # but it shouldn't happen in practice.
+    except (TypeError, AttributeError):  # pragma: no cover
+        pass
+    return None
+
+
+def _is_json_serializable_type_handle_typeddict(
+    type_hint: ParamType,
+) -> tuple[bool, ParamType]:
+    res = (
+        is_json_serializable_type(a)
+        for a in cast(
+            "ValuesView[ParamType]", get_type_hints(type_hint).values()
+        )
+    )
+    for bool_value, _ in res:
+        if not bool_value:
+            return False, ...
+    return True, type_hint
+
+
+def _is_json_serializable_type_handle_none_origin(  # noqa: PLR0911
+    type_hint: ParamType,
+) -> tuple[bool, ParamType]:
+    # NOTE: Will never happen in practice, but we keep it to tell type-checkers
+    # that type_hint is never None.
+    if type_hint is None:  # pragma: no cover
+        return True, None
+    # If it's a ForwardRef, it's by definition not in json_scalars and
+    # extremely unlikely to be JSON-serializable.
+    if isinstance(type_hint, str):
+        return False, ...
+    # Check for string and int Enums
+    if inspect.isclass(type_hint) and (
+        issubclass(type_hint, StrEnum) or issubclass(type_hint, IntEnum)
+    ):
+        return True, type_hint
+    # Any is fine
+    if type_hint is Any:
+        return True, type_hint
+    # lists without generics are fine also
+    if type_hint in {list, set, dict, tuple, frozenset}:
+        return True, type_hint
+    # Maybe a `type` alias, which we need to unpack
+    try:
+        bool_value, th = is_json_serializable_type(type_hint.__value__)  # type: ignore[attr-defined] # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownArgumentType]
+    except AttributeError:
+        pass
+    else:
+        return bool_value, th if bool_value else ...
+    bool_value = type_hint in json_scalars
+    return bool_value, type_hint if bool_value else ...
+
+
+def _is_json_serializable_type_handle_sequence(
+    args: tuple[ParamType],
+    type_hint: ParamType,
+) -> tuple[bool, ParamType]:
+    # NOTE: Unlike other functions, we don't 'clean' the type hint. The reason
+    # for this is that reconstituting a set or tuple or list of types would
+    # lead to perplexing results (e.g. list[str] -> [<class 'str'>]). For now,
+    # we're just going to return the type hint as is.
+
+    # Lists/tuples: Check that contained types are JSON-serializable
+    # All the types must be JSON-serializable
+    for a in args:
+        if a is Ellipsis:
+            # A tuple like tuple[int, ...] means all ints
+            # so that's JSON-serializable
+            continue
+        bool_val, _ = is_json_serializable_type(a)
+        if not bool_val:
+            return False, ...
+    return True, type_hint
+
+
+def _is_json_serializable_type_handle_union(
+    args: tuple[ParamType],
+) -> tuple[bool, ParamType]:
+    # All subtypes must be JSON-serializable
+    res = [is_json_serializable_type(a) for a in args]
+    allowed_ths = [th for bool_value, th in res if bool_value]
+    if len(allowed_ths) == 0:
+        return False, ...
+    if len(allowed_ths) == 1:
+        return True, (
+            allowed_ths[0] if allowed_ths[0] is not NoneType else None
+        )
+    return True, Union[*allowed_ths]  # pyright: ignore[reportDeprecated]
+
+
+def _is_json_serializable_type_handle_literal(
+    args: tuple[ParamType],
+) -> tuple[bool, ParamType]:
+    # Literals must hold values that are JSON scalars
+    # If all literal values are JSON scalars, it's json-serializable
+    res = list(filter(lambda val: type(val) in json_scalars, args))
+    return len(res) > 0, (Literal[*tuple(res)] if len(res) > 0 else ...)
+
+
+def _is_json_serializable_type_handle_mapping(
+    args: tuple[ParamType],
+    type_hint: ParamType,
+) -> tuple[bool, ParamType]:
+    # Both the key and value types must be JSON-serializable
+    res = [is_json_serializable_type(a) for a in args]
+    for bool_value, _ in res:
+        if not bool_value:
+            return False, ...
+    return True, type_hint
+
+
+def is_json_serializable_type(type_hint: ParamType) -> tuple[bool, ParamType]:  # noqa: PLR0911, C901, PLR0912
+    """Check whether part of all of a type hint is JSON-serializable.
+
+    This function returns two values: a boolean indicating whether the type
+    hint is JSON-serializable, and the part of the type hint that is
+    JSON-serializable. If the type hint is never JSON-serializable, we return
+    Ellipsis as the second value. If the type hint is always JSON-serializable,
+    we return the type hint itself.
+
+    More information on why we need to check for JSON-serializability,
+    and why we need to determine a JSON-serializable subtype of a type hint
+    can be found in the [`Action` internals](
+    ../internals/action.md#what-is-a-json-serializable-type) documentation.
 
     # Gotchas
 
@@ -260,130 +411,67 @@ def is_json_serializable_type(type_hint: ParamType) -> bool:  # noqa: PLR0912, P
         type_hint: The type hint to check.
 
     Returns:
-        Whether the type hint is JSON-serializable.
-
-    Raises:
-        ValueError: If the type hint is a `dict` or `Mapping` without at least
-            two args. (Shouldn't happen.)
+        (bool): Whether the type is SOMETIMES JSON-serializable.
+        (ParamType): The part of the type hint that is JSON-serializable. If
+            the type hint is JSON-serializable, we return Ellipsis.
     """
-    # Base JSON-compatible scalar types
-    json_scalars = {int, float, str, bool, type(None)}
-
     if type_hint in json_scalars or type_hint is None:
-        return True
+        return True, type_hint
 
     origin = cast("ParamType", get_origin(type_hint))
     args = cast("tuple[ParamType]", get_args(type_hint))
 
-    # Dataclasses and Pydantic: we check whether Pydantic serializes them
-    # The proof is in the pudding!
-    try:
-        if is_dataclass(type_hint) or BaseModel in cast(
-            "list[type]", getattr(type_hint, "__mro__", [])
-        ):
-            if is_dataclass(type_hint):
-                try:
-                    _ = TypeAdapter(type_hint).json_schema()
-                except PydanticInvalidForJsonSchema:
-                    return False
-                return True
-            try:
-                _ = type_hint.model_json_schema()  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownVariableType, reportUnknownMemberType]
-            except PydanticInvalidForJsonSchema:
-                return False
-            return True
-    # This is a catch-all for cases where we can't access __mro__ or json_schema
-    # but it shouldn't happen in practice.
-    except (TypeError, AttributeError):  # pragma: no cover
-        pass
+    # If it's a Callable, that's not JSON-serializable
+    if origin is Callable or origin is ABCCallable:
+        return False, ...
 
+    # Handle dataclasses, Pydantic, and TypedDict
+    res: tuple[bool, ParamType] | None = (
+        _is_json_serializable_type_handle_dataclass(type_hint)
+    )
+    if res:
+        return res
     if is_typeddict(type_hint):
-        return all(
-            is_json_serializable_type(a)
-            for a in cast(
-                "ValuesView[ParamType]", get_type_hints(type_hint).values()
-            )
-        )
+        return _is_json_serializable_type_handle_typeddict(type_hint)
 
     # If no origin, could be a plain type like `int` or `Any` or a forward ref
     if origin is None:
-        # If it's a ForwardRef, it's by definition not in json_scalars and
-        # extremely unlikely to be JSON-serializable.
-        if isinstance(type_hint, str):
-            return False
-        # Check for string and int Enums
-        if inspect.isclass(type_hint) and (
-            issubclass(type_hint, StrEnum) or issubclass(type_hint, IntEnum)
-        ):
-            return True
-        # Any is fine
-        if type_hint is Any:
-            return True
-        # lists without generics are fine also
-        if type_hint in {list, set, dict, tuple, frozenset}:
-            return True
-        # Maybe a `type` alias, which we need to unpack
-        try:
-            return is_json_serializable_type(type_hint.__value__)  # type: ignore[attr-defined] # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownArgumentType]
-        except AttributeError:
-            pass
-        return type_hint in json_scalars
-
-    if origin in {Required, NotRequired}:
-        return is_json_serializable_type(args[0])
-
+        return _is_json_serializable_type_handle_none_origin(type_hint)
     # Handle Union and Optional
     if origin is Union or origin is UnionType:  # pyright: ignore[reportDeprecated]
-        # All subtypes must be JSON-serializable
-        return all(is_json_serializable_type(a) for a in args)
+        return _is_json_serializable_type_handle_union(args)
 
-    # Handle Annotated
-    if origin is Annotated:
-        # Just check the first argument as the primary type
-        return is_json_serializable_type(args[0])
-
-    # Handle Literal
-    if origin is Literal:
-        # Literals must hold values that are JSON scalars
-        # If all literal values are JSON scalars, it's json-serializable
-        return all(type(val) in json_scalars for val in args)
-
-    # Handle sequences like list[...] or tuple[...]
+    # Handle sequences and mappings
     if origin in {list, List, tuple, Tuple, Sequence, set}:  # noqa: UP006 # pyright: ignore[reportDeprecated]
-        # Lists/tuples: Check that contained types are JSON-serializable
-        for a in args:
-            if a is Ellipsis:
-                # A tuple like tuple[int, ...] means all ints
-                # so that's JSON-serializable
-                continue
-            if not is_json_serializable_type(a):
-                return False
-        return True
-
-    # Handle mappings like dict[...] or Mapping[...]
+        return _is_json_serializable_type_handle_sequence(args, type_hint)
     if origin in {dict, Dict, Mapping}:  # noqa: UP006 # pyright: ignore[reportDeprecated]
-        # Mappings must have a JSON-serializable key type (typically str)
-        # and a JSON-serializable value type
-        # If it's a dict, we need at least two args. This below will not happen.
-        if len(args) < 2:  # noqa: PLR2004 # pragma: no cover
-            msg = f"Expected 2 arguments for {origin}, got {args}"
-            raise ValueError(msg)
-        key_type, val_type = args[0], args[1]
-        if key_type not in {str, Any}:
-            # If it's not str or Any (which might be str), fail
-            return False
-        return is_json_serializable_type(val_type)
+        return _is_json_serializable_type_handle_mapping(args, type_hint)
 
-    # If it's a Callable, that's not JSON-serializable
-    if origin is Callable or origin is ABCCallable:
-        return False
-
-    # If it's a ClassVar, Final, etc. --> False
+    # Handle wrapper types like Required, NotRequired, Annotated, Literal, etc.
+    if origin in {Required, NotRequired}:
+        return is_json_serializable_type(args[0])
+    if origin is Annotated:
+        return is_json_serializable_type(args[0])
+    if origin is Literal:
+        return _is_json_serializable_type_handle_literal(args)
     if str(origin).endswith("ClassVar") or str(origin).endswith("Final"):
-        return all(is_json_serializable_type(a) for a in args)
+        res2 = [is_json_serializable_type(a) for a in args]
+        for bool_value, _ in res2:
+            if not bool_value:
+                return False, ...
+        return True, args[0]
+
+    # Handle Optional: we need to add None to the type hint
+    if origin is Optional:  # pyright: ignore[reportDeprecated]
+        return True, cast("type", is_json_serializable_type(args[0])[1]) | None
+
+    # NOTE: NoneType is JSON-serializable, although it's not a type hint
+    # Keeping this just in case this comes up
+    if type_hint == NoneType:  # pragma: no cover
+        return True, None
 
     # Too complex --> False
-    return False
+    return False, ...
 
 
 # This is a complex function, but it's fine, so we disable the Ruff checks.

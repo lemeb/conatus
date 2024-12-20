@@ -10,6 +10,7 @@ from typing import (
 
 from pydantic._internal._model_construction import ModelMetaclass
 from pydantic.config import ConfigDict
+from pydantic.fields import Field
 from pydantic.main import BaseModel
 
 from conatus.actions.utils.type_hint_handling import (
@@ -108,6 +109,9 @@ class ArgForPrint(BaseModel):
         kind: The kind of the argument.
         default_value: The default value of the argument.
         is_required: Whether the argument is required.
+        is_json_serializable: Whether the argument is JSON serializable.
+        json_serializable_subtype: The subtype of the argument that is JSON
+            serializable.
     """
 
     # Mandatory attributes
@@ -120,7 +124,8 @@ class ArgForPrint(BaseModel):
     kind: ParamKind | None = None
     default_value: ParamType | None = None
     is_required: bool | None = None
-    json_serializable: bool | None = None
+    is_json_serializable: bool | None = None
+    json_serializable_subtype: ParamType = Field(default_factory=lambda: ...)
 
     # Flags
     from_signature: bool = False
@@ -132,11 +137,16 @@ class ArgForPrint(BaseModel):
         if self.name:
             repr_str += f"- {blue('Name')}: {self.name}\n"
 
-        if self.json_serializable is not None:
+        if self.is_json_serializable is not None:
             json_ok = " " + (
                 ("(" + green("JSON OK") + ")")
-                if self.json_serializable
+                if self.is_json_serializable
                 else ("(" + grey("Not JSON OK") + ")")
+            )
+        if self.json_serializable_subtype != ...:
+            json_ok += grey(
+                f"\n-- JSON-serializable subtype: "
+                f"{self.json_serializable_subtype}"
             )
 
         desc = self.description or grey("<No description>")
@@ -276,7 +286,9 @@ class ParamInfoFromSignature(ArbitraryBaseModel):
         description: The description of the parameter.
         default_value: The default value of the parameter.
         is_required: Whether the parameter is required.
-        json_serializable: Whether the parameter is JSON serializable.
+        is_json_serializable: Whether the parameter is JSON serializable.
+        json_serializable_subtype: The subtype of the parameter that is JSON
+            serializable.
     """
 
     kind: ParamKind
@@ -284,7 +296,8 @@ class ParamInfoFromSignature(ArbitraryBaseModel):
     description: str | None
     default_value: ParamType
     is_required: bool
-    json_serializable: bool = False
+    is_json_serializable: bool = False
+    json_serializable_subtype: ParamType = ...
 
     @override
     def __str__(self) -> str:
@@ -296,7 +309,8 @@ class ParamInfoFromSignature(ArbitraryBaseModel):
                 is_required=self.is_required,
                 description=self.description,
                 from_signature=True,
-                json_serializable=self.json_serializable,
+                is_json_serializable=self.is_json_serializable,
+                json_serializable_subtype=self.json_serializable_subtype,
             )
         )
 
@@ -359,7 +373,9 @@ class ParamInfo(ArbitraryBaseModel):
         description: The description of the parameter.
         default_value: The default value of the parameter.
         is_required: Whether the parameter is required.
-        json_serializable: Whether the parameter can be serialized to JSON.
+        is_json_serializable: Whether the parameter can be serialized to JSON.
+        json_serializable_subtype: The subtype of the parameter that can be
+            serialized to JSON.
     """
 
     type_hint: ParamType
@@ -368,7 +384,8 @@ class ParamInfo(ArbitraryBaseModel):
     description: str | None
     default_value: ParamType
     is_required: bool
-    json_serializable: bool | None = None
+    is_json_serializable: bool = False
+    json_serializable_subtype: ParamType = ...
 
     @override
     def __str__(self) -> str:
@@ -380,7 +397,8 @@ class ParamInfo(ArbitraryBaseModel):
                 description=self.description,
                 default_value=self.default_value,
                 is_required=self.is_required,
-                json_serializable=self.json_serializable,
+                is_json_serializable=self.is_json_serializable,
+                json_serializable_subtype=self.json_serializable_subtype,
             )
         )
 

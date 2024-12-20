@@ -150,7 +150,8 @@ validation_simple_func_0 = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=int,
             ),
             b=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -158,7 +159,8 @@ validation_simple_func_0 = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=int,
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -180,7 +182,8 @@ validation_simple_func_0 = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=int,
             ),
             b=ParamInfo(
                 type_hint=int,
@@ -189,7 +192,8 @@ validation_simple_func_0 = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=int,
             ),
         ),
         returns=ReturnInfo(
@@ -233,7 +237,8 @@ validation_simple_func_1 = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=Any,
             ),
             pos_or_kw=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -241,7 +246,8 @@ validation_simple_func_1 = OrderedDict(
                 description="A string to process.",
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=str,
             ),
             numbers=ParamInfoFromSignature(
                 kind=ParamKind.VAR_POSITIONAL,
@@ -249,7 +255,8 @@ validation_simple_func_1 = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=Any,
             ),
             kw_only=ParamInfoFromSignature(
                 kind=ParamKind.KEYWORD_ONLY,
@@ -257,7 +264,8 @@ validation_simple_func_1 = OrderedDict(
                 description=None,
                 default_value=42,
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=int,
             ),
             extra=ParamInfoFromSignature(
                 kind=ParamKind.VAR_KEYWORD,
@@ -265,7 +273,8 @@ validation_simple_func_1 = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=Any,
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -320,7 +329,8 @@ validation_simple_func_1 = OrderedDict(
                 ),
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=Any,
             ),
             pos_or_kw=ParamInfo(
                 type_hint=Annotated[str, "A string to process."],
@@ -329,7 +339,8 @@ validation_simple_func_1 = OrderedDict(
                 description="A string to process.",
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=str,
             ),
             numbers=ParamInfo(
                 type_hint=Any,
@@ -338,7 +349,8 @@ validation_simple_func_1 = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=Any,
             ),
             kw_only=ParamInfo(
                 type_hint=int,
@@ -347,7 +359,8 @@ validation_simple_func_1 = OrderedDict(
                 description="A keyword-only parameter",
                 default_value=42,
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=int,
             ),
             extra=ParamInfo(
                 type_hint=Any,
@@ -356,7 +369,8 @@ validation_simple_func_1 = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=Any,
             ),
         ),
         returns=[
@@ -393,7 +407,8 @@ validation_calculate_score = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=Any,
             ),
             multiplier=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -401,7 +416,8 @@ validation_calculate_score = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=Any,
             ),
             bonus_points=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -409,7 +425,8 @@ validation_calculate_score = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=Any,
             ),
             args=ParamInfoFromSignature(
                 kind=ParamKind.VAR_POSITIONAL,
@@ -417,7 +434,8 @@ validation_calculate_score = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=Any,
             ),
             kwargs=ParamInfoFromSignature(
                 kind=ParamKind.VAR_KEYWORD,
@@ -425,7 +443,8 @@ validation_calculate_score = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=Any,
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -449,7 +468,8 @@ validation_calculate_score = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=Any,
             ),
             multiplier=ParamInfo(
                 type_hint=Any,
@@ -458,7 +478,8 @@ validation_calculate_score = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=Any,
             ),
             bonus_points=ParamInfo(
                 type_hint=Any,
@@ -467,7 +488,8 @@ validation_calculate_score = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=Any,
             ),
             args=ParamInfo(
                 type_hint=Any,
@@ -476,7 +498,8 @@ validation_calculate_score = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=Any,
             ),
             kwargs=ParamInfo(
                 type_hint=Any,
@@ -485,7 +508,8 @@ validation_calculate_score = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=Any,
             ),
         ),
         returns=ReturnInfo(
@@ -519,7 +543,8 @@ validation_process_user_data = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=dict[str, UserProfile],
             ),
             settings=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -527,7 +552,8 @@ validation_process_user_data = OrderedDict(
                 description=None,
                 default_value=None,
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=Optional[dict[str, str | int | bool]],  # noqa: UP007
             ),
             flags=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -535,7 +561,10 @@ validation_process_user_data = OrderedDict(
                 description=None,
                 default_value=set(),
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=set[
+                    Literal["active", "pending", "archived"]
+                ],
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -561,7 +590,8 @@ validation_process_user_data = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=dict[str, UserProfile],
             ),
             settings=ParamInfo(
                 type_hint=dict[str, str | int | bool] | None,
@@ -570,7 +600,8 @@ validation_process_user_data = OrderedDict(
                 description=None,
                 default_value=None,
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=Optional[dict[str, str | int | bool]],  # noqa: UP007
             ),
             flags=ParamInfo(
                 type_hint=set[Literal["active", "pending", "archived"]],
@@ -581,7 +612,10 @@ validation_process_user_data = OrderedDict(
                 description=None,
                 default_value=set(),
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=set[
+                    Literal["active", "pending", "archived"]
+                ],
             ),
         ),
         returns=ReturnInfo(
@@ -614,7 +648,8 @@ validation_transform_data = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=False,
+                is_json_serializable=False,
+                json_serializable_subtype=...,
             ),
             transformer=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -622,7 +657,8 @@ validation_transform_data = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=False,
+                is_json_serializable=False,
+                json_serializable_subtype=...,
             ),
             columns=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -630,7 +666,8 @@ validation_transform_data = OrderedDict(
                 description=None,
                 default_value=None,
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=Optional[list[str]],  # noqa: UP007
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -654,7 +691,8 @@ validation_transform_data = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=False,
+                is_json_serializable=False,
+                json_serializable_subtype=...,
             ),
             transformer=ParamInfo(
                 type_hint=Callable[[Any], Any],
@@ -663,7 +701,8 @@ validation_transform_data = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=False,
+                is_json_serializable=False,
+                json_serializable_subtype=...,
             ),
             columns=ParamInfo(
                 type_hint=list[str] | None,
@@ -672,7 +711,8 @@ validation_transform_data = OrderedDict(
                 description=None,
                 default_value=None,
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=Optional[list[str]],  # noqa: UP007
             ),
         ),
         returns=ReturnInfo(
@@ -705,7 +745,8 @@ validation_transform_data2 = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=False,
+                is_json_serializable=False,
+                json_serializable_subtype=...,
             ),
             transformer=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -713,7 +754,8 @@ validation_transform_data2 = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=False,
+                is_json_serializable=False,
+                json_serializable_subtype=...,
             ),
             columns=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -721,7 +763,8 @@ validation_transform_data2 = OrderedDict(
                 description=None,
                 default_value=None,
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=list[str] | None,
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -745,7 +788,8 @@ validation_transform_data2 = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=False,
+                is_json_serializable=False,
+                json_serializable_subtype=...,
             ),
             transformer=ParamInfo(
                 type_hint=Callable[[Any], Any],
@@ -754,7 +798,8 @@ validation_transform_data2 = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=False,
+                is_json_serializable=False,
+                json_serializable_subtype=...,
             ),
             columns=ParamInfo(
                 type_hint=list[str] | None,
@@ -763,7 +808,8 @@ validation_transform_data2 = OrderedDict(
                 description=None,
                 default_value=None,
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=list[str] | None,
             ),
         ),
         returns=ReturnInfo(
@@ -811,7 +857,8 @@ validation_analyze_numeric_data = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=False,
+                is_json_serializable=False,
+                json_serializable_subtype=...,
             ),
             threshold=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -819,7 +866,8 @@ validation_analyze_numeric_data = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=False,
+                is_json_serializable=False,
+                json_serializable_subtype=...,
             ),
             operation=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -827,7 +875,8 @@ validation_analyze_numeric_data = OrderedDict(
                 description=None,
                 default_value="mean",
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=Literal["mean", "max", "min"],
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -879,7 +928,8 @@ validation_analyze_numeric_data = OrderedDict(
                 description="The input data to analyze.",
                 default_value=...,
                 is_required=True,
-                json_serializable=False,
+                is_json_serializable=False,
+                json_serializable_subtype=...,
             ),
             threshold=ParamInfo(
                 type_hint=T,
@@ -888,7 +938,8 @@ validation_analyze_numeric_data = OrderedDict(
                 description="The threshold value for filtering.",
                 default_value=...,
                 is_required=True,
-                json_serializable=False,
+                is_json_serializable=False,
+                json_serializable_subtype=...,
             ),
             operation=ParamInfo(
                 type_hint=Literal["mean", "max", "min"],
@@ -897,7 +948,8 @@ validation_analyze_numeric_data = OrderedDict(
                 description="The operation to perform on the data.",
                 default_value="mean",
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=Literal["mean", "max", "min"],
             ),
         ),
         returns=[
@@ -958,7 +1010,8 @@ validation_batch_process = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=list[dict[str, Any]],
             ),
             processor=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -966,7 +1019,8 @@ validation_batch_process = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=False,
+                is_json_serializable=True,
+                json_serializable_subtype=None,
             ),
             max_retries=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -974,7 +1028,8 @@ validation_batch_process = OrderedDict(
                 description=None,
                 default_value=5,
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=int,
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -998,7 +1053,8 @@ validation_batch_process = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=list[dict[str, Any]],
             ),
             processor=ParamInfo(
                 type_hint=Callable[[dict[str, Any]], bool] | None,
@@ -1007,7 +1063,8 @@ validation_batch_process = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=False,
+                is_json_serializable=True,
+                json_serializable_subtype=None,
             ),
             max_retries=ParamInfo(
                 type_hint=int,
@@ -1016,7 +1073,8 @@ validation_batch_process = OrderedDict(
                 description=None,
                 default_value=5,  # 3 + 2 evaluated
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=int,
             ),
         ),
         returns=ReturnInfo(
@@ -1057,7 +1115,8 @@ validation_create_pipeline = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=False,
+                is_json_serializable=False,
+                json_serializable_subtype=...,
             ),
             transformers=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1065,7 +1124,8 @@ validation_create_pipeline = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=False,
+                is_json_serializable=False,
+                json_serializable_subtype=...,
             ),
             postprocessor=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1073,7 +1133,8 @@ validation_create_pipeline = OrderedDict(
                 description=None,
                 default_value=None,
                 is_required=False,
-                json_serializable=False,
+                is_json_serializable=True,
+                json_serializable_subtype=None,
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -1100,7 +1161,8 @@ validation_create_pipeline = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=False,
+                is_json_serializable=False,
+                json_serializable_subtype=...,
             ),
             transformers=ParamInfo(
                 type_hint=list[Callable[["pd.DataFrame"], "pd.DataFrame"]],
@@ -1111,7 +1173,8 @@ validation_create_pipeline = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=False,
+                is_json_serializable=False,
+                json_serializable_subtype=...,
             ),
             postprocessor=ParamInfo(
                 type_hint=Callable[["pd.DataFrame"], dict[str, Any]] | None,
@@ -1122,7 +1185,8 @@ validation_create_pipeline = OrderedDict(
                 description=None,
                 default_value=None,
                 is_required=False,
-                json_serializable=False,
+                is_json_serializable=True,
+                json_serializable_subtype=None,
             ),
         ),
         returns=ReturnInfo(
@@ -1166,7 +1230,8 @@ validation_complex_annotations = OrderedDict(
                 description="User ID",
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=int,
             ),
             name=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1176,7 +1241,8 @@ validation_complex_annotations = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=str,
             ),
             scores=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1184,15 +1250,19 @@ validation_complex_annotations = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=dict[str, list[int | str]],
             ),
             position=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
                 raw_type_hint=Position,
                 description=None,
-                json_serializable=True,
                 default_value=(0.0, 0.0),
                 is_required=False,
+                is_json_serializable=True,
+                json_serializable_subtype=tuple[
+                    Annotated[float, "x"], Annotated[float, "y"]
+                ],
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -1239,7 +1309,8 @@ validation_complex_annotations = OrderedDict(
                 description="User ID",
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=int,
             ),
             name=ParamInfo(
                 type_hint=Annotated[str, constr(min_length=2, max_length=50)],
@@ -1253,7 +1324,8 @@ validation_complex_annotations = OrderedDict(
                 description="User's name between 2-50 characters",
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=str,
             ),
             scores=ParamInfo(
                 type_hint=ComplexType,
@@ -1262,7 +1334,8 @@ validation_complex_annotations = OrderedDict(
                 description="Complex scoring data structure",
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=dict[str, list[int | str]],
             ),
             position=ParamInfo(
                 type_hint=Position,
@@ -1271,7 +1344,10 @@ validation_complex_annotations = OrderedDict(
                 description="Tuple representing x,y coordinates",
                 default_value=(0.0, 0.0),
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=tuple[
+                    Annotated[float, "x"], Annotated[float, "y"]
+                ],
             ),
         ),
         returns=ReturnInfo(
@@ -1310,7 +1386,8 @@ validation_draw_shapes = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=False,
+                is_json_serializable=False,
+                json_serializable_subtype=...,
             ),
             canvas=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1318,7 +1395,8 @@ validation_draw_shapes = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=Any,
             ),
             debug=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1326,7 +1404,8 @@ validation_draw_shapes = OrderedDict(
                 description=None,
                 default_value=False,
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=bool,
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -1379,7 +1458,8 @@ validation_draw_shapes = OrderedDict(
                 description="List of drawable objects to render",
                 default_value=...,
                 is_required=True,
-                json_serializable=False,
+                is_json_serializable=False,
+                json_serializable_subtype=...,
             ),
             canvas=ParamInfo(
                 type_hint=ClassVar[Any],
@@ -1388,7 +1468,8 @@ validation_draw_shapes = OrderedDict(
                 description="Drawing surface",
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=Any,
             ),
             debug=ParamInfo(
                 type_hint=Final[bool],
@@ -1397,7 +1478,8 @@ validation_draw_shapes = OrderedDict(
                 description="Enable debug mode",
                 default_value=False,
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=bool,
             ),
         ),
         returns=ReturnInfo(
@@ -1433,7 +1515,8 @@ validation_process_record = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=Record,
             ),
             handler=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1441,7 +1524,8 @@ validation_process_record = OrderedDict(
                 description=None,
                 default_value=example_handler,
                 is_required=False,
-                json_serializable=False,
+                is_json_serializable=False,
+                json_serializable_subtype=...,
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -1492,7 +1576,8 @@ validation_base_transformer = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=int,
             ),
             y=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1500,7 +1585,8 @@ validation_base_transformer = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=int,
             ),
             scale=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1508,7 +1594,8 @@ validation_base_transformer = OrderedDict(
                 description=None,
                 default_value=1.0,
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=float,
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -1577,7 +1664,8 @@ validation_higher_order_function = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=False,
+                is_json_serializable=False,
+                json_serializable_subtype=...,
             ),
             data=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1585,7 +1673,8 @@ validation_higher_order_function = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=tuple[int, int],
             ),
             extra_args=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1593,7 +1682,8 @@ validation_higher_order_function = OrderedDict(
                 description=None,
                 default_value=example_extra_args,
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=dict[str, Any],
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -1644,7 +1734,8 @@ validation_process_tree = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=False,
+                is_json_serializable=False,
+                json_serializable_subtype=...,
             ),
             visitor=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1652,7 +1743,8 @@ validation_process_tree = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=False,
+                is_json_serializable=False,
+                json_serializable_subtype=...,
             ),
             depth=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1660,7 +1752,8 @@ validation_process_tree = OrderedDict(
                 description=None,
                 default_value=-1,
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=int,
             ),
             path=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1668,7 +1761,8 @@ validation_process_tree = OrderedDict(
                 description=None,
                 default_value=(),
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=tuple[str, ...],
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -1721,7 +1815,8 @@ validation_process_tree = OrderedDict(
                 description="Root node to start processing from",
                 default_value=...,
                 is_required=True,
-                json_serializable=False,
+                is_json_serializable=False,
+                json_serializable_subtype=...,
             ),
             visitor=ParamInfo(
                 type_hint=Callable[
@@ -1732,7 +1827,8 @@ validation_process_tree = OrderedDict(
                 description="Function to apply to each node",
                 default_value=...,
                 is_required=True,
-                json_serializable=False,
+                is_json_serializable=False,
+                json_serializable_subtype=...,
             ),
             depth=ParamInfo(
                 type_hint=int,
@@ -1743,7 +1839,8 @@ validation_process_tree = OrderedDict(
                 ),
                 default_value=-1,
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=int,
             ),
             path=ParamInfo(
                 type_hint=tuple[str, ...],
@@ -1752,7 +1849,8 @@ validation_process_tree = OrderedDict(
                 description="Current path in the tree, by default ()",
                 default_value=(),
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=tuple[str, ...],
             ),
         ),
         returns=ReturnInfo(
@@ -1787,7 +1885,8 @@ validation_ambiguous_none = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=int | None,
             ),
             fallback=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1795,7 +1894,8 @@ validation_ambiguous_none = OrderedDict(
                 description=None,
                 default_value=[],
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=str | list,
             ),
             check=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1803,7 +1903,8 @@ validation_ambiguous_none = OrderedDict(
                 description=None,
                 default_value=None,
                 is_required=False,
-                json_serializable=False,
+                is_json_serializable=True,
+                json_serializable_subtype=None,
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -1869,7 +1970,8 @@ validation_variadic_generic_function = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=False,
+                is_json_serializable=False,
+                json_serializable_subtype=...,
             ),
             y=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -1877,7 +1979,8 @@ validation_variadic_generic_function = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=False,
+                is_json_serializable=False,
+                json_serializable_subtype=...,
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -1943,7 +2046,8 @@ action3_function_info: OrderedDict[
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=tuple[str, int],
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -1983,7 +2087,8 @@ action3_function_info: OrderedDict[
                 description="Tuple of name and value to add",
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=tuple[str, int],
             ),
         ),
         returns=ReturnInfo(
@@ -2113,7 +2218,8 @@ validation_process_coordinates = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=tuple[float, float, float],
             ),
             scale=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -2121,7 +2227,8 @@ validation_process_coordinates = OrderedDict(
                 description=None,
                 default_value=(1.0, 1.0, 1.0),
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=tuple[float, float, float],
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -2162,7 +2269,8 @@ validation_process_coordinates = OrderedDict(
                 description="Tuple of (x, y, z) coordinates",
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=tuple[float, float, float],
             ),
             scale=ParamInfo(
                 type_hint=tuple[float, float, float],
@@ -2171,7 +2279,8 @@ validation_process_coordinates = OrderedDict(
                 description="Scaling factors for each dimension",
                 default_value=(1.0, 1.0, 1.0),
                 is_required=False,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=tuple[float, float, float],
             ),
         ),
         returns=ReturnInfo(
@@ -2208,7 +2317,8 @@ validation_update_user_settings = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=UserSettings,
             ),
             updates=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -2216,7 +2326,8 @@ validation_update_user_settings = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=dict[str, Any],
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -2257,7 +2368,8 @@ validation_update_user_settings = OrderedDict(
                 description="Current user settings",
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=UserSettings,
             ),
             updates=ParamInfo(
                 type_hint=dict[str, Any],
@@ -2266,7 +2378,8 @@ validation_update_user_settings = OrderedDict(
                 description="New values to apply",
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=dict[str, Any],
             ),
         ),
         returns=ReturnInfo(
@@ -2300,7 +2413,8 @@ validation_create_product = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=ProductTypedDict,
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -2336,7 +2450,8 @@ validation_create_product = OrderedDict(
                 description="Raw product data",
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=ProductTypedDict,
             ),
         ),
         returns=ReturnInfo(
@@ -2498,7 +2613,8 @@ validation_function_with_fake_tuple_return = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=tuple[int, str],
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -2544,7 +2660,8 @@ validation_function_with_fake_tuple_return = OrderedDict(
                 description="A tuple",
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=tuple[int, str],
             ),
         ),
         returns=ReturnInfo(
@@ -2577,7 +2694,8 @@ validation_function_with_tuple_arg = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=tuple[int, str],
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -2607,7 +2725,8 @@ validation_function_with_tuple_arg = OrderedDict(
                 description="Tuple with integer and string",
                 default_value=...,
                 is_required=True,
-                json_serializable=True,
+                is_json_serializable=True,
+                json_serializable_subtype=tuple[int, str],
             ),
         ),
         returns=ReturnInfo(
@@ -2655,6 +2774,8 @@ validation_function_with_not_json_serializable_dict = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                is_json_serializable=False,
+                json_serializable_subtype=...,
             ),
             y=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -2662,6 +2783,8 @@ validation_function_with_not_json_serializable_dict = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                is_json_serializable=False,
+                json_serializable_subtype=...,
             ),
             z=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -2669,6 +2792,8 @@ validation_function_with_not_json_serializable_dict = OrderedDict(
                 description=None,
                 default_value=...,
                 is_required=True,
+                is_json_serializable=True,
+                json_serializable_subtype=None,
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -2708,6 +2833,8 @@ validation_function_with_not_json_serializable_dict = OrderedDict(
                 description="Not JSON-serializable dict",
                 default_value=...,
                 is_required=True,
+                is_json_serializable=False,
+                json_serializable_subtype=...,
             ),
             y=ParamInfo(
                 type_hint=Final[NotJSONSerializable],
@@ -2716,6 +2843,8 @@ validation_function_with_not_json_serializable_dict = OrderedDict(
                 description="Not JSON-serializable dict",
                 default_value=...,
                 is_required=True,
+                is_json_serializable=False,
+                json_serializable_subtype=...,
             ),
             z=ParamInfo(
                 type_hint=Optional[NotJSONSerializable],  # noqa: UP007
@@ -2726,6 +2855,8 @@ validation_function_with_not_json_serializable_dict = OrderedDict(
                 description="Optional[Not JSON-serializable dict]",
                 default_value=...,
                 is_required=True,
+                is_json_serializable=True,
+                json_serializable_subtype=None,
             ),
         ),
         returns=ReturnInfo(

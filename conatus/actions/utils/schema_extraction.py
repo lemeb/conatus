@@ -73,7 +73,9 @@ def info_from_signature(
             continue
         kind = ParamKind(param.kind)
         raw_type_hint: TypeOfType = get_annotation(param)
-        json_serializable = is_json_serializable_type(raw_type_hint)
+        is_json_serializable, json_serializable_subtype = (
+            is_json_serializable_type(raw_type_hint)
+        )
         description = get_description_from_typehint(raw_type_hint)
         default_value = get_default_value(param)
         is_required = (
@@ -92,7 +94,8 @@ def info_from_signature(
             description=description,
             default_value=default_value,
             is_required=is_required,
-            json_serializable=json_serializable,
+            is_json_serializable=is_json_serializable,
+            json_serializable_subtype=json_serializable_subtype,
         )
     raw_type_hint = get_return_annotation(sig)
     description = get_description_from_typehint(raw_type_hint)
@@ -180,7 +183,8 @@ def reconcile_params(
             description=description,
             default_value=default_value,
             is_required=is_required,
-            json_serializable=param_info_sig.json_serializable,
+            is_json_serializable=param_info_sig.is_json_serializable,
+            json_serializable_subtype=param_info_sig.json_serializable_subtype,
         )
         logger.debug("Parameters reconciled: \n%s", params[param_name])
     return params
@@ -465,8 +469,8 @@ def generate_pydantic_json_schema_model(
             th_llm = param.type_hint_for_llm
         desc = f"(type: {th_llm}) {desc}"
         default_value = param.default_value
-        if param.json_serializable:
-            annotation = param.type_hint
+        if param.is_json_serializable:
+            annotation = param.json_serializable_subtype
             enhanced_annotation = get_enhanced_annotation(
                 annotation,
                 param.kind,
