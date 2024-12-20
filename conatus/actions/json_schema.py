@@ -613,9 +613,10 @@ def cast_strict_mode(oai_jsc: OpenAIJSONSchema) -> OpenAIJSONStrictSchema:  # no
                 defs[arg_schema_ref].description = (
                     str(defs[arg_schema_ref].description) + f" -- {def_desc}"
                 )
-            else:
+            else:  # pragma: no cover
                 defs[arg_schema_ref].description = def_desc
-            if not defs[arg_schema_ref].title:
+            # Pydantic always provides a title, but just in case
+            if not defs[arg_schema_ref].title:  # pragma: no cover
                 defs[arg_schema_ref].title = arg_schema.title
     for def_key, def_ in defs.items():
         desc = def_.description or NO_DESC
@@ -625,7 +626,7 @@ def cast_strict_mode(oai_jsc: OpenAIJSONSchema) -> OpenAIJSONStrictSchema:  # no
             desc += f" -- Default: {getattr(def_, "default", None)}"
         if isinstance(def_, ObjectPydanticJSON) and def_.properties:
             new_def_prop_dict: dict[str, PropertyOpenAIStrictJSON] = {}
-            if isinstance(def_.properties, AnyPydanticJSON):
+            if isinstance(def_.properties, AnyPydanticJSON):  # pragma: no cover
                 msg = f"Empty 'properties' in '$defs.{def_key}'."
                 msg += " This means you expect a dict with unspecified keys."
                 msg += " But in strict mode, the LLM will return '{}'."

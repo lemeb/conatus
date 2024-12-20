@@ -465,7 +465,9 @@ def is_json_serializable_type(type_hint: ParamType) -> tuple[bool, ParamType]:  
         return _is_json_serializable_type_handle_literal(args)
 
     # Handle Optional: we need to add None to the type hint
-    if origin is Optional:  # pyright: ignore[reportDeprecated]
+    # I have never see that happen though, so I think it's mostly for backward
+    # compatibility
+    if origin is Optional:  # pyright: ignore[reportDeprecated] # pragma: no cover
         return True, cast("type", is_json_serializable_type(args[0])[1]) | None
 
     # NOTE: NoneType is JSON-serializable, although it's not a type hint
