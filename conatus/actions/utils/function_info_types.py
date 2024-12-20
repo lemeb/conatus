@@ -10,7 +10,7 @@ from typing import (
 
 from pydantic._internal._model_construction import ModelMetaclass
 from pydantic.config import ConfigDict
-from pydantic.fields import Field
+from pydantic.fields import Field, FieldInfo
 from pydantic.main import BaseModel
 
 from conatus.actions.utils.type_hint_handling import (
@@ -23,6 +23,8 @@ from conatus.utils.printshop import blue, green, grey
 
 PRINT_TYPE_OF_TYPE = True
 
+# TODO(lemeb): Refactor all of this and clean up TypeOfType
+# CTUS-46
 # NOTE: We have this weird construct because, when we build the type-hinting
 # models, we want to think about types of types. Of course, we want to validate
 # values that can be inputs or outputs of the functions. These values have
@@ -447,5 +449,33 @@ class FunctionPydanticModels:
     """Pydantic models for the function info."""
 
     input_model: ModelMetaclass
+    """Pydantic model for the input of the function.
+
+    This model is used to perform type checking of the input parameters.
+    """
+
     output_model: ModelMetaclass | None
+    """Pydantic model for the output of the function.
+
+    This model is used to perform type checking of the output parameters.
+    """
+
     json_schema: ModelMetaclass
+    """Pydantic model for the JSON schema of the function.
+
+    The main difference with `input_model` is that this model is meant
+    to be regenerated at runtime depending on the runtime variables. It
+    is also used to generate the OpenAI JSON schema of the action.
+    """
+
+    all_fields: dict[str, tuple[type, FieldInfo]]
+    """All fields of the function.
+
+    The keys are the names of the fields, and the values are tuples of the type
+    of the field and the `FieldInfo` instance. We use this internally to
+    create the `input_model`.
+
+    This is mostly useful at agent runtime, when we can build a big Pydantic
+    model of all the parameters of all the actions, which we can then use
+    to check the compatibility of runtime variables.
+    """

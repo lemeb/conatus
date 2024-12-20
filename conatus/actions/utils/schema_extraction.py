@@ -525,12 +525,12 @@ def generate_pydantic_models(
         The Pydantic models representing the function's inputs.
     """
     # Start with parameters
-    to_pass_to_create_model: dict[str, tuple[type, FieldInfo]] = {}
+    all_fields: dict[str, tuple[type, FieldInfo]] = {}
     for name, param in function_info.parameters.items():
         desc: str = param.description or NO_DESC
         annotation = param.type_hint
         enhanced_annotation = get_enhanced_annotation(annotation, param.kind)
-        to_pass_to_create_model[name] = (
+        all_fields[name] = (
             cast("type", enhanced_annotation),
             cast(
                 "FieldInfo",
@@ -560,7 +560,7 @@ def generate_pydantic_models(
             f"{function_info.fn_name}InputModel",
             __config__=cfg_all_types,
             __doc__=function_info.description,
-            **to_pass_to_create_model,  # pyright: ignore[reportArgumentType]
+            **all_fields,  # pyright: ignore[reportArgumentType]
         ),
     )
 
@@ -574,4 +574,5 @@ def generate_pydantic_models(
         input_model=input_model,
         output_model=output_model,
         json_schema=json_schema,
+        all_fields=all_fields,
     )
