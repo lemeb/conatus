@@ -107,6 +107,7 @@ class ArgForPrint(BaseModel):
         name: The name of the argument.
         kind: The kind of the argument.
         default_value: The default value of the argument.
+        is_required: Whether the argument is required.
     """
 
     # Mandatory attributes
