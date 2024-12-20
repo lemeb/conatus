@@ -3,8 +3,8 @@
 from conatus.actions.exceptions import ActionWrongParamsError
 from conatus.actions.utils.function_info_types import (
     ParamKind,
-    ParamType,
 )
+from conatus.actions.utils.type_hint_handling import ParamType
 
 
 def validate_params(  # noqa: C901, PLR0912, PLR0915

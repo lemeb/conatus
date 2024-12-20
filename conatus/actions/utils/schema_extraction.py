@@ -30,13 +30,13 @@ from conatus.actions.utils.function_info_types import (
     ParamInfoFromDocstring,
     ParamInfoFromSignature,
     ParamKind,
-    ParamType,
     ReturnInfo,
     ReturnInfoFromDocstring,
     ReturnInfoFromSignature,
 )
 from conatus.actions.utils.type_hint_handling import (
     FunctionType,
+    ParamType,
     TypeOfType,
     generate_typehint_for_llm,
     get_annotation,

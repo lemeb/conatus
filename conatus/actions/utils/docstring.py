@@ -30,10 +30,10 @@ from conatus.actions.exceptions import DocstringParsingError
 from conatus.actions.utils.function_info_types import (
     FunctionInfoFromDocstring,
     ParamInfoFromDocstring,
-    ParamType,
     ReturnInfoFromDocstring,
 )
 from conatus.actions.utils.type_hint_handling import (
+    ParamType,
     get_annotation,
     get_default_value,
 )
