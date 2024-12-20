@@ -416,6 +416,7 @@ def cast_strict_prop(  # noqa: C901, PLR0911, PLR0912, PLR0915
         The OpenAI-compatible JSON schema and any errors.
     """
     errors: list[str] = []
+    msg: str = ""
     desc = jsc.description or NO_DESC
     if getattr(jsc, "default", None):
         desc += f" -- Default: {getattr(jsc, "default", None)}"
