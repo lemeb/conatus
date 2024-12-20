@@ -106,9 +106,8 @@ def test_simple_func_0() -> None:
     with pytest.raises(
         ActionWrongParamsError,
         match=(
-            "Too many positional arguments."
-            " We expected 0 to 2 positional arguments, but we got 3 positional "
-            "arguments."
+            r"Too many positional arguments. We expected 0 to 2 positional "
+            r"arguments, but we got 3 positional arguments."
         ),
     ):
         _ = check_params_of(simple_func_0, 1, 2, 3)
@@ -196,8 +195,8 @@ def test_func_5_e() -> None:
     with pytest.raises(
         ActionWrongParamsError,
         match=(
-            "Too many keyword arguments. We expected 0 keyword arguments,"
-            " but we got 2 keyword arguments."
+            r"Too many keyword arguments. We expected 0 keyword arguments,"
+            r" but we got 2 keyword arguments"
         ),
     ):
         _ = check_params_of(func_5, 1, 2, 4, 5, 6, 7, d=10, e=1999)
