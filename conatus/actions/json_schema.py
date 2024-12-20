@@ -116,6 +116,7 @@ class NullPydanticJSON(NoExtraBaseModel):
     title: str | None = None
     description: str | None = None
     type_: Literal["null"] = Field("null", alias="type")
+    default: None = None
 
 
 PropertyConstPydanticJSON = (
@@ -603,10 +604,13 @@ def cast_strict_mode(oai_jsc: OpenAIJSONSchema) -> OpenAIJSONStrictSchema:  # no
                 f"Description for parameter '{arg_name}': "
                 f"{arg_schema.description}"
             )
-            if defs[arg_schema_ref].description is None:
-                defs[arg_schema_ref].description = def_desc
+            if isinstance(defs[arg_schema_ref].description, str):
+                # NOTE: This awkward cast is here to make type-checking happy.
+                defs[arg_schema_ref].description = (
+                    str(defs[arg_schema_ref].description) + f" -- {def_desc}"
+                )
             else:
-                defs[arg_schema_ref].description += f" -- {def_desc}"
+                defs[arg_schema_ref].description = def_desc
             if not defs[arg_schema_ref].title:
                 defs[arg_schema_ref].title = arg_schema.title
     for def_key, def_ in defs.items():
