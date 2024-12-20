@@ -8,9 +8,8 @@ If that's not the case, you can install them with:
 import hashlib
 import re
 from dataclasses import dataclass
-from enum import StrEnum
 from pathlib import Path
-from typing import cast, override
+from typing import Literal, cast, override
 
 from bs4 import BeautifulSoup
 from bs4.element import ResultSet, Tag
@@ -126,16 +125,6 @@ class HTMLElements:
         return str(self.result_set[nth_element])[:500]
 
 
-class HTMLElementsAttributes(StrEnum):
-    """Select attributes of HTML elements."""
-
-    HREF = "href"
-    ID = "id"
-    NAME = "name"
-    TAG = "tag"
-    CLASS = "class"
-
-
 @action
 def html_find_all(
     html: HTML,
@@ -189,6 +178,9 @@ def html_find_all(
             criteria_dict[criterion_name] = re.compile(criterion)
     result_set = soup.find_all(attrs=criteria_dict)
     return HTMLElements(result_set=result_set)
+
+
+HTMLElementsAttributes = Literal["href", "id", "name", "tag", "class"]
 
 
 @action
