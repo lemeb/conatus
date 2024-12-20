@@ -250,7 +250,7 @@ def info_from_sig_simple_func_1() -> str:
 def function_info_simple_func_1() -> str:
     return (
         "Function info:\n- \x1b[92mName\x1b[0m: 'simple_func_1'\n- "
-        "\x1b[92mDescription\x1b[0m: 'Processes input data and returns"
+        "\x1b[92mDescription\x1b[0m: 'Processes input data and returns "
         "processed results.'\n  - \x1b[92mParameter required_pos\x1b[0m:\n    -"
         " \x1b[94mDescription\x1b[0m: Required input value (should be float"
         " but isn't typed)"
