@@ -202,7 +202,6 @@ def get_attributes_from_list(
         elements: The list of elements.
         attr: The attribute to get from the elements, among the following:
             "href", "id", "name", "tag", "class".
-        addtl_attrs: Additional attributes to get from the elements.
 
     Returns:
         The list of attributes from the elements.
