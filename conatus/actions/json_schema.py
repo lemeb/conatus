@@ -445,7 +445,7 @@ def cast_strict_prop(  # noqa: C901, PLR0911, PLR0912, PLR0915
             return AnyOfOpenAIStrictJSON(
                 anyOf=any_of,
                 title=jsc.title,
-                description=desc,
+                description=desc if desc != NO_DESC else None,
             ), errors
 
         case StringPydanticJSON():
@@ -458,7 +458,7 @@ def cast_strict_prop(  # noqa: C901, PLR0911, PLR0912, PLR0915
                 desc += f"{jsc.max_length or 'infinity'}"
             return StringOpenAIStrictJSON(
                 title=jsc.title,
-                description=desc,
+                description=desc if desc != NO_DESC else None,
                 enum=jsc.enum,
                 type="string" if jsc.default is None else ("string", "null"),
             ), errors
@@ -483,7 +483,7 @@ def cast_strict_prop(  # noqa: C901, PLR0911, PLR0912, PLR0915
                 properties = {}
             return ObjectOpenAIStrictJSON(
                 title=jsc.title,
-                description=desc,
+                description=desc if desc != NO_DESC else None,
                 type="object" if jsc.default is None else ("object", "null"),
                 properties=properties,
                 required=list(properties.keys()),
@@ -504,7 +504,7 @@ def cast_strict_prop(  # noqa: C901, PLR0911, PLR0912, PLR0915
             errors.extend(err_delta)
             return ArrayOpenAIStrictJSON(
                 title=jsc.title,
-                description=desc,
+                description=desc if desc != NO_DESC else None,
                 items=items,
                 type="array" if jsc.default is None else ("array", "null"),
             ), errors
@@ -524,7 +524,7 @@ def cast_strict_prop(  # noqa: C901, PLR0911, PLR0912, PLR0915
                 desc += f"{jsc.maximum or jsc.exclusive_maximum or 'infinity'}"
             return NumberOpenAIStrictJSON(
                 title=jsc.title,
-                description=desc,
+                description=desc if desc != NO_DESC else None,
                 enum=jsc.enum,
                 type="number" if jsc.default is None else ("number", "null"),
             ), errors
@@ -532,7 +532,7 @@ def cast_strict_prop(  # noqa: C901, PLR0911, PLR0912, PLR0915
         case BooleanPydanticJSON():
             return BooleanOpenAIStrictJSON(
                 title=jsc.title,
-                description=desc,
+                description=desc if desc != NO_DESC else None,
                 type="boolean" if jsc.default is None else ("boolean", "null"),
             ), errors
 
@@ -540,7 +540,7 @@ def cast_strict_prop(  # noqa: C901, PLR0911, PLR0912, PLR0915
         case NullPydanticJSON():  # pragma: no branch
             return NullOpenAIStrictJSON(
                 title=jsc.title,
-                description=desc,
+                description=desc if desc != NO_DESC else None,
                 type="null",
             ), errors
 
