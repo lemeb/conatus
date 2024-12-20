@@ -3,6 +3,7 @@
 from collections import OrderedDict
 from enum import StrEnum
 from inspect import Signature, signature
+from types import NoneType
 from typing import (
     TYPE_CHECKING,
     Any,
@@ -405,6 +406,8 @@ def get_enhanced_annotation(
 ) -> TypeOfType:
     """Take positional and keyword-only arguments into account.
 
+    We also swap `None` for `NoneType` for Pydantic compatibility.
+
     Args:
         annotation: The original annotation.
         kind: The kind of parameter.
@@ -420,6 +423,7 @@ def get_enhanced_annotation(
     if kind == ParamKind.VAR_KEYWORD:
         # NOTE: Ditto. See above.
         return dict[str, annotation]  # type: ignore[valid-type]
+    annotation = annotation if annotation is not None else NoneType
     return cast("type", annotation)
 
 
