@@ -7,6 +7,7 @@ from types import NoneType
 from typing import (
     TYPE_CHECKING,
     Any,
+    Union,
     cast,
     get_args,
     get_origin,
@@ -43,6 +44,9 @@ from conatus.actions.utils.type_hint_handling import (
     is_json_serializable_type,
 )
 from conatus.utils.common_types import cfg_all_types
+from conatus.utils.errors import (
+    NoCompatibleVariablesFoundForNonJSONSerializableError,
+)
 from conatus.utils.logger import logger
 
 if TYPE_CHECKING:
@@ -469,37 +473,54 @@ def generate_pydantic_json_schema_model(
             th_llm = param.type_hint_for_llm
         desc = f"(type: {th_llm}) {desc}"
         default_value = param.default_value
+
+        annotation_lst: list[StrEnum | TypeOfType] = []
+
+        # Allow for variables to be passed by values if available
         if param.is_json_serializable:
             annotation = param.json_serializable_subtype
-            enhanced_annotation = get_enhanced_annotation(
+            json_ser_enhanced_annotation = get_enhanced_annotation(
                 annotation,
                 param.kind,
             )
-        # Substitute non-JSON-serializable types with string enums
-        else:
-            enum_name = f"{name}_possible_variables"
+            annotation_lst.append(json_ser_enhanced_annotation)
+
+        # Allow for variables to be passed by reference if available
+        # If we generate the model for testing, or at action creation,
+        # we don't have the compatible variables yet and replace them with
+        # a test variable.
+        if (compatible_variables is None) or (name in compatible_variables):
             variables = (
-                compatible_variables[name]
-                if compatible_variables
-                else ["test_var0"]
+                ["test_var0"]
+                if (compatible_variables is None)
+                else compatible_variables[name]
             )
-            var_enum = StrEnum(enum_name, variables)  # type: ignore[misc]
-            enhanced_annotation = var_enum
-            desc += (
-                " -- INTERNAL NOTE: You are passing a variable by reference."
-                "You MUST pass a string that matches the name of the variable."
-                f" The variable is of type '{param.type_hint_for_llm}'"
-                " For your convenience, we have filtered compatible variables."
-                f" Choose among the following: {variables}"
+            formatted_variables = [f"<<var:{var}>>" for var in variables]
+            enum_name = f"{name}_possible_variables"
+            var_enum = StrEnum(enum_name, formatted_variables)  # type: ignore[misc]
+            var_enum.__doc__ = (
+                f" You can pass '{name}' by reference"
+                r" with a formatted reference '<<var:{name}>>'"
+                f" to a variable compatible with type "
+                f"'{param.type_hint_for_llm}' among {variables}"
             )
-            default_value = str(default_value) if default_value else None
+            annotation_lst.append(var_enum)
+
+        if len(annotation_lst) == 0:
+            msg = (
+                f"Parameter {name} is not JSON serializable,"
+                " and no compatible variables were found."
+                " If you are calling this function directly, it means"
+                " you need to flesh out your compatible variables"
+                " for this parameter."
+                " If you are calling this function indirectly,"
+                " please report this bug."
+            )
+            raise NoCompatibleVariablesFoundForNonJSONSerializableError(msg)
 
         to_pass_to_create_model[name] = (
-            cast("type", enhanced_annotation),
-            cast(
-                "FieldInfo",
-                Field(default_value, description=desc),
-            ),
+            cast("type", Union[*annotation_lst]),  # pyright: ignore[reportInvalidTypeForm]
+            cast("FieldInfo", Field(default_value, description=desc)),
         )
     return cast(
         "ModelMetaclass",
