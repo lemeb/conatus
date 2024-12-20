@@ -303,6 +303,7 @@ def test_action_with_tuple_arg_can_do_strict() -> None:
             Returns:
                 The same tuple
             """
+            _ = self
             return x
 
     assert ActionWithTupleArg.strict_mode is True
@@ -313,15 +314,16 @@ def test_action_with_generic_list_no_strict() -> None:
         """Action with generic list."""
 
         @action_function
-        def action_with_generic_list(self, x: list) -> list[int]:
+        def action_with_generic_list(self, x: list) -> list[int]:  # type: ignore[type-arg] # pyright: ignore[reportMissingTypeArgument, reportUnknownParameterType]
             """Action with generic list.
 
             Args:
-                x: A list of integers
+                x: A list of integers, or maybe not.
 
             Returns:
-                The same list
+                A different list
             """
-            return x
+            _ = x, self  # pyright: ignore[reportUnknownVariableType]
+            return [1, 2]
 
     assert ActionWithGenericList.strict_mode is False
