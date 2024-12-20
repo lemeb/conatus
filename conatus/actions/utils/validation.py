@@ -24,7 +24,6 @@ def validate_params(  # noqa: C901, PLR0912, PLR0915
 
     Raises:
         ActionWrongParamsError: If the parameters are not valid.
-        ValueError: If the parameter kind is not valid.
     """
     pos_par_i = 0  # Number of positional parameters processed so far
     kw_par_i = 0  # Number of keyword parameters processed so far
