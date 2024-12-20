@@ -21,6 +21,8 @@ non_strict_functions = [
     "ambiguous_none",
     "update_user_settings",
     "write_nested_untyped_product_to_db",
+    "draw_shapes",
+    "function_with_generic_dict",
 ]
 
 all_functions_copy = all_functions.copy()  # pyright: ignore[reportUnknownVariableType]

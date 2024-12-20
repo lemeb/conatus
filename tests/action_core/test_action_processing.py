@@ -39,6 +39,7 @@ from tests.fixtures.raw_functions import (
     draw_shapes,
     empty_fn,
     function_with_fake_tuple_return,
+    function_with_not_json_serializable_dict,
     function_with_other_tuple_return,
     function_with_tuple_return,
     get_default_config,
@@ -63,6 +64,7 @@ from tests.fixtures.raw_functions import (
     validation_draw_shapes,
     validation_empty_fn,
     validation_function_with_fake_tuple_return,
+    validation_function_with_not_json_serializable_dict,
     validation_function_with_other_tuple_return,
     validation_function_with_tuple_arg,
     validation_function_with_tuple_return,
@@ -115,6 +117,10 @@ test_cases = [
         validation_function_with_fake_tuple_return,
     ),
     (FunctionWithTupleArg.process_data, validation_function_with_tuple_arg),
+    (
+        function_with_not_json_serializable_dict,
+        validation_function_with_not_json_serializable_dict,
+    ),
 ]
 
 function_info_sigs = [

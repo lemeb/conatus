@@ -17,6 +17,7 @@ from typing import (
     Generic,
     Literal,
     NotRequired,
+    Optional,
     Protocol,
     Required,
     TypedDict,
@@ -2618,6 +2619,124 @@ validation_function_with_tuple_arg = OrderedDict(
 )
 
 
+def function_with_generic_dict(x: dict[str, Any]) -> None:
+    """Function with generic dict.
+
+    Args:
+        x: Generic dict
+    """
+
+
+class NotJSONSerializable(TypedDict):
+    x: int
+    y: pd.DataFrame
+
+
+def function_with_not_json_serializable_dict(
+    x: NotJSONSerializable,
+    y: Final[NotJSONSerializable],  # type: ignore[valid-type]
+    z: NotJSONSerializable | None,
+) -> None:
+    """Function with not JSON-serializable dict.
+
+    Args:
+        x: Not JSON-serializable dict
+        y: Not JSON-serializable dict
+        z: Optional[Not JSON-serializable dict]
+    """
+
+
+validation_function_with_not_json_serializable_dict = OrderedDict(
+    function_info_from_sig=FunctionInfoFromSignature(
+        parameters=OrderedDict(
+            x=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=NotJSONSerializable,
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            y=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=Final[NotJSONSerializable],
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+            z=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=Optional[NotJSONSerializable],  # noqa: UP007
+                description=None,
+                default_value=...,
+                is_required=True,
+            ),
+        ),
+        returns=ReturnInfoFromSignature(
+            raw_type_hint=None,
+            description=None,
+        ),
+    ),
+    function_info_from_ds=FunctionInfoFromDocstring(
+        description="Function with not JSON-serializable dict.",
+        parameters=OrderedDict(
+            x=ParamInfoFromDocstring(
+                raw_type_hint=NotJSONSerializable,
+                description="Not JSON-serializable dict",
+                default_value=...,
+            ),
+            y=ParamInfoFromDocstring(
+                raw_type_hint=Final[NotJSONSerializable],
+                description="Not JSON-serializable dict",
+                default_value=...,
+            ),
+            z=ParamInfoFromDocstring(
+                raw_type_hint=Optional[NotJSONSerializable],  # noqa: UP007
+                description="Optional[Not JSON-serializable dict]",
+                default_value=...,
+            ),
+        ),
+        returns=[],
+    ),
+    function_info=FunctionInfo(
+        fn_name="function_with_not_json_serializable_dict",
+        description="Function with not JSON-serializable dict.",
+        parameters=OrderedDict(
+            x=ParamInfo(
+                type_hint=NotJSONSerializable,
+                type_hint_for_llm="tests.fixtures.raw_functions.NotJSONSerializable",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description="Not JSON-serializable dict",
+                default_value=...,
+                is_required=True,
+            ),
+            y=ParamInfo(
+                type_hint=Final[NotJSONSerializable],
+                type_hint_for_llm="Final[tests.fixtures.raw_functions.NotJSONSerializable]",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description="Not JSON-serializable dict",
+                default_value=...,
+                is_required=True,
+            ),
+            z=ParamInfo(
+                type_hint=Optional[NotJSONSerializable],  # noqa: UP007
+                type_hint_for_llm=(
+                    "tests.fixtures.raw_functions.NotJSONSerializable | None"
+                ),
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description="Optional[Not JSON-serializable dict]",
+                default_value=...,
+                is_required=True,
+            ),
+        ),
+        returns=ReturnInfo(
+            type_hint=None,
+            type_hint_for_llm="None",
+            description=None,
+        ),
+    ),
+)
+
+
 all_functions = [
     simple_func_0,
     calculate_score,
@@ -2645,6 +2764,8 @@ all_functions = [
     function_with_tuple_return,
     function_with_other_tuple_return,
     function_with_fake_tuple_return,
+    function_with_generic_dict,
+    function_with_not_json_serializable_dict,
 ]
 
 # TODO(lemeb): More test cases, including:
