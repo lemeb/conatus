@@ -66,12 +66,19 @@ class SimpleBrowser:
 
         Args:
             url: The URL to go to.
+
+        Returns:
+            The current instance.
         """
         self.b.current_page.goto(url)
         return self
 
     def close(self) -> Self:
-        """Close the browser."""
+        """Close the browser.
+
+        Returns:
+            The current instance.
+        """
         self.b.close()
         return self
 
