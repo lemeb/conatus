@@ -2880,6 +2880,71 @@ validation_function_with_not_json_serializable_dict = OrderedDict(
 )
 
 
+def function_with_datetime_arg(x: datetime.datetime) -> None:
+    """Function with datetime argument.
+
+    Args:
+        x: A datetime object
+    """
+
+
+validation_function_with_datetime_arg = OrderedDict(
+    function_info_from_sig=FunctionInfoFromSignature(
+        parameters=OrderedDict(
+            x=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=datetime.datetime,
+                description=None,
+                default_value=...,
+                is_required=True,
+                is_json_serializable=True,
+                json_serializable_subtype=datetime.datetime,
+            ),
+        ),
+        returns=ReturnInfoFromSignature(
+            raw_type_hint=None,
+            description=None,
+        ),
+    ),
+    function_info_from_ds=FunctionInfoFromDocstring(
+        description="Function with datetime argument.",
+        parameters=OrderedDict(
+            x=ParamInfoFromDocstring(
+                raw_type_hint=datetime.datetime,
+                description="A datetime object",
+                default_value=...,
+            ),
+        ),
+        returns=[],
+    ),
+    function_info=FunctionInfo(
+        fn_name="function_with_datetime_arg",
+        description="Function with datetime argument.",
+        parameters=OrderedDict(
+            x=ParamInfo(
+                type_hint=datetime.datetime,
+                type_hint_for_llm="datetime.datetime",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description="A datetime object",
+                default_value=...,
+                is_required=True,
+                is_json_serializable=True,
+                json_serializable_subtype=datetime.datetime,
+            ),
+        ),
+        returns=ReturnInfo(
+            type_hint=None,
+            type_hint_for_llm="None",
+            description=None,
+        ),
+    ),
+)
+
+
+def simple_untyped_func(x):  # noqa:  ANN001, ANN201
+    pass
+
+
 all_functions = [
     simple_func_0,
     calculate_score,
@@ -2909,6 +2974,8 @@ all_functions = [
     function_with_fake_tuple_return,
     function_with_generic_dict,
     function_with_not_json_serializable_dict,
+    function_with_datetime_arg,
+    simple_untyped_func,
 ]
 
 # TODO(lemeb): More test cases, including:

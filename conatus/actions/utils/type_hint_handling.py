@@ -4,6 +4,7 @@ We do so here partially for type-checking, since so many values are
 `Any` or `Unknown`.
 """
 
+import datetime
 import inspect
 import logging
 from collections.abc import Callable as ABCCallable
@@ -242,7 +243,15 @@ def get_description_from_typehint(
 
 
 # Base JSON-compatible scalar types
-json_scalars = {int, float, str, bool, type(None)}
+json_scalars = {
+    int,
+    float,
+    str,
+    bool,
+    type(None),
+    datetime.datetime,
+    datetime.date,
+}
 
 
 def _is_json_serializable_type_handle_dataclass(
