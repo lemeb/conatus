@@ -4,9 +4,12 @@ from collections.abc import Callable
 
 import pytest
 
-from conatus.actions.action import action
+from conatus.actions.action import Action, action, action_function
 from conatus.actions.exceptions import OpenAIStrictCastError
 from conatus.actions.json_schema import generate_openai_json_schema
+from conatus.actions.utils.schema_extraction import (
+    generate_pydantic_json_schema_model,
+)
 from tests.fixtures.raw_functions import (
     all_functions,  # pyright: ignore[reportUnknownVariableType]
     process_record,
@@ -72,3 +75,34 @@ def test_openai_schema_thru_property(fn: Callable[..., object | None]) -> None:
     a = action(fn)
     tool_res = a.openai_schema
     assert type(tool_res) is dict
+
+
+def test_openai_schema_fails_with_simple_func_and_no_vars() -> None:
+    class ActionWithGenericList(Action):
+        """Action with generic list."""
+
+        @action_function
+        def action_with_generic_list(self, x: list) -> list[int]:  # type: ignore[type-arg] # pyright: ignore[reportMissingTypeArgument, reportUnknownParameterType] # pragma: no cover
+            """Action with generic list.
+
+            Args:
+                x: A list of integers, or maybe not.
+
+            Returns:
+                A different list
+            """
+            _ = x, self  # pyright: ignore[reportUnknownVariableType]
+            return [1, 2]
+
+    assert ActionWithGenericList.strict_mode is False
+
+    new_model = generate_pydantic_json_schema_model(
+        ActionWithGenericList._function_info, compatible_variables={}
+    )
+    with pytest.raises(
+        OpenAIStrictCastError, match="Incorrect schema for strict mode"
+    ):
+        _ = generate_openai_json_schema(
+            new_model,  # pyright: ignore[reportPrivateUsage]
+            strict_mode=True,
+        )

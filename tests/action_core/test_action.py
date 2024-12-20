@@ -341,14 +341,8 @@ def test_action_execute_with_wrong_args() -> None:
 
 
 def test_typed_action_execute_with_wrong_args() -> None:
-    @action
-    def add_two_numbers_and_two_as_well(
-        a: int, b: int
-    ) -> int:  # pragma: no cover
-        return a + b + 2
-
     with pytest.raises(
         ActionParamValidationError,
         match="Pydantic rejected the input arguments",
     ):
-        add_two_numbers_and_two_as_well(1, "Hello")  # pyright: ignore[reportArgumentType]
+        ActionTest2(2, 2)

@@ -244,6 +244,18 @@ def test_func_7_b() -> None:
     }
 
 
+def func_8(a: int, b: int, /, d: int = 1000) -> None:
+    _ = a, b, d
+
+
+def test_func_8_a() -> None:
+    assert check_params_of(func_8, 1, 2, d=10) == {
+        "a": 1,
+        "b": 2,
+        "d": 10,
+    }
+
+
 def test_advanced_params_2() -> None:
     assert check_params_of(
         advanced_params, 20, 40, 60, 2, 3, 4, 5, 6, 7, h=0, k=1

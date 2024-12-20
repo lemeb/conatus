@@ -38,6 +38,7 @@ from tests.fixtures.raw_functions import (
     create_product,
     draw_shapes,
     empty_fn,
+    fn_with_enum_arg,
     function_with_datetime_arg,
     function_with_fake_tuple_return,
     function_with_not_json_serializable_dict,
@@ -64,6 +65,7 @@ from tests.fixtures.raw_functions import (
     validation_create_product,
     validation_draw_shapes,
     validation_empty_fn,
+    validation_fn_with_enum_arg,
     validation_function_with_datetime_arg,
     validation_function_with_fake_tuple_return,
     validation_function_with_not_json_serializable_dict,
@@ -124,6 +126,7 @@ test_cases = [
         validation_function_with_not_json_serializable_dict,
     ),
     (function_with_datetime_arg, validation_function_with_datetime_arg),
+    (fn_with_enum_arg, validation_fn_with_enum_arg),
 ]
 
 function_info_sigs = [

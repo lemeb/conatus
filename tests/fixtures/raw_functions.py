@@ -6,7 +6,7 @@ import datetime
 from collections import OrderedDict
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from enum import Enum, auto
+from enum import Enum, StrEnum, auto
 from functools import partial
 from typing import (
     Annotated,
@@ -2945,6 +2945,62 @@ def simple_untyped_func(x):  # noqa:  ANN001, ANN201
     pass
 
 
+class AStringEnum(StrEnum):
+    A = "a"
+    B = "b"
+
+
+def fn_with_enum_arg(x: AStringEnum) -> None:
+    """Function with enum argument."""
+
+
+validation_fn_with_enum_arg = OrderedDict(
+    function_info_from_sig=FunctionInfoFromSignature(
+        parameters=OrderedDict(
+            x=ParamInfoFromSignature(
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                raw_type_hint=AStringEnum,
+                description=None,
+                default_value=...,
+                is_required=True,
+                is_json_serializable=True,
+                json_serializable_subtype=AStringEnum,
+            ),
+        ),
+        returns=ReturnInfoFromSignature(
+            raw_type_hint=None,
+            description=None,
+        ),
+    ),
+    function_info_from_ds=FunctionInfoFromDocstring(
+        description="Function with enum argument.",
+        parameters=OrderedDict(),
+        returns=[],
+    ),
+    function_info=FunctionInfo(
+        fn_name="fn_with_enum_arg",
+        description="Function with enum argument.",
+        parameters=OrderedDict(
+            x=ParamInfo(
+                type_hint=AStringEnum,
+                type_hint_for_llm="<enum 'AStringEnum'>",
+                kind=ParamKind.POSITIONAL_OR_KEYWORD,
+                description=None,
+                default_value=...,
+                is_required=True,
+                is_json_serializable=True,
+                json_serializable_subtype=AStringEnum,
+            ),
+        ),
+        returns=ReturnInfo(
+            type_hint=None,
+            type_hint_for_llm="None",
+            description=None,
+        ),
+    ),
+)
+
+
 all_functions = [
     simple_func_0,
     calculate_score,
@@ -2976,6 +3032,7 @@ all_functions = [
     function_with_not_json_serializable_dict,
     function_with_datetime_arg,
     simple_untyped_func,
+    fn_with_enum_arg,
 ]
 
 # TODO(lemeb): More test cases, including:
