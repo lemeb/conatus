@@ -97,12 +97,13 @@ def test_openai_schema_fails_with_simple_func_and_no_vars() -> None:
     assert ActionWithGenericList.strict_mode is False
 
     new_model = generate_pydantic_json_schema_model(
-        ActionWithGenericList._function_info, compatible_variables={}
+        ActionWithGenericList._function_info,  # pyright: ignore[reportPrivateUsage]
+        compatible_variables={},
     )
     with pytest.raises(
         OpenAIStrictCastError, match="Incorrect schema for strict mode"
     ):
         _ = generate_openai_json_schema(
-            new_model,  # pyright: ignore[reportPrivateUsage]
+            new_model,
             strict_mode=True,
         )

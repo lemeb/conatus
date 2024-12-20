@@ -2941,7 +2941,7 @@ validation_function_with_datetime_arg = OrderedDict(
 )
 
 
-def simple_untyped_func(x):  # noqa:  ANN001, ANN201
+def simple_untyped_func(x):  # type: ignore[no-untyped-def]  # noqa:  ANN001, ANN201
     pass
 
 

@@ -337,7 +337,7 @@ def test_action_execute_with_wrong_args() -> None:
         ActionParamValidationError,
         match="Pydantic rejected the input arguments",
     ):
-        ActionTest0("Hello", 2)
+        _ = ActionTest0("Hello", 2)
 
 
 def test_typed_action_execute_with_wrong_args() -> None:
@@ -345,4 +345,4 @@ def test_typed_action_execute_with_wrong_args() -> None:
         ActionParamValidationError,
         match="Pydantic rejected the input arguments",
     ):
-        ActionTest2(2, 2)
+        _ = ActionTest2(2, 2)
