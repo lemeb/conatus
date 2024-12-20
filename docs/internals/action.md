@@ -7,8 +7,10 @@ Why are `Action`s different than their equivalents in LangChain / Autogen?
 1. Allow arbitrary types: it doesn't need to be JSON-serializable, because we
    allow passing variables by reference
 2. Action transparency: you can use it like any other traditional function.
-3. Allow access to runtime: you can modify the state and context etc.
-4. Building blocks of a DSL, essentially
+3. BYOF: Bring your own function.
+4. Allow access to runtime: you can modify the state and context etc.
+5. Building blocks of a DSL, essentially
+6. Type checking!
 
 ## Vocabulary 🪫
 
@@ -96,9 +98,8 @@ We do a few checks on action functions :
 
 ## Schema extraction ✅
 
-One of the core features of `Action` is the ability to extract a schema from the
-function signature and docstring. This schema is used to validate the inputs and
-outputs of the function.
+Like other libraries, we need to extract the schema of the function before we
+can pass it to the LLM.
 
 The schema extraction process is done in three steps:
 
@@ -116,7 +117,8 @@ Some notes on how we parse the function signature:
     the annotation and default value if we find any.
   - If a parameter has no type hint, we will infer that the type is `Any`.
   - We determine whether the type hint indicates a JSON-serializable value with
-    [`is_json_serializable_type`](../api/action_utils.md#conatus.actions.utils.type_hint_handling.is_json_serializable_type).
+    [`is_json_serializable_type`](../api/action_utils.md#conatus.actions.utils.type_hint_handling.is_json_serializable_type)
+    . (See below for more information.)
   - If the parameter has a default value, we will infer that the argument is not
     required.
   - If the parameter has no default value, we will infer that the argument is
@@ -368,6 +370,76 @@ print(complicated_function._function_info.parameters["x"].type_hint_for_llm)
 # 'dict[str, list] | list'
 ```
 
-### Converting to OpenAI's strict JSON Schema format 🪫
+## Converting to OpenAI's strict JSON Schema format 🪫
 
 TODO
+
+### What is a JSON-serializable type? 🪫
+
+One of the core distinguishing features of `Action` is that it allows you to
+use any arbitrary type as a parameter or return value. This is in contrast to
+libraries like LangChain or Autogen, which require that all types be JSON-
+serializable.
+
+We do this because we can pass variables by reference. In this case, LLMs can
+call actions without specifying the exact convent of the variable, but just
+passing the name of a variable of a compatible type. (We'll see how we detect
+compatible types in the [next section](./action.md#type-checking).)
+
+To do this, we need to know **whether a type hint is JSON-serializable**.
+
+This is a little more complex than it seems. Consider the following type hints:
+
+```python
+from typing import Annotated, Optional, Union
+import pandas as pd
+
+# This is always JSON-serializable
+a: int | str
+
+# This never will be JSON-serializable
+b: pd.Series | pd.DataFrame
+
+# This is partially JSON-serializable
+c: list[pd.Series | list[int]] # list[int] is JSON-serializable
+```
+
+In the first case, **the type hint is always JSON-serializable**. This means that
+the LLM can represent the parameter `a` as an integer or a string. It can create
+these values "on the fly" if it wants; in fact, that is the only way that
+traditional AI agents libraries can call functions. But it can also pass a
+variable by reference as well, if we find a variable of the correct type. In
+other words, we tell the LLM that it can represent `a` in three different ways:
+an integer, a string, or as a reference to a variable of type `int` or `str`
+(which is itself a string).
+
+In the second case, **the type hint is never JSON-serializable**. This means that
+the LLM can only pass a variable by reference. If an `Action` requires a
+parameter like `b`, we only expose it to the LLM if we find a variable of the
+correct type in the runtime.
+
+The third case is trickier: **the type hint is JSON-serializable, but only
+partially**. If we take `c` as an example, the LLM can represent it as a list of
+list of integers (which it can always do), or as a reference to a variable of
+type `list[pd.Series | list[int]]`. This means that if we have a compatible
+variable in the runtime, we expose the `Action` to the LLM and allow it
+to represent the parameter in both ways. But if we don't have a compatible
+variable, we can expose the action, but only allow the LLM to represent the
+parameter as a list of list of integers.
+
+This is why we need **two pieces of information**:
+
+1. Whether the LLM can ever represent the parameter in a JSON-serializable way,
+   since it will tell us whether we can expose the action to the LLM even if we
+   don't have a compatible variable in the runtime.
+2. What is the JSON-serializable subtype, since it will tell us how the LLM can
+   represent the parameter if it doesn't have a compatible variable in the
+   runtime. If the type hint is always JSON-serializable, this subtype will be
+   the type hint itself.
+
+In [`ParamInfoFromSignature`](../api/action_utils.md#conatus.actions.utils.function_info_types.ParamInfoFromSignature)
+and [`ParamInfo`](../api/action_utils.md#conatus.actions.utils.function_info_types.ParamInfo),
+we store these two pieces of information in the `is_json_serializable` and
+`json_serializable_subtype` attributes, respectively.
+
+## Type checking 🪫
