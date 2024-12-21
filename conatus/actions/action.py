@@ -23,7 +23,6 @@
 # CTUS-35
 
 import copy
-import inspect
 import re
 from typing import (  # noqa: UP035
     Any,
@@ -54,7 +53,6 @@ from conatus.actions.utils.function_info_types import (
     FunctionInfo,
     FunctionPydanticModels,
 )
-from conatus.actions.utils.misc import detect_deepcopy
 from conatus.actions.utils.schema_extraction import (
     extract_function_info,
     generate_pydantic_models,
@@ -601,6 +599,24 @@ class Action(
     """
     strict_mode: bool  # pyright: ignore[reportUninitializedInstanceVariable]
 
+    def __deepcopy__(self: X, memo: dict[int, Any]) -> X:
+        """Deepcopy the action.
+
+        This method is called when a deep copy of the action is made.
+
+        Args:
+            memo: The memo dictionary.
+
+        Returns:
+            The deep copy of the action.
+        """
+        cls = self.__class__  # Extract the class of the object
+        result = cls.__new__(cls, direct_execute=False)
+        memo[id(self)] = result
+        for k, v in self.__dict__.items():
+            setattr(result, k, copy.deepcopy(v, memo))
+        return result
+
     def _check_params(
         self, *args: ParamType, **kwargs: ParamType
     ) -> dict[str, ParamType | list[ParamType] | dict[str, ParamType]]:
@@ -699,9 +715,8 @@ class Action(
         """
         # Equivalent to calling `object.__new__(cls)`
         instance = super().__new__(cls)
-        is_deepcopy = detect_deepcopy(inspect.stack())
         instance.__init__(*args, **kwargs)  # type: ignore[misc]
-        if direct_execute and not is_deepcopy:
+        if direct_execute:
             return cls._action_function_wrapper(instance, *args, **kwargs)  # pyright: ignore[reportAny]
         return instance
 
@@ -898,10 +913,9 @@ class TypedAction(Action, Generic[Ps, R]):
             The result of the action function if `direct_execute` is True, or
             the instance itself otherwise.
         """
-        is_deepcopy = detect_deepcopy(inspect.stack())
         instance = super(Action, cls).__new__(cls)
         instance.__init__()  # type: ignore[misc]
-        if kwargs.get("direct_execute", True) and not is_deepcopy:
+        if kwargs.get("direct_execute", True):
             kwargs.pop("direct_execute", None)
             return instance._action_function_wrapper(*args, **kwargs)  # noqa: SLF001  #pyright: ignore[reportAny]
         return instance
