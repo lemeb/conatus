@@ -599,7 +599,7 @@ class Action(
     """
     strict_mode: bool  # pyright: ignore[reportUninitializedInstanceVariable]
 
-    def __deepcopy__(self: X, memo: dict[int, Any]) -> X:
+    def __deepcopy__(self: X, memo: dict[int, "Action"]) -> X:
         """Deepcopy the action.
 
         This method is called when a deep copy of the action is made.
@@ -613,8 +613,8 @@ class Action(
         cls = self.__class__  # Extract the class of the object
         result = cls.__new__(cls, direct_execute=False)
         memo[id(self)] = result
-        for k, v in self.__dict__.items():
-            setattr(result, k, copy.deepcopy(v, memo))
+        for k, v in self.__dict__.items():  # pyright: ignore[reportAny]
+            setattr(result, k, copy.deepcopy(v, memo))  # pyright: ignore[reportAny]
         return result
 
     def _check_params(
