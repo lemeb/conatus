@@ -25,3 +25,9 @@ class IgnoreExtraBaseModel(BaseModel):
     """Base model that ignores extra fields."""
 
     model_config = ConfigDict(extra="ignore")  # pyright: ignore[reportUnannotatedClassAttribute]
+
+
+class FrozenArbitraryBaseModel(BaseModel):
+    """Base model that is frozen and allows arbitrary types."""
+
+    model_config = ConfigDict(frozen=True, arbitrary_types_allowed=True)  # pyright: ignore[reportUnannotatedClassAttribute]
