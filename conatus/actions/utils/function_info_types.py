@@ -102,7 +102,7 @@ def add_indentation(text: str, indentation: int) -> str:
 
 
 class ArgForPrint(BaseModel):
-    """Argument for pretty printing.
+    """Argument for pretty printing (works for both parameters and returns).
 
     Attributes:
         type_hint: The type hint of the argument.
@@ -132,51 +132,66 @@ class ArgForPrint(BaseModel):
     # Flags
     from_signature: bool = False
 
-    @override
-    def __str__(self) -> str:
+    def pretty_print(self, *, colors: bool = True) -> str:
+        """Returns the pretty print string of the argument.
+
+        Args:
+            colors: Whether to use colors in the output. Defaults to True.
+
+        Returns:
+            The pretty print of the argument.
+        """
         repr_str: str = ""
         json_ok = ""
         if self.name:
-            repr_str += f"- {blue('Name')}: {self.name}\n"
+            repr_str += f"- {blue('Name', colors=colors)}: {self.name}\n"
 
         if self.is_json_serializable is not None:
             json_ok = " " + (
-                ("(" + green("JSON OK") + ")")
+                ("(" + green("JSON OK", colors=colors) + ")")
                 if self.is_json_serializable
-                else ("(" + grey("Not JSON OK") + ")")
+                else ("(" + grey("Not JSON OK", colors=colors) + ")")
             )
         if self.json_serializable_subtype != ...:
             json_ok += grey(
                 f"\n-- JSON-serializable subtype: "
-                f"{self.json_serializable_subtype}"
+                f"{self.json_serializable_subtype}",
+                colors=colors,
             )
 
-        desc = self.description or grey("<No description>")
+        desc = self.description or grey("<No description>", colors=colors)
         fa = " (if in Annotated)" if self.from_signature else ""
-        repr_str += f"- {blue('Description' + fa)}: {desc}\n"
+        repr_str += f"- {blue('Description' + fa, colors=colors)}: {desc}\n"
         th = cast("type", self.type_hint)
         type_hint, type_type_hint = str(th), str(type(th))
-        repr_str += f"- {blue('Type hint')}: {type_hint}{json_ok}\n"
+        repr_str += f"- {blue('Type hint', colors=colors)}: "
+        repr_str += f"{type_hint}{json_ok}\n"
         repr_str += (
-            grey(f"-- Type of type hint: {type_type_hint}") + "\n"
+            grey(f"-- Type of type hint: {type_type_hint}", colors=colors)
+            + "\n"
             if PRINT_TYPE_OF_TYPE
             else ""
         )
 
         if self.type_hint_for_llm:
             repr_str += (
-                f"- {blue('Type hint shown to the LLM')}: "
+                f"- {blue('Type hint shown to the LLM', colors=colors)}: "
                 f"'{ self.type_hint_for_llm }'\n"
             )
         if self.is_required is not None:
-            repr_str += f"- {blue('Required')}: {self.is_required}\n"
+            repr_str += f"- {blue('Required', colors=colors)}:"
+            repr_str += f" {self.is_required}\n"
         if self.kind:
-            repr_str += f"- {blue('Kind of parameter')}: {self.kind}\n"
+            repr_str += f"- {blue('Kind of parameter', colors=colors)}: "
+            repr_str += f"{self.kind}\n"
         if dv := self.default_value:
             default_value = (
-                str(dv) if dv != Ellipsis else grey("<No default value>")
+                str(dv)
+                if dv != Ellipsis
+                else grey("<No default value>", colors=colors)
             )
-            repr_str += f"- {blue('Default value')}: {default_value}\n"
+            repr_str += f"- {blue('Default value', colors=colors)}: "
+            repr_str += f"{default_value}\n"
         return repr_str
 
 
@@ -193,15 +208,24 @@ class ParamInfoFromDocstring(BaseModel):
     description: str | None
     default_value: ParamType | None
 
+    def pretty_print(self, *, colors: bool = True) -> str:
+        """Returns the pretty print string of the parameter.
+
+        Args:
+            colors: Whether to use colors in the output. Defaults to True.
+
+        Returns:
+            The pretty print of the parameter.
+        """
+        return ArgForPrint(
+            type_hint=self.raw_type_hint,
+            description=self.description,
+            default_value=self.default_value,
+        ).pretty_print(colors=colors)
+
     @override
     def __str__(self) -> str:
-        return str(
-            ArgForPrint(
-                type_hint=self.raw_type_hint,
-                description=self.description,
-                default_value=self.default_value,
-            )
-        )
+        return self.pretty_print(colors=False)
 
 
 class ReturnInfoFromDocstring(BaseModel):
@@ -217,15 +241,24 @@ class ReturnInfoFromDocstring(BaseModel):
     raw_type_hint: str | ParamType
     description: str | None
 
+    def pretty_print(self, *, colors: bool = True) -> str:
+        """Returns the pretty print string of the return parameter.
+
+        Args:
+            colors: Whether to use colors in the output. Defaults to True.
+
+        Returns:
+            The pretty print of the return parameter.
+        """
+        return ArgForPrint(
+            name=self.name,
+            type_hint=self.raw_type_hint,
+            description=self.description,
+        ).pretty_print(colors=colors)
+
     @override
     def __str__(self) -> str:
-        return str(
-            ArgForPrint(
-                name=self.name,
-                type_hint=self.raw_type_hint,
-                description=self.description,
-            )
-        )
+        return self.pretty_print(colors=False)
 
 
 class FunctionInfoFromDocstring(ArbitraryBaseModel):
@@ -241,20 +274,37 @@ class FunctionInfoFromDocstring(ArbitraryBaseModel):
     parameters: OrderedDict[str, ParamInfoFromDocstring]
     returns: list[ReturnInfoFromDocstring]
 
-    @override
-    def __str__(self) -> str:
+    def pretty_print(self, *, colors: bool = True) -> str:
+        """Returns the pretty print string of the function info.
+
+        Args:
+            colors: Whether to use colors in the output.
+
+        Returns:
+            The pretty print of the function info.
+        """
         repr_str = "Function info (inferred from docstring):\n"
         if len(self.parameters) == 0:
-            repr_str += grey("  - No parameter information\n")
+            repr_str += grey("  - No parameter information\n", colors=colors)
         for param_name, param_info in self.parameters.items():
-            repr_str += f"  - {green('Parameter ' + param_name)}:\n"
-            repr_str += add_indentation(param_info.__str__(), 4)
+            repr_str += (
+                f"  - {green('Parameter ' + param_name, colors=colors)}:\n"
+            )
+            repr_str += add_indentation(
+                param_info.pretty_print(colors=colors), 4
+            )
         if len(self.returns) == 0:
-            repr_str += grey("  - No return information\n")
+            repr_str += grey("  - No return information\n", colors=colors)
         for i, return_info in enumerate(self.returns):
-            repr_str += f"  - {green('Return #' + str(i))}:\n"
-            repr_str += add_indentation(return_info.__str__(), 4)
+            repr_str += f"  - {green('Return #' + str(i), colors=colors)}:\n"
+            repr_str += add_indentation(
+                return_info.pretty_print(colors=colors), 4
+            )
         return repr_str
+
+    @override
+    def __str__(self) -> str:
+        return self.pretty_print(colors=False)
 
 
 class ReturnInfoFromSignature(ArbitraryBaseModel):
@@ -268,15 +318,24 @@ class ReturnInfoFromSignature(ArbitraryBaseModel):
     raw_type_hint: ParamType
     description: str | None
 
+    def pretty_print(self, *, colors: bool = True) -> str:
+        """Returns the pretty print string of the function info.
+
+        Args:
+            colors: Whether to use colors in the output.
+
+        Returns:
+            The pretty print of the function info.
+        """
+        return ArgForPrint(
+            type_hint=self.raw_type_hint,
+            description=self.description,
+            from_signature=True,
+        ).pretty_print(colors=colors)
+
     @override
     def __str__(self) -> str:
-        return str(
-            ArgForPrint(
-                type_hint=self.raw_type_hint,
-                description=self.description,
-                from_signature=True,
-            )
-        )
+        return self.pretty_print(colors=False)
 
 
 class ParamInfoFromSignature(ArbitraryBaseModel):
@@ -301,20 +360,29 @@ class ParamInfoFromSignature(ArbitraryBaseModel):
     is_json_serializable: bool = False
     json_serializable_subtype: ParamType = ...
 
+    def pretty_print(self, *, colors: bool = True) -> str:
+        """Returns the pretty print string of the parameter.
+
+        Args:
+            colors: Whether to use colors in the output.
+
+        Returns:
+            The pretty print of the parameter.
+        """
+        return ArgForPrint(
+            type_hint=self.raw_type_hint,
+            kind=self.kind,
+            default_value=self.default_value,
+            is_required=self.is_required,
+            description=self.description,
+            from_signature=True,
+            is_json_serializable=self.is_json_serializable,
+            json_serializable_subtype=self.json_serializable_subtype,
+        ).pretty_print(colors=colors)
+
     @override
     def __str__(self) -> str:
-        return str(
-            ArgForPrint(
-                type_hint=self.raw_type_hint,
-                kind=self.kind,
-                default_value=self.default_value,
-                is_required=self.is_required,
-                description=self.description,
-                from_signature=True,
-                is_json_serializable=self.is_json_serializable,
-                json_serializable_subtype=self.json_serializable_subtype,
-            )
-        )
+        return self.pretty_print(colors=False)
 
 
 class FunctionInfoFromSignature(ArbitraryBaseModel):
@@ -328,17 +396,31 @@ class FunctionInfoFromSignature(ArbitraryBaseModel):
     parameters: OrderedDict[str, ParamInfoFromSignature]
     returns: ReturnInfoFromSignature
 
-    @override
-    def __str__(self) -> str:
+    def pretty_print(self, *, colors: bool = True) -> str:
+        """Returns the pretty print string of the function info.
+
+        Args:
+            colors: Whether to use colors in the output.
+
+        Returns:
+            The pretty print of the function info.
+        """
         repr_str = "Function info (inferred from signature):\n"
         if len(self.parameters) == 0:
-            repr_str += grey("  - No parameter information\n")
+            repr_str += grey("  - No parameter information\n", colors=colors)
         for param_name, param_info in self.parameters.items():
-            repr_str += f"  - {green('Parameter ' + param_name)}:\n"
-            repr_str += add_indentation(param_info.__str__(), 4)
-        repr_str += f"  - {green('Returns')}:\n"
-        repr_str += add_indentation(self.returns.__str__(), 4)
+            repr_str += f"  - {green('Parameter ' + param_name, colors=colors)}"
+            repr_str += ":\n"
+            repr_str += add_indentation(
+                param_info.pretty_print(colors=colors), 4
+            )
+        repr_str += f"  - {green('Returns', colors=colors)}:\n"
+        repr_str += add_indentation(self.returns.pretty_print(colors=colors), 4)
         return repr_str
+
+    @override
+    def __str__(self) -> str:
+        return self.pretty_print(colors=False)
 
 
 class ReturnInfo(ArbitraryBaseModel):
@@ -354,15 +436,24 @@ class ReturnInfo(ArbitraryBaseModel):
     type_hint_for_llm: str
     description: str | None
 
+    def pretty_print(self, *, colors: bool = True) -> str:
+        """Returns the pretty print string of the return parameter.
+
+        Args:
+            colors: Whether to use colors in the output.
+
+        Returns:
+            The pretty print of the return parameter.
+        """
+        return ArgForPrint(
+            type_hint=self.type_hint,
+            type_hint_for_llm=self.type_hint_for_llm,
+            description=self.description,
+        ).pretty_print(colors=colors)
+
     @override
     def __str__(self) -> str:
-        return str(
-            ArgForPrint(
-                type_hint=self.type_hint,
-                type_hint_for_llm=self.type_hint_for_llm,
-                description=self.description,
-            )
-        )
+        return self.pretty_print(colors=False)
 
 
 class ParamInfo(ArbitraryBaseModel):
@@ -389,20 +480,29 @@ class ParamInfo(ArbitraryBaseModel):
     is_json_serializable: bool = False
     json_serializable_subtype: ParamType = ...
 
+    def pretty_print(self, *, colors: bool = True) -> str:
+        """Returns the pretty print string of the parameter.
+
+        Args:
+            colors: Whether to use colors in the output.
+
+        Returns:
+            The pretty print of the parameter.
+        """
+        return ArgForPrint(
+            type_hint=self.type_hint,
+            type_hint_for_llm=self.type_hint_for_llm,
+            kind=self.kind,
+            description=self.description,
+            default_value=self.default_value,
+            is_required=self.is_required,
+            is_json_serializable=self.is_json_serializable,
+            json_serializable_subtype=self.json_serializable_subtype,
+        ).pretty_print(colors=colors)
+
     @override
     def __str__(self) -> str:
-        return str(
-            ArgForPrint(
-                type_hint=self.type_hint,
-                type_hint_for_llm=self.type_hint_for_llm,
-                kind=self.kind,
-                description=self.description,
-                default_value=self.default_value,
-                is_required=self.is_required,
-                is_json_serializable=self.is_json_serializable,
-                json_serializable_subtype=self.json_serializable_subtype,
-            )
-        )
+        return self.pretty_print(colors=False)
 
 
 class FunctionInfo(ArbitraryBaseModel):
@@ -420,24 +520,45 @@ class FunctionInfo(ArbitraryBaseModel):
     parameters: OrderedDict[str, ParamInfo]
     returns: ReturnInfo | list[ReturnInfo]
 
-    @override
-    def __str__(self) -> str:
+    def pretty_print(self, *, colors: bool = True) -> str:
+        """Returns the pretty print string of the function info.
+
+        Args:
+            colors: Whether to use colors in the output.
+
+        Returns:
+            The pretty print of the function info.
+        """
         repr_str = "Function info:\n"
-        repr_str += f"- {green('Name')}: '{self.fn_name}'\n"
-        repr_str += f"- {green('Description')}: '{self.description}'\n"
+        repr_str += f"- {green('Name', colors=colors)}: '{self.fn_name}'\n"
+        repr_str += f"- {green('Description', colors=colors)}: "
+        repr_str += f"'{self.description}'\n"
         if len(self.parameters) == 0:
-            repr_str += grey("  - No parameter information\n")
+            repr_str += grey("  - No parameter information\n", colors=colors)
         for param_name, param_info in self.parameters.items():
-            repr_str += f"  - {green('Parameter ' + param_name)}:\n"
-            repr_str += add_indentation(param_info.__str__(), 4)
+            repr_str += "  - "
+            repr_str += f"{green('Parameter ' + param_name, colors=colors)}:\n"
+            repr_str += add_indentation(
+                param_info.pretty_print(colors=colors), 4
+            )
         if isinstance(self.returns, list):
             for i, return_info in enumerate(self.returns):
-                repr_str += f"  - {green('Return ' + str(i))}:\n"
-                repr_str += add_indentation(return_info.__str__(), 4)
+                repr_str += "  - "
+                repr_str += f"{green('Return ' + str(i), colors=colors)}:\n"
+                repr_str += add_indentation(
+                    return_info.pretty_print(colors=colors), 4
+                )
         else:
-            repr_str += f"  - {green('Returns')}:\n"
-            repr_str += add_indentation(self.returns.__str__(), 4)
+            repr_str += "  - "
+            repr_str += f"{green('Returns', colors=colors)}:\n"
+            repr_str += add_indentation(
+                self.returns.pretty_print(colors=colors), 4
+            )
         return repr_str
+
+    @override
+    def __str__(self) -> str:
+        return self.pretty_print(colors=False)
 
 
 # Default values

@@ -780,7 +780,7 @@ class Action(
 
     def pretty_function_info(self) -> None:  # pragma: no cover
         """Pretty-print the function information."""
-        print(self._function_info)  # noqa: T201
+        print(self._function_info.pretty_print(colors=True))  # noqa: T201
 
 
 # NOTE: Despite our best efforts, mypy will *not* recognize the outputs

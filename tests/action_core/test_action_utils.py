@@ -392,21 +392,23 @@ def function_info_empty_fn() -> str:
 
 def test_print_function_info_from_sig(info_from_sig_simple_func_1: str) -> None:
     assert (
-        str(info_from_signature(signature(simple_func_1)))  # pyright: ignore[reportUnknownArgumentType]
+        info_from_signature(signature(simple_func_1)).pretty_print(colors=True)  # pyright: ignore[reportUnknownArgumentType]
         == info_from_sig_simple_func_1
     )
 
 
 def test_print_function_info_from_ds(info_from_ds_simple_func_1: str) -> None:
     assert (
-        str(info_from_docstring(simple_func_1, signature(simple_func_1)))  # pyright: ignore[reportUnknownArgumentType]
+        info_from_docstring(
+            simple_func_1, signature(simple_func_1)
+        ).pretty_print(colors=True)  # pyright: ignore[reportUnknownArgumentType]
         == info_from_ds_simple_func_1
     )
 
 
 def test_print_function_info(function_info_simple_func_1: str) -> None:
     assert (
-        str(extract_function_info(simple_func_1))  # pyright: ignore[reportUnknownArgumentType]
+        extract_function_info(simple_func_1).pretty_print(colors=True)  # pyright: ignore[reportUnknownArgumentType]
         == function_info_simple_func_1
     )
 
@@ -415,7 +417,7 @@ def test_print_function_info_one_return(
     function_info_ambiguous_none: str,
 ) -> None:
     assert (
-        str(extract_function_info(ambiguous_none))  # pyright: ignore[reportUnknownArgumentType]
+        extract_function_info(ambiguous_none).pretty_print(colors=True)  # pyright: ignore[reportUnknownArgumentType]
         == function_info_ambiguous_none
     )
 
@@ -423,14 +425,18 @@ def test_print_function_info_one_return(
 def test_print_function_info_empty_fn(
     function_info_empty_fn: str,
 ) -> None:
-    assert str(extract_function_info(empty_fn)) == function_info_empty_fn
+    assert (
+        extract_function_info(empty_fn).pretty_print(colors=True)
+        == function_info_empty_fn
+    )
 
 
 def test_print_function_info_from_sig_empty_fn(
     info_from_sig_empty_fn: str,
 ) -> None:
     assert (
-        str(info_from_signature(signature(empty_fn))) == info_from_sig_empty_fn
+        info_from_signature(signature(empty_fn)).pretty_print(colors=True)
+        == info_from_sig_empty_fn
     )
 
 
@@ -438,7 +444,9 @@ def test_print_function_info_from_ds_empty_fn(
     info_from_ds_empty_fn: str,
 ) -> None:
     assert (
-        str(info_from_docstring(empty_fn, signature(empty_fn)))
+        info_from_docstring(empty_fn, signature(empty_fn)).pretty_print(
+            colors=True
+        )
         == info_from_ds_empty_fn
     )
 
