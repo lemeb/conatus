@@ -36,7 +36,7 @@ def test_agent_handle_starting_variables(html_document: HTML) -> None:
         starting_variables=[html_document],
     )
     expected_variables = OrderedDict(
-        [("HTML_0", AgentVariable(html_document, imported=True))]
+        [("HTML_0", AgentVariable("HTML_0", html_document, imported=True))]
     )
     assert agent.variables == expected_variables
 
@@ -48,7 +48,7 @@ def test_agent_handle_starting_variables_dict(html_document: HTML) -> None:
         starting_variables={"html_doc": html_document},
     )
     expected_variables = OrderedDict(
-        [("html_doc", AgentVariable(html_document, imported=True))]
+        [("html_doc", AgentVariable("html_doc", html_document, imported=True))]
     )
     assert agent.variables == expected_variables
 
@@ -140,16 +140,29 @@ def test_llm_repr_len_propagate_and_custom_repr(html_document: HTML) -> None:
             (
                 "html_doc",
                 AgentVariable(
-                    html_document, imported=True, max_var_repr_len=10
+                    "html_doc",
+                    html_document,
+                    imported=True,
+                    max_var_repr_len=10,
                 ),
             ),
             (
                 "example_str",
-                AgentVariable(big_a, imported=True, max_var_repr_len=10),
+                AgentVariable(
+                    "example_str",
+                    big_a,
+                    imported=True,
+                    max_var_repr_len=10,
+                ),
             ),
             (
                 "custom_var",
-                AgentVariable(big_b, imported=True, max_var_repr_len=10),
+                AgentVariable(
+                    "custom_var",
+                    big_b,
+                    imported=True,
+                    max_var_repr_len=10,
+                ),
             ),
         ]
     )

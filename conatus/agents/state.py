@@ -12,6 +12,7 @@ from conatus.utils.errors import InvalidStepNumberError
 class AgentVariable(ArbitraryBaseModel):
     """Variable for Agents."""
 
+    name: str
     type_hint: TypeOfType
     value: ParamType
     imported: bool
@@ -61,6 +62,7 @@ class AgentVariable(ArbitraryBaseModel):
 
     def __init__(
         self,
+        name: str,
         var: ParamType,
         *,
         imported: bool = False,
@@ -68,6 +70,7 @@ class AgentVariable(ArbitraryBaseModel):
     ) -> None:
         """Initialize the AgentVariable."""
         data = {
+            "name": name,
             "type_hint": type(var).__name__,
             "value": var,
             "imported": imported,
@@ -130,7 +133,8 @@ class AgentState(ArbitraryBaseModel):
                     v_name = v_type + "_" + str(vars_type_counter[v_type])
                     vars_type_counter[v_type] += 1
                     variables[v_name] = AgentVariable(
-                        var,
+                        name=v_name,
+                        var=var,
                         imported=True,
                         max_var_repr_len=max_var_repr_len,
                     )
@@ -141,7 +145,8 @@ class AgentState(ArbitraryBaseModel):
                 for v_name, var in starting_variables.items():
                     v_type = type(var).__name__
                     variables[v_name] = AgentVariable(
-                        var,
+                        name=v_name,
+                        var=var,
                         imported=True,
                         max_var_repr_len=max_var_repr_len,
                     )
