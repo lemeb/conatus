@@ -43,17 +43,19 @@ class MyAction(Action):
     def check_state_exists(self):
         return getattr(self, "state")
 
-    @Action.action_function
+    @Action.function
     def my_action(self):
         if self.check_state_exists():
             return self.state
         return "State not found"
 
+# Alternative: from conatus import action_function
+# and use @action_function instead of @Action.function
 ```
 
 We see here that the user can define multiple methods within the class. How do
 we know, then, what is underlying action function? This is why we need the
-`@action_function` decorator. Underneath, we use
+`@Action.function` decorator. Underneath, we use
 [`mark_action_function`](../api/action.md#conatus.actions.action.mark_action_function),
 which basically adds a `__is_action_function` attribute to the function object.
 
