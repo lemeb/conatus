@@ -23,3 +23,15 @@ class NoCompatibleVariablesFoundForNonJSONSerializableError(Exception):
             message: The error message.
         """
         super().__init__(message)
+
+
+class InvalidStepNumberError(Exception):
+    """Invalid step number error class."""
+
+    def __init__(self, message: str) -> None:
+        """Initialize the class.
+
+        Args:
+            message: The error message.
+        """
+        super().__init__(message)
