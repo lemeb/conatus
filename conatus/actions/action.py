@@ -85,7 +85,7 @@ def is_action_function(func: Callable[..., ParamType]) -> bool:
 
     class MyAction(Action):
 
-            @Action.action_function
+            @Action.function
             def my_action(self, a: int, b: int) -> int:
                 return a + b
 
@@ -591,7 +591,9 @@ class Action(
     by a more LLM-friendly version.
     """
     desc: str = ""
-    action_function = action_function  # pyright: ignore[reportUnannotatedClassAttribute]
+    # TODO(lemeb): Deprecate @action_function in favor of Action.function
+    # CTUS-48
+    function = action_function  # pyright: ignore[reportUnannotatedClassAttribute]
     """Decorator to specify an action function within an `Action` subclass.
 
     This is a shortcut to [`action_function`](

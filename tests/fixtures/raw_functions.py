@@ -2688,7 +2688,7 @@ validation_function_with_fake_tuple_return = OrderedDict(
 class FunctionWithTupleArg(Action):
     strict_mode: bool = False
 
-    @Action.action_function
+    @Action.function
     def process_data(self, data: tuple[int, str]) -> None:
         """Process data tuple.
 
