@@ -18,15 +18,10 @@ from conatus.actions.utils.function_info_types import (
     NO_DESC,
 )
 from conatus.utils.common_types import (
+    ConstJSONSchema,
     IgnoreExtraBaseModel,
     NoExtraBaseModel,
 )
-
-JSONPrimitives = str | int | float | bool | None
-JSONLevel1 = JSONPrimitives | dict[str, JSONPrimitives] | list[JSONPrimitives]
-JSONLevel2 = JSONPrimitives | dict[str, JSONLevel1] | list[JSONLevel1]
-JSONLevel3 = JSONPrimitives | dict[str, JSONLevel2] | list[JSONLevel2]
-ConstJSONSchema = JSONPrimitives | dict[str, JSONLevel3] | list[JSONLevel3]
 
 
 class AnyPydanticJSON(NoExtraBaseModel):

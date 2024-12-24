@@ -31,3 +31,26 @@ class FrozenArbitraryBaseModel(BaseModel):
     """Base model that is frozen and allows arbitrary types."""
 
     model_config = ConfigDict(frozen=True, arbitrary_types_allowed=True)  # pyright: ignore[reportUnannotatedClassAttribute]
+
+
+JSONPrimitives = str | int | float | bool | None
+JSONLevel1 = JSONPrimitives | dict[str, JSONPrimitives] | list[JSONPrimitives]
+JSONLevel2 = JSONPrimitives | dict[str, JSONLevel1] | list[JSONLevel1]
+JSONLevel3 = JSONPrimitives | dict[str, JSONLevel2] | list[JSONLevel2]
+JSONLevel4 = JSONPrimitives | dict[str, JSONLevel3] | list[JSONLevel3]
+JSONLevel5 = JSONPrimitives | dict[str, JSONLevel4] | list[JSONLevel4]
+JSONLevel6 = JSONPrimitives | dict[str, JSONLevel5] | list[JSONLevel5]
+JSONLevel7 = JSONPrimitives | dict[str, JSONLevel6] | list[JSONLevel6]
+JSONLevel8 = JSONPrimitives | dict[str, JSONLevel7] | list[JSONLevel7]
+JSONLevel9 = JSONPrimitives | dict[str, JSONLevel8] | list[JSONLevel8]
+JSONLevel10 = JSONPrimitives | dict[str, JSONLevel9] | list[JSONLevel9]
+DeepConstJSONSchema = (
+    JSONPrimitives | dict[str, JSONLevel10] | list[JSONLevel10]
+)
+ConstJSONSchema = JSONPrimitives | dict[str, JSONLevel2] | list[JSONLevel2]
+
+JSONType = JSONLevel3
+
+InvariantJSONDict = (
+    dict[str, float] | dict[str, str] | dict[str, bool] | dict[str, None]
+)
