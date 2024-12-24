@@ -1177,7 +1177,7 @@ def action(
             override_type_hint_for_llm=override_type_hint_for_llm,
             desc=desc,
         )
-        instance.name = func.__qualname__
+        instance.name = func.__qualname__.replace(".", "-")
         instance.always_available, instance.discriminator_keys = (
             determine_always_available(instance._function_info, instance.name)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
         )

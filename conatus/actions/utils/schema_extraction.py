@@ -399,7 +399,7 @@ def extract_function_info(
     return reconcile_info(
         func_info_sig,
         func_info_doc,
-        fn_name=func.__name__,
+        fn_name=func.__qualname__.replace(".", "-"),
         desc=desc,
         override_type_hint_for_llm=override_type_hint_for_llm,
     )
