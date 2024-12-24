@@ -499,7 +499,10 @@ def generate_pydantic_json_schema_model(
         # If we generate the model for testing, or at action creation,
         # we don't have the compatible variables yet and replace them with
         # a test variable.
-        if (compatible_variables is None) or (name in compatible_variables):
+        if compatible_variables is None or (
+            (name in compatible_variables)
+            and (len(compatible_variables[name]) > 0)
+        ):
             variables = (
                 ["test_var0"]
                 if (compatible_variables is None)
