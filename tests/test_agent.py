@@ -6,7 +6,7 @@ from typing import final, override
 import pytest
 
 from conatus import action
-from conatus.actions.browsing.html_actions import (
+from conatus.actions.preloaded.html_actions import (
     HTML,
     get_attributes_from_list,
     html_find_all,
