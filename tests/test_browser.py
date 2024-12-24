@@ -4,10 +4,10 @@ import os
 import pytest
 from dotenv import load_dotenv
 
-from conatus.actions.browsing.browsing import (
-    BrowserClose,
-    BrowserGoTo,
-    BrowserStart,
+from conatus.actions.preloaded.browsing import (
+    browser_close,
+    browser_goto,
+    browser_start,
 )
 from conatus.utils.browser.config import BrowserConfig
 from conatus.utils.browser.context import BrowserContext
@@ -266,7 +266,7 @@ def test_simple_browser_close() -> None:
 
 @pytest.fixture
 def browser_from_action() -> SimpleBrowser:
-    return BrowserStart(headless=True)
+    return browser_start(headless=True)
 
 
 def test_browser_from_action(browser_from_action: SimpleBrowser) -> None:
@@ -274,8 +274,8 @@ def test_browser_from_action(browser_from_action: SimpleBrowser) -> None:
 
 
 def test_browser_from_action_goto(browser_from_action: SimpleBrowser) -> None:
-    _ = BrowserGoTo(browser_from_action, test_url)
+    _ = browser_goto(browser_from_action, test_url)
 
 
 def test_browser_from_action_close(browser_from_action: SimpleBrowser) -> None:
-    _ = BrowserClose(browser_from_action)
+    _ = browser_close(browser_from_action)

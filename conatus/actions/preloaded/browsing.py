@@ -17,6 +17,15 @@ def start_browser(*, headless: bool = True) -> SimpleBrowser:
     return SimpleBrowser(headless=headless)
 
 
+def start_browser_visible() -> SimpleBrowser:
+    """Start a browser that is visible.
+
+    Returns:
+        (SimpleBrowser): The browser.
+    """
+    return SimpleBrowser(headless=False)
+
+
 def goto_url(browser: SimpleBrowser, url: str) -> SimpleBrowser:
     """Go to a URL.
 
@@ -42,6 +51,6 @@ def close_browser(browser: SimpleBrowser) -> SimpleBrowser:
     return browser.close()
 
 
-BrowserStart = action(start_browser)
-BrowserGoTo = action(goto_url)
-BrowserClose = action(close_browser)
+browser_start = action(start_browser)
+browser_goto = action(goto_url)
+browser_close = action(close_browser)
