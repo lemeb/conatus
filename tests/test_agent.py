@@ -36,7 +36,7 @@ def test_agent_handle_starting_variables(html_document: HTML) -> None:
         starting_variables=[html_document],
     )
     expected_variables = OrderedDict(
-        [("HTML_0", AgentVariable("HTML_0", html_document, imported=True))]
+        [("html_0", AgentVariable("html_0", html_document, imported=True))]
     )
     assert agent.variables == expected_variables
 
