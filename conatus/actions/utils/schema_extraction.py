@@ -55,6 +55,7 @@ if TYPE_CHECKING:
 
 def info_from_signature(
     sig: Signature,
+    func: FunctionType | None = None,
     *,
     remove_self: bool = False,
 ) -> FunctionInfoFromSignature:
@@ -65,6 +66,8 @@ def info_from_signature(
 
     Args:
         sig: The signature of the function.
+        func: The function to extract the schema from. (Optional, and only here
+            as fallback for ForwardRefs.)
         remove_self: Whether to remove the first argument if it's `self`.
 
     Returns:
@@ -76,7 +79,7 @@ def info_from_signature(
         if remove_self and param.name == "self":
             continue
         kind = ParamKind(param.kind)
-        raw_type_hint: TypeOfType = get_annotation(param)
+        raw_type_hint: TypeOfType = get_annotation(param, func)
         is_json_serializable, json_serializable_subtype = (
             is_json_serializable_type(raw_type_hint)
         )
@@ -389,7 +392,9 @@ def extract_function_info(
         inputs.
     """
     sig = signature(func)
-    func_info_sig = info_from_signature(sig, remove_self=is_action_function)
+    func_info_sig = info_from_signature(
+        sig, func=func, remove_self=is_action_function
+    )
     func_info_doc = info_from_docstring(func, sig)
     return reconcile_info(
         func_info_sig,

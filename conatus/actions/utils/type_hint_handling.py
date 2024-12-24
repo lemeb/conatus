@@ -173,16 +173,31 @@ def get_restricted_annotation(
     return new_type_hint
 
 
-def get_annotation(param: Parameter | DocstringParameter) -> TypeOfType:
+def get_annotation(
+    param: Parameter | DocstringParameter,
+    func_for_forwardrefs: FunctionType | None = None,
+) -> TypeOfType:
     """Get the annotation of a parameter.
 
     Args:
         param: The parameter to get the annotation from.
+        func_for_forwardrefs: The function to get the annotation from.
+            (Optional, and only here as fallback for ForwardRefs.)
 
     Returns:
         The annotation of the parameter.
     """
     annotation = cast("ParamType | type", param.annotation)
+    func = func_for_forwardrefs
+    if func is not None and isinstance(annotation, str):
+        annotation = cast(
+            "ParamType | type",
+            get_type_hints(
+                func,
+                globalns=func.__globals__,
+                include_extras=True,
+            )[param.name],
+        )
     if isinstance(param, Parameter):
         return annotation if annotation != param.empty else Any
     return annotation if annotation != inspect._empty else Any  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]

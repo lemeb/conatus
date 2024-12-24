@@ -400,8 +400,9 @@ def test_print_function_info_from_sig(info_from_sig_simple_func_1: str) -> None:
 def test_print_function_info_from_ds(info_from_ds_simple_func_1: str) -> None:
     assert (
         info_from_docstring(
-            simple_func_1, signature(simple_func_1)
-        ).pretty_print(colors=True)  # pyright: ignore[reportUnknownArgumentType]
+            simple_func_1,  # pyright: ignore[reportUnknownArgumentType]
+            signature(simple_func_1),  # pyright: ignore[reportUnknownArgumentType]
+        ).pretty_print(colors=True)
         == info_from_ds_simple_func_1
     )
 
