@@ -303,7 +303,7 @@ def test_function_validation(
             ),
         )
         assert val3 == att3
-        _ = generate_pydantic_models(att3, func)
+        _ = generate_pydantic_models(att3)
 
 
 # NOTE: Didn't figure out a way to properly filter warnings (probably a pytest

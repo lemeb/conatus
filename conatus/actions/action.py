@@ -351,7 +351,7 @@ class ActionBlueprint(type):
         namespace["always_available"], namespace["discriminator_keys"] = (
             determine_always_available(function_info, action_name)
         )
-        pyd_models = generate_pydantic_models(function_info, func)
+        pyd_models = generate_pydantic_models(function_info)
         namespace["_pydantic_models"] = pyd_models
         if namespace.get("strict_mode") is None:
             try:
@@ -1183,8 +1183,7 @@ def action(
         )
 
         instance._pydantic_models = generate_pydantic_models(  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
-            instance._function_info,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
-            func,
+            instance._function_info  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
         )
         try:
             _ = generate_openai_json_schema(

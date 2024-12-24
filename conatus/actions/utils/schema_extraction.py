@@ -539,13 +539,13 @@ def generate_pydantic_json_schema_model(
 
 
 def generate_pydantic_models(
-    function_info: FunctionInfo, func: FunctionType
+    function_info: FunctionInfo,
 ) -> FunctionPydanticModels:
     """Generate Pydantic models from a function's schema.
 
     Args:
         function_info: The schema of the function.
-        func: The function to generate the models for.
+        func: The function to extract the schema from.
 
     Returns:
         The Pydantic models representing the function's inputs.
@@ -592,10 +592,6 @@ def generate_pydantic_models(
 
     json_schema = generate_pydantic_json_schema_model(function_info)
 
-    _ = input_model.model_rebuild(_types_namespace=func.__globals__)  # type: ignore[attr-defined]  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType, reportAttributeAccessIssue]
-    _ = json_schema.model_rebuild(_types_namespace=func.__globals__)  # type: ignore[attr-defined] # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType,  reportAttributeAccessIssue]
-    if output_model:
-        _ = output_model.model_rebuild(_types_namespace=func.__globals__)
     return FunctionPydanticModels(
         input_model=input_model,
         output_model=output_model,
