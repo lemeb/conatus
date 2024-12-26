@@ -9,6 +9,7 @@ from conatus.actions.preloaded.browsing import (
     browser_close,
     browser_goto,
     browser_start,
+    start_browser_visible,
 )
 from conatus.utils.browser.config import BrowserConfig
 from conatus.utils.browser.context import BrowserContext
@@ -18,7 +19,9 @@ from conatus.utils.browser.post_processing.draw import (
     draw_boxes,
     undraw_boxes,
 )
+from conatus.utils.browser.post_processing.screenshot import get_img_screenshot
 from conatus.utils.browser.simple import SimpleBrowser
+from conatus.utils.browser.step import Step
 from conatus.utils.run_async import run_async
 
 from .utils import recurring_writer
@@ -67,6 +70,19 @@ def test_browser_new_page(full_browser_current_page: Page) -> None:
     assert full_browser.current_page != full_browser_current_page
 
 
+def test_browser_new_page_manual(full_browser_current_page: Page) -> None:
+    page = Page(full_browser.instance, full_browser.config)
+    assert page.pw_page is not None
+    assert page.pw_page != full_browser_current_page.pw_page
+
+
+def test_browser_new_page_manual_without_instance_crashes() -> None:
+    with pytest.raises(
+        ValueError, match="Either `bc` or `config` must be provided if called"
+    ):
+        _ = Page()
+
+
 # New context
 # New page
 # Do stuff with step
@@ -74,6 +90,13 @@ def test_browser_new_page(full_browser_current_page: Page) -> None:
 
 def test_browser_current_page_goto_directly_with_inputs() -> None:
     full_browser.current_page.goto(test_url_with_inputs)
+
+
+def test_browser_new_step_manual() -> None:
+    step = Step(
+        full_browser.current_page.pw_page, full_browser.config, last_step_n=999
+    )
+    assert step.artifacts.new_download is None
 
 
 def test_browser_current_step_no_download() -> None:
@@ -98,6 +121,10 @@ def test_page_draw_with_chaos(full_browser_current_page: Page) -> None:
 
 def test_browser_scroll(full_browser_current_page: Page) -> None:
     full_browser_current_page.scroll(direction="down")
+
+
+def test_browser_wait_for_load(full_browser_current_page: Page) -> None:
+    full_browser_current_page.wait_for_load()
 
 
 def test_browser_scroll_with_height(full_browser_current_page: Page) -> None:
@@ -195,6 +222,11 @@ def test_browser_last_screenshot_matches_current_page() -> None:
     )
 
 
+def test_browser_get_screenshot() -> None:
+    screenshot = get_img_screenshot(simple_browser.page.pw_page)
+    assert screenshot is not None
+
+
 def test_browser_goto_with_inputs() -> None:
     _ = simple_browser.goto(test_url_with_inputs)
 
@@ -274,6 +306,19 @@ def test_simple_browser_close() -> None:
 
 
 ########################
+# ASYNC TESTS
+# Here we test the async pathways of the browser module.
+########################
+
+
+def test_async_browser() -> None:
+    new_b = run_async(
+        FullBrowser.ainit(headless=True), loop=full_browser.pw._loop
+    )
+    assert new_b is not None
+
+
+########################
 # ACTIONS TESTS
 ########################
 
@@ -281,6 +326,11 @@ def test_simple_browser_close() -> None:
 @pytest.fixture
 def browser_from_action() -> SimpleBrowser:
     return browser_start(headless=True)
+
+
+@pytest.fixture
+def visible_browser_from_action() -> SimpleBrowser:
+    return start_browser_visible()
 
 
 def test_browser_from_action(browser_from_action: SimpleBrowser) -> None:
@@ -293,3 +343,9 @@ def test_browser_from_action_goto(browser_from_action: SimpleBrowser) -> None:
 
 def test_browser_from_action_close(browser_from_action: SimpleBrowser) -> None:
     _ = browser_close(browser_from_action)
+
+
+def test_visible_browser_from_action(
+    visible_browser_from_action: SimpleBrowser,
+) -> None:
+    _ = browser_goto(visible_browser_from_action, test_url)
