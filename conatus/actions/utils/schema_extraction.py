@@ -555,7 +555,6 @@ def generate_pydantic_models(
 
     Args:
         function_info: The schema of the function.
-        func: The function to extract the schema from.
 
     Returns:
         The Pydantic models representing the function's inputs.
