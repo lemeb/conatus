@@ -175,20 +175,20 @@ def get_restricted_annotation(
 
 def get_annotation(
     param: Parameter | DocstringParameter,
-    func_for_forwardrefs: FunctionType | None = None,
+    func_for_forward_refs: FunctionType | None = None,
 ) -> TypeOfType:
     """Get the annotation of a parameter.
 
     Args:
         param: The parameter to get the annotation from.
-        func_for_forwardrefs: The function to get the annotation from.
+        func_for_forward_refs: The function to get the annotation from.
             (Optional, and only here as fallback for ForwardRefs.)
 
     Returns:
         The annotation of the parameter.
     """
     annotation = cast("ParamType | type", param.annotation)
-    func = func_for_forwardrefs
+    func = func_for_forward_refs
     if func is not None and isinstance(annotation, str):
         annotation = cast(
             "ParamType | type",
