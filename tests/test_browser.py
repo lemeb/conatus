@@ -1,5 +1,6 @@
 import logging
 import os
+from typing import TYPE_CHECKING, cast
 
 import pytest
 from dotenv import load_dotenv
@@ -18,8 +19,12 @@ from conatus.utils.browser.post_processing.draw import (
     undraw_boxes,
 )
 from conatus.utils.browser.simple import SimpleBrowser
+from conatus.utils.run_async import run_async
 
 from .utils import recurring_writer
+
+if TYPE_CHECKING:
+    import asyncio
 
 logger = logging.getLogger("conatus")
 
@@ -198,7 +203,10 @@ def test_browser_goto_with_inputs_checked() -> None:
     _ = simple_browser.goto(test_url_with_inputs)
     p = simple_browser.b.current_page.pw_page
     assert p is not None
-    p.locator('input[type="checkbox"]').click()
+    run_async(
+        p.locator('input[type="checkbox"]').click(),
+        loop=cast("asyncio.AbstractEventLoop", p._loop),  # pyright: ignore[reportPrivateUsage]
+    )
 
 
 @pytest.fixture
@@ -211,7 +219,13 @@ def test_browser_new_context() -> BrowserContext:
 def test_init_circum_measures_twice(
     test_browser_new_context: BrowserContext,
 ) -> None:
-    _ = test_browser_new_context._init_circumvention_measures()  # pyright: ignore[reportPrivateUsage]
+    _ = run_async(
+        test_browser_new_context._init_circumvention_measures(),  # pyright: ignore[reportPrivateUsage]
+        loop=cast(
+            "asyncio.AbstractEventLoop",
+            test_browser_new_context.bc._loop,  # pyright: ignore[reportPrivateUsage]
+        ),
+    )
 
 
 ########

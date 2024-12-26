@@ -62,7 +62,7 @@ assert processed_dom.page_title == "Input Type Sandbox"
 
 import typing
 
-from playwright.sync_api._generated import Page as PWPage
+from playwright.async_api._generated import Page as PWPage
 from pydantic import BaseModel
 
 from conatus.utils.browser.dom.chrome import ChromeDOM
@@ -71,6 +71,7 @@ from conatus.utils.browser.dom.html_elements import (
     INPUT_ELEMENTS,
 )
 from conatus.utils.browser.dom.nodes import BoundsType, DOMNode
+from conatus.utils.run_async import run_async
 
 if typing.TYPE_CHECKING:  # pragma: no cover
     from conatus.utils.browser.page import Page
@@ -251,12 +252,28 @@ class ProcessedDOM(BaseModel):
             elements_count=elements_count,
         )
 
-    @staticmethod
-    def from_page(page: "PWPage | Page") -> "ProcessedDOM":
+    @classmethod
+    async def afrom_page(cls, page: "PWPage | Page") -> "ProcessedDOM":
         """Create a `ProcessedDOM` from a Page (either Playwright or Conatus).
 
         _Note_: The expected type for a Playwright page is
-        `playwright.sync_api._generated.Page`.
+        `playwright.async_api._generated.Page`.
+
+        Args:
+            page: The Page object (either a Playwright Page or a Conatus Page).
+
+        Returns:
+            The `ProcessedDOM` object.
+        """
+        pw_page = page if isinstance(page, PWPage) else page.pw_page
+        width = await pw_page.evaluate("window.screen.width")  # pyright: ignore[reportAny]
+        width = width if isinstance(width, float | int) else 1000
+        chrome_dom = await ChromeDOM.afrom_page(pw_page)
+        return ProcessedDOM.from_chrome_dom(chrome_dom, width)
+
+    @classmethod
+    def from_page(cls, page: "PWPage | Page") -> "ProcessedDOM":
+        """See `afrom_page` for more information.
 
         ```python
         from conatus.utils.browser import Browser
@@ -276,8 +293,5 @@ class ProcessedDOM(BaseModel):
         Returns:
             The `ProcessedDOM` object.
         """
-        pw_page = page if isinstance(page, PWPage) else page.pw_page
-        width = pw_page.evaluate("window.screen.width")  # pyright: ignore[reportAny]
-        width = width if isinstance(width, float | int) else 1000
-        chrome_dom = ChromeDOM.from_page(pw_page)
-        return ProcessedDOM.from_chrome_dom(chrome_dom, width)
+        loop = page._loop if isinstance(page, PWPage) else page.pw_page._loop  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        return run_async(cls.afrom_page(page), loop=loop)  # pyright: ignore[reportAny]

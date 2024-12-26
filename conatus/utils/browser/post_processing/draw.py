@@ -40,15 +40,16 @@ ss.save("tests/tmp/ss_boxes.png")
   the webpage with the boxes drawn.
 """
 
+import asyncio
 import json
 import logging
-import time
 from pathlib import Path
 
-from playwright.sync_api._generated import Page as PWPage
+from playwright.async_api._generated import Page as PWPage
 
 from conatus.utils.browser.dom.nodes import DOMNode
 from conatus.utils.browser.page import Page
+from conatus.utils.run_async import run_async
 
 logger = logging.getLogger("conatus")
 
@@ -82,15 +83,15 @@ def _bbox_to_dict(
     }
 
 
-def _load_mark_page_script(pw_page: PWPage) -> None:
+async def _load_mark_page_script(pw_page: PWPage) -> None:
     """Loads the script on Playwright page."""
     # Load and run the script
     with Path.open(Path(__file__).parent / "mark_page.js") as f:
         mark_page_script = f.read()
-    pw_page.evaluate(mark_page_script)
+    await pw_page.evaluate(mark_page_script)
 
 
-def draw_boxes(page: Page, *, chaos: bool = False) -> None:
+async def adraw_boxes(page: Page, *, chaos: bool = False) -> None:
     """Draw the boxes on the page.
 
     The drawing is performed in the background. When a new page is loaded,
@@ -123,7 +124,7 @@ def draw_boxes(page: Page, *, chaos: bool = False) -> None:
         rect_object = {"rects": [_bbox_to_dict(item)]}
         b_boxes.append((rect_object, i))
 
-    _load_mark_page_script(page.pw_page)
+    await _load_mark_page_script(page.pw_page)
     attempts = 2 if chaos else 10
     j = 0
     for i in range(attempts):  # pragma: no branch
@@ -131,29 +132,57 @@ def draw_boxes(page: Page, *, chaos: bool = False) -> None:
         j = i
         try:
             if chaos:
-                page.pw_page.evaluate("chaos()")
-            page.pw_page.evaluate("unmarkPage()")
-            page.pw_page.evaluate(f"boundBoxIter({json.dumps(b_boxes)})")
+                await page.pw_page.evaluate("chaos()")
+            await page.pw_page.evaluate("unmarkPage()")
+            await page.pw_page.evaluate(f"boundBoxIter({json.dumps(b_boxes)})")
             break
         except Exception as e:  # noqa: BLE001
             # May be loading...
             logger.debug(f"{e}, no big deal, we'll wait 3 more seconds")
             # sleep for 3 seconds
-            time.sleep(3)
+            await asyncio.sleep(3)
     if j >= attempts - 1:
         msg = "We couldn't draw the nodes on the page."
         logger.error(msg)
         raise TimeoutError(msg)
 
 
-def undraw_boxes(page: Page) -> None:
+def draw_boxes(page: Page, *, chaos: bool = False) -> None:
+    """Draw the boxes on the page.
+
+    More information can be found in the docstring of [`adraw_boxes`](
+    #conatus.utils.browser.post_processing.draw.adraw_boxes), the async
+    sibling of this function.
+
+    Args:
+        page: The page to draw on.
+        chaos: Whether to artificially crash the drawing. Here for
+            testing. Defaults to False.
+    """
+    run_async(adraw_boxes(page, chaos=chaos), loop=page.pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+
+
+async def aundraw_boxes(page: Page) -> None:
     """Undraw any boxes that have been drawn on the page.
 
     Args:
         page: The page to draw on.
     """
-    _load_mark_page_script(page.pw_page)
-    page.pw_page.evaluate("unmarkPage()")
+    await _load_mark_page_script(page.pw_page)
+    await page.pw_page.evaluate("unmarkPage()")
+
+
+def undraw_boxes(page: Page) -> None:
+    """Undraw any boxes that have been drawn on the page.
+
+    More information can be found in the docstring of [`aundraw_boxes`](
+    #conatus.utils.browser.post_processing.draw.aundraw_boxes), the async
+    sibling of this function.
+
+    Args:
+        page: The page to draw on.
+    """
+    run_async(aundraw_boxes(page), loop=page.pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
 
 
 # TODO(lemeb): Move this method away from post_processing.draw to make it

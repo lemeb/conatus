@@ -20,7 +20,7 @@ import logging
 from dataclasses import dataclass
 
 from PIL import Image
-from playwright.sync_api._generated import (
+from playwright.async_api._generated import (
     Download,
 )
 

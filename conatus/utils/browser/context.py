@@ -23,16 +23,17 @@ You can configure some parameters for the context:
 
     * `device_type`: The device type. Default is `Desktop Chrome HiDPI`.
 """
+# pyright: reportUninitializedInstanceVariable=false
 
 import logging
 import time
 from typing import ClassVar
 
-from playwright.sync_api._generated import Browser as PlaywrightBrowser
-from playwright.sync_api._generated import (
+from playwright.async_api._generated import Browser as PlaywrightBrowser
+from playwright.async_api._generated import (
     BrowserContext as PWBrowserContext,
 )
-from playwright.sync_api._generated import (
+from playwright.async_api._generated import (
     Playwright,
 )
 from pydantic import BaseModel, ConfigDict
@@ -44,6 +45,7 @@ from conatus.utils.browser.config import (
     BrowserConfig,
 )
 from conatus.utils.browser.page import Page
+from conatus.utils.run_async import run_async
 
 logger = logging.getLogger("conatus")
 
@@ -116,13 +118,14 @@ class DeviceConfig(BaseModel):
         super().__init__(**data)
 
 
-class BrowserContext(BaseModel):
+class BrowserContext:
     """Browser context module.
 
     Attributes:
         bc: The Playwright browser context.
         pages: The pages in the context.
         config: The browser configuration.
+        device: The device configuration.
     """
 
     model_config: ClassVar[ConfigDict] = ConfigDict(
@@ -131,13 +134,18 @@ class BrowserContext(BaseModel):
     bc: PWBrowserContext
     pages: list[Page]
     config: BrowserConfig
+    device: DeviceConfig
 
     # TODO(lemeb): add ways to personalize this
     # CTUS-13
-    def _init_circumvention_measures(
+    async def _init_circumvention_measures(
         self, bc: PWBrowserContext | None = None
     ) -> PWBrowserContext:
         """Implements a variety of anti-circumvention measures.
+
+        !!! warning
+
+            This method is async.
 
         Args:
             bc (PWBrowserContext, optional): The Playwright browser context.
@@ -145,15 +153,15 @@ class BrowserContext(BaseModel):
                 class attribute.
 
         Returns:
-            None
+            PWBrowserContext: The Playwright browser context.
         """
         if not bc:
             bc = self.bc
-        bc.add_init_script(
+        await bc.add_init_script(
             "Object.defineProperty(navigator, 'webdriver', "
             "{get: () => undefined})"
         )
-        bc.add_cookies(
+        await bc.add_cookies(
             [
                 {
                     "name": "cookie_name",
@@ -199,38 +207,87 @@ class BrowserContext(BaseModel):
         device.device_scale_factor = device_scale_factor
         return device
 
-    def __init__(
-        self,
+    @classmethod
+    async def ainit(
+        cls,
         pw: Playwright,
+        browser_instance: PlaywrightBrowser,
+        config: BrowserConfig,
+    ) -> "BrowserContext":
+        """Create a BrowserContext instance in an async context.
+
+        Args:
+            pw: The Playwright instance.
+            browser_instance: The Playwright browser instance.
+            config: The browser configuration.
+
+        Returns:
+            BrowserContext: The browser context.
+        """
+        instance = cls(
+            pw=pw,
+            browser_instance=browser_instance,
+            config=config,
+            async_init=True,
+        )
+        await instance._ainit(browser_instance, config)  # noqa: SLF001
+        return instance
+
+    async def _ainit(
+        self,
         instance: PlaywrightBrowser,
         config: BrowserConfig,
     ) -> None:
-        """Initialize the browser context."""
+        """Finishes the initialization of the browser context."""
+        bc = await instance.new_context(**self.device.model_dump())  # pyright: ignore[reportAny]
+        self.bc = await self._init_circumvention_measures(bc)
+        self.pages = [await Page.ainit(self.bc, config)]
+
+    def __init__(
+        self,
+        pw: Playwright,
+        browser_instance: PlaywrightBrowser,
+        config: BrowserConfig,
+        *,
+        async_init: bool = False,
+    ) -> None:
+        """Initialize the browser context.
+
+        Args:
+            pw: The Playwright instance.
+            browser_instance: The Playwright browser instance.
+            config: The browser configuration.
+            async_init: Whether this function is called in an async context.
+                Users should not set this parameter. Defaults to False.
+        """
         initial_viewport = config.context.initial_viewport
         device_scale_f = config.context.device_scale_factor
         device_type = config.context.device_type
-        device = self._set_device(
+        self.device = self._set_device(
             pw, initial_viewport, device_scale_f, device_type
         )
-        bc = instance.new_context(**device.model_dump())  # pyright: ignore[reportAny]
-        bc = self._init_circumvention_measures(bc)
-        page = Page(bc, config)
-        data: dict[str, PWBrowserContext | list[Page] | BrowserConfig] = {}
-        data["bc"] = bc
-        data["pages"] = [page]
-        data["config"] = config
-        super().__init__(**data)
+        self.config = config
+        if async_init is False:
+            run_async(self._ainit(browser_instance, config), loop=pw._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+
+    async def anew_page(self) -> None:
+        """Create a new page in an async context."""
+        page = await Page.ainit(self.bc, self.config)
+        self.pages.append(page)
 
     def new_page(self) -> None:
         """Create a new page."""
-        page = Page(self.bc, self.config)
-        self.pages.append(page)
+        run_async(self.anew_page(), loop=self.bc._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+
+    async def aclose(self) -> None:
+        """Close the browser context in an async context."""
+        await self.bc.close()
 
     def close(self) -> None:
         """Close the browser context.
 
-        Note: Please try to ensure that, if you use this method, you
-        also remove the page from the context's list of pages.
+        Note: Please try to ensure that, if you use this method, you also
+        remove the page from the context's list of pages.
 
         ```python
         from conatus.utils.browser.full import FullBrowser
@@ -241,4 +298,4 @@ class BrowserContext(BaseModel):
         browser.contexts.pop(0)
         ```
         """
-        self.bc.close()
+        run_async(self.aclose(), loop=self.bc._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]

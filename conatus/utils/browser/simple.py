@@ -30,6 +30,7 @@ from conatus.utils.browser.config import BrowserConfig, BrowserConfigDict
 from conatus.utils.browser.full import FullBrowser
 from conatus.utils.browser.page import Page
 from conatus.utils.browser.step import Step
+from conatus.utils.run_async import run_async
 
 
 class SimpleBrowser:
@@ -70,7 +71,7 @@ class SimpleBrowser:
         Returns:
             The current instance.
         """
-        self.b.current_page.goto(url)
+        run_async(self.b.current_page.agoto(url), loop=self.b.pw._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
         return self
 
     def close(self) -> Self:

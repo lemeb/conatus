@@ -25,25 +25,27 @@ You can configure some parameters for the page:
         page stable if the DOM hasn't changed for this amount of time.
         Default is 0.99 seconds.
 """
-# pyright: reportImportCycles=false
+# pyright: reportImportCycles=false, reportUninitializedInstanceVariable=false
 
+import asyncio
 import logging
 import time
-from typing import Any
+from typing import Any, Literal, overload
 
 from PIL import Image
-from playwright.sync_api._generated import (
+from playwright.async_api._generated import (
     BrowserContext as PWBrowserContext,
 )
-from playwright.sync_api._generated import (
+from playwright.async_api._generated import (
     CDPSession,
 )
-from playwright.sync_api._generated import (
+from playwright.async_api._generated import (
     Page as PWPage,
 )
 
 from conatus.utils.browser.config import BrowserConfig
 from conatus.utils.browser.step import Step
+from conatus.utils.run_async import run_async
 
 logger = logging.getLogger("conatus")
 
@@ -65,22 +67,99 @@ class Page:
     cdp_session: CDPSession
     config: BrowserConfig
 
-    def __init__(
+    async def _ainit(
         self,
         bc: PWBrowserContext,
         config: BrowserConfig,
     ) -> None:
-        """Initialize the page."""
-        self.pw_page = bc.new_page()
-        self.cdp_session = self.pw_page.context.new_cdp_session(self.pw_page)
+        """Initialize the page.
+
+        Args:
+            bc: The browser context.
+            config: The browser configuration.
+        """
+        self.pw_page = await bc.new_page()
+        self.cdp_session = await self.pw_page.context.new_cdp_session(
+            self.pw_page
+        )
         self.config = config
-        self.last_step = Step(self.pw_page, self.config)
+        self.last_step = await Step.ainit(self.pw_page, self.config)
+
+    @classmethod
+    async def ainit(
+        cls,
+        bc: PWBrowserContext,
+        config: BrowserConfig,
+    ) -> "Page":
+        """Create a page in async mode.
+
+        Args:
+            bc: The browser context.
+            config: The browser configuration.
+
+        Returns:
+            The `Page` object.
+        """
+        page = cls(async_init=True)
+        await page._ainit(bc, config)  # noqa: SLF001
+        return page
+
+    @overload
+    def __init__(
+        self,
+        bc: PWBrowserContext,
+        config: BrowserConfig,
+        *,
+        async_init: Literal[False] = False,
+    ) -> None: ...
+
+    @overload
+    def __init__(
+        self,
+        bc: None = None,
+        config: None = None,
+        *,
+        async_init: Literal[True] = True,
+    ) -> None: ...
+
+    def __init__(
+        self,
+        bc: PWBrowserContext | None = None,
+        config: BrowserConfig | None = None,
+        *,
+        async_init: bool = False,
+    ) -> None:
+        """Initialize the page.
+
+        Args:
+            bc: The browser context.
+            config: The browser configuration.
+            async_init: Whether this function is called in an async context.
+                Users should not set this parameter. Defaults to False.
+
+        Raises:
+            ValueError: If `bc` or `config` are not provided if `async_init` is
+                False.
+        """
+        if not async_init and (bc is not None and config is not None):
+            run_async(self._ainit(bc, config), loop=bc._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        elif not async_init and (bc is None or config is None):
+            msg = "Either `bc` or `config` must be provided if called "
+            msg += "without `async_init`."
+            raise ValueError(msg)
+
+    async def aclose(self) -> None:
+        """Close the page in an async context.
+
+        For more information, see [`close`](#conatus.utils.browser.page.close).
+        """
+        await self.pw_page.close()
 
     def close(self) -> None:
         """Close the page.
 
-        Note: Please try to ensure that, if you use this method, you
-        also remove the page from the context's list of pages.
+        Note: Please try to ensure that, if you use this method, you also
+        remove the page from the context's list of pages.
 
         ```python
         from conatus.utils.browser.full import FullBrowser
@@ -93,14 +172,15 @@ class Page:
         context.pages.pop(0)
         ```
         """
-        self.pw_page.close()
+        run_async(self.aclose(), loop=self.pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
 
-    def wait_for_load(
+    async def await_for_load(
         self,
     ) -> None:
-        """Waits for the page to load.
+        """Waits for the page to load in an async context.
 
-        Will throw `ValueError` if the CDP client is not initialized.
+        See [`wait_for_load`](#conatus.utils.browser.page.wait_for_load)
+        for more information.
         """
         dom: dict[str, Any] = {}  # pyright: ignore[reportExplicitAny]
         dt = self.config.page.time_delta
@@ -123,7 +203,7 @@ class Page:
             if time_elapsed_sec > timeout_sec:
                 logger.debug("Soft timeout reached.")
                 break
-            new_dom = self.cdp_session.send(  # pyright: ignore[reportUnknownVariableType, reportUnknownMemberType]
+            new_dom = await self.cdp_session.send(  # pyright: ignore[reportUnknownVariableType, reportUnknownMemberType]
                 "DOMSnapshot.captureSnapshot",
                 {
                     "computedStyles": [],
@@ -140,21 +220,38 @@ class Page:
             if stable_time >= self.config.page.stability_threshold:
                 break
 
-            time.sleep(dt)
+            await asyncio.sleep(dt)
             dom = new_dom
         logger.info("Loading complete.")
 
-    def goto(self, url: str) -> None:
+    def wait_for_load(self) -> None:
+        """Wait for the page to load.
+
+        Will throw `ValueError` if the CDP client is not initialized.
+        """
+        run_async(self.await_for_load(), loop=self.pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+
+    async def agoto(self, url: str) -> None:
         """Go to a URL.
 
         Args:
             url: The URL to go to.
         """
-        _ = self.pw_page.goto(url, timeout=self.config.page.hard_timeout)
-        self.wait_for_load()
-        self.last_step = Step(self.pw_page, self.config)
+        _ = await self.pw_page.goto(url, timeout=self.config.page.hard_timeout)
+        await self.await_for_load()
+        self.last_step = await Step.ainit(self.pw_page, self.config)
 
-    def scroll(self, direction: str, height: int | None = None) -> None:
+    def goto(self, url: str) -> None:
+        """Go to a URL.
+
+        See [`agoto`](#conatus.utils.browser.page.agoto) for more information.
+
+        Args:
+            url: The URL to go to.
+        """
+        run_async(self.agoto(url), loop=self.pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+
+    async def ascroll(self, direction: str, height: int | None = None) -> None:
         """Scroll the page.
 
         Args:
@@ -173,15 +270,28 @@ class Page:
             raise ValueError(msg)
         height = vp["height"] if height is None else height
         if direction == "up":
-            self.pw_page.mouse.wheel(delta_x=0, delta_y=-height)
+            await self.pw_page.mouse.wheel(delta_x=0, delta_y=-height)
         elif direction == "down":
-            self.pw_page.mouse.wheel(delta_x=0, delta_y=height)
+            await self.pw_page.mouse.wheel(delta_x=0, delta_y=height)
         else:
             msg = f"Invalid direction: {direction}"
             logger.error(msg)
             raise ValueError(msg)
-        self.wait_for_load()
-        self.last_step = Step(self.pw_page, self.config)
+        await self.await_for_load()
+        self.last_step = await Step.ainit(self.pw_page, self.config)
+
+    def scroll(self, direction: str, height: int | None = None) -> None:
+        """Scroll the page.
+
+        See [`ascroll`](#conatus.utils.browser.page.ascroll) for more
+        information.
+
+        Args:
+            direction: The direction to scroll. Can be `up`, `down`, `left`, or
+                `right`.
+            height: The height to scroll. Default is the viewport height.
+        """
+        run_async(self.ascroll(direction, height), loop=self.pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
 
     @property
     def last_screenshot(self) -> Image.Image:

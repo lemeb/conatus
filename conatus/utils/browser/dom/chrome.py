@@ -100,10 +100,10 @@ import typing
 from pathlib import Path
 from typing import Any
 
-from playwright.sync_api._generated import (
+from playwright.async_api._generated import (
     CDPSession,
 )
-from playwright.sync_api._generated import (
+from playwright.async_api._generated import (
     Page as PWPage,
 )
 from pydantic import BaseModel
@@ -115,6 +115,7 @@ from conatus.utils.browser.dom.nodes import (
     NodeRef,
     NodeTypeEnum,
 )
+from conatus.utils.run_async import run_async
 
 # Avoiding circular imports
 if typing.TYPE_CHECKING:  # pragma: no cover
@@ -607,12 +608,12 @@ class ChromeDOM(BaseModel):
         """
         return self.document.layout
 
-    @staticmethod
-    def from_page(page: "PWPage | Page") -> "ChromeDOM":
+    @classmethod
+    async def afrom_page(cls, page: "PWPage | Page") -> "ChromeDOM":
         """Get the Chrome DOM from a Playwright or Conatus page.
 
         _Note_: The expected type for a Playwright page is
-        `playwright.sync_api._generated.Page`.
+        `playwright.async_api._generated.Page`.
 
         ```python
         from conatus.utils.browser import Browser
@@ -636,18 +637,36 @@ class ChromeDOM(BaseModel):
         if isinstance(page, Page):
             client = page.cdp_session
         else:
-            client = page.context.new_cdp_session(page)
-        snapshot = ChromeDOM.get_snapshot(client)
-        return ChromeDOM.from_snapshot(snapshot)
+            client = await page.context.new_cdp_session(page)
+        snapshot = await cls.aget_snapshot(client)
+        return cls.from_snapshot(snapshot)
 
-    @staticmethod
-    def get_snapshot(
+    @classmethod
+    def from_page(cls, page: "PWPage | Page") -> "ChromeDOM":
+        """Get the Chrome DOM from a Playwright or Conatus page.
+
+        More information can be found in the docstring of [`afrom_page`](
+        #conatus.utils.browser.dom.chrome.afrom_page), the async sibling of this
+        function.
+
+        Args:
+            page: The Page object (either a Playwright Page or a Conatus Page).
+
+        Returns:
+            ChromeDOM: Chrome DOM of the page.
+        """
+        loop = page._loop if isinstance(page, PWPage) else page.pw_page._loop  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        return run_async(cls.afrom_page(page), loop=loop)  # pyright: ignore[reportAny]
+
+    @classmethod
+    async def aget_snapshot(
+        cls,
         client: CDPSession,
     ) -> dict[str, Any]:  # pyright: ignore[reportExplicitAny]
         """Get the raw Chrome DOM snapshot of the page.
 
         _Note_: The expected type for the `client` argument is
-        `playwright.sync_api._generated.CDPSession`.
+        `playwright.async_api._generated.CDPSession`.
 
         ```python
         from conatus.utils.browser import Browser
@@ -668,7 +687,7 @@ class ChromeDOM(BaseModel):
         Returns:
             dict: Raw Chrome DOM of the page.
         """
-        return client.send(  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
+        return await client.send(  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
             "DOMSnapshot.captureSnapshot",
             {
                 "computedStyles": [],
@@ -676,6 +695,22 @@ class ChromeDOM(BaseModel):
                 "includePaintOrder": True,
             },
         )
+
+    @classmethod
+    def get_snapshot(cls, client: CDPSession) -> dict[str, Any]:  # pyright: ignore[reportExplicitAny]
+        """Get the raw Chrome DOM snapshot of the page.
+
+        More information can be found in the docstring of [`aget_snapshot`](
+        #conatus.utils.browser.dom.chrome.aget_snapshot), the async sibling of
+        this function.
+
+        Args:
+            client: CDPSession object.
+
+        Returns:
+            dict: Raw Chrome DOM of the page.
+        """
+        return run_async(cls.aget_snapshot(client), loop=client._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
 
     @staticmethod
     def from_snapshot(snapshot: dict[str, Any]) -> "ChromeDOM":  # pyright: ignore[reportExplicitAny]

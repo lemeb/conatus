@@ -9,17 +9,19 @@ import typing
 from io import BytesIO
 
 from PIL import Image
-from playwright.sync_api._generated import Page as PWPage
+from playwright.async_api._generated import Page as PWPage
+
+from conatus.utils.run_async import run_async
 
 if typing.TYPE_CHECKING:
     from conatus.utils.browser.page import Page
 
 
-def get_img_screenshot(pw_page: PWPage) -> Image.Image:
+async def aget_img_screenshot(pw_page: PWPage) -> Image.Image:
     """Take a screenshot of the page from a Playwright page object.
 
     _Note_: The expected type for a Playwright page is
-    `playwright.sync_api._generated.Page`.
+    `playwright.async_api._generated.Page`.
 
     Args:
         pw_page: Playwright page object.
@@ -28,8 +30,20 @@ def get_img_screenshot(pw_page: PWPage) -> Image.Image:
         Image.Image: Screenshot of the page.
 
     """
-    screenshot = pw_page.screenshot()
+    screenshot = await pw_page.screenshot()
     return Image.open(io.BytesIO(screenshot)).convert("RGB")
+
+
+def get_img_screenshot(pw_page: PWPage) -> Image.Image:
+    """Take a screenshot of the page from a Playwright page object.
+
+    Args:
+        pw_page: Playwright page object.
+
+    Returns:
+        Image.Image: Screenshot of the page.
+    """
+    return run_async(aget_img_screenshot(pw_page), loop=pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
 
 
 def get_base64_screenshot(img: Image.Image, img_res: int = 500) -> str:
@@ -54,11 +68,11 @@ def get_base64_screenshot(img: Image.Image, img_res: int = 500) -> str:
     return base64.b64encode(buffer.getvalue()).decode("utf-8")
 
 
-def get_screenshots(page: "PWPage | Page") -> tuple[Image.Image, str]:
+async def aget_screenshots(page: "PWPage | Page") -> tuple[Image.Image, str]:
     """Get two screenshots (Img + b64) of the (Conatus or Playwright) page.
 
     _Note_: The expected type for a Playwright page is
-    `playwright.sync_api._generated.Page`.
+    `playwright.async_api._generated.Page`.
 
     Args:
         page: Page object (either Playwright or Conatus)
@@ -67,6 +81,19 @@ def get_screenshots(page: "PWPage | Page") -> tuple[Image.Image, str]:
         tuple[Image.Image, str]: The screenshot and base64 encoded screenshot.
     """
     pw_page = page if isinstance(page, PWPage) else page.pw_page
-    s_shot = get_img_screenshot(pw_page)
+    s_shot = await aget_img_screenshot(pw_page)
     s_shot_b64 = get_base64_screenshot(s_shot, 1024)
     return s_shot, s_shot_b64
+
+
+def get_screenshots(page: "PWPage | Page") -> tuple[Image.Image, str]:
+    """Get two screenshots (Img + b64) of the (Conatus or Playwright) page.
+
+    Args:
+        page: Page object (either Playwright or Conatus)
+
+    Returns:
+        tuple[Image.Image, str]: The screenshot and base64 encoded screenshot.
+    """
+    loop = page._loop if isinstance(page, PWPage) else page.pw_page._loop  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+    return run_async(aget_screenshots(page), loop=loop)  # pyright: ignore[reportAny]

@@ -55,13 +55,14 @@ use the [`SimpleBrowser`](
 browser.md#conatus.utils.browser.simple.SimpleBrowser) class, which
 provides a simpler interface to the browser (albeit with a few constraints).
 """
+# pyright: reportUninitializedInstanceVariable=false
 
 import logging
 import sys
 
-from playwright.sync_api import sync_playwright
-from playwright.sync_api._generated import Browser as PlaywrightBrowser
-from playwright.sync_api._generated import (
+from playwright.async_api import async_playwright
+from playwright.async_api._generated import Browser as PlaywrightBrowser
+from playwright.async_api._generated import (
     Playwright,
 )
 
@@ -70,6 +71,7 @@ from conatus.utils.browser.config import BrowserConfig
 from conatus.utils.browser.context import BrowserContext
 from conatus.utils.browser.page import Page
 from conatus.utils.browser.step import Step
+from conatus.utils.run_async import run_async
 
 logger = logging.getLogger("conatus")
 
@@ -78,10 +80,11 @@ if not hasattr(sys.modules[__name__], "__imported_for_testing__"):
     # We only want to start the Playwright instance once, but we may need to
     # import the rest of this module to check its docstrings.
     # See tests/test_doc.py
-    PLAYWRIGHT_INSTANCE: Playwright | None = sync_playwright().start()
+    PLAYWRIGHT_INSTANCE: Playwright | None = run_async(
+        async_playwright().start()
+    )
 else:
     PLAYWRIGHT_INSTANCE = None  # pyright: ignore[reportConstantRedefinition]
-
 
 DEFAULT_HEADLESS = True
 
@@ -108,12 +111,51 @@ class FullBrowser:
     contexts: list[BrowserContext]
     config: BrowserConfig
 
+    @classmethod
+    async def ainit(
+        cls,
+        *,
+        headless: bool = DEFAULT_HEADLESS,
+        writer: FileWriter | None = None,
+        config: BrowserConfig | None = None,
+    ) -> "FullBrowser":
+        """Create a FullBrowser instance in an async context.
+
+        Args:
+            headless: Whether to run the browser in headless mode. Defaults to
+                True.
+            writer: The file writer that handles writing logs and outputs.
+            config: The `BrowserConfig` instance that stores the configuration.
+
+        Returns:
+            FullBrowser: The FullBrowser instance.
+        """
+        instance = cls(
+            headless=headless, writer=writer, config=config, async_init=True
+        )
+        await instance._ainit()  # noqa: SLF001
+        return instance
+
+    async def _ainit(
+        self,
+    ) -> None:
+        """Finishes the initialization of the browser."""
+        self.instance = await self.pw.chromium.launch(headless=self.headless)
+        self.contexts = [
+            await BrowserContext.ainit(
+                pw=self.pw,
+                browser_instance=self.instance,
+                config=self.config,
+            )
+        ]
+
     def __init__(
         self,
         *,
         headless: bool = DEFAULT_HEADLESS,
         writer: FileWriter | None = None,
         config: BrowserConfig | None = None,
+        async_init: bool = False,
     ) -> None:
         # TODO(lemeb): Better way to handle options?
         # CTUS-11
@@ -138,23 +180,37 @@ class FullBrowser:
                 context.md#conatus.utils.browser.context.BrowserContext) and
                 [`Page`](page.md#conatus.utils.browser.page.Page) for the
                 available options. Defaults to {}.
+            async_init: Whether to initialize the browser asynchronously.
+                The user should not set this parameter. Defaults to False.
 
         Raises:
             ValueError: if no Playwright instance is started before creating a
                 `FullBrowser`.
         """
+        self.headless = headless
         if PLAYWRIGHT_INSTANCE is None:  # pragma: no cover
             msg = "Please start Playwright before creating a FullBrowser."
             logger.error(msg)
             raise ValueError(msg)
         self.pw = PLAYWRIGHT_INSTANCE
-        self.instance = self.pw.chromium.launch(headless=headless)
         self.config = BrowserConfig() if config is None else config
         # We override the writer if it was provided
         self.config.writer = (
             writer if (writer is not None) else self.config.writer
         )
-        self.contexts = [BrowserContext(self.pw, self.instance, self.config)]
+        if async_init is False:
+            run_async(self._ainit(), loop=self.pw._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+
+    async def aclose(self, *, including_pw: bool = False) -> None:
+        """Close the browser in an async context.
+
+        Args:
+            including_pw: Whether to close the Playwright instance. Defaults to
+                False. You should only close the Playwright instance if know
+                what you are doing.
+        """
+        await self.instance.close()
+        await self.pw.stop() if including_pw is True else None
 
     def close(self, *, including_pw: bool = False) -> None:
         """Close the browser.
@@ -164,8 +220,7 @@ class FullBrowser:
                 False. You should only close the Playwright instance if know
                 what you are doing.
         """
-        self.instance.close()
-        self.pw.stop() if including_pw is True else None
+        run_async(self.aclose(including_pw=including_pw), loop=self.pw._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
 
     @property
     def current_context(self) -> BrowserContext:

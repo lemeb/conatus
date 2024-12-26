@@ -5,10 +5,11 @@ page.md#conatus.utils.browser.page.Page) module. Each time a page does
 some navigation, a new step is created. Think of it like visiting a new URL, or
 clicking a button, etc.
 """
+# pyright: reportUninitializedInstanceVariable=false
 
 import logging
 
-from playwright.sync_api._generated import (
+from playwright.async_api._generated import (
     Page as PWPage,
 )
 
@@ -16,7 +17,8 @@ from conatus.utils.browser.artifacts import StepArtifacts
 from conatus.utils.browser.config import BrowserConfig
 from conatus.utils.browser.dom.nodes import DOMNode
 from conatus.utils.browser.dom.processed import ProcessedDOM
-from conatus.utils.browser.post_processing.screenshot import get_screenshots
+from conatus.utils.browser.post_processing.screenshot import aget_screenshots
+from conatus.utils.run_async import run_async
 
 logger = logging.getLogger("conatus")
 
@@ -33,6 +35,8 @@ class Step:
         url: URL of the web page.
         artifacts: Step-related artifacts.
         config: The browser configuration.
+        pw_page: The Playwright page.
+        last_step_n: The number of the last step.
     """
 
     step_n: int
@@ -42,28 +46,27 @@ class Step:
     page_title: str
     page_url: str
     artifacts: StepArtifacts
+    pw_page: PWPage
     config: BrowserConfig
+    last_step_n: int
 
-    def __init__(
+    async def _ainit(
         self,
-        pw_page: PWPage,
-        config: BrowserConfig,
-        last_step_n: int = -1,
     ) -> None:
-        """Initialize the step."""
-        step_n = last_step_n + 1
-        s_shot, s_shot_b64 = get_screenshots(pw_page)
+        """Finishes the initialization of the step."""
+        step_n = self.last_step_n + 1
+        s_shot, s_shot_b64 = await aget_screenshots(self.pw_page)
         # Calling this method means we will create a new CDPSession
         # on top of the current page. We do this to make it easier to
         # create `Step` objects, but this might come at a performance cost.
-        processed_dom = ProcessedDOM.from_page(pw_page)
-        last_html = pw_page.content()
+        processed_dom = await ProcessedDOM.afrom_page(self.pw_page)
+        last_html = await self.pw_page.content()
         artifacts = StepArtifacts(
             screenshot=s_shot,
             screenshot_b64=s_shot_b64,
             last_html=last_html,
             new_download=None,
-            config=config,
+            config=self.config,
             step_n=step_n,
         )
         artifacts.save()
@@ -72,6 +75,50 @@ class Step:
         self.nodes = processed_dom.nodes
         self.page_title = processed_dom.page_title
         self.page_url = processed_dom.page_url
-        self.config = config
+        self.config = self.config
         self.artifacts = artifacts
         self.step_n = step_n
+
+    @classmethod
+    async def ainit(
+        cls,
+        pw_page: PWPage,
+        config: BrowserConfig,
+        last_step_n: int = -1,
+    ) -> "Step":
+        """Create a step in async mode.
+
+        Args:
+            pw_page: The Playwright page.
+            config: The browser configuration.
+            last_step_n: The number of the last step.
+
+        Returns:
+            The `Step` object.
+        """
+        step = cls(pw_page, config, last_step_n, async_init=True)
+        await step._ainit()  # noqa: SLF001
+        return step
+
+    def __init__(
+        self,
+        pw_page: PWPage,
+        config: BrowserConfig,
+        last_step_n: int = -1,
+        *,
+        async_init: bool = False,
+    ) -> None:
+        """Initialize the step.
+
+        Args:
+            pw_page: The Playwright page.
+            config: The browser configuration.
+            last_step_n: The number of the last step.
+            async_init: Whether this function is called in an async context.
+                Users should not set this parameter. Defaults to False.
+        """
+        self.pw_page = pw_page
+        self.config = config
+        self.last_step_n = last_step_n
+        if not async_init:
+            run_async(self._ainit(), loop=pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
