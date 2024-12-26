@@ -11,7 +11,8 @@
 "conatus/utils/browser/context.py" = ["PLR0917"]
 # To avoid circular imports in ChromeDOM.from_page()
 # and to allow 15+ variables in ChromeDOM._rec_create_node()
-"conatus/utils/browser/dom/chrome.py" = ["PLC0415", "PLR0914"]
+# And we also allow private import from Playwright
+"conatus/utils/browser/dom/chrome.py" = ["PLC0415", "PLR0914", "PLC2701"]
 # Fine to use private API for type checking
 # Also fine to use 5 positional arguments in _rec_find_interactive_elements()
 "conatus/utils/browser/dom/processed.py" = ["PLC2701", "PLR0917"]
