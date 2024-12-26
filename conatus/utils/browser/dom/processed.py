@@ -253,7 +253,7 @@ class ProcessedDOM(BaseModel):
         )
 
     @classmethod
-    async def afrom_page(cls, page: "PWPage | Page") -> "ProcessedDOM":
+    async def from_page_async(cls, page: "PWPage | Page") -> "ProcessedDOM":
         """Create a `ProcessedDOM` from a Page (either Playwright or Conatus).
 
         _Note_: The expected type for a Playwright page is
@@ -268,12 +268,12 @@ class ProcessedDOM(BaseModel):
         pw_page = page if isinstance(page, PWPage) else page.pw_page
         width = await pw_page.evaluate("window.screen.width")  # pyright: ignore[reportAny]
         width = width if isinstance(width, float | int) else 1000
-        chrome_dom = await ChromeDOM.afrom_page(pw_page)
+        chrome_dom = await ChromeDOM.from_page_async(pw_page)
         return ProcessedDOM.from_chrome_dom(chrome_dom, width)
 
     @classmethod
     def from_page(cls, page: "PWPage | Page") -> "ProcessedDOM":
-        """See `afrom_page` for more information.
+        """Create a `ProcessedDOM` from a Page (either Playwright or Conatus).
 
         ```python
         from conatus.utils.browser import Browser
@@ -294,4 +294,4 @@ class ProcessedDOM(BaseModel):
             The `ProcessedDOM` object.
         """
         loop = page._loop if isinstance(page, PWPage) else page.pw_page._loop  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
-        return run_async(cls.afrom_page(page), loop=loop)  # pyright: ignore[reportAny]
+        return run_async(cls.from_page_async(page), loop=loop)  # pyright: ignore[reportAny]

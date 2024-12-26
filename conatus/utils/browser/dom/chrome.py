@@ -609,7 +609,7 @@ class ChromeDOM(BaseModel):
         return self.document.layout
 
     @classmethod
-    async def afrom_page(cls, page: "PWPage | Page") -> "ChromeDOM":
+    async def from_page_async(cls, page: "PWPage | Page") -> "ChromeDOM":
         """Get the Chrome DOM from a Playwright or Conatus page.
 
         _Note_: The expected type for a Playwright page is
@@ -638,16 +638,16 @@ class ChromeDOM(BaseModel):
             client = page.cdp_session
         else:
             client = await page.context.new_cdp_session(page)
-        snapshot = await cls.aget_snapshot(client)
+        snapshot = await cls.get_snapshot_async(client)
         return cls.from_snapshot(snapshot)
 
     @classmethod
     def from_page(cls, page: "PWPage | Page") -> "ChromeDOM":
         """Get the Chrome DOM from a Playwright or Conatus page.
 
-        More information can be found in the docstring of [`afrom_page`](
-        #conatus.utils.browser.dom.chrome.afrom_page), the async sibling of this
-        function.
+        More information can be found in the docstring of [`from_page_async`](
+        #conatus.utils.browser.dom.chrome.from_page_async), the async sibling of
+        this function.
 
         Args:
             page: The Page object (either a Playwright Page or a Conatus Page).
@@ -656,10 +656,10 @@ class ChromeDOM(BaseModel):
             ChromeDOM: Chrome DOM of the page.
         """
         loop = page._loop if isinstance(page, PWPage) else page.pw_page._loop  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
-        return run_async(cls.afrom_page(page), loop=loop)  # pyright: ignore[reportAny]
+        return run_async(cls.from_page_async(page), loop=loop)  # pyright: ignore[reportAny]
 
     @classmethod
-    async def aget_snapshot(
+    async def get_snapshot_async(
         cls,
         client: CDPSession,
     ) -> dict[str, Any]:  # pyright: ignore[reportExplicitAny]
@@ -710,7 +710,7 @@ class ChromeDOM(BaseModel):
         Returns:
             dict: Raw Chrome DOM of the page.
         """
-        return run_async(cls.aget_snapshot(client), loop=client._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        return run_async(cls.get_snapshot_async(client), loop=client._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
 
     @staticmethod
     def from_snapshot(snapshot: dict[str, Any]) -> "ChromeDOM":  # pyright: ignore[reportExplicitAny]

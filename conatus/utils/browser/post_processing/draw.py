@@ -91,7 +91,7 @@ async def _load_mark_page_script(pw_page: PWPage) -> None:
     await pw_page.evaluate(mark_page_script)
 
 
-async def adraw_boxes(page: Page, *, chaos: bool = False) -> None:
+async def draw_boxes_async(page: Page, *, chaos: bool = False) -> None:
     """Draw the boxes on the page.
 
     The drawing is performed in the background. When a new page is loaded,
@@ -150,8 +150,8 @@ async def adraw_boxes(page: Page, *, chaos: bool = False) -> None:
 def draw_boxes(page: Page, *, chaos: bool = False) -> None:
     """Draw the boxes on the page.
 
-    More information can be found in the docstring of [`adraw_boxes`](
-    #conatus.utils.browser.post_processing.draw.adraw_boxes), the async
+    More information can be found in the docstring of [`draw_boxes_async`](
+    #conatus.utils.browser.post_processing.draw.draw_boxes_async), the async
     sibling of this function.
 
     Args:
@@ -159,10 +159,10 @@ def draw_boxes(page: Page, *, chaos: bool = False) -> None:
         chaos: Whether to artificially crash the drawing. Here for
             testing. Defaults to False.
     """
-    run_async(adraw_boxes(page, chaos=chaos), loop=page.pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+    run_async(draw_boxes_async(page, chaos=chaos), loop=page.pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
 
 
-async def aundraw_boxes(page: Page) -> None:
+async def undraw_boxes_async(page: Page) -> None:
     """Undraw any boxes that have been drawn on the page.
 
     Args:
@@ -175,14 +175,14 @@ async def aundraw_boxes(page: Page) -> None:
 def undraw_boxes(page: Page) -> None:
     """Undraw any boxes that have been drawn on the page.
 
-    More information can be found in the docstring of [`aundraw_boxes`](
-    #conatus.utils.browser.post_processing.draw.aundraw_boxes), the async
+    More information can be found in the docstring of [`undraw_boxes_async`](
+    #conatus.utils.browser.post_processing.draw.undraw_boxes_async), the async
     sibling of this function.
 
     Args:
         page: The page to draw on.
     """
-    run_async(aundraw_boxes(page), loop=page.pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+    run_async(undraw_boxes_async(page), loop=page.pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
 
 
 # TODO(lemeb): Move this method away from post_processing.draw to make it

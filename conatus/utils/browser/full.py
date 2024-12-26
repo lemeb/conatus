@@ -112,7 +112,7 @@ class FullBrowser:
     config: BrowserConfig
 
     @classmethod
-    async def ainit(
+    async def init_async(
         cls,
         *,
         headless: bool = DEFAULT_HEADLESS,
@@ -133,16 +133,16 @@ class FullBrowser:
         instance = cls(
             headless=headless, writer=writer, config=config, async_init=True
         )
-        await instance._ainit()  # noqa: SLF001
+        await instance._finish_init()  # noqa: SLF001
         return instance
 
-    async def _ainit(
+    async def _finish_init(
         self,
     ) -> None:
         """Finishes the initialization of the browser."""
         self.instance = await self.pw.chromium.launch(headless=self.headless)
         self.contexts = [
-            await BrowserContext.ainit(
+            await BrowserContext.init_async(
                 pw=self.pw,
                 browser_instance=self.instance,
                 config=self.config,
@@ -199,9 +199,9 @@ class FullBrowser:
             writer if (writer is not None) else self.config.writer
         )
         if async_init is False:
-            run_async(self._ainit(), loop=self.pw._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+            run_async(self._finish_init(), loop=self.pw._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
 
-    async def aclose(self, *, including_pw: bool = False) -> None:
+    async def close_async(self, *, including_pw: bool = False) -> None:
         """Close the browser in an async context.
 
         Args:
@@ -220,7 +220,10 @@ class FullBrowser:
                 False. You should only close the Playwright instance if know
                 what you are doing.
         """
-        run_async(self.aclose(including_pw=including_pw), loop=self.pw._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        run_async(
+            self.close_async(including_pw=including_pw),
+            loop=self.pw._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        )
 
     @property
     def current_context(self) -> BrowserContext:

@@ -71,7 +71,7 @@ def test_browser_new_page(full_browser_current_page: Page) -> None:
 
 
 def test_browser_new_page_manual(full_browser_current_page: Page) -> None:
-    page = Page(full_browser.instance, full_browser.config)
+    page = Page(full_browser.instance.contexts[0], full_browser.config)
     assert page.pw_page is not None
     assert page.pw_page != full_browser_current_page.pw_page
 
@@ -313,7 +313,8 @@ def test_simple_browser_close() -> None:
 
 def test_async_browser() -> None:
     new_b = run_async(
-        FullBrowser.ainit(headless=True), loop=full_browser.pw._loop
+        FullBrowser.init_async(headless=True),
+        loop=full_browser.pw._loop,  # pyright: ignore[reportPrivateUsage, reportAny]
     )
     assert new_b is not None
 

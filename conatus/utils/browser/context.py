@@ -208,7 +208,7 @@ class BrowserContext:
         return device
 
     @classmethod
-    async def ainit(
+    async def init_async(
         cls,
         pw: Playwright,
         browser_instance: PlaywrightBrowser,
@@ -230,10 +230,10 @@ class BrowserContext:
             config=config,
             async_init=True,
         )
-        await instance._ainit(browser_instance, config)  # noqa: SLF001
+        await instance._finish_init(browser_instance, config)  # noqa: SLF001
         return instance
 
-    async def _ainit(
+    async def _finish_init(
         self,
         instance: PlaywrightBrowser,
         config: BrowserConfig,
@@ -241,7 +241,7 @@ class BrowserContext:
         """Finishes the initialization of the browser context."""
         bc = await instance.new_context(**self.device.model_dump())  # pyright: ignore[reportAny]
         self.bc = await self._init_circumvention_measures(bc)
-        self.pages = [await Page.ainit(self.bc, config)]
+        self.pages = [await Page.init_async(self.bc, config)]
 
     def __init__(
         self,
@@ -268,18 +268,21 @@ class BrowserContext:
         )
         self.config = config
         if async_init is False:
-            run_async(self._ainit(browser_instance, config), loop=pw._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+            run_async(
+                self._finish_init(browser_instance, config),
+                loop=pw._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+            )
 
-    async def anew_page(self) -> None:
+    async def new_page_async(self) -> None:
         """Create a new page in an async context."""
-        page = await Page.ainit(self.bc, self.config)
+        page = await Page.init_async(self.bc, self.config)
         self.pages.append(page)
 
     def new_page(self) -> None:
         """Create a new page."""
-        run_async(self.anew_page(), loop=self.bc._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        run_async(self.new_page_async(), loop=self.bc._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
 
-    async def aclose(self) -> None:
+    async def close_async(self) -> None:
         """Close the browser context in an async context."""
         await self.bc.close()
 
@@ -298,4 +301,4 @@ class BrowserContext:
         browser.contexts.pop(0)
         ```
         """
-        run_async(self.aclose(), loop=self.bc._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        run_async(self.close_async(), loop=self.bc._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]

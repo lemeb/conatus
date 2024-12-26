@@ -71,7 +71,7 @@ class SimpleBrowser:
         Returns:
             The current instance.
         """
-        run_async(self.b.current_page.agoto(url), loop=self.b.pw._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        run_async(self.b.current_page.goto_async(url), loop=self.b.pw._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
         return self
 
     def close(self) -> Self:

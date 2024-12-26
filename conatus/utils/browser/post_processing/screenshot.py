@@ -17,7 +17,7 @@ if typing.TYPE_CHECKING:
     from conatus.utils.browser.page import Page
 
 
-async def aget_img_screenshot(pw_page: PWPage) -> Image.Image:
+async def get_img_screenshot_async(pw_page: PWPage) -> Image.Image:
     """Take a screenshot of the page from a Playwright page object.
 
     _Note_: The expected type for a Playwright page is
@@ -43,7 +43,7 @@ def get_img_screenshot(pw_page: PWPage) -> Image.Image:
     Returns:
         Image.Image: Screenshot of the page.
     """
-    return run_async(aget_img_screenshot(pw_page), loop=pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+    return run_async(get_img_screenshot_async(pw_page), loop=pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
 
 
 def get_base64_screenshot(img: Image.Image, img_res: int = 500) -> str:
@@ -68,7 +68,9 @@ def get_base64_screenshot(img: Image.Image, img_res: int = 500) -> str:
     return base64.b64encode(buffer.getvalue()).decode("utf-8")
 
 
-async def aget_screenshots(page: "PWPage | Page") -> tuple[Image.Image, str]:
+async def get_screenshots_async(
+    page: "PWPage | Page",
+) -> tuple[Image.Image, str]:
     """Get two screenshots (Img + b64) of the (Conatus or Playwright) page.
 
     _Note_: The expected type for a Playwright page is
@@ -81,7 +83,7 @@ async def aget_screenshots(page: "PWPage | Page") -> tuple[Image.Image, str]:
         tuple[Image.Image, str]: The screenshot and base64 encoded screenshot.
     """
     pw_page = page if isinstance(page, PWPage) else page.pw_page
-    s_shot = await aget_img_screenshot(pw_page)
+    s_shot = await get_img_screenshot_async(pw_page)
     s_shot_b64 = get_base64_screenshot(s_shot, 1024)
     return s_shot, s_shot_b64
 
@@ -96,4 +98,4 @@ def get_screenshots(page: "PWPage | Page") -> tuple[Image.Image, str]:
         tuple[Image.Image, str]: The screenshot and base64 encoded screenshot.
     """
     loop = page._loop if isinstance(page, PWPage) else page.pw_page._loop  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
-    return run_async(aget_screenshots(page), loop=loop)  # pyright: ignore[reportAny]
+    return run_async(get_screenshots_async(page), loop=loop)  # pyright: ignore[reportAny]

@@ -67,7 +67,7 @@ class Page:
     cdp_session: CDPSession
     config: BrowserConfig
 
-    async def _ainit(
+    async def _finish_init(
         self,
         bc: PWBrowserContext,
         config: BrowserConfig,
@@ -83,10 +83,10 @@ class Page:
             self.pw_page
         )
         self.config = config
-        self.last_step = await Step.ainit(self.pw_page, self.config)
+        self.last_step = await Step.init_async(self.pw_page, self.config)
 
     @classmethod
-    async def ainit(
+    async def init_async(
         cls,
         bc: PWBrowserContext,
         config: BrowserConfig,
@@ -101,7 +101,7 @@ class Page:
             The `Page` object.
         """
         page = cls(async_init=True)
-        await page._ainit(bc, config)  # noqa: SLF001
+        await page._finish_init(bc, config)  # noqa: SLF001
         return page
 
     @overload
@@ -142,16 +142,17 @@ class Page:
                 False.
         """
         if not async_init and (bc is not None and config is not None):
-            run_async(self._ainit(bc, config), loop=bc._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+            run_async(self._finish_init(bc, config), loop=bc._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
         elif not async_init and (bc is None or config is None):
             msg = "Either `bc` or `config` must be provided if called "
             msg += "without `async_init`."
             raise ValueError(msg)
 
-    async def aclose(self) -> None:
+    async def close_async(self) -> None:
         """Close the page in an async context.
 
-        For more information, see [`close`](#conatus.utils.browser.page.close).
+        For more information, see
+        [`close`](page.md#conatus.utils.browser.page.Page.close).
         """
         await self.pw_page.close()
 
@@ -172,14 +173,15 @@ class Page:
         context.pages.pop(0)
         ```
         """
-        run_async(self.aclose(), loop=self.pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        run_async(self.close_async(), loop=self.pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
 
-    async def await_for_load(
+    async def wait_for_load_async(
         self,
     ) -> None:
         """Waits for the page to load in an async context.
 
-        See [`wait_for_load`](#conatus.utils.browser.page.wait_for_load)
+        See
+        [`wait_for_load`](page.md#conatus.utils.browser.page.Page.wait_for_load)
         for more information.
         """
         dom: dict[str, Any] = {}  # pyright: ignore[reportExplicitAny]
@@ -229,29 +231,33 @@ class Page:
 
         Will throw `ValueError` if the CDP client is not initialized.
         """
-        run_async(self.await_for_load(), loop=self.pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        run_async(self.wait_for_load_async(), loop=self.pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
 
-    async def agoto(self, url: str) -> None:
+    async def goto_async(self, url: str) -> None:
         """Go to a URL.
 
         Args:
             url: The URL to go to.
         """
         _ = await self.pw_page.goto(url, timeout=self.config.page.hard_timeout)
-        await self.await_for_load()
-        self.last_step = await Step.ainit(self.pw_page, self.config)
+        await self.wait_for_load_async()
+        self.last_step = await Step.init_async(self.pw_page, self.config)
 
     def goto(self, url: str) -> None:
         """Go to a URL.
 
-        See [`agoto`](#conatus.utils.browser.page.agoto) for more information.
+        See
+        [`goto_async`](page.md#conatus.utils.browser.page.Page.goto_async)
+        for more information.
 
         Args:
             url: The URL to go to.
         """
-        run_async(self.agoto(url), loop=self.pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        run_async(self.goto_async(url), loop=self.pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
 
-    async def ascroll(self, direction: str, height: int | None = None) -> None:
+    async def scroll_async(
+        self, direction: str, height: int | None = None
+    ) -> None:
         """Scroll the page.
 
         Args:
@@ -277,21 +283,22 @@ class Page:
             msg = f"Invalid direction: {direction}"
             logger.error(msg)
             raise ValueError(msg)
-        await self.await_for_load()
-        self.last_step = await Step.ainit(self.pw_page, self.config)
+        await self.wait_for_load_async()
+        self.last_step = await Step.init_async(self.pw_page, self.config)
 
     def scroll(self, direction: str, height: int | None = None) -> None:
         """Scroll the page.
 
-        See [`ascroll`](#conatus.utils.browser.page.ascroll) for more
-        information.
+        See
+        [`scroll_async`](page.md#conatus.utils.browser.page.Page.scroll_async)
+        for more information.
 
         Args:
             direction: The direction to scroll. Can be `up`, `down`, `left`, or
                 `right`.
             height: The height to scroll. Default is the viewport height.
         """
-        run_async(self.ascroll(direction, height), loop=self.pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        run_async(self.scroll_async(direction, height), loop=self.pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
 
     @property
     def last_screenshot(self) -> Image.Image:

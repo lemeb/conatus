@@ -8,7 +8,7 @@ T = TypeVar("T")
 
 
 def run_async(
-    coro: Coroutine[Any, Any, T],  # pyright: ignore[reportExplicitAny]
+    coroutine: Coroutine[Any, Any, T],  # pyright: ignore[reportExplicitAny]
     loop: asyncio.AbstractEventLoop | None = None,
 ) -> T:
     """Run a coroutine until completion.
@@ -24,7 +24,7 @@ def run_async(
     many Playwright objects.
 
     Args:
-        coro: The coroutine to run.
+        coroutine: The coroutine to run.
         loop: The event loop to use. This is very useful when running
             Playwright-related code; Playwright needs to be run in the same
             event loop as the one that created it.
@@ -37,4 +37,4 @@ def run_async(
     except RuntimeError:
         loop = asyncio.new_event_loop()
         asyncio.set_event_loop(loop)
-    return loop.run_until_complete(coro)
+    return loop.run_until_complete(coroutine)
