@@ -31,6 +31,9 @@
     "typeify",
     "typeified",
     "UNCLICKABLE",
+    "OpenAI",
+    "OpenAIAPI",
+    "reprs",
   ],
   "ignorePaths": [
     "package-lock.json",
@@ -73,5 +76,6 @@
     "unmark",
     "actionv1",
     "actionv2",
+    "globalns",
   ]
 }
