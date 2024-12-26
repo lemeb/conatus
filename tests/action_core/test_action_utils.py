@@ -1,5 +1,6 @@
 """Testing various utility functions in the action module."""
 
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from inspect import signature
@@ -390,10 +391,17 @@ def function_info_empty_fn() -> str:
     )
 
 
+def remove_ansi(text: str) -> str:
+    return re.sub(r"\x1b\[[0-9;]*m", "", text)
+
+
 def test_print_function_info_from_sig(info_from_sig_simple_func_1: str) -> None:
     assert (
         info_from_signature(signature(simple_func_1)).pretty_print(colors=True)  # pyright: ignore[reportUnknownArgumentType]
         == info_from_sig_simple_func_1
+    )
+    assert str(info_from_signature(signature(simple_func_1))) == remove_ansi(
+        info_from_sig_simple_func_1
     )
 
 
@@ -405,12 +413,21 @@ def test_print_function_info_from_ds(info_from_ds_simple_func_1: str) -> None:
         ).pretty_print(colors=True)
         == info_from_ds_simple_func_1
     )
+    assert str(
+        info_from_docstring(
+            simple_func_1,  # pyright: ignore[reportUnknownArgumentType]
+            signature(simple_func_1),  # pyright: ignore[reportUnknownArgumentType]
+        )
+    ) == remove_ansi(info_from_ds_simple_func_1)
 
 
 def test_print_function_info(function_info_simple_func_1: str) -> None:
     assert (
         extract_function_info(simple_func_1).pretty_print(colors=True)  # pyright: ignore[reportUnknownArgumentType]
         == function_info_simple_func_1
+    )
+    assert str(extract_function_info(simple_func_1)) == remove_ansi(
+        function_info_simple_func_1
     )
 
 
@@ -421,6 +438,9 @@ def test_print_function_info_one_return(
         extract_function_info(ambiguous_none).pretty_print(colors=True)  # pyright: ignore[reportUnknownArgumentType]
         == function_info_ambiguous_none
     )
+    assert str(extract_function_info(ambiguous_none)) == remove_ansi(
+        function_info_ambiguous_none
+    )
 
 
 def test_print_function_info_empty_fn(
@@ -430,6 +450,9 @@ def test_print_function_info_empty_fn(
         extract_function_info(empty_fn).pretty_print(colors=True)
         == function_info_empty_fn
     )
+    assert str(extract_function_info(empty_fn)) == remove_ansi(
+        function_info_empty_fn
+    )
 
 
 def test_print_function_info_from_sig_empty_fn(
@@ -438,6 +461,9 @@ def test_print_function_info_from_sig_empty_fn(
     assert (
         info_from_signature(signature(empty_fn)).pretty_print(colors=True)
         == info_from_sig_empty_fn
+    )
+    assert str(info_from_signature(signature(empty_fn))) == remove_ansi(
+        info_from_sig_empty_fn
     )
 
 
@@ -450,6 +476,9 @@ def test_print_function_info_from_ds_empty_fn(
         )
         == info_from_ds_empty_fn
     )
+    assert str(
+        info_from_docstring(empty_fn, signature(empty_fn))
+    ) == remove_ansi(info_from_ds_empty_fn)
 
 
 def test_add_indentation_with_trailing_newline() -> None:
