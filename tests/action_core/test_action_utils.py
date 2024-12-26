@@ -400,7 +400,7 @@ def test_print_function_info_from_sig(info_from_sig_simple_func_1: str) -> None:
         info_from_signature(signature(simple_func_1)).pretty_print(colors=True)  # pyright: ignore[reportUnknownArgumentType]
         == info_from_sig_simple_func_1
     )
-    assert str(info_from_signature(signature(simple_func_1))) == remove_ansi(
+    assert str(info_from_signature(signature(simple_func_1))) == remove_ansi(  # pyright: ignore[reportUnknownArgumentType]
         info_from_sig_simple_func_1
     )
 
@@ -426,7 +426,7 @@ def test_print_function_info(function_info_simple_func_1: str) -> None:
         extract_function_info(simple_func_1).pretty_print(colors=True)  # pyright: ignore[reportUnknownArgumentType]
         == function_info_simple_func_1
     )
-    assert str(extract_function_info(simple_func_1)) == remove_ansi(
+    assert str(extract_function_info(simple_func_1)) == remove_ansi(  # pyright: ignore[reportUnknownArgumentType]
         function_info_simple_func_1
     )
 
@@ -438,7 +438,7 @@ def test_print_function_info_one_return(
         extract_function_info(ambiguous_none).pretty_print(colors=True)  # pyright: ignore[reportUnknownArgumentType]
         == function_info_ambiguous_none
     )
-    assert str(extract_function_info(ambiguous_none)) == remove_ansi(
+    assert str(extract_function_info(ambiguous_none)) == remove_ansi(  # pyright: ignore[reportUnknownArgumentType]
         function_info_ambiguous_none
     )
 
