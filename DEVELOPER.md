@@ -112,6 +112,8 @@ Library-wide scopes:
 
 - `action-core` for `conatus.actions.action` and `conatus.actions.utils`
 - `action-std` for `conatus.actions.browsing` etc.
+- `agents` for `conatus.agents`
+- `models` for `conatus.agents.models`
 - `io` for `conatus.io`
 - `browser` for `conatus.utils.browser`
 - `utils` for `conatus.utils`
