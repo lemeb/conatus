@@ -2087,7 +2087,7 @@ action3_function_info: OrderedDict[
         ],
     ),
     function_info=FunctionInfo(
-        fn_name="add_record_and_return_average",
+        fn_name="ActionTest3-add_record_and_return_average",
         description=(
             "Test action function that adds a record and returns the average."
         ),
@@ -2727,7 +2727,7 @@ validation_function_with_tuple_arg = OrderedDict(
         returns=[],
     ),
     function_info=FunctionInfo(
-        fn_name="process_data",
+        fn_name="FunctionWithTupleArg-process_data",
         description="Process data tuple.",
         parameters=OrderedDict(
             data=ParamInfo(

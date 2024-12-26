@@ -1,6 +1,7 @@
 """Utilities to extract schema information from a function."""
 
 from collections import OrderedDict
+from collections.abc import Callable
 from enum import StrEnum
 from inspect import Signature, signature
 from types import NoneType, UnionType
@@ -323,7 +324,7 @@ def reconcile_info(
     func_info_sig: FunctionInfoFromSignature,
     func_info_doc: FunctionInfoFromDocstring,
     *,
-    fn_name: str,
+    func: Callable[..., ParamType],
     desc: str | None,
     override_type_hint_for_llm: bool,
 ) -> FunctionInfo:
@@ -334,7 +335,7 @@ def reconcile_info(
     Args:
         func_info_sig: The information extracted from the function's signature.
         func_info_doc: The information extracted from the function's docstring.
-        fn_name: The name of the function.
+        func: The function to extract the schema from.
         desc: The description of the function as passed in `Action` or `action`.
         override_type_hint_for_llm: Whether to override the type
 
@@ -344,6 +345,7 @@ def reconcile_info(
     """
     # Description
     description = reconcile_description(func_info_doc.description, desc)
+    fn_name = func.__qualname__.replace(".", "-")
     # Params
     full_params = reconcile_params(
         func_info_sig.parameters,
@@ -399,7 +401,7 @@ def extract_function_info(
     return reconcile_info(
         func_info_sig,
         func_info_doc,
-        fn_name=func.__qualname__.replace(".", "-"),
+        func=func,
         desc=desc,
         override_type_hint_for_llm=override_type_hint_for_llm,
     )

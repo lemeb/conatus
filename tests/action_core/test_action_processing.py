@@ -298,7 +298,7 @@ def test_function_validation(
                 att0,
                 att1,
                 desc=None,
-                fn_name=func.__name__,
+                func=func,
                 override_type_hint_for_llm=override_type_hint_for_llm,
             ),
         )
