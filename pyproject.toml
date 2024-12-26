@@ -7,28 +7,19 @@ build-backend = 'hatchling.build'
 [project]
 name = "conatus"
 version = "0.0.1"
-dependencies = [
-  "pydantic",
-  "pyYAML",
-  "python-dotenv",
-]
+dependencies = ["pydantic", "pyYAML", "python-dotenv"]
 requires-python = ">=3.12"
 
 [dependency-groups]
-browser = [
-  "playwright",
-  "pillow",
-]
+browser = ["playwright", "pillow"]
 langchain = [
   "langchain",
   "langchain-openai",
   "langchain-core",
   "langchain-google-community",
 ]
-html = [
-  "beautifulsoup4>=4",
-  "lxml>=5",
-]
+html = ["beautifulsoup4>=4", "lxml>=5"]
+openai = ["openai"]
 dev = [
   # Testing
   "coverage",
@@ -50,7 +41,7 @@ dev = [
   "mktestdocs",
   "black",
   "mistletoe",
- # Unconventional type hints
+  # Unconventional type hints
   "pandas",
   # Type hinting libraries
   "types-pyYAML",
