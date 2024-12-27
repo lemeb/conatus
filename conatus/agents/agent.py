@@ -4,43 +4,12 @@ from collections import OrderedDict
 
 from conatus.actions.action import Action
 from conatus.actions.utils.type_hint_handling import ParamType, TypeOfType
+from conatus.agents.ai_interface import AIInterface
 from conatus.agents.runtime import AgentRuntime
 from conatus.agents.state import AgentState, AgentVariable
-from conatus.utils.errors import EmptyActionListError, NoAvailableActionsError
-
-
-class AgentStep:
-    """An agent step."""
-
-    available_actions: list["Action"]
-    """The actions available to the agent at the start of the step."""
-
-    runtime: AgentRuntime
-    """The runtime of the agent."""
-
-    def __init__(
-        self,
-        available_actions: list["Action"],
-        runtime: AgentRuntime,
-    ) -> None:
-        """Initialize the agent step.
-
-        Args:
-            available_actions: The actions available to the agent.
-            runtime: The runtime of the agent.
-
-        Raises:
-            NoAvailableActionsError: If no actions are available.
-        """
-        if len(available_actions) == 0:
-            msg = (
-                "No available actions. This is likely due to the fact that "
-                "you did not provide any variables that are required by the "
-                "actions."
-            )
-            raise NoAvailableActionsError(msg)
-        self.available_actions = available_actions
-        self.runtime = runtime
+from conatus.utils.errors import (
+    EmptyActionListError,
+)
 
 
 class Agent:
@@ -52,8 +21,8 @@ class Agent:
     task: str
     """The task to perform."""
 
-    current_step: AgentStep
-    """The current step of the agent."""
+    ai_interface: AIInterface
+    """The AI interface of the agent."""
 
     output: OrderedDict[str, TypeOfType]
     """The output of the agent."""
@@ -111,9 +80,10 @@ class Agent:
             actions=actions,
             max_var_repr_len=max_var_repr_len,
         )
-        self.current_step = AgentStep(
-            available_actions=self.runtime.currently_available_actions,
+        self.ai_interface = AIInterface(
+            task=self.task,
             runtime=self.runtime,
+            model=self.model,
         )
         self.output = self._handle_output(output)
 
