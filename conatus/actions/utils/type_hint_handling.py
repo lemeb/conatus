@@ -6,6 +6,7 @@ We do so here partially for type-checking, since so many values are
 
 import datetime
 import inspect
+import json
 import logging
 from collections.abc import Callable as ABCCallable
 from collections.abc import Mapping, Sequence, ValuesView
@@ -404,6 +405,22 @@ def _is_json_serializable_type_handle_mapping(
         if not bool_value:
             return False, ...
     return True, type_hint
+
+
+def is_json_serializable_value(value: ParamType) -> bool:
+    """Check whether a value is JSON-serializable.
+
+    Args:
+        value: The value to check.
+
+    Returns:
+        Whether the value is JSON-serializable.
+    """
+    try:
+        _ = json.dumps(value)
+    except TypeError:
+        return False
+    return True
 
 
 def is_json_serializable_type(type_hint: ParamType) -> tuple[bool, ParamType]:  # noqa: PLR0911, C901
