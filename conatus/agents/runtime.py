@@ -33,7 +33,7 @@ class AgentRuntime(ArbitraryBaseModel):
     state: AgentState
     """State of the agent."""
 
-    actions: list[Action]
+    actions_dict: dict[str, Action]
     """Actions."""
 
     always_available_actions: list[Action]
@@ -53,7 +53,7 @@ class AgentRuntime(ArbitraryBaseModel):
 
     @staticmethod
     def create_parameter_validation_model(
-        actions: list[Action],
+        actions: dict[str, Action],
     ) -> ModelMetaclass:
         """Create the parameter validation model.
 
@@ -69,10 +69,10 @@ class AgentRuntime(ArbitraryBaseModel):
             The parameter validation model.
         """
         all_fields_all_actions: dict[str, tuple[type, FieldInfo]] = {}
-        for action in actions:
+        for action_name, action in actions.items():
             fields = action._pydantic_models.all_fields  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
             for field_name, (field_type, field_info) in fields.items():
-                id_field = f"{action.name}${field_name}"
+                id_field = f"{action_name}${field_name}"
                 all_fields_all_actions[id_field] = (field_type, field_info)
 
         return create_model(
@@ -153,12 +153,13 @@ class AgentRuntime(ArbitraryBaseModel):
         max_var_repr_len: int | None = None,
     ) -> None:
         """Initialize the AgentRuntime."""
+        actions_dict = {action.name: action for action in actions}
         state = AgentState(
             starting_variables=starting_variables,
             max_var_repr_len=max_var_repr_len,
         )
         parameter_validation_model = self.create_parameter_validation_model(
-            actions
+            actions_dict
         )
         compatible_variables_matrix = self.initial_compatible_variables_matrix(
             state.variables, parameter_validation_model
@@ -168,9 +169,9 @@ class AgentRuntime(ArbitraryBaseModel):
         )
         data = {
             "state": state,
-            "actions": actions,
             "always_available_actions": always_available_actions,
             "sometimes_available_actions": sometimes_available_actions,
+            "actions_dict": actions_dict,
             "parameter_validation_model": parameter_validation_model,
             "compatible_variables_matrix": compatible_variables_matrix,
             "max_var_repr_len": max_var_repr_len,
