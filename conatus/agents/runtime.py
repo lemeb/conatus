@@ -100,7 +100,7 @@ class AgentRuntime(ArbitraryBaseModel):
     parameter_validation_model: ModelMetaclass
     """Model used to perform type checking of the input parameters."""
 
-    compatible_variables_matrix: dict[str, list[str]]
+    compatible_variables_matrix: dict[str, set[str]]
     """Matrix of compatible variables for each parameter."""
 
     max_var_repr_len: int | None
@@ -142,10 +142,13 @@ class AgentRuntime(ArbitraryBaseModel):
         )
 
     @staticmethod
-    def initial_compatible_variables_matrix(
-        variables: OrderedDict[str, AgentVariable], model: ModelMetaclass
-    ) -> dict[str, list[str]]:
-        """Create the initial compatible variables matrix.
+    def compute_compatible_variables_matrix(
+        variables: OrderedDict[str, AgentVariable],
+        model: ModelMetaclass,
+        *,
+        from_existing: dict[str, set[str]] | None = None,
+    ) -> dict[str, set[str]]:
+        """Create the compatible variables matrix.
 
         The matrix is a dictionary where each key is the name of an action
         parameter (of the form "action_name$parameter_name") and the value is a
@@ -160,23 +163,42 @@ class AgentRuntime(ArbitraryBaseModel):
         Args:
             variables: The initial variables.
             model: The parameter validation model.
+            from_existing: The existing compatible variables matrix to update,
+                if we are updating the matrix.
 
         Returns:
             The compatible variables matrix.
         """
         parameters = list(model.model_fields.keys())
-        compatible_variables_matrix = {
-            param: cast("list[str]", []) for param in parameters
-        }
+        compatible_variables_matrix = (
+            {param: cast("set[str]", set()) for param in parameters}
+            if from_existing is None
+            else from_existing
+        )
         for var_name, var in variables.items():
+            # We start by assuming all variables are compatible with all
+            # parameters, and remove every time Pydantic tells us that the
+            # variable is not compatible with a parameter.
             parameters_copy = parameters.copy()
             try:
                 _ = model(**dict.fromkeys(parameters_copy, var.value))  # pyright: ignore[reportAny]
             except ValidationError as error:
                 for e in error.errors():
-                    parameters_copy.remove(str(e["loc"][0]))
+                    bad_param = str(e["loc"][0])
+                    parameters_copy.remove(bad_param)
+                    # If the variable is not compatible with the parameter
+                    # anymore, we remove it from the compatible variables
+                    # matrix.
+                    if (
+                        from_existing is not None
+                        and bad_param in compatible_variables_matrix
+                        and var_name in compatible_variables_matrix[bad_param]
+                    ):
+                        compatible_variables_matrix[bad_param].remove(var_name)
+            # If the variable is compatible with the parameter, we add it to
+            # the compatible variables matrix.
             for param in parameters_copy:
-                compatible_variables_matrix[param].append(var_name)
+                compatible_variables_matrix[param].add(var_name)
         return compatible_variables_matrix
 
     @staticmethod
@@ -216,7 +238,7 @@ class AgentRuntime(ArbitraryBaseModel):
         parameter_validation_model = self.create_parameter_validation_model(
             actions_dict
         )
-        compatible_variables_matrix = self.initial_compatible_variables_matrix(
+        compatible_variables_matrix = self.compute_compatible_variables_matrix(
             state.variables, parameter_validation_model
         )
         action_availability = ActionAvailability(
