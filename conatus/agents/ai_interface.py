@@ -210,3 +210,14 @@ class AIInterface(ArbitraryBaseModel):
                 "<scratchpad_entry>"
             )
         ]
+
+    def run_one_step(self) -> None:
+        """Run one step."""
+        response = self.model.call_one_step(
+            self.prompt, self.format_schemas_for_openai_tools()
+        )
+        self.raw_response = response
+        tool_calls = self.retrieve_tool_calls(response)
+        scratchpad_entries = self.retrieve_scratchpad_entries(response)
+        self.submit_llm_responses_to_runtime(tool_calls)
+        self.runtime.state.scratchpad.extend(scratchpad_entries)
