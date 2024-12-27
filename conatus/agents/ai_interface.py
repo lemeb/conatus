@@ -189,3 +189,24 @@ class AIInterface(ArbitraryBaseModel):
             )
             processed_tool_calls.append((tool_call.function.name, args_as_json))
         return processed_tool_calls
+
+    @staticmethod
+    def retrieve_scratchpad_entries(
+        response: ChatCompletion,
+    ) -> list[str]:
+        """Retrieve the scratchpad entries from the response.
+
+        Args:
+            response: The response from the LLM.
+
+        Returns:
+            The scratchpad entries from the response.
+        """
+        if response.choices[0].message.content is None:
+            return []
+        return [
+            entry.split("</scratchpad_entry>")[0].strip()
+            for entry in response.choices[0].message.content.split(
+                "<scratchpad_entry>"
+            )
+        ]
