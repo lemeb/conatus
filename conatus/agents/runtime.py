@@ -11,7 +11,7 @@ from conatus.actions.action import Action
 from conatus.actions.utils.type_hint_handling import ParamType
 from conatus.agents.state import AgentState, AgentVariable
 from conatus.utils.common_types import (
-    FrozenArbitraryBaseModel,
+    ArbitraryBaseModel,
     cfg_all_types,
 )
 
@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 # sub-runtime that actions get access to?
 
 
-class AgentRuntime(FrozenArbitraryBaseModel):
+class AgentRuntime(ArbitraryBaseModel):
     """Runtime for Agents.
 
     Note that this class is frozen, and meant to be modified only through
