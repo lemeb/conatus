@@ -3,13 +3,19 @@
 from collections import OrderedDict
 from typing import TYPE_CHECKING, cast
 
-from pydantic import ValidationError
+from pydantic import (
+    BaseModel,
+    ValidationError,
+)
 from pydantic._internal._model_construction import ModelMetaclass
 from pydantic.main import create_model
 
 from conatus.actions.action import Action
 from conatus.actions.utils.type_hint_handling import ParamType
-from conatus.agents.state import AgentState, AgentVariable
+from conatus.agents.state import (
+    AgentState,
+    AgentVariable,
+)
 from conatus.utils.common_types import (
     ArbitraryBaseModel,
     cfg_all_types,
@@ -21,6 +27,58 @@ if TYPE_CHECKING:
 
 # NOTE: Maybe worth splitting into a general runtime for the agent and a
 # sub-runtime that actions get access to?
+
+
+class ActionAvailability(BaseModel):
+    """Keys relating to the availability of actions."""
+
+    always: list[str]
+    """Keys of the actions that are always available to the agent."""
+
+    sometimes: list[str]
+    """Keys of the actions that are sometimes available to the agent."""
+
+    now: list[str]
+    """Keys of the actions that are currently available to the agent."""
+
+    not_now: list[str]
+    """Keys of the actions that are not currently available to the agent."""
+
+    def __init__(
+        self,
+        actions_dict: dict[str, Action],
+        compatible_variables_matrix: dict[str, set[str]],
+    ) -> None:
+        """Initialize the ActionAvailability.
+
+        Args:
+            actions_dict: The actions.
+            compatible_variables_matrix: The matrix of compatible variables for
+                each parameter.
+        """
+        always_actions: list[str] = []
+        sometimes_actions: list[str] = []
+        unavailable_actions: list[str] = []
+        for action_name, action in actions_dict.items():
+            if action.always_available:
+                always_actions.append(action_name)
+            else:
+                sometimes_actions.append(action_name)
+        available_actions = always_actions.copy()
+        for action_name in sometimes_actions:
+            if all(
+                len(compatible_variables_matrix[key]) > 0
+                for key in actions_dict[action_name].discriminator_keys
+            ):
+                available_actions.append(action_name)
+            else:
+                unavailable_actions.append(action_name)
+        super().__init__(
+            always=always_actions,
+            sometimes=sometimes_actions,
+            now=available_actions,
+            not_now=unavailable_actions,
+        )
 
 
 class AgentRuntime(ArbitraryBaseModel):
@@ -36,11 +94,8 @@ class AgentRuntime(ArbitraryBaseModel):
     actions_dict: dict[str, Action]
     """Actions."""
 
-    always_available_actions: list[Action]
-    """Actions that are always available to the agent."""
-
-    sometimes_available_actions: list[Action]
-    """Actions that are sometimes available to the agent."""
+    action_availability: ActionAvailability
+    """Keys relating to the availability of actions."""
 
     parameter_validation_model: ModelMetaclass
     """Model used to perform type checking of the input parameters."""
@@ -164,14 +219,15 @@ class AgentRuntime(ArbitraryBaseModel):
         compatible_variables_matrix = self.initial_compatible_variables_matrix(
             state.variables, parameter_validation_model
         )
-        always_available_actions, sometimes_available_actions = (
-            self.get_always_available_actions(actions)
+        action_availability = ActionAvailability(
+            actions_dict=actions_dict,
+            compatible_variables_matrix=compatible_variables_matrix,
         )
+
         data = {
             "state": state,
-            "always_available_actions": always_available_actions,
-            "sometimes_available_actions": sometimes_available_actions,
             "actions_dict": actions_dict,
+            "action_availability": action_availability,
             "parameter_validation_model": parameter_validation_model,
             "compatible_variables_matrix": compatible_variables_matrix,
             "max_var_repr_len": max_var_repr_len,
@@ -180,23 +236,33 @@ class AgentRuntime(ArbitraryBaseModel):
         super().__init__(**data)
 
     @property
-    def currently_available_actions(self) -> list[Action]:
-        """Get the actions available to the agent.
-
-        Returns:
-            list[Action]: The actions available to the agent at the current
-               step.
-        """
-        available_actions = self.always_available_actions.copy()
-        for action in self.sometimes_available_actions:
-            if all(
-                len(self.compatible_variables_matrix[key]) > 0
-                for key in action.discriminator_keys
-            ):
-                available_actions.append(action)
-        return available_actions
-
-    @property
     def variables(self) -> OrderedDict[str, AgentVariable]:
         """Get the variables."""
         return self.state.variables
+
+    @property
+    def available_actions(self) -> list[Action]:
+        """Get the available actions."""
+        return [
+            self.actions_dict[name] for name in self.action_availability.now
+        ]
+
+    @property
+    def unavailable_actions(self) -> list[Action]:
+        """Get the unavailable actions."""
+        return [
+            self.actions_dict[name] for name in self.action_availability.not_now
+        ]
+
+    @property
+    def available_actions_dict(self) -> dict[str, Action]:
+        """Get the available actions as a dictionary."""
+        return {
+            name: self.actions_dict[name]
+            for name in self.action_availability.now
+        }
+
+    @property
+    def actions(self) -> list[Action]:
+        """Get the actions."""
+        return list(self.actions_dict.values())
