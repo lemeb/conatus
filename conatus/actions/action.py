@@ -1,4 +1,5 @@
 """`Action` class."""
+# pyright: reportPrivateUsage=false, reportUninitializedInstanceVariable=false
 #
 # GENERAL NOTES:
 #
@@ -121,7 +122,7 @@ def mark_action_function(func: Callable[P, R]) -> Callable[P, R]:
     Returns:
         The same function that was passed as an argument.
     """
-    func.__is_action_function = True  # type: ignore[attr-defined] # pyright: ignore[reportFunctionMemberAccess] # noqa: SLF001
+    func.__is_action_function = True  # type: ignore[attr-defined] # pyright: ignore[reportFunctionMemberAccess]
     return func
 
 
@@ -482,11 +483,12 @@ class Action(
     # NOTE: The private attributes are not documented automatically. If you
     # want them to be documented, please modify the docstring above accordingly.
 
-    _action_function: Callable[..., Any]  # pyright: ignore[reportUninitializedInstanceVariable, reportExplicitAny]
-    _function_info: FunctionInfo  # pyright: ignore[reportUninitializedInstanceVariable]
-    _pydantic_models: FunctionPydanticModels  # pyright: ignore[reportUninitializedInstanceVariable]
 
-    name: str  # pyright: ignore[reportUninitializedInstanceVariable]
+    _action_function: Callable[..., Any]  # pyright: ignore[reportExplicitAny]
+    _function_info: FunctionInfo
+    _pydantic_models: FunctionPydanticModels
+
+    name: str
     """The name of the action function.
 
     It is automatically set at class creation time:
@@ -498,7 +500,7 @@ class Action(
     It can also be set manually.
     """
 
-    always_available: bool  # pyright: ignore[reportUninitializedInstanceVariable]
+    always_available: bool
     """If True, the action is always available to the agent.
 
     We determine this automatically by checking if all the parameters of the
@@ -509,7 +511,7 @@ class Action(
         breaking the agent's behavior.
     """
 
-    discriminator_keys: list[str]  # pyright: ignore[reportUninitializedInstanceVariable]
+    discriminator_keys: list[str]
     """Keys of the discriminator parameters
 
     If not empty, the action will be available only if the agent has access to
@@ -597,7 +599,7 @@ class Action(
     This is a shortcut to [`action_function`](
     ../api/action.md#conatus.actions.action.action_function).
     """
-    strict_mode: bool  # pyright: ignore[reportUninitializedInstanceVariable]
+    strict_mode: bool
 
     def __deepcopy__(self: X, memo: dict[int, "Action"]) -> X:
         """Deepcopy the action.
@@ -733,7 +735,7 @@ class Action(
         Returns:
             The result of the action function.
         """
-        return type(self)._action_function_wrapper(self, *args, **kwargs)  # noqa: SLF001 # pyright: ignore[reportAny]
+        return type(self)._action_function_wrapper(self, *args, **kwargs)  # pyright: ignore[reportAny]
 
     def execute(self, *args: Any, **kwargs: Any) -> Any:  # noqa: ANN401 # pyright: ignore[reportExplicitAny, reportAny]
         """Explicit execution of the action function.
@@ -917,7 +919,7 @@ class TypedAction(Action, Generic[Ps, R]):
         instance.__init__()  # type: ignore[misc]
         if kwargs.get("direct_execute", True):
             kwargs.pop("direct_execute", None)
-            return instance._action_function_wrapper(*args, **kwargs)  # noqa: SLF001  #pyright: ignore[reportAny]
+            return instance._action_function_wrapper(*args, **kwargs)  # pyright: ignore[reportAny]
         return instance
 
     @override
@@ -1170,8 +1172,8 @@ def action(
         cls_ = TypedAction[P, R]  # type: ignore[valid-type]
         instance = cls_(direct_execute=False)
         super(TypedAction, instance).__init__()
-        instance._action_function = func  # pyright: ignore[reportPrivateUsage] # noqa: SLF001
-        instance._function_info = extract_function_info(  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
+        instance._action_function = func
+        instance._function_info = extract_function_info(
             func,
             is_action_function=False,
             override_type_hint_for_llm=override_type_hint_for_llm,
@@ -1179,15 +1181,15 @@ def action(
         )
         instance.name = func.__qualname__.replace(".", "-")
         instance.always_available, instance.discriminator_keys = (
-            determine_always_available(instance._function_info, instance.name)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
+            determine_always_available(instance._function_info, instance.name)
         )
 
-        instance._pydantic_models = generate_pydantic_models(  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
-            instance._function_info  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
+        instance._pydantic_models = generate_pydantic_models(
+            instance._function_info
         )
         try:
             _ = generate_openai_json_schema(
-                instance._pydantic_models.json_schema,  # pyright: ignore[reportPrivateUsage] # noqa: SLF001
+                instance._pydantic_models.json_schema,
                 strict_mode=True,
             )
         except OpenAIStrictCastError as e:
@@ -1213,7 +1215,7 @@ def action(
             def passthrough_exec(*args: P.args, **kwargs: P.kwargs) -> R:
                 return typed_action.execute(*args, **kwargs)
 
-            passthrough_exec.__action = typed_action  # type: ignore[attr-defined] # pyright: ignore[reportFunctionMemberAccess] # noqa: SLF001
+            passthrough_exec.__action = typed_action  # type: ignore[attr-defined] # pyright: ignore[reportFunctionMemberAccess]
 
             return passthrough_exec
 

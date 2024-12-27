@@ -1,4 +1,5 @@
 """Tests the `Action` class."""
+# pyright: reportPrivateUsage=false
 
 import logging
 from typing import Concatenate
@@ -123,7 +124,7 @@ def test_action_fn_decorator_with_parentheses_properly_sets_name() -> None:
     action = ActionTest1(direct_execute=False)
     assert action.multiply_and_count.__is_action_function  # type: ignore[attr-defined] # pyright: ignore[reportFunctionMemberAccess, reportAny]
     assert ActionTest1.multiply_and_count.__is_action_function  # type: ignore[attr-defined] # pyright: ignore[reportFunctionMemberAccess, reportAny]
-    assert ActionTest1._action_function == ActionTest1.multiply_and_count  # pyright: ignore[reportPrivateUsage]
+    assert ActionTest1._action_function == ActionTest1.multiply_and_count
 
 
 def test_typed_action_function_decorator() -> None:
@@ -138,7 +139,7 @@ def test_typed_action_fn_decorator_properly_sets_name() -> None:
     action = ActionTest2(direct_execute=False)
     assert action.action_function_2.__is_action_function  # type: ignore[attr-defined] # pyright: ignore[reportFunctionMemberAccess, reportAny]
     assert ActionTest2.action_function_2.__is_action_function  # type: ignore[attr-defined] # pyright: ignore[reportFunctionMemberAccess, reportAny]
-    assert ActionTest2._action_function == ActionTest2.action_function_2  # type: ignore[misc] # pyright: ignore[reportPrivateUsage]
+    assert ActionTest2._action_function == ActionTest2.action_function_2  # type: ignore[misc]
 
 
 def test_typed_action_different_ways_of_executing() -> None:
@@ -184,7 +185,7 @@ def test_two_action_functions() -> None:
 
 
 def test_schema_extraction() -> None:
-    assert ActionTest3._function_info == action3_function_info["function_info"]  # pyright: ignore[reportPrivateUsage]
+    assert ActionTest3._function_info == action3_function_info["function_info"]
 
 
 def test_schema_extraction_with_desc_in_decorator() -> None:
@@ -205,7 +206,7 @@ def test_schema_extraction_with_desc_in_decorator() -> None:
             _ = self.desc, i
             return float(x)
 
-    assert ActionTest5._function_info.description == "This is a test action"  # pyright: ignore[reportPrivateUsage]
+    assert ActionTest5._function_info.description == "This is a test action"
     assert ActionTest5(10, "will be ignored") == float(10)  # type: ignore[comparison-overlap]
 
 
@@ -225,7 +226,7 @@ def test_schema_extraction_with_desc_in_docstring() -> None:
             _ = self.desc, i
             return int(x)
 
-    assert ActionTest6._function_info.description == "This is a test action."  # pyright: ignore[reportPrivateUsage]
+    assert ActionTest6._function_info.description == "This is a test action."
     assert type(ActionTest6.desc) is str
     assert not ActionTest6.desc
     assert ActionTest6(10.0, "will be ignored") == int(10.0)  # type: ignore[comparison-overlap]
@@ -252,15 +253,15 @@ def test_subclass_action() -> None:
     class EmptySubclass(NewAction2):
         """Empty subclass of `NewAction2`. The action function is inherited."""
 
-    assert EmptySubclass._action_function == NewAction2._action_function  # type: ignore[misc] # pyright: ignore[reportPrivateUsage]
+    assert EmptySubclass._action_function == NewAction2._action_function  # type: ignore[misc]
 
     assert EmptySubclass(10) == float(10)  # type: ignore[comparison-overlap]
-    assert EmptySubclass._action_function.__name__ == "my_new_action2"  # type: ignore[misc] # pyright: ignore[reportPrivateUsage]
+    assert EmptySubclass._action_function.__name__ == "my_new_action2"  # type: ignore[misc]
 
 
 def test_high_effort_typed_action() -> None:
     assert NewAction2(10) == float(10)  # type: ignore[comparison-overlap]
-    assert NewAction2._action_function.__name__ == "my_new_action2"  # type: ignore[misc] # pyright: ignore[reportPrivateUsage]
+    assert NewAction2._action_function.__name__ == "my_new_action2"  # type: ignore[misc]
     assert NewAction2(direct_execute=False).execute(30) == float(30)
     assert NewAction2(direct_execute=False)(40) == float(40)
     # Normally, pyright should find the right type,
