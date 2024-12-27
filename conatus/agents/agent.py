@@ -5,6 +5,7 @@ from collections import OrderedDict
 from conatus.actions.action import Action
 from conatus.actions.utils.type_hint_handling import ParamType, TypeOfType
 from conatus.agents.ai_interface import AIInterface
+from conatus.agents.models.open_ai import OpenAIModel
 from conatus.agents.runtime import AgentRuntime
 from conatus.agents.state import AgentState, AgentVariable
 from conatus.agents.task import AgentTask
@@ -28,6 +29,9 @@ class Agent:
     output: OrderedDict[str, TypeOfType]
     """The output of the agent."""
 
+    model: OpenAIModel
+    """The model to use for the agent."""
+
     @staticmethod
     def _handle_output(
         output: dict[str, TypeOfType] | list[TypeOfType] | None,
@@ -45,6 +49,7 @@ class Agent:
         task: str,
         actions: list[Action],
         *,
+        model: str | OpenAIModel | None = None,
         starting_variables: list[ParamType]
         | dict[str, ParamType]
         | None = None,
@@ -65,10 +70,12 @@ class Agent:
                 output types. If left blank, it will be up to the LLM to
                 determine the expected output. If you want the agent to
                 return `None`, you need to provide an empty list or dictionary.
+            model: The model to use for the agent.
 
         Raises:
             EmptyActionListError: If the list of actions is empty.
         """
+        self.model = self._get_model(model)
         self.output = self._handle_output(output)
         self.task = AgentTask(
             user_prompt=task,
@@ -90,7 +97,24 @@ class Agent:
             runtime=self.runtime,
             model=self.model,
         )
-        self.output = self._handle_output(output)
+
+    @staticmethod
+    def _get_model(model: str | OpenAIModel | None) -> OpenAIModel:
+        """Get the model.
+
+        Args:
+            model: The model to get.
+
+        Returns:
+            The model.
+        """
+        match model:
+            case str():
+                return OpenAIModel(model)
+            case OpenAIModel():
+                return model
+            case None:
+                return OpenAIModel("gpt-4o")
 
     @property
     def variables(self) -> dict[str, AgentVariable]:
