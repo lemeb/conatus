@@ -1,9 +1,16 @@
 """AI Interface."""
 
+import json
+from typing import TYPE_CHECKING
+
 from openai.types.chat.chat_completion import ChatCompletion
+from openai.types.chat.chat_completion_tool_param import ChatCompletionToolParam
 from openai.types.shared_params.function_definition import FunctionDefinition
 
 from conatus.actions.action import Action
+from conatus.actions.utils.schema_extraction import (
+    generate_pydantic_json_schema_model,
+)
 from conatus.agents.models.open_ai import OpenAIModel
 from conatus.agents.prompt import Prompt
 from conatus.agents.runtime import AgentRuntime
@@ -14,7 +21,13 @@ from conatus.utils.common_types import (
 )
 from conatus.utils.errors import (
     NoAvailableActionsError,
+    NoToolCallsError,
 )
+
+if TYPE_CHECKING:
+    from openai.types.chat.chat_completion_message_tool_call import (
+        ChatCompletionMessageToolCall,
+    )
 
 
 class AIInterface(ArbitraryBaseModel):
@@ -40,6 +53,35 @@ class AIInterface(ArbitraryBaseModel):
 
     raw_response: ChatCompletion | None = None
     """The raw response from the LLM."""
+
+    @staticmethod
+    def get_openai_schemas(
+        available_actions: list[Action],
+        formatted_compatibility_matrix: dict[str, dict[str, list[str]]],
+    ) -> dict[str, tuple[bool, FunctionDefinition]]:
+        """Get the OpenAI JSON schemas for the agent.
+
+        Args:
+            available_actions: The actions available to the agent.
+            formatted_compatibility_matrix: The formatted compatibility matrix
+                for the agent.
+
+        Returns:
+            The OpenAI JSON schemas for the agent.
+        """
+        openai_schemas: dict[str, tuple[bool, FunctionDefinition]] = {}
+        for a in available_actions:
+            a._pydantic_models.json_schema = (  # pyright: ignore[reportPrivateUsage] # noqa: SLF001
+                generate_pydantic_json_schema_model(
+                    a._function_info,  # pyright: ignore[reportPrivateUsage] # noqa: SLF001
+                    compatible_variables=formatted_compatibility_matrix[a.name],
+                )
+            )
+            openai_schemas[a.name] = (
+                a.strict_mode,
+                a.get_openai_schema(strict_mode=a.strict_mode),
+            )
+        return openai_schemas
 
     def submit_llm_responses_to_runtime(
         self, llm_responses: list[tuple[str, dict[str, JSONType]]]
@@ -96,3 +138,54 @@ class AIInterface(ArbitraryBaseModel):
             "model": model,
         }
         super().__init__(**data)
+
+    @property
+    def openai_schema_dump(self) -> str:
+        """Dump the OpenAI schema."""
+        openai_schemas_as_list = [s for _, s in self.openai_schemas.values()]
+        return "\n".join(
+            json.dumps(s, indent=4) for s in openai_schemas_as_list
+        )
+
+    def format_schemas_for_openai_tools(self) -> list[ChatCompletionToolParam]:
+        """Format the schemas for OpenAI tools.
+
+        Returns:
+            The formatted schemas for OpenAI tools.
+        """
+        return [
+            ChatCompletionToolParam(
+                type="function",
+                function=s,
+            )
+            for _, s in self.openai_schemas.values()
+        ]
+
+    @staticmethod
+    def retrieve_tool_calls(
+        response: ChatCompletion,
+    ) -> list[tuple[str, dict[str, JSONType]]]:
+        """Retrieve the tool calls from the response.
+
+        Args:
+            response: The response from the LLM.
+
+        Returns:
+            The tool calls from the response.
+
+        Raises:
+            NoToolCallsError: If no tool calls are found in the response.
+        """
+        tool_calls: list[ChatCompletionMessageToolCall] | None = (
+            response.choices[0].message.tool_calls
+        )
+        if not tool_calls or len(tool_calls) == 0:
+            msg = "No tool calls found in the response."
+            raise NoToolCallsError(msg)
+        processed_tool_calls: list[tuple[str, dict[str, JSONType]]] = []
+        for tool_call in tool_calls:
+            args_as_json: dict[str, JSONType] = json.loads(
+                tool_call.function.arguments
+            )
+            processed_tool_calls.append((tool_call.function.name, args_as_json))
+        return processed_tool_calls
