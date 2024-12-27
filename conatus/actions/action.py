@@ -58,7 +58,10 @@ from conatus.actions.utils.schema_extraction import (
     extract_function_info,
     generate_pydantic_models,
 )
-from conatus.actions.utils.type_hint_handling import ParamType
+from conatus.actions.utils.type_hint_handling import (
+    ParamType,
+    is_json_serializable_value,
+)
 from conatus.actions.utils.validation import validate_params
 from conatus.utils.logger import logger
 
@@ -77,6 +80,7 @@ type ActionOriginType = Literal["subclass", "decorator"]
 type ReasonWhyNotRetrievable = Literal[
     "within_locals",
     "within_main",
+    "changes_not_json_serializable",
 ]
 
 
@@ -366,6 +370,8 @@ class ActionBlueprint(type):
         )
         namespace["_recipe_retrievable"] = recipe_retrievable
         namespace["_reason_why_not_retrievable"] = reason_why_not_retrievable
+        namespace["_intercept_setattr"] = True
+        namespace["_changes"] = namespace.get("_changes", {})
         # It's OK for a base class not to have an action function
         if name in ACTION_BASE_CLASSES:
             return super().__new__(cls, name, bases, namespace)
@@ -430,7 +436,7 @@ class ActionBlueprint(type):
 
 X = TypeVar("X", bound="Action")
 
-Y = TypeVar("Y")
+Y = TypeVar("Y", bound="Action")
 
 
 class WithConfigDescriptor(Generic[Y]):
@@ -439,6 +445,18 @@ class WithConfigDescriptor(Generic[Y]):
     This is not meant to be used directly, but through the `with_config`
     attribute of the `Action` class.
     """
+
+    @staticmethod
+    def config_set(instance_or_cls: type[Y] | Y, **kwargs: ParamType) -> None:
+        """Set configuration attributes on the class or instance.
+
+        Args:
+            instance_or_cls: The class or instance
+            **kwargs: Configuration attributes to set on the class or instance
+        """
+        for k, v in kwargs.items():
+            setattr(instance_or_cls, k, v)
+            instance_or_cls._changes[k] = v
 
     @overload
     def __get__(
@@ -472,31 +490,35 @@ class WithConfigDescriptor(Generic[Y]):
         # constrain user behavior
         # CTUS-43
         # Returned when accessed via class: Action.with_config(...)
-        def class_with_config(**kwargs: Any) -> type[Y]:  # pyright: ignore[reportExplicitAny, reportAny] # noqa: ANN401
+        def class_with_config(**kwargs: ParamType) -> type[Y]:
             if "inplace" in kwargs and kwargs["inplace"] is True:
-                for k, v in kwargs.items():  # pyright: ignore[reportAny]
-                    setattr(owner, k, v)
+                _ = kwargs.pop("inplace")
+                self.config_set(owner, **kwargs)
                 return owner
-            return cast(
+
+            new_cls = cast(
                 "type[Y]",
                 type(
                     owner.__name__,
                     (owner,),
-                    {**owner.__dict__, **kwargs},
+                    {**owner.__dict__},
                 ),
             )
+            # We manually set the `_changes` dictionary because it doesn't
+            # seem like `setattr` triggers `Action.__setattr__`.
+            self.config_set(new_cls, **kwargs)
+            return new_cls
 
         if instance is None:
             return class_with_config
 
         # Returned when accessed via instance: Action().with_config(...)
-        def instance_with_config(**kwargs: Any) -> Y:  # pyright: ignore[reportExplicitAny, reportAny] # noqa: ANN401
+        def instance_with_config(**kwargs: ParamType) -> Y:
             if "inplace" not in kwargs or kwargs["inplace"] is False:
                 instance_or_instance_copy = copy.deepcopy(instance)
             else:
                 instance_or_instance_copy = instance
-            for k, v in kwargs.items():  # pyright: ignore[reportAny]
-                setattr(instance_or_instance_copy, k, v)
+            self.config_set(instance_or_instance_copy, **kwargs)
             return instance_or_instance_copy
 
         return instance_with_config
@@ -579,6 +601,15 @@ class Action(
     information about why the action is not retrievable. If the action is
     retrievable, this attribute is None.
     """
+
+    _intercept_setattr: bool
+    """Whether to intercept attribute changes.
+
+    This should be set to True when the instance finishes initialization.
+    """
+
+    _changes: dict[str, ParamType]
+    """Changes made to the action."""
 
     _action_function: Callable[..., Any]  # pyright: ignore[reportExplicitAny]
     _function_info: FunctionInfo
@@ -832,6 +863,31 @@ class Action(
             The result of the action function.
         """
         return type(self)._action_function_wrapper(self, *args, **kwargs)  # pyright: ignore[reportAny]
+
+    @override
+    def __setattr__(self, name: str, value: ParamType) -> None:
+        """Set an attribute on the instance.
+
+        We use this function to intercept attribute changes.
+
+        Args:
+            name: The name of the attribute.
+            value: The value of the attribute.
+        """
+        skip_intercept_for = [
+            "_intercept_setattr",
+            "_changes",
+            "_recipe_retrievable",
+            "_reason_why_not_retrievable",
+        ]
+        if self._intercept_setattr and name not in skip_intercept_for:
+            if not is_json_serializable_value(value):
+                self._recipe_retrievable = False
+                self._reason_why_not_retrievable = (
+                    "changes_not_json_serializable"
+                )
+            self._changes[name] = value
+        super().__setattr__(name, value)
 
     def execute(self, *args: Any, **kwargs: Any) -> Any:  # noqa: ANN401 # pyright: ignore[reportExplicitAny, reportAny]
         """Explicit execution of the action function.
@@ -1267,6 +1323,7 @@ def action(
     def wrapper(func: Callable[P, R]) -> TypedAction[P, R]:
         cls_ = TypedAction[P, R]  # type: ignore[valid-type]
         instance = cls_(direct_execute=False)
+        instance._intercept_setattr = False
         super(TypedAction, instance).__init__()
         instance._action_function = func
         instance._origin_type = "decorator"
@@ -1307,6 +1364,9 @@ def action(
             instance.strict_mode = False
         else:
             instance.strict_mode = True
+
+        instance._intercept_setattr = True
+        instance._changes = {}
         return instance
 
     if func:
