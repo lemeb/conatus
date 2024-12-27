@@ -157,6 +157,7 @@ branch = true
 concurrency = ["greenlet"]
 # Concurrency tends to mess with coverage of this particular file
 # omit = ["tests/test_browser.py"]
+dynamic_context = "test_function"
 
 [tool.coverage.report]
 exclude_also = [
