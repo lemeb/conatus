@@ -7,6 +7,7 @@ from conatus.actions.utils.type_hint_handling import ParamType, TypeOfType
 from conatus.agents.ai_interface import AIInterface
 from conatus.agents.runtime import AgentRuntime
 from conatus.agents.state import AgentState, AgentVariable
+from conatus.agents.task import AgentTask
 from conatus.utils.errors import (
     EmptyActionListError,
 )
@@ -18,7 +19,7 @@ class Agent:
     runtime: AgentRuntime
     """The runtime of the agent."""
 
-    task: str
+    task: AgentTask
     """The task to perform."""
 
     ai_interface: AIInterface
@@ -68,7 +69,11 @@ class Agent:
         Raises:
             EmptyActionListError: If the list of actions is empty.
         """
-        self.task = task
+        self.output = self._handle_output(output)
+        self.task = AgentTask(
+            user_prompt=task,
+            expected_output=self.output,
+        )
         if len(actions) == 0:
             msg = (
                 "You provided an empty list of actions. "
