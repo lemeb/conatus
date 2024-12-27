@@ -96,6 +96,15 @@ def test_action_function_decorator() -> None:
     assert ActionTest0(direct_execute=False).execute(1, "test") == 1.0
 
 
+def test_action_origin_type() -> None:
+    action = ActionTest0(direct_execute=False)
+    assert action._origin_type == "subclass"
+    assert action._origin_module == "tests.action_core.test_action"
+    assert action._origin_qualname == "ActionTest0"
+    assert action._recipe_retrievable is True
+    assert action._reason_why_not_retrievable is None
+
+
 def test_action_fn_decorator_properly_sets_name() -> None:
     """Test that the decorator properly sets the name of the function"""
     action = ActionTest0(direct_execute=False)
@@ -257,6 +266,35 @@ def test_subclass_action() -> None:
 
     assert EmptySubclass(10) == float(10)  # type: ignore[comparison-overlap]
     assert EmptySubclass._action_function.__name__ == "my_new_action2"  # type: ignore[misc]
+
+
+def test_actions_in_locals_means_not_recipe_retrievable() -> None:
+    class EmptySubclass2(NewAction2):
+        """Empty subclass of `NewAction2`. The action function is inherited."""
+
+    assert EmptySubclass2._origin_type == "subclass"
+    assert EmptySubclass2._origin_module == "tests.action_core.test_action"
+    assert (
+        EmptySubclass2._origin_qualname
+        == "test_actions_in_locals_means_not_recipe_retrievable.<locals>.EmptySubclass2"  # noqa: E501
+    )
+    assert EmptySubclass2._recipe_retrievable is False
+    assert EmptySubclass2._reason_why_not_retrievable == "within_locals"
+
+
+def test_action_in_locals_fn_still_not_recipe_retrievable() -> None:
+    def action_in_locals_fn() -> None:
+        pass
+
+    a = action(action_in_locals_fn)
+    assert a._origin_type == "decorator"
+    assert a._origin_module == "tests.action_core.test_action"
+    assert (
+        a._origin_qualname
+        == "test_action_in_locals_fn_still_not_recipe_retrievable.<locals>.action_in_locals_fn"  # noqa: E501
+    )
+    assert a._recipe_retrievable is False
+    assert a._reason_why_not_retrievable == "within_locals"
 
 
 def test_high_effort_typed_action() -> None:

@@ -72,6 +72,14 @@ Ps = ParamSpec("Ps")
 R = TypeVar("R")
 
 
+type ActionOriginType = Literal["subclass", "decorator"]
+
+type ReasonWhyNotRetrievable = Literal[
+    "within_locals",
+    "within_main",
+]
+
+
 def is_action_function(func: Callable[..., ParamType]) -> bool:
     """Internal function to check if a function is an action function.
 
@@ -290,6 +298,28 @@ class ActionBlueprint(type):
         return executable
 
     @staticmethod
+    def process_retrievability(
+        origin_module: str, origin_qualname: str
+    ) -> tuple[bool, ReasonWhyNotRetrievable | None]:
+        """Process the retrievability of the action.
+
+        Args:
+            origin_module: The module where the action was originally defined.
+            origin_qualname: The fully qualified name of the action as
+                originally defined.
+
+        Returns:
+            (bool): True if the action is retrievable, False otherwise.
+            (ReasonWhyNotRetrievable): The reason why the action is not
+                retrievable, or None if the action is retrievable.
+        """
+        if "<locals>" in origin_qualname:
+            return False, "within_locals"
+        if origin_module == "__main__":
+            return False, "within_main"
+        return True, None
+
+    @staticmethod
     def detect_action_function_in_bases(bases: tuple[type, ...]) -> bool:
         """Check if an action function is present in the base classes.
 
@@ -325,6 +355,17 @@ class ActionBlueprint(type):
         Returns:
             New Action class
         """
+        namespace["_origin_type"] = "subclass"
+        namespace["_origin_module"] = namespace.get("__module__") or ""
+        namespace["_origin_qualname"] = namespace.get("__qualname__") or ""
+        recipe_retrievable, reason_why_not_retrievable = (
+            cls.process_retrievability(
+                namespace["_origin_module"],
+                namespace["_origin_qualname"],
+            )
+        )
+        namespace["_recipe_retrievable"] = recipe_retrievable
+        namespace["_reason_why_not_retrievable"] = reason_why_not_retrievable
         # It's OK for a base class not to have an action function
         if name in ACTION_BASE_CLASSES:
             return super().__new__(cls, name, bases, namespace)
@@ -483,6 +524,61 @@ class Action(
     # NOTE: The private attributes are not documented automatically. If you
     # want them to be documented, please modify the docstring above accordingly.
 
+    _origin_type: ActionOriginType
+    """The origin of the action.
+
+    Can be either:
+    - "subclass": The action was created through a subclass of `Action`.
+    - "decorator": The action was a function decorated with `@action` or passed
+        to the `action` function.
+    """
+
+    _origin_module: str | None
+    """The module where the action was originally defined.
+
+    To be more precise:
+
+    - If the action was created through a subclass of `Action`, this will be
+      the module where the subclass was defined.
+    - If the action was created through a function decorated with `@action` or
+      passed to the `action` function, this will be the module where the
+      function was defined.
+
+    This attribute enables us to retrieve the original action or function when
+    recipes are executed.
+    """
+
+    _origin_qualname: str | None
+    """The fully qualified name of the action as originally defined.
+
+    To be more precise:
+    - If the action was created through a subclass of `Action`, this will be
+      the fully qualified name of the subclass.
+    - If the action was created through a function decorated with `@action` or
+      passed to the `action` function, this will be the fully qualified name
+      of the function.
+
+    This attribute enables us to retrieve the original action or function when
+    recipes are executed.
+    """
+
+    _recipe_retrievable: bool
+    """Whether the action is retrievable in recipes.
+
+    This is evaluated based on whether the action can be imported like a normal
+    Python function or class. In other words, it will *not* be retrievable if:
+    - The action is part of a <locals> namespace (e.g. a function defined inside
+      another function).
+    - The action is defined in the Python REPL / a Jupyter notebook.
+    """
+
+    _reason_why_not_retrievable: ReasonWhyNotRetrievable | None
+    """The reason why the action is not retrievable in recipes.
+
+    This attribute is set if `_recipe_retrievable` is False, and contains
+    information about why the action is not retrievable. If the action is
+    retrievable, this attribute is None.
+    """
 
     _action_function: Callable[..., Any]  # pyright: ignore[reportExplicitAny]
     _function_info: FunctionInfo
@@ -1173,6 +1269,14 @@ def action(
         instance = cls_(direct_execute=False)
         super(TypedAction, instance).__init__()
         instance._action_function = func
+        instance._origin_type = "decorator"
+        instance._origin_module = func.__module__
+        instance._origin_qualname = func.__qualname__
+        is_retrievable, reason = ActionBlueprint.process_retrievability(
+            instance._origin_module, instance._origin_qualname
+        )
+        instance._recipe_retrievable = is_retrievable
+        instance._reason_why_not_retrievable = reason
         instance._function_info = extract_function_info(
             func,
             is_action_function=False,
