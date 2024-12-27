@@ -8,6 +8,7 @@ from conatus.actions.action import Action, ActionBlueprint, action
 from conatus.actions.utils.type_hint_handling import ParamType, TypeOfType
 from conatus.agents.ai_interface import AIInterface
 from conatus.agents.models.open_ai import OpenAIModel
+from conatus.agents.prompt import Prompt
 from conatus.agents.runtime import AgentRuntime
 from conatus.agents.state import AgentState, AgentVariable
 from conatus.agents.task import AgentTask
@@ -205,3 +206,23 @@ class Agent:
     def state(self) -> AgentState:
         """The state of the agent."""
         return self.runtime.state
+
+    @property
+    def actions(self) -> list[Action]:
+        """The actions of the agent."""
+        return self.runtime.actions
+
+    @property
+    def available_actions(self) -> list[Action]:
+        """The actions available to the agent at the current step."""
+        return self.runtime.available_actions
+
+    @property
+    def unavailable_actions(self) -> list[Action]:
+        """The actions unavailable to the agent at the current step."""
+        return self.runtime.unavailable_actions
+
+    @property
+    def current_prompt(self) -> Prompt:
+        """The current prompt."""
+        return self.ai_interface.prompt
