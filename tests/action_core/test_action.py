@@ -4,6 +4,7 @@
 import logging
 from typing import Concatenate
 
+import pandas as pd
 import pytest
 
 from conatus.actions.action import (
@@ -87,6 +88,25 @@ class ActionTest2(TypedAction):  # type: ignore[type-arg] # pyright: ignore[repo
         return float(x)
 
 
+class ActionTest2Pandas(TypedAction):  # type: ignore[type-arg] # pyright: ignore[reportMissingTypeArgument]
+    """Test action class #2"""
+
+    maybe_df: pd.DataFrame | None = None
+
+    @action_function
+    def action_function_2(self, new_df: pd.DataFrame) -> pd.DataFrame:
+        """Test action function #2.0
+
+        Args:
+            new_df: A pandas DataFrame
+
+        Returns:
+            The same DataFrame
+        """
+        self.maybe_df = new_df
+        return new_df
+
+
 def test_action_function_decorator() -> None:
     """Test the `action_function` decorator"""
     action = ActionTest0(direct_execute=False)
@@ -128,6 +148,14 @@ def test_action_different_ways_of_executing() -> None:
     assert ActionTest1(direct_execute=False)(a, b) == a * b
 
 
+def test_action_changes_are_tracked() -> None:
+    a, b = 2.0, 3.0
+    act = ActionTest1(direct_execute=False)
+    _ = act(a, b)  # pyright: ignore[reportAny]
+    assert act.counter == 1
+    assert act._changes == {"counter": 1}
+
+
 def test_action_fn_decorator_with_parentheses_properly_sets_name() -> None:
     """Test that the decorator properly sets the name of the function"""
     action = ActionTest1(direct_execute=False)
@@ -157,6 +185,23 @@ def test_typed_action_different_ways_of_executing() -> None:
     assert ActionTest2(a, b) == a  # type: ignore[comparison-overlap]
     assert ActionTest2(direct_execute=False).execute(a, b) == a
     assert ActionTest2(direct_execute=False)(a, b) == a
+
+
+def test_typed_action_changes_are_tracked() -> None:
+    a, b = 2.0, "mamma mia"
+    act = ActionTest2(direct_execute=False)
+    _ = act(a, b)  # pyright: ignore[reportUnknownVariableType]
+    assert act._changes == {"attr_2": "value at init for test2mamma mia"}
+
+
+def test_changes_with_non_json_serializable() -> None:
+    act = ActionTest2Pandas(direct_execute=False)
+    assert act._recipe_retrievable is True
+    df = pd.DataFrame({"a": [1, 2, 3], "b": [4, 5, 6]})
+    _ = act(df)  # pyright: ignore[reportUnknownVariableType]
+    assert act._changes == {"maybe_df": df}
+    assert act._recipe_retrievable is False
+    assert act._reason_why_not_retrievable == "changes_not_json_serializable"
 
 
 def test_action_function_not_found() -> None:
