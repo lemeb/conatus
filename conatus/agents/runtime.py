@@ -18,8 +18,10 @@ from conatus.agents.state import (
 )
 from conatus.utils.common_types import (
     ArbitraryBaseModel,
+    JSONType,
     cfg_all_types,
 )
+from conatus.utils.errors import AvailableActionNotFoundError
 
 if TYPE_CHECKING:
     from pydantic.fields import FieldInfo
@@ -201,26 +203,141 @@ class AgentRuntime(ArbitraryBaseModel):
                 compatible_variables_matrix[param].add(var_name)
         return compatible_variables_matrix
 
-    @staticmethod
-    def get_always_available_actions(
-        actions: list[Action],
-    ) -> tuple[list[Action], list[Action]]:
-        """Get the actions that are always available to the agent.
+    def format_compatibility_matrix_for_json_schema(
+        self,
+    ) -> dict[str, dict[str, list[str]]]:
+        """Format the compatibility matrix for JSON schema.
 
-        An action is always available if all its parameters are either
-        JSON-serializable or optional.
+        This is essentially a translation layer between the Pydantic
+        compatibility model for all parameters of all actions, which
+        we need to keep as a monolith here for performance reasons,
+        and the individual Pydantic JSON schemas for each action.
 
         Returns:
-            (list[Action]): The actions that are always available to the agent.
-            (list[Action]): The actions that are sometimes available
-                to the agent.
+            The formatted compatibility matrix.
         """
-        always_actions = [
-            action for action in actions if action.always_available
-        ]
+        formatted_matrix: dict[str, dict[str, list[str]]] = {}
+        for k, v in self.compatible_variables_matrix.items():
+            if len(split := k.split("$")) > 1:
+                fn, param = split[0:2]
+                if fn not in formatted_matrix:
+                    formatted_matrix[fn] = {}
+                formatted_matrix[fn][param] = list(v)
+        return formatted_matrix
 
-        sometimes_actions = set(actions) - set(always_actions)
-        return list(always_actions), list(sometimes_actions)
+    def resolve_var_or_ref(
+        self, str_or_ref: str, action_name: str, param_name: str
+    ) -> tuple[bool, str]:
+        """Resolve a variable reference to its value.
+
+        Args:
+            str_or_ref: The string or reference to resolve.
+            action_name: The name of the action.
+            param_name: The name of the parameter.
+
+        Returns:
+            (bool): Whether the string is a reference.
+            (str): The name of the variable if it is a reference, or the string
+                itself if it is not.
+        """
+        var_ref_split = str_or_ref.split("<<var:")
+        compatible_vars_for_this_param = self.compatible_variables_matrix[
+            f"{action_name}${param_name}"
+        ]
+        if (
+            len(var_ref_split) > 1
+            and (candidate_reference := var_ref_split[1].split(">>")[0])
+            and (candidate_reference in compatible_vars_for_this_param)
+        ):
+            return True, candidate_reference
+        return False, str_or_ref
+
+    def process_one_llm_response(
+        self, action_name: str, params: dict[str, JSONType]
+    ) -> list[str]:
+        """Process one LLM response.
+
+        This function processes one LLM response and returns the names of the
+        variables that are the results of the action.
+
+        Args:
+            action_name: The name of the action.
+            params: The parameters of the action.
+
+        Returns:
+            The names of the variables that are the results of the action.
+
+        Raises:
+            AvailableActionNotFoundError: If the action is not found in the
+                available actions.
+        """
+        is_reference_call: list[str] = []
+        # This is the dictionary used for the Python pretty-printing of the
+        # instructions.
+        params_for_instruction: dict[str, JSONType] = params.copy()
+        # This is the dictionary used for the actual execution of the action.
+        resolved_params: dict[str, ParamType] = cast(
+            "dict[str, ParamType]", params.copy()
+        )
+        for param_name, param_value in params.items():
+            if isinstance(param_value, str):
+                is_reference, resolved_value = self.resolve_var_or_ref(
+                    param_value, action_name, param_name
+                )
+                if is_reference:
+                    is_reference_call.append(param_name)
+                    val = self.state.variables[resolved_value].value
+                    params_for_instruction[param_name] = resolved_value
+                    resolved_params[param_name] = val
+                else:
+                    params_for_instruction[param_name] = f'"{param_value}"'
+            elif param_value is None:
+                del params_for_instruction[param_name]
+        try:
+            action = self.available_actions_dict[action_name]
+        except KeyError:
+            msg = f"Action {action_name} not found in available actions."
+            raise AvailableActionNotFoundError(msg) from None
+
+        # TODO(lemeb): Implement the logic of returning the results to an
+        # existing variable.
+        # CTUS-49
+        results = action(**resolved_params)  # pyright: ignore[reportAny]
+        rets = action._function_info.returns  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
+        results_as_list = [results] if not isinstance(rets, list) else results
+        results_for_instruction: list[tuple[str, str]] = []
+        results_variable_names: list[str] = []
+        for result in results_as_list:  # pyright: ignore[reportAny]
+            var = self.state.add_result(result)  # pyright: ignore[reportAny]
+            results_for_instruction.append((var.name, str(var.type_hint)))
+            results_variable_names.append(var.name)
+        self.state.add_instruction(
+            action_name, params_for_instruction, results_for_instruction
+        )
+        return results_variable_names
+
+    def process_llm_responses(
+        self, llm_responses: list[tuple[str, dict[str, JSONType]]]
+    ) -> None:
+        """Process the LLM responses."""
+        variables_to_process: list[str] = []
+        for action_name, params in llm_responses:
+            results_variable_names = self.process_one_llm_response(
+                action_name, params
+            )
+            variables_to_process.extend(results_variable_names)
+        self.compatible_variables_matrix = (
+            self.compute_compatible_variables_matrix(
+                self.state.variables,
+                self.parameter_validation_model,
+                from_existing=self.compatible_variables_matrix,
+            )
+        )
+        self.action_availability = ActionAvailability(
+            actions_dict=self.actions_dict,
+            compatible_variables_matrix=self.compatible_variables_matrix,
+        )
+        self.state.step_count += 1
 
     def __init__(
         self,
