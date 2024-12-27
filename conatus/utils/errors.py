@@ -59,3 +59,63 @@ class InvalidStepNumberError(Exception):
             message: The error message.
         """
         super().__init__(message)
+
+
+class AvailableActionNotFoundError(Exception):
+    """Available action not found error class."""
+
+    def __init__(self, message: str) -> None:
+        """Initialize the class.
+
+        Args:
+            message: The error message.
+        """
+        super().__init__(message)
+
+
+class MissingDependencyError(Exception):
+    """Missing dependency error class."""
+
+    def __init__(self, message: str) -> None:
+        """Initialize the class.
+
+        Args:
+            message: The error message.
+        """
+        super().__init__(message)
+
+
+class OpenAIAPIKeyMissingError(Exception):
+    """OpenAI API key missing error class."""
+
+    def __init__(self, message: str) -> None:
+        """Initialize the class.
+
+        Args:
+            message: The error message.
+        """
+        super().__init__(message)
+
+
+class NoToolCallsError(Exception):
+    """No tool calls error class."""
+
+    def __init__(self, message: str) -> None:
+        """Initialize the class.
+
+        Args:
+            message: The error message.
+        """
+        super().__init__(message)
+
+
+class NotRetrievableActionLacksReasonError(Exception):
+    """An Action is not recipe retrievable but lacks a reason why."""
+
+    def __init__(self, message: str) -> None:
+        """Initialize the class.
+
+        Args:
+            message: The error message.
+        """
+        super().__init__(message)
