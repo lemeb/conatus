@@ -12,6 +12,10 @@ from conatus.agents.prompt import Prompt
 from conatus.agents.runtime import AgentRuntime
 from conatus.agents.state import AgentState, AgentVariable
 from conatus.agents.task import AgentTask
+from conatus.utils.common_types import (
+    InvariantJSONDict,
+    JSONType,
+)
 from conatus.utils.errors import (
     EmptyActionListError,
     NotRetrievableActionLacksReasonError,
@@ -226,3 +230,32 @@ class Agent:
     def current_prompt(self) -> Prompt:
         """The current prompt."""
         return self.ai_interface.prompt
+
+    def new_ai_interface(self) -> None:
+        """Create a new step."""
+        self.ai_interface = AIInterface(
+            task=self.task,
+            runtime=self.runtime,
+            model=self.model,
+        )
+
+    def submit_llm_responses_to_runtime(
+        self,
+        llm_responses: list[
+            tuple[str, dict[str, JSONType] | InvariantJSONDict]
+        ],
+    ) -> None:
+        """Submit the LLM responses to the runtime."""
+        self.ai_interface.submit_llm_responses_to_runtime(
+            cast("list[tuple[str, dict[str, JSONType]]]", llm_responses)
+        )
+        self.new_ai_interface()
+
+    def run(self) -> None:
+        """Run the agent."""
+        self.run_one_step()
+
+    def run_one_step(self) -> None:
+        """Run one step."""
+        self.ai_interface.run_one_step()
+        self.new_ai_interface()
