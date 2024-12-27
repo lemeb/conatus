@@ -1,8 +1,10 @@
 """Agents (let's see where it goes)."""
 
 from collections import OrderedDict
+from collections.abc import Callable
+from typing import cast
 
-from conatus.actions.action import Action
+from conatus.actions.action import Action, ActionBlueprint, action
 from conatus.actions.utils.type_hint_handling import ParamType, TypeOfType
 from conatus.agents.ai_interface import AIInterface
 from conatus.agents.models.open_ai import OpenAIModel
@@ -11,7 +13,9 @@ from conatus.agents.state import AgentState, AgentVariable
 from conatus.agents.task import AgentTask
 from conatus.utils.errors import (
     EmptyActionListError,
+    NotRetrievableActionLacksReasonError,
 )
+from conatus.utils.logger import logger
 
 
 class Agent:
@@ -44,10 +48,85 @@ class Agent:
             )
         return OrderedDict(output)
 
+    @staticmethod
+    def cast_to_actions(
+        maybe_actions: list[
+            Action | ActionBlueprint | Callable[..., ParamType]
+        ],
+    ) -> list[Action]:
+        """Cast to a list of actions.
+
+        Args:
+            maybe_actions: The list of actions, or action-like objects that
+                need to be cast to actions.
+
+        Returns:
+            The list of actions instances.
+
+        Raises:
+            NotRetrievableActionLacksReasonError: If an action is not
+                retrievable and lacks a reason why.
+        """
+        new_actions_list: list[Action] = []
+        for maybe_action in maybe_actions:
+            # First, convert all the
+            new_action: Action
+            is_action_instance = isinstance(maybe_action, Action)
+            is_action_subclass = isinstance(maybe_action, type) and issubclass(
+                maybe_action, Action
+            )
+            if not is_action_instance and not is_action_subclass:
+                new_action = action(maybe_action)
+            if is_action_subclass:
+                maybe_action = cast("ActionBlueprint", maybe_action)
+                new_action = cast("Action", maybe_action(direct_execute=False))
+            else:
+                new_action = cast("Action", maybe_action)
+
+            new_actions_list.append(new_action)
+            if new_action._recipe_retrievable is False:  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
+                match new_action._reason_why_not_retrievable:  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
+                    case "within_locals":
+                        msg = (
+                            f"The action {new_action.name} is not retrievable "
+                            "because it is within the locals of a function. "
+                            "You will not be able to write a recipe with it "
+                            "unless you move it outside of that function."
+                        )
+                        logger.warning(msg)
+                    case "within_main":
+                        msg = (
+                            f"The action {new_action.name} is not retrievable "
+                            "because it is within the main block of a script. "
+                            "You will not be able to write a recipe with it "
+                            "unless you move it to a file."
+                        )
+                        logger.warning(msg)
+                    case "changes_not_json_serializable":
+                        msg = (
+                            f"The action {new_action.name} is not retrievable "
+                            "because some of its attributes have changed, and "
+                            "they are not JSON serializable. You will not be "
+                            "able to write a recipe with it unless you: "
+                            "1. Do not perform any changes to the action's "
+                            "attributes before passing it to the agent, \n"
+                            "2. If you do need to perform changes, make sure "
+                            "that the new values are JSON serializable."
+                        )
+                        logger.warning(msg)
+                    case None:
+                        msg = (
+                            "The action lacks a reason why it is not "
+                            "retrievable. This is a bug. Please report it."
+                        )
+                        raise NotRetrievableActionLacksReasonError(msg)
+
+        return new_actions_list
+
     def __init__(
         self,
         task: str,
-        actions: list[Action],
+        actions: list[Action | ActionBlueprint | Callable[..., ParamType]],
         *,
         model: str | OpenAIModel | None = None,
         starting_variables: list[ParamType]
@@ -87,9 +166,10 @@ class Agent:
                 "Please provide at least one action."
             )
             raise EmptyActionListError(msg)
+        acts: list[Action] = self.cast_to_actions(actions)
         self.runtime = AgentRuntime(
             starting_variables=starting_variables,
-            actions=actions,
+            actions=acts,
             max_var_repr_len=max_var_repr_len,
         )
         self.ai_interface = AIInterface(
