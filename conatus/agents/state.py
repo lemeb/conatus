@@ -5,7 +5,7 @@ from typing import Literal
 
 from conatus.actions.utils.type_hint_handling import ParamType, TypeOfType
 from conatus.agents.print import llm_repr
-from conatus.utils.common_types import ArbitraryBaseModel
+from conatus.utils.common_types import ArbitraryBaseModel, JSONType
 from conatus.utils.errors import InvalidStepNumberError
 
 
@@ -95,6 +95,62 @@ def is_castable_to_int(value: str) -> int | Literal[False]:
     return val
 
 
+class AgentInstruction(ArbitraryBaseModel):
+    """An instruction for the agent."""
+
+    action_name: str
+    """The name of the action to perform."""
+
+    arguments: dict[str, JSONType]
+    """The arguments for the action."""
+
+    results: list[tuple[str, str]]
+    """The results of the action, in the format (type_hint, name)."""
+
+    def print_as_python_call(self) -> str:
+        """Print the instruction as a Python call.
+
+        Returns:
+            str: The instruction as a Python call.
+        """
+        append = (
+            "# Import the variables\n" if self.action_name == "import" else ""
+        )
+        results_part = (
+            ", ".join(
+                f"{name}: {type_hint}" for type_hint, name in self.results
+            )
+            if self.results
+            else "_"
+        )
+        arguments_part = ", ".join(
+            f"{name} = {value}" for name, value in self.arguments.items()
+        )
+        return append + f"{results_part} = {self.action_name}({arguments_part})"
+
+
+class AgentStateStep(ArbitraryBaseModel):
+    """A step of the agent."""
+
+    instructions: list[AgentInstruction]
+    """The instructions for the step."""
+
+    step_number: int
+    """The step number."""
+
+    def print_as_python_call(self) -> str:
+        """Print the instructions as a Python call.
+
+        Returns:
+            str: The instructions as a Python call.
+        """
+        append = f"# Step {self.step_number}\n"
+        return append + "\n".join(
+            instruction.print_as_python_call()
+            for instruction in self.instructions
+        )
+
+
 class AgentState(ArbitraryBaseModel):
     """State of the agent."""
 
@@ -103,6 +159,25 @@ class AgentState(ArbitraryBaseModel):
 
     vars_type_counter: Counter[str]
     """Counter of the number of variables of each type."""
+
+    step_count: int
+    """The current step number."""
+
+    steps: OrderedDict[int, AgentStateStep]
+    """The steps of the agent."""
+
+    scratchpad: list[str]
+    """The scratchpad for the agent."""
+
+    def print_steps_as_python_call(self) -> str:
+        """Print the steps as a Python call.
+
+        Returns:
+            str: The steps as a Python call.
+        """
+        return "\n".join(
+            step.print_as_python_call() for step in self.steps.values()
+        )
 
     @staticmethod
     def handle_starting_variables(
@@ -129,7 +204,7 @@ class AgentState(ArbitraryBaseModel):
             # number of variables of that type that have been seen so far.
             case list():
                 for var in starting_variables:
-                    v_type = type(var).__name__
+                    v_type = type(var).__name__.lower()
                     v_name = v_type + "_" + str(vars_type_counter[v_type])
                     vars_type_counter[v_type] += 1
                     variables[v_name] = AgentVariable(
@@ -143,7 +218,7 @@ class AgentState(ArbitraryBaseModel):
             # variable names. We still use the counter to ensure homogeneity.
             case dict():  # pragma: no branch
                 for v_name, var in starting_variables.items():
-                    v_type = type(var).__name__
+                    v_type = type(var).__name__.lower()
                     variables[v_name] = AgentVariable(
                         name=v_name,
                         var=var,
@@ -162,19 +237,55 @@ class AgentState(ArbitraryBaseModel):
                         vars_type_counter[sp[0]] = i
                 return variables, vars_type_counter
 
+    @staticmethod
+    def get_first_step(
+        variables: OrderedDict[str, AgentVariable],
+    ) -> AgentStateStep:
+        """Get the first step.
+
+        Args:
+            variables: The variables.
+
+        Returns:
+            AgentStateStep: The first step.
+        """
+        instructions: list[AgentInstruction] = []
+        instructions.append(
+            AgentInstruction(
+                action_name="import",
+                arguments={},
+                results=[
+                    (type(var.value).__name__, var.name)
+                    for var in variables.values()
+                ],
+            )
+        )
+        return AgentStateStep(instructions=instructions, step_number=0)
+
     def __init__(
         self,
         starting_variables: list[ParamType] | dict[str, ParamType] | None,
         *,
         max_var_repr_len: int | None = None,
     ) -> None:
-        """Initialize the AgentState."""
+        """Initialize the AgentState.
+
+        Args:
+            starting_variables: The starting variables.
+            max_var_repr_len: The maximum length of the string
+                representation of a variable.
+        """
         variables, vars_type_counter = self.handle_starting_variables(
             starting_variables, max_var_repr_len
         )
+        first_step = self.get_first_step(variables)
+        scratchpad: list[str] = []
         data = {
             "variables": variables,
             "vars_type_counter": vars_type_counter,
+            "step_count": 1,
+            "steps": OrderedDict({0: first_step}),
+            "scratchpad": scratchpad,
         }
         super().__init__(**data)
 
@@ -189,3 +300,42 @@ class AgentState(ArbitraryBaseModel):
             str: The repr of the value of the variable at the given step.
         """
         return self.variables[var_name].repr_at_step(step)
+
+    def add_result(self, result: ParamType) -> AgentVariable:
+        """Add a result to the state.
+
+        Args:
+            result: The result to add.
+
+        Returns:
+            AgentVariable: The variable that was added.
+        """
+        type_hint = type(result).__name__.lower()
+        if type_hint not in self.vars_type_counter:
+            self.vars_type_counter[type_hint] = 0
+        else:
+            self.vars_type_counter[type_hint] += 1
+        var_name = f"{type_hint}_{self.vars_type_counter[type_hint]}"
+        self.variables[var_name] = AgentVariable(
+            name=var_name,
+            var=result,
+            imported=False,
+        )
+        return self.variables[var_name]
+
+    def add_instruction(
+        self,
+        action_name: str,
+        params: dict[str, JSONType],
+        rets: list[tuple[str, str]],
+    ) -> None:
+        """Add an instruction to the state."""
+        if self.step_count not in self.steps:
+            self.steps[self.step_count] = AgentStateStep(
+                instructions=[], step_number=self.step_count
+            )
+        self.steps[self.step_count].instructions.append(
+            AgentInstruction(
+                action_name=action_name, arguments=params, results=rets
+            )
+        )
