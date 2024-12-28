@@ -350,3 +350,4 @@ def test_visible_browser_from_action(
     visible_browser_from_action: SimpleBrowser,
 ) -> None:
     _ = browser_goto(visible_browser_from_action, test_url)
+    _ = browser_close(visible_browser_from_action)
