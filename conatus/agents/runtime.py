@@ -84,11 +84,7 @@ class ActionAvailability(BaseModel):
 
 
 class AgentRuntime(ArbitraryBaseModel):
-    """Runtime for Agents.
-
-    Note that this class is frozen, and meant to be modified only through
-    its static methods.
-    """
+    """Runtime for Agents."""
 
     state: AgentState
     """State of the agent."""
