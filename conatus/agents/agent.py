@@ -23,6 +23,19 @@ from conatus.utils.errors import (
 from conatus.utils.logger import logger
 
 
+def to_ith(i: int) -> str:
+    """Convert an integer to its ordinal form.
+
+    Args:
+        i: The integer to convert.
+
+    Returns:
+        The ordinal form of the integer.
+    """
+    suffixes = {1: "st", 2: "nd", 3: "rd"}
+    return f"{i + 1}{suffixes.get(i + 1, 'th')}"
+
+
 class Agent:
     """LLM agent."""
 
@@ -73,16 +86,27 @@ class Agent:
                 retrievable and lacks a reason why.
         """
         new_actions_list: list[Action] = []
-        for maybe_action in maybe_actions:
+
+        # We prepare the groundwork for the warning message in case at least
+        # one action is not retrievable.
+        at_least_one_not_retrievable = False
+        msg = (
+            "\n⚠️IMPORTANT: You can run the agent, but you will NOT be"
+            " able to write a recipe with it.\n"
+            "This is because you have at least one action that cannot"
+            " be retrieved:\n\n"
+        )
+
+        for i, maybe_action in enumerate(maybe_actions):
             # First, convert all the
             new_action: Action
             is_action_instance = isinstance(maybe_action, Action)
             is_action_subclass = isinstance(maybe_action, type) and issubclass(
                 maybe_action, Action
             )
-            if not is_action_instance and not is_action_subclass:
+            if (not is_action_instance) and (not is_action_subclass):
                 new_action = action(maybe_action)
-            if is_action_subclass:
+            elif is_action_subclass:
                 maybe_action = cast("ActionBlueprint", maybe_action)
                 new_action = cast("Action", maybe_action(direct_execute=False))
             else:
@@ -90,42 +114,43 @@ class Agent:
 
             new_actions_list.append(new_action)
             if new_action._recipe_retrievable is False:  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
+                msg += f"- {new_action._origin_qualname} "  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
+                msg += f"({to_ith(i)} in your list)\n"
+                at_least_one_not_retrievable = True
                 match new_action._reason_why_not_retrievable:  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
                     case "within_locals":
-                        msg = (
-                            f"The action {new_action.name} is not retrievable "
-                            "because it is within the locals of a function. "
-                            "You will not be able to write a recipe with it "
+                        msg += (
+                            "  It is within the locals of a function. \n"
+                            "  You will not be able to write a recipe with it "
                             "unless you move it outside of that function."
                         )
-                        logger.warning(msg)
-                    case "within_main":
-                        msg = (
-                            f"The action {new_action.name} is not retrievable "
-                            "because it is within the main block of a script. "
-                            "You will not be able to write a recipe with it "
+                    case "within_main":  # pragma: no cover
+                        msg += (
+                            "  It is within the main block of a script. \n"
+                            "  You will not be able to write a recipe with it "
                             "unless you move it to a file."
                         )
-                        logger.warning(msg)
                     case "changes_not_json_serializable":
-                        msg = (
-                            f"The action {new_action.name} is not retrievable "
-                            "because some of its attributes have changed, and "
-                            "they are not JSON serializable. You will not be "
-                            "able to write a recipe with it unless you: "
-                            "1. Do not perform any changes to the action's "
+                        msg += (
+                            "  Some of its attributes have changed, and "
+                            "these new attributes are not JSON serializable.\n"
+                            "  You will not be "
+                            "able to write a recipe with it unless you: \n"
+                            "    1. Do not perform any changes to the action's "
                             "attributes before passing it to the agent, \n"
-                            "2. If you do need to perform changes, make sure "
+                            "    2. If you do need to perform changes,"
+                            " make sure "
                             "that the new values are JSON serializable."
                         )
-                        logger.warning(msg)
-                    case None:
-                        msg = (
-                            "The action lacks a reason why it is not "
+                    case None:  # pragma: no branch
+                        msg += (
+                            "⚠️ The action lacks a reason why it is not "
                             "retrievable. This is a bug. Please report it."
                         )
                         raise NotRetrievableActionLacksReasonError(msg)
 
+        if at_least_one_not_retrievable:
+            logger.warning(msg + "\n")
         return new_actions_list
 
     def __init__(
@@ -198,7 +223,7 @@ class Agent:
                 return OpenAIModel(model)
             case OpenAIModel():
                 return model
-            case None:
+            case None:  # pragma: no branch
                 return OpenAIModel("gpt-4o")
 
     @property
