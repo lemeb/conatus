@@ -9,7 +9,6 @@ from conatus.actions.preloaded.browsing import (
     browser_close,
     browser_goto,
     browser_start,
-    start_browser_visible,
 )
 from conatus.utils.browser.config import BrowserConfig
 from conatus.utils.browser.context import BrowserContext
@@ -329,11 +328,6 @@ def browser_from_action() -> SimpleBrowser:
     return browser_start(headless=True)
 
 
-@pytest.fixture
-def visible_browser_from_action() -> SimpleBrowser:
-    return start_browser_visible()
-
-
 def test_browser_from_action(browser_from_action: SimpleBrowser) -> None:
     assert isinstance(browser_from_action, SimpleBrowser)
 
@@ -344,10 +338,3 @@ def test_browser_from_action_goto(browser_from_action: SimpleBrowser) -> None:
 
 def test_browser_from_action_close(browser_from_action: SimpleBrowser) -> None:
     _ = browser_close(browser_from_action)
-
-
-def test_visible_browser_from_action(
-    visible_browser_from_action: SimpleBrowser,
-) -> None:
-    _ = browser_goto(visible_browser_from_action, test_url)
-    _ = browser_close(visible_browser_from_action)

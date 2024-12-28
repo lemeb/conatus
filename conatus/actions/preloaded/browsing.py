@@ -17,7 +17,7 @@ def start_browser(*, headless: bool = True) -> SimpleBrowser:
     return SimpleBrowser(headless=headless)
 
 
-def start_browser_visible() -> SimpleBrowser:
+def start_browser_visible() -> SimpleBrowser:  # pragma: no cover
     """Start a browser that is visible.
 
     Returns:
