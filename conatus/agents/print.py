@@ -43,6 +43,8 @@ def llm_repr(var: ParamType, max_var_repr_len: int | None = None) -> str:
         max_var_repr_len = DEFAULT_MAX_STR_REPR_LEN_PER_VARIABLE
     if isinstance(var, LLMReprProvider):
         return var.llm_repr()
+    if len(repr(var)) <= max_var_repr_len:
+        return repr(var)
     return (
         f"{repr(var)[:max_var_repr_len]}... "
         f"(truncated after {max_var_repr_len} characters)"
