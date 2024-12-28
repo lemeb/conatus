@@ -225,7 +225,7 @@ class ParamInfoFromDocstring(BaseModel):
 
     @override
     def __str__(self) -> str:
-        return self.pretty_print(colors=False)
+        return self.pretty_print(colors=False)  # pragma: no cover
 
 
 class ReturnInfoFromDocstring(BaseModel):
@@ -258,7 +258,7 @@ class ReturnInfoFromDocstring(BaseModel):
 
     @override
     def __str__(self) -> str:
-        return self.pretty_print(colors=False)
+        return self.pretty_print(colors=False)  # pragma: no cover
 
 
 class FunctionInfoFromDocstring(ArbitraryBaseModel):
@@ -335,7 +335,7 @@ class ReturnInfoFromSignature(ArbitraryBaseModel):
 
     @override
     def __str__(self) -> str:
-        return self.pretty_print(colors=False)
+        return self.pretty_print(colors=False)  # pragma: no cover
 
 
 class ParamInfoFromSignature(ArbitraryBaseModel):
@@ -382,7 +382,7 @@ class ParamInfoFromSignature(ArbitraryBaseModel):
 
     @override
     def __str__(self) -> str:
-        return self.pretty_print(colors=False)
+        return self.pretty_print(colors=False)  # pragma: no cover
 
 
 class FunctionInfoFromSignature(ArbitraryBaseModel):
@@ -453,7 +453,7 @@ class ReturnInfo(ArbitraryBaseModel):
 
     @override
     def __str__(self) -> str:
-        return self.pretty_print(colors=False)
+        return self.pretty_print(colors=False)  # pragma: no cover
 
 
 class ParamInfo(ArbitraryBaseModel):
@@ -502,7 +502,7 @@ class ParamInfo(ArbitraryBaseModel):
 
     @override
     def __str__(self) -> str:
-        return self.pretty_print(colors=False)
+        return self.pretty_print(colors=False)  # pragma: no cover
 
 
 class FunctionInfo(ArbitraryBaseModel):
