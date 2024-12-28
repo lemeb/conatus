@@ -2,7 +2,7 @@
 
 from collections import OrderedDict
 from collections.abc import Callable
-from typing import cast
+from typing import Literal, cast
 
 from conatus.actions.action import Action, ActionBlueprint, action
 from conatus.actions.utils.type_hint_handling import ParamType, TypeOfType
@@ -36,6 +36,9 @@ def to_ith(i: int) -> str:
     return f"{i + 1}{suffixes.get(i + 1, 'th')}"
 
 
+type ExpectedOutputType = Literal["none", "singleton", "list", "dict"]
+
+
 class Agent:
     """LLM agent."""
 
@@ -51,20 +54,37 @@ class Agent:
     output: OrderedDict[str, TypeOfType]
     """The output of the agent."""
 
+    output_type: ExpectedOutputType
+    """The type of the output of the agent."""
+
     model: OpenAIModel
     """The model to use for the agent."""
 
     @staticmethod
-    def _handle_output(
-        output: dict[str, TypeOfType] | list[TypeOfType] | None,
-    ) -> OrderedDict[str, TypeOfType]:
-        if output is None:
-            return OrderedDict()
-        if isinstance(output, list):
-            return OrderedDict(
-                {f"output_{i}": var for i, var in enumerate(output)}
-            )
-        return OrderedDict(output)
+    def normalize_outputs(
+        output: dict[str, TypeOfType] | list[TypeOfType] | TypeOfType | None,
+    ) -> tuple[OrderedDict[str, TypeOfType], ExpectedOutputType]:
+        """Normalize the outputs to an ordered dictionary.
+
+        Args:
+            output: The output to normalize.
+
+        Returns:
+            The normalized outputs.
+        """
+        match output:
+            case None:
+                return OrderedDict(), "none"
+            case list():
+                output = cast("list[TypeOfType]", output)
+                return OrderedDict(
+                    {f"output_{i}": var for i, var in enumerate(output)}
+                ), "list"
+            case dict():
+                output = cast("dict[str, TypeOfType]", output)
+                return OrderedDict(output), "dict"
+            case _:
+                return OrderedDict({"output": output}), "singleton"
 
     @staticmethod
     def cast_to_actions(
@@ -197,6 +217,7 @@ class Agent:
             )
             raise EmptyActionListError(msg)
         acts: list[Action] = self.cast_to_actions(actions)
+        self.output, self.output_type = self.normalize_outputs(output)
         self.runtime = AgentRuntime(
             starting_variables=starting_variables,
             actions=acts,
