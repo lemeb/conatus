@@ -185,25 +185,29 @@ def html_find_all(
     class_: str | None = None,
     href: str | None = None,
     id: str | None = None,  # noqa: A002
-    name: str | None = None,
     tag: str | None = None,
     attrs_pairs: list[str] | None = None,
+    treat_as_regex: list[str] | None = None,
 ) -> HTMLElements:
     """Find all HTML elements that match the given criteria.
 
-    Note that all the arguments are optional, and that if you pass a value,
-    it WILL be used as a regex pattern. I repeat: it WILL be used as a regex
-    pattern.
+    Note that all the attributes arguments are optional. By default,
+    we will match the exact value of the attribute. If you want to match
+    a regex pattern, you need to pass the attribute name in the
+    `treat_as_regex` argument.
+
+    If you want to treat a value as a regex pattern, don't forget to add
+    '^' and '$' at the beginning and end of the value.
 
     Args:
         html: The HTML object.
         class_: The class of the elements to find.
         href: The href of the elements to find.
         id: The id of the elements to fin
-        name: The name of the elements to find.
-        tag: The tag of the elements to find.
+        tag: The tag (or name) of the elements to find.
         attrs_pairs: The attributes to find. These are pairs of attribute
             name and value.
+        treat_as_regex: The attributes to treat as regex patterns.
 
     Returns:
         The HTML elements that match the given criteria.
@@ -212,7 +216,12 @@ def html_find_all(
         ValueError: If the number of elements in attrs_pairs is odd.
     """
     soup = html.soup
-    criteria_dict: dict[str, str | re.Pattern[str]] = {}
+    kwargs: dict[str, re.Pattern[str] | str | None] = {
+        "class_": class_,
+        "href": href,
+        "id": id,
+        "name": tag,
+    }
     # Deconstruct the pairs into a dictionary.
     # Returns error if the number of elements is odd.
     if attrs_pairs is not None:
@@ -220,20 +229,25 @@ def html_find_all(
             msg = "attrs_pairs must have an even number of elements"
             raise ValueError(msg)
         for i in range(0, len(attrs_pairs), 2):
-            criteria_dict[attrs_pairs[i]] = attrs_pairs[i + 1]
+            kwargs[attrs_pairs[i]] = attrs_pairs[i + 1]
 
-    for criterion_name, criterion in zip(
-        ["class", "href", "id", "name", "tag"],
-        [class_, href, id, name, tag],
-        strict=True,
-    ):
-        if criterion is not None:
-            criteria_dict[criterion_name] = re.compile(criterion)
-    result_set = soup.find_all(attrs=criteria_dict)
+    if treat_as_regex is not None:
+        for attr in treat_as_regex:
+            if attr not in kwargs:
+                # TODO(lemeb): Add logging for this fn # noqa: TD003
+                print("WARNING: Attribute not found in kwargs")  # noqa: T201
+            kwargs[attr] = re.compile(str(kwargs[attr]))
+
+    # Remove None values from the kwargs
+    for k in list(kwargs.keys()):
+        if kwargs[k] is None:
+            del kwargs[k]
+
+    result_set = soup.find_all(recursive=True, limit=None, **kwargs)
     return HTMLElements(result_set=result_set)
 
 
-HTMLElementsAttributes = Literal["href", "id", "name", "tag", "class"]
+HTMLElementsAttributes = Literal["href", "id", "tag", "class"]
 
 
 @action
@@ -246,7 +260,7 @@ def get_attributes_from_list(
     Args:
         elements: The list of elements.
         attr: The attribute to get from the elements, among the following:
-            "href", "id", "name", "tag", "class".
+            "href", "id", "tag", "class". for "name", use "tag" instead.
 
     Returns:
         The list of attributes from the elements.
