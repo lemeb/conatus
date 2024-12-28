@@ -124,7 +124,7 @@ class AgentInstruction(ArbitraryBaseModel):
             else "_"
         )
         arguments_part = ", ".join(
-            f"{name} = {value}" for name, value in self.arguments.items()
+            f"{name}={value}" for name, value in self.arguments.items()
         )
         return append + f"{results_part} = {self.action_name}({arguments_part})"
 
