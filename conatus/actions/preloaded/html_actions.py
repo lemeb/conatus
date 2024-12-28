@@ -117,19 +117,21 @@ class HTMLElements:
         """
         return str(self)
 
-    def full_view(self, nth_element: int = 0) -> str:
+    @staticmethod
+    def full_view(elements: "HTMLElements", nth_element: int = 0) -> str:
         """Get the full view of the nth element in the result set.
 
-        (Actually, we still return only the first 500 characters of the
+        (Actually, we still return only the first 1500 characters of the
         element.)
 
         Args:
+            elements: The HTMLElements object.
             nth_element: The index of the element to get the full view of.
 
         Returns:
             The full view of the nth element in the result set.
         """
-        return str(self.result_set[nth_element])[:500]
+        return str(elements.result_set[nth_element])[:1500]
 
 
 @action
