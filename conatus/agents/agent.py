@@ -87,12 +87,12 @@ class Agent:
                 return OrderedDict({"output": output}), "singleton"
 
     @staticmethod
-    def cast_to_actions(
+    def normalize_actions(
         maybe_actions: list[
             Action | ActionBlueprint | Callable[..., ParamType]
         ],
     ) -> list[Action]:
-        """Cast to a list of actions.
+        """Normalize the values of the 'actions' parameter to a list of actions.
 
         Args:
             maybe_actions: The list of actions, or action-like objects that
@@ -204,23 +204,23 @@ class Agent:
         Raises:
             EmptyActionListError: If the list of actions is empty.
         """
-        self.model = self._get_model(model)
-        self.output = self._handle_output(output)
-        self.task = AgentTask(
-            user_prompt=task,
-            expected_output=self.output,
-        )
         if len(actions) == 0:
             msg = (
                 "You provided an empty list of actions. "
                 "Please provide at least one action."
             )
             raise EmptyActionListError(msg)
-        acts: list[Action] = self.cast_to_actions(actions)
+        actions_as_list: list[Action] = self.normalize_actions(actions)
         self.output, self.output_type = self.normalize_outputs(output)
+
+        self.model = self._get_model(model)
+        self.task = AgentTask(
+            user_prompt=task,
+            expected_output=self.output,
+        )
         self.runtime = AgentRuntime(
             starting_variables=starting_variables,
-            actions=acts,
+            actions=actions_as_list,
             max_var_repr_len=max_var_repr_len,
         )
         self.ai_interface = AIInterface(
