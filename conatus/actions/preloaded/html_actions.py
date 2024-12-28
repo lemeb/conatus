@@ -97,9 +97,16 @@ class HTMLElements:
         Returns:
             The string representation of the HTMLElements object.
         """
+        preview_limit = 15
         length_set = len(self.result_set)
-        preview = [str(elem)[:100] for elem in self.result_set[:3]]
-        return f"HTMLElements(length={length_set}, preview={preview})"
+        preview_head = [
+            str(elem)[:100] for elem in self.result_set[:preview_limit]
+        ]
+        return (
+            f"HTMLElements(length={length_set},"
+            f" preview_limit={preview_limit},"
+            f" preview_head={preview_head})"
+        )
 
     @override
     def __repr__(self) -> str:
