@@ -118,6 +118,46 @@ class HTMLElements:
         return str(self)
 
     @staticmethod
+    def view_slice(elements: "HTMLElements", start: int, end: int) -> str:
+        """Get a slice of the HTMLElements object.
+
+        Don't worry about going out of bounds. We'll handle it.
+
+        We enforce a maximum of 100 characters per element, and a maximum
+        of 30 elements at a time, with a total of 500 characters.
+
+        Args:
+            elements: The HTMLElements object.
+            start: The start index.
+            end: The end index.
+
+        Returns:
+            The slice of the HTMLElements object.
+        """
+        max_elements = 30
+        max_chars_per_element = 100
+        max_chars_total = 500
+        max_index = len(elements.result_set) - 1
+        start = max(0, min(start, max_index))
+        end = max(0, min(end, start + max_elements, max_index))
+        elements_slice = elements.result_set[start:end]
+        candidate_str = (
+            "(limited to 30 elements)\n" if (end - start) > max_elements else ""
+        )
+        candidate_str += "\n".join(
+            str(elem)[:max_chars_per_element]
+            + (
+                "... (element truncated)"
+                if len(str(elem)) > max_chars_per_element
+                else ""
+            )
+            for elem in elements_slice
+        )
+        if len(candidate_str) > max_chars_total:
+            return candidate_str[:max_chars_total] + "... (response truncated)"
+        return candidate_str
+
+    @staticmethod
     def full_view(elements: "HTMLElements", nth_element: int = 0) -> str:
         """Get the full view of the nth element in the result set.
 
@@ -132,6 +172,10 @@ class HTMLElements:
             The full view of the nth element in the result set.
         """
         return str(elements.result_set[nth_element])[:1500]
+
+
+html_full_view = action(HTMLElements.full_view)
+html_view_slice = action(HTMLElements.view_slice)
 
 
 @action
