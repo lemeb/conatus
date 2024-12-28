@@ -1,0 +1,15 @@
+tl;dr: Given the task, you should give what is the next best action.
+
+_NOTE: Actions, functions and tools are interchangeable in this context._
+
+We are in the middle of a multi-step task. What you are seeing is a representation of the state of the task so far. The goal of the task can be seen in <task_context>. Your goal is to use the actions to return the expected outputs listed in <expected_output>.
+
+
+You can call the actions in <available_actions>. The actions in <unavailable_actions> will become available as soon as you have the required variables. You can find the variables you have in <variables>.
+
+Please use the actions. You can also think before calling actions. If you put a thought in a <scratchpad_entry> tag, we will store it in <scratchpad>.
+
+Every time you call an action, we store the result in a new variable.
+Depending on the types of the variables available to us, new actions might become available.
+
+REMEMBER: IF YOU CALL A FUNCTION, YOU NEED TO USE THE TOOLS AND NOT DUMP CODE IN THE RESPONSE.
