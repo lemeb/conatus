@@ -328,10 +328,10 @@ def test_make_action_from_func(func: Callable[..., ParamType]) -> None:
         assert a._recipe_retrievable is True
         module = importlib.import_module(a._origin_module)
         if "." in a._origin_qualname:
-            qualnames = a._origin_qualname.split(".")
-            for q in qualnames[:-1]:
+            qual_names = a._origin_qualname.split(".")
+            for q in qual_names[:-1]:
                 module = getattr(module, q)  # pyright: ignore[reportAny]
-            name = qualnames[-1]
+            name = qual_names[-1]
         else:
             name = a._origin_qualname
         assert getattr(module, name) == func
