@@ -1,0 +1,148 @@
+"""Test the AgentInstruction class."""
+
+import os
+
+import pytest
+
+from conatus.agents.agent import Agent
+from conatus.agents.state import AgentInstruction, AgentStateStep
+
+os.environ["OPENAI_API_KEY"] = "fake"
+
+
+def simple_callable(  # type: ignore[empty-body] # pragma: no cover
+    arg0: int,  # pyright: ignore[reportUnusedParameter]
+    arg1: str,  # pyright: ignore[reportUnusedParameter]
+) -> tuple[int, str]: ...
+
+
+def test_agent_instruction_python_call() -> None:
+    instruction = AgentInstruction(
+        action_name="python_call",
+        arguments={
+            "arg0": "1",
+            "arg1": '"hello"',
+        },
+        results=[
+            ("int", "result0"),
+            ("pd.DataFrame", "result1"),
+        ],
+    )
+    assert instruction.print_as_python_call() == (
+        "result0: int, result1: pd.DataFrame = python_call("
+        'arg0=1, arg1="hello")'
+    )
+
+
+def test_agent_step_python_call() -> None:
+    instruction = AgentInstruction(
+        action_name="python_call",
+        arguments={
+            "arg0": "1",
+            "arg1": '"hello"',
+        },
+        results=[
+            ("int", "result10"),
+            ("pd.DataFrame", "result11"),
+        ],
+    )
+    instruction2 = AgentInstruction(
+        action_name="another_python_call",
+        arguments={
+            "arg0": "1",
+            "arg1": "var_name",
+        },
+        results=[
+            ("int", "result20"),
+            ("pd.DataFrame", "result21"),
+        ],
+    )
+    step = AgentStateStep(
+        instructions=[instruction, instruction2],
+        step_number=0,
+    )
+    assert step.print_as_python_call() == (
+        "# Step 0\n"
+        "result10: int, result11: pd.DataFrame = python_call("
+        'arg0=1, arg1="hello")\n'
+        "result20: int, result21: pd.DataFrame = another_python_call("
+        "arg0=1, arg1=var_name)"
+    )
+
+
+@pytest.fixture
+def simplest_agent() -> Agent:
+    return Agent(
+        task="task",
+        actions=[simple_callable],
+    )
+
+
+def test_agent_add_result(simplest_agent: Agent) -> None:
+    agent = simplest_agent
+    value = 10
+    _ = agent.state.add_result(value)
+    assert agent.state.variables.keys() == {"int_0"}
+    assert agent.state.variables["int_0"].value == value
+    assert agent.state.variables["int_0"].name == "int_0"
+    assert agent.state.variables["int_0"].type_hint == "int"
+    assert agent.state.variables["int_0"].imported is False
+    assert agent.state.variables["int_0"].value_repr_history == [(0, "10")]
+    second_value = 1000
+    _ = agent.state.add_result(second_value)
+    assert agent.state.variables.keys() == {"int_0", "int_1"}
+    assert agent.state.variables["int_1"].value == second_value
+    assert agent.state.variables["int_1"].name == "int_1"
+    assert agent.state.variables["int_1"].type_hint == "int"
+    assert agent.state.variables["int_1"].imported is False
+    assert agent.state.variables["int_1"].value_repr_history == [(0, "1000")]
+
+
+def test_agent_add_instruction(simplest_agent: Agent) -> None:
+    agent = simplest_agent
+    agent.state.add_instruction(
+        action_name="simple_callable",
+        params={
+            "arg0": "10",
+            "arg1": '"hello"',
+        },
+        rets=[
+            ("int", "result0"),
+            ("str", "result1"),
+        ],
+    )
+    assert agent.state.steps[0].instructions[0].action_name == "import"
+    assert agent.state.steps[1].instructions[0].action_name == "simple_callable"
+    assert agent.state.steps[1].instructions[0].arguments == {
+        "arg0": "10",
+        "arg1": '"hello"',
+    }
+    agent.state.add_instruction(
+        action_name="another_callable_with_bool_args",
+        params={
+            "arg0": "True",
+            "arg1": "False",
+        },
+        rets=[
+            ("int", "result0"),
+            ("str", "result1"),
+        ],
+    )
+    assert (
+        agent.state.steps[1].instructions[1].action_name
+        == "another_callable_with_bool_args"
+    )
+    assert agent.state.steps[1].instructions[1].arguments == {
+        "arg0": "True",
+        "arg1": "False",
+    }
+
+    assert agent.state.print_steps_as_python_call() == (
+        "# Step 0\n"
+        "# Import the variables\n"
+        "_ = import()\n"
+        "# Step 1\n"
+        'result0: int, result1: str = simple_callable(arg0=10, arg1="hello")\n'
+        "result0: int, result1: str = another_callable_with_bool_args("
+        "arg0=True, arg1=False)"
+    )

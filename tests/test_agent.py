@@ -1,24 +1,32 @@
 """Test the `Agent` class."""
+# pyright: reportPrivateUsage=false
 
+import os
 from collections import OrderedDict
 from typing import final, override
 
+import pandas as pd
 import pytest
 
 from conatus import action
+from conatus.actions.action import Action, TypedAction
 from conatus.actions.preloaded.html_actions import (
     HTML,
     get_attributes_from_list,
     html_find_all,
 )
 from conatus.agents.agent import Agent
+from conatus.agents.models.open_ai import OpenAIModel
 from conatus.agents.print import LLMReprProvider, llm_repr
 from conatus.agents.state import AgentVariable
 from conatus.utils.errors import (
     EmptyActionListError,
     InvalidStepNumberError,
     NoAvailableActionsError,
+    NotRetrievableActionLacksReasonError,
+    OpenAIAPIKeyMissingError,
 )
+from tests.fixtures.raw_functions import ActionTest3
 
 from .utils import fixtures_folder
 
@@ -27,6 +35,24 @@ from .utils import fixtures_folder
 def html_document() -> HTML:
     """Return an HTML document."""
     return HTML.from_file(str(fixtures_folder / "le_monde.html"))
+
+
+def simple_callable(  # type: ignore[empty-body] # pragma: no cover
+    arg0: int,  # pyright: ignore[reportUnusedParameter]
+    arg1: str,  # pyright: ignore[reportUnusedParameter]
+) -> tuple[int, str]: ...
+
+
+def test_agent_fails_without_openai_key(html_document: HTML) -> None:
+    # unset the OPENAI_API_KEY environment variable
+    _ = os.environ.pop("OPENAI_API_KEY", None)
+    with pytest.raises(OpenAIAPIKeyMissingError):
+        _ = Agent(
+            task="Get all the links from the page",
+            actions=[html_find_all],
+            starting_variables=[html_document],
+        )
+    os.environ["OPENAI_API_KEY"] = "fake"
 
 
 def test_agent_handle_starting_variables(html_document: HTML) -> None:
@@ -39,6 +65,26 @@ def test_agent_handle_starting_variables(html_document: HTML) -> None:
         [("html_0", AgentVariable("html_0", html_document, imported=True))]
     )
     assert agent.variables == expected_variables
+
+
+def test_agent_handle_simple_callable() -> None:
+    agent = Agent(
+        task="Get all the links from the page",
+        actions=[simple_callable],
+        starting_variables=None,
+    )
+    assert agent.variables == OrderedDict()
+    assert type(agent.actions[0]) is TypedAction
+
+
+def test_agent_handle_action_subclass() -> None:
+    agent = Agent(
+        task="Get all the links from the page",
+        actions=[ActionTest3],
+        starting_variables=None,
+    )
+    assert agent.variables == OrderedDict()
+    assert issubclass(type(agent.actions[0]), Action)
 
 
 def test_agent_handle_starting_variables_dict(html_document: HTML) -> None:
@@ -89,6 +135,8 @@ def test_agent_handle_output_empty_list(html_document: HTML) -> None:
         output=[],
     )
     assert agent.output == OrderedDict()
+    assert agent.available_actions == [html_find_all]
+    assert agent.unavailable_actions == [get_attributes_from_list]
 
 
 def test_agent_handle_output_dict(html_document: HTML) -> None:
@@ -250,3 +298,100 @@ def test_llm_repr_provider_is_abstract() -> None:
         match="Can't instantiate abstract class LLMReprProvider",
     ):
         _ = LLMReprProvider()  # type: ignore[misc] # pyright: ignore[reportAbstractUsage]
+
+
+class ActionTestPandas(Action):
+    """Test action class #2"""
+
+    maybe_df: pd.DataFrame | None = None
+
+    @Action.function
+    def action_function_2(self, new_df: pd.DataFrame) -> pd.DataFrame:
+        """Test action function #2.0
+
+        Args:
+            new_df: A pandas DataFrame
+
+        Returns:
+            The same DataFrame
+        """
+        self.maybe_df = new_df
+        return new_df
+
+
+def test_agent_non_recipe_action() -> None:
+    """Test a non-recipe action is handled correctly."""
+    offending_action = ActionTestPandas(direct_execute=False)
+    df = pd.DataFrame({"a": [1, 2, 3], "b": [4, 5, 6]})
+    _ = offending_action(new_df=df)  # pyright: ignore[reportAny]
+    agent = Agent(
+        task="Get all the links from the page",
+        actions=[offending_action, simple_callable],
+        starting_variables=None,
+    )
+    assert agent.variables == OrderedDict()
+    assert agent.actions[0]._recipe_retrievable is False
+    assert (
+        agent.actions[0]._reason_why_not_retrievable
+        == "changes_not_json_serializable"
+    )
+
+
+def test_agent_non_recipe_action_locals() -> None:
+    """Test a non-recipe action is handled correctly."""
+
+    def offending_action(  # pragma: no cover
+        x: int,  # pyright: ignore[reportUnusedParameter]
+    ) -> None:
+        pass
+
+    agent = Agent(
+        task="Get all the links from the page",
+        actions=[offending_action, simple_callable],
+        starting_variables=None,
+    )
+    assert agent.variables == OrderedDict()
+    assert agent.actions[0]._recipe_retrievable is False
+    assert agent.actions[0]._reason_why_not_retrievable == "within_locals"
+
+
+def test_agent_non_recipe_action_chaos() -> None:
+    """Test a non-recipe action is handled correctly."""
+
+    @action
+    def offending_action(x: int) -> int:  # pragma: no cover
+        return x
+
+    assert offending_action._recipe_retrievable is False
+    assert offending_action._reason_why_not_retrievable == "within_locals"
+    offending_action._reason_why_not_retrievable = None
+    with pytest.raises(NotRetrievableActionLacksReasonError):
+        _ = Agent(
+            task="Get all the links from the page",
+            actions=[offending_action, simple_callable],
+            starting_variables=None,
+        )
+
+
+def test_agent_custom_model_name() -> None:
+    """Test a custom model is handled correctly."""
+    agent = Agent(
+        task="Get all the links from the page",
+        actions=[add_two_numbers_and_two_as_well],
+        starting_variables=None,
+        model="gpt-3.5-turbo",
+    )
+    assert agent.variables == OrderedDict()
+    assert agent.model.name == "gpt-3.5-turbo"
+
+
+def test_agent_custom_model() -> None:
+    """Test a custom model is handled correctly."""
+    agent = Agent(
+        task="Get all the links from the page",
+        actions=[add_two_numbers_and_two_as_well],
+        starting_variables=None,
+        model=OpenAIModel("gpt-4.5-turbo"),
+    )
+    assert agent.variables == OrderedDict()
+    assert agent.model.name == "gpt-4.5-turbo"
