@@ -29,6 +29,8 @@ if TYPE_CHECKING:
         ChatCompletionMessageToolCall,
     )
 
+type ToolCalls = list[tuple[str, dict[str, JSONType]]]
+
 
 class AIInterface(ArbitraryBaseModel):
     """The interface between the agent runtime and LLMs."""
@@ -162,7 +164,7 @@ class AIInterface(ArbitraryBaseModel):
     @staticmethod
     def retrieve_tool_calls(
         response: ChatCompletion,
-    ) -> list[tuple[str, dict[str, JSONType]]]:
+    ) -> ToolCalls:
         """Retrieve the tool calls from the response.
 
         Args:
@@ -180,7 +182,7 @@ class AIInterface(ArbitraryBaseModel):
         if not tool_calls or len(tool_calls) == 0:
             msg = "No tool calls found in the response."
             raise NoToolCallsError(msg)
-        processed_tool_calls: list[tuple[str, dict[str, JSONType]]] = []
+        processed_tool_calls: ToolCalls = []
         for tool_call in tool_calls:
             args_as_json: dict[str, JSONType] = json.loads(
                 tool_call.function.arguments
