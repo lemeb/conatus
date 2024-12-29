@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal, cast, override
 
+import httpx
 from bs4 import BeautifulSoup
 from bs4.element import ResultSet, Tag
 
@@ -266,3 +267,17 @@ def get_attributes_from_list(
         The list of attributes from the elements.
     """
     return [elem.get(attr) for elem in elements.result_set]
+
+
+@action
+def get_html_from_url(url: str) -> HTML:
+    """Get the HTML content from a URL.
+
+    Args:
+        url: The URL to get the HTML content from.
+
+    Returns:
+        The HTML object.
+    """
+    r = httpx.get(url)
+    return HTML(soup=BeautifulSoup(r.text, "html.parser"), url=url)
