@@ -339,3 +339,8 @@ class AgentState(ArbitraryBaseModel):
                 action_name=action_name, arguments=params, results=rets
             )
         )
+
+    @property
+    def last_step(self) -> AgentStateStep:
+        """Get the last step."""
+        return self.steps[len(self.steps) - 1]
