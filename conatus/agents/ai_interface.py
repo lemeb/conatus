@@ -4,8 +4,14 @@ import json
 from typing import TYPE_CHECKING
 
 from openai.types.chat.chat_completion import ChatCompletion
+from openai.types.chat.chat_completion_message import ChatCompletionMessage
+from openai.types.chat.chat_completion_message_param import (
+    ChatCompletionMessageParam,
+)
 from openai.types.chat.chat_completion_tool_param import ChatCompletionToolParam
+from openai.types.completion_usage import CompletionUsage
 from openai.types.shared_params.function_definition import FunctionDefinition
+from pydantic.main import BaseModel
 
 from conatus.actions.action import Action
 from conatus.actions.utils.schema_extraction import (
@@ -13,7 +19,7 @@ from conatus.actions.utils.schema_extraction import (
 )
 from conatus.agents.models.open_ai import OpenAIModel
 from conatus.agents.prompt import Prompt
-from conatus.agents.runtime import AgentRuntime
+from conatus.agents.state import AgentState
 from conatus.agents.task import AgentTask
 from conatus.utils.common_types import (
     ArbitraryBaseModel,
@@ -32,14 +38,21 @@ if TYPE_CHECKING:
 type ToolCalls = list[tuple[str, dict[str, JSONType]]]
 
 
+class AIResponse(BaseModel):
+    """The response from the AI."""
+
+    messages_sent: list[ChatCompletionMessageParam]
+    message_received: ChatCompletionMessage
+    tool_calls: ToolCalls
+    scratchpad_entries: list[str]
+    usage: CompletionUsage | None
+
+
 class AIInterface(ArbitraryBaseModel):
     """The interface between the agent runtime and LLMs."""
 
     available_actions: list[Action]
     """The actions available to the agent at the start of the step."""
-
-    runtime: AgentRuntime
-    """The runtime of the agent."""
 
     formatted_compatibility_matrix: dict[str, dict[str, list[str]]]
     """The formatted compatibility matrix for the agent."""
@@ -85,40 +98,38 @@ class AIInterface(ArbitraryBaseModel):
             )
         return openai_schemas
 
-    def submit_llm_responses_to_runtime(
-        self, llm_responses: list[tuple[str, dict[str, JSONType]]]
-    ) -> None:
-        """Submit the LLM responses to the runtime."""
-        self.runtime.process_llm_responses(llm_responses)
-
     def __init__(
         self,
+        *,
         task: AgentTask,
-        runtime: AgentRuntime,
         model: OpenAIModel,
+        state: AgentState,
+        available_actions: list[Action],
+        unavailable_actions: list[Action],
+        formatted_compatibility_matrix: dict[str, dict[str, list[str]]],
     ) -> None:
         """Initialize the agent AI interface.
 
         Args:
             task: The task to perform.
-            runtime: The runtime of the agent.
             model: The model to use for the agent.
+            state: The state of the agent.
+            available_actions: The actions available to the agent.
+            unavailable_actions: The actions unavailable to the agent.
+            variables: The variables available to the agent.
+            formatted_compatibility_matrix: The formatted compatibility matrix
+                for the agent.
 
         Raises:
             NoAvailableActionsError: If no actions are available.
         """
-        if len(runtime.available_actions) == 0:
+        if len(available_actions) == 0:
             msg = (
                 "No available actions. This is likely due to the fact that "
                 "you did not provide any variables that are required by the "
                 "actions."
             )
             raise NoAvailableActionsError(msg)
-        available_actions = runtime.available_actions
-        unavailable_actions = runtime.unavailable_actions
-        formatted_compatibility_matrix = (
-            runtime.format_compatibility_matrix_for_json_schema()
-        )
         openai_schemas = self.get_openai_schemas(
             available_actions, formatted_compatibility_matrix
         )
@@ -127,11 +138,10 @@ class AIInterface(ArbitraryBaseModel):
             task=task,
             available_actions=available_actions,
             unavailable_actions=unavailable_actions,
-            state=runtime.state,
+            state=state,
         )
         data = {
             "available_actions": available_actions,
-            "runtime": runtime,
             "formatted_compatibility_matrix": formatted_compatibility_matrix,
             "openai_schemas": openai_schemas,
             "prompt": prompt,
@@ -211,13 +221,22 @@ class AIInterface(ArbitraryBaseModel):
             )
         ]
 
-    def run_one_step(self) -> None:
-        """Run one step."""
-        response = self.model.call_one_step(
+    def run_one_step(self) -> AIResponse:
+        """Run one step.
+
+        Returns:
+            The response from the AI.
+        """
+        messages, response = self.model.call_one_step(
             self.prompt, self.format_schemas_for_openai_tools()
         )
         self.raw_response = response
         tool_calls = self.retrieve_tool_calls(response)
         scratchpad_entries = self.retrieve_scratchpad_entries(response)
-        self.submit_llm_responses_to_runtime(tool_calls)
-        self.runtime.state.scratchpad.extend(scratchpad_entries)
+        return AIResponse(
+            messages_sent=messages,
+            message_received=response.choices[0].message,
+            tool_calls=tool_calls,
+            scratchpad_entries=scratchpad_entries,
+            usage=response.usage,
+        )

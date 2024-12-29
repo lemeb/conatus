@@ -1,4 +1,37 @@
-"""Agents (let's see where it goes)."""
+"""Agents (let's see where it goes).
+
+# Architecture notes
+
+Here are how the responsabilities are distributed between the different
+classes:
+
+* `Agent`: The agent is the main class. It is the one that the user interacts
+    with. It contains the task, the actions, the inputs, the outputs, the model,
+    the runs, and the runtime. It is the one that the user will use to run the
+    agent, and to access the results of the runs.
+* `AgentTask`: The agent task is a data class that stores the task to perform,
+    as well as the expected output of the task.
+* `AgentRun`: The agent run is the class that handles the execution of
+    the agent. It contains the writer, the current step, the AI interface, and
+    the runtime. Its role is to coordinate the various components of the agent.
+* `AIInterface`: The AI interface is the class that interacts with the OpenAI
+    API.
+* `AgentRuntime`: The agent runtime stores the computation state of the agent
+    (e.g. the variables, the actions, the steps taken so far, which
+    actions are compatible which which variables, etc.), and, given a LLM
+    response, updates this state.
+* `ActionAvailability`: The action availability stores the names of the actions
+    that are available and unavailable at a given step.
+* `AgentState`: The agent state stores the state of the variables at a given
+    step, as well as the steps taken so far.
+* `AgentStateStep`: The agent state step stores the instructions taken at a
+    given step.
+* `AgentInstruction`: The agent instruction stores the instruction taken at a
+    given step: what action was taken, what variables were used, which variables
+    were created or updated.
+* `AgentVariable`: The agent variable stores the value of a variable at a given
+    step, as well as its type hint and its value history.
+"""
 
 from collections import OrderedDict
 from collections.abc import Callable
@@ -6,16 +39,11 @@ from typing import Literal, cast
 
 from conatus.actions.action import Action, ActionBlueprint, action
 from conatus.actions.utils.type_hint_handling import ParamType, TypeOfType
-from conatus.agents.ai_interface import AIInterface
 from conatus.agents.models.open_ai import OpenAIModel
 from conatus.agents.prompt import Prompt
-from conatus.agents.runtime import AgentRuntime
+from conatus.agents.run import AgentRun
 from conatus.agents.state import AgentState, AgentVariable
 from conatus.agents.task import AgentTask
-from conatus.utils.common_types import (
-    InvariantJSONDict,
-    JSONType,
-)
 from conatus.utils.errors import (
     EmptyActionListError,
     NotRetrievableActionLacksReasonError,
@@ -43,14 +71,17 @@ type ExpectedOutputType = ExpectedInputType
 class Agent:
     """LLM agent."""
 
-    runtime: AgentRuntime
-    """The runtime of the agent."""
+    # TASK
 
     task: AgentTask
     """The task to perform."""
 
-    ai_interface: AIInterface
-    """The AI interface of the agent."""
+    # ACTIONS
+
+    actions: list[Action]
+    """All actions available to the agent."""
+
+    # INPUTS AND OUTPUTS
 
     inputs: OrderedDict[str, TypeOfType]
     """The inputs of the agent."""
@@ -80,8 +111,21 @@ class Agent:
     outputs_type: ExpectedOutputType
     """The type of the outputs of the agent."""
 
+    # MODEL
+
     model: OpenAIModel
     """The model to use for the agent."""
+
+    # RUNS AND RUN CONFIGURATION
+
+    runs: list[AgentRun]
+    """The runs of the agent.
+
+    The list is ordered from the first run to the last run.
+    """
+
+    max_var_repr_len: int | None
+    """The maximum length of the string representation of a variable."""
 
     @staticmethod
     def normalize_in_or_outputs(
@@ -351,7 +395,7 @@ class Agent:
                 "Please provide at least one action."
             )
             raise EmptyActionListError(msg)
-        actions_as_list: list[Action] = self.normalize_actions(actions)
+        self.actions = self.normalize_actions(actions)
 
         if inputs is not None and starting_variables is not None:
             msg = (
@@ -378,19 +422,11 @@ class Agent:
         self.model = self._get_model(model)
         self.task = AgentTask(
             user_prompt=task,
-            expected_output=self.output,
-        )
-        self.runtime = AgentRuntime(
-            starting_variables=starting_variables,
-            actions=actions_as_list,
-            max_var_repr_len=max_var_repr_len,
-        )
-        self.ai_interface = AIInterface(
-            task=self.task,
-            runtime=self.runtime,
-            model=self.model,
             expected_output=self.outputs,
         )
+        self.max_var_repr_len = max_var_repr_len
+
+        self.runs = []
 
     @staticmethod
     def _get_model(model: str | OpenAIModel | None) -> OpenAIModel:
@@ -411,60 +447,118 @@ class Agent:
                 return OpenAIModel("gpt-4o")
 
     @property
+    def last_run(self) -> AgentRun:
+        """The last run.
+
+        Raises:
+            AttributeError: If the agent has not run yet.
+        """
+        if len(self.runs) == 0:
+            msg = (
+                "You have not run the agent yet. "
+                "Please run the agent before accessing the last run."
+            )
+            raise AttributeError(msg)
+        return self.runs[-1]
+
+    def extract_starting_variables(
+        self, *args: ParamType, **kwargs: ParamType
+    ) -> dict[str, ParamType]:
+        """Extract the starting variables from the arguments passed Agent.run.
+
+        For now, we don't perform any validation check of any kind (apart from
+        zip throwing an error if the lengths of the inputs and the arguments
+        don't match).
+
+        Args:
+            args: The arguments.
+            kwargs: The keyword arguments.
+
+        Returns:
+            The starting variables.
+        """
+        match self.inputs_type:
+            case "none":
+                return {}
+            case "singleton":
+                return {"input": args[0]}
+            case "list":
+                return dict(zip(self.inputs, args, strict=True))
+            case "dict":
+                return kwargs
+
+    @property
     def variables(self) -> dict[str, AgentVariable]:
         """The variables of the agent."""
-        return self.runtime.variables
+        return self.last_run.runtime.variables
 
     @property
     def state(self) -> AgentState:
         """The state of the agent."""
-        return self.runtime.state
-
-    @property
-    def actions(self) -> list[Action]:
-        """The actions of the agent."""
-        return self.runtime.actions
+        return self.last_run.runtime.state
 
     @property
     def available_actions(self) -> list[Action]:
         """The actions available to the agent at the current step."""
-        return self.runtime.available_actions
+        return self.last_run.runtime.available_actions
 
     @property
     def unavailable_actions(self) -> list[Action]:
         """The actions unavailable to the agent at the current step."""
-        return self.runtime.unavailable_actions
+        return self.last_run.runtime.unavailable_actions
 
     @property
     def current_prompt(self) -> Prompt:
         """The current prompt."""
-        return self.ai_interface.prompt
+        return self.last_run.ai_interface.prompt
 
-    def new_ai_interface(self) -> None:
-        """Create a new step."""
-        self.ai_interface = AIInterface(
+    def _initialize_run(
+        self, *args: ParamType, **kwargs: ParamType
+    ) -> AgentRun:
+        """Initialize a run.
+
+        We separate this from the `run` method mostly for testing purposes.
+        That way we can see how the agent is initialized without actually
+        calling any API.
+
+        Returns:
+            The initialized run.
+
+        Raises:
+            ValueError: If the predefined inputs are None even though they
+                should not be.
+        """
+        if self._inputs_are_predefined:
+            starting_variables = self._predefined_inputs
+            if starting_variables is None:
+                msg = (
+                    "You provided predefined inputs, but they are None. "
+                    "This is a bug. Please report it."
+                )
+                raise ValueError(msg)
+        else:
+            starting_variables = self.extract_starting_variables(args, kwargs)
+
+        # TODO(lemeb): Add Pydantic validation for the inputs
+        # CTUS-50
+
+        new_run = AgentRun(
+            starting_variables=starting_variables,
+            actions_as_list=self.actions,
+            max_var_repr_len=self.max_var_repr_len,
             task=self.task,
-            runtime=self.runtime,
             model=self.model,
         )
+        self.runs.append(new_run)
+        return new_run
 
-    def submit_llm_responses_to_runtime(
-        self,
-        llm_responses: list[
-            tuple[str, dict[str, JSONType] | InvariantJSONDict]
-        ],
-    ) -> None:
-        """Submit the LLM responses to the runtime."""
-        self.ai_interface.submit_llm_responses_to_runtime(
-            cast("list[tuple[str, dict[str, JSONType]]]", llm_responses)
-        )
-        self.new_ai_interface()
+    def run(self, *args: ParamType, **kwargs: ParamType) -> None:
+        """Run the agent.
 
-    def run(self) -> None:
-        """Run the agent."""
-        self.run_one_step()
+        Args:
+            args: The arguments.
+            kwargs: The keyword arguments.
+        """
+        new_run = self._initialize_run(*args, **kwargs)
 
-    def run_one_step(self) -> None:
-        """Run one step."""
-        self.ai_interface.run_one_step()
-        self.new_ai_interface()
+        new_run.run()
