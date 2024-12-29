@@ -105,7 +105,7 @@ class AgentInstruction(ArbitraryBaseModel):
     """The arguments for the action."""
 
     results: list[tuple[str, str]]
-    """The results of the action, in the format (type_hint, name)."""
+    """The results of the action, in the format (name, type_hint)."""
 
     def print_as_python_call(self) -> str:
         """Print the instruction as a Python call.
@@ -118,7 +118,7 @@ class AgentInstruction(ArbitraryBaseModel):
         )
         results_part = (
             ", ".join(
-                f"{name}: {type_hint}" for type_hint, name in self.results
+                f"{name}: {type_hint}" for name, type_hint in self.results
             )
             if self.results
             else "_"
