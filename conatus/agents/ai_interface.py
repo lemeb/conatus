@@ -114,7 +114,6 @@ class AIInterface(ArbitraryBaseModel):
             raise NoAvailableActionsError(msg)
         available_actions = runtime.available_actions
         unavailable_actions = runtime.unavailable_actions
-        variables = runtime.variables
         formatted_compatibility_matrix = (
             runtime.format_compatibility_matrix_for_json_schema()
         )
@@ -126,7 +125,6 @@ class AIInterface(ArbitraryBaseModel):
             task=task,
             available_actions=available_actions,
             unavailable_actions=unavailable_actions,
-            variables=variables,
             state=runtime.state,
         )
         data = {

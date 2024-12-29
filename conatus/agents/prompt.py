@@ -232,7 +232,6 @@ class Prompt(XMLAbleBaseModel):
         task: AgentTask,
         available_actions: list[Action],
         unavailable_actions: list[Action],
-        variables: OrderedDict[str, AgentVariable],
         state: AgentState,
     ) -> None:
         """Initialize the prompt.
@@ -242,8 +241,6 @@ class Prompt(XMLAbleBaseModel):
             available_actions (list[Action]): The actions available to the
                 agent.
             unavailable_actions (list[Action]): The actions unavailable to the
-                agent.
-            variables (OrderedDict[str, AgentVariable]): The variables for the
                 agent.
             state (AgentState): The state of the agent.
 
@@ -263,7 +260,7 @@ class Prompt(XMLAbleBaseModel):
                 ActionXML(action) for action in unavailable_actions
             ],
             "variables": [
-                VariableXML(variable) for variable in variables.values()
+                VariableXML(variable) for variable in state.variables.values()
             ],
             "steps_so_far": AgentStateStepXML(steps=state.steps),
             "skip_indent": True,
