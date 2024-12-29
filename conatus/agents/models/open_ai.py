@@ -1,28 +1,33 @@
 """Interface with OpenAI's API."""
 
 import os
+import shutil
+import sys
 import time
-from typing import TYPE_CHECKING, Literal, overload
+from typing import Literal, overload
 
 from openai.types.chat.chat_completion import ChatCompletion, Choice
 from openai.types.chat.chat_completion_developer_message_param import (
     ChatCompletionDeveloperMessageParam,
 )
 from openai.types.chat.chat_completion_message import ChatCompletionMessage
+from openai.types.chat.chat_completion_message_param import (
+    ChatCompletionMessageParam,
+)
+from openai.types.chat.chat_completion_message_tool_call import (
+    ChatCompletionMessageToolCall,
+)
 from openai.types.chat.chat_completion_tool_param import ChatCompletionToolParam
 from openai.types.chat.chat_completion_user_message_param import (
     ChatCompletionUserMessageParam,
 )
 from openai.types.completion_usage import CompletionUsage
 
+from conatus.agents.models.open_ai_addable_types import AddableCompletion
 from conatus.agents.prompt import DEVELOPER_MESSAGE, Prompt
 from conatus.utils.errors import OpenAIAPIKeyMissingError
 from conatus.utils.logger import logger
-
-if TYPE_CHECKING:
-    from openai.types.chat.chat_completion_message_param import (
-        ChatCompletionMessageParam,
-    )
+from conatus.utils.printshop import grey
 
 try:
     from openai import OpenAI
@@ -144,20 +149,95 @@ class OpenAIModel:
             return response
         return response.choices[0].message.content or ""
 
+    @staticmethod
+    def _pretty_print_tool_calls(
+        tool_calls: list[ChatCompletionMessageToolCall] | None,
+    ) -> str:
+        """Pretty print the tool calls.
+
+        Args:
+            tool_calls: The tool calls to pretty print.
+
+        Returns:
+            str: The pretty printed tool calls.
+        """
+        tool_calls_str = ""
+        if not tool_calls:
+            return tool_calls_str
+        for tool_call in tool_calls:
+            tool_calls_str += (
+                f"{tool_call.function.name}({tool_call.function.arguments})"
+            )
+        return tool_calls_str
+
+    def _write_preview_response(
+        self, response: ChatCompletion, i: int, terminal_width: int
+    ) -> None:
+        """Write the preview response.
+
+        Args:
+            response: The response to write.
+            i: The index of the response.
+            terminal_width: The width of the terminal.
+        """
+        max_len = terminal_width - 15
+        if i > 0:
+            _ = sys.stdout.write("\033[3A")  # move cursor up 3 lines
+        else:
+            _ = sys.stdout.write("\033[1A")  # move cursor up 1 line]
+
+        # Prepare content
+        message_content = (response.choices[0].message.content or "")[:max_len]
+        pp_tool_calls = self._pretty_print_tool_calls(
+            response.choices[0].message.tool_calls
+        ).replace("\n", " ")[:max_len]
+        total_tokens = getattr(response.usage, "total_tokens", 0)
+
+        # Write content
+        _ = sys.stdout.write(" " * terminal_width + "\r")  # clear line 1
+        _ = sys.stdout.write(grey(f"Messages: {message_content}\n"))
+
+        _ = sys.stdout.write(" " * terminal_width + "\r")  # clear line 2
+        _ = sys.stdout.write(grey(f"Tool calls: {pp_tool_calls}\n"))
+
+        _ = sys.stdout.write(" " * terminal_width + "\r")  # clear line 3
+        _ = sys.stdout.write(grey(f"Total tokens: {total_tokens}"))
+
+        _ = sys.stdout.flush()
+
+    @staticmethod
+    def _clean_preview_response(terminal_width: int) -> None:
+        # Move cursor up 3 lines
+        _ = sys.stdout.write("\033[3A")
+
+        # Clear the lines
+        _ = sys.stdout.write(" " * terminal_width + "\n")
+        _ = sys.stdout.write(" " * terminal_width + "\n")
+        _ = sys.stdout.write(" " * terminal_width + "\n")
+
+        # Move cursor up again
+        _ = sys.stdout.write("\033[3A")
+        _ = sys.stdout.flush()
+
     def call_one_step(
         self,
         prompt: Prompt,
         tools: list[ChatCompletionToolParam],
-    ) -> ChatCompletion:
+        *,
+        preview_response: bool = True,
+    ) -> tuple[list[ChatCompletionMessageParam], ChatCompletion]:
         """Call the OpenAI API for one step.
 
         Args:
             prompt: The prompt to send to the OpenAI API.
             tools: The tools to use.
+            preview_response: Whether to preview the response.
 
         Returns:
-            The response from the OpenAI API.
+            (list[ChatCompletionMessageParam]): The messages sent to the LLM.
+            (ChatCompletion): The response from the LLM.
         """
+        terminal_width = shutil.get_terminal_size().columns
         model = self.name
         developer_message = ChatCompletionDeveloperMessageParam(
             content=DEVELOPER_MESSAGE,
@@ -171,8 +251,9 @@ class OpenAIModel:
             developer_message,
             user_message,
         ]
-        logger.info("Sending messages to OpenAI...")
-        return self.client.chat.completions.create(
+        _ = sys.stdout.write(grey("Waiting for response...") + "\r")
+        _ = sys.stdout.flush()
+        response_stream = self.client.chat.completions.create(
             model=model,
             messages=messages,
             response_format={"type": "text"},
@@ -180,7 +261,27 @@ class OpenAIModel:
             temperature=1,
             tool_choice="required",
             parallel_tool_calls=True,
+            stream=True,
+            stream_options={"include_usage": True},
         )
+        if not preview_response:
+            _ = sys.stdout.write(
+                grey("The AI is responding, hang tight...") + "\r"
+            )
+        response = AddableCompletion.from_completion_chunk(
+            next(response_stream)
+        )
+        for i, chunk in enumerate(response_stream):
+            response += chunk
+            if preview_response:
+                self._write_preview_response(response, i, terminal_width)
+
+        if preview_response:
+            self._clean_preview_response(terminal_width)
+        else:
+            _ = sys.stdout.write(" " * terminal_width + "\r")
+            _ = sys.stdout.flush()
+        return messages, response
 
 
 class MockChatCompletion(ChatCompletion):
