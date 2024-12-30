@@ -116,7 +116,6 @@ class AIInterface(ArbitraryBaseModel):
             state: The state of the agent.
             available_actions: The actions available to the agent.
             unavailable_actions: The actions unavailable to the agent.
-            variables: The variables available to the agent.
             formatted_compatibility_matrix: The formatted compatibility matrix
                 for the agent.
 

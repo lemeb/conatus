@@ -2,7 +2,7 @@
 
 # Architecture notes
 
-Here are how the responsabilities are distributed between the different
+Here are how the responsibilities are distributed between the different
 classes:
 
 * `Agent`: The agent is the main class. It is the one that the user interacts
