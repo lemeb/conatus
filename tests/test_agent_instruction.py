@@ -1,4 +1,5 @@
 """Test the AgentInstruction class."""
+# pyright: reportPrivateUsage=false
 
 import os
 
@@ -81,6 +82,7 @@ def simplest_agent() -> Agent:
 def test_agent_add_result(simplest_agent: Agent) -> None:
     agent = simplest_agent
     value = 10
+    _ = agent._initialize_run()
     _ = agent.state.add_result(value)
     assert agent.state.variables.keys() == {"int_0"}
     assert agent.state.variables["int_0"].value == value
@@ -100,6 +102,7 @@ def test_agent_add_result(simplest_agent: Agent) -> None:
 
 def test_agent_add_instruction(simplest_agent: Agent) -> None:
     agent = simplest_agent
+    _ = agent._initialize_run()
     agent.state.add_instruction(
         action_name="simple_callable",
         params={

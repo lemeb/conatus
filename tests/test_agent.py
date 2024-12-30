@@ -61,10 +61,35 @@ def test_agent_handle_starting_variables(html_document: HTML) -> None:
         actions=[html_find_all, get_attributes_from_list],
         starting_variables=[html_document],
     )
+    _ = agent._initialize_run()
     expected_variables = OrderedDict(
         [("html_0", AgentVariable("html_0", html_document, imported=True))]
     )
     assert agent.variables == expected_variables
+    assert agent._inputs_are_predefined is True
+    assert agent._predefined_inputs == [html_document]
+
+
+def test_agent_handle_inputs() -> None:
+    agent = Agent(
+        task="Get all the links from the page",
+        actions=[html_find_all, get_attributes_from_list],
+        inputs={"html_0": HTML},
+    )
+    assert agent._inputs_are_predefined is False
+    assert agent._predefined_inputs is None
+
+
+def test_agent_fails_inputs_and_starting_variables(html_document: HTML) -> None:
+    with pytest.raises(
+        ValueError, match="You provided both 'inputs' and 'starting_variables'"
+    ):
+        _ = Agent(
+            task="Get all the links from the page",
+            actions=[html_find_all, get_attributes_from_list],
+            starting_variables=[html_document],
+            inputs={"html_0": HTML},
+        )
 
 
 def test_agent_handle_simple_callable() -> None:
@@ -73,6 +98,7 @@ def test_agent_handle_simple_callable() -> None:
         actions=[simple_callable],
         starting_variables=None,
     )
+    _ = agent._initialize_run()
     assert agent.variables == OrderedDict()
     assert type(agent.actions[0]) is TypedAction
 
@@ -83,6 +109,7 @@ def test_agent_handle_action_subclass() -> None:
         actions=[ActionTest3],
         starting_variables=None,
     )
+    _ = agent._initialize_run()
     assert agent.variables == OrderedDict()
     assert issubclass(type(agent.actions[0]), Action)
 
@@ -96,16 +123,18 @@ def test_agent_handle_starting_variables_dict(html_document: HTML) -> None:
     expected_variables = OrderedDict(
         [("html_doc", AgentVariable("html_doc", html_document, imported=True))]
     )
+    _ = agent._initialize_run()
     assert agent.variables == expected_variables
 
 
 def test_agent_handle_no_vars_and_no_compatible_actions() -> None:
+    agent = Agent(
+        task="Get all the links from the page",
+        actions=[html_find_all, get_attributes_from_list],
+        starting_variables=None,
+    )
     with pytest.raises(NoAvailableActionsError):
-        _ = Agent(
-            task="Get all the links from the page",
-            actions=[html_find_all, get_attributes_from_list],
-            starting_variables=None,
-        )
+        _ = agent._initialize_run()
 
 
 def test_agent_handle_empty_action_list() -> None:
@@ -122,9 +151,9 @@ def test_agent_handle_empty_output(html_document: HTML) -> None:
         task="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
         starting_variables=[html_document],
-        output=None,
+        outputs=None,
     )
-    assert agent.output == OrderedDict()
+    assert agent.outputs == OrderedDict()
 
 
 def test_agent_handle_output_empty_list(html_document: HTML) -> None:
@@ -132,9 +161,10 @@ def test_agent_handle_output_empty_list(html_document: HTML) -> None:
         task="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
         starting_variables=[html_document],
-        output=[],
+        outputs=[],
     )
-    assert agent.output == OrderedDict()
+    _ = agent._initialize_run()
+    assert agent.outputs == OrderedDict()
     assert agent.available_actions == [html_find_all]
     assert agent.unavailable_actions == [get_attributes_from_list]
 
@@ -144,9 +174,9 @@ def test_agent_handle_output_dict(html_document: HTML) -> None:
         task="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
         starting_variables=[html_document],
-        output={"links": list[str]},
+        outputs={"links": list[str]},
     )
-    assert agent.output == OrderedDict({"links": list[str]})
+    assert agent.outputs == OrderedDict({"links": list[str]})
 
 
 def test_agent_handle_output_list(html_document: HTML) -> None:
@@ -154,9 +184,9 @@ def test_agent_handle_output_list(html_document: HTML) -> None:
         task="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
         starting_variables=[html_document],
-        output=[list[str]],
+        outputs=[list[str]],
     )
-    assert agent.output == OrderedDict({"output_0": list[str]})
+    assert agent.outputs == OrderedDict({"output_0": list[str]})
 
 
 @final
@@ -218,6 +248,7 @@ def test_llm_repr_len_propagate_and_custom_repr(html_document: HTML) -> None:
         repr(big_a)[:10] + "... " + "(truncated after 10 characters)"
     )
     expected_repr_custom_var = big_b.llm_repr()
+    _ = agent._initialize_run()
     assert agent.variables == expected_variables
     assert llm_repr(big_a, max_var_repr_len=10) == expected_repr_example_str
     assert (
@@ -238,6 +269,7 @@ def test_detect_user_provided_vars_with_n(html_document: HTML) -> None:
             f"htmldoc_{thirty_two}": html_document,
         },
     )
+    _ = agent._initialize_run()
     assert agent.state.vars_type_counter["html"] == 0
     assert agent.state.vars_type_counter["htmldoc"] == thirty_two
 
@@ -249,6 +281,7 @@ def test_repr_at_step(html_document: HTML) -> None:
         actions=[html_find_all, get_attributes_from_list],
         starting_variables={"html_doc": html_document},
     )
+    _ = agent._initialize_run()
     assert agent.state.repr_at_step("html_doc", 0) == llm_repr(html_document)
     assert agent.state.repr_at_step("html_doc", 1) == llm_repr(html_document)
     assert agent.state.repr_at_step("html_doc", -1) == llm_repr(html_document)
@@ -261,12 +294,13 @@ def test_repr_at_step_errors(html_document: HTML) -> None:
         actions=[html_find_all, get_attributes_from_list],
         starting_variables={"html_doc": html_document},
     )
+    _ = agent._initialize_run()
     with pytest.raises(
         InvalidStepNumberError, match="Step number must be 0 or more"
     ):
         _ = agent.state.repr_at_step("html_doc", -4)
 
-    agent.runtime.state.variables["html_doc"].value_repr_history = [
+    agent.variables["html_doc"].value_repr_history = [
         (10, llm_repr(html_document))
     ]
     with pytest.raises(
@@ -288,6 +322,7 @@ def test_agent_handle_starting_variables_none() -> None:
         actions=[add_two_numbers_and_two_as_well],
         starting_variables=None,
     )
+    _ = agent._initialize_run()
     assert agent.variables == OrderedDict()
 
 
@@ -329,6 +364,7 @@ def test_agent_non_recipe_action() -> None:
         actions=[offending_action, simple_callable],
         starting_variables=None,
     )
+    _ = agent._initialize_run()
     assert agent.variables == OrderedDict()
     assert agent.actions[0]._recipe_retrievable is False
     assert (
@@ -350,6 +386,7 @@ def test_agent_non_recipe_action_locals() -> None:
         actions=[offending_action, simple_callable],
         starting_variables=None,
     )
+    _ = agent._initialize_run()
     assert agent.variables == OrderedDict()
     assert agent.actions[0]._recipe_retrievable is False
     assert agent.actions[0]._reason_why_not_retrievable == "within_locals"
@@ -381,6 +418,7 @@ def test_agent_custom_model_name() -> None:
         starting_variables=None,
         model="gpt-3.5-turbo",
     )
+    _ = agent._initialize_run()
     assert agent.variables == OrderedDict()
     assert agent.model.name == "gpt-3.5-turbo"
 
@@ -393,5 +431,6 @@ def test_agent_custom_model() -> None:
         starting_variables=None,
         model=OpenAIModel("gpt-4.5-turbo"),
     )
+    _ = agent._initialize_run()
     assert agent.variables == OrderedDict()
     assert agent.model.name == "gpt-4.5-turbo"
