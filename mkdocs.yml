@@ -90,6 +90,8 @@ nav:
   - Action internals:
     - Exceptions: api/action/exceptions.md
   - Action utils: api/action_utils.md
+  - Agent: api/agent.md
+  - Agent utils: api/agent_utils.md
   - Browser: api/browser/browser.md
   - Browser internals:
     - BrowserConfig: api/browser/config.md
@@ -107,5 +109,6 @@ nav:
       - Box-drawing utilities: api/browser/draw.md
       - Screenshot utilities: api/browser/screenshot.md
   - Preloaded Recipe Writers: api/preloaded_recipewriters.md
+  - OpenAI: api/openai.md
 - Internals:
   - Action: internals/action.md
