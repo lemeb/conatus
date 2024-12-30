@@ -31,7 +31,11 @@ from openai.types.completion_usage import CompletionUsage
 
 
 class AddableCompletionUsage(CompletionUsage):
-    """OpenAI model usage that can be added."""
+    """Data structure to store the usage of a completion.
+
+    Through the `__add__` and `__radd__` operators, this class can be added to
+    another instance of `AddableCompletionUsage`, or to a `CompletionUsage`.
+    """
 
     @classmethod
     def from_completion_usage(
@@ -98,7 +102,12 @@ class AddableCompletionUsage(CompletionUsage):
 
 
 class AddableCompletionFunction(Function):
-    """OpenAI completion function that can be added."""
+    """Data structure to store the completion of a tool call for a function.
+
+    Through the `__add__` and `__radd__` operators, this class can be added to
+    another instance of `AddableCompletionFunction`, or to a
+    `ChoiceDeltaToolCallFunction`.
+    """
 
     @staticmethod
     def from_choice_delta_fn_call(
@@ -157,7 +166,11 @@ class AddableCompletionFunction(Function):
 
 
 class AddableCompletionMessage(ChatCompletionMessage):
-    """OpenAI completion message that can be added."""
+    """Data structure to store a message completion.
+
+    Through the `__add__` and `__radd__` operators, this class can be added to
+    another instance of `AddableCompletionMessage`, or to a `ChoiceDelta`.
+    """
 
     @staticmethod
     def process_tool_calls(
@@ -261,7 +274,11 @@ class AddableCompletionMessage(ChatCompletionMessage):
 
 
 class AddableCompletionChoice(Choice):
-    """OpenAI completion choice that can be added."""
+    """Data structure to store a completion choice.
+
+    Through the `__add__` and `__radd__` operators, this class can be added to
+    another instance of `AddableCompletionChoice`, or to a `ChunkChoice`.
+    """
 
     @staticmethod
     def from_choice(choice: ChunkChoice) -> "AddableCompletionChoice":
@@ -317,7 +334,11 @@ class AddableCompletionChoice(Choice):
 
 
 class AddableCompletion(ChatCompletion):
-    """OpenAI completion that can be added."""
+    """Data structure to store a chat completion.
+
+    Through the `__add__` and `__radd__` operators, this class can be added to
+    another instance of `AddableCompletion`, or to a `ChatCompletionChunk`.
+    """
 
     @staticmethod
     def from_completion_chunk(
