@@ -29,6 +29,9 @@ configuration values and we can validate them.
     }
 }
 ```
+
+Confused about the terminology used here? Check out the documentation
+for the [`FullBrowser`](../browser/full.md) class.
 """
 
 # TODO(lemeb): Redo config so that it is uniform.
@@ -90,17 +93,16 @@ DEFAULT_DEVICE_TYPE = "Desktop Chrome HiDPI"
 
 
 class BrowserContextConfig(BaseModel):
-    """Default configuration for the `BrowserContext` class.
-
-    Attributes:
-        initial_viewport: The initial size of the viewport.
-        device_scale_factor: The device scale factor.
-        device_type: The device type.
-    """
+    """Default configuration for the [`BrowserContext`](../browser/context.md) class."""  # noqa: E501
 
     initial_viewport: tuple[int, int] = DEFAULT_VIEWPORT
+    """The initial size of the viewport."""
+
     device_scale_factor: int | float = DEFAULT_SCALE_F
+    """The device scale factor."""
+
     device_type: str = DEFAULT_DEVICE_TYPE
+    """The device type."""
 
 
 DEFAULT_HEADLESS = True

@@ -10,20 +10,27 @@ The `Page` module is used to manage a single page. It is used to navigate to
 URLs, wait for the page to load, etc. Each time a navigation action occurs, a
 new [`Step`](step.md#conatus.utils.browser.step.Step) is created.
 
+# Configuration
+
 You can configure some parameters for the page:
 
 * **Timeout settings**: Control how long you're comfortable waiting for the page
     to load.
 
-    * `hard_timeout`: The hard timeout for the page, as encoded in Playwright.
+  * `hard_timeout`: The hard timeout for the page, as encoded in Playwright.
         Default is 20000 ms (20 seconds).
-    * `soft_timeout`: The soft timeout for the page, which is a looser
+  * `soft_timeout`: The soft timeout for the page, which is a looser
         constraint that we manage. Default is 10000 ms (10 seconds).
-    * `time_delta`: The time delta at which we check for page stability.
+  * `time_delta`: The time delta at which we check for page stability.
         Default is 0.5 seconds.
-    * `stability_threshold`: The threshold for page stability. We consider the
+  * `stability_threshold`: The threshold for page stability. We consider the
         page stable if the DOM hasn't changed for this amount of time.
         Default is 0.99 seconds.
+
+!!! note
+    You have to pass a full [`BrowserConfig`](
+    config.md#conatus.utils.browser.config.BrowserConfig) instance during
+    instantiation of the page, not just the page configuration.
 """
 # pyright: reportImportCycles=false, reportUninitializedInstanceVariable=false
 
@@ -52,20 +59,25 @@ logger = logging.getLogger("conatus")
 
 # TODO(lemeb): Maybe worth it to move `artifacts` to `BrowserContext`?
 # CTUS-10
-class Page:
-    """Page module.
 
-    Attributes:
-        pw_page: The Playwright page instance.
-        last_step: The current step.
-        cdp_session: The CDP session.
-        config: The browser configuration.
-    """
+type ScrollDirection = Literal["up", "down", "left", "right"]
+"""Type for scroll directions."""
+
+
+class Page:
+    """Page module."""
 
     pw_page: PWPage
+    """The Playwright page instance."""
+
     last_step: Step
+    """The current step."""
+
     cdp_session: CDPSession
+    """The Chrome Dev Protocol session."""
+
     config: BrowserConfig
+    """The browser configuration."""
 
     async def _finish_init(
         self,
@@ -131,6 +143,24 @@ class Page:
     ) -> None:
         """Initialize the page.
 
+        # Init in sync or async context
+
+        You can initialize the page in a sync or async context:
+
+        ```python
+        from conatus.utils.browser.page import Page
+        from conatus.utils.browser.full import FullBrowser
+
+        browser = FullBrowser(headless=True)
+        context = browser.contexts[0]
+
+        # Sync context
+        page = Page(context, browser.config)
+
+        # Async context
+        # page = await Page.init_async(context, browser.config)
+        ```
+
         Args:
             bc: The browser context.
             config: The browser configuration.
@@ -151,7 +181,7 @@ class Page:
     async def close_async(self) -> None:
         """Close the page in an async context.
 
-        For more information, see
+        You should also read the documentation for
         [`close`](page.md#conatus.utils.browser.page.Page.close).
         """
         await self.pw_page.close()
@@ -159,31 +189,27 @@ class Page:
     def close(self) -> None:
         """Close the page.
 
-        Note: Please try to ensure that, if you use this method, you also
-        remove the page from the context's list of pages.
+        !!! warning
+            Please try to ensure that, if you use this method, you also
+            remove the page from the context's list of pages.
 
-        ```python
-        from conatus.utils.browser.full import FullBrowser
+            ```python
+            from conatus.utils.browser.full import FullBrowser
 
-        browser = FullBrowser()
-        context = browser.contexts[0]
-        bad_page = context.pages[0]
-        bad_page.close()
-        # If you use this method manually, you should also remove the page
-        context.pages.pop(0)
-        ```
+            browser = FullBrowser()
+            context = browser.contexts[0]
+            bad_page = context.pages[0]
+            bad_page.close()
+            # If you use this method manually, you should also remove the page
+            context.pages.pop(0)
+            ```
         """
         run_async(self.close_async(), loop=self.pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
 
     async def wait_for_load_async(
         self,
     ) -> None:
-        """Waits for the page to load in an async context.
-
-        See
-        [`wait_for_load`](page.md#conatus.utils.browser.page.Page.wait_for_load)
-        for more information.
-        """
+        """Waits for the page to load in an async context."""
         dom: dict[str, Any] = {}  # pyright: ignore[reportExplicitAny]
         dt = self.config.page.time_delta
         stable_time: float = 0.0
@@ -234,7 +260,7 @@ class Page:
         run_async(self.wait_for_load_async(), loop=self.pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
 
     async def goto_async(self, url: str) -> None:
-        """Go to a URL.
+        """Go to a URL in an async context.
 
         Args:
             url: The URL to go to.
@@ -246,27 +272,24 @@ class Page:
     def goto(self, url: str) -> None:
         """Go to a URL.
 
-        See
-        [`goto_async`](page.md#conatus.utils.browser.page.Page.goto_async)
-        for more information.
-
         Args:
             url: The URL to go to.
         """
         run_async(self.goto_async(url), loop=self.pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
 
     async def scroll_async(
-        self, direction: str, height: int | None = None
+        self, direction: ScrollDirection, height: int | None = None
     ) -> None:
-        """Scroll the page.
+        """Scroll the page in an async context.
 
         Args:
-            direction: The direction to scroll. Can be `up`, `down`, `left`, or
-                `right`.
+            direction (str): The direction to scroll. Can be `up` or `down`;
+                `left` or `right` are not supported yet.
             height: The height to scroll. Default is the viewport height.
 
         Raises:
             ValueError: if the viewport size is None (should never happen.)
+            ValueError: if the direction is invalid.
         """
         # Get real-time viewport size
         vp = self.pw_page.viewport_size
@@ -286,16 +309,14 @@ class Page:
         await self.wait_for_load_async()
         self.last_step = await Step.init_async(self.pw_page, self.config)
 
-    def scroll(self, direction: str, height: int | None = None) -> None:
+    def scroll(
+        self, direction: ScrollDirection, height: int | None = None
+    ) -> None:
         """Scroll the page.
 
-        See
-        [`scroll_async`](page.md#conatus.utils.browser.page.Page.scroll_async)
-        for more information.
-
         Args:
-            direction: The direction to scroll. Can be `up`, `down`, `left`, or
-                `right`.
+            direction (str): The direction to scroll. Can be `up` or `down`;
+                `left` or `right` are not supported yet.
             height: The height to scroll. Default is the viewport height.
         """
         run_async(self.scroll_async(direction, height), loop=self.pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]

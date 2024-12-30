@@ -4,51 +4,68 @@ The original implementation of the browser was inspired by [Globot](
 https://github.com/Globe-Engineer/globot) and [WebVoyager](
 https://github.com/minorjerry/webvoyager). Thanks to them.
 
+
+![Browser hierarchy](../../NarrativeSlides/NarrativeSlides.032.jpeg)
+
 ## Mapping the Playwright hierarchy to the Conatus browser classes
 
-A `FullBrowser` module is essentially a wrapper around Playwright. To
-understand how `FullBrowser` works, it is essential to do a little primer on
-the architecture of Playwright, and especially the hierarchy of its
-abstractions:
+A [`FullBrowser`](full.md#conatus.utils.browser.full.FullBrowser) module is
+essentially a wrapper around Playwright. To understand how
+[`FullBrowser`](full.md#conatus.utils.browser.full.FullBrowser) works, it is
+essential to do a little primer on the architecture of Playwright, and
+especially the hierarchy of its abstractions:
 
-* A **Playwright instance** controls one or multiple browser instances.
-  Playwright can launch a Chrome browser, a Webkit browser, and a second
-  Chromium browser, if it so wishes. _Important: we don't do that here. We only
-  use one browser at a time._
+### Playwright instance
+A **Playwright instance** controls one or multiple browser instances.
+Playwright can launch a Chrome browser, a Webkit browser, and a second
+Chromium browser, if it so wishes.
 
-    * The equivalent of the Playwright instance in Conatus is the
-    [`FullBrowser`](full.md#conatus.utils.browser.full.FullBrowser) class.
+The equivalent of the Playwright instance in Conatus is the
+[`FullBrowser`](full.md#conatus.utils.browser.full.FullBrowser) class.
 
-* A **Playwright browser instance** controls one or multiple browser contexts.
-  Think of it as having one normal Chrome window, and one incognito Chrome
-  window.
+!!! warning
+Unlike Playwright, Conatus does not support multiple browser instances.
 
-    * The Conatus equivalent of a Playwright browser instance is still the
-    [`FullBrowser`](full.md#conatus.utils.browser.full.FullBrowser) class.
+### Browser instance
 
-* A **Playwright browser context** controls one or multiple pages. Think of a
-  page as one tab in the browser.
+A **Playwright browser instance** controls one or multiple browser contexts.
+Think of it as having one normal Chrome window, and one incognito Chrome
+window.
 
-    * The Conatus equivalent of a Playwright browser context is
-    [`BrowserContext`](
-    context.md#conatus.utils.browser.context.BrowserContext)
-    class, which encapsulates the Playwright `BrowserContext`, and adds some
-    extra functionality.
+The Conatus equivalent of a Playwright browser instance is still the
+[`FullBrowser`](full.md#conatus.utils.browser.full.FullBrowser) class.
 
-* And so a **Playwright page** is the lowest level of abstraction in Playwright.
+### Browser context
 
-    * We keep track of each page in the [`Page`](
-    page.md#conatus.utils.browser.page.Page) class, which encapsulates the
-    Playwright `Page`, and adds some extra functionality.
+A **Playwright browser context** controls one or multiple pages. Think of a
+page as one tab in the browser.
 
-* We implement one additional class: [`Step`](
-  step.md#conatus.utils.browser.step.Step). We think of every time a page
-  changes as a step. This class keeps track of static information at every load,
-  such as screenshots, the HTML data, etc.
+The Conatus equivalent of a Playwright browser context is
+[`BrowserContext`](
+context.md#conatus.utils.browser.context.BrowserContext)
+class, which encapsulates the Playwright `BrowserContext`, and adds some
+extra functionality.
 
-    * A related class is [`StepArtifacts`](
-    step_artifact.md#conatus.utils.browser.artifacts.StepArtifacts), which
-    keeps track of the various saveable artifacts related to a page.
+### Page
+
+A **Playwright page** is the lowest level of abstraction in Playwright.
+
+We keep track of each page in the [`Page`](
+page.md#conatus.utils.browser.page.Page) class, which encapsulates the
+Playwright `Page`, and adds some extra functionality.
+
+### Step
+
+We implement one additional class: [`Step`](
+step.md#conatus.utils.browser.step.Step). We think of every time a page
+changes as a step. This class keeps track of static information at every load,
+such as screenshots, the HTML data, etc.
+
+A related class is [`StepArtifacts`](
+step_artifact.md#conatus.utils.browser.artifacts.StepArtifacts), which
+keeps track of the various saveable artifacts related to a page.
+
+## You might not need to use the `FullBrowser` class
 
 This might sound like a lot. In fact, most of the time, you will only want to
 use the [`SimpleBrowser`](
@@ -93,23 +110,45 @@ DEFAULT_HEADLESS = True
 
 
 class FullBrowser:
-    """FullBrowser instance module.
+    """Wrapper around Playwright with full browser capabilities.
 
-    Attributes:
-        headless: Whether to run the browser in headless mode.
-        pw: The Playwright instance.
-        instance: The Playwright browser instance.
-        config: The configuration of the browser.
-        contexts: The browser context.
-        pw_provided: Whether the Playwright instance was provided.
-        config: The `BrowserConfig` instance that stores the configuration.
+    # Init in sync or async context
+
+    You can initialize a `FullBrowser` instance in a synchronous or asynchronous
+    contexts:
+
+    ```python
+    from conatus.utils.browser.full import FullBrowser
+
+    # Synchronous context
+    browser = FullBrowser(headless=True)
+
+    # Async context
+    # browser = await FullBrowser.init_async(headless=True)
+    ```
     """
 
-    headless: bool = DEFAULT_HEADLESS
     pw: Playwright
+    """The Playwright instance.
+
+    Not to be confused with the Playwright browser instance, which is
+    `self.instance`. In practice, `pw` will not control multiple browsers;
+    we keep the two attributes separate because Playwright has APIs that
+    depend on one or the other."""
+
     instance: PlaywrightBrowser
+    """The Playwright browser instance.
+
+    Not to be confused with the Playwright instance, which is `self.pw`."""
+
+    headless: bool
+    """Whether to run the browser in headless mode. Defaults to True."""
+
     contexts: list[BrowserContext]
+    """The list of browser contexts."""
+
     config: BrowserConfig
+    """The configuration of the browser."""
 
     @classmethod
     async def init_async(
@@ -128,7 +167,7 @@ class FullBrowser:
             config: The `BrowserConfig` instance that stores the configuration.
 
         Returns:
-            FullBrowser: The FullBrowser instance.
+            (FullBrowser): The FullBrowser instance.
         """
         instance = cls(
             headless=headless, writer=writer, config=config, async_init=True
@@ -232,7 +271,7 @@ class FullBrowser:
         We define current context as the last context in the list of contexts.
 
         Returns:
-            BrowserContext: The current context.
+            (BrowserContext): The current context.
         """
         return self.contexts[-1]
 
@@ -243,7 +282,7 @@ class FullBrowser:
         We define current page as the last page in the last context.
 
         Returns:
-            Page: The current page.
+            (Page): The current page.
         """
         return self.current_context.pages[-1]
 
@@ -254,6 +293,6 @@ class FullBrowser:
         We define it as the last step in the last page in the last context.
 
         Returns:
-            Step: The current step.
+            (Step): The current step.
         """
         return self.current_page.last_step

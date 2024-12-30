@@ -10,18 +10,25 @@ This module is used in conjunction with the [`Page`](
 page.md#conatus.utils.browser.page.Page) module. Each context can have one or
 multiple pages.
 
+# Configuration
+
 You can configure some parameters for the context:
 
 * **Screen size**: Settings related to the screen size.
 
-    * `initial_viewport`: The initial size of the viewport. (The viewport size
+  * `initial_viewport`: The initial size of the viewport. (The viewport size
         can change during the browsing session, I believe.) Default is
-        `(1100, 700)`.
-    * `device_scale_factor`: The device scale factor. Default is `1.0`.
+        (1100, 700).
+  * `device_scale_factor`: The device scale factor. Default is 1.0.
 
 * **Device settings**: Settings related to the device.
 
-    * `device_type`: The device type. Default is `Desktop Chrome HiDPI`.
+  * `device_type`: The device type. Default is `Desktop Chrome HiDPI`.
+
+!!! note
+    You have to pass a full [`BrowserConfig`](
+    config.md#conatus.utils.browser.config.BrowserConfig) instance during
+    instantiation of the context, not just the context configuration.
 """
 # pyright: reportUninitializedInstanceVariable=false
 
@@ -57,14 +64,13 @@ class Viewport(BaseModel):
     """Viewport size.
 
     Similar to `playwright._impl._api_structures.ViewportSize`.
-
-    Attributes:
-        width: The width, in pixels. Need to be greater than 200.
-        height: The height, in pixels. Need to be greater than 200.
     """
 
     width: int = Field(gt=200)
+    """The width, in pixels. Need to be greater than 200."""
+
     height: int = Field(gt=200)
+    """The height, in pixels. Need to be greater than 200."""
 
 
 DEFAULT_VIEWPORT_OBJ = Viewport(
@@ -83,23 +89,27 @@ class DeviceConfig(BaseModel):
     Acts as a wrapper around what Playwright calls a device.
 
     More information can be found in the Playwright documentation:
-    https://playwright.dev/python/docs/api/class-playwright#playwright-devices
-
-    Attributes:
-        user_agent: The user agent.
-        viewport: The viewport size.
-        device_scale_factor: The device scale factor.
-        is_mobile: Whether the device is mobile.
-        has_touch: Whether the device has touch.
-        default_browser_type: The default browser type. Defaults to Chrome.
+    [https://playwright.dev/python/docs/api/class-playwright#playwright-devices](
+    https://playwright.dev/python/docs/api/class-playwright#playwright-devices)
     """
 
     user_agent: str
+    """The user agent."""
+
     viewport: Viewport
+    """The viewport size. Defaults to (1100, 700)."""
+
     device_scale_factor: float
+    """The device scale factor. Defaults to 1.0."""
+
     is_mobile: bool
+    """Whether the device is mobile."""
+
     has_touch: bool
+    """Whether the device has touch."""
+
     default_browser_type: str
+    """The default browser type."""
 
     def __init__(self, **data: str | Viewport | float | bool) -> None:
         """Initialize the device configuration."""
@@ -119,22 +129,22 @@ class DeviceConfig(BaseModel):
 
 
 class BrowserContext:
-    """Browser context module.
-
-    Attributes:
-        bc: The Playwright browser context.
-        pages: The pages in the context.
-        config: The browser configuration.
-        device: The device configuration.
-    """
+    """Browser context module."""
 
     model_config: ClassVar[ConfigDict] = ConfigDict(
         arbitrary_types_allowed=True
     )
     bc: PWBrowserContext
+    """The Playwright browser context."""
+
     pages: list[Page]
+    """The pages in the context."""
+
     config: BrowserConfig
+    """The browser configuration."""
+
     device: DeviceConfig
+    """The device configuration."""
 
     # TODO(lemeb): add ways to personalize this
     # CTUS-13
@@ -253,6 +263,24 @@ class BrowserContext:
     ) -> None:
         """Initialize the browser context.
 
+        # Init in sync or async context
+
+        You can initialize the browser context in a sync or async context:
+
+        ```python
+        from conatus.utils.browser.context import BrowserContext
+        from conatus.utils.browser.full import FullBrowser
+
+        browser = FullBrowser(headless=True)
+        pw, browser_instance, cfg = browser.pw, browser.instance, browser.config
+
+        # Sync context
+        context = BrowserContext(pw, browser_instance, cfg)
+
+        # Async context
+        # context = await BrowserContext.init_async(pw, browser_instance, cfg)
+        ```
+
         Args:
             pw: The Playwright instance.
             browser_instance: The Playwright browser instance.
@@ -289,8 +317,9 @@ class BrowserContext:
     def close(self) -> None:
         """Close the browser context.
 
-        Note: Please try to ensure that, if you use this method, you also
-        remove the page from the context's list of pages.
+        !!! warning
+            Please try to ensure that, if you use this method, you also
+            remove the page from the context's list of pages.
 
         ```python
         from conatus.utils.browser.full import FullBrowser
