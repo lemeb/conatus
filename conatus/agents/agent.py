@@ -38,6 +38,7 @@ from collections.abc import Callable
 from typing import Literal, cast
 
 from conatus.actions.action import Action, ActionBlueprint, action
+from conatus.actions.preloaded.stdlib import terminate
 from conatus.actions.utils.type_hint_handling import ParamType, TypeOfType
 from conatus.agents.models.open_ai import OpenAIModel
 from conatus.agents.prompt import Prompt
@@ -396,6 +397,7 @@ class Agent:
             )
             raise EmptyActionListError(msg)
         self.actions = self.normalize_actions(actions)
+        self.actions.append(terminate)
 
         if inputs is not None and starting_variables is not None:
             msg = (
