@@ -182,9 +182,6 @@ class AIInterface(ArbitraryBaseModel):
 
         Returns:
             The tool calls from the response.
-
-        Raises:
-            NoToolCallsError: If no tool calls are found in the response.
         """
         tool_calls: list[ChatCompletionMessageToolCall] = (
             response.choices[0].message.tool_calls
