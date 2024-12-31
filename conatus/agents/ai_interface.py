@@ -25,10 +25,7 @@ from conatus.utils.common_types import (
     ArbitraryBaseModel,
     JSONType,
 )
-from conatus.utils.errors import (
-    NoAvailableActionsError,
-    NoToolCallsError,
-)
+from conatus.utils.errors import NoAvailableActionsError
 
 if TYPE_CHECKING:
     from openai.types.chat.chat_completion_message_tool_call import (
@@ -189,12 +186,9 @@ class AIInterface(ArbitraryBaseModel):
         Raises:
             NoToolCallsError: If no tool calls are found in the response.
         """
-        tool_calls: list[ChatCompletionMessageToolCall] | None = (
+        tool_calls: list[ChatCompletionMessageToolCall] = (
             response.choices[0].message.tool_calls
-        )
-        if not tool_calls or len(tool_calls) == 0:
-            msg = "No tool calls found in the response."
-            raise NoToolCallsError(msg)
+        ) or []
         processed_tool_calls: ToolCalls = []
         for tool_call in tool_calls:
             args_as_json: dict[str, JSONType] = json.loads(
