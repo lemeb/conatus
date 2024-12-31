@@ -369,6 +369,7 @@ dev = [
 ]
 html = [
     { name = "beautifulsoup4" },
+    { name = "httpx" },
     { name = "lxml" },
 ]
 langchain = [
@@ -420,6 +421,7 @@ dev = [
 ]
 html = [
     { name = "beautifulsoup4", specifier = ">=4" },
+    { name = "httpx", specifier = ">=0.27.2" },
     { name = "lxml", specifier = ">=5" },
 ]
 langchain = [
