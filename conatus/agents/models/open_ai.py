@@ -60,6 +60,9 @@ class OpenAIModel:
     use_mock: bool = False
     """Whether to use a mock client. (For testing)"""
 
+    _lines_to_clear: int = 3
+    """The number of lines to clear when previewing responses."""
+
     @staticmethod
     def _get_api_key() -> str:
         if "OPENAI_API_KEY" not in os.environ:
@@ -205,7 +208,7 @@ class OpenAIModel:
 
         # Move the cursor up
         if i > 0:
-            _ = sys.stdout.write(f"\033[{self.lines_to_clear}A")
+            _ = sys.stdout.write(f"\033[{self._lines_to_clear}A")
             for _ in range(new_lines_to_clear):
                 _ = sys.stdout.write(" " * terminal_width + "\n")
             _ = sys.stdout.write(f"\033[{new_lines_to_clear}A")
@@ -226,18 +229,18 @@ class OpenAIModel:
         _ = sys.stdout.write(grey(f"Total tokens: {total_tokens}"))
 
         _ = sys.stdout.flush()
-        self.lines_to_clear = new_lines_to_clear
+        self._lines_to_clear = new_lines_to_clear
 
     def _clean_preview_response(self, terminal_width: int) -> None:
         # Move cursor up
-        _ = sys.stdout.write(f"\033[{self.lines_to_clear-1}A\r")
+        _ = sys.stdout.write(f"\033[{self._lines_to_clear - 1}A\r")
 
         # Clear the lines
-        for i in range(self.lines_to_clear):
+        for i in range(self._lines_to_clear):
             _ = sys.stdout.write(" " * terminal_width + "\n" + "\r"), i
 
         # Move cursor up again
-        _ = sys.stdout.write(f"\033[{self.lines_to_clear}A")
+        _ = sys.stdout.write(f"\033[{self._lines_to_clear}A")
         _ = sys.stdout.flush()
 
     def call_one_step(
@@ -291,7 +294,7 @@ class OpenAIModel:
                 grey("The AI is responding, hang tight...") + "\r"
             )
         else:
-            self.lines_to_clear = 3
+            self._lines_to_clear = 3
         response = AddableCompletion.from_completion_chunk(
             next(response_stream)
         )
