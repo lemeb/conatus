@@ -188,21 +188,36 @@ class OpenAIModel:
             terminal_width: The width of the terminal.
         """
         max_len = terminal_width - 15
-        if i > 0:
-            _ = sys.stdout.write("\033[3A")  # move cursor up 3 lines
-        else:
-            _ = sys.stdout.write("\033[1A")  # move cursor up 1 line]
-
         # Prepare content
-        message_content = (response.choices[0].message.content or "")[:max_len]
+        message_content = (response.choices[0].message.content or " ").replace(
+            "\n", "\\n"
+        )
+        # Split message_content every `max_len` characters
+        message_content_lines = [
+            message_content[i : i + max_len]
+            for i in range(0, len(message_content), max_len)
+        ]
+        new_lines_to_clear = 3 + len(message_content_lines) - 1
         pp_tool_calls = self._pretty_print_tool_calls(
             response.choices[0].message.tool_calls
         ).replace("\n", " ")[:max_len]
         total_tokens = getattr(response.usage, "total_tokens", 0)
 
+        # Move the cursor up
+        if i > 0:
+            _ = sys.stdout.write(f"\033[{self.lines_to_clear}A")
+            for _ in range(new_lines_to_clear):
+                _ = sys.stdout.write(" " * terminal_width + "\n")
+            _ = sys.stdout.write(f"\033[{new_lines_to_clear}A")
+        else:
+            _ = sys.stdout.write("\033[1A")  # move cursor up 1 line]
+
         # Write content
         _ = sys.stdout.write(" " * terminal_width + "\r")  # clear line 1
-        _ = sys.stdout.write(grey(f"Messages: {message_content}\n"))
+        _ = sys.stdout.write(grey(f"Message: {message_content_lines[0]}\n"))
+        for j in range(1, len(message_content_lines)):
+            _ = sys.stdout.write(" " * terminal_width + "\r")
+            _ = sys.stdout.write(grey(f"         {message_content_lines[j]}\n"))
 
         _ = sys.stdout.write(" " * terminal_width + "\r")  # clear line 2
         _ = sys.stdout.write(grey(f"Tool calls: {pp_tool_calls}\n"))
@@ -211,19 +226,18 @@ class OpenAIModel:
         _ = sys.stdout.write(grey(f"Total tokens: {total_tokens}"))
 
         _ = sys.stdout.flush()
+        self.lines_to_clear = new_lines_to_clear
 
-    @staticmethod
-    def _clean_preview_response(terminal_width: int) -> None:
-        # Move cursor up 3 lines
-        _ = sys.stdout.write("\033[3A")
+    def _clean_preview_response(self, terminal_width: int) -> None:
+        # Move cursor up
+        _ = sys.stdout.write(f"\033[{self.lines_to_clear-1}A\r")
 
         # Clear the lines
-        _ = sys.stdout.write(" " * terminal_width + "\n")
-        _ = sys.stdout.write(" " * terminal_width + "\n")
-        _ = sys.stdout.write(" " * terminal_width + "\n")
+        for i in range(self.lines_to_clear):
+            _ = sys.stdout.write(" " * terminal_width + "\n" + "\r"), i
 
         # Move cursor up again
-        _ = sys.stdout.write("\033[3A")
+        _ = sys.stdout.write(f"\033[{self.lines_to_clear}A")
         _ = sys.stdout.flush()
 
     def call_one_step(
@@ -231,14 +245,15 @@ class OpenAIModel:
         prompt: Prompt,
         tools: list[ChatCompletionToolParam],
         *,
-        preview_response: bool = True,
+        beta_preview_response: bool = True,
     ) -> tuple[list[ChatCompletionMessageParam], ChatCompletion]:
         """Call the OpenAI API for one step.
 
         Args:
             prompt: The prompt to send to the OpenAI API.
             tools: The tools to use.
-            preview_response: Whether to preview the response.
+            beta_preview_response: Whether to preview the response. This is a
+                beta feature, and may not work as expected.
 
         Returns:
             (list[ChatCompletionMessageParam]): The messages sent to the LLM.
@@ -266,24 +281,26 @@ class OpenAIModel:
             response_format={"type": "text"},
             tools=tools,
             temperature=1,
-            tool_choice="required",
+            tool_choice="auto",
             parallel_tool_calls=True,
             stream=True,
             stream_options={"include_usage": True},
         )
-        if not preview_response:
+        if not beta_preview_response:
             _ = sys.stdout.write(
                 grey("The AI is responding, hang tight...") + "\r"
             )
+        else:
+            self.lines_to_clear = 3
         response = AddableCompletion.from_completion_chunk(
             next(response_stream)
         )
         for i, chunk in enumerate(response_stream):
             response += chunk
-            if preview_response:
+            if beta_preview_response:
                 self._write_preview_response(response, i, terminal_width)
 
-        if preview_response:
+        if beta_preview_response:
             self._clean_preview_response(terminal_width)
         else:
             _ = sys.stdout.write(" " * terminal_width + "\r")
