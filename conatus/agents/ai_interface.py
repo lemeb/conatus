@@ -36,6 +36,10 @@ if TYPE_CHECKING:
     )
 
 type ToolCalls = list[tuple[str, dict[str, JSONType]]]
+"""Type for tool calls.
+
+Format: [(tool_name, {arg_name: arg_value})]
+"""
 
 
 class AIResponse(BaseModel):

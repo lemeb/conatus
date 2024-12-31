@@ -49,9 +49,16 @@ class OpenAIModel:
     """OpenAI model."""
 
     name: str
+    """The name of the model."""
+
     supports_images: bool = True
+    """Whether the model supports images."""
+
     client: OpenAI
+    """The OpenAI client."""
+
     use_mock: bool = False
+    """Whether to use a mock client. (For testing)"""
 
     @staticmethod
     def _get_api_key() -> str:
