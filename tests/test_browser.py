@@ -132,7 +132,7 @@ def test_browser_scroll_with_height(full_browser_current_page: Page) -> None:
 
 def test_browser_bad_scroll(full_browser_current_page: Page) -> None:
     with pytest.raises(ValueError, match="Invalid direction"):
-        full_browser_current_page.scroll(direction="sideways")
+        full_browser_current_page.scroll(direction="sideways")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType]
 
 
 #################
