@@ -90,7 +90,7 @@ class AgentRun:
     def _pretty_print_step(self, ai_response: AIResponse) -> None:
         print_h3("AI response")
         if ai_response.message_received.content:
-            print_body(ai_response.message_received.content)
+            print_body(ai_response.message_received.content, limit=1000)
         else:
             print_grey("The AI did not return any text message.")
         print_h3("Instructions")
