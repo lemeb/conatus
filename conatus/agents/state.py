@@ -283,7 +283,7 @@ class AgentState(ArbitraryBaseModel):
         data = {
             "variables": variables,
             "vars_type_counter": vars_type_counter,
-            "step_count": 1,
+            "step_count": 0,
             "steps": OrderedDict({0: first_step}),
             "scratchpad": scratchpad,
         }
@@ -343,4 +343,8 @@ class AgentState(ArbitraryBaseModel):
     @property
     def last_step(self) -> AgentStateStep:
         """Get the last step."""
-        return self.steps[len(self.steps) - 1]
+        if self.step_count not in self.steps:
+            self.steps[self.step_count] = AgentStateStep(
+                instructions=[], step_number=self.step_count
+            )
+        return self.steps[self.step_count]

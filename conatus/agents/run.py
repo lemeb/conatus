@@ -120,6 +120,11 @@ class AgentRun:
                     print_grey(f"* Value of {k}: {v}")
                 logger.debug(f"Results: {results_values}")
 
+    def increment_step(self) -> None:
+        """Increment the step."""
+        self.current_step += 1
+        self.runtime.state.step_count = self.current_step
+
     def run_step(self) -> None:
         """Run a step of the agent."""
         logger.debug(f"Running step {self.current_step}")
@@ -127,6 +132,7 @@ class AgentRun:
         print_h2(blue(f"-- Step {self.current_step} --"))
         print_body("Sending messages to the AI...")
         ai_response = self.ai_interface.run_one_step()
+        self.increment_step()
         # NOTE: We might want to print the scratchpad entries here
         self.write_messages(
             prompt=self.ai_interface.prompt,
@@ -137,7 +143,6 @@ class AgentRun:
         self.runtime.process_llm_responses(ai_response.tool_calls)
         self._pretty_print_step(ai_response)
         self.runtime.state.scratchpad.extend(ai_response.scratchpad_entries)
-        self.current_step += 1
         self.ai_interface = self._new_ai_interface()
 
     def run(self) -> None:

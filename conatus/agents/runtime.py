@@ -333,7 +333,6 @@ class AgentRuntime(ArbitraryBaseModel):
             actions_dict=self.actions_dict,
             compatible_variables_matrix=self.compatible_variables_matrix,
         )
-        self.state.step_count += 1
 
     def __init__(
         self,
