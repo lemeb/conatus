@@ -1,7 +1,10 @@
 """Built-in `Action`s that are always available."""
 
+from collections import OrderedDict
+
 from conatus.actions import Action, action
-from conatus.actions.utils.type_hint_handling import ParamType
+from conatus.actions.action import termination_action
+from conatus.actions.utils.type_hint_handling import ParamType, TypeOfType
 from conatus.utils.printshop import print_body
 
 
@@ -24,13 +27,23 @@ class Print(Action):
 
 
 @action
-def terminate(variables: list[str]) -> None:
+def terminate_(*args: ParamType, **kwargs: ParamType) -> None:
     """Terminate the program.
 
     Args:
-        variables: The variables to terminate the program with.
+        args: The variables to terminate the program with.
+        kwargs: The keyword arguments to terminate the program with.
     """
-    _ = variables
+    _ = args, kwargs
+
+
+def terminate(expected_outputs: OrderedDict[str, TypeOfType]) -> Action:
+    """Terminate the program.
+
+    Args:
+        expected_outputs: The expected outputs of the program.
+    """
+    return termination_action(terminate_, expected_outputs)
 
 
 @action

@@ -32,6 +32,7 @@ from typing import (  # noqa: UP035
     Concatenate,
     Generic,
     Literal,
+    OrderedDict,
     ParamSpec,
     Self,
     TypeVar,
@@ -53,6 +54,8 @@ from conatus.actions.json_schema import generate_openai_json_schema
 from conatus.actions.utils.function_info_types import (
     FunctionInfo,
     FunctionPydanticModels,
+    ParamInfo,
+    ParamKind,
 )
 from conatus.actions.utils.schema_extraction import (
     extract_function_info,
@@ -60,6 +63,8 @@ from conatus.actions.utils.schema_extraction import (
 )
 from conatus.actions.utils.type_hint_handling import (
     ParamType,
+    TypeOfType,
+    generate_typehint_for_llm,
     is_json_serializable_value,
 )
 from conatus.actions.utils.validation import validate_params
@@ -717,7 +722,10 @@ class Action(
     """If True, the type hints of the function will be ignored and replaced
     by a more LLM-friendly version.
     """
+
     desc: str = ""
+    """A small, LLM-friendly description of the action."""
+
     # TODO(lemeb): Deprecate @action_function in favor of Action.function
     # CTUS-48
     function = action_function  # pyright: ignore[reportUnannotatedClassAttribute]
@@ -726,7 +734,20 @@ class Action(
     This is a shortcut to [`action_function`](
     ../api/action.md#conatus.actions.action.action_function).
     """
+
     strict_mode: bool
+    """Whether to use strict mode when passing the action to the API.
+
+    Mostly relevant for OpenAI.
+    """
+
+    is_termination_action: bool = False
+    """Flag to indicate if the action is a termination action.
+
+    This is used to indicate that the action is a termination action, i.e. an
+    action that generally doesn't execute anything, but rather signals the end
+    of the conversation.
+    """
 
     def __deepcopy__(self: X, memo: dict[int, "Action"]) -> X:
         """Deepcopy the action.
@@ -1455,3 +1476,46 @@ def typeify(
         msg = f"The function must be part of an Action subclass, not {cls_}"
         raise TypeError(msg)
     return cast("TypedAction[Ps, R]", cls_(direct_execute=False))
+
+
+def termination_action(
+    action: Action,
+    expected_outputs: OrderedDict[str, TypeOfType],
+) -> Action:
+    """Decorator to mark an action as a termination action.
+
+    This means that we replace all of the input parameters of the action
+    with the expected outputs of the run (or recipe).
+
+    Args:
+        action: The action to mark as a termination action.
+        expected_outputs: The expected outputs of the run (or recipe). The
+            keys are the names of the outputs, and the values are the types
+            of the outputs. The inputs of the action will be replaced by these
+            outputs.
+
+    Returns:
+        The action with the inputs replaced by the expected outputs.
+    """
+    new_params = OrderedDict()
+    for name, type_ in expected_outputs.items():
+        new_params[name] = ParamInfo(
+            type_hint=type_,
+            type_hint_for_llm=generate_typehint_for_llm(type_),
+            # TODO(lemeb): Add the ability to provide a description
+            # and a default values for recipe / runs ouptuts.
+            # CTUS-51
+            description="",
+            default_value=...,
+            kind=ParamKind.POSITIONAL_OR_KEYWORD,
+            is_required=True,
+            is_json_serializable=False,
+            json_serializable_subtype=...,
+        )
+    action.is_termination_action = True
+    action._function_info.parameters = new_params
+    action.always_available, action.discriminator_keys = (
+        determine_always_available(action._function_info, action.name)
+    )
+    action._pydantic_models = generate_pydantic_models(action._function_info)
+    return action
