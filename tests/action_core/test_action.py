@@ -430,3 +430,27 @@ def test_typed_action_execute_with_wrong_args() -> None:
         match="Pydantic rejected the input arguments",
     ):
         _ = ActionTest2(2, 2)
+
+
+def format() -> None:  # noqa: A001
+    pass
+
+
+def terminate() -> None:
+    pass
+
+
+def test_action_with_python_built_in_name() -> None:
+    with pytest.raises(
+        ValueError,
+        match="The name of this action overrides a Python built-in name",
+    ):
+        _ = action(format)
+
+
+def test_action_with_conatus_reserved_name() -> None:
+    with pytest.raises(
+        ValueError,
+        match="The name of this action overrides a Conatus reserved name.",
+    ):
+        _ = action(terminate)
