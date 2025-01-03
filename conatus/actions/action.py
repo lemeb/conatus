@@ -226,13 +226,11 @@ def _to_snake_case(name: str) -> str:
 
 def determine_always_available(
     function_info: FunctionInfo,
-    action_name: str,
 ) -> tuple[bool, list[str]]:
     """Determine what the action needs to be available.
 
     Args:
         function_info: The function info.
-        action_name: The name of the action.
 
     Returns:
         (bool): True if the action is always available, False otherwise.
@@ -244,7 +242,7 @@ def determine_always_available(
     for param_name, param in function_info.parameters.items():
         is_discriminator = param.is_required and not param.is_json_serializable
         if is_discriminator:
-            discriminator_keys.append(f"{action_name}${param_name}")
+            discriminator_keys.append(f"{function_info.fn_name}${param_name}")
             always_available = False
     return always_available, discriminator_keys
 
@@ -402,7 +400,7 @@ class ActionBlueprint(type):
         action_name = cast("str", namespace.get("name", _to_snake_case(name)))
         namespace["name"] = action_name
         namespace["always_available"], namespace["discriminator_keys"] = (
-            determine_always_available(function_info, action_name)
+            determine_always_available(function_info)
         )
         pyd_models = generate_pydantic_models(function_info)
         namespace["_pydantic_models"] = pyd_models
@@ -1363,7 +1361,7 @@ def action(
         )
         instance.name = func.__qualname__.replace(".", "-")
         instance.always_available, instance.discriminator_keys = (
-            determine_always_available(instance._function_info, instance.name)
+            determine_always_available(instance._function_info)
         )
 
         instance._pydantic_models = generate_pydantic_models(
@@ -1515,7 +1513,7 @@ def termination_action(
     action.is_termination_action = True
     action._function_info.parameters = new_params
     action.always_available, action.discriminator_keys = (
-        determine_always_available(action._function_info, action.name)
+        determine_always_available(action._function_info)
     )
     action._pydantic_models = generate_pydantic_models(action._function_info)
     return action
