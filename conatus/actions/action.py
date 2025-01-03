@@ -434,6 +434,7 @@ class ActionBlueprint(type):
         if not namespace.get("_privileged"):
             cls.check_name_is_not_reserved(action_name)
         namespace["_name"] = action_name
+        namespace["_function_info"].fn_name = action_name
         namespace["always_available"], namespace["discriminator_keys"] = (
             determine_always_available(function_info)
         )
