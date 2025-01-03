@@ -1159,7 +1159,7 @@ class UntypedAction(TypedAction[Concatenate[ParamType, ...], ParamType]):
 
 
 @overload
-def action() -> Callable[[Callable[P, R]], TypedAction[P, R]]: ...
+def action() -> Callable[[Callable[P, R], bool], TypedAction[P, R]]: ...
 
 
 @overload
@@ -1183,7 +1183,7 @@ def action(
     as_passthrough: Literal[False] = False,
     override_type_hint_for_llm: bool = False,
     desc: str | None = None,
-) -> Callable[[Callable[P, R]], TypedAction[P, R]]: ...
+) -> Callable[[Callable[P, R], bool], TypedAction[P, R]]: ...
 
 
 @overload
@@ -1204,7 +1204,7 @@ def action(
     desc: str | None = None,
 ) -> (
     TypedAction[P, R]
-    | Callable[[Callable[P, R]], TypedAction[P, R]]
+    | Callable[[Callable[P, R], bool], TypedAction[P, R]]
     | Callable[[Callable[P, R]], Callable[P, R]]
 ):
     """Decorator to create an `Action` subclass.
@@ -1339,7 +1339,11 @@ def action(
         subclass.
     """
 
-    def wrapper(func: Callable[P, R]) -> TypedAction[P, R]:
+    def wrapper(
+        func: Callable[P, R],
+        *,
+        _privileged: bool = False,
+    ) -> TypedAction[P, R]:
         cls_ = TypedAction[P, R]  # type: ignore[valid-type]
         instance = cls_(direct_execute=False)
         instance._intercept_setattr = False
@@ -1360,6 +1364,8 @@ def action(
             desc=desc,
         )
         instance.name = func.__qualname__.replace(".", "-")
+
+        instance._privileged = _privileged
         instance.always_available, instance.discriminator_keys = (
             determine_always_available(instance._function_info)
         )
@@ -1404,6 +1410,58 @@ def action(
 
         return passthrough_wrapper
     return wrapper
+
+
+@overload
+def _privileged_action(  # pyright: ignore[reportUnusedFunction]
+    *,
+    override_type_hint_for_llm: bool = False,
+    desc: str | None = None,
+) -> Callable[[Callable[P, R]], TypedAction[P, R]]: ...
+
+
+@overload
+def _privileged_action(  # pyright: ignore[reportUnusedFunction]
+    func: Callable[P, R] | None = None, /
+) -> TypedAction[P, R]: ...
+
+
+def _privileged_action(  # pyright: ignore[reportUnusedFunction]
+    func: Callable[P, R] | None = None,
+    *,
+    override_type_hint_for_llm: bool = False,
+    desc: str | None = None,
+) -> TypedAction[P, R] | Callable[[Callable[P, R]], TypedAction[P, R]]:
+    """Decorator to create a privileged action.
+
+    Privileged actions are actions that are always available and do not have
+    their name checked for reserved names.
+
+    This is a private function, and should not be used outside of the
+    `preloaded` module.
+
+    Either use it as a decorator or as a function.
+
+    Args:
+        func: The function to create an action from.
+        override_type_hint_for_llm: If True, the type hints of the function
+            will be ignored and replaced by a more LLM-friendly version.
+        desc: Description of the action function. If None, the docstring of
+            the function will be used.
+
+    Returns:
+        The action.
+    """
+
+    def privileged_action_wrapper(func: Callable[P, R]) -> TypedAction[P, R]:
+        wrapper = action(
+            override_type_hint_for_llm=override_type_hint_for_llm, desc=desc
+        )
+        return wrapper(func, _privileged=True)  # pyright: ignore[reportCallIssue, reportUnknownVariableType]
+
+    if func:
+        return privileged_action_wrapper(func)
+    return privileged_action_wrapper
 
 
 def typeify(

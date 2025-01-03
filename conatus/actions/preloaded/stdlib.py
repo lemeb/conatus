@@ -2,14 +2,19 @@
 
 from collections import OrderedDict
 
-from conatus.actions import Action, action
-from conatus.actions.action import termination_action
+from conatus.actions import Action
+from conatus.actions.action import (
+    _privileged_action,  # pyright: ignore[reportPrivateUsage]
+    termination_action,
+)
 from conatus.actions.utils.type_hint_handling import ParamType, TypeOfType
 from conatus.utils.printshop import print_body
 
 
 class Print(Action):
     """Print a message."""
+
+    _privileged = True
 
     @Action.function
     def limited_print(self, obj: ParamType, offset: int = 0) -> str:
@@ -26,7 +31,7 @@ class Print(Action):
         return str(obj)[offset : offset + 500]
 
 
-@action
+@_privileged_action
 def terminate_(*args: ParamType, **kwargs: ParamType) -> None:
     """Terminate the program.
 
@@ -38,15 +43,26 @@ def terminate_(*args: ParamType, **kwargs: ParamType) -> None:
 
 
 def terminate(expected_outputs: OrderedDict[str, TypeOfType]) -> Action:
-    """Terminate the program.
+    """Get an 'terminate' action that expects specific outputs.
+
+    This function enables an
+    [`Agent`](../api/agent.md#conatus.agents.agent.Agent) to
+    have a function that can terminate a run. That function (a
+    wrapped version of
+    [`terminate_`](../api/action_preloaded.md#conatus.actions.preloaded.stdlib.terminate_))
+    expects its inputs to be the outputs of the run. Think of
+    this as a `return` statement.
 
     Args:
         expected_outputs: The expected outputs of the program.
+
+    Returns:
+        (Action): the Action
     """
     return termination_action(terminate_, expected_outputs)
 
 
-@action
+@_privileged_action
 def print_to_console(message: str) -> None:
     """Print a message to the console.
 
