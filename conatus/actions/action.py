@@ -1220,8 +1220,9 @@ def action(
     /,
     *,
     as_passthrough: bool = False,
-    override_type_hint_for_llm: bool = False,
     desc: str | None = None,
+    override_type_hint_for_llm: bool = False,
+    suppress_strict_mode_warning: bool = False,
 ) -> TypedAction[P, R]: ...
 
 
@@ -1231,6 +1232,7 @@ def action(
     as_passthrough: Literal[False] = False,
     override_type_hint_for_llm: bool = False,
     desc: str | None = None,
+    suppress_strict_mode_warning: bool = False,
 ) -> Callable[[Callable[P, R], bool], TypedAction[P, R]]: ...
 
 
@@ -1238,8 +1240,9 @@ def action(
 def action(
     *,
     as_passthrough: Literal[True],
-    override_type_hint_for_llm: bool = False,
     desc: str | None = None,
+    override_type_hint_for_llm: bool = False,
+    suppress_strict_mode_warning: bool = False,
 ) -> Callable[[Callable[P, R]], Callable[P, R]]: ...
 
 
@@ -1248,8 +1251,9 @@ def action(
     /,
     *,
     as_passthrough: bool = False,
-    override_type_hint_for_llm: bool = False,
     desc: str | None = None,
+    override_type_hint_for_llm: bool = False,
+    suppress_strict_mode_warning: bool = False,
 ) -> (
     TypedAction[P, R]
     | Callable[[Callable[P, R], bool], TypedAction[P, R]]
@@ -1376,10 +1380,12 @@ def action(
         as_passthrough: If True, we will pretend we're returning a function.
             This is useful if you use the `action` decorator for an instance
             method and don't want to have type-checkers yelling at you.
-        override_type_hint_for_llm: If True, the type hints of the function
-            will be ignored and replaced by a more LLM-friendly version.
         desc: Description of the action function. If None, the docstring of
             the function will be used.
+        override_type_hint_for_llm: If True, the type hints of the function
+            will be ignored and replaced by a more LLM-friendly version.
+        suppress_strict_mode_warning: If True, the warning about strict mode
+            will be suppressed.
 
     Returns:
         If `func` is not provided, a function that takes a function and
@@ -1432,12 +1438,13 @@ def action(
             )
         except OpenAIStrictCastError as e:
             logger.debug(e)
-            logger.warning(
-                f"{func.__name__} cannot be represented in "
-                "OpenAI's strict mode, so it will be passed to OpenAI "
-                "in non-strict mode. For more information, set the "
-                "`strict_mode` keyword to `True` and read the errors."
-            )
+            if not suppress_strict_mode_warning:
+                logger.warning(
+                    f"{func.__name__} cannot be represented in "
+                    "OpenAI's strict mode, so it will be passed to OpenAI "
+                    "in non-strict mode. For more information, set the "
+                    "`strict_mode` keyword to `True` and read the errors."
+                )
             instance.strict_mode = False
         else:
             instance.strict_mode = True
@@ -1467,22 +1474,25 @@ def action(
 @overload
 def _privileged_action(  # pyright: ignore[reportUnusedFunction]
     *,
-    override_type_hint_for_llm: bool = False,
     desc: str | None = None,
+    override_type_hint_for_llm: bool = False,
+    suppress_strict_mode_warning: bool = False,
 ) -> Callable[[Callable[P, R]], TypedAction[P, R]]: ...
 
 
 @overload
 def _privileged_action(  # pyright: ignore[reportUnusedFunction]
-    func: Callable[P, R] | None = None, /
+    func: Callable[P, R] | None = None,
+    /,
 ) -> TypedAction[P, R]: ...
 
 
 def _privileged_action(  # pyright: ignore[reportUnusedFunction]
     func: Callable[P, R] | None = None,
     *,
-    override_type_hint_for_llm: bool = False,
     desc: str | None = None,
+    override_type_hint_for_llm: bool = False,
+    suppress_strict_mode_warning: bool = False,
 ) -> TypedAction[P, R] | Callable[[Callable[P, R]], TypedAction[P, R]]:
     """Decorator to create a privileged action.
 
@@ -1496,10 +1506,12 @@ def _privileged_action(  # pyright: ignore[reportUnusedFunction]
 
     Args:
         func: The function to create an action from.
-        override_type_hint_for_llm: If True, the type hints of the function
-            will be ignored and replaced by a more LLM-friendly version.
         desc: Description of the action function. If None, the docstring of
             the function will be used.
+        override_type_hint_for_llm: If True, the type hints of the function
+            will be ignored and replaced by a more LLM-friendly version.
+        suppress_strict_mode_warning: If True, the warning about strict mode
+            will be suppressed.
 
     Returns:
         The action.
@@ -1507,7 +1519,9 @@ def _privileged_action(  # pyright: ignore[reportUnusedFunction]
 
     def privileged_action_wrapper(func: Callable[P, R]) -> TypedAction[P, R]:
         wrapper = action(
-            override_type_hint_for_llm=override_type_hint_for_llm, desc=desc
+            override_type_hint_for_llm=override_type_hint_for_llm,
+            desc=desc,
+            suppress_strict_mode_warning=suppress_strict_mode_warning,
         )
         return wrapper(func, _privileged=True)  # pyright: ignore[reportCallIssue, reportUnknownVariableType]
 
