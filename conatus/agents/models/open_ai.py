@@ -6,6 +6,7 @@ import sys
 import time
 from typing import Literal, overload
 
+from openai import OpenAI
 from openai.types.chat.chat_completion import ChatCompletion, Choice
 from openai.types.chat.chat_completion_developer_message_param import (
     ChatCompletionDeveloperMessageParam,
@@ -28,19 +29,6 @@ from conatus.agents.prompt import DEVELOPER_MESSAGE, Prompt
 from conatus.utils.errors import OpenAIAPIKeyMissingError
 from conatus.utils.logger import logger
 from conatus.utils.printshop import grey
-
-try:
-    from openai import OpenAI
-except ImportError as e:
-    from conatus.utils.errors import MissingDependencyError
-
-    msg = (
-        "You need to install the `openai` package to use the OpenAI API.\n"
-        "You can install it by installing the `conatus[openai]` extra:\n"
-        "- with pip: `pip install conatus[openai]`\n"
-        "- with uv: `uv add conatus[openai]`"
-    )
-    raise MissingDependencyError(msg) from e
 
 DEFAULT_OPENAI_MODEL = "gpt-4o"
 
