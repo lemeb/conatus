@@ -89,6 +89,7 @@ nav:
   - Action (WIP): api/action.md
   - Action internals:
     - Exceptions: api/action/exceptions.md
+    - JSON Schema generation: api/action/json_schema.md
   - Action utils: api/action_utils.md
   - Agent: api/agent.md
   - Agent utils: api/agent_utils.md

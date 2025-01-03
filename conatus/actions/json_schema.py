@@ -1,4 +1,53 @@
-"""Types and methods to generate the JSON Schema of `Action`s."""
+"""Types and methods to generate the JSON Schema of `Action`s.
+
+Generating a JSONSchema for an
+[`Action`](../action.md#conatus.actions.action.Action) is important since LLM
+APIs tend to requite a JSON Schema for the input parameters of the function.
+
+The main method here is
+[`generate_openai_json_schema`](../action/json_schema.md#conatus.actions.json_schema.generate_openai_json_schema),
+which generates the JSON Schema for an
+[`Action`](../action.md#conatus.actions.action.Action). We do this by first
+generating Pydantic models from the
+[`Action`](../action.md#conatus.actions.action.Action)'s
+[`FunctionInfo`](../action_utils.md#conatus.actions.utils.function_info_types.FunctionInfo),
+one of which will be a Pydantic model specifically for the JSON Schema. It is
+that model that is the input to
+[`generate_openai_json_schema`](../action/json_schema.md#conatus.actions.json_schema.generate_openai_json_schema).
+
+In practice, it will be used like this:
+
+```python
+from conatus.actions.utils.schema_extraction import (
+    extract_function_info,
+    generate_pydantic_models,
+)
+from conatus.actions.json_schema import generate_openai_json_schema
+
+def func(a: int, b: str) -> str:
+    ...
+
+function_info = extract_function_info(func)
+pydantic_models = generate_pydantic_models(function_info)
+json_schema = generate_openai_json_schema(pydantic_models.json_schema)
+```
+
+# Strict vs lenient mode
+
+We can generate the JSON Schema in
+"lenient" mode or "strict" mode. The "strict" mode is more restrictive, is
+tailored made for OpenAI's Structured Outputs feature, and guarantees us that
+what will be returned by the LLM corresponds exactly to the specifications
+of the action.
+
+# Reference
+
+Note that OpenAI tend to deprecate their documentation quite aggressively. Sorry
+if the links are broken.
+
+- [OpenAI Structured Outputs](https://platform.openai.com/docs/guides/structured-outputs)
+- [JSONSchema](https://json-schema.org/overview/what-is-jsonschema)
+"""
 
 from typing import (
     Annotated,
@@ -25,14 +74,31 @@ from conatus.utils.common_types import (
 
 
 class AnyPydanticJSON(NoExtraBaseModel):
-    """Base model for any JSON schema."""
+    """Base model for a JSON schema representing any type.
+
+    Attributes:
+        title: The title of the schema.
+        description: The description of the schema.
+    """
 
     title: str | None = None
     description: str | None = None
 
 
 class StringPydanticJSON(NoExtraBaseModel):
-    """Pydantic JSON schema for a string."""
+    """Pydantic JSON schema for a string.
+
+    Attributes:
+        title: The title of the schema.
+        description: The description of the schema.
+        enum: The possible values of the string.
+        default: The default value of the string.
+        max_length: The maximum length of the string.
+        min_length: The minimum length of the string.
+        pattern: The pattern of the string.
+        format: The format of the string.
+        type_: The type of the string.
+    """
 
     title: str | None = None
     description: str | None = None
@@ -46,7 +112,19 @@ class StringPydanticJSON(NoExtraBaseModel):
 
 
 class NumberPydanticJSON(NoExtraBaseModel):
-    """Pydantic JSON schema for a number (int or float)."""
+    """Pydantic JSON schema for a number (int or float).
+
+    Attributes:
+        title: The title of the schema.
+        description: The description of the schema.
+        enum: The possible values of the number.
+        default: The default value of the number.
+        type_: The type of the number.
+        exclusive_maximum: The exclusive maximum value of the number.
+        exclusive_minimum: The exclusive minimum value of the number.
+        maximum: The maximum value of the number.
+        minimum: The minimum value of the number.
+    """
 
     title: str | None = None
     description: str | None = None
@@ -63,7 +141,13 @@ class NumberPydanticJSON(NoExtraBaseModel):
 
 
 class BooleanPydanticJSON(NoExtraBaseModel):
-    """Pydantic JSON schema for a boolean."""
+    """Pydantic JSON schema for a boolean.
+
+    Attributes:
+        description: The description of the schema.
+        default: The default value of the boolean.
+        title: The title of the schema.
+    """
 
     description: str | None = None
     default: bool | None = None
@@ -74,7 +158,16 @@ class BooleanPydanticJSON(NoExtraBaseModel):
 
 
 class ObjectPydanticJSON(NoExtraBaseModel):
-    """Pydantic JSON schema for an object."""
+    """Pydantic JSON schema for an object.
+
+    Attributes:
+        description: The description of the schema.
+        properties: The properties of the object.
+        additional_properties: Whether additional properties are allowed.
+        default: The default value of the object.
+        required: The required properties of the object.
+        title: The title of the schema.
+    """
 
     title: str | None = None
     type_: Literal["object"] = Field(alias="type")
@@ -90,7 +183,19 @@ class ObjectPydanticJSON(NoExtraBaseModel):
 
 
 class ArrayPydanticJSON(NoExtraBaseModel):
-    """Pydantic JSON schema for an array."""
+    """Pydantic JSON schema for an array.
+
+    Attributes:
+        title: The title of the schema.
+        description: The description of the schema.
+        items: The items of the array.
+        max_items: The maximum number of items in the array.
+        min_items: The minimum number of items in the array.
+        prefix_items: The prefix items of the array.
+        default: The default value of the array.
+        unique_items: Whether the items in the array are unique.
+        type_: The type of the array.
+    """
 
     title: str | None = None
     description: str | None = None
@@ -106,7 +211,14 @@ class ArrayPydanticJSON(NoExtraBaseModel):
 
 
 class NullPydanticJSON(NoExtraBaseModel):
-    """Pydantic JSON schema for a null value."""
+    """Pydantic JSON schema for a null value.
+
+    Attributes:
+        title: The title of the schema.
+        description: The description of the schema.
+        type_: The type of the schema.
+        default: The default value of the schema.
+    """
 
     title: str | None = None
     description: str | None = None
@@ -124,10 +236,18 @@ PropertyConstPydanticJSON = (
     | Annotated[NullPydanticJSON, Tag("null")]
     | Annotated[AnyPydanticJSON, Tag("any")]
 )
+"""Pydantic JSON schema for a constant value."""
 
 
 class RefPydanticJSON(NoExtraBaseModel):
-    """Pydantic JSON schema for a reference."""
+    """Pydantic JSON schema for a reference.
+
+    Attributes:
+        title: The title of the schema.
+        description: The description of the schema.
+        ref: The reference of the schema.
+        default: The default value of the schema.
+    """
 
     title: str | None = None
     description: str | None = None
@@ -136,7 +256,14 @@ class RefPydanticJSON(NoExtraBaseModel):
 
 
 class AnyOfPydanticJSON(NoExtraBaseModel):
-    """Pydantic JSON schema for a union of types."""
+    """Pydantic JSON schema for a union of types.
+
+    Attributes:
+        title: The title of the schema.
+        description: The description of the schema.
+        any_of: The union of types.
+        default: The default value of the schema.
+    """
 
     title: str | None = None
     description: str | None = None
@@ -195,12 +322,21 @@ PropertyPydanticJSON = Annotated[
     | Annotated[RefPydanticJSON, Tag("ref")],
     Discriminator(get_pyd_json_schema_type),
 ]
+"""Pydantic JSON schema for a property."""
 
 
 class PydanticJSONSchema(NoExtraBaseModel):
     """Pydantic JSON schema.
 
     This should be what Pydantic returns with `model_json_schema()`.
+
+    Attributes:
+        properties: The properties of the schema.
+        required: The required properties of the schema.
+        title: The title of the schema.
+        description: The description of the schema.
+        type_: The type of the schema.
+        defs: The definitions of the schema.
     """
 
     properties: dict[str, PropertyPydanticJSON]
@@ -212,7 +348,14 @@ class PydanticJSONSchema(NoExtraBaseModel):
 
 
 class OpenAIJSONSchemaParameters(IgnoreExtraBaseModel):
-    """OpenAI JSON schema for function parameters (lenient mode)."""
+    """OpenAI JSON schema for function parameters (lenient mode).
+
+    Attributes:
+        properties: The properties of the schema.
+        required: The required properties of the schema.
+        type_: The type of the schema.
+        defs: The definitions of the schema.
+    """
 
     properties: dict[str, PropertyPydanticJSON]
     required: list[str] | None = None
@@ -224,6 +367,12 @@ class OpenAIJSONSchema(NoExtraBaseModel):
     """OpenAI JSON schema for functions (lenient mode).
 
     This represents an individual function.
+
+    Attributes:
+        name: The name of the function.
+        description: The description of the function.
+        parameters: The parameters of the function.
+        strict: Whether the function is strict.
     """
 
     name: str
@@ -233,7 +382,14 @@ class OpenAIJSONSchema(NoExtraBaseModel):
 
 
 class ArrayOpenAIStrictJSON(NoExtraBaseModel):
-    """OpenAI JSON schema for an array (strict mode)."""
+    """OpenAI JSON schema for an array (strict mode).
+
+    Attributes:
+        title: The title of the schema.
+        description: The description of the schema.
+        items: The items of the array.
+        type_: The type of the array.
+    """
 
     title: str | None = None
     description: str | None = None
@@ -246,7 +402,14 @@ class ArrayOpenAIStrictJSON(NoExtraBaseModel):
 
 
 class StringOpenAIStrictJSON(NoExtraBaseModel):
-    """OpenAI JSON schema for a string (strict mode)."""
+    """OpenAI JSON schema for a string (strict mode).
+
+    Attributes:
+        title: The title of the schema.
+        description: The description of the schema.
+        enum: The possible values of the string.
+        type_: The type of the string.
+    """
 
     title: str | None = None
     description: str | None = None
@@ -258,7 +421,15 @@ class StringOpenAIStrictJSON(NoExtraBaseModel):
 
 
 class ObjectOpenAIStrictJSON(NoExtraBaseModel):
-    """OpenAI JSON schema for an object (strict mode)."""
+    """OpenAI JSON schema for an object (strict mode).
+
+    Attributes:
+        title: The title of the schema.
+        description: The description of the schema.
+        properties: The properties of the object.
+        additional_properties: Whether additional properties are allowed.
+        required: The required properties of the object.
+    """
 
     title: str | None = None
     type_: Literal["object"] | tuple[Literal["object"], Literal["null"]] = (
@@ -274,7 +445,14 @@ class ObjectOpenAIStrictJSON(NoExtraBaseModel):
 
 
 class NumberOpenAIStrictJSON(NoExtraBaseModel):
-    """OpenAI JSON schema for a number (strict mode)."""
+    """OpenAI JSON schema for a number (strict mode).
+
+    Attributes:
+        title: The title of the schema.
+        description: The description of the schema.
+        enum: The possible values of the number.
+        type_: The type of the number.
+    """
 
     title: str | None = None
     description: str | None = None
@@ -300,17 +478,28 @@ PropertyConstOpenAIStrictJSON = (
     | Annotated[NullOpenAIStrictJSON, Tag("null")]
     | Annotated[AnyPydanticJSON, Tag("any")]
 )
+"""OpenAI JSON schema for a constant value (strict mode)."""
 
 
 class RefOpenAIStrictJSON(NoExtraBaseModel):
-    """OpenAI JSON schema for a reference (strict mode)."""
+    """OpenAI JSON schema for a reference (strict mode).
+
+    Attributes:
+        ref: The reference of the schema.
+    """
 
     ref: str = Field(alias="$ref")
     # description is not allowed in OpenAI strict mode, sadly
 
 
 class AnyOfOpenAIStrictJSON(NoExtraBaseModel):
-    """OpenAI JSON schema for a union of types (strict mode)."""
+    """OpenAI JSON schema for a union of types (strict mode).
+
+    Attributes:
+        title: The title of the schema.
+        description: The description of the schema.
+        any_of: The union of types.
+    """
 
     title: str | None = None
     description: str | None = None
@@ -324,10 +513,18 @@ PropertyOpenAIStrictJSON = Annotated[
     | Annotated[RefOpenAIStrictJSON, Tag("ref")],
     Discriminator(get_pyd_json_schema_type),
 ]
+"""OpenAI JSON schema for a property (strict mode)."""
 
 
 class OpenAIJSONStrictSchemaParameters(IgnoreExtraBaseModel):
-    """OpenAI JSON schema for function parameters (strict mode)."""
+    """OpenAI JSON schema for function parameters (strict mode).
+
+    Attributes:
+        properties: The properties of the schema.
+        required: The required properties of the schema.
+        type_: The type of the schema.
+        defs: The definitions of the schema.
+    """
 
     properties: dict[str, PropertyOpenAIStrictJSON]
     required: list[str] | None = None
@@ -339,7 +536,14 @@ class OpenAIJSONStrictSchemaParameters(IgnoreExtraBaseModel):
 
 
 class OpenAIJSONStrictSchema(NoExtraBaseModel):
-    """OpenAI JSON schema for functions (strict mode)."""
+    """OpenAI JSON schema for functions (strict mode).
+
+    Attributes:
+        name: The name of the function.
+        description: The description of the function.
+        parameters: The parameters of the function.
+        strict: Whether the function is strict.
+    """
 
     name: str
     description: str | None
