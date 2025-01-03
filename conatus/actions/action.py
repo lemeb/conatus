@@ -1605,13 +1605,13 @@ def termination_action(
     Returns:
         The action with the inputs replaced by the expected outputs.
     """
-    new_params = OrderedDict()
+    new_params: OrderedDict[str, ParamInfo] = OrderedDict()
     for name, type_ in expected_outputs.items():
         new_params[name] = ParamInfo(
             type_hint=type_,
             type_hint_for_llm=generate_typehint_for_llm(type_),
             # TODO(lemeb): Add the ability to provide a description
-            # and a default values for recipe / runs ouptuts.
+            # and a default values for recipe / runs outputs.
             # CTUS-51
             description="",
             default_value=...,

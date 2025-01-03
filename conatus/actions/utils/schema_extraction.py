@@ -534,7 +534,7 @@ def generate_pydantic_json_schema_model(
             raise NoCompatibleVariablesFoundForNonJSONSerializableError(msg)
 
         to_pass_to_create_model[name] = (
-            cast("type | UnionType", Union[*annotation_lst]),  # pyright: ignore[reportDeprecated]
+            cast("type | UnionType", Union[*annotation_lst]),  # pyright: ignore[reportDeprecated, reportInvalidTypeForm, reportInvalidTypeArguments]
             cast("FieldInfo", Field(default_value, description=desc)),
         )
     return cast(
