@@ -28,7 +28,7 @@ from conatus.actions.utils.type_hint_handling import ParamType
 from tests.fixtures.raw_functions import (
     ActionTest3,
     FunctionWithTupleArg,
-    action3_function_info,
+    action3_as_cls_method_function_info,
     ambiguous_none,
     analyze_numeric_data,
     base_transformer,
@@ -107,7 +107,10 @@ test_cases = [
     (process_tree, validation_process_tree),
     (ambiguous_none, validation_ambiguous_none),
     (variadic_generic_function, validation_variadic_generic_function),
-    (ActionTest3.add_record_and_return_average, action3_function_info),
+    (
+        ActionTest3.add_record_and_return_average,
+        action3_as_cls_method_function_info,
+    ),
     (get_default_config, validation_get_default_config),
     (process_coordinates, validation_process_coordinates),
     (update_user_settings, validation_update_user_settings),

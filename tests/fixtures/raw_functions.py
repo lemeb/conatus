@@ -2,6 +2,7 @@
 
 # pyright: reportUnknownParameterType=false, reportUnknownVariableType=false, reportGeneralTypeIssues=false, reportUnknownArgumentType=false
 # pyright: reportUnusedParameter=false, reportUnannotatedClassAttribute=false
+import copy
 import datetime
 from collections import OrderedDict
 from collections.abc import Callable
@@ -2087,7 +2088,7 @@ action3_function_info: OrderedDict[
         ],
     ),
     function_info=FunctionInfo(
-        fn_name="ActionTest3-add_record_and_return_average",
+        fn_name="action_test3",
         description=(
             "Test action function that adds a record and returns the average."
         ),
@@ -2110,6 +2111,11 @@ action3_function_info: OrderedDict[
         ),
     ),
 )
+
+action3_as_cls_method_function_info = copy.deepcopy(action3_function_info)
+action3_as_cls_method_function_info[
+    "function_info"
+].fn_name = "ActionTest3-add_record_and_return_average"
 
 
 # TypedDict with Required and NotRequired fields
