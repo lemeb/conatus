@@ -1,19 +1,19 @@
 """Types and methods to generate the JSON Schema of `Action`s.
 
 Generating a JSONSchema for an
-[`Action`](../action.md#conatus.actions.action.Action) is important since LLM
+[`Action`][conatus.actions.action.Action] is important since LLM
 APIs tend to requite a JSON Schema for the input parameters of the function.
 
 The main method here is
-[`generate_openai_json_schema`](../action/json_schema.md#conatus.actions.json_schema.generate_openai_json_schema),
+[`generate_openai_json_schema`][conatus.actions.json_schema.generate_openai_json_schema],
 which generates the JSON Schema for an
-[`Action`](../action.md#conatus.actions.action.Action). We do this by first
+[`Action`][conatus.actions.action.Action]. We do this by first
 generating Pydantic models from the
-[`Action`](../action.md#conatus.actions.action.Action)'s
-[`FunctionInfo`](../action_utils.md#conatus.actions.utils.function_info_types.FunctionInfo),
+[`Action`][conatus.actions.action.Action]'s
+[`FunctionInfo`][conatus.actions.utils.function_info_types.FunctionInfo],
 one of which will be a Pydantic model specifically for the JSON Schema. It is
 that model that is the input to
-[`generate_openai_json_schema`](../action/json_schema.md#conatus.actions.json_schema.generate_openai_json_schema).
+[`generate_openai_json_schema`][conatus.actions.json_schema.generate_openai_json_schema].
 
 In practice, it will be used like this:
 

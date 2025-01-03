@@ -521,7 +521,7 @@ class ChromeDOM(BaseModel):
     The DOM consists of a document (technically a list of documents, but
     usually there's only one) and a list of "strings" (e.g. text data).
     For more detail, in particular relating to the node structure, see the class
-    [`ChromeDOMNodeData`](chrome.md#conatus.utils.browser.dom.chrome.ChromeDOMNodeData).
+    [`ChromeDOMNodeData`][conatus.utils.browser.dom.chrome.ChromeDOMNodeData].
 
     **General note for all ChromeDOM classes**: attributes are imported
     directly from the Chrome DevTools Protocol. Not all attributes are used.

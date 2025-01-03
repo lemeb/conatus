@@ -99,7 +99,7 @@ def is_action_function(func: Callable[..., ParamType]) -> bool:
 
     To be used in conjunction with [`@action_function`](
     ../api/action.md#conatus.actions.action.action_function) and
-    [`mark_action_function`](../api/action.md#conatus.actions.action.mark_action_function)
+    [`mark_action_function`][conatus.actions.action.mark_action_function]
 
     ```python
     from conatus.actions.action import is_action_function, Action
@@ -127,7 +127,7 @@ def mark_action_function(func: Callable[P, R]) -> Callable[P, R]:
 
     Can be used in conjunction with [`is_action_function`](
     ../api/action.md#conatus.actions.action.is_action_function) and
-    [`@action_function`](../api/action.md#conatus.actions.action.action_function)
+    [`@action_function`][conatus.actions.action.action_function]
 
     ```python
     from conatus.actions.action import mark_action_function, is_action_function
@@ -752,8 +752,8 @@ class Action(
     function = action_function  # pyright: ignore[reportUnannotatedClassAttribute]
     """Decorator to specify an action function within an `Action` subclass.
 
-    This is a shortcut to [`action_function`](
-    ../api/action.md#conatus.actions.action.action_function).
+    This is a shortcut to
+    [`action_function`][conatus.actions.action.action_function].
     """
 
     strict_mode: bool

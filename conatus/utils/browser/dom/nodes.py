@@ -2,14 +2,14 @@
 
 The three classes are :
 
-* [**`DOMNode`**](nodes.md#conatus.utils.browser.dom.nodes.DOMNode): The
+* [**`DOMNode`**][conatus.utils.browser.dom.nodes.DOMNode]: The
   main class that represents a node in the DOM. It is largely
   derived from [`ChromeDOMNodeData`](
   chrome.md#conatus.utils.browser.dom.chrome.ChromeDOMNodeData),
   but is cleaner and is packaged as a tree structure. It is the last step in
   the processing of the DOM.
 
-* [**`NodeRef`**](nodes.md#conatus.utils.browser.dom.nodes.NodeRef): A
+* [**`NodeRef`**][conatus.utils.browser.dom.nodes.NodeRef]: A
   class that is used to disambiguate between different nodes in
   the HTML. It is meant to be read from, and written to, YAML files.
 
@@ -126,7 +126,7 @@ class DOMNode(BaseModel):
 
     Attributes: Attributes inherited from `ChromeDOM`:
         node_type: `nodeType` of the node.
-            _See [`NodeTypeEnum`](nodes.md#conatus.utils.browser.dom.nodes.NodeTypeEnum)._
+            _See [`NodeTypeEnum`][conatus.utils.browser.dom.nodes.NodeTypeEnum]._
         node_name: `nodeName` of the node.
             _See [`ChromeDOMNodeData`](
             chrome.md#conatus.utils.browser.dom.chrome.ChromeDOMNodeData)_.

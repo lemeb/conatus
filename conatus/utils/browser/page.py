@@ -8,7 +8,7 @@ such as cookies, etc.
 
 The `Page` module is used to manage a single page. It is used to navigate to
 URLs, wait for the page to load, etc. Each time a navigation action occurs, a
-new [`Step`](step.md#conatus.utils.browser.step.Step) is created.
+new [`Step`][conatus.utils.browser.step.Step] is created.
 
 # Configuration
 
@@ -182,7 +182,7 @@ class Page:
         """Close the page in an async context.
 
         You should also read the documentation for
-        [`close`](page.md#conatus.utils.browser.page.Page.close).
+        [`close`][conatus.utils.browser.page.Page.close].
         """
         await self.pw_page.close()
 

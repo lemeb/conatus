@@ -9,9 +9,9 @@ https://github.com/minorjerry/webvoyager). Thanks to them.
 
 ## Mapping the Playwright hierarchy to the Conatus browser classes
 
-A [`FullBrowser`](full.md#conatus.utils.browser.full.FullBrowser) module is
+A [`FullBrowser`][conatus.utils.browser.full.FullBrowser] module is
 essentially a wrapper around Playwright. To understand how
-[`FullBrowser`](full.md#conatus.utils.browser.full.FullBrowser) works, it is
+[`FullBrowser`][conatus.utils.browser.full.FullBrowser] works, it is
 essential to do a little primer on the architecture of Playwright, and
 especially the hierarchy of its abstractions:
 
@@ -21,7 +21,7 @@ Playwright can launch a Chrome browser, a Webkit browser, and a second
 Chromium browser, if it so wishes.
 
 The equivalent of the Playwright instance in Conatus is the
-[`FullBrowser`](full.md#conatus.utils.browser.full.FullBrowser) class.
+[`FullBrowser`][conatus.utils.browser.full.FullBrowser] class.
 
 !!! warning
 Unlike Playwright, Conatus does not support multiple browser instances.
@@ -33,7 +33,7 @@ Think of it as having one normal Chrome window, and one incognito Chrome
 window.
 
 The Conatus equivalent of a Playwright browser instance is still the
-[`FullBrowser`](full.md#conatus.utils.browser.full.FullBrowser) class.
+[`FullBrowser`][conatus.utils.browser.full.FullBrowser] class.
 
 ### Browser context
 
@@ -217,7 +217,7 @@ class FullBrowser:
                 ```
                 See  [`BrowserContext`](
                 context.md#conatus.utils.browser.context.BrowserContext) and
-                [`Page`](page.md#conatus.utils.browser.page.Page) for the
+                [`Page`][conatus.utils.browser.page.Page] for the
                 available options. Defaults to {}.
             async_init: Whether to initialize the browser asynchronously.
                 The user should not set this parameter. Defaults to False.
