@@ -13,8 +13,19 @@ uv install conatus[html]
 import re
 from typing import Literal
 
-import httpx
-from bs4 import BeautifulSoup
+try:
+    import httpx
+    from bs4 import BeautifulSoup
+except ImportError as e:  # pragma: no cover
+    from conatus.utils.errors import MissingDependencyError
+
+    msg = (
+        "You need to install `httpx` and `beautifulsoup4` to use html actions."
+        "\nYou can install them with the `conatus[html]` extra:\n"
+        "- with pip: `pip install conatus[html]`\n"
+        "- with uv: `uv add conatus[html]`"
+    )
+    raise MissingDependencyError(msg) from e
 
 from conatus import action
 from conatus.actions.preloaded.html_helpers import HTML, HTMLElements

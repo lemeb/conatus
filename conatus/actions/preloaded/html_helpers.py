@@ -8,8 +8,19 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import cast, override
 
-from bs4 import BeautifulSoup
-from bs4.element import ResultSet, Tag
+try:
+    from bs4 import BeautifulSoup
+    from bs4.element import ResultSet, Tag
+except ImportError as e:  # pragma: no cover
+    from conatus.utils.errors import MissingDependencyError
+
+    msg = (
+        "You need to install `httpx` and `beautifulsoup4` to use html actions."
+        "\nYou can install them with the `conatus[html]` extra:\n"
+        "- with pip: `pip install conatus[html]`\n"
+        "- with uv: `uv add conatus[html]`"
+    )
+    raise MissingDependencyError(msg) from e
 
 
 @dataclass
