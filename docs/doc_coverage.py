@@ -67,8 +67,11 @@ status_map: dict[str, SectionStatus] = {
 }
 
 
-def get_files(directory: Path) -> Sequence[Path]:
+def get_files(directory: Path) -> set[Path]:
     """Get all the .md files in the docs directory.
+
+    We exclude the API directory, because it's not really
+    narrative documentation.
 
     Args:
     ----
@@ -78,12 +81,12 @@ def get_files(directory: Path) -> Sequence[Path]:
     -------
         Sequence[str]: A list of all the .md files in the directory.
     """
-    return [
+    return {
         Path(root) / filename
         for root, _, filenames in os.walk(directory)
         for filename in filenames
-        if filename.endswith(".md")
-    ]
+        if filename.endswith(".md") and "api" not in root
+    }
 
 
 def preprocess_heading(heading: dict[str, Any]) -> BaseMdHeading:
@@ -457,7 +460,7 @@ for file_name in md_files:
     with Path.open(file_name) as file:
         raw = file.read()
     ast = json.loads(
-        mistletoe.markdown(
+        mistletoe.markdown(  # pyright: ignore[reportUnknownMemberType]
             raw,
             AstRenderer,  # pyright: ignore[reportArgumentType]
         ),
