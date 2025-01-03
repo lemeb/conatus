@@ -69,6 +69,7 @@ from conatus.actions.utils.type_hint_handling import (
     ParamType,
     TypeOfType,
     generate_typehint_for_llm,
+    is_json_serializable_type,
     is_json_serializable_value,
 )
 from conatus.actions.utils.validation import validate_params
@@ -1609,6 +1610,9 @@ def termination_action(
     This means that we replace all of the input parameters of the action
     with the expected outputs of the run (or recipe).
 
+    If there are no expected outputs, a single output named "result" will be
+    created with the type `Any`.
+
     Args:
         action: The action to mark as a termination action.
         expected_outputs: The expected outputs of the run (or recipe). The
@@ -1620,7 +1624,12 @@ def termination_action(
         The action with the inputs replaced by the expected outputs.
     """
     new_params: OrderedDict[str, ParamInfo] = OrderedDict()
+    if len(expected_outputs.keys()) < 1:
+        expected_outputs["result"] = Any
     for name, type_ in expected_outputs.items():
+        is_json_serializable, json_serializable_subtype = (
+            is_json_serializable_type(type_)
+        )
         new_params[name] = ParamInfo(
             type_hint=type_,
             type_hint_for_llm=generate_typehint_for_llm(type_),
@@ -1631,8 +1640,8 @@ def termination_action(
             default_value=...,
             kind=ParamKind.POSITIONAL_OR_KEYWORD,
             is_required=True,
-            is_json_serializable=False,
-            json_serializable_subtype=...,
+            is_json_serializable=is_json_serializable,
+            json_serializable_subtype=json_serializable_subtype,
         )
     action.is_termination_action = True
     action._function_info.parameters = new_params
