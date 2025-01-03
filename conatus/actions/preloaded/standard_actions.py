@@ -31,7 +31,7 @@ class Print(Action):
         return str(obj)[offset : offset + 500]
 
 
-@_privileged_action
+@_privileged_action(suppress_strict_mode_warning=True)
 def terminate_(*args: ParamType, **kwargs: ParamType) -> None:
     """Terminate the program.
 
@@ -46,10 +46,10 @@ def terminate(expected_outputs: OrderedDict[str, TypeOfType]) -> Action:
     """Get an 'terminate' action that expects specific outputs.
 
     This function enables an
-    [`Agent`](../api/agent.md#conatus.agents.agent.Agent) to
+    [`Agent`](../../../api/agent.md#conatus.agents.agent.Agent) to
     have a function that can terminate a run. That function (a
     wrapped version of
-    [`terminate_`](../api/action_preloaded.md#conatus.actions.preloaded.stdlib.terminate_))
+    [`terminate_`](../../../api/action/preloaded/stdlib.md#conatus.actions.preloaded.standard_actions.terminate_))
     expects its inputs to be the outputs of the run. Think of
     this as a `return` statement.
 
