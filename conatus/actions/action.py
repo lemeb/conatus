@@ -51,10 +51,6 @@ from conatus.actions.exceptions import (
     OpenAIStrictCastError,
 )
 from conatus.actions.json_schema import generate_openai_json_schema
-from conatus.actions.reserved_names import (
-    CONATUS_RESERVED_NAMES,
-    PYTHON_BUILTIN_NAMES,
-)
 from conatus.actions.utils.function_info_types import (
     FunctionInfo,
     FunctionPydanticModels,
@@ -73,6 +69,7 @@ from conatus.actions.utils.type_hint_handling import (
     is_json_serializable_value,
 )
 from conatus.actions.utils.validation import validate_params
+from conatus.utils.common_processing import check_name_is_not_reserved
 from conatus.utils.logger import logger
 
 ACTION_BASE_CLASSES: set[str] = {"Action", "TypedAction", "UntypedAction"}
@@ -261,34 +258,6 @@ class ActionBlueprint(type):
     that should be called.)
     """
 
-    @staticmethod
-    def check_name_is_not_reserved(name: str) -> None:
-        """Check if the name is not reserved.
-
-        In general, this function will be called when the `name` attribute is
-        set on the class. But if you want to do modifications before the
-        class is created, you can call this function directly.
-
-        Args:
-            name: The name to check.
-
-        Raises:
-            ValueError: If the name is reserved.
-        """
-        if name in PYTHON_BUILTIN_NAMES:
-            msg = (
-                "The name of this action overrides a Python built-in name. "
-                "Please choose a different name."
-            )
-            raise ValueError(msg)
-
-        if name in CONATUS_RESERVED_NAMES:
-            msg = (
-                "The name of this action overrides a Conatus reserved name. "
-                "Please choose a different name."
-            )
-            raise ValueError(msg)
-
     # NOTE: This function does not check for the presence of the
     # `__is_action_function` in attributes of the base classes of the action
     # method. (This is different from the MRO, by the way: base classes are
@@ -432,7 +401,7 @@ class ActionBlueprint(type):
         namespace["_function_info"] = function_info
         action_name = cast("str", namespace.get("name", _to_snake_case(name)))
         if not namespace.get("_privileged"):
-            cls.check_name_is_not_reserved(action_name)
+            check_name_is_not_reserved(action_name, kind="action")
         namespace["_name"] = action_name
         namespace["_function_info"].fn_name = action_name
         namespace["always_available"], namespace["discriminator_keys"] = (
@@ -982,7 +951,7 @@ class Action(
 
     @name.setter
     def name(self, value: str) -> None:
-        ActionBlueprint.check_name_is_not_reserved(value)
+        check_name_is_not_reserved(value, kind="action")
         self._name = value
         # Regenerate the Pydantic models
         self._function_info.fn_name = value
