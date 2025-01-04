@@ -33,14 +33,14 @@ def check_name_is_not_reserved(
     """
     if name in PYTHON_BUILTIN_NAMES:
         msg = (
-            f"The name of this {kind} {name} overrides a Python"
+            f"The name of this {kind} {name} overrides a Python "
             "built-in name. Please choose a different name."
         )
         raise ValueError(msg)
 
     if name in CONATUS_RESERVED_NAMES:
         msg = (
-            f"The name of this {kind} {name} overrides a Conatus"
-            "built-in name. Please choose a different name."
+            f"The name of this {kind} {name} overrides a Conatus "
+            "reserved name. Please choose a different name."
         )
         raise ValueError(msg)
