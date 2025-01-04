@@ -70,6 +70,7 @@ from conatus.actions.utils.type_hint_handling import (
 )
 from conatus.actions.utils.validation import validate_params
 from conatus.utils.common_processing import check_name_is_not_reserved
+from conatus.utils.errors import NotRetrievableActionLacksReasonError
 from conatus.utils.logger import logger
 
 ACTION_BASE_CLASSES: set[str] = {"Action", "TypedAction", "UntypedAction"}
@@ -988,6 +989,86 @@ class Action(
     def pretty_function_info(self) -> None:  # pragma: no cover
         """Pretty-print the function information."""
         print(self._function_info.pretty_print(colors=True))  # noqa: T201
+
+    @staticmethod
+    def _to_ith(i: int) -> str:
+        """Convert an integer to its ordinal form.
+
+        Args:
+            i: The integer to convert.
+
+        Returns:
+            The ordinal form of the integer.
+        """
+        suffixes = {1: "st", 2: "nd", 3: "rd"}
+        return f"{i + 1}{suffixes.get(i + 1, 'th')}"
+
+    def get_maybe_recipe_retrievability_warnings(
+        self,
+        i: int,
+        *,
+        with_first_message: bool = True,
+    ) -> str | None:
+        """Generate a warning message if the action is not retrievable.
+
+        Useful when are creating an [`Agent`][conatus.agents.agent.Agent]
+        and want to display the warnings then.
+
+        Args:
+            i: The index of the action in the list of actions
+            with_first_message: If True, the first message will be included.
+                Defaults to True.
+
+        Returns:
+            The warning message if the action is not retrievable, or None
+            otherwise.
+        """
+        msg = (
+            (
+                "\n⚠️IMPORTANT: You can run the agent, but you will NOT be"
+                " able to write a recipe with it.\n"
+                "This is because you have at least one action that cannot"
+                " be retrieved:\n\n"
+            )
+            if with_first_message
+            else ""
+        )
+        if self._recipe_retrievable is False:
+            msg += f"- {self._origin_qualname} "
+            msg += f"({self._to_ith(i)} in your list)\n"
+            match self._reason_why_not_retrievable:
+                case "within_locals":
+                    msg += (
+                        "  It is within the locals of a function. \n"
+                        "  You will not be able to write a recipe with it "
+                        "unless you move it outside of that function."
+                    )
+                case "within_main":  # pragma: no cover
+                    msg += (
+                        "  It is within the main block of a script. \n"
+                        "  You will not be able to write a recipe with it "
+                        "unless you move it to a file."
+                    )
+                case "changes_not_json_serializable":
+                    msg += (
+                        "  Some of its attributes have changed, and "
+                        "these new attributes are not JSON serializable.\n"
+                        "  You will not be "
+                        "able to write a recipe with it unless you: \n"
+                        "    1. Do not perform any changes to the action's "
+                        "attributes before passing it to the agent, \n"
+                        "    2. If you do need to perform changes,"
+                        " make sure "
+                        "that the new values are JSON serializable."
+                    )
+                case None:  # pragma: no branch
+                    msg += (
+                        "⚠️ The action lacks a reason why it is not "
+                        "retrievable. This is a bug. Please report it."
+                    )
+                    raise NotRetrievableActionLacksReasonError(msg)
+            return msg
+        return None
 
 
 # NOTE: Despite our best efforts, mypy will *not* recognize the outputs

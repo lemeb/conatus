@@ -47,22 +47,11 @@ from conatus.agents.state import AgentState, AgentVariable
 from conatus.agents.task import AgentTask
 from conatus.utils.errors import (
     EmptyActionListError,
-    NotRetrievableActionLacksReasonError,
 )
 from conatus.utils.logger import logger
 
-
-def to_ith(i: int) -> str:
-    """Convert an integer to its ordinal form.
-
-    Args:
-        i: The integer to convert.
-
-    Returns:
-        The ordinal form of the integer.
-    """
-    suffixes = {1: "st", 2: "nd", 3: "rd"}
-    return f"{i + 1}{suffixes.get(i + 1, 'th')}"
+type RawAction = Action | ActionBlueprint | Callable[..., ParamType]
+"""A raw action that can be converted to an action."""
 
 
 type ExpectedInputType = Literal["none", "singleton", "list", "dict"]
@@ -179,9 +168,7 @@ class Agent:
 
     @staticmethod
     def normalize_actions(
-        maybe_actions: list[
-            Action | ActionBlueprint | Callable[..., ParamType]
-        ],
+        maybe_actions: list[RawAction],
     ) -> list[Action]:
         """Normalize the values of the 'actions' parameter to a list of actions.
 
@@ -201,15 +188,10 @@ class Agent:
         # We prepare the groundwork for the warning message in case at least
         # one action is not retrievable.
         at_least_one_not_retrievable = False
-        msg = (
-            "\n⚠️IMPORTANT: You can run the agent, but you will NOT be"
-            " able to write a recipe with it.\n"
-            "This is because you have at least one action that cannot"
-            " be retrieved:\n\n"
-        )
+        msg = ""
 
         for i, maybe_action in enumerate(maybe_actions):
-            # First, convert all the
+            # First, convert all the maybe_actions to actions
             new_action: Action
             is_action_instance = isinstance(maybe_action, Action)
             is_action_subclass = isinstance(maybe_action, type) and issubclass(
@@ -224,44 +206,20 @@ class Agent:
                 new_action = cast("Action", maybe_action)
 
             new_actions_list.append(new_action)
-            if new_action._recipe_retrievable is False:  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
-                msg += f"- {new_action._origin_qualname} "  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
-                msg += f"({to_ith(i)} in your list)\n"
-                at_least_one_not_retrievable = True
-                match new_action._reason_why_not_retrievable:  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
-                    case "within_locals":
-                        msg += (
-                            "  It is within the locals of a function. \n"
-                            "  You will not be able to write a recipe with it "
-                            "unless you move it outside of that function."
-                        )
-                    case "within_main":  # pragma: no cover
-                        msg += (
-                            "  It is within the main block of a script. \n"
-                            "  You will not be able to write a recipe with it "
-                            "unless you move it to a file."
-                        )
-                    case "changes_not_json_serializable":
-                        msg += (
-                            "  Some of its attributes have changed, and "
-                            "these new attributes are not JSON serializable.\n"
-                            "  You will not be "
-                            "able to write a recipe with it unless you: \n"
-                            "    1. Do not perform any changes to the action's "
-                            "attributes before passing it to the agent, \n"
-                            "    2. If you do need to perform changes,"
-                            " make sure "
-                            "that the new values are JSON serializable."
-                        )
-                    case None:  # pragma: no branch
-                        msg += (
-                            "⚠️ The action lacks a reason why it is not "
-                            "retrievable. This is a bug. Please report it."
-                        )
-                        raise NotRetrievableActionLacksReasonError(msg)
+
+            new_msg = new_action.get_maybe_recipe_retrievability_warnings(
+                i=i, with_first_message=(i == 0)
+            )
+            logger.debug(new_msg)
+            msg += new_msg if new_msg is not None else ""
+            at_least_one_not_retrievable = (
+                True if new_msg is not None else at_least_one_not_retrievable
+            )
 
         if at_least_one_not_retrievable:
             logger.warning(msg + "\n")
+
+        # Add default actions
         return new_actions_list
 
     def __init__(
