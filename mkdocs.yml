@@ -85,7 +85,6 @@ nav:
   - Create a custom Executor: tutorials/executor.md
 - API:
   - API Reference Home: api/index.md
-  - Action (Legacy): api/actionv1.md
   - Action (WIP): api/action.md
   - Action internals:
     - Exceptions: api/action/exceptions.md
