@@ -1,7 +1,7 @@
 """Module for AgentState."""
 
 from collections import Counter, OrderedDict
-from typing import Literal
+from typing import Literal, cast
 
 from conatus.actions.utils.type_hint_handling import ParamType, TypeOfType
 from conatus.agents.print import llm_repr
@@ -262,9 +262,58 @@ class AgentState(ArbitraryBaseModel):
         )
         return AgentStateStep(instructions=instructions, step_number=0)
 
+    @staticmethod
+    def initialize_starting_variables(
+        starting_variables: list[ParamType]
+        | dict[str, ParamType]
+        | OrderedDict[str, AgentVariable]
+        | None,
+        max_var_repr_len: int | None = None,
+    ) -> tuple[OrderedDict[str, AgentVariable], Counter[str]]:
+        """Initialize the starting variables.
+
+        We normalize the starting variables to an OrderedDict of AgentVariables
+        and a Counter of the number of variables of each type.
+
+        If that's already the case, we just return the starting variables with
+        the Counter.
+
+        Args:
+            starting_variables: The starting variables.
+            max_var_repr_len: The maximum length of the string
+                representation of a variable.
+
+        Returns:
+            (OrderedDict[str, AgentVariable]): The variables.
+            (Counter[str]): The counter of the number of variables of each type.
+        """
+        if isinstance(starting_variables, OrderedDict) and all(
+            isinstance(var, AgentVariable)
+            for var in starting_variables.values()
+        ):
+            starting_variables = cast(
+                "OrderedDict[str, AgentVariable]", starting_variables
+            )
+            variables: OrderedDict[str, AgentVariable] = starting_variables
+            vars_type_counter: Counter[str] = Counter(
+                str(var.type_hint) for var in variables.values()
+            )
+
+        else:
+            starting_variables = cast(
+                "list[ParamType] | dict[str, ParamType]", starting_variables
+            )
+            variables, vars_type_counter = AgentState.handle_starting_variables(
+                starting_variables, max_var_repr_len
+            )
+        return variables, vars_type_counter
+
     def __init__(
         self,
-        starting_variables: list[ParamType] | dict[str, ParamType] | None,
+        starting_variables: list[ParamType]
+        | dict[str, ParamType]
+        | OrderedDict[str, AgentVariable]
+        | None,
         *,
         max_var_repr_len: int | None = None,
     ) -> None:
@@ -275,7 +324,7 @@ class AgentState(ArbitraryBaseModel):
             max_var_repr_len: The maximum length of the string
                 representation of a variable.
         """
-        variables, vars_type_counter = self.handle_starting_variables(
+        variables, vars_type_counter = self.initialize_starting_variables(
             starting_variables, max_var_repr_len
         )
         first_step = self.get_first_step(variables)
