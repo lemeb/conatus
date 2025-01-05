@@ -119,3 +119,15 @@ class NotRetrievableActionLacksReasonError(Exception):
             message: The error message.
         """
         super().__init__(message)
+
+
+class NoRunResultFoundError(Exception):
+    """No run result found error class."""
+
+    def __init__(self, message: str) -> None:
+        """Initialize the class.
+
+        Args:
+            message: The error message.
+        """
+        super().__init__(message)
