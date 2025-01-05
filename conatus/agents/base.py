@@ -330,6 +330,28 @@ class BaseAgent(ABC):
             The results of the run.
         """
         # Reference implementation; you still must override this method
+        starting_variables = (
+            self.extract_starting_variables(*args, **kwargs)
+            if not self.task.inputs_are_predefined
+            else self.task.predefined_inputs
+        )
+        if starting_variables is None:
+            msg = (
+                "You provided predefined inputs, but they are None. "
+                "This is a bug. Please report it."
+            )
+            raise ValueError(msg)
+
+        new_run = self.run_cls(
+            starting_variables=starting_variables,
+            task=self.task,
+            config=self.run_config,
+        )
+        new_run.run()
+        if write:
+            new_run.write()
+
+        return new_run.result
 
     def __call__(
         self, *args: ParamType, write: bool | None = None, **kwargs: ParamType
