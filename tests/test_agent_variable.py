@@ -6,6 +6,8 @@ from collections import Counter, OrderedDict
 
 import pytest
 
+from conatus.actions.preloaded.html_actions import html_find_all
+from conatus.agents import Agent
 from conatus.agents.state import (
     AgentState,
     AgentVariable,
@@ -95,6 +97,21 @@ def test_fail_outputs_ctus_reserved() -> None:
         AgentState.process_unstructured_inputs_or_outputs(
             in_or_outputs={"terminate": list[str]},
             kind_of_in_outputs="output_types",
+        )
+
+
+def test_fail_outputs_with_write_keyword_argument() -> None:
+    with pytest.raises(
+        ValueError,
+        match=(
+            r"The name of this variable \('write'\) overrides"
+            " a Conatus reserved name"
+        ),
+    ):
+        _ = Agent(
+            task="Get all the links from the page",
+            inputs={"write": list[str]},
+            actions=[html_find_all],
         )
 
 

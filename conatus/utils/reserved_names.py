@@ -212,6 +212,8 @@ CONATUS_RESERVED_NAMES: set[str] = {
     "log",
     # Termination actions
     "terminate",
+    # Keyword argument for Agent.run
+    "write",
     # Standard action functions
     "Action.action_function",
     "Action.function",

@@ -287,16 +287,20 @@ class Agent(BaseAgent):
         self.runs.append(new_run)
         return new_run
 
-    def run(self, *args: ParamType, **kwargs: ParamType) -> ParamType:
+    def run(
+        self, *args: ParamType, write: bool | None = None, **kwargs: ParamType
+    ) -> ParamType:
         """Run the agent.
 
         Args:
             args: The arguments.
+            write: Whether to write the recipe during this run.
             kwargs: The keyword arguments.
 
         Returns:
             The results of the run.
         """
+        _ = write
         self.running = True
         new_run = self._initialize_run(*args, **kwargs)
 

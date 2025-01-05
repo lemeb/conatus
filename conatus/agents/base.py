@@ -32,7 +32,8 @@ the `BaseAgent` class as follows:
     of the agent. It takes the inputs to the task, and runs the agent with
     these inputs. It is the method that the user will call to perform the
     task. The outputs of `run` are the
-    outputs of the task. The user should be able to use run as a black box.
+    outputs of the task. The user should be able to use run as a black box,
+    and pass an optional `write` keyword argument.
 
 And that's it! This is the contract of the `BaseAgent` class.
 
@@ -65,12 +66,15 @@ The `BaseAgent` class provides the following niceties:
   outputs. Similarly, this means that users can write the initialization
   of the agent relatively liberally, and we have a variety of fallback
   methods to ensure that what's store in the agent class is always
-  of the same format.
+  of the same format. We also make sure that the inputs and outputs are
+  not part of the Conatus reserved names or Python's built-in names.
 * Many properties and attributes such as
   [`inputs`][conatus.agents.base.BaseAgent.inputs],
   [`outputs`][conatus.agents.base.BaseAgent.outputs],
   etc., are provided to the user (or developer) to access or modify
   the state of the agent.
+* The [`write_last_run`][conatus.agents.base.BaseAgent.write_last_run]
+  method is provided to the user to write the last run to a file.
 """
 
 from abc import ABC, abstractmethod
@@ -312,8 +316,24 @@ class BaseAgent(ABC):
         self.running = False
 
     @abstractmethod
-    def run(self, *args: ParamType, **kwargs: ParamType) -> ParamType:
+    def run(
+        self, *args: ParamType, write: bool | None = None, **kwargs: ParamType
+    ) -> ParamType:
         """Run the agent.
+
+        Args:
+            args: The arguments.
+            write: Whether to write the recipe during this run.
+            kwargs: The keyword arguments.
+
+        Returns:
+            The results of the run.
+        """
+        # Reference implementation; you still must override this method
+
+
+    def run_and_write(self, *args: ParamType, **kwargs: ParamType) -> ParamType:
+        """Run the agent and write the recipe.
 
         Args:
             args: The arguments.
@@ -322,6 +342,8 @@ class BaseAgent(ABC):
         Returns:
             The results of the run.
         """
+        return self.run(*args, write=True, **kwargs)
+
 
     @property
     def last_run(self) -> BaseAgentRun:
