@@ -50,14 +50,34 @@ from conatus.utils.common_types import ArbitraryBaseModel
 AnnotatedPythonTypes = {Annotated, AnnotatedExt}
 
 ParamType = object | None
-FunctionType = ABCCallable[..., ParamType]
-IsLiteral = type[ParamType]
-IsAnnotated = type[ParamType]
-OneOfCallables = {TypingCallable, ABCCallable}
+"""The type of a parameter.
 
-logger = logging.getLogger("conatus")
+This is essentially a more rigorous version of [`Any`][typing.Any].
+"""
 
 TypeOfType = object | GenericAlias | TypeAliasType | UnionType | TypeVar | str
+"""The type of a type hint.
+
+Unfortunately, we have to include [`object`][object] here, since
+some of the type hints we deal with (e.g. [`Annotated`][typing.Annotated])
+are a typing special form, meaning that their type
+[cannot be expressed in a Python file](
+https://stackoverflow.com/questions/78845949), at least as of Python 3.13.
+"""
+
+FunctionType = ABCCallable[..., ParamType]
+"""The type of a function."""
+
+IsLiteral = type[ParamType]
+"""The type of a Literal type."""
+
+IsAnnotated = type[ParamType]
+"""The type of an Annotated type."""
+
+OneOfCallables = {TypingCallable, ABCCallable}
+"""The type of a one-of callable."""
+
+logger = logging.getLogger("conatus")
 
 
 class CallableType(ArbitraryBaseModel):
@@ -384,7 +404,7 @@ def _is_json_serializable_type_handle_union(
         return True, (
             allowed_ths[0] if allowed_ths[0] is not NoneType else None
         )
-    return True, Union[*allowed_ths]  # pyright: ignore[reportDeprecated]
+    return True, Union[*allowed_ths]  # pyright: ignore[reportDeprecated, reportInvalidTypeForm, reportInvalidTypeArguments]
 
 
 def _is_json_serializable_type_handle_literal(
@@ -393,7 +413,7 @@ def _is_json_serializable_type_handle_literal(
     # Literals must hold values that are JSON scalars
     # If all literal values are JSON scalars, it's json-serializable
     res = list(filter(lambda val: type(val) in json_scalars, args))
-    return len(res) > 0, (Literal[*tuple(res)] if len(res) > 0 else ...)
+    return len(res) > 0, (Literal[*tuple(res)] if len(res) > 0 else ...)  # pyright: ignore[reportInvalidTypeForm, reportUnknownVariableType]
 
 
 def _is_json_serializable_type_handle_mapping(
@@ -505,7 +525,9 @@ def is_json_serializable_type(type_hint: ParamType) -> tuple[bool, ParamType]:  
 
     # NOTE: NoneType is JSON-serializable, although it's not a type hint
     # Keeping this just in case this comes up
-    if type_hint == NoneType:  # pragma: no cover
+    if (
+        type_hint == NoneType  # pyright: ignore[reportUnnecessaryComparison]
+    ):  # pragma: no cover
         return True, None
 
     # Too complex --> False
