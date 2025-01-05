@@ -75,6 +75,17 @@ The `BaseAgent` class provides the following niceties:
   the state of the agent.
 * The [`write_last_run`][conatus.agents.base.BaseAgent.write_last_run]
   method is provided to the user to write the last run to a file.
+* The
+  [`extract_starting_variables`][conatus.agents.base.BaseAgent.extract_starting_variables]
+  method is provided to the user to extract the starting variables from the
+  inputs or the predefined inputs. It returns a dictionary of starting
+  variables. You can also use the
+  [`AgentState.process_unstructured_inputs_or_outputs`][conatus.agents.state.AgentState.process_unstructured_inputs_or_outputs]
+  method to transform them into a dictionary of
+  [`AgentVariable`][conatus.agents.state.AgentVariable] instances, but that
+  is not necessary, since the default implementation of
+  [`AgentState`][conatus.agents.state.AgentState]
+  already when we create it.
 """
 
 from abc import ABC, abstractmethod
