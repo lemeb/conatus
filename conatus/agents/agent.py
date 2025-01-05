@@ -50,8 +50,8 @@ from conatus.agents.models.open_ai import DEFAULT_OPENAI_MODEL, OpenAIModel
 from conatus.agents.prompt import Prompt
 from conatus.agents.run import AgentRun
 from conatus.agents.state import AgentState, AgentVariable
-from conatus.agents.task import AgentTask, ExpectedInputType
-from conatus.agents.types import ExpectedOutputType
+from conatus.agents.task import AgentTask
+from conatus.agents.types import ExpectedInputType, ExpectedOutputType
 from conatus.utils.errors import (
     EmptyActionListError,
     WrongArgsToAgentRunError,
@@ -412,7 +412,8 @@ class BaseAgent(ABC):
         return self.task.inputs
 
     @inputs.setter
-    def inputs(self, _: OrderedDict[str, TypeOfType]) -> None:
+    def inputs(self, value: OrderedDict[str, TypeOfType]) -> None:
+        _ = self, value
         msg = (
             "You cannot change the inputs. "
             "Please use the constructor instead."
@@ -428,7 +429,8 @@ class BaseAgent(ABC):
         return self.task.inputs_type
 
     @inputs_type.setter
-    def inputs_type(self, _: ExpectedInputType) -> None:
+    def inputs_type(self, value: ExpectedInputType) -> None:
+        _ = self, value
         msg = (
             "You cannot change the inputs type. "
             "Please use the constructor instead."
@@ -469,7 +471,8 @@ class BaseAgent(ABC):
         return self.task.outputs_type
 
     @outputs_type.setter
-    def outputs_type(self, _: ExpectedOutputType) -> None:
+    def outputs_type(self, value: ExpectedOutputType) -> None:
+        _ = self, value
         msg = (
             "You cannot change the outputs type. "
             "Please use the constructor instead."
@@ -828,6 +831,9 @@ class Agent(BaseAgent):
             ValueError: If the predefined inputs are None even though they
                 should not be.
         """
+        starting_variables: (
+            dict[str, ParamType] | OrderedDict[str, AgentVariable] | None
+        )
         if self.task.inputs_are_predefined:
             starting_variables = self.task.predefined_inputs
             if starting_variables is None:
@@ -854,15 +860,19 @@ class Agent(BaseAgent):
         self.runs.append(new_run)
         return new_run
 
-    def run(self, *args: ParamType, **kwargs: ParamType) -> None:
+    def run(self, *args: ParamType, **kwargs: ParamType) -> ParamType:
         """Run the agent.
 
         Args:
             args: The arguments.
             kwargs: The keyword arguments.
+
+        Returns:
+            The results of the run.
         """
         self.running = True
         new_run = self._initialize_run(*args, **kwargs)
 
         new_run.run()
         self.running = False
+        return 0
