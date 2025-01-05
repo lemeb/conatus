@@ -2,4 +2,4 @@
     options:
         inherited_members: false
 
-::: conatus.agents.runs.config
+::: conatus.agents.config
