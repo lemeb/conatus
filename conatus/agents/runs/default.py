@@ -2,6 +2,7 @@
 
 import json
 from collections import OrderedDict
+from typing import override
 
 from openai.types.chat.chat_completion_message import ChatCompletionMessage
 from openai.types.chat.chat_completion_message_param import (
@@ -11,13 +12,13 @@ from openai.types.completion_usage import CompletionUsage
 
 from conatus.actions.utils.type_hint_handling import ParamType
 from conatus.agents.ai_interface import AIInterface, AIResponse
+from conatus.agents.config import RunConfig
 from conatus.agents.models.open_ai import OpenAIModel
-from conatus.agents.prompt import Prompt
+from conatus.agents.prompt import AIPrompt
 from conatus.agents.runs.base import (
     BaseGenericAgentRun,
     RunResult,
 )
-from conatus.agents.runs.config import RunConfig
 from conatus.agents.runtime import AgentRuntime
 from conatus.agents.state import AgentVariable
 from conatus.agents.task import AgentTask
@@ -35,7 +36,7 @@ from conatus.utils.printshop import (
 
 
 class AgentRun(BaseGenericAgentRun[AgentRuntime]):
-    """AgentRun class."""
+    """Default implementation of the `AgentRun` class."""
 
     writer: FileWriter
     current_step: int
@@ -46,14 +47,29 @@ class AgentRun(BaseGenericAgentRun[AgentRuntime]):
     runtime: AgentRuntime
     """The runtime of the agent."""
 
-    runtime_cls: type[AgentRuntime]
+    runtime_cls: type[AgentRuntime] = AgentRuntime
     """The class to use for the runtime of the agent."""
 
     task: AgentTask
     """The task of the agent."""
 
-    model: OpenAIModel
-    """The model of the agent."""
+    config: RunConfig
+    """The configuration of the runs of the agent."""
+
+    def _get_ai_interfaces(self) -> dict[str, type[AIInterface]]:
+        """Get the AI interfaces of the agent.
+
+        This method is meant to be called during `__init__`, and is meant
+        to return a fresh copy of the `ai_interfaces` attribute. This
+        ensures that the attribute is not shared between instances.
+
+        Returns:
+            The AI interfaces of the agent.
+        """
+        # This method is an instance method, so you can use other
+        # class attributes if you want.
+        _ = self
+        return {"default": AIInterface}
 
     def _new_ai_interface(self) -> AIInterface:
         """Create a new AI interface.
@@ -66,7 +82,7 @@ class AgentRun(BaseGenericAgentRun[AgentRuntime]):
         )
         return AIInterface(
             task=self.task,
-            model=self.model,
+            model=self.config.maybe_default_model or OpenAIModel(),
             state=self.runtime.state,
             available_actions=self.runtime.available_actions,
             unavailable_actions=self.runtime.unavailable_actions,
@@ -77,7 +93,6 @@ class AgentRun(BaseGenericAgentRun[AgentRuntime]):
         self,
         task: AgentTask,
         starting_variables: dict[str, ParamType]
-        | list[ParamType]
         | OrderedDict[str, AgentVariable]
         | None,
         config: RunConfig,
@@ -86,7 +101,7 @@ class AgentRun(BaseGenericAgentRun[AgentRuntime]):
         self.writer = FileWriter()
         self.current_step = 0
         self.task = task
-        self.model = config.default_model
+        self.config = config
 
         # Convert the inputs to starting variables for the runtime
         self.runtime = self.runtime_cls(
@@ -95,6 +110,12 @@ class AgentRun(BaseGenericAgentRun[AgentRuntime]):
             config=config,
         )
         self.ai_interface = self._new_ai_interface()
+        super().__init__(
+            task=task,
+            starting_variables=starting_variables or {},
+            config=config,
+            ai_interfaces=self._get_ai_interfaces(),
+        )
 
     def _pretty_print_step(self, ai_response: AIResponse) -> None:
         print_h3("AI response")
@@ -154,8 +175,13 @@ class AgentRun(BaseGenericAgentRun[AgentRuntime]):
         self.runtime.state.scratchpad.extend(ai_response.scratchpad_entries)
         self.ai_interface = self._new_ai_interface()
 
+    @override
     def run(self) -> RunResult:
-        """Run the agent."""
+        """Run the agent.
+
+        Returns:
+            The result of the run.
+        """
         self.run_step()
         return RunResult(
             raw_result=self.runtime.state.variables,
@@ -165,7 +191,7 @@ class AgentRun(BaseGenericAgentRun[AgentRuntime]):
     def write_messages(
         self,
         *,
-        prompt: Prompt,
+        prompt: AIPrompt,
         messages_sent: list[ChatCompletionMessageParam],
         message_received: ChatCompletionMessage,
         usage: CompletionUsage | None,
@@ -195,6 +221,7 @@ class AgentRun(BaseGenericAgentRun[AgentRuntime]):
             file_name=f"prompt_step_{self.current_step}.xml",
         )
 
+    @override
     def write(self) -> None:
         """Write the result of the run to a file."""
         raise NotImplementedError

@@ -1,4 +1,83 @@
-"""Base classes for the agent runs."""
+"""Base classes for the agent runs.
+
+!!! warning "Not meant to be used directly"
+
+    If you are an end-user, you should use the
+    [`AgentRun`][conatus.agents.runs.default.AgentRun] class instead. This class
+    is meant to be used by developers who want to create their own agent run
+    classes.
+
+This class defines the basic structure of an agent run. It is meant to be
+subclassed by more specific agent run classes. As such, this specific class is
+*extremely* flexible, defining only the most basic attributes of a run: the
+task, the starting variables, the result of the run, and the writer, as well
+as the AI interface classes.
+
+# The `BaseAgentRun` 'contract'
+
+If we use the design-by-contract approach, we can define the contract of the
+`BaseAgentRun` class as follows:
+
+* The agent run has a task to perform. It is stored in the [`task`
+  ][conatus.agents.runs.base.BaseAgentRun.task] attribute, which is an instance
+  of the [`AgentTask`][conatus.agents.task.AgentTask] class. The task is
+  basically a user prompt, a list of actions, and the expected inputs and
+  outputs of the task.
+
+* The agent needs to implement a [`run`
+  ][conatus.agents.runs.base.BaseAgentRun.run] method that performs the task
+  and returns a [`RunResult`][conatus.agents.runs.base.RunResult] instance,
+  which contains the raw result of the run and the recipe of the run.
+
+* The agent needs to implement a [`write`
+  ][conatus.agents.runs.base.BaseAgentRun.write] method that writes the result
+  of the run to a file. In general, you will want to use the [`writer`
+  ][conatus.agents.runs.base.BaseAgentRun.writer] attribute to write the result
+  of the run to a file.
+
+# Implementing `BaseAgentRun` in practice
+
+At its most basic level, what's above is all you need to implement. The
+[`BaseAgentRun`][conatus.agents.runs.base.BaseAgentRun] class is theoretically
+agnostic about how you implement the `run` method.
+
+In practice, however, you might want to architect your agentrun class as
+follows:
+
+* The agent run has access to a [`runtime`
+  ][conatus.agents.runs.base.BaseAgentRun.runtime] attribute, which is an
+  instance of the [`AgentRuntime`][conatus.agents.runtime.AgentRuntime] class.
+
+* The agent run has also access to a [`ai_interfaces`
+  ][conatus.agents.runs.base.BaseAgentRun.ai_interfaces] attribute, which is a
+  dictionary of [`AIInterface`][conatus.agents.ai_interface.AIInterface]
+  classes.
+
+In the default implementations of [`BaseAgentRun`
+][conatus.agents.runs.base.BaseAgentRun], the class is essentially a
+coordinator between the runtime and the AI interfaces:
+
+* The AI interfaces are used to interact with the LLMs, which returns
+  instructions to execute.
+* The runtime can then execute the instructions.
+* At the end of the run, the runtime can return the result of the run, as well
+  as the ledger of instructions executed, which is then used to create the
+  recipe of the run.
+
+This is illustrated in the following diagram:
+[![Agent architecture](../../NarrativeSlides/NarrativeSlides.035.jpeg)
+](../../NarrativeSlides/NarrativeSlides.035.jpeg)
+
+# Using generic types
+
+The [`BaseAgentRun`][conatus.agents.runs.base.BaseAgentRun] class is
+covariant, meaning that the run class can be any subclass of [`AgentRuntime`
+][conatus.agents.runtime.AgentRuntime]. If you need to implement a subclass of
+[`BaseAgentRun`][conatus.agents.runs.base.BaseAgentRun] that is generic, you can
+use the [`BaseGenericAgentRun`][conatus.agents.runs.base.BaseGenericAgentRun]
+class. This is not necessary, but it's useful if you rely heavily on
+type-checkers.
+"""
 
 from abc import ABC, abstractmethod
 from collections import OrderedDict
@@ -7,7 +86,7 @@ from typing import Generic, TypeVar, override
 
 from conatus.actions.utils.type_hint_handling import ParamType
 from conatus.agents.ai_interface import AIInterface
-from conatus.agents.runs.config import RunConfig
+from conatus.agents.config import RunConfig
 from conatus.agents.runtime import AgentRuntime
 from conatus.agents.state import (
     AgentInstruction,
@@ -27,9 +106,8 @@ class RunResult:
     )
     """The raw result of the run.
 
-    This is what gets returned from the
-    [`run`][conatus.agents.runs.base.BaseAgentRun.run]
-    method.
+    This is what gets returned from the [`run`
+    ][conatus.agents.runs.base.BaseAgentRun.run] method.
     """
 
     recipe: list[AgentInstruction]
@@ -37,94 +115,7 @@ class RunResult:
 
 
 class BaseAgentRun(ABC):
-    """Abstract base class for the agent run.
-
-    !!! warning "Not meant to be used directly"
-
-        If you are an end-user, you should use the
-        [`AgentRun`][conatus.agents.runs.default.AgentRun] class instead. This
-        class is meant for developers who want to create their own agent run
-        classes.
-
-    This class defines the basic structure of an agent run. It is meant to be
-    subclassed by more specific agent run classes. As such, this specific class
-    is *extremely* flexible, defining only the most basic attributes of a run:
-    the task, the starting variables, the result of the run, and the writer.
-
-    # The `BaseAgentRun` 'contract'
-
-    If we use the design-by-contract approach, we can define the contract of
-    the `BaseAgentRun` class as follows:
-
-    * The agent run has a task to perform. It is stored in the
-      [`task`][conatus.agents.runs.base.BaseAgentRun.task] attribute,
-      which is an instance of the [`AgentTask`][conatus.agents.task.AgentTask]
-      class. The task is basically a user prompt, a list of actions, and the
-      expected inputs and outputs of the task.
-
-    * The agent needs to implement a
-      [`run`][conatus.agents.runs.base.BaseAgentRun.run]
-      method that performs the task and returns a
-      [`RunResult`][conatus.agents.runs.base.RunResult]
-      instance, which contains the raw result of the run and the recipe of the
-      run.
-
-    * The agent needs to implement a
-      [`write`][conatus.agents.runs.base.BaseAgentRun.write]
-      method that writes the result of the run to a file. In general, you
-      will want to use the
-      [`writer`][conatus.agents.runs.base.BaseAgentRun.writer]
-      attribute to write the result of the run to a file.
-
-    # Implementing `BaseAgentRun` in practice
-
-    At its most basic level, what's above is all you need to implement.
-    The [`BaseAgentRun`][conatus.agents.runs.base.BaseAgentRun] class is
-    theoretically agnostic about how you implement the `run` method.
-
-    In practice, however, you might want to architect your agent run class
-    as follows:
-
-    * The agent run has access to a
-      [`runtime`][conatus.agents.runs.base.BaseAgentRun.runtime]
-      attribute, which is an instance of the
-      [`AgentRuntime`][conatus.agents.runtime.AgentRuntime]
-      class.
-
-    * The agent run has also access to a
-      [`ai_interfaces`][conatus.agents.runs.base.BaseAgentRun.ai_interfaces]
-      attribute, which is a dictionary of
-      [`AIInterface`][conatus.agents.ai_interface.AIInterface]
-      instances.
-
-    In the default implementations of
-    [`BaseAgentRun`][conatus.agents.runs.base.BaseAgentRun],
-    the class is essentially a coordinator between the runtime and the AI
-    interfaces:
-
-    * The AI interfaces are used to interact with the LLMs, which returns
-      instructions to execute.
-    * The runtime can then execute the instructions.
-    * At the end of the run, the runtime can return the result of the run,
-      as well as the ledger of instructions executed, which is then used to
-      create the recipe of the run.
-
-    This is illustrated in the following diagram:
-    [![Agent architecture](../../NarrativeSlides/NarrativeSlides.035.jpeg)
-    ](../../NarrativeSlides/NarrativeSlides.035.jpeg)
-
-
-    # Using generic types
-
-    The [`BaseAgentRun`][conatus.agents.runs.base.BaseAgentRun] class is
-    covariant, meaning that the run class can be any subclass of
-    [`AgentRuntime`][conatus.agents.runtime.AgentRuntime]. If you need to
-    implement a subclass of
-    [`BaseAgentRun`][conatus.agents.runs.base.BaseAgentRun]
-    that is generic, you can use the
-    [`BaseGenericAgentRun`][conatus.agents.runs.base.BaseGenericAgentRun] class.
-    This is not necessary, but it's useful if you rely heavily on type-checkers.
-    """
+    """Abstract base class for the agent run."""
 
     # TASK
 
@@ -160,23 +151,47 @@ class BaseAgentRun(ABC):
 
     # AI INTERFACES
 
-    ai_interfaces: dict[str, AIInterface]
-    """The AI interfaces of the agent.
+    ai_interfaces: dict[str, type[AIInterface]]
+    """The AI interface classes of the agent.
+
+    Note that this is a dictionary of classes, not instances. We will
+    instantiate the classes when we need them. There will be potentially
+    many instance of these classes over the lifetime of the agent run.
 
     In the case of a multi-agent system, this dictionary will contain the AI
     interfaces of the different sub-agents. (Think of a planning agent and an
     execution agent, for example: they might need different AI interfaces.)
+
+    To override this attribute in a subclass, you can either:
+
+    * Set the `ai_interfaces` attribute in the class definition. This is the
+      easiest and most readable. It comes with a big downside, though:
+      modifying the `ai_interfaces` attribute will modify it for all
+      instances of the subclass. (See more about this [here](
+      https://docs.astral.sh/ruff/rules/mutable-class-default/).) If you're
+      confident that the `ai_interfaces` attribute will not change, you can
+      set it in the class definition.
+
+    * Ovverride the `_get_ai_interfaces` method in the subclass. By default,
+      this method will be called by the constructor, and it will return the
+      `ai_interfaces` attribute of the subclass. You can override this method
+      to return a different dictionary of AI interfaces.
     """
 
-    # fallback_ai_interface_cls: type[BaseAIInterface] # noqa: ERA001
-    """The fallback AI interface class.
+    def get_ai_interfaces(self) -> dict[str, type[AIInterface]]:
+        """Get the AI interfaces of the agent.
 
-    This class is used to create the fallback AI interface when no AI
-    interfaces are provided in the constructor.
+        This method is meant to be called during `__init__`, and is meant
+        to return a fresh copy of the `ai_interfaces` attribute. This
+        ensures that the attribute is not shared between instances.
 
-    Subclasses *must* override this attribute with the appropriate AI interface
-    class.
-    """
+        You should override this method in a subclass if you need to
+        implement a more complex logic for the AI interfaces.
+
+        Returns:
+            The AI interfaces of the agent.
+        """
+        return self.ai_interfaces
 
     def __init__(
         self,
@@ -184,8 +199,9 @@ class BaseAgentRun(ABC):
         starting_variables: (
             dict[str, ParamType] | OrderedDict[str, AgentVariable]
         ),
+        *,
         config: RunConfig,
-        # ai_interfaces: dict[str, AIInterface] | None = None, # noqa: ERA001
+        ai_interfaces: dict[str, type[AIInterface]] | None = None,
     ) -> None:
         """Initialize the agent run.
 
@@ -193,7 +209,12 @@ class BaseAgentRun(ABC):
             task: The task of the agent.
             starting_variables: The starting variables of the agent.
             config: The configuration of the run.
+            ai_interfaces: The AI interfaces of the agent. See
+                [`ai_interfaces`
+                ][conatus.agents.runs.base.BaseAgentRun.ai_interfaces]
+                for more information.
         """
+        _ = ai_interfaces
         self.writer = FileWriter()
         self.task = task
         self.run_config = config
@@ -201,6 +222,11 @@ class BaseAgentRun(ABC):
             starting_variables=starting_variables,
             actions=self.task.actions,
             config=config,
+        )
+        self.ai_interfaces = (
+            ai_interfaces
+            if ai_interfaces is not None
+            else self.get_ai_interfaces()
         )
 
     @abstractmethod
@@ -253,12 +279,12 @@ class BaseAgentRun(ABC):
 R = TypeVar("R", bound=AgentRuntime)
 
 
-class BaseGenericAgentRun(BaseAgentRun, Generic[R]):
+class BaseGenericAgentRun(BaseAgentRun, ABC, Generic[R]):
     """Base agent run class with a generic run class.
 
     This is a convenience class to make type-checkers happy, but it is
-    equivalent in functionality to the non-generic
-    [`BaseAgentRun`][conatus.agents.runs.base.BaseAgentRun].
+    equivalent in functionality to the non-generic [`BaseAgentRun`
+    ][conatus.agents.runs.base.BaseAgentRun].
     """
 
     runtime: R  # pyright: ignore[reportIncompatibleVariableOverride]
@@ -272,7 +298,14 @@ class BaseStepByStepAgentRun(BaseAgentRun, ABC):
     """Abstract base class for the step-by-step agent run."""
 
     current_step: int
+    """The current step of the agent."""
+
     running: bool
+    """Whether the agent is still running.
+
+    This is set to `True` when the agent is initialized, and set to `False`
+    when the agent is finished.
+    """
 
     @abstractmethod
     def run_step(self) -> None:
@@ -331,7 +364,9 @@ class BaseStepByStepAgentRun(BaseAgentRun, ABC):
         self,
         task: AgentTask,
         starting_variables: dict[str, ParamType],
+        *,
         config: RunConfig,
+        ai_interfaces: dict[str, type[AIInterface]] | None = None,
     ) -> None:
         """Initialize the agent run.
 
@@ -339,10 +374,12 @@ class BaseStepByStepAgentRun(BaseAgentRun, ABC):
             task: The task of the agent.
             starting_variables: The starting variables of the agent.
             config: The configuration of the run.
+            ai_interfaces: The AI interfaces of the agent.
         """
         super().__init__(
             task=task,
             starting_variables=starting_variables,
             config=config,
+            ai_interfaces=ai_interfaces,
         )
         self.current_step = 0
