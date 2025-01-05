@@ -53,6 +53,8 @@ plugins:
           signature_crossrefs: true
           show_symbol_type_heading: true
           show_symbol_type_toc: true
+          extensions:
+            - griffe_conatus
         import:
           - https://docs.python.org/3/objects.inv
 
