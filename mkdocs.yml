@@ -93,6 +93,9 @@ nav:
     - Exceptions: api/action/exceptions.md
     - JSON Schema generation: api/action/json_schema.md
   - Action utils: api/action_utils.md
+  - Pre-loaded actions:
+    - Standard actions: api/action/preloaded/stdlib.md
+    - HTML processing: api/action/preloaded/html.md
   - Agent: api/agent.md
   - Agent utils: api/agent_utils.md
   - Browser: api/browser/browser.md
