@@ -580,7 +580,9 @@ def test_agent_custom_model_name() -> None:
     )
     _ = agent._initialize_run()
     assert agent.variables == OrderedDict()
-    assert agent.model.name == "gpt-3.5-turbo"
+    default_model = agent.run_config.maybe_default_model
+    assert default_model is not None
+    assert default_model.name == "gpt-3.5-turbo"
 
 
 def test_agent_custom_model() -> None:
@@ -593,7 +595,9 @@ def test_agent_custom_model() -> None:
     )
     _ = agent._initialize_run()
     assert agent.variables == OrderedDict()
-    assert agent.model.name == "gpt-4.5-turbo"
+    default_model = agent.run_config.maybe_default_model
+    assert default_model is not None
+    assert default_model.name == "gpt-4.5-turbo"
 
 
 def test_agent_last_run_with_no_run() -> None:
