@@ -128,6 +128,11 @@ class BaseAgentRun(ABC):
             raise NoRunResultFoundError(msg)
         return self.run_result.raw_result
 
+    @abstractmethod
+    def write(self) -> None:
+        """Write the result of the run to a file."""
+        raise NotImplementedError
+
 
 class BaseStepByStepAgentRun(BaseAgentRun, ABC):
     """Abstract base class for the step-by-step agent run."""

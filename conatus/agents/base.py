@@ -358,6 +358,9 @@ class BaseAgent(ABC):
         """
         return self.run(*args, write=True, **kwargs)
 
+    def write_last_run(self) -> None:
+        """Write the last run to a file."""
+        self.last_run.write()
 
     @property
     def last_run(self) -> BaseAgentRun:

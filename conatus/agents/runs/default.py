@@ -193,3 +193,7 @@ class AgentRun:
             data=repr(prompt),
             file_name=f"prompt_step_{self.current_step}.xml",
         )
+
+    def write(self) -> None:
+        """Write the result of the run to a file."""
+        raise NotImplementedError
