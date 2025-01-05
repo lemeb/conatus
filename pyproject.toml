@@ -7,36 +7,42 @@ build-backend = 'hatchling.build'
 [project]
 name = "conatus"
 version = "0.0.1"
-dependencies = ["pydantic", "pyYAML", "python-dotenv", "griffe", "openai"]
+dependencies = [
+  "pydantic>=2",
+  "pyYAML>=6",
+  "python-dotenv>=1",
+  "griffe>=1.5",
+  "openai>=1.58",
+]
 requires-python = ">=3.12"
 
 [dependency-groups]
 dev = [
   # Testing
-  "coverage",
-  "pytest",
+  "coverage>=7",
+  "pytest>=8",
   # CI/CD
-  "pre-commit",
+  "pre-commit>=3",
   # Type checking
-  "mypy",
-  "pyright",
+  "mypy>=1.14.0",
+  "pyright>=1.1.391",
   # Linting
-  "ruff",
+  "ruff>=0.8.5",
   # IDE
-  "ipykernel",
+  "ipykernel>=6",
   # Documentation
-  "mkdocs",
-  "mkdocs-material",
-  "mkdocstrings[python]",
-  "pygments",
-  "mktestdocs",
-  "black",
-  "mistletoe",
+  "mkdocs>=1.6",
+  "mkdocs-material>=9.5",
+  "mkdocstrings[python]>=0.27",
+  "pygments>=2.15",
+  "mktestdocs>=0.2",
+  "black>=24",
+  "mistletoe>=1.4",
   # Unconventional type hints
-  "pandas",
+  "pandas>=2",
   # Type hinting libraries
-  "types-pyYAML",
-  "types-beautifulsoup4",
+  "types-pyYAML>=6",
+  "types-beautifulsoup4>=4",
   "pandas-stubs>=2.2.3.241009",
   "types-requests>=2.32.0.20241016",
   # Shiny!
@@ -45,12 +51,12 @@ dev = [
   "mdx-truly-sane-lists>=1.3",
   "duckduckgo-search>=6.3.6",
 ]
-browser = ["playwright", "pillow"]
+browser = ["playwright>=1.35", "pillow>=10"]
 langchain = [
-  "langchain",
-  "langchain-openai",
-  "langchain-core",
-  "langchain-google-community",
+  "langchain>=0.3",
+  "langchain-openai>=0.2",
+  "langchain-core>=0.3",
+  "langchain-google-community>=2",
 ]
 html = ["beautifulsoup4>=4", "httpx>=0.27.2", "lxml>=5"]
 
