@@ -314,6 +314,17 @@ class ActionBlueprint(type):
     ) -> tuple[bool, ReasonWhyNotRetrievable | None]:
         """Process the retrievability of the action.
 
+        This is used to determine if the action can be retrieved in recipes.
+        Essentially, it asks the following question: if I were to run
+        `from origin_module import origin_qualname`, would it work? This is
+        necessary because if we were to run the recipe, we would need to import
+        the action somehow.
+
+        There are two reasons why it might not work:
+        - The action is defined in a `<locals>` namespace.
+        - The action is defined in a module that is not importable, such as
+          the Python REPL or a Jupyter notebook.
+
         Args:
             origin_module: The module where the action was originally defined.
             origin_qualname: The fully qualified name of the action as
