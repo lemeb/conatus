@@ -1,13 +1,16 @@
 """Base classes for the agent runs."""
 
 from abc import ABC, abstractmethod
+from collections import OrderedDict
 from dataclasses import dataclass
-from typing import override
+from typing import Generic, TypeVar, override
 
 from conatus.actions.utils.type_hint_handling import ParamType
 from conatus.agents.runs.config import RunConfig
+from conatus.agents.runtime import AgentRuntime
 from conatus.agents.state import (
     AgentInstruction,
+    AgentVariable,
 )
 from conatus.agents.task import AgentTask
 from conatus.io.file import FileWriter
@@ -43,9 +46,6 @@ class BaseAgentRun(ABC):
     task: AgentTask
     """The task of the agent."""
 
-    starting_variables: dict[str, ParamType]
-    """The starting variables of the agent."""
-
     writer: FileWriter
     """The writer to write results (or logs) to.
 
@@ -58,6 +58,12 @@ class BaseAgentRun(ABC):
 
     run_result: RunResult | None = None
     """The result of the run. Is `None` until the run is finished."""
+
+    runtime_cls: type[AgentRuntime]
+    """The class to use for the runtime of the agent."""
+
+    runtime: AgentRuntime
+    """The runtime of the agent."""
 
     # ai_interfaces: dict[str, AIInterface] # noqa: ERA001
     """The AI interfaces of the agent.
@@ -80,7 +86,9 @@ class BaseAgentRun(ABC):
     def __init__(
         self,
         task: AgentTask,
-        starting_variables: dict[str, ParamType],
+        starting_variables: (
+            dict[str, ParamType] | OrderedDict[str, AgentVariable]
+        ),
         config: RunConfig,
         # ai_interfaces: dict[str, AIInterface] | None = None, # noqa: ERA001
     ) -> None:
@@ -93,8 +101,12 @@ class BaseAgentRun(ABC):
         """
         self.writer = FileWriter()
         self.task = task
-        self.starting_variables = starting_variables
         self.run_config = config
+        self.runtime = self.runtime_cls(
+            starting_variables=starting_variables,
+            actions=self.task.actions,
+            config=config,
+        )
 
     @abstractmethod
     def run(self) -> RunResult:
@@ -141,6 +153,24 @@ class BaseAgentRun(ABC):
     def write(self) -> None:
         """Write the result of the run to a file."""
         raise NotImplementedError
+
+
+R = TypeVar("R", bound=AgentRuntime)
+
+
+class BaseGenericAgentRun(BaseAgentRun, Generic[R]):
+    """Base agent run class with a generic run class.
+
+    This is a convenience class to make type-checkers happy, but it is
+    equivalent in functionality to the non-generic
+    [`BaseAgentRun`][conatus.agents.runs.base.BaseAgentRun].
+    """
+
+    runtime: R  # pyright: ignore[reportIncompatibleVariableOverride]
+    """The runtime of the agent."""
+
+    runtime_cls: type[R]  # pyright: ignore[reportIncompatibleVariableOverride]
+    """The class to use for the runtime of the agent."""
 
 
 class BaseStepByStepAgentRun(BaseAgentRun, ABC):

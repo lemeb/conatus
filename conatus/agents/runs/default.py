@@ -13,6 +13,9 @@ from conatus.actions.utils.type_hint_handling import ParamType
 from conatus.agents.ai_interface import AIInterface, AIResponse
 from conatus.agents.models.open_ai import OpenAIModel
 from conatus.agents.prompt import Prompt
+from conatus.agents.runs.base import (
+    BaseGenericAgentRun,
+)
 from conatus.agents.runs.config import RunConfig
 from conatus.agents.runtime import AgentRuntime
 from conatus.agents.state import AgentVariable
@@ -37,7 +40,7 @@ from conatus.utils.printshop import (
 #         raise NotImplementedError
 
 
-class AgentRun:
+class AgentRun(BaseGenericAgentRun[AgentRuntime]):
     """AgentRun class."""
 
     writer: FileWriter
@@ -48,6 +51,9 @@ class AgentRun:
 
     runtime: AgentRuntime
     """The runtime of the agent."""
+
+    runtime_cls: type[AgentRuntime]
+    """The class to use for the runtime of the agent."""
 
     task: AgentTask
     """The task of the agent."""
@@ -89,8 +95,9 @@ class AgentRun:
         self.model = config.default_model
 
         # Convert the inputs to starting variables for the runtime
-        self.runtime = AgentRuntime(
+        self.runtime = self.runtime_cls(
             starting_variables=starting_variables,
+            actions=self.task.actions,
             config=config,
         )
         self.ai_interface = self._new_ai_interface()
