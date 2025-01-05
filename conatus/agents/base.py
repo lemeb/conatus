@@ -100,8 +100,10 @@ from conatus.agents.models.common import get_model
 from conatus.agents.models.open_ai import OpenAIModel
 from conatus.agents.runs.base import (
     BaseAgentRun,
+    BaseGenericAgentRun,
     RunConfig,
 )
+from conatus.agents.runtime import AgentRuntime
 from conatus.agents.state import AgentState
 from conatus.agents.task import AgentTask
 from conatus.agents.types import ExpectedInputType, ExpectedOutputType
@@ -316,7 +318,7 @@ class BaseAgent(ABC):
         self.running = False
 
     @abstractmethod
-    def run(
+    def run(  # pragma: no cover
         self, *args: ParamType, write: bool | None = None, **kwargs: ParamType
     ) -> ParamType:
         """Run the agent.
@@ -623,14 +625,15 @@ class BaseAgent(ABC):
                 return kwargs
 
 
-R = TypeVar("R", bound=BaseAgentRun)
+R = TypeVar("R", bound=BaseGenericAgentRun[AgentRuntime])
 
 
 class BaseGenericAgent(BaseAgent, Generic[R]):
-    """Base agent class with a covariant run class.
+    """Base agent class with a generic run class.
 
-    This is a convenience class to ensure that `last_run` returns the correct
-    type.
+    This is a convenience class to make type-checkers happy, but it is
+    equivalent in functionality to the non-generic
+    [`BaseAgent`][conatus.agents.base.BaseAgent].
     """
 
     run_cls: type[R]  # pyright: ignore[reportIncompatibleVariableOverride]
