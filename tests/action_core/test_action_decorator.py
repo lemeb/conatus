@@ -27,8 +27,8 @@ def test_action_decorator_as_function() -> None:
 
 def test_action_decorator_as_function_with_parentheses() -> None:
     """Test the `action` decorator as a function with parentheses."""
-    empty_action = action()(empty_fn)
-    assert type(empty_action) is TypedAction
+    empty_action = action()(empty_fn)  # pyright: ignore[reportCallIssue, reportUnknownVariableType]
+    assert type(empty_action) is TypedAction  # pyright: ignore[reportUnknownArgumentType]
     assert empty_action() is None
 
 
@@ -53,7 +53,7 @@ def test_bare_action_decorator() -> None:
     assert not_so_empty_fn(value) == value
 
 
-@action()
+@action()  # pyright: ignore[reportUntypedFunctionDecorator, reportCallIssue]
 def even_less_empty_fn(a: int, b: int) -> int:
     return a * 10 + b * 20
 
@@ -114,10 +114,10 @@ def test_action_decorator_on_method() -> None:
 
 def test_action_decorator_on_method_with_parentheses() -> None:
     """Test the `action` decorator on a method with parentheses."""
-    years_since = action()(
+    years_since = action()(  # pyright: ignore[reportUnknownVariableType, reportCallIssue]
         YearsSince(reference_year=1980).calculate_years_since
     )
-    assert type(years_since) is TypedAction
+    assert type(years_since) is TypedAction  # pyright: ignore[reportUnknownArgumentType]
     exp_res = 2021 - 1980
     assert years_since(2021) == exp_res
 
