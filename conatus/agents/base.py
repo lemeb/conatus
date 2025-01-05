@@ -80,7 +80,7 @@ The `BaseAgent` class provides the following niceties:
 from abc import ABC, abstractmethod
 from collections import OrderedDict
 from collections.abc import Callable
-from typing import cast
+from typing import Generic, TypeVar, cast
 
 from conatus.actions.action import Action, ActionBlueprint, action
 from conatus.actions.preloaded.standard_actions import terminate
@@ -582,3 +582,26 @@ class BaseAgent(ABC):
                     )
                     raise WrongArgsToAgentRunError(msg)
                 return kwargs
+
+
+R = TypeVar("R", bound=BaseAgentRun)
+
+
+class BaseGenericAgent(BaseAgent, Generic[R]):
+    """Base agent class with a covariant run class.
+
+    This is a convenience class to ensure that `last_run` returns the correct
+    type.
+    """
+
+    run_cls: type[R]  # pyright: ignore[reportIncompatibleVariableOverride]
+    """The class to use for the runs of the agent."""
+
+    @property
+    def last_run(self) -> R:
+        """The last run.
+
+        Raises:
+            AttributeError: If the agent has not run yet.
+        """
+        return cast(R, super().last_run)

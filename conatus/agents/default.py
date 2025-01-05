@@ -40,7 +40,7 @@ from typing import TYPE_CHECKING
 
 from conatus.actions.action import Action, ActionBlueprint
 from conatus.actions.utils.type_hint_handling import ParamType, TypeOfType
-from conatus.agents.base import BaseAgent
+from conatus.agents.base import BaseGenericAgent
 from conatus.agents.models.open_ai import OpenAIModel
 from conatus.agents.prompt import Prompt
 from conatus.agents.runs import AgentRun
@@ -53,7 +53,7 @@ type RawAction = Action | ActionBlueprint | Callable[..., ParamType]
 """A raw action that can be converted to an action."""
 
 
-class Agent(BaseAgent):
+class Agent(BaseGenericAgent[AgentRun]):
     """The default Agent implementation."""
 
     running: bool
