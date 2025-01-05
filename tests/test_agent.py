@@ -1,9 +1,10 @@
 """Test the `Agent` class."""
 # pyright: reportPrivateUsage=false
 
+import logging
 import os
 from collections import OrderedDict
-from typing import final, override
+from typing import Any, final, override
 
 import pandas as pd
 import pytest
@@ -11,10 +12,10 @@ import pytest
 from conatus import action
 from conatus.actions.action import Action, TypedAction
 from conatus.actions.preloaded.html_actions import (
-    HTML,
     get_attributes_from_list,
     html_find_all,
 )
+from conatus.actions.preloaded.html_helpers import HTML
 from conatus.agents.agent import Agent
 from conatus.agents.models.open_ai import OpenAIModel
 from conatus.agents.print import LLMReprProvider, llm_repr
@@ -25,6 +26,7 @@ from conatus.utils.errors import (
     NoAvailableActionsError,
     NotRetrievableActionLacksReasonError,
     OpenAIAPIKeyMissingError,
+    WrongArgsToAgentRunError,
 )
 from tests.fixtures.raw_functions import ActionTest3
 
@@ -66,18 +68,122 @@ def test_agent_handle_starting_variables(html_document: HTML) -> None:
         [("html_0", AgentVariable("html_0", html_document, imported=True))]
     )
     assert agent.variables == expected_variables
-    assert agent._inputs_are_predefined is True
-    assert agent._predefined_inputs == [html_document]
+    assert agent.task.inputs_are_predefined is True
+    assert agent.task.predefined_inputs == OrderedDict(
+        {
+            "html_0": AgentVariable(
+                name="html_0", var=html_document, imported=True
+            )
+        }
+    )
+
+
+def test_agent_handle_no_specified_return(html_document: HTML) -> None:
+    agent = Agent(
+        task="Get all the links from the page",
+        actions=[html_find_all, get_attributes_from_list],
+        starting_variables=[html_document],
+    )
+    _ = agent._initialize_run()
+    assert agent.actions[-1].name == "terminate_"
+    terminate_params = agent.actions[-1]._function_info.parameters
+    assert list(terminate_params.keys()) == ["result"]
+    assert terminate_params["result"].type_hint == Any
+    assert terminate_params["result"].is_required is True
+    assert terminate_params["result"].is_json_serializable is True
+    assert terminate_params["result"].default_value == ...
 
 
 def test_agent_handle_inputs() -> None:
     agent = Agent(
         task="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
-        inputs={"html_0": HTML},
+        inputs={"htmldoc": HTML},
+        outputs={"links": list[str]},
     )
-    assert agent._inputs_are_predefined is False
-    assert agent._predefined_inputs is None
+    assert agent.task.inputs_are_predefined is False
+    assert agent.task.predefined_inputs is None
+    assert agent.inputs == OrderedDict({"htmldoc": HTML})
+    assert agent.inputs_type == "dict"
+    assert agent.outputs == OrderedDict({"links": list[str]})
+    assert agent.outputs_type == "dict"
+
+
+def test_agent_handle_inputs_as_list() -> None:
+    agent = Agent(
+        task="Get all the links from the page",
+        actions=[html_find_all, get_attributes_from_list],
+        inputs=[HTML],
+        outputs=[list[str]],
+    )
+    assert agent.task.inputs_are_predefined is False
+    assert agent.task.predefined_inputs is None
+    assert agent.inputs == OrderedDict({"html_0": HTML})
+    assert agent.inputs_type == "list"
+    assert agent.outputs == OrderedDict({"output_list_0": list[str]})
+    assert agent.outputs_type == "list"
+
+
+def test_agent_handle_inputs_as_singleton() -> None:
+    agent = Agent(
+        task="Get all the links from the page",
+        actions=[html_find_all, get_attributes_from_list],
+        inputs=HTML,
+        outputs=list[str],
+    )
+    assert agent.task.inputs_are_predefined is False
+    assert agent.task.predefined_inputs is None
+    assert agent.inputs == OrderedDict({"html_0": HTML})
+    assert agent.inputs_type == "singleton"
+    assert agent.outputs == OrderedDict({"output_list_0": list[str]})
+    assert agent.outputs_type == "singleton"
+
+
+def test_agent_setting_inputs_type_fails() -> None:
+    agent = Agent(
+        task="Get all the links from the page",
+        actions=[html_find_all, get_attributes_from_list],
+        inputs={"htmldoc": HTML},
+    )
+    with pytest.raises(
+        AttributeError,
+        match=(
+            r"You cannot change the inputs type\. "
+            r"Please use the constructor instead\."
+        ),
+    ):
+        agent.inputs_type = "list"
+
+
+def test_agent_set_inputs_fail() -> None:
+    agent = Agent(
+        task="Get all the links from the page",
+        actions=[html_find_all, get_attributes_from_list],
+    )
+    with pytest.raises(
+        AttributeError,
+        match=(
+            r"You cannot change the inputs\. "
+            r"Please use the constructor instead\."
+        ),
+    ):
+        agent.inputs = {"htmldoc": HTML}  # type: ignore[assignment] # pyright: ignore[reportAttributeAccessIssue]
+
+
+def test_agent_setting_outputs_type_fails() -> None:
+    agent = Agent(
+        task="Get all the links from the page",
+        actions=[html_find_all, get_attributes_from_list],
+        outputs={"links": list[str]},
+    )
+    with pytest.raises(
+        AttributeError,
+        match=(
+            r"You cannot change the outputs type\. "
+            r"Please use the constructor instead\."
+        ),
+    ):
+        agent.outputs_type = "list"
 
 
 def test_agent_fails_inputs_and_starting_variables(html_document: HTML) -> None:
@@ -129,8 +235,12 @@ def test_agent_handle_starting_variables_dict(html_document: HTML) -> None:
 
 def test_agent_handle_no_vars_and_no_compatible_actions() -> None:
     agent = Agent(
-        task="Get all the links from the page",
+        task=(
+            "Get all the links from the page, and "
+            "return the HTML documents and the links"
+        ),
         actions=[html_find_all, get_attributes_from_list],
+        outputs={"page": HTML, "links": list[str]},
         starting_variables=None,
     )
     with pytest.raises(NoAvailableActionsError):
@@ -153,7 +263,7 @@ def test_agent_handle_empty_output(html_document: HTML) -> None:
         starting_variables=[html_document],
         outputs=None,
     )
-    assert agent.outputs == OrderedDict()
+    assert agent.outputs == OrderedDict({"result": Any})
 
 
 def test_agent_handle_output_empty_list(html_document: HTML) -> None:
@@ -164,8 +274,7 @@ def test_agent_handle_output_empty_list(html_document: HTML) -> None:
         outputs=[],
     )
     _ = agent._initialize_run()
-    assert agent.outputs == OrderedDict()
-    assert agent.available_actions == [html_find_all]
+    assert agent.outputs == OrderedDict({"result": Any})
     assert agent.unavailable_actions == [get_attributes_from_list]
 
 
@@ -186,7 +295,7 @@ def test_agent_handle_output_list(html_document: HTML) -> None:
         starting_variables=[html_document],
         outputs=[list[str]],
     )
-    assert agent.outputs == OrderedDict({"output_0": list[str]})
+    assert agent.outputs == OrderedDict({"output_list_0": list[str]})
 
 
 @final
@@ -270,8 +379,8 @@ def test_detect_user_provided_vars_with_n(html_document: HTML) -> None:
         },
     )
     _ = agent._initialize_run()
-    assert agent.state.vars_type_counter["html"] == 0
-    assert agent.state.vars_type_counter["htmldoc"] == thirty_two
+    assert agent.state.vars_fallback_counter["html"] == 0
+    assert agent.state.vars_fallback_counter["htmldoc"] == thirty_two
 
 
 def test_repr_at_step(html_document: HTML) -> None:
@@ -354,16 +463,43 @@ class ActionTestPandas(Action):
         return new_df
 
 
-def test_agent_non_recipe_action() -> None:
+def test_agent_one_input_one_output(html_document: HTML) -> None:
+    agent = Agent(
+        task="Get all the links from the page",
+        actions=[html_find_all],
+        starting_variables=[html_document],
+        outputs=HTML,
+    )
+    _ = agent._initialize_run()
+    assert agent.variables == OrderedDict(
+        [("html_0", AgentVariable("html_0", html_document, imported=True))]
+    )
+    assert agent.outputs == OrderedDict([("output_html_0", HTML)])
+
+
+def test_agent_non_recipe_action(caplog: pytest.LogCaptureFixture) -> None:
     """Test a non-recipe action is handled correctly."""
     offending_action = ActionTestPandas(direct_execute=False)
     df = pd.DataFrame({"a": [1, 2, 3], "b": [4, 5, 6]})
     _ = offending_action(new_df=df)  # pyright: ignore[reportAny]
-    agent = Agent(
-        task="Get all the links from the page",
-        actions=[offending_action, simple_callable],
-        starting_variables=None,
+
+    # Check that the warning is printed
+    with caplog.at_level(logging.WARNING):
+        agent = Agent(
+            task="Get all the links from the page",
+            actions=[offending_action, simple_callable],
+            starting_variables=None,
+        )
+    assert (
+        "You can run the agent, but you will NOT be able to write a recipe"
+        in caplog.records[-1].msg
     )
+    assert "ActionTestPandas (1st in your list)" in caplog.records[-1].msg
+    assert (
+        "Some of its attributes have changed, and these"
+        " new attributes are not JSON serializable."
+    ) in caplog.records[-1].msg
+
     _ = agent._initialize_run()
     assert agent.variables == OrderedDict()
     assert agent.actions[0]._recipe_retrievable is False
@@ -373,7 +509,9 @@ def test_agent_non_recipe_action() -> None:
     )
 
 
-def test_agent_non_recipe_action_locals() -> None:
+def test_agent_non_recipe_action_locals(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
     """Test a non-recipe action is handled correctly."""
 
     def offending_action(  # pragma: no cover
@@ -381,11 +519,33 @@ def test_agent_non_recipe_action_locals() -> None:
     ) -> None:
         pass
 
-    agent = Agent(
-        task="Get all the links from the page",
-        actions=[offending_action, simple_callable],
-        starting_variables=None,
+    # Check that the warning is printed
+    with caplog.at_level(logging.WARNING):
+        agent = Agent(
+            task="Get all the links from the page",
+            actions=[offending_action, simple_callable],
+            starting_variables=None,
+        )
+    assert (
+        "Parameter x was not found in the docstring." in caplog.records[-4].msg
     )
+    assert (
+        "Parameter arg0 was not found in the docstring."
+        in caplog.records[-3].msg
+    )
+    assert (
+        "Parameter arg1 was not found in the docstring."
+        in caplog.records[-2].msg
+    )
+    assert (
+        "You can run the agent, but you will NOT be able to write a recipe"
+        in caplog.records[-1].msg
+    )
+    assert (
+        "test_agent_non_recipe_action_locals.<locals>.offending_action"
+    ) in caplog.records[-1].msg
+    assert ("It is within the locals of a function.") in caplog.records[-1].msg
+
     _ = agent._initialize_run()
     assert agent.variables == OrderedDict()
     assert agent.actions[0]._recipe_retrievable is False
@@ -434,3 +594,321 @@ def test_agent_custom_model() -> None:
     _ = agent._initialize_run()
     assert agent.variables == OrderedDict()
     assert agent.model.name == "gpt-4.5-turbo"
+
+
+def test_agent_last_run_with_no_run() -> None:
+    agent = Agent(
+        task="Get all the links from the page",
+        actions=[add_two_numbers_and_two_as_well],
+        starting_variables=None,
+    )
+    with pytest.raises(
+        AttributeError,
+        match=(
+            r"You have not run the agent yet\. Please run "
+            "the agent before accessing the last run."
+        ),
+    ):
+        _ = agent.last_run
+
+    with pytest.raises(
+        AttributeError,
+        match=(
+            r"You have not run the agent yet\. Please run "
+            r"the agent before accessing the last run\."
+        ),
+    ):
+        _ = agent.current_prompt
+
+
+def test_agent_set_actions_while_running() -> None:
+    agent = Agent(
+        task="Get all the links from the page",
+        actions=[add_two_numbers_and_two_as_well],
+        starting_variables=None,
+    )
+    agent.running = True
+    with pytest.raises(
+        AttributeError,
+        match=(
+            r"You cannot change the actions while the agent is running\. "
+            "Please wait for the agent to finish running before changing "
+            r"the actions\."
+        ),
+    ):
+        agent.actions = [add_two_numbers_and_two_as_well]
+
+
+def test_agent_pass_inputs_to_initialize_run(
+    html_document: HTML,
+) -> None:
+    agent = Agent(
+        task="Get all the links from the page",
+        actions=[html_find_all, get_attributes_from_list],
+        inputs={"htmldoc": HTML},
+        outputs={"links": list[str]},
+    )
+    _ = agent._initialize_run(htmldoc=html_document)
+    assert agent.variables == OrderedDict(
+        [("htmldoc", AgentVariable("htmldoc", html_document, imported=True))]
+    )
+
+
+def test_agent_pass_inputs_list_to_initialize_run(
+    html_document: HTML,
+) -> None:
+    agent = Agent(
+        task="Get all the links from the page",
+        actions=[html_find_all, get_attributes_from_list],
+        inputs=[HTML],
+        outputs={"links": list[str]},
+    )
+    _ = agent._initialize_run(html_document)
+    assert agent.variables == OrderedDict(
+        [("html_0", AgentVariable("html_0", html_document, imported=True))]
+    )
+
+
+def test_agent_pass_wrong_size_inputs_list_to_initialize_run(
+    html_document: HTML,
+) -> None:
+    agent = Agent(
+        task="Get all the links from the page",
+        actions=[html_find_all, get_attributes_from_list],
+        inputs=[HTML],
+        outputs={"links": list[str]},
+    )
+    with pytest.raises(
+        ValueError,
+        match=(r"zip\(\) argument 2 is longer"),
+    ):
+        _ = agent._initialize_run(html_document, html_document)
+
+
+def test_agent_pass_inputs_to_agent_that_doesnt_accept_them(
+    html_document: HTML,
+) -> None:
+    agent = Agent(
+        task="Get all the links from the page",
+        actions=[html_find_all, get_attributes_from_list],
+        outputs={"links": list[str]},
+    )
+    with pytest.raises(
+        WrongArgsToAgentRunError,
+        match=("You provided inputs, but the agent does not expect"),
+    ):
+        _ = agent._initialize_run(htmldoc=html_document)
+
+
+def test_agent_more_than_one_input_passed_to_initialize_run(
+    html_document: HTML,
+) -> None:
+    agent = Agent(
+        task="Get all the links from the page",
+        actions=[html_find_all, get_attributes_from_list],
+        inputs=HTML,
+        outputs={"links": list[str]},
+    )
+    with pytest.raises(
+        WrongArgsToAgentRunError,
+        match=("You provided more than one input, but the agent "),
+    ):
+        _ = agent._initialize_run(html_document, html_document)
+
+
+def test_agent_singleton_inputs_no_args_passed() -> None:
+    agent = Agent(
+        task="Get all the links from the page",
+        actions=[html_find_all, get_attributes_from_list],
+        inputs=HTML,
+        outputs={"links": list[str]},
+    )
+    with pytest.raises(
+        WrongArgsToAgentRunError,
+        match=(
+            r"You provided no inputs, but the agent expects one input\. "
+            r"Please provide the input\."
+        ),
+    ):
+        _ = agent._initialize_run()
+
+
+def test_agent_singleton_input(
+    html_document: HTML,
+) -> None:
+    agent = Agent(
+        task="Get all the links from the page",
+        actions=[html_find_all, get_attributes_from_list],
+        inputs=HTML,
+        outputs={"links": list[str]},
+    )
+    _ = agent._initialize_run(html_document)
+    assert agent.variables == OrderedDict(
+        [("html_0", AgentVariable("html_0", html_document, imported=True))]
+    )
+
+
+def test_agent_singleton_inputs_and_keyword_arguments(
+    html_document: HTML,
+) -> None:
+    agent = Agent(
+        task="Get all the links from the page",
+        actions=[html_find_all, get_attributes_from_list],
+        inputs=HTML,
+        outputs={"links": list[str]},
+    )
+    # This works
+    _ = agent._initialize_run(html_0=html_document)
+
+    # This fails
+    with pytest.raises(
+        WrongArgsToAgentRunError,
+        match=(
+            "Your agent expects one input, "
+            r"whose auto-generated name is html_0\."
+            "\n"
+            "You provided an input with name"
+            r" html_1\."
+            "\n"
+            "Please provide the input with the correct name,"
+            r" or just pass the input without the keyword\."
+        ),
+    ):
+        _ = agent._initialize_run(html_1=html_document)
+
+
+def test_agent_list_inputs_and_keyword_arguments(
+    html_document: HTML,
+) -> None:
+    agent = Agent(
+        task="Get all the links from the page",
+        actions=[html_find_all, get_attributes_from_list],
+        inputs=[HTML],
+        outputs={"links": list[str]},
+    )
+    with pytest.raises(
+        WrongArgsToAgentRunError,
+        match=(
+            "You provided keyword arguments, but the agent expects "
+            r"a list of inputs\. Please provide the inputs as a list\."
+        ),
+    ):
+        _ = agent._initialize_run(html_1=html_document)
+
+
+def test_agent_wrong_keyword_inputs(
+    html_document: HTML,
+) -> None:
+    agent = Agent(
+        task="Get all the links from the page",
+        actions=[html_find_all, get_attributes_from_list],
+        inputs={"htmldoc": HTML, "html_1": HTML},
+        outputs={"links": list[str]},
+    )
+    with pytest.raises(
+        WrongArgsToAgentRunError,
+        match=(
+            "The inputs you provided do not match the expected "
+            "inputs. Please provide the inputs with the"
+            r" correct names\."
+            "\n"
+            r"Expected inputs: \['htmldoc', 'html_1'\]"
+            "\n"
+            r"Provided inputs: \['html_0'\]"
+        ),
+    ):
+        _ = agent._initialize_run(html_0=html_document)
+
+
+def test_agent_changes_actions_while_running() -> None:
+    agent = Agent(
+        task="Get all the links from the page",
+        actions=[add_two_numbers_and_two_as_well],
+        starting_variables=None,
+    )
+    agent.running = True
+    with pytest.raises(
+        AttributeError,
+        match=(
+            r"You cannot change the actions while the agent is running\. "
+            "Please wait for the agent to finish running before changing "
+            r"the actions\."
+        ),
+    ):
+        agent.actions = [*agent.actions, simple_callable]  # type: ignore[list-item]
+
+
+def test_agent_changes_actions_not_while_running() -> None:
+    agent = Agent(
+        task="Get all the links from the page",
+        actions=[add_two_numbers_and_two_as_well],
+        starting_variables=None,
+    )
+    agent.running = False
+    old_actions = [*agent.actions]
+    agent.actions = [*agent.actions, simple_callable]  # type: ignore[list-item]
+    assert len(agent.actions) == len(old_actions) + 1
+    _ = agent._initialize_run()
+    assert len(agent.available_actions) == len(old_actions) + 1
+
+
+def test_agent_changes_outputs_while_running() -> None:
+    agent = Agent(
+        task="Get all the links from the page",
+        actions=[add_two_numbers_and_two_as_well],
+        starting_variables=None,
+    )
+    agent.running = True
+    with pytest.raises(
+        AttributeError,
+        match=(
+            r"You cannot change the outputs while the agent is running\. "
+            r"Please wait for the agent to finish running before changing "
+            r"the outputs\."
+        ),
+    ):
+        agent.outputs = {"output": int}  # type: ignore[assignment] # pyright: ignore[reportAttributeAccessIssue]
+
+
+def test_agent_changes_outputs_not_while_running() -> None:
+    agent = Agent(
+        task="Get all the links from the page",
+        actions=[add_two_numbers_and_two_as_well],
+        starting_variables=None,
+    )
+    agent.running = False
+    old_outputs = agent.outputs
+    agent.outputs = {"output": int}  # type: ignore[assignment] # pyright: ignore[reportAttributeAccessIssue]
+    assert agent.outputs != old_outputs
+    assert agent.outputs == {"output": int}
+
+
+def test_agent_none_predefined_inputs() -> None:
+    agent = Agent(
+        task="Get all the links from the page",
+        actions=[add_two_numbers_and_two_as_well],
+        starting_variables=None,
+    )
+    assert agent.task.inputs_are_predefined is False
+    assert agent.task.predefined_inputs is None
+
+
+def test_agent_some_predefined_inputs_and_switch_to_none() -> None:
+    agent = Agent(
+        task="Get all the links from the page",
+        actions=[add_two_numbers_and_two_as_well],
+        starting_variables=[2],
+    )
+    assert agent.task.inputs_are_predefined is True
+    assert agent.task.predefined_inputs == OrderedDict(
+        {"int_0": AgentVariable("int_0", 2, imported=True)}
+    )
+    agent.task.predefined_inputs = None
+    with pytest.raises(
+        ValueError,
+        match=(
+            r"You provided predefined inputs, but they are None\. "
+            r"This is a bug\. Please report it\."
+        ),
+    ):
+        _ = agent._initialize_run()

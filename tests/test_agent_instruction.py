@@ -25,8 +25,8 @@ def test_agent_instruction_python_call() -> None:
             "arg1": '"hello"',
         },
         results=[
-            ("int", "result0"),
-            ("pd.DataFrame", "result1"),
+            ("result0", "int"),
+            ("result1", "pd.DataFrame"),
         ],
     )
     assert instruction.print_as_python_call() == (
@@ -43,8 +43,8 @@ def test_agent_step_python_call() -> None:
             "arg1": '"hello"',
         },
         results=[
-            ("int", "result10"),
-            ("pd.DataFrame", "result11"),
+            ("result10", "int"),
+            ("result11", "pd.DataFrame"),
         ],
     )
     instruction2 = AgentInstruction(
@@ -54,8 +54,8 @@ def test_agent_step_python_call() -> None:
             "arg1": "var_name",
         },
         results=[
-            ("int", "result20"),
-            ("pd.DataFrame", "result21"),
+            ("result20", "int"),
+            ("result21", "pd.DataFrame"),
         ],
     )
     step = AgentStateStep(
@@ -103,6 +103,7 @@ def test_agent_add_result(simplest_agent: Agent) -> None:
 def test_agent_add_instruction(simplest_agent: Agent) -> None:
     agent = simplest_agent
     _ = agent._initialize_run()
+    agent.last_run.increment_step()
     agent.state.add_instruction(
         action_name="simple_callable",
         params={
@@ -110,8 +111,8 @@ def test_agent_add_instruction(simplest_agent: Agent) -> None:
             "arg1": '"hello"',
         },
         rets=[
-            ("int", "result0"),
-            ("str", "result1"),
+            ("result0", "int"),
+            ("result1", "str"),
         ],
     )
     assert agent.state.steps[0].instructions[0].action_name == "import"
@@ -127,8 +128,8 @@ def test_agent_add_instruction(simplest_agent: Agent) -> None:
             "arg1": "False",
         },
         rets=[
-            ("int", "result0"),
-            ("str", "result1"),
+            ("result0", "int"),
+            ("result1", "str"),
         ],
     )
     assert (

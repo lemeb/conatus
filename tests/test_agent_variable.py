@@ -96,3 +96,12 @@ def test_fail_outputs_ctus_reserved() -> None:
             in_or_outputs={"terminate": list[str]},
             kind_of_in_outputs="output_types",
         )
+
+
+def test_normalize_type_str() -> None:
+    assert (
+        AgentVariable._convert_type_str_to_potential_var_name(
+            "Annotated[str, int]"
+        )
+        == "Annotated_str__int_"
+    )
