@@ -626,6 +626,11 @@ class BaseAgent(ABC):
 
 
 R = TypeVar("R", bound=BaseGenericAgentRun[AgentRuntime])
+"""Type variable for the agent run class.
+
+This variable is used by
+[`BaseGenericAgent`][conatus.agents.base.BaseGenericAgent].
+"""
 
 
 class BaseGenericAgent(BaseAgent, Generic[R]):
