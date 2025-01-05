@@ -4,6 +4,9 @@ strict: true
 
 theme:
   name: material
+  font:
+    text: Funnel Sans
+    code: Geist Mono
   palette:
     scheme: slate
   features:
