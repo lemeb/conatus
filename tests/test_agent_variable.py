@@ -80,7 +80,7 @@ def test_fail_inputs_python_built_in() -> None:
             "overrides a Python built-in name"
         ),
     ):
-        AgentState.process_unstructured_inputs_or_outputs(
+        _ = AgentState.process_unstructured_inputs_or_outputs(
             in_or_outputs={"list": list[str]},
             kind_of_in_outputs="input_types",
         )
@@ -94,7 +94,7 @@ def test_fail_outputs_ctus_reserved() -> None:
             "overrides a Conatus reserved name"
         ),
     ):
-        AgentState.process_unstructured_inputs_or_outputs(
+        _ = AgentState.process_unstructured_inputs_or_outputs(
             in_or_outputs={"terminate": list[str]},
             kind_of_in_outputs="output_types",
         )
