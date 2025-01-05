@@ -222,7 +222,7 @@ class AIInterface(ArbitraryBaseModel):
             The response from the AI.
         """
         messages, response = self.model.call_one_step(
-            self.prompt, self.format_schemas_for_openai_tools()
+            self.prompt, [s[1] for s in self.openai_schemas.values()]
         )
         self.raw_response = response
         tool_calls = self.retrieve_tool_calls(response)
