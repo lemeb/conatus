@@ -12,7 +12,7 @@ from pydantic.main import create_model
 
 from conatus.actions.action import Action
 from conatus.actions.utils.type_hint_handling import ParamType
-from conatus.agents.runs.config import RunConfig
+from conatus.agents.config import RunConfig
 from conatus.agents.state import (
     AgentState,
     AgentVariable,

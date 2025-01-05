@@ -1,5 +1,6 @@
 """`Action` class."""
 # pyright: reportPrivateUsage=false, reportUninitializedInstanceVariable=false
+# pyright: reportExplicitAny=false
 #
 # GENERAL NOTES:
 #
@@ -269,8 +270,8 @@ class ActionBlueprint(type):
     @staticmethod
     def identify_action_function(
         name: str,
-        namespace: dict[str, Any],  # pyright: ignore[reportExplicitAny]
-    ) -> Callable[..., Any]:  # pyright: ignore[reportExplicitAny]
+        namespace: dict[str, Any],
+    ) -> Callable[..., Any]:
         """Identify the action function in the class namespace.
 
         We use the `__is_action_function` attribute to identify the action
@@ -294,7 +295,7 @@ class ActionBlueprint(type):
             MultipleActionFunctionsError: If multiple action functions were
                 found in the class namespace.
         """
-        executable: Callable[..., Any] | None = None  # pyright: ignore[reportExplicitAny]
+        executable: Callable[..., Any] | None = None
 
         for value in namespace.values():  # pyright: ignore[reportAny]
             if is_action_function(value):  # pyright: ignore[reportAny]
@@ -350,7 +351,7 @@ class ActionBlueprint(type):
         cls,
         name: str,
         bases: tuple[type, ...],
-        namespace: dict[str, Any],  # pyright: ignore[reportExplicitAny]
+        namespace: dict[str, Any],
     ) -> type:
         """Create a new Action class or subclass.
 
@@ -620,7 +621,7 @@ class Action(
     _changes: dict[str, ParamType]
     """Changes made to the action."""
 
-    _action_function: Callable[..., Any]  # pyright: ignore[reportExplicitAny]
+    _action_function: Callable[..., Any]
     _function_info: FunctionInfo
     _pydantic_models: FunctionPydanticModels
 
@@ -756,7 +757,11 @@ class Action(
         result = cls.__new__(cls, direct_execute=False)
         memo[id(self)] = result
         for k, v in self.__dict__.items():  # pyright: ignore[reportAny]
-            setattr(result, k, copy.deepcopy(v, memo))  # pyright: ignore[reportAny]
+            setattr(
+                result,
+                k,
+                copy.deepcopy(v, memo),  # pyright: ignore[reportAny]
+            )
         return result
 
     def _check_params(
@@ -779,7 +784,11 @@ class Action(
         ]
         return validate_params(params, args, kwargs)
 
-    def _action_function_wrapper(self, *args: Any, **kwargs: Any) -> Any:  # noqa: ANN401 # pyright: ignore[reportAny, reportExplicitAny]
+    def _action_function_wrapper(  # pyright: ignore[reportAny]
+        self,
+        *args: Any,  # pyright: ignore[reportAny] # noqa: ANN401
+        **kwargs: Any,  # pyright: ignore[reportAny] # noqa: ANN401
+    ) -> Any:  # noqa: ANN401
         """Wrapper for the action function.
 
         This wrapper is used to call the action function, and optionally
@@ -795,9 +804,14 @@ class Action(
         Raises:
             ActionParamValidationError: If the parameters are not valid.
         """
-        input_args_for_pydantic = self._check_params(*args, **kwargs)  # pyright: ignore[reportAny]
+        input_args_for_pydantic = self._check_params(
+            *args,  # pyright: ignore[reportAny]
+            **kwargs,  # pyright: ignore[reportAny]
+        )
         try:
-            _ = self._pydantic_models.input_model(**input_args_for_pydantic)  # pyright: ignore[reportAny]
+            _ = self._pydantic_models.input_model(  # pyright: ignore[reportAny]
+                **input_args_for_pydantic
+            )
         except ValidationError as e:
             msg = "Pydantic rejected the input arguments."
             msg += " The arguments are correctly passed, but the values"
@@ -811,32 +825,32 @@ class Action(
     @overload
     def __new__(
         cls,
-        *args: Any,  # noqa: ANN401 # pyright: ignore[reportExplicitAny, reportAny]
+        *args: Any,  # noqa: ANN401 # pyright: ignore[reportAny]
         direct_execute: Literal[False],
-        **kwargs: Any,  # noqa: ANN401 # pyright: ignore[reportExplicitAny, reportAny]
+        **kwargs: Any,  # noqa: ANN401 # pyright: ignore[reportAny]
     ) -> Self: ...
 
     @overload
     def __new__(  # pyright: ignore[reportAny]
         cls,
-        *args: Any,  # noqa: ANN401 # pyright: ignore[reportExplicitAny, reportAny]
+        *args: Any,  # noqa: ANN401 # pyright: ignore[reportAny]
         direct_execute: Literal[True],
-        **kwargs: Any,  # noqa: ANN401 # pyright: ignore[reportExplicitAny, reportAny]
-    ) -> Any: ...  # noqa: ANN401 # pyright: ignore[reportExplicitAny]
+        **kwargs: Any,  # noqa: ANN401 # pyright: ignore[reportAny]
+    ) -> Any: ...  # noqa: ANN401
 
     @overload
     def __new__(  # pyright: ignore[reportAny]
         cls,
-        *args: Any,  # noqa: ANN401 # pyright: ignore[reportExplicitAny, reportAny]
-        **kwargs: Any,  # noqa: ANN401 # pyright: ignore[reportExplicitAny, reportAny]
-    ) -> Any: ...  # noqa: ANN401 # pyright: ignore[reportExplicitAny]
+        *args: Any,  # noqa: ANN401 # pyright: ignore[reportAny]
+        **kwargs: Any,  # noqa: ANN401 # pyright: ignore[reportAny]
+    ) -> Any: ...  # noqa: ANN401
 
     def __new__(  # type: ignore[misc]
         cls,
-        *args: Any,  # pyright: ignore[reportExplicitAny, reportAny]
+        *args: Any,  # pyright: ignore[reportAny]
         direct_execute: bool = True,
-        **kwargs: Any,  # pyright: ignore[reportExplicitAny, reportAny]
-    ) -> Any | Self:  # pyright: ignore[reportExplicitAny]
+        **kwargs: Any,  # pyright: ignore[reportAny]
+    ) -> Any | Self:
         """Create a new Action instance.
 
         This method is called when a new instance of an `Action` class is
@@ -862,7 +876,7 @@ class Action(
             return cls._action_function_wrapper(instance, *args, **kwargs)  # pyright: ignore[reportAny]
         return instance
 
-    def __call__(self, *args: Any, **kwargs: Any) -> Any:  # noqa: ANN401 # pyright: ignore[reportExplicitAny, reportAny]
+    def __call__(self, *args: Any, **kwargs: Any) -> Any:  # noqa: ANN401 # pyright: ignore[reportAny]
         """Call the action function.
 
         This is a convenience method that allows you to call the action
@@ -902,7 +916,7 @@ class Action(
             self._changes[name] = value
         super().__setattr__(name, value)
 
-    def execute(self, *args: Any, **kwargs: Any) -> Any:  # noqa: ANN401 # pyright: ignore[reportExplicitAny, reportAny]
+    def execute(self, *args: Any, **kwargs: Any) -> Any:  # noqa: ANN401 # pyright: ignore[reportAny]
         """Explicit execution of the action function.
 
         This is useful if you've created an instance of an `Action` class with
@@ -953,10 +967,10 @@ class Action(
     @name.setter
     def name(self, value: str) -> None:
         check_name_is_not_reserved(value, kind="action")
-        self._name = value
+        self._name: str = value
         # Regenerate the Pydantic models
         self._function_info.fn_name = value
-        self.always_available, self.always_available_reason = (
+        self.always_available, self.discriminator_keys = (
             determine_always_available(self._function_info)
         )
         self._pydantic_models = generate_pydantic_models(self._function_info)
@@ -1169,8 +1183,8 @@ class TypedAction(Action, Generic[Ps, R]):
 
     def __new__(  # type: ignore[misc]
         cls: type[Self],
-        *args: Any,  # pyright: ignore[reportExplicitAny, reportAny]
-        **kwargs: Any,  # pyright: ignore[reportExplicitAny, reportAny]
+        *args: Any,  # pyright: ignore[reportAny]
+        **kwargs: Any,  # pyright: ignore[reportAny]
     ) -> R | Self:
         """Create a new TypedAction instance.
 
@@ -1579,7 +1593,10 @@ def _privileged_action(  # pyright: ignore[reportUnusedFunction]
             desc=desc,
             suppress_strict_mode_warning=suppress_strict_mode_warning,
         )
-        return wrapper(func, _privileged=True)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue, reportUnknownVariableType]
+        return wrapper(
+            func,
+            _privileged=True,  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue, reportUnknownVariableType]
+        )
 
     if func:
         return privileged_action_wrapper(func)

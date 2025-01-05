@@ -4,8 +4,8 @@ from collections import Counter, OrderedDict
 from typing import Literal, cast
 
 from conatus.actions.utils.type_hint_handling import ParamType, TypeOfType
+from conatus.agents.config import RunConfig
 from conatus.agents.print import llm_repr
-from conatus.agents.runs.config import RunConfig
 from conatus.utils.common_types import ArbitraryBaseModel, JSONType
 from conatus.utils.errors import InvalidStepNumberError
 

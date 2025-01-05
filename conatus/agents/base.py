@@ -76,11 +76,13 @@ The `BaseAgent` class provides the following niceties:
 * The [`write_last_run`][conatus.agents.base.BaseAgent.write_last_run]
   method is provided to the user to write the last run to a file.
 * The
-  [`extract_starting_variables`][conatus.agents.base.BaseAgent.extract_starting_variables]
+  [`extract_starting_variables`][
+  conatus.agents.base.BaseAgent.extract_starting_variables]
   method is provided to the user to extract the starting variables from the
   inputs or the predefined inputs. It returns a dictionary of starting
   variables. You can also use the
-  [`AgentState.process_unstructured_inputs_or_outputs`][conatus.agents.state.AgentState.process_unstructured_inputs_or_outputs]
+  [`AgentState.process_unstructured_inputs_or_outputs`][
+  conatus.agents.state.AgentState.process_unstructured_inputs_or_outputs]
   method to transform them into a dictionary of
   [`AgentVariable`][conatus.agents.state.AgentVariable] instances, but that
   is not necessary, since the default implementation of
@@ -91,22 +93,22 @@ The `BaseAgent` class provides the following niceties:
 from abc import ABC, abstractmethod
 from collections import OrderedDict
 from collections.abc import Callable
-from typing import Generic, TypeVar, cast
+from typing import Generic, TypeVar, cast, override
 
 from conatus.actions.action import Action, ActionBlueprint, action
 from conatus.actions.preloaded.standard_actions import terminate
 from conatus.actions.utils.type_hint_handling import ParamType, TypeOfType
+from conatus.agents.config import RunConfig
 from conatus.agents.models.common import get_model
 from conatus.agents.models.open_ai import OpenAIModel
 from conatus.agents.runs.base import (
     BaseAgentRun,
     BaseGenericAgentRun,
-    RunConfig,
 )
 from conatus.agents.runtime import AgentRuntime
 from conatus.agents.state import AgentState
 from conatus.agents.task import AgentTask
-from conatus.agents.types import ExpectedInputType, ExpectedOutputType
+from conatus.agents.types_ import ExpectedInputType, ExpectedOutputType
 from conatus.utils.errors import (
     EmptyActionListError,
     WrongArgsToAgentRunError,
@@ -131,7 +133,7 @@ class BaseAgent(ABC):
 
     # RUNS AND RUN CONFIGURATION
 
-    run_cls: type[BaseAgentRun] = BaseAgentRun
+    run_cls: type[BaseAgentRun]
     """The class to use for the runs of the agent."""
 
     runs: list[BaseAgentRun]
@@ -337,23 +339,17 @@ class BaseAgent(ABC):
             if not self.task.inputs_are_predefined
             else self.task.predefined_inputs
         )
-        if starting_variables is None:
-            msg = (
-                "You provided predefined inputs, but they are None. "
-                "This is a bug. Please report it."
-            )
-            raise ValueError(msg)
 
         new_run = self.run_cls(
-            starting_variables=starting_variables,
+            starting_variables=starting_variables or {},
             task=self.task,
             config=self.run_config,
         )
-        new_run.run()
+        run_result = new_run.run()
         if write:
             new_run.write()
 
-        return new_run.result
+        return run_result.raw_result
 
     def __call__(
         self, *args: ParamType, write: bool | None = None, **kwargs: ParamType
@@ -410,7 +406,10 @@ class BaseAgent(ABC):
         return self.task.actions
 
     @actions.setter
-    def actions(self, actions: list[RawAction]) -> None:  # pyright: ignore[reportPropertyTypeMismatch]
+    def actions(
+        self,
+        actions: list[RawAction],  # pyright: ignore[reportPropertyTypeMismatch]
+    ) -> None:
         """Set the actions available to the agent to perform the task.
 
         Args:
@@ -510,7 +509,8 @@ class BaseAgent(ABC):
         """Extract the singleton inputs from the arguments passed Agent.run.
 
         See the documentation of
-        [`Agent.extract_starting_variables`][conatus.agents.default.Agent.extract_starting_variables]
+        [`Agent.extract_starting_variables`][
+        conatus.agents.default.Agent.extract_starting_variables]
         for more information.
 
         Args:
@@ -633,7 +633,7 @@ This variable is used by
 """
 
 
-class BaseGenericAgent(BaseAgent, Generic[R]):
+class BaseGenericAgent(BaseAgent, ABC, Generic[R]):
     """Base agent class with a generic run class.
 
     This is a convenience class to make type-checkers happy, but it is
@@ -645,10 +645,7 @@ class BaseGenericAgent(BaseAgent, Generic[R]):
     """The class to use for the runs of the agent."""
 
     @property
+    @override
     def last_run(self) -> R:
-        """The last run.
-
-        Raises:
-            AttributeError: If the agent has not run yet.
-        """
-        return cast(R, super().last_run)
+        """The last run."""
+        return cast("R", super().last_run)

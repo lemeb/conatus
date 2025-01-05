@@ -14,7 +14,7 @@ from conatus.utils.printshop import print_body
 class Print(Action):
     """Print a message."""
 
-    _privileged = True
+    _privileged: bool = True
 
     @Action.function
     def limited_print(self, obj: ParamType, offset: int = 0) -> str:

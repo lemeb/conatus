@@ -36,7 +36,7 @@ agent = Agent(
 """
 
 from collections.abc import Callable
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, override
 
 from conatus.actions.action import Action, ActionBlueprint
 from conatus.actions.utils.type_hint_handling import ParamType, TypeOfType
@@ -285,6 +285,7 @@ class Agent(BaseGenericAgent[AgentRun]):
         self.runs.append(new_run)
         return new_run
 
+    @override
     def run(
         self, *args: ParamType, write: bool | None = None, **kwargs: ParamType
     ) -> ParamType:
@@ -302,6 +303,6 @@ class Agent(BaseGenericAgent[AgentRun]):
         self.running = True
         new_run = self._initialize_run(*args, **kwargs)
 
-        new_run.run()
+        run_result = new_run.run()
         self.running = False
-        return 0
+        return run_result.raw_result

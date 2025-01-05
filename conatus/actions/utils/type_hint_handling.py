@@ -361,7 +361,9 @@ def _is_json_serializable_type_handle_none_origin(  # noqa: PLR0911
         return True, type_hint
     # Maybe a `type` alias, which we need to unpack
     try:
-        bool_value, th = is_json_serializable_type(type_hint.__value__)  # type: ignore[attr-defined] # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownArgumentType]
+        bool_value, th = is_json_serializable_type(
+            type_hint=type_hint.__value__  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownArgumentType]
+        )
     except AttributeError:
         pass
     else:
@@ -404,7 +406,7 @@ def _is_json_serializable_type_handle_union(
         return True, (
             allowed_ths[0] if allowed_ths[0] is not NoneType else None
         )
-    return True, Union[*allowed_ths]  # pyright: ignore[reportDeprecated, reportInvalidTypeForm, reportInvalidTypeArguments]
+    return True, Union[*allowed_ths]  # pyright: ignore[reportDeprecated]
 
 
 def _is_json_serializable_type_handle_literal(
@@ -413,7 +415,7 @@ def _is_json_serializable_type_handle_literal(
     # Literals must hold values that are JSON scalars
     # If all literal values are JSON scalars, it's json-serializable
     res = list(filter(lambda val: type(val) in json_scalars, args))
-    return len(res) > 0, (Literal[*tuple(res)] if len(res) > 0 else ...)  # pyright: ignore[reportInvalidTypeForm, reportUnknownVariableType]
+    return len(res) > 0, (Literal[*tuple(res)] if len(res) > 0 else ...)
 
 
 def _is_json_serializable_type_handle_mapping(
@@ -525,9 +527,7 @@ def is_json_serializable_type(type_hint: ParamType) -> tuple[bool, ParamType]:  
 
     # NOTE: NoneType is JSON-serializable, although it's not a type hint
     # Keeping this just in case this comes up
-    if (
-        type_hint == NoneType  # pyright: ignore[reportUnnecessaryComparison]
-    ):  # pragma: no cover
+    if type_hint == NoneType:  # pragma: no cover
         return True, None
 
     # Too complex --> False
