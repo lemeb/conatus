@@ -43,7 +43,7 @@ from conatus.actions.utils.type_hint_handling import ParamType, TypeOfType
 from conatus.agents.base import BaseAgent
 from conatus.agents.models.open_ai import OpenAIModel
 from conatus.agents.prompt import Prompt
-from conatus.agents.run import AgentRun
+from conatus.agents.runs import AgentRun
 from conatus.agents.state import AgentState, AgentVariable
 
 if TYPE_CHECKING:

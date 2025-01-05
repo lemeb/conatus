@@ -20,7 +20,8 @@ the `BaseAgent` class as follows:
 * The agent can perform that task repeatedly. Each time it performs the
     task, it creates a new run. The runs are stored in the
     [`runs`][conatus.agents.base.BaseAgent.runs] attribute. Each run is an
-    implementation of the [`BaseAgentRun`][conatus.agents.run.BaseAgentRun]
+    implementation of the
+    [`BaseAgentRun`][conatus.agents.runs.base.BaseAgentRun]
     class. When the task is performed, the agent creates a new run, and
     modifies the [`running`][conatus.agents.base.BaseAgent.running]
     attribute to `True`. When the run is finished, the agent modifies the
@@ -35,11 +36,11 @@ the `BaseAgent` class as follows:
 
 And that's it! This is the contract of the `BaseAgent` class.
 
-## Customization via [`BaseAgentRun`][conatus.agents.run.BaseAgentRun]
+## Customization via [`BaseAgentRun`][conatus.agents.runs.base.BaseAgentRun]
 
 Note that a
 lot of the customization of the agent is done through your choice of the
-[`BaseAgentRun`][conatus.agents.run.BaseAgentRun] class, and how that
+[`BaseAgentRun`][conatus.agents.runs.base.BaseAgentRun] class, and how that
 is implemented.
 
 In fact, in practice, your [`BaseAgent`][conatus.agents.base.BaseAgent]
@@ -81,7 +82,7 @@ from conatus.actions.action import Action, ActionBlueprint, action
 from conatus.actions.preloaded.standard_actions import terminate
 from conatus.actions.utils.type_hint_handling import ParamType, TypeOfType
 from conatus.agents.models.open_ai import DEFAULT_OPENAI_MODEL, OpenAIModel
-from conatus.agents.run import AgentRun
+from conatus.agents.runs.base import BaseAgentRun
 from conatus.agents.state import AgentState
 from conatus.agents.task import AgentTask
 from conatus.agents.types import ExpectedInputType, ExpectedOutputType
@@ -109,10 +110,10 @@ class BaseAgent(ABC):
 
     # RUNS AND RUN CONFIGURATION
 
-    run_cls: type[AgentRun] = AgentRun
+    run_cls: type[BaseAgentRun] = BaseAgentRun
     """The class to use for the runs of the agent."""
 
-    runs: list[AgentRun]
+    runs: list[BaseAgentRun]
     """The runs of the agent.
 
     The list is ordered from the first run to the last run.
@@ -323,7 +324,7 @@ class BaseAgent(ABC):
         """
 
     @property
-    def last_run(self) -> AgentRun:
+    def last_run(self) -> BaseAgentRun:
         """The last run.
 
         Raises:
