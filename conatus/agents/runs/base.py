@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import Generic, TypeVar, override
 
 from conatus.actions.utils.type_hint_handling import ParamType
+from conatus.agents.ai_interface import AIInterface
 from conatus.agents.runs.config import RunConfig
 from conatus.agents.runtime import AgentRuntime
 from conatus.agents.state import (
@@ -61,10 +62,94 @@ class BaseAgentRun(ABC):
       class. The task is basically a user prompt, a list of actions, and the
       expected inputs and outputs of the task.
 
+    * The agent needs to implement a
+      [`run`][conatus.agents.runs.base.BaseAgentRun.run]
+      method that performs the task and returns a
+      [`RunResult`][conatus.agents.runs.base.RunResult]
+      instance, which contains the raw result of the run and the recipe of the
+      run.
+
+    * The agent needs to implement a
+      [`write`][conatus.agents.runs.base.BaseAgentRun.write]
+      method that writes the result of the run to a file. In general, you
+      will want to use the
+      [`writer`][conatus.agents.runs.base.BaseAgentRun.writer]
+      attribute to write the result of the run to a file.
+
+    # Implementing `BaseAgentRun` in practice
+
+    At its most basic level, what's above is all you need to implement.
+    The [`BaseAgentRun`][conatus.agents.runs.base.BaseAgentRun] class is
+    theoretically agnostic about how you implement the `run` method.
+
+    In practice, however, you might want to architect your agent run class
+    as follows:
+
+    * The agent run has access to a
+      [`runtime`][conatus.agents.runs.base.BaseAgentRun.runtime]
+      attribute, which is an instance of the
+      [`AgentRuntime`][conatus.agents.runtime.AgentRuntime]
+      class.
+
+    * The agent run has also access to a
+      [`ai_interfaces`][conatus.agents.runs.base.BaseAgentRun.ai_interfaces]
+      attribute, which is a dictionary of
+      [`AIInterface`][conatus.agents.ai_interface.AIInterface]
+      instances.
+
+    In the default implementations of
+    [`BaseAgentRun`][conatus.agents.runs.base.BaseAgentRun],
+    the class is essentially a coordinator between the runtime and the AI
+    interfaces:
+
+    * The AI interfaces are used to interact with the LLMs, which returns
+      instructions to execute.
+    * The runtime can then execute the instructions.
+    * At the end of the run, the runtime can return the result of the run,
+      as well as the ledger of instructions executed, which is then used to
+      create the recipe of the run.
+
+    This is illustrated in the following diagram:
+    [![Agent architecture](../../NarrativeSlides/NarrativeSlides.035.jpeg)
+    ](../../NarrativeSlides/NarrativeSlides.035.jpeg)
+
+
+    # Using generic types
+
+    The [`BaseAgentRun`][conatus.agents.runs.base.BaseAgentRun] class is
+    covariant, meaning that the run class can be any subclass of
+    [`AgentRuntime`][conatus.agents.runtime.AgentRuntime]. If you need to
+    implement a subclass of
+    [`BaseAgentRun`][conatus.agents.runs.base.BaseAgentRun]
+    that is generic, you can use the
+    [`BaseGenericAgentRun`][conatus.agents.runs.base.BaseGenericAgentRun] class.
+    This is not necessary, but it's useful if you rely heavily on type-checkers.
     """
+
+    # TASK
 
     task: AgentTask
     """The task of the agent."""
+
+    # RUN CONFIGURATION
+
+    run_config: RunConfig
+    """The configuration of the runs of the agent."""
+
+    # RUNTIME
+
+    runtime_cls: type[AgentRuntime]
+    """The class to use for the runtime of the agent."""
+
+    runtime: AgentRuntime
+    """The runtime of the agent."""
+
+    # RUN RESULT
+
+    run_result: RunResult | None = None
+    """The result of the run. Is `None` until the run is finished."""
+
+    # WRITER
 
     writer: FileWriter
     """The writer to write results (or logs) to.
@@ -73,19 +158,9 @@ class BaseAgentRun(ABC):
     support more writer types (e.g. database writers) in the future.
     """
 
-    run_config: RunConfig
-    """The configuration of the runs of the agent."""
+    # AI INTERFACES
 
-    run_result: RunResult | None = None
-    """The result of the run. Is `None` until the run is finished."""
-
-    runtime_cls: type[AgentRuntime]
-    """The class to use for the runtime of the agent."""
-
-    runtime: AgentRuntime
-    """The runtime of the agent."""
-
-    # ai_interfaces: dict[str, AIInterface] # noqa: ERA001
+    ai_interfaces: dict[str, AIInterface]
     """The AI interfaces of the agent.
 
     In the case of a multi-agent system, this dictionary will contain the AI
