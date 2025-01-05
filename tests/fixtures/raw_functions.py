@@ -2113,7 +2113,7 @@ action3_function_info: OrderedDict[
 )
 
 action3_as_cls_method_function_info = copy.deepcopy(action3_function_info)
-action3_as_cls_method_function_info[
+action3_as_cls_method_function_info[  # type: ignore[union-attr]
     "function_info"
 ].fn_name = "ActionTest3-add_record_and_return_average"
 
