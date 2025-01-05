@@ -16,7 +16,7 @@ from conatus.actions.preloaded.html_actions import (
     html_find_all,
 )
 from conatus.actions.preloaded.html_helpers import HTML
-from conatus.agents.agent import Agent
+from conatus.agents import Agent
 from conatus.agents.models.open_ai import OpenAIModel
 from conatus.agents.print import LLMReprProvider, llm_repr
 from conatus.agents.state import AgentVariable

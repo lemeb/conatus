@@ -99,7 +99,9 @@ nav:
   - Pre-loaded actions:
     - Standard actions: api/action/preloaded/stdlib.md
     - HTML processing: api/action/preloaded/html.md
-  - Agent: api/agent.md
+  - Agent: api/agents/default.md
+  - Agent base classes (for developers):
+    - BaseAgent: api/agents/base.md
   - Agent utils: api/agent_utils.md
   - Browser: api/browser/browser.md
   - Browser internals:

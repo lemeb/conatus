@@ -1011,7 +1011,7 @@ class Action(
     ) -> str | None:
         """Generate a warning message if the action is not retrievable.
 
-        Useful when are creating an [`Agent`][conatus.agents.agent.Agent]
+        Useful when are creating an [`Agent`][conatus.agents.default.Agent]
         and want to display the warnings then.
 
         Args:

@@ -5,7 +5,7 @@ import os
 
 import pytest
 
-from conatus.agents.agent import Agent
+from conatus.agents import Agent
 from conatus.agents.state import AgentInstruction, AgentStateStep
 
 os.environ["OPENAI_API_KEY"] = "fake"

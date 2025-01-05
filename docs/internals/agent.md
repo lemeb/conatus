@@ -2,7 +2,7 @@
 
 ## Available actions check ✅
 
-When you [`run`][conatus.agents.agent.Agent.run] the agent, we do a good faith
+When you [`run`][conatus.agents.Agent.run] the agent, we do a good faith
 effort to ensure that the inputs, outputs, and actions are compatible with one
 another.
 
@@ -13,7 +13,7 @@ from conatus.actions.preloaded.html_actions import (
   html_find_all, get_attributes_from_list
 )
 from conatus.actions.preloaded.html_helpers import HTML
-from conatus.agents.agent import Agent
+from conatus.agents import Agent
 
 agent = Agent(
   task=(

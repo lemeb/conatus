@@ -46,7 +46,7 @@ def terminate(expected_outputs: OrderedDict[str, TypeOfType]) -> Action:
     """Get an 'terminate' action that expects specific outputs.
 
     This function enables an
-    [`Agent`][conatus.agents.agent.Agent] to
+    [`Agent`][conatus.agents.default.Agent] to
     have a function that can terminate a run. That function (a
     wrapped version of
     [`terminate_`][conatus.actions.preloaded.standard_actions.terminate_])
