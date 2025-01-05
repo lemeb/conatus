@@ -115,3 +115,4 @@ nav:
   - OpenAI: api/openai.md
 - Internals:
   - Action: internals/action.md
+  - Agent: internals/agent.md
