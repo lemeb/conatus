@@ -331,6 +331,20 @@ class BaseAgent(ABC):
         """
         # Reference implementation; you still must override this method
 
+    def __call__(
+        self, *args: ParamType, write: bool | None = None, **kwargs: ParamType
+    ) -> ParamType:
+        """Convenience method to run the agent.
+
+        Args:
+            args: The arguments.
+            write: Whether to write the recipe during this run.
+            kwargs: The keyword arguments.
+
+        Returns:
+            The results of the run.
+        """
+        return self.run(*args, write=write, **kwargs)
 
     def run_and_write(self, *args: ParamType, **kwargs: ParamType) -> ParamType:
         """Run the agent and write the recipe.
