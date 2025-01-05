@@ -45,13 +45,12 @@ def terminate_(*args: ParamType, **kwargs: ParamType) -> None:
 def terminate(expected_outputs: OrderedDict[str, TypeOfType]) -> Action:
     """Get an 'terminate' action that expects specific outputs.
 
-    This function enables an
-    [`Agent`][conatus.agents.default.Agent] to
+    This function enables an [`Agent`][conatus.agents.default.Agent] to
     have a function that can terminate a run. That function (a
-    wrapped version of
-    [`terminate_`][conatus.actions.preloaded.standard_actions.terminate_])
-    expects its inputs to be the outputs of the run. Think of
-    this as a `return` statement.
+    wrapped version of [`terminate_`
+    ][conatus.actions.preloaded.standard_actions.terminate_]) expects its
+    inputs to be the outputs of the run. Think of this as a `return`
+    statement.
 
     Args:
         expected_outputs: The expected outputs of the program.

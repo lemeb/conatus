@@ -181,8 +181,8 @@ class Page:
     async def close_async(self) -> None:
         """Close the page in an async context.
 
-        You should also read the documentation for
-        [`close`][conatus.utils.browser.page.Page.close].
+        You should also read the documentation for [`close`
+        ][conatus.utils.browser.page.Page.close].
         """
         await self.pw_page.close()
 

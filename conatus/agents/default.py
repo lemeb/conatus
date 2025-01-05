@@ -98,12 +98,10 @@ class Agent(BaseGenericAgent[AgentRun]):
 
         * As type hints in the `inputs` parameter. This is equivalent to
             writing the signature of a function. If you do this, you will
-            need to pass these inputs in the
-            [`Agent.run`][conatus.agents.default.Agent.run]
-            method.
+            need to pass these inputs in the [`Agent.run`
+            ][conatus.agents.default.Agent.run] method.
         * As variables in the `starting_variables` parameter. In this case, you
-            will have to run
-            [`Agent.run`][conatus.agents.default.Agent.run]
+            will have to run [`Agent.run`][conatus.agents.default.Agent.run]
             without any arguments. We will extract the type hints from these
             variables.
 
@@ -248,8 +246,8 @@ class Agent(BaseGenericAgent[AgentRun]):
         calling any API.
 
         Note that you do not need to add the result of this method to the
-        [`runs`][conatus.agents.base.BaseAgent.runs] attribute.
-        This method does it for you.
+        [`runs`][conatus.agents.base.BaseAgent.runs] attribute. This method
+        does it for you.
 
         Returns:
             The initialized run.

@@ -55,8 +55,8 @@ class MyAction(Action):
 
 We see here that the user can define multiple methods within the class. How do
 we know, then, what is underlying action function? This is why we need the
-`@Action.function` decorator. Underneath, we use
-[`mark_action_function`][conatus.actions.action.mark_action_function], which
+`@Action.function` decorator. Underneath, we use [`mark_action_function
+][conatus.actions.action.mark_action_function], which
 basically adds a `__is_action_function` attribute to the function object.
 
 Afterwards, we'll define the attribute of the `Action` subclass under the name
@@ -82,9 +82,8 @@ We do a few checks on action functions :
    which ensures that a class contains at least one action function and no more
    than one. If these conditions are violated, it raises either
    [`ActionFunctionNotFoundError`][conatus.actions.exceptions.ActionFunctionNotFoundError]
-   or
-   [`MultipleActionFunctionsError`][conatus.actions.exceptions.MultipleActionFunctionsError],
-   respectively.
+   or [`MultipleActionFunctionsError`
+   ][conatus.actions.exceptions.MultipleActionFunctionsError], respectively.
 
 2. **Inheriting action functions is OK**. If a class inherits from another class
    that has an action function, the child class will inherit the action function
@@ -131,8 +130,8 @@ Some notes on how we parse the function signature:
     the argument. We only use the first string we find. See
     [`get_description_from_typehint`][conatus.actions.utils.type_hint_handling.get_description_from_typehint].
   - We also store the kind of the parameter (e.g. `POSITIONAL_OR_KEYWORD`).
-  - For each parameter, we store all of this in a
-    [`ParamInfoFromSignature`][conatus.actions.utils.function_info_types.ParamInfoFromSignature]
+  - For each parameter, we store all of this in a [`ParamInfoFromSignature`
+  ][conatus.actions.utils.function_info_types.ParamInfoFromSignature]
     object.
 - **Return value**:
   - If there is a return type hint in the function signature, we will use that.
@@ -141,11 +140,11 @@ Some notes on how we parse the function signature:
   - If the type hint is of the form `Annotated[<type>, *<metadata>]`, we will
     look for a simple string in the `<metadata>` arguments and use that as the
     description.
-  - We store this return value in a
-    [`ReturnInfoFromSignature`][conatus.actions.utils.function_info_types.ReturnInfoFromSignature]
+  - We store this return value in a [`ReturnInfoFromSignature`
+    ][conatus.actions.utils.function_info_types.ReturnInfoFromSignature]
     object.
-- We store of params and return values in a
-  [`FunctionInfoFromSignature`][conatus.actions.utils.function_info_types.FunctionInfoFromSignature]
+- We store of params and return values in a [`FunctionInfoFromSignature`
+  ][conatus.actions.utils.function_info_types.FunctionInfoFromSignature]
   object.
 
 ### Parsing docstrings ✅
@@ -156,9 +155,9 @@ Some notes on how we parse docstrings:
 
 - **Style**: We automatically detect the style of the docstring (Google, Numpy,
   or Sphinx).
-  - For more, see the documentations of
-    [`infer_docstring_style`][conatus.actions.utils.docstring.infer_docstring_style]
-    and [`DocstringStyle`][conatus.actions.utils.docstring.DocstringStyle].
+  - For more, see the documentations of [`infer_docstring_style`
+    ][conatus.actions.utils.docstring.infer_docstring_style] and [`DocstringStyle`
+    ][conatus.actions.utils.docstring.DocstringStyle].
 - **Parameters**:
   - We only look for the description associated with the name of the parameter.
     Lines in the arguments section that do not have a parameter at the beginning
@@ -190,8 +189,8 @@ Some notes on how we parse docstrings:
   - We only support `Returns` sections, but not `Yields` sections. We don't
     support asynchronous functions yet.
 
-- We return all of this information in a
-  [`FunctionInfoFromDocstring`][conatus.actions.utils.function_info_types.FunctionInfoFromDocstring]
+- We return all of this information in a [`FunctionInfoFromDocstring`
+  ][conatus.actions.utils.function_info_types.FunctionInfoFromDocstring]
   object.
 
 [^g]:
@@ -225,19 +224,19 @@ written in the docstring. [^p]
 - **Return value**
   - **If there's only one return value in the docstring**: We reconcile the
     values for the return values according to the same rules that apply for
-    parameters, and we return a
-    [`ReturnInfo`][conatus.actions.utils.function_info_types.ReturnInfo] object.
+    parameters, and we return a [`ReturnInfo`
+    ][conatus.actions.utils.function_info_types.ReturnInfo] object.
   - **If there are multiple return values in the docstring**: We first check
     that the return value in the signature is a tuple [^t] of the same length as
     the number of return values in the docstring:
     - **If that is the case**: We reconcile the values for the return values
       according to the same rules that apply for parameters, and we return a
-      list of
-      [`ReturnInfo`][conatus.actions.utils.function_info_types.ReturnInfo]
+      list of [`ReturnInfo`
+      ][conatus.actions.utils.function_info_types.ReturnInfo]
       objects.
     - **If that is not the case**: We raise a warning, flatten the return values
-      in the docstring, and return a single
-      [`ReturnInfo`][conatus.actions.utils.function_info_types.ReturnInfo]
+      in the docstring, and return a single [`ReturnInfo`
+      ][conatus.actions.utils.function_info_types.ReturnInfo]
       object. The description of the return value will be a concatenation of the
       descriptions of the individual return values.
 
@@ -266,9 +265,9 @@ these raw types to the LLM:
 
 #### Automated LLM-friendly type hint generation ✅
 
-To solve this problem, we have implemented
-[`generate_typehint_for_llm`][conatus.actions.utils.type_hint_handling.generate_typehint_for_llm]
-to generate a type hint that is more succinct and that can be passed to the LLM:
+To solve this problem, we have implemented [`generate_typehint_for_llm`
+][conatus.actions.utils.type_hint_handling.generate_typehint_for_llm] to
+generate a type hint that is more succinct and that can be passed to the LLM:
 
 ```python
 from conatus import action
@@ -436,8 +435,8 @@ This is why we need **two pieces of information**:
    runtime. If the type hint is always JSON-serializable, this subtype will be
    the type hint itself.
 
-In
-[`ParamInfoFromSignature`][conatus.actions.utils.function_info_types.ParamInfoFromSignature]
+In [`ParamInfoFromSignature`
+][conatus.actions.utils.function_info_types.ParamInfoFromSignature]
 and [`ParamInfo`][conatus.actions.utils.function_info_types.ParamInfo], we store
 these two pieces of information in the `is_json_serializable` and
 `json_serializable_subtype` attributes, respectively.

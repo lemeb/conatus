@@ -2,8 +2,8 @@
 
 !!! warning "Not meant to be used directly"
 
-    If you are an end-user, you should use the
-    [`Agent`][conatus.agents.default.Agent] class instead. This class is
+    If you are an end-user, you should use the [`Agent`
+    ][conatus.agents.default.Agent] class instead. This class is
     meant for developers who want to create their own agent classes.
 
 # The BaseAgent 'contract'
@@ -11,45 +11,49 @@
 If we use the design-by-contract approach, we can define the contract of
 the `BaseAgent` class as follows:
 
-* The agent has a task to perform. It is stored in the
-   [`task`][conatus.agents.base.BaseAgent.task] attribute,
-   which is an instance of the [`AgentTask`][conatus.agents.task.AgentTask]
-   class. The task is basically a user prompt, a list of actions, and the
-   expected inputs and outputs of the task.
+* The agent has a task to perform. It is stored in the [`task`
+  ][conatus.agents.base.BaseAgent.task] attribute, which is an instance of
+  the [`AgentTask`][conatus.agents.task.AgentTask] class. The task is
+  basically a user prompt, a list of actions, and the expected inputs and
+  outputs of the task.
 
 * The agent can perform that task repeatedly. Each time it performs the
-    task, it creates a new run. The runs are stored in the
-    [`runs`][conatus.agents.base.BaseAgent.runs] attribute. Each run is an
-    implementation of the
-    [`BaseAgentRun`][conatus.agents.runs.base.BaseAgentRun]
-    class. When the task is performed, the agent creates a new run, and
-    modifies the [`running`][conatus.agents.base.BaseAgent.running]
-    attribute to `True`. When the run is finished, the agent modifies the
-    [`running`][conatus.agents.base.BaseAgent.running] attribute to
-    `False`.
+  task, it creates a new run. The runs are stored in the
+  [`runs`][conatus.agents.base.BaseAgent.runs] attribute. Each run is an
+  implementation of the [`BaseAgentRun`][conatus.agents.runs.base.BaseAgentRun]
+  class. When the task is performed, the agent creates a new run, and
+  modifies the [`running`][conatus.agents.base.BaseAgent.running] attribute to
+  `True`. When the run is finished, the agent modifies the [`running`
+  ][conatus.agents.base.BaseAgent.running] attribute to `False`.
 
-* The `run` method is the main method
-    of the agent. It takes the inputs to the task, and runs the agent with
-    these inputs. It is the method that the user will call to perform the
-    task. The outputs of `run` are the
-    outputs of the task. The user should be able to use run as a black box,
-    and pass an optional `write` keyword argument.
+* The `run` method is the main method of the agent. It takes the inputs to
+  the task, and runs the agent with these inputs. It is the method that the
+  user will call to perform the task. The outputs of `run` are the outputs of
+  the task. The user should be able to use run as a black box, and pass an
+  optional `write` keyword argument.
+
+* The [`model`][conatus.agents.config.RunConfig.maybe_default_model] parameter
+  in the constructor of the [`BaseAgent`][conatus.agents.base.BaseAgent] class
+  is the default model to use for the agent. If the user passes a value for
+  this parameter, you should assume that the user wants to use this model
+  everytime we call an LLM. You should strive to honor this behavior, since
+  we assume that the behavior is intentional. (For instance, imagine that the
+  user wants to test a model that was just released.)
 
 And that's it! This is the contract of the `BaseAgent` class.
 
 ## Customization via [`BaseAgentRun`][conatus.agents.runs.base.BaseAgentRun]
 
-Note that a
-lot of the customization of the agent is done through your choice of the
-[`BaseAgentRun`][conatus.agents.runs.base.BaseAgentRun] class, and how that
-is implemented.
+Note that a lot of the customization of the agent is done through your choice
+of the [`BaseAgentRun`][conatus.agents.runs.base.BaseAgentRun] class, and how
+that is implemented.
 
 In fact, in practice, your [`BaseAgent`][conatus.agents.base.BaseAgent]
 implementation might be as simple as this:
 
 ```python
 from conatus.agents.base import BaseAgent
-from conatus.agents.run import AgentRun as MyCustomAgentRun
+from conatus.agents.runs import AgentRun as MyCustomAgentRun
 
 class MyCustomAgent(BaseAgent):
     run_cls = MyCustomAgentRun
@@ -68,26 +72,22 @@ The `BaseAgent` class provides the following niceties:
   methods to ensure that what's store in the agent class is always
   of the same format. We also make sure that the inputs and outputs are
   not part of the Conatus reserved names or Python's built-in names.
-* Many properties and attributes such as
-  [`inputs`][conatus.agents.base.BaseAgent.inputs],
-  [`outputs`][conatus.agents.base.BaseAgent.outputs],
-  etc., are provided to the user (or developer) to access or modify
-  the state of the agent.
+* Many properties and attributes such as [`inputs`
+  ][conatus.agents.base.BaseAgent.inputs], [`outputs`
+  ][conatus.agents.base.BaseAgent.outputs], etc., are provided to the user
+  (or developer) to access or modify the state of the agent.
 * The [`write_last_run`][conatus.agents.base.BaseAgent.write_last_run]
   method is provided to the user to write the last run to a file.
-* The
-  [`extract_starting_variables`][
-  conatus.agents.base.BaseAgent.extract_starting_variables]
-  method is provided to the user to extract the starting variables from the
-  inputs or the predefined inputs. It returns a dictionary of starting
-  variables. You can also use the
-  [`AgentState.process_unstructured_inputs_or_outputs`][
-  conatus.agents.state.AgentState.process_unstructured_inputs_or_outputs]
-  method to transform them into a dictionary of
-  [`AgentVariable`][conatus.agents.state.AgentVariable] instances, but that
-  is not necessary, since the default implementation of
-  [`AgentState`][conatus.agents.state.AgentState]
-  already when we create it.
+* The [`extract_starting_variables`
+  ][conatus.agents.base.BaseAgent.extract_starting_variables] method is
+  provided to the user to extract the starting variables from the inputs or
+  the predefined inputs. It returns a dictionary of starting variables.
+  You can also use the [`AgentState.process_unstructured_inputs_or_outputs`
+  ][conatus.agents.state.AgentState.process_unstructured_inputs_or_outputs]
+  method to transform them into a dictionary of [`AgentVariable`
+  ][conatus.agents.state.AgentVariable] instances, but that is not necessary,
+  since the default implementation of [`AgentState`
+  ][conatus.agents.state.AgentState] already does this when we create it.
 """
 
 from abc import ABC, abstractmethod
@@ -508,9 +508,8 @@ class BaseAgent(ABC):
     ) -> dict[str, ParamType]:
         """Extract the singleton inputs from the arguments passed Agent.run.
 
-        See the documentation of
-        [`Agent.extract_starting_variables`][
-        conatus.agents.default.Agent.extract_starting_variables]
+        See the documentation of [`Agent.extract_starting_variables`
+        ][conatus.agents.default.Agent.extract_starting_variables]
         for more information.
 
         Args:
@@ -628,8 +627,8 @@ class BaseAgent(ABC):
 R = TypeVar("R", bound=BaseGenericAgentRun[AgentRuntime])
 """Type variable for the agent run class.
 
-This variable is used by
-[`BaseGenericAgent`][conatus.agents.base.BaseGenericAgent].
+This variable is used by [`BaseGenericAgent`
+][conatus.agents.base.BaseGenericAgent].
 """
 
 
@@ -637,8 +636,8 @@ class BaseGenericAgent(BaseAgent, ABC, Generic[R]):
     """Base agent class with a generic run class.
 
     This is a convenience class to make type-checkers happy, but it is
-    equivalent in functionality to the non-generic
-    [`BaseAgent`][conatus.agents.base.BaseAgent].
+    equivalent in functionality to the non-generic [`BaseAgent`
+    ][conatus.agents.base.BaseAgent].
     """
 
     run_cls: type[R]  # pyright: ignore[reportIncompatibleVariableOverride]

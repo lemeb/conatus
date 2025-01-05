@@ -724,8 +724,8 @@ class Action(
     function = action_function  # pyright: ignore[reportUnannotatedClassAttribute]
     """Decorator to specify an action function within an `Action` subclass.
 
-    This is a shortcut to
-    [`action_function`][conatus.actions.action.action_function].
+    This is a shortcut to [`action_function`
+    ][conatus.actions.action.action_function].
     """
 
     strict_mode: bool
