@@ -52,6 +52,7 @@
   ],
   "ignoreWords": [
     "BYOF",
+    "caplog",
     "KHTML",
     "Backlinks",
     "duckduckgo",
