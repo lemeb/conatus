@@ -338,7 +338,10 @@ class AgentRuntime(ArbitraryBaseModel):
     def __init__(
         self,
         *,
-        starting_variables: list[ParamType] | dict[str, ParamType] | None,
+        starting_variables: list[ParamType]
+        | dict[str, ParamType]
+        | OrderedDict[str, AgentVariable]
+        | None,
         actions: list[Action],
         config: RunConfig,
     ) -> None:
