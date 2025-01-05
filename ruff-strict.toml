@@ -30,10 +30,7 @@
 # Fine to have weird functions and to import the private `_types` module
 "tests/fixtures/raw_functions.py" = ["FURB118", "PLR0917", "UP044", "PLC2701"]
 # Fine to import the module after it's created
-# Also, fine to import a private module
-"tests/fixtures/check_griffe_docstrings.py" = ["PLC0415", "PLC2701"]
-# Fine to use _griffe for docstring parsing
-"conatus/actions/utils/docstring.py" = ["PLC2701"]
+"tests/fixtures/check_griffe_docstrings.py" = ["PLC0415"]
 # Fine to test our private _types file
 "tests/action_core/test_action_utils.py" = ["PLC2701"]
 # Fine to have a big function in validation

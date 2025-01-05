@@ -26,9 +26,8 @@ from typing import (
     override,  # Yes, you need Python 3.12+
 )
 
-import _griffe
-import griffe  # noqa: F401 (we need to import griffe to properly import _griffe) # pyright: ignore[reportUnusedImport]
 import requests
+from griffe import Docstring
 
 from conatus.actions.utils.docstring import infer_docstring_style
 
@@ -199,7 +198,7 @@ def check_docstrings_work() -> None:
     inferred_style: str | None = None
     for style, docstrings in data.items():
         for docstring in docstrings:
-            _ = _griffe.models.Docstring(docstring, parser=style).parse()  # type: ignore[arg-type] # pyright: ignore[reportAttributeAccessIssue, reportUnknownVariableType, reportUnknownMemberType]
+            _ = Docstring(docstring, parser=style).parse()  # type: ignore[arg-type] # pyright: ignore[reportAttributeAccessIssue, reportUnknownVariableType, reportUnknownMemberType]
             if not infer_docstring_style(docstring):
                 print("Failed to infer style for:")
                 print(docstring)

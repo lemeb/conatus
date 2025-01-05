@@ -40,7 +40,7 @@ from typing import (  # noqa: UP035
 from typing import Annotated as AnnotatedExt
 from typing import Literal as LiteralExt
 
-from _griffe.docstrings.models import DocstringParameter
+from griffe import DocstringParameter
 from pydantic import TypeAdapter
 from pydantic.errors import PydanticInvalidForJsonSchema
 from pydantic.main import BaseModel

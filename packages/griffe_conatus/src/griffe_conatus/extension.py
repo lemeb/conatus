@@ -14,9 +14,7 @@ if TYPE_CHECKING:
     import ast
     from collections.abc import Sequence
 
-    from _griffe.agents.nodes.runtime import ObjectNode
-    from _griffe.models import Decorator
-    from griffe import Class, Function
+    from griffe import Class, Decorator, Function, ObjectNode
 
 self_namespace = "conatus_pydantic"
 

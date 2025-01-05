@@ -17,14 +17,14 @@ from inspect import Signature
 from logging import Logger, getLogger
 from typing import TYPE_CHECKING, Literal, cast
 
-from _griffe.docstrings.models import (
+from griffe import (
+    Docstring,
     DocstringParameter,
     DocstringReturn,
     DocstringSection,
+    DocstringSectionKind,
     DocstringYield,
 )
-from _griffe.enumerations import DocstringSectionKind
-from _griffe.models import Docstring
 
 from conatus.actions.exceptions import DocstringParsingError
 from conatus.actions.utils.function_info_types import (
@@ -39,7 +39,7 @@ from conatus.actions.utils.type_hint_handling import (
 )
 
 if TYPE_CHECKING:
-    from _griffe.models import Object as GriffeObject
+    from griffe import Object as GriffeObject
 
 
 logger: Logger = getLogger("conatus")
