@@ -128,6 +128,8 @@ nav:
         - Screenshot utilities: api/browser/screenshot.md
   - Preloaded Recipe Writers: api/preloaded_recipewriters.md
   - OpenAI: api/openai.md
+  - Internal utilities:
+    - Common types: api/internal/common_types.md
 - Internals:
   - Action: internals/action.md
   - Agent: internals/agent.md

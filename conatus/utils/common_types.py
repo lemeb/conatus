@@ -34,7 +34,11 @@ class FrozenArbitraryBaseModel(BaseModel):
 
 
 JSONPrimitives = str | int | float | bool | None
+"""JSON primitives type alias."""
+
 JSONLevel1 = JSONPrimitives | dict[str, JSONPrimitives] | list[JSONPrimitives]
+"""JSON level with one level of nesting."""
+
 JSONLevel2 = JSONPrimitives | dict[str, JSONLevel1] | list[JSONLevel1]
 JSONLevel3 = JSONPrimitives | dict[str, JSONLevel2] | list[JSONLevel2]
 JSONLevel4 = JSONPrimitives | dict[str, JSONLevel3] | list[JSONLevel3]
@@ -44,13 +48,19 @@ JSONLevel7 = JSONPrimitives | dict[str, JSONLevel6] | list[JSONLevel6]
 JSONLevel8 = JSONPrimitives | dict[str, JSONLevel7] | list[JSONLevel7]
 JSONLevel9 = JSONPrimitives | dict[str, JSONLevel8] | list[JSONLevel8]
 JSONLevel10 = JSONPrimitives | dict[str, JSONLevel9] | list[JSONLevel9]
+"""JSON levels with up to 10 levels of nesting."""
+
 DeepConstJSONSchema = (
     JSONPrimitives | dict[str, JSONLevel10] | list[JSONLevel10]
 )
+"""JSON schema with a maximum of 10 levels of nesting."""
 ConstJSONSchema = JSONPrimitives | dict[str, JSONLevel2] | list[JSONLevel2]
+"""JSON schema with a maximum of 2 levels of nesting."""
 
 JSONType = JSONLevel3
+"""Default JSON type alias, with a maximum of 3 levels of nesting."""
 
 InvariantJSONDict = (
     dict[str, float] | dict[str, str] | dict[str, bool] | dict[str, None]
 )
+"""Invariant JSON dictionary type alias."""
