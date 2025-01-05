@@ -443,7 +443,10 @@ def terminate() -> None:
 def test_action_with_python_built_in_name() -> None:
     with pytest.raises(
         ValueError,
-        match="The name of this action overrides a Python built-in name",
+        match=(
+            r"The name of this action \('format'\) "
+            "overrides a Python built-in name"
+        ),
     ):
         _ = action(format)
 
@@ -451,6 +454,9 @@ def test_action_with_python_built_in_name() -> None:
 def test_action_with_conatus_reserved_name() -> None:
     with pytest.raises(
         ValueError,
-        match="The name of this action overrides a Conatus reserved name.",
+        match=(
+            r"The name of this action \('terminate'\)"
+            " overrides a Conatus reserved name."
+        ),
     ):
         _ = action(terminate)

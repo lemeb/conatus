@@ -1,0 +1,98 @@
+"""Test the AgentVariable class."""
+# pyright: reportPrivateUsage=false
+
+import os
+from collections import Counter, OrderedDict
+
+import pytest
+
+from conatus.agents.state import (
+    AgentState,
+    AgentVariable,
+)
+
+os.environ["OPENAI_API_KEY"] = "fake"
+
+
+def test_normalize_starting_variables() -> None:
+    cleaned_vars, counter = AgentState.normalize_starting_variables(
+        starting_variables=[
+            {"name": "var1", "value": 1},
+            {"name": "var2", "value": 2},
+        ]
+    )
+    assert cleaned_vars == OrderedDict(
+        [
+            (
+                "dict_0",
+                AgentVariable(
+                    name="dict_0",
+                    var={"name": "var1", "value": 1},
+                    imported=True,
+                ),
+            ),
+            (
+                "dict_1",
+                AgentVariable(
+                    name="dict_1",
+                    var={"name": "var2", "value": 2},
+                    imported=True,
+                ),
+            ),
+        ]
+    )
+
+    assert counter == Counter({"dict": 2})
+
+
+def test_normalize_inputs() -> None:
+    cleaned_vars, counter, input_types = (
+        AgentState.process_unstructured_inputs_or_outputs(
+            in_or_outputs=list[str],
+            kind_of_in_outputs="input_types",
+        )
+    )
+    assert cleaned_vars == OrderedDict({"list_0": list[str]})
+    assert counter == Counter({"list": 1})
+    assert input_types == "singleton"
+
+
+def test_normalize_outputs() -> None:
+    outputs = {"output_name": list[tuple[str, int]]}
+    cleaned_vars, counter, input_types = (
+        AgentState.process_unstructured_inputs_or_outputs(
+            in_or_outputs=outputs,
+            kind_of_in_outputs="output_types",
+        )
+    )
+    assert cleaned_vars == OrderedDict(outputs)
+    assert counter == Counter()
+    assert input_types == "dict"
+
+
+def test_fail_inputs_python_built_in() -> None:
+    with pytest.raises(
+        ValueError,
+        match=(
+            r"The name of this variable \('list'\) "
+            "overrides a Python built-in name"
+        ),
+    ):
+        AgentState.process_unstructured_inputs_or_outputs(
+            in_or_outputs={"list": list[str]},
+            kind_of_in_outputs="input_types",
+        )
+
+
+def test_fail_outputs_ctus_reserved() -> None:
+    with pytest.raises(
+        ValueError,
+        match=(
+            r"The name of this variable \('terminate'\) "
+            "overrides a Conatus reserved name"
+        ),
+    ):
+        AgentState.process_unstructured_inputs_or_outputs(
+            in_or_outputs={"terminate": list[str]},
+            kind_of_in_outputs="output_types",
+        )
