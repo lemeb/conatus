@@ -24,7 +24,15 @@ class RunResult:
     raw_result: (
         dict[str, ParamType] | list[ParamType] | tuple[ParamType] | ParamType
     )
+    """The raw result of the run.
+
+    This is what gets returned from the
+    [`run`][conatus.agents.runs.base.BaseAgentRun.run]
+    method.
+    """
+
     recipe: list[AgentInstruction]
+    """The recipe of the run."""
 
 
 class BaseAgentRun(ABC):
@@ -41,6 +49,18 @@ class BaseAgentRun(ABC):
     subclassed by more specific agent run classes. As such, this specific class
     is *extremely* flexible, defining only the most basic attributes of a run:
     the task, the starting variables, the result of the run, and the writer.
+
+    # The `BaseAgentRun` 'contract'
+
+    If we use the design-by-contract approach, we can define the contract of
+    the `BaseAgentRun` class as follows:
+
+    * The agent run has a task to perform. It is stored in the
+      [`task`][conatus.agents.runs.base.BaseAgentRun.task] attribute,
+      which is an instance of the [`AgentTask`][conatus.agents.task.AgentTask]
+      class. The task is basically a user prompt, a list of actions, and the
+      expected inputs and outputs of the task.
+
     """
 
     task: AgentTask
