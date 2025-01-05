@@ -13,6 +13,18 @@ class ActionParamValidationError(Exception):
         super().__init__(message)
 
 
+class WrongArgsToAgentRunError(Exception):
+    """Wrong arguments to `Agent.run` error class."""
+
+    def __init__(self, message: str) -> None:
+        """Initialize the WrongArgsToAgentRunError class.
+
+        Args:
+            message: The error message.
+        """
+        super().__init__(message)
+
+
 class NoAvailableActionsError(Exception):
     """No available actions error class."""
 
