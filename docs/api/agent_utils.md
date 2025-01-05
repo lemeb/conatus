@@ -1,4 +1,3 @@
-::: conatus.agents.run
 ::: conatus.agents.runtime
 ::: conatus.agents.state
 ::: conatus.agents.task

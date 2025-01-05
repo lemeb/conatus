@@ -1,6 +1,7 @@
 """AgentRun class."""
 
 import json
+from collections import OrderedDict
 
 from openai.types.chat.chat_completion_message import ChatCompletionMessage
 from openai.types.chat.chat_completion_message_param import (
@@ -14,6 +15,7 @@ from conatus.agents.ai_interface import AIInterface, AIResponse
 from conatus.agents.models.open_ai import OpenAIModel
 from conatus.agents.prompt import Prompt
 from conatus.agents.runtime import AgentRuntime
+from conatus.agents.state import AgentVariable
 from conatus.agents.task import AgentTask
 from conatus.io.file import FileWriter
 from conatus.utils.logger import logger
@@ -26,6 +28,13 @@ from conatus.utils.printshop import (
     print_h4,
     print_kv,
 )
+
+# class DefaultStepByStepAgentRun(BaseStepByStepAgentRun):
+#     """Default step-by-step agent run."""
+#
+#     def run_step(self) -> None:
+#         """Run a step of the agent."""
+#         raise NotImplementedError
 
 
 class AgentRun:
@@ -67,7 +76,10 @@ class AgentRun:
     def __init__(
         self,
         *,
-        starting_variables: dict[str, ParamType] | list[ParamType] | None,
+        starting_variables: dict[str, ParamType]
+        | list[ParamType]
+        | OrderedDict[str, AgentVariable]
+        | None,
         actions_as_list: list[Action],
         max_var_repr_len: int | None,
         task: AgentTask,
