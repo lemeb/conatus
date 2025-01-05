@@ -135,6 +135,7 @@ convention = "google"
 [tool.pyright]
 venvPath = "."
 venv = ".venv"
+typeCheckingMode = "strict"
 exclude = ["scratch"]
 # raw_functions: Let's just assume this file is dirty as hell
 # griffe_docstrings: Auto-generated file
@@ -148,6 +149,11 @@ ignore = [
 ]
 # We allow for implicit string concatenation (which is recommended by Ruff: ISC003)
 reportImplicitStringConcatenation = false
+# NOTE: There seems to be a bug in VSCode / Pylance whereby Pyright
+# keeps freaking out over typing_extensions overriding typing, abc,
+# collections, etc. I think it thinks .venv/lib/python3.XX/site-packages
+# is user code... Couldn't figure out how to fix it, so here we are.
+reportShadowedImports = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
