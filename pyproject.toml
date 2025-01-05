@@ -135,7 +135,7 @@ convention = "google"
 [tool.pyright]
 venvPath = "."
 venv = ".venv"
-typeCheckingMode = "strict"
+typeCheckingMode = "all"
 exclude = ["scratch"]
 # raw_functions: Let's just assume this file is dirty as hell
 # griffe_docstrings: Auto-generated file
