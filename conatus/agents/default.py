@@ -277,7 +277,7 @@ class Agent(BaseGenericAgent[AgentRun]):
         # TODO(lemeb): Add Pydantic validation for the inputs
         # CTUS-50
 
-        new_run = AgentRun(
+        new_run = self.run_cls(
             task=self.task,
             starting_variables=starting_variables,
             config=self.run_config,
