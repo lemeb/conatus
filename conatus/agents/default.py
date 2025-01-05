@@ -14,24 +14,17 @@ from conatus.actions.preloaded.html_actions import (
 from conatus import Agent
 
 agent = Agent(
-    task="Give me the URLs of all the links on a page",
+    task="Give me the headlines on Hacker News",
     actions=[
         get_html_from_url,
         html_find_all,
         get_attributes_from_list,
     ],
-    inputs={"url": str},
-    outputs={"urls": list[str]},
+    starting_variables={"url": "https://news.ycombinator.com"},
+    outputs={"all_links": list[str]},
 )
 # Now you can run the agent with inputs
-# result = agent.run(url="https://example.com")
-# or:
-# result, recipe = agent.run_and_write(url="https://example.com")
-# You can also write the recipe, so you can run it later without
-# calling any LLM
-# recipe = agent.write_last_run()
-# new_result = recipe.run(url="https://example.com")
-# assert result == new_result
+# result = agent.run()
 ```
 """
 
@@ -42,7 +35,7 @@ from conatus.actions.action import Action, ActionBlueprint
 from conatus.actions.utils.type_hint_handling import ParamType, TypeOfType
 from conatus.agents.base import BaseGenericAgent
 from conatus.agents.models.open_ai import OpenAIModel
-from conatus.agents.prompt import Prompt
+from conatus.agents.prompt import AIPrompt
 from conatus.agents.runs import AgentRun
 from conatus.agents.state import AgentState, AgentVariable
 
@@ -96,27 +89,28 @@ class Agent(BaseGenericAgent[AgentRun]):
 
         You can specify inputs in two ways:
 
-        * As type hints in the `inputs` parameter. This is equivalent to
-            writing the signature of a function. If you do this, you will
-            need to pass these inputs in the [`Agent.run`
-            ][conatus.agents.default.Agent.run] method.
-        * As variables in the `starting_variables` parameter. In this case, you
-            will have to run [`Agent.run`][conatus.agents.default.Agent.run]
-            without any arguments. We will extract the type hints from these
-            variables.
+        * As type hints in the [`inputs`][conatus.agents.default.Agent.inputs]
+          parameter. This is equivalent to writing the signature of a function.
+          If you do this, you will need to pass these inputs in the
+          [`Agent.run`][conatus.agents.default.Agent.run] method.
+        * As variables in the [`starting_variables`
+          ][conatus.agents.default.Agent.starting_variables] parameter. In
+          this case, you will have to run [`Agent.run`
+          ][conatus.agents.default.Agent.run] without any arguments. We will
+          extract the type hints from these variables.
 
         Note that the two parameters are mutually exclusive. If you provide
-        both, we will raise an error. In general, `inputs` is better when you
+        both, we will raise an error. In general, []`inputs` is better when you
         want to write recipes, while `starting_variables` is better when you
         just want to run the agent without thinking about repeatability.
 
         ## Outputs
 
-        You can specify outputs through the `outputs` parameter. If you don't
+        You can specify outputs through the [`outputs`
+        ][conatus.agents.default.Agent.outputs] parameter. If you don't
         provide any outputs, we will let the LLM determine the outputs. If you
         want the agent to return `None`, you need to provide an empty list or
         dictionary.
-
 
         ## Examples
 
@@ -195,7 +189,9 @@ class Agent(BaseGenericAgent[AgentRun]):
                 to reduce ambiguity (e.g. if you pass a list of two items,
                 should we consider it as a single variable or as two variables?)
 
-        !!! warning "Possible errors"
+        !!! note "Possible errors at initialization"
+
+            These are the errors that you might encounter at initialization:
 
             - `EmptyActionListError`: If the list of actions is empty.
             - `ValueError`: If both `inputs` and `starting_variables` are
@@ -232,7 +228,7 @@ class Agent(BaseGenericAgent[AgentRun]):
         return self.last_run.runtime.unavailable_actions
 
     @property
-    def current_prompt(self) -> Prompt:
+    def current_prompt(self) -> AIPrompt:
         """The current prompt."""
         return self.last_run.ai_interface.prompt
 

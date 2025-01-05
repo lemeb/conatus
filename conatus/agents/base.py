@@ -106,7 +106,7 @@ from conatus.agents.runs.base import (
     BaseGenericAgentRun,
 )
 from conatus.agents.runtime import AgentRuntime
-from conatus.agents.state import AgentState
+from conatus.agents.state import AgentState, AgentVariable
 from conatus.agents.task import AgentTask
 from conatus.agents.types_ import ExpectedInputType, ExpectedOutputType
 from conatus.utils.errors import (
@@ -239,7 +239,9 @@ class BaseAgent(ABC):
                 an empty list or dictionary.
             max_var_repr_len: The maximum length of the string
                 representation of a variable, as it will be passed to the LLM.
-            model: The model to use for the agent.
+            model: The default model to use for the agent. If the user passes
+                a value for this parameter, it will be used as the default
+                model for all the runs of the agent.
             starting_variables: The variables to start with. Can be a list of
                 variables, or a dictionary of variables, or None. This
                 parameter is mutually exclusive with the `inputs` parameter.
@@ -261,6 +263,7 @@ class BaseAgent(ABC):
 
         self.run_config = RunConfig(
             max_var_repr_len=max_var_repr_len,
+            maybe_default_model=get_model(model),
         )
 
         if inputs is not None and starting_variables is not None:
@@ -304,7 +307,6 @@ class BaseAgent(ABC):
         )
         normalized_actions.append(terminate(normalized_outputs))
 
-        self.model = get_model(model)
         self.task = AgentTask(
             user_prompt=task,
             actions=normalized_actions,
@@ -502,6 +504,16 @@ class BaseAgent(ABC):
             "Please use the constructor instead."
         )
         raise AttributeError(msg)
+
+    @property
+    def starting_variables(self) -> dict[str, AgentVariable] | None:
+        """The starting variables of the agent.
+
+        If the inputs are not predefined, this is set to `None`.
+
+        Note that you cannot modify this attribute.
+        """
+        return self.task.predefined_inputs
 
     def _extract_singleton_inputs(
         self, *args: ParamType, **kwargs: ParamType
