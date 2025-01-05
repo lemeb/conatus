@@ -15,6 +15,7 @@ from conatus.agents.models.open_ai import OpenAIModel
 from conatus.agents.prompt import Prompt
 from conatus.agents.runs.base import (
     BaseGenericAgentRun,
+    RunResult,
 )
 from conatus.agents.runs.config import RunConfig
 from conatus.agents.runtime import AgentRuntime
@@ -31,13 +32,6 @@ from conatus.utils.printshop import (
     print_h4,
     print_kv,
 )
-
-# class DefaultStepByStepAgentRun(BaseStepByStepAgentRun):
-#     """Default step-by-step agent run."""
-#
-#     def run_step(self) -> None:
-#         """Run a step of the agent."""
-#         raise NotImplementedError
 
 
 class AgentRun(BaseGenericAgentRun[AgentRuntime]):
@@ -160,9 +154,13 @@ class AgentRun(BaseGenericAgentRun[AgentRuntime]):
         self.runtime.state.scratchpad.extend(ai_response.scratchpad_entries)
         self.ai_interface = self._new_ai_interface()
 
-    def run(self) -> None:
+    def run(self) -> RunResult:
         """Run the agent."""
         self.run_step()
+        return RunResult(
+            raw_result=self.runtime.state.variables,
+            recipe=self.runtime.state.last_step.instructions,
+        )
 
     def write_messages(
         self,
