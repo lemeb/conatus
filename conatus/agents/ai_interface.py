@@ -18,7 +18,7 @@ from conatus.actions.utils.schema_extraction import (
     generate_pydantic_json_schema_model,
 )
 from conatus.agents.models.open_ai import OpenAIModel
-from conatus.agents.prompt import Prompt
+from conatus.agents.prompt import AIPrompt
 from conatus.agents.state import AgentState
 from conatus.agents.task import AgentTask
 from conatus.utils.common_types import (
@@ -61,7 +61,7 @@ class AIInterface(ArbitraryBaseModel):
     openai_schemas: dict[str, tuple[bool, FunctionDefinition]]
     """The OpenAI JSON schemas for the agent."""
 
-    prompt: Prompt
+    prompt: AIPrompt
     """The prompt for the agent."""
 
     model: OpenAIModel
@@ -123,6 +123,7 @@ class AIInterface(ArbitraryBaseModel):
         Raises:
             NoAvailableActionsError: If no actions are available.
         """
+        _ = task, state, unavailable_actions
         if len(available_actions) == 0:
             msg = (
                 "No available actions. This is likely due to the fact that "
@@ -134,11 +135,9 @@ class AIInterface(ArbitraryBaseModel):
             available_actions, formatted_compatibility_matrix
         )
 
-        prompt = Prompt(
-            task=task,
-            available_actions=available_actions,
-            unavailable_actions=unavailable_actions,
-            state=state,
+        prompt = AIPrompt(
+            messages=[],
+            developer_message="Hi",
         )
         data = {
             "available_actions": available_actions,
