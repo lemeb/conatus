@@ -25,14 +25,14 @@
 
 import copy
 import re
-from typing import (  # noqa: UP035
+from collections import OrderedDict
+from collections.abc import Callable
+from typing import (
     Any,
-    Callable,
     ClassVar,
     Concatenate,
     Generic,
     Literal,
-    OrderedDict,
     ParamSpec,
     Self,
     TypeVar,
@@ -1579,7 +1579,7 @@ def _privileged_action(  # pyright: ignore[reportUnusedFunction]
             desc=desc,
             suppress_strict_mode_warning=suppress_strict_mode_warning,
         )
-        return wrapper(func, _privileged=True)  # pyright: ignore[reportCallIssue, reportUnknownVariableType]
+        return wrapper(func, _privileged=True)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue, reportUnknownVariableType]
 
     if func:
         return privileged_action_wrapper(func)

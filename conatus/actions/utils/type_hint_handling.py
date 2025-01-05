@@ -9,6 +9,7 @@ import inspect
 import json
 import logging
 from collections.abc import Callable as ABCCallable
+from collections.abc import Callable as TypingCallable
 from collections.abc import Mapping, Sequence, ValuesView
 from dataclasses import is_dataclass
 from enum import IntEnum, StrEnum
@@ -17,7 +18,6 @@ from types import GenericAlias, NoneType, UnionType
 from typing import (  # noqa: UP035
     Annotated,
     Any,
-    Callable,
     ClassVar,
     Dict,  # pyright: ignore[reportDeprecated]
     Final,
@@ -50,9 +50,10 @@ from conatus.utils.common_types import ArbitraryBaseModel
 AnnotatedPythonTypes = {Annotated, AnnotatedExt}
 
 ParamType = object | None
-FunctionType = Callable[..., ParamType]
+FunctionType = ABCCallable[..., ParamType]
 IsLiteral = type[ParamType]
 IsAnnotated = type[ParamType]
+OneOfCallables = {TypingCallable, ABCCallable}
 
 logger = logging.getLogger("conatus")
 
@@ -463,7 +464,7 @@ def is_json_serializable_type(type_hint: ParamType) -> tuple[bool, ParamType]:  
     args = cast("tuple[ParamType]", get_args(type_hint))
 
     # If it's a Callable, that's not JSON-serializable
-    if origin is Callable or origin is ABCCallable:
+    if origin in OneOfCallables:
         return False, ...
 
     # Handle dataclasses, Pydantic, and TypedDict
