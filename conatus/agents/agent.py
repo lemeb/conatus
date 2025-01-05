@@ -172,10 +172,6 @@ class BaseAgent(ABC):
 
         Returns:
             The list of actions instances.
-
-        Raises:
-            NotRetrievableActionLacksReasonError: If an action is not
-                retrievable and lacks a reason why.
         """
         new_actions_list: list[Action] = []
 

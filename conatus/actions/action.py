@@ -1022,6 +1022,10 @@ class Action(
         Returns:
             The warning message if the action is not retrievable, or None
             otherwise.
+
+        Raises:
+            NotRetrievableActionLacksReasonError: If the action lacks a reason
+                why it is not retrievable.
         """
         msg = (
             (
