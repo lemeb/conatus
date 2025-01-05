@@ -5,7 +5,10 @@ from dataclasses import dataclass
 from typing import override
 
 from conatus.actions.utils.type_hint_handling import ParamType
-from conatus.agents.state import AgentInstruction
+from conatus.agents.runs.config import RunConfig
+from conatus.agents.state import (
+    AgentInstruction,
+)
 from conatus.agents.task import AgentTask
 from conatus.io.file import FileWriter
 from conatus.utils.errors import NoRunResultFoundError
@@ -50,6 +53,9 @@ class BaseAgentRun(ABC):
     support more writer types (e.g. database writers) in the future.
     """
 
+    run_config: RunConfig
+    """The configuration of the runs of the agent."""
+
     run_result: RunResult | None = None
     """The result of the run. Is `None` until the run is finished."""
 
@@ -75,6 +81,7 @@ class BaseAgentRun(ABC):
         self,
         task: AgentTask,
         starting_variables: dict[str, ParamType],
+        config: RunConfig,
         # ai_interfaces: dict[str, AIInterface] | None = None, # noqa: ERA001
     ) -> None:
         """Initialize the agent run.
@@ -82,10 +89,12 @@ class BaseAgentRun(ABC):
         Args:
             task: The task of the agent.
             starting_variables: The starting variables of the agent.
+            config: The configuration of the run.
         """
         self.writer = FileWriter()
         self.task = task
         self.starting_variables = starting_variables
+        self.run_config = config
 
     @abstractmethod
     def run(self) -> RunResult:
@@ -194,13 +203,21 @@ class BaseStepByStepAgentRun(BaseAgentRun, ABC):
         return self.run_result
 
     def __init__(
-        self, task: AgentTask, starting_variables: dict[str, ParamType]
+        self,
+        task: AgentTask,
+        starting_variables: dict[str, ParamType],
+        config: RunConfig,
     ) -> None:
         """Initialize the agent run.
 
         Args:
             task: The task of the agent.
             starting_variables: The starting variables of the agent.
+            config: The configuration of the run.
         """
-        super().__init__(task=task, starting_variables=starting_variables)
+        super().__init__(
+            task=task,
+            starting_variables=starting_variables,
+            config=config,
+        )
         self.current_step = 0

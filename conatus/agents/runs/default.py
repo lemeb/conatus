@@ -9,11 +9,11 @@ from openai.types.chat.chat_completion_message_param import (
 )
 from openai.types.completion_usage import CompletionUsage
 
-from conatus.actions.action import Action
 from conatus.actions.utils.type_hint_handling import ParamType
 from conatus.agents.ai_interface import AIInterface, AIResponse
 from conatus.agents.models.open_ai import OpenAIModel
 from conatus.agents.prompt import Prompt
+from conatus.agents.runs.config import RunConfig
 from conatus.agents.runtime import AgentRuntime
 from conatus.agents.state import AgentVariable
 from conatus.agents.task import AgentTask
@@ -75,27 +75,23 @@ class AgentRun:
 
     def __init__(
         self,
-        *,
+        task: AgentTask,
         starting_variables: dict[str, ParamType]
         | list[ParamType]
         | OrderedDict[str, AgentVariable]
         | None,
-        actions_as_list: list[Action],
-        max_var_repr_len: int | None,
-        task: AgentTask,
-        model: OpenAIModel,
+        config: RunConfig,
     ) -> None:
         """Initializing the run."""
         self.writer = FileWriter()
         self.current_step = 0
         self.task = task
-        self.model = model
+        self.model = config.default_model
 
         # Convert the inputs to starting variables for the runtime
         self.runtime = AgentRuntime(
             starting_variables=starting_variables,
-            actions=actions_as_list,
-            max_var_repr_len=max_var_repr_len,
+            config=config,
         )
         self.ai_interface = self._new_ai_interface()
 

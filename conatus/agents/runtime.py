@@ -12,6 +12,7 @@ from pydantic.main import create_model
 
 from conatus.actions.action import Action
 from conatus.actions.utils.type_hint_handling import ParamType
+from conatus.agents.runs.config import RunConfig
 from conatus.agents.state import (
     AgentState,
     AgentVariable,
@@ -101,8 +102,8 @@ class AgentRuntime(ArbitraryBaseModel):
     compatible_variables_matrix: dict[str, set[str]]
     """Matrix of compatible variables for each parameter."""
 
-    max_var_repr_len: int | None
-    """The maximum length of the string representation of a variable."""
+    config: RunConfig
+    """Configuration for the run."""
 
     @staticmethod
     def create_parameter_validation_model(
@@ -339,13 +340,13 @@ class AgentRuntime(ArbitraryBaseModel):
         *,
         starting_variables: list[ParamType] | dict[str, ParamType] | None,
         actions: list[Action],
-        max_var_repr_len: int | None = None,
+        config: RunConfig,
     ) -> None:
         """Initialize the AgentRuntime."""
         actions_dict = {action.name: action for action in actions}
         state = AgentState(
             starting_variables=starting_variables,
-            max_var_repr_len=max_var_repr_len,
+            config=config,
         )
         parameter_validation_model = self.create_parameter_validation_model(
             actions_dict
@@ -364,7 +365,7 @@ class AgentRuntime(ArbitraryBaseModel):
             "action_availability": action_availability,
             "parameter_validation_model": parameter_validation_model,
             "compatible_variables_matrix": compatible_variables_matrix,
-            "max_var_repr_len": max_var_repr_len,
+            "config": config,
         }
 
         super().__init__(**data)

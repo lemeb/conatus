@@ -278,11 +278,9 @@ class Agent(BaseGenericAgent[AgentRun]):
         # CTUS-50
 
         new_run = AgentRun(
-            starting_variables=starting_variables,
-            actions_as_list=self.actions,
-            max_var_repr_len=self.max_var_repr_len,
             task=self.task,
-            model=self.model,
+            starting_variables=starting_variables,
+            config=self.run_config,
         )
         self.runs.append(new_run)
         return new_run

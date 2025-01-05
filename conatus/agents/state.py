@@ -5,6 +5,7 @@ from typing import Literal, cast
 
 from conatus.actions.utils.type_hint_handling import ParamType, TypeOfType
 from conatus.agents.print import llm_repr
+from conatus.agents.runs.config import RunConfig
 from conatus.utils.common_types import ArbitraryBaseModel, JSONType
 from conatus.utils.errors import InvalidStepNumberError
 
@@ -315,23 +316,22 @@ class AgentState(ArbitraryBaseModel):
         | OrderedDict[str, AgentVariable]
         | None,
         *,
-        max_var_repr_len: int | None = None,
+        config: RunConfig,
     ) -> None:
         """Initialize the AgentState.
 
         Args:
             starting_variables: The starting variables.
-            max_var_repr_len: The maximum length of the string
-                representation of a variable.
+            config: The configuration of the run.
         """
-        variables, vars_type_counter = self.initialize_starting_variables(
-            starting_variables, max_var_repr_len
+        variables, vars_fallback_counter = self.normalize_starting_variables(
+            starting_variables, max_var_repr_len=config.max_var_repr_len
         )
         first_step = self.get_first_step(variables)
         scratchpad: list[str] = []
         data = {
             "variables": variables,
-            "vars_type_counter": vars_type_counter,
+            "vars_fallback_counter": vars_fallback_counter,
             "step_count": 0,
             "steps": OrderedDict({0: first_step}),
             "scratchpad": scratchpad,
@@ -360,11 +360,11 @@ class AgentState(ArbitraryBaseModel):
             AgentVariable: The variable that was added.
         """
         type_hint = type(result).__name__.lower()
-        if type_hint not in self.vars_type_counter:
-            self.vars_type_counter[type_hint] = 0
+        if type_hint not in self.vars_fallback_counter:
+            self.vars_fallback_counter[type_hint] = 0
         else:
-            self.vars_type_counter[type_hint] += 1
-        var_name = f"{type_hint}_{self.vars_type_counter[type_hint]}"
+            self.vars_fallback_counter[type_hint] += 1
+        var_name = f"{type_hint}_{self.vars_fallback_counter[type_hint]}"
         self.variables[var_name] = AgentVariable(
             name=var_name,
             var=result,

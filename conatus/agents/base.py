@@ -85,8 +85,12 @@ from typing import Generic, TypeVar, cast
 from conatus.actions.action import Action, ActionBlueprint, action
 from conatus.actions.preloaded.standard_actions import terminate
 from conatus.actions.utils.type_hint_handling import ParamType, TypeOfType
-from conatus.agents.models.open_ai import DEFAULT_OPENAI_MODEL, OpenAIModel
-from conatus.agents.runs.base import BaseAgentRun
+from conatus.agents.models.common import get_model
+from conatus.agents.models.open_ai import OpenAIModel
+from conatus.agents.runs.base import (
+    BaseAgentRun,
+    RunConfig,
+)
 from conatus.agents.state import AgentState
 from conatus.agents.task import AgentTask
 from conatus.agents.types import ExpectedInputType, ExpectedOutputType
@@ -123,8 +127,8 @@ class BaseAgent(ABC):
     The list is ordered from the first run to the last run.
     """
 
-    max_var_repr_len: int | None
-    """The maximum length of the string representation of a variable."""
+    run_config: RunConfig
+    """Run-wide configuration parameters."""
 
     @staticmethod
     def normalize_actions(
@@ -177,24 +181,6 @@ class BaseAgent(ABC):
 
         # Add default actions
         return new_actions_list
-
-    @staticmethod
-    def _get_model(model: str | OpenAIModel | None) -> OpenAIModel:
-        """Get the model.
-
-        Args:
-            model: The model to get.
-
-        Returns:
-            The model.
-        """
-        match model:
-            case str():
-                return OpenAIModel(model)
-            case OpenAIModel():
-                return model
-            case None:  # pragma: no branch
-                return OpenAIModel(DEFAULT_OPENAI_MODEL)
 
     def __init__(
         self,
@@ -258,6 +244,10 @@ class BaseAgent(ABC):
             raise EmptyActionListError(msg)
         normalized_actions = self.normalize_actions(actions)
 
+        self.run_config = RunConfig(
+            max_var_repr_len=max_var_repr_len,
+        )
+
         if inputs is not None and starting_variables is not None:
             msg = (
                 "You provided both 'inputs' and 'starting_variables'. "
@@ -299,7 +289,7 @@ class BaseAgent(ABC):
         )
         normalized_actions.append(terminate(normalized_outputs))
 
-        self.model = self._get_model(model)
+        self.model = get_model(model)
         self.task = AgentTask(
             user_prompt=task,
             actions=normalized_actions,
@@ -310,7 +300,6 @@ class BaseAgent(ABC):
             outputs=normalized_outputs,
             outputs_type=outputs_type,
         )
-        self.max_var_repr_len = max_var_repr_len
 
         self.runs = []
         self.running = False
@@ -481,7 +470,7 @@ class BaseAgent(ABC):
             AgentState.process_unstructured_inputs_or_outputs(
                 in_or_outputs=outputs,
                 kind_of_in_outputs="output_types",
-                max_var_repr_len=self.max_var_repr_len,
+                max_var_repr_len=self.run_config.max_var_repr_len,
             )
         )
 
