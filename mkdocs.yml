@@ -130,7 +130,9 @@ nav:
         - Box-drawing utilities: api/browser/draw.md
         - Screenshot utilities: api/browser/screenshot.md
   - Preloaded Recipe Writers: api/preloaded_recipewriters.md
-  - OpenAI: api/openai.md
+  - Models:
+    - Base AI Model: api/models/base.md
+    - OpenAI: api/models/openai.md
   - Internal utilities:
     - Common types: api/internal/common_types.md
 - Internals:
