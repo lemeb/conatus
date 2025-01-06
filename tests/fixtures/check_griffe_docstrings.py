@@ -27,7 +27,7 @@ from typing import (
 )
 
 import requests
-from griffe import Docstring
+from griffe import Docstring, DocstringStyle
 
 from conatus.actions.utils.docstring import infer_docstring_style
 
@@ -198,7 +198,9 @@ def check_docstrings_work() -> None:
     inferred_style: str | None = None
     for style, docstrings in data.items():
         for docstring in docstrings:
-            _ = Docstring(docstring, parser=style).parse()  # type: ignore[arg-type] # pyright: ignore[reportAttributeAccessIssue, reportUnknownVariableType, reportUnknownMemberType]
+            _ = Docstring(
+                docstring, parser=cast("DocstringStyle", style)
+            ).parse()
             if not infer_docstring_style(docstring):
                 print("Failed to infer style for:")
                 print(docstring)
