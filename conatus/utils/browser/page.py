@@ -40,15 +40,9 @@ import time
 from typing import Any, Literal, overload
 
 from PIL import Image
-from playwright.async_api._generated import (
-    BrowserContext as PWBrowserContext,
-)
-from playwright.async_api._generated import (
-    CDPSession,
-)
-from playwright.async_api._generated import (
-    Page as PWPage,
-)
+from playwright.async_api import BrowserContext as PWBrowserContext
+from playwright.async_api import CDPSession
+from playwright.async_api import Page as PWPage
 
 from conatus.utils.browser.config import BrowserConfig
 from conatus.utils.browser.step import Step

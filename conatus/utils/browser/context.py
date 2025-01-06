@@ -36,13 +36,9 @@ import logging
 import time
 from typing import ClassVar
 
-from playwright.async_api._generated import Browser as PlaywrightBrowser
-from playwright.async_api._generated import (
-    BrowserContext as PWBrowserContext,
-)
-from playwright.async_api._generated import (
-    Playwright,
-)
+from playwright.async_api import Browser as PlaywrightBrowser
+from playwright.async_api import BrowserContext as PWBrowserContext
+from playwright.async_api import Playwright
 from pydantic import BaseModel, ConfigDict, Field
 
 from conatus.utils.browser.config import (

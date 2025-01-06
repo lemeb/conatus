@@ -9,7 +9,7 @@ import typing
 from io import BytesIO
 
 from PIL import Image
-from playwright.async_api._generated import Page as PWPage
+from playwright.async_api import Page as PWPage
 
 from conatus.utils.run_async import run_async
 
@@ -21,7 +21,7 @@ async def get_img_screenshot_async(pw_page: PWPage) -> Image.Image:
     """Take a screenshot of the page from a Playwright page object.
 
     _Note_: The expected type for a Playwright page is
-    `playwright.async_api._generated.Page`.
+    `playwright.async_api.Page`.
 
     Args:
         pw_page: Playwright page object.

@@ -45,7 +45,7 @@ import json
 import logging
 from pathlib import Path
 
-from playwright.async_api._generated import Page as PWPage
+from playwright.async_api import Page as PWPage
 
 from conatus.utils.browser.dom.nodes import DOMNode
 from conatus.utils.browser.page import Page

@@ -9,9 +9,7 @@ clicking a button, etc.
 
 import logging
 
-from playwright.async_api._generated import (
-    Page as PWPage,
-)
+from playwright.async_api import Page as PWPage
 
 from conatus.utils.browser.artifacts import StepArtifacts
 from conatus.utils.browser.config import BrowserConfig

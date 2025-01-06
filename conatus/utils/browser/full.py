@@ -77,11 +77,8 @@ provides a simpler interface to the browser (albeit with a few constraints).
 import logging
 import sys
 
-from playwright.async_api import async_playwright
-from playwright.async_api._generated import Browser as PlaywrightBrowser
-from playwright.async_api._generated import (
-    Playwright,
-)
+from playwright.async_api import Browser as PlaywrightBrowser
+from playwright.async_api import Playwright, async_playwright
 
 from conatus.io.file import FileWriter
 from conatus.utils.browser.config import BrowserConfig

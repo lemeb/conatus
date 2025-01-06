@@ -62,7 +62,7 @@ assert processed_dom.page_title == "Input Type Sandbox"
 
 import typing
 
-from playwright.async_api._generated import Page as PWPage
+from playwright.async_api import Page as PWPage
 from pydantic import BaseModel
 
 from conatus.utils.browser.dom.chrome import ChromeDOM

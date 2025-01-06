@@ -100,12 +100,8 @@ import typing
 from pathlib import Path
 from typing import Any
 
-from playwright.async_api._generated import (
-    CDPSession,
-)
-from playwright.async_api._generated import (
-    Page as PWPage,
-)
+from playwright.async_api import CDPSession
+from playwright.async_api import Page as PWPage
 from pydantic import BaseModel, Field
 
 from conatus.utils.browser.dom.nodes import (
