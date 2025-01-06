@@ -3,14 +3,14 @@
 import json
 from typing import TYPE_CHECKING
 
-from openai.types.chat.chat_completion import ChatCompletion
-from openai.types.chat.chat_completion_message import ChatCompletionMessage
-from openai.types.chat.chat_completion_message_param import (
+from openai.types import CompletionUsage
+from openai.types.chat import (
+    ChatCompletion,
+    ChatCompletionMessage,
     ChatCompletionMessageParam,
+    ChatCompletionToolParam,
 )
-from openai.types.chat.chat_completion_tool_param import ChatCompletionToolParam
-from openai.types.completion_usage import CompletionUsage
-from openai.types.shared_params.function_definition import FunctionDefinition
+from openai.types.shared_params import FunctionDefinition
 from pydantic.main import BaseModel
 
 from conatus.actions.action import Action
@@ -28,9 +28,7 @@ from conatus.utils.common_types import (
 from conatus.utils.errors import NoAvailableActionsError
 
 if TYPE_CHECKING:
-    from openai.types.chat.chat_completion_message_tool_call import (
-        ChatCompletionMessageToolCall,
-    )
+    from openai.types.chat import ChatCompletionMessageToolCall
 
 type ToolCalls = list[tuple[str, dict[str, JSONType]]]
 """Type for tool calls.

@@ -55,7 +55,7 @@ from typing import (
     overload,
 )
 
-from openai.types.shared_params.function_definition import FunctionDefinition
+from openai.types.shared_params import FunctionDefinition
 from pydantic import BaseModel
 from pydantic._internal._model_construction import ModelMetaclass
 from pydantic.fields import Field

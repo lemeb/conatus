@@ -3,16 +3,12 @@
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from openai.types.chat.chat_completion_developer_message_param import (
+from openai.types.chat import (
     ChatCompletionDeveloperMessageParam,
-)
-from openai.types.chat.chat_completion_message_param import (
     ChatCompletionMessageParam,
-)
-from openai.types.chat.chat_completion_system_message_param import (
     ChatCompletionSystemMessageParam,
 )
-from openai.types.shared_params.function_definition import FunctionDefinition
+from openai.types.shared_params import FunctionDefinition
 
 from conatus.actions.action import Action
 

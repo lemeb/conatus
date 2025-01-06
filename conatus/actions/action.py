@@ -42,7 +42,7 @@ from typing import (
     override,
 )
 
-from openai.types.shared_params.function_definition import FunctionDefinition
+from openai.types.shared_params import FunctionDefinition
 from pydantic import ValidationError
 
 from conatus.actions.exceptions import (

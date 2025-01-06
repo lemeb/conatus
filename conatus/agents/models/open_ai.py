@@ -14,39 +14,24 @@ from typing import (
 
 if TYPE_CHECKING:
     from openai._streaming import Stream
-    from openai.types.chat.chat_completion_chunk import ChatCompletionChunk
+    from openai.types.chat import ChatCompletionChunk
 
 from openai import OpenAI
-from openai.types.chat.chat_completion import ChatCompletion, Choice
-from openai.types.chat.chat_completion_developer_message_param import (
+from openai.types import CompletionUsage
+from openai.types.chat import (
+    ChatCompletion,
     ChatCompletionDeveloperMessageParam,
-)
-from openai.types.chat.chat_completion_message import ChatCompletionMessage
-from openai.types.chat.chat_completion_message_param import (
+    ChatCompletionMessage,
     ChatCompletionMessageParam,
-)
-from openai.types.chat.chat_completion_message_tool_call import (
     ChatCompletionMessageToolCall,
-)
-from openai.types.chat.chat_completion_stream_options_param import (
     ChatCompletionStreamOptionsParam,
-)
-from openai.types.chat.chat_completion_tool_choice_option_param import (
     ChatCompletionToolChoiceOptionParam,
-)
-from openai.types.chat.chat_completion_tool_param import (
     ChatCompletionToolParam,
-)
-from openai.types.chat.chat_completion_user_message_param import (
     ChatCompletionUserMessageParam,
 )
-from openai.types.chat.completion_create_params import (
-    ResponseFormat,
-)
-from openai.types.completion_usage import CompletionUsage
-from openai.types.shared_params.function_definition import (
-    FunctionDefinition,
-)
+from openai.types.chat.chat_completion import Choice
+from openai.types.chat.completion_create_params import ResponseFormat
+from openai.types.shared_params import FunctionDefinition
 
 from conatus.actions.utils.type_hint_handling import ParamType
 from conatus.agents.models.base import BaseAIModel, ModelDefaults

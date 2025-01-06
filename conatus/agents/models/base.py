@@ -15,10 +15,7 @@ from typing import (
     overload,
 )
 
-from openai.types.chat.chat_completion import ChatCompletion
-from openai.types.chat.chat_completion_message_param import (
-    ChatCompletionMessageParam,
-)
+from openai.types.chat import ChatCompletion, ChatCompletionMessageParam
 
 from conatus.actions.utils.type_hint_handling import ParamType
 from conatus.agents.prompt import AIPrompt, AIPromptWithToolSchemas

@@ -4,11 +4,8 @@ import json
 from collections import OrderedDict
 from typing import override
 
-from openai.types.chat.chat_completion_message import ChatCompletionMessage
-from openai.types.chat.chat_completion_message_param import (
-    ChatCompletionMessageParam,
-)
-from openai.types.completion_usage import CompletionUsage
+from openai.types import CompletionUsage
+from openai.types.chat import ChatCompletionMessage, ChatCompletionMessageParam
 
 from conatus.actions.utils.type_hint_handling import ParamType
 from conatus.agents.ai_interface import AIInterface, AIResponse
