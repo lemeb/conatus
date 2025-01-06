@@ -18,10 +18,18 @@ def run_async(
 
     Since Playwright needs to be run in the same event loop as the one that
     created it, we offer the `loop` parameter to pass the event loop to the
-    function. In general, users that want to make use of this function should
+    function.
+
+    Similarly, if we need to create a new event loop, (presumably to create a
+    new Playwright instance), that loop **cannot** be closed immediately after
+    the coroutine is run, as the Playwright instance stores it into a `_loop`
+    attribute, and we need to keep it alive for the duration of the Playwright
+    instance's lifetime.
+
+    In general, users that want to make use of this function should
     pass the event loop of the Playwright instance or the Playwright object,
-    which can generally be accessed via a `_loop` attribute available on
-    many Playwright objects.
+    which, as said above, can generally be accessed via a `_loop` attribute
+    available on many Playwright objects.
 
     Args:
         coroutine: The coroutine to run.
@@ -36,5 +44,4 @@ def run_async(
         loop = loop or asyncio.get_running_loop()
     except RuntimeError:
         loop = asyncio.new_event_loop()
-        asyncio.set_event_loop(loop)
     return loop.run_until_complete(coroutine)
