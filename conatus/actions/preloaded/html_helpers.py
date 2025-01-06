@@ -9,8 +9,7 @@ from pathlib import Path
 from typing import cast, override
 
 try:
-    from bs4 import BeautifulSoup
-    from bs4.element import ResultSet, Tag
+    from bs4 import BeautifulSoup, ResultSet, Tag
 except ImportError as e:  # pragma: no cover
     from conatus.utils.errors import MissingDependencyError
 
