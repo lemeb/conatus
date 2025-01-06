@@ -6,9 +6,9 @@ from typing import TYPE_CHECKING, cast
 from pydantic import (
     BaseModel,
     ValidationError,
+    create_model,
 )
 from pydantic._internal._model_construction import ModelMetaclass
-from pydantic.main import create_model
 
 from conatus.actions.action import Action
 from conatus.actions.utils.type_hint_handling import ParamType

@@ -41,9 +41,7 @@ from typing import Annotated as AnnotatedExt
 from typing import Literal as LiteralExt
 
 from griffe import DocstringParameter
-from pydantic import TypeAdapter
-from pydantic.errors import PydanticInvalidForJsonSchema
-from pydantic.main import BaseModel
+from pydantic import BaseModel, PydanticInvalidForJsonSchema, TypeAdapter
 
 from conatus.utils.common_types import ArbitraryBaseModel
 

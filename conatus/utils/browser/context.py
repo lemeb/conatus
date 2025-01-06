@@ -43,8 +43,7 @@ from playwright.async_api._generated import (
 from playwright.async_api._generated import (
     Playwright,
 )
-from pydantic import BaseModel, ConfigDict
-from pydantic.fields import Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from conatus.utils.browser.config import (
     DEFAULT_SCALE_F,

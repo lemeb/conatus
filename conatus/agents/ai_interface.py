@@ -11,7 +11,7 @@ from openai.types.chat import (
     ChatCompletionToolParam,
 )
 from openai.types.shared_params import FunctionDefinition
-from pydantic.main import BaseModel
+from pydantic import BaseModel
 
 from conatus.actions.action import Action
 from conatus.actions.utils.schema_extraction import (

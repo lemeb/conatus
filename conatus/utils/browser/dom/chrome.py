@@ -106,8 +106,7 @@ from playwright.async_api._generated import (
 from playwright.async_api._generated import (
     Page as PWPage,
 )
-from pydantic import BaseModel
-from pydantic.fields import Field
+from pydantic import BaseModel, Field
 
 from conatus.utils.browser.dom.nodes import (
     BoundsType,

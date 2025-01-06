@@ -14,9 +14,8 @@ from typing import (
     get_origin,
 )
 
+from pydantic import Field, create_model
 from pydantic._internal._model_construction import ModelMetaclass
-from pydantic.fields import Field
-from pydantic.main import create_model
 
 from conatus.actions.utils.docstring import info_from_docstring
 from conatus.actions.utils.function_info_types import (

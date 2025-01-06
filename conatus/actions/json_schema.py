@@ -56,10 +56,8 @@ from typing import (
 )
 
 from openai.types.shared_params import FunctionDefinition
-from pydantic import BaseModel
+from pydantic import BaseModel, Discriminator, Field, Tag
 from pydantic._internal._model_construction import ModelMetaclass
-from pydantic.fields import Field
-from pydantic.types import Discriminator, Tag
 
 from conatus.actions.exceptions import OpenAIStrictCastError
 from conatus.actions.utils.function_info_types import (

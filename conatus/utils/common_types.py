@@ -1,7 +1,6 @@
 """Common types shared across the project."""
 
-from pydantic.config import ConfigDict
-from pydantic.main import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 cfg_all_types = ConfigDict(arbitrary_types_allowed=True)
 

@@ -8,10 +8,9 @@ from typing import (
     override,
 )
 
+from pydantic import BaseModel, ConfigDict, Field
 from pydantic._internal._model_construction import ModelMetaclass
-from pydantic.config import ConfigDict
-from pydantic.fields import Field, FieldInfo
-from pydantic.main import BaseModel
+from pydantic.fields import FieldInfo
 
 from conatus.actions.utils.type_hint_handling import (
     ParamType,

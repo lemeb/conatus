@@ -9,7 +9,7 @@ from enum import IntEnum
 from io import BytesIO, StringIO
 from pathlib import Path
 
-from pydantic.main import BaseModel
+from pydantic import BaseModel
 
 logger = logging.getLogger("conatus")
 
