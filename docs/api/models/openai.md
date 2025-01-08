@@ -1,11 +1,82 @@
-## New
+## Introduction
 
-::: conatus.models.open_ai
+The first (and for now, only) AI model supported by Conatus is OpenAI.
+It implements the [`BaseAIModel`][conatus.models.base.BaseAIModel] interface.
 
-## OpenAI models
+### Examples
 
-::: conatus.agents.models.open_ai
+#### Simple call
 
-## Streaming data handlers
+```python
+from conatus.models import OpenAIModel
 
-::: conatus.agents.models.open_ai_addable_types
+model = OpenAIModel()
+q = "Which US state has never recorded temperatures below 0°F?"
+response = model.simple_call(q)
+# > That would be Hawaii.
+```
+
+#### Call with actions
+
+```python
+from conatus import action
+from conatus.models import OpenAIModel
+from conatus.models.messages import AIPrompt
+
+@action
+def multiply_two_numbers(a: int, b: int) -> int:
+    return a * b
+
+model = OpenAIModel()
+prompt = AIPrompt.easy_init(
+    user_prompt="What is 2219 times 8393?",
+    actions=[multiply_two_numbers],
+)
+response = model.call(prompt)
+# > AIResponse(...)
+```
+
+### Configuration
+
+You can configure the model using the `config` argument either at
+initialization or later on:
+
+```python
+from conatus.models import OpenAIModel
+from conatus.models.open_ai import OpenAIModelConfig
+
+# This works
+model = OpenAIModel(config={"temperature": 0.5})
+assert model.config.temperature == 0.5
+
+# This is essentially equivalent
+model = OpenAIModel(config=OpenAIModelConfig(temperature=0.7))
+assert model.config.temperature == 0.7
+
+# You can also define the configuration as you call the model
+# We recommend passing a dictionary here, so that users don't unintentionally
+# re-establish default values.
+response = model.simple_call(
+    "What is the world's oldest newspaper still in circulation?",
+    config={"temperature": 0.9},
+)
+# > The world's oldest newspaper still in circulation is the Post- och
+# > Inrikes Tidningar of Sweden.
+```
+
+## Model
+
+::: conatus.models.open_ai.OpenAIModel
+
+## Configuration
+
+::: conatus.models.open_ai.OpenAIModelConfig
+
+### Defaults
+
+::: conatus.models.open_ai.DEFAULT_OPENAI_MODEL_NAME
+::: conatus.models.open_ai.DEFAULT_OPENAI_MAX_TOKENS
+::: conatus.models.open_ai.DEFAULT_OPENAI_STREAM
+::: conatus.models.open_ai.DEFAULT_OPENAI_TEMPERATURE
+::: conatus.models.open_ai.DEFAULT_OPENAI_TIMEOUT
+::: conatus.models.open_ai.DEFAULT_OPENAI_USE_MOCK
