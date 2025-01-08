@@ -263,13 +263,20 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
     def __init__(
         self,
         *,
-        config: B | None = None,
+        config: B
+        | ModelConfig
+        | dict[str, int | bool | str | float]
+        | None = None,
         client: C | None = None,
         initialize_default_client_if_not_provided: bool = True,
         **kwargs: Any,  # pyright: ignore[reportExplicitAny, reportAny] # noqa: ANN401
     ) -> None:
         """Initialize the AI model."""
         self.config = self.reconcile_config(self.default_config(), config)
+        self.config = self.reconcile_config(
+            default_config=self.default_config(),
+            user_provided_config=config,
+        )
         if os.environ.get("ALWAYS_USE_MOCK", "false").lower() == "true":
             self.config.use_mock = True
             logger.info("Using mock client for %s", self.__class__.__name__)
@@ -279,15 +286,20 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
             )
 
     def reconcile_config(
-        self, default_config: B, user_provided_config: B | None
+        self,
+        default_config: B,
+        user_provided_config: B
+        | ModelConfig
+        | dict[str, int | bool | str | float]
+        | None,
     ) -> B:
         """Reconcile the default configuration with the provided configuration.
 
-        This method is meant to be overridden by subclasses.
-
         Args:
             default_config: The default configuration.
-            user_provided_config: The user-provided configuration.
+            user_provided_config: The user-provided configuration, which can
+                be a [`ModelConfig`][conatus.models.base.ModelConfig] object
+                or a dictionary.
 
         Returns:
             The reconciled configuration.
@@ -295,7 +307,12 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
         _ = self
         if user_provided_config is None:
             return default_config
-        for key, value in user_provided_config.to_kwargs().items():
+        user_provided_config_as_dict = (
+            user_provided_config.to_kwargs()
+            if isinstance(user_provided_config, ModelConfig)
+            else user_provided_config
+        )
+        for key, value in user_provided_config_as_dict.items():
             setattr(default_config, key, value)
         return default_config
 
