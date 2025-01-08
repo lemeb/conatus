@@ -39,6 +39,8 @@ retrieve them within the class without issues.
 """
 
 import os
+import shutil
+import sys
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -58,9 +60,12 @@ from conatus.models.messages import (
     AIPrompt,
     AIResponse,
     AIToolSpecification,
+    IncompleteAIResponse,
+    IncompleteAIToolCall,
 )
 from conatus.utils.errors import OpenAIAPIKeyMissingError
 from conatus.utils.logger import logger
+from conatus.utils.printshop import grey
 
 
 class NotGiven:
@@ -213,6 +218,211 @@ class ModelConfig:
     def from_dict(cls, config: dict[str, int | bool | str]) -> Self:
         """Create a new instance from a dictionary."""
         return cls(**config)  # pyright: ignore[reportArgumentType]
+
+
+class AIModelPrintingMixin:
+    """Mixin for printing messages during the AI model call.
+
+    This class is **not** meant to display the final response to the user,
+    but just to serve as an indicator of what is going on. After the AI model
+    call, the terminal is cleaned up.
+    """
+
+    stdout_mode: Literal["silent", "preview", "normal"]
+    """The mode for printing the messages."""
+
+    model_name: str
+    """The name of the model."""
+
+    prompt: AIPrompt
+    """The prompt to send to the AI model."""
+
+    terminal_width: int
+    """The width of the terminal."""
+
+    lines_to_clear: int
+    """The number of lines to clear after printing the message.
+
+    This number might increase over time if the message gets long.
+    """
+
+    i: int
+    """The index of the response."""
+
+    def __init__(
+        self,
+        config: ModelConfig,
+        prompt: AIPrompt,
+    ) -> None:
+        """Initialize the printing mixin.
+
+        Args:
+            config: The configuration for the model.
+            prompt: The prompt to send to the AI model.
+        """
+        self.stdout_mode = config.stdout_mode
+        self.model_name = config.model_name or "model"
+        self.prompt = prompt
+        self.terminal_width = shutil.get_terminal_size().columns
+        self.lines_to_clear = 1
+        self.i = 0
+
+    def print_before_sending(self) -> None:
+        """Print a user-facing message before the AI model call."""
+        if self.stdout_mode != "silent":
+            _ = sys.stdout.write(
+                grey(f"Waiting for response from {self.model_name}...")
+                + ("\r" if self.stdout_mode == "preview" else "")
+            )
+            _ = sys.stdout.flush()
+
+    def _clean_preview_response(self) -> None:
+        """Clean the preview response.
+
+        Pro tip: To debug, use `time.sleep(1)` to see how the preview response
+        is updated.
+
+        Args:
+            terminal_width: The width of the terminal.
+        """
+        # Move cursor up by `self.lines_to_clear - 1` lines
+        # We do this in a loop instead of a single call to `sys.stdout.write`
+        # because there '\033[0A' is equivalent to '\033[1A', even though
+        # there's a difference to us.
+        _ = sys.stdout.write(f"{self.lines_to_clear=}\r")
+        for _ in range(self.lines_to_clear - 1):
+            _ = sys.stdout.write("\033[0A")
+        # This is important because otherwise you run of the risk of
+        # only cleaning a horizontal part of the terminal.
+        _ = sys.stdout.write(f"{self.lines_to_clear=}\r")
+        # Clear the lines
+        for _ in range(self.lines_to_clear):
+            _ = sys.stdout.write(" " * self.terminal_width + "\n" + "\r")
+
+        # Move cursor up again
+        for _ in range(self.lines_to_clear):
+            _ = sys.stdout.write("\033[0A")
+
+        _ = sys.stdout.flush()
+
+    def clean_after_receiving(self) -> None:
+        """Clean the terminal after the AI model call."""
+        if self.stdout_mode != "silent":
+            self._clean_preview_response()
+
+    @staticmethod
+    def _pretty_print_tool_calls(
+        tool_calls: list[IncompleteAIToolCall] | None,
+    ) -> str:
+        """Pretty print the tool calls.
+
+        Args:
+            tool_calls: The tool calls to pretty print.
+
+        Returns:
+            str: The pretty printed tool calls.
+        """
+        tool_calls_str = ""
+        if not tool_calls:
+            return tool_calls_str
+        for i, tool_call in enumerate(tool_calls):
+            tool_calls_str += (
+                f"{tool_call.name}({tool_call.returned_arguments}"
+            ) + ("..." if i < len(tool_calls) - 1 else ")")
+        return tool_calls_str
+
+    def write_preview_response(
+        self,
+        response: IncompleteAIResponse,
+    ) -> None:
+        """Write the preview response.
+
+        This method handles real-time updating of the AI model's response,
+        showing:
+
+            - The current message content
+            - Any tool/function calls
+            - Token usage statistics
+
+        The display is updated in-place using ANSI escape sequences for smooth
+        updates. We also calcualte the number of lines to clear after writing
+        the new content, as well as the current terminal width.
+
+        Example Output:
+
+        ```
+        Message: I think the best approach would be...
+        Tool calls: search_database({"query": "user preferences"})
+        Total tokens: 147
+        ```
+
+        Pro tip: To debug, use `time.sleep(1)` to see how the preview response
+        is updated.
+
+        Args:
+            response: The current incomplete response from the AI model.
+        """
+        max_len = self.terminal_width - 15
+        # Prepare content
+        message_content = (response.message_received.all_text or " ").replace(
+            "\n", "\\n"
+        )
+
+        # Split message_content every `max_len` characters, or until a newline
+        # is encountered.
+        message_content_lines: list[str] = []
+        pointer = 0
+        while True:
+            max_pos_to_read = min(pointer + max_len, len(message_content))
+            next_newline_pos = message_content.find("\\n", pointer)
+            # If there is no newline just yet, or if there is no newline at all,
+            # just take the first `max_len` characters.
+            if next_newline_pos > max_pos_to_read or next_newline_pos == -1:
+                chunk = message_content[pointer:max_pos_to_read]
+                pointer = max_pos_to_read
+            # Otherwise, we take until the newline, and then we move the pointer
+            # to the character after the newline (which means incrementing by
+            # 2).
+            else:
+                chunk = message_content[pointer:next_newline_pos]
+                pointer = next_newline_pos + 2
+
+            message_content_lines.append(chunk)
+            if pointer >= len(message_content):
+                break
+
+        new_lines_to_clear = 3 + len(message_content_lines) - 1
+        pp_tool_calls = self._pretty_print_tool_calls(
+            response.message_received.all_tool_calls
+        ).replace("\n", " ")[:max_len]
+        total_tokens = getattr(response.usage, "total_tokens", 0)
+
+        # Move the cursor up
+        if self.i > 0:
+            _ = sys.stdout.write(f"\033[{self.lines_to_clear-1}A\r")
+            for _ in range(new_lines_to_clear):
+                _ = sys.stdout.write(" " * self.terminal_width + "\n")
+            _ = sys.stdout.write(f"\033[{new_lines_to_clear}A")
+        else:
+            _ = sys.stdout.write("\r")  # move cursor up 1 line
+
+        self.i += 1
+
+        # Write content
+        _ = sys.stdout.write(" " * self.terminal_width + "\r")  # clear line 1
+        _ = sys.stdout.write(grey(f"Message: {message_content_lines[0]}\n"))
+        for j in range(1, len(message_content_lines)):
+            _ = sys.stdout.write(" " * self.terminal_width + "\r")
+            _ = sys.stdout.write(grey(f"         {message_content_lines[j]}\n"))
+
+        _ = sys.stdout.write(" " * self.terminal_width + "\r")  # clear line 2
+        _ = sys.stdout.write(grey(f"Tool calls: {pp_tool_calls}\n"))
+
+        _ = sys.stdout.write(" " * self.terminal_width + "\r")  # clear line 3
+        _ = sys.stdout.write(grey(f"Total tokens: {total_tokens}"))
+
+        _ = sys.stdout.flush()
+        self.lines_to_clear = new_lines_to_clear
 
 
 B = TypeVar("B", bound=ModelConfig)
@@ -396,6 +606,8 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
         | ModelConfig
         | dict[str, int | bool | str | float]
         | None = None,
+        *,
+        printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
         **kwargs: Any,  # pyright: ignore[reportExplicitAny, reportAny] # noqa: ANN401
     ) -> AIResponse:
         """Standardized call to the AI model.
@@ -414,6 +626,7 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
         Args:
             prompt: The prompt to send to the AI model.
             config: The configuration for the AI model.
+            printing_mixin_cls: The class to use for printing.
             **kwargs: Additional keyword arguments.
 
         Returns:
