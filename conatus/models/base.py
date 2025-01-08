@@ -211,6 +211,11 @@ class ModelConfig:
             if v is not not_given_sentinel and k in keys
         }
 
+    @classmethod
+    def from_dict(cls, config: dict[str, int | bool | str]) -> Self:
+        """Create a new instance from a dictionary."""
+        return cls(**config)  # pyright: ignore[reportArgumentType]
+
 
 B = TypeVar("B", bound=ModelConfig)
 """The type variable for the model configuration."""
