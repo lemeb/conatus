@@ -60,6 +60,7 @@ from conatus.models.messages import (
     AIPrompt,
     AIResponse,
     AIToolSpecification,
+    AssistantAIMessageContentTextPart,
     IncompleteAIResponse,
     IncompleteAIToolCall,
 )
@@ -716,6 +717,46 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
             The response from the AI model.
         """
         raise NotImplementedError  # pragma: no cover
+
+    def simple_call(
+        self,
+        prompt: str,
+        config: B
+        | ModelConfig
+        | dict[str, int | bool | str | float]
+        | None = None,
+    ) -> str:
+        """Simple call to the AI model.
+
+        This is a convenience method for the `call` method.
+
+        ```python
+        from conatus.models import OpenAIModel
+
+        model = OpenAIModel()
+        q = "Which US state has never recorded temperatures below 0°F?"
+        response = model.simple_call(q)
+        # > That would be Hawaii.
+        ```
+
+        Args:
+            prompt: The prompt to send to the AI model.
+            config: The configuration for the AI model. Passing a dictionary
+                is recommended, so that users don't unintentionally re-establish
+                default values.
+
+        Returns:
+            The response from the AI model.
+        """
+        ai_response = self.call(
+            prompt=AIPrompt.from_str(prompt),
+            config=config,
+        )
+        response_string = ""
+        for content_part in ai_response.message_received.content:
+            if isinstance(content_part, AssistantAIMessageContentTextPart):
+                response_string += content_part.text
+        return response_string
 
     def default_config(self) -> B:  # pragma: no cover
         """Return the default configuration for the model.
