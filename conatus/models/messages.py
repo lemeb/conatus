@@ -1,6 +1,7 @@
 """Common interface for AI messages."""
 
 import json
+from abc import ABC, abstractmethod
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any, Literal, Self, cast
@@ -104,6 +105,32 @@ class UserAIMessage:
 
     role: Literal["user"] = "user"
     """The role of the user message. Always `"user"`."""
+
+
+def _merge_str_none_args(
+    left: str | None,
+    right: str | None,
+) -> str | None:
+    """Merge two string or None arguments."""
+    if left is None and right is None:
+        return None
+    if left is None:
+        return right
+    if right is None:
+        return left
+    return f"{left}{right}"
+
+
+class Addable(ABC):
+    """Addable class."""
+
+    @abstractmethod
+    def __add__(self, other: Self | None) -> Self:
+        """Add an incomplete tool call to an incomplete tool call."""
+
+    def __radd__(self, other: Self | None) -> Self:
+        """Add an incomplete tool call to an incomplete tool call."""
+        return self.__add__(other)
 
 
 @dataclass
