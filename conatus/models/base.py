@@ -348,6 +348,46 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
         _ = (self, tools)
         raise NotImplementedError
 
+    def prepare_call_args(
+        self,
+        prompt: AIPrompt,
+        user_provided_config: B
+        | ModelConfig
+        | dict[str, int | bool | str | float]
+        | None = None,
+    ) -> tuple[
+        B,
+        Iterable[M],
+        Iterable[T] | None,
+    ]:
+        """Prepare the arguments for the call to the AI model.
+
+        This method can be used as is, as long as you override the methods
+        [`convert_messages_to_ai_model_format`
+        ][conatus.models.base.BaseAIModel.convert_messages_to_ai_model_format]
+        and [`convert_tools_to_ai_model_format`
+        ][conatus.models.base.BaseAIModel.convert_tools_to_ai_model_format].
+
+        If the user provides a dictionary, we ensure that the values of
+        [`self.config`][conatus.models.base.BaseAIModel.config] are always
+        honored, and that only the values provided by the user are used.
+
+        Args:
+            prompt: The prompt to send to the AI model.
+            user_provided_config: The configuration for the AI model.
+
+        Returns:
+            The configuration, messages, and tools.
+        """
+        if isinstance(user_provided_config, dict):
+            user_provided_config = type(self.config).from_dict(
+                self.config.__dict__ | user_provided_config
+            )
+        config = self.reconcile_config(self.config, user_provided_config)
+        messages = self.convert_messages_to_ai_model_format(prompt.messages)
+        tools = self.convert_tools_to_ai_model_format(prompt.tools)
+        return config, messages, tools
+
     @abstractmethod
     def call(
         self,
