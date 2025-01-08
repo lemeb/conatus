@@ -6,7 +6,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Literal, cast, override
 
-from openai import NOT_GIVEN, OpenAI
+from openai import NOT_GIVEN, NotGiven, OpenAI
 from openai.types import CompletionUsage as OpenAICompletionUsage
 from openai.types.chat import (
     ChatCompletion,
@@ -71,8 +71,18 @@ DEFAULT_OPENAI_MAX_TOKENS = 4096
 DEFAULT_OPENAI_STREAM = False
 """The default stream value."""
 
-DEFAULT_OPENAI_TEMPERATURE = 1
-"""The default temperature."""
+DEFAULT_OPENAI_TEMPERATURE = NOT_GIVEN
+"""The default temperature value.
+
+By default, we do not set a temperature value, and let the API figure out the
+right temperature.
+"""
+
+DEFAULT_OPENAI_TIMEOUT = NOT_GIVEN
+"""The default timeout value.
+
+By default, we do not set a timeout value, and defer to the API's default.
+"""
 
 DEFAULT_OPENAI_USE_MOCK = False
 """The default use mock value."""
@@ -83,11 +93,35 @@ class OpenAIModelConfig(ModelConfig):  # type: ignore[override]
     """The configuration for an OpenAI model, with defaults."""
 
     model_name: str = DEFAULT_OPENAI_MODEL_NAME
+    """The name of the model to use."""
+
     max_tokens: int = DEFAULT_OPENAI_MAX_TOKENS
+    """The maximum number of tokens to use."""
+
     stream: bool = DEFAULT_OPENAI_STREAM
-    temperature: float = DEFAULT_OPENAI_TEMPERATURE
+    """Whether to stream the response."""
+
+    temperature: float | NotGiven = NOT_GIVEN
+    """The temperature to use."""
+
     use_mock: bool = DEFAULT_OPENAI_USE_MOCK
+    """Whether to use a mock response."""
+
+    timeout: float | None | NotGiven = NOT_GIVEN
+    """The timeout to use."""
+
     stdout_mode: Literal["normal", "preview", "silent"] = "normal"
+    """The stdout mode to use.
+
+    There are three different modes:
+        - `'normal'`: Notify the user that we're waiting for a response,
+            and then that we're receiving the response.
+        - `'preview'`: Preview the response with a fancy output that
+            updates as the response is received. Only works if the
+            response is a stream. If `preview` is set and the response
+            is not a stream, it will default to `'normal'`.
+        - `'silent'`: Do not print anything to the standard output.
+    """
 
 
 @dataclass
