@@ -625,6 +625,89 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
 
         Args:
             prompt: The prompt to send to the AI model.
+            config: The configuration for the AI model. Passing a dictionary
+                is recommended, so that users don't unintentionally re-establish
+                default values.
+            printing_mixin_cls: The class to use for printing.
+            **kwargs: Additional keyword arguments.
+
+        Returns:
+            The response from the AI model.
+        """
+        raise NotImplementedError  # pragma: no cover
+
+    @abstractmethod
+    async def acall(
+        self,
+        prompt: AIPrompt,
+        config: B
+        | ModelConfig
+        | dict[str, int | bool | str | float]
+        | None = None,
+        *,
+        printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
+        **kwargs: Any,  # pyright: ignore[reportExplicitAny, reportAny] # noqa: ANN401
+    ) -> AIResponse:  # pragma: no cover
+        """Call the AI model asynchronously.
+
+        See [`call`][conatus.models.base.BaseAIModel.call] for more details.
+
+        Args:
+            prompt: The prompt to send to the AI model.
+            config: The configuration for the AI model.
+            printing_mixin_cls: The class to use for printing.
+            **kwargs: Additional keyword arguments.
+
+        Returns:
+            The response from the AI model.
+        """
+        raise NotImplementedError
+
+    @abstractmethod
+    def call_stream(
+        self,
+        prompt: AIPrompt,
+        config: B
+        | ModelConfig
+        | dict[str, int | bool | str | float]
+        | None = None,
+        *,
+        printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
+        **kwargs: Any,  # pyright: ignore[reportExplicitAny, reportAny] # noqa: ANN401
+    ) -> AIResponse:
+        """Call the AI model and stream the response.
+
+        This method is meant to be overridden by subclasses.
+
+        Args:
+            prompt: The prompt to send to the AI model.
+            config: The configuration for the AI model.
+            printing_mixin_cls: The class to use for printing.
+            **kwargs: Additional keyword arguments.
+
+        Returns:
+            The response from the AI model.
+        """
+        raise NotImplementedError  # pragma: no cover
+
+    @abstractmethod
+    async def acall_stream(
+        self,
+        prompt: AIPrompt,
+        config: B
+        | ModelConfig
+        | dict[str, int | bool | str | float]
+        | None = None,
+        *,
+        printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
+        **kwargs: Any,  # pyright: ignore[reportExplicitAny, reportAny] # noqa: ANN401
+    ) -> AIResponse:  # pragma: no cover
+        """Call the AI model and stream the response.
+
+        This method is meant to be overridden by subclasses.
+
+        Args:
+            prompt: The prompt to send to the AI model.
             config: The configuration for the AI model.
             printing_mixin_cls: The class to use for printing.
             **kwargs: Additional keyword arguments.
