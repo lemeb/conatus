@@ -478,10 +478,28 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
         | None = None,
         client: C | None = None,
         initialize_default_client_if_not_provided: bool = True,
+        api_key: str | None = None,
         **kwargs: Any,  # pyright: ignore[reportExplicitAny, reportAny] # noqa: ANN401
     ) -> None:
-        """Initialize the AI model."""
-        self.config = self.reconcile_config(self.default_config(), config)
+        """Initialize the AI model.
+
+        This method can be called by subclasses, but it is not mandatory.
+
+        Args:
+            config: The configuration for the AI model. This can be either a
+                [`ModelConfig`][conatus.models.base.ModelConfig] object, or a
+                dictionary.
+            client: The client to use.
+            initialize_default_client_if_not_provided: Whether to initialize
+                the default client if not provided. If you want to implement
+                your own client setup logic, you should always set this to
+                `False`.
+            api_key: The API key to use. If not provided, it will be read from
+                the [`self.api_key_env_variable`
+                ][conatus.models.base.BaseAIModel.api_key_env_variable]
+                environment variable.
+            **kwargs: Additional keyword arguments.
+        """
         self.config = self.reconcile_config(
             default_config=self.default_config(),
             user_provided_config=config,
@@ -491,7 +509,9 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
             logger.info("Using mock client for %s", self.__class__.__name__)
         if initialize_default_client_if_not_provided:  # pragma: no cover
             self.client = client or self.default_client(
-                config=self.config, **kwargs
+                config=self.config,
+                api_key=api_key or self.get_api_key(),
+                **kwargs,
             )
 
     def reconcile_config(
