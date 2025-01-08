@@ -2,7 +2,7 @@
 
 import json
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Literal, Self, cast
 
 from pydantic._internal._model_construction import ModelMetaclass
@@ -123,9 +123,6 @@ class AIToolCall:
     id: str
     """The ID of the tool call."""
 
-    type: Literal["function"]
-    """The type of the tool call."""
-
     name: str
     """The name of the tool called."""
 
@@ -146,6 +143,9 @@ class AIToolCall:
     ][conatus.models.messages.AIToolCall.arguments_as_str] property returns the
     stringified JSON.
     """
+
+    type: Literal["function"] = "function"
+    """The type of the tool call. Always `"function"`."""
 
     @property
     def arguments_as_dict(
@@ -242,7 +242,7 @@ class AssistantAIMessage:
     This is the message returned by the AI.
     """
 
-    content: Iterable[AssistantAIMessageContentPart]
+    content: list[AssistantAIMessageContentPart]
     """The content of the assistant message.
 
     See [`AssistantAIMessageContentPart`
@@ -418,7 +418,7 @@ class AIPrompt:
     result.
     """
 
-    messages: Iterable[AIMessage]
+    messages: Iterable[AIMessage] = field(default_factory=list)
     """The messages for the AI prompt."""
 
     tools: Iterable[AIToolSpecification] | None = None
@@ -578,10 +578,10 @@ class AIResponse:
     that yet.
     """
 
-    finish_reason: FinishReasons | None
+    finish_reason: FinishReasons | None = None
     """The reason the model stopped generating tokens."""
 
-    usage: CompletionUsage | None
+    usage: CompletionUsage | None = None
     """The usage statistics of the AI response."""
 
     def new_conversation_history(
