@@ -11,6 +11,13 @@ from openai.types.chat import (
     ChatCompletionMessageToolCall,
 )
 from openai.types.chat.chat_completion import Choice
+from openai.types.chat.chat_completion_chunk import (
+    ChatCompletionChunk,
+    ChoiceDelta,
+    ChoiceDeltaToolCall,
+    ChoiceDeltaToolCallFunction,
+)
+from openai.types.chat.chat_completion_chunk import Choice as ChoiceChunk
 from openai.types.chat.chat_completion_message_tool_call import (
     Function as FunctionDuringCall,
 )
@@ -227,7 +234,6 @@ mock_response_with_tool_calls_after_processing = AIResponse(
     ],
     message_received=AssistantAIMessage(
         content=[
-            AssistantAIMessageContentTextPart(text="", type="text"),
             AssistantAIMessageContentToolCallPart(
                 tool_call=AIToolCall(
                     id="call_fFJrGy23w1drgs1gFwNaCLM9",
@@ -651,3 +657,242 @@ mock_response_no_tool_calls_after_processing = AIResponse(
         },
     ),
 )
+
+# This is a highly simplified mock of the OpenAI response stream.
+# In practice, it's much longer.
+mock_message_stream_chunks = [
+    ChatCompletionChunk(
+        id="chatcmpl-AnUzv4eD7DR6eDgXjlJ900N9wy7K9",
+        choices=[
+            ChoiceChunk(
+                delta=ChoiceDelta(
+                    content="Will call a",
+                    function_call=None,
+                    refusal=None,
+                    role="assistant",
+                    tool_calls=None,
+                ),
+                finish_reason=None,
+                index=0,
+                logprobs=None,
+            )
+        ],
+        created=1736360591,
+        model="gpt-4o-2024-08-06",
+        object="chat.completion.chunk",
+        service_tier=None,
+        system_fingerprint="fp_d28bcae782",
+        usage=None,
+    ),
+    ChatCompletionChunk(
+        id="chatcmpl-AnUzv4eD7DR6eDgXjlJ900N9wy7K9",
+        choices=[
+            ChoiceChunk(
+                delta=ChoiceDelta(
+                    content=" tool",
+                    function_call=None,
+                    refusal=None,
+                    role=None,
+                    tool_calls=None,
+                ),
+                finish_reason=None,
+                index=0,
+                logprobs=None,
+            )
+        ],
+        created=1736360591,
+        model="gpt-4o-2024-08-06",
+        object="chat.completion.chunk",
+        service_tier=None,
+        system_fingerprint="fp_d28bcae782",
+        usage=None,
+    ),
+    ChatCompletionChunk(
+        id="chatcmpl-AnUzv4eD7DR6eDgXjlJ900N9wy7K9",
+        choices=[
+            ChoiceChunk(
+                delta=ChoiceDelta(
+                    content=".",
+                    function_call=None,
+                    refusal=None,
+                    role=None,
+                    tool_calls=None,
+                ),
+                finish_reason=None,
+                index=0,
+                logprobs=None,
+            )
+        ],
+        created=1736360591,
+        model="gpt-4o-2024-08-06",
+        object="chat.completion.chunk",
+        service_tier=None,
+        system_fingerprint="fp_d28bcae782",
+        usage=None,
+    ),
+    ChatCompletionChunk(
+        id="chatcmpl-AnUzv4eD7DR6eDgXjlJ900N9wy7K9",
+        choices=[
+            ChoiceChunk(
+                delta=ChoiceDelta(
+                    content=None,
+                    function_call=None,
+                    refusal=None,
+                    role=None,
+                    tool_calls=[
+                        ChoiceDeltaToolCall(
+                            index=0,
+                            id="call_rz7VkEwkTXiaVBF0dF9pGdK8",
+                            function=ChoiceDeltaToolCallFunction(
+                                arguments="", name="sum_of_two_numbers"
+                            ),
+                            type="function",
+                        )
+                    ],
+                ),
+                finish_reason=None,
+                index=0,
+                logprobs=None,
+            )
+        ],
+        created=1736360591,
+        model="gpt-4o-2024-08-06",
+        object="chat.completion.chunk",
+        service_tier=None,
+        system_fingerprint="fp_d28bcae782",
+        usage=None,
+    ),
+    ChatCompletionChunk(
+        id="chatcmpl-AnUzv4eD7DR6eDgXjlJ900N9wy7K9",
+        choices=[
+            ChoiceChunk(
+                delta=ChoiceDelta(
+                    content=None,
+                    function_call=None,
+                    refusal=None,
+                    role=None,
+                    tool_calls=[
+                        ChoiceDeltaToolCall(
+                            index=0,
+                            id=None,
+                            function=ChoiceDeltaToolCallFunction(
+                                arguments='{"a":2222', name=None
+                            ),
+                            type=None,
+                        )
+                    ],
+                ),
+                finish_reason=None,
+                index=0,
+                logprobs=None,
+            )
+        ],
+        created=1736360591,
+        model="gpt-4o-2024-08-06",
+        object="chat.completion.chunk",
+        service_tier=None,
+        system_fingerprint="fp_d28bcae782",
+        usage=None,
+    ),
+    ChatCompletionChunk(
+        id="chatcmpl-AnUzv4eD7DR6eDgXjlJ900N9wy7K9",
+        choices=[
+            ChoiceChunk(
+                delta=ChoiceDelta(
+                    content=None,
+                    function_call=None,
+                    refusal=None,
+                    role=None,
+                    tool_calls=[
+                        ChoiceDeltaToolCall(
+                            index=0,
+                            id=None,
+                            function=ChoiceDeltaToolCallFunction(
+                                arguments=',"b":3828', name=None
+                            ),
+                            type=None,
+                        )
+                    ],
+                ),
+                finish_reason=None,
+                index=0,
+                logprobs=None,
+            )
+        ],
+        created=1736360591,
+        model="gpt-4o-2024-08-06",
+        object="chat.completion.chunk",
+        service_tier=None,
+        system_fingerprint="fp_d28bcae782",
+        usage=None,
+    ),
+    ChatCompletionChunk(
+        id="chatcmpl-AnUzv4eD7DR6eDgXjlJ900N9wy7K9",
+        choices=[
+            ChoiceChunk(
+                delta=ChoiceDelta(
+                    content=None,
+                    function_call=None,
+                    refusal=None,
+                    role=None,
+                    tool_calls=[
+                        ChoiceDeltaToolCall(
+                            index=0,
+                            id=None,
+                            function=ChoiceDeltaToolCallFunction(
+                                arguments="}", name=None
+                            ),
+                            type=None,
+                        )
+                    ],
+                ),
+                finish_reason=None,
+                index=0,
+                logprobs=None,
+            )
+        ],
+        created=1736360591,
+        model="gpt-4o-2024-08-06",
+        object="chat.completion.chunk",
+        service_tier=None,
+        system_fingerprint="fp_d28bcae782",
+        usage=None,
+    ),
+    ChatCompletionChunk(
+        id="chatcmpl-AnUzv4eD7DR6eDgXjlJ900N9wy7K9",
+        choices=[
+            ChoiceChunk(
+                delta=ChoiceDelta(
+                    content=None,
+                    function_call=None,
+                    refusal=None,
+                    role=None,
+                    tool_calls=None,
+                ),
+                finish_reason="tool_calls",
+                index=0,
+                logprobs=None,
+            )
+        ],
+        created=1736360591,
+        model="gpt-4o-2024-08-06",
+        object="chat.completion.chunk",
+        service_tier=None,
+        system_fingerprint="fp_d28bcae782",
+        usage=None,
+    ),
+    OpenAICompletionUsage(
+        completion_tokens=22,
+        prompt_tokens=351,
+        total_tokens=373,
+        completion_tokens_details=CompletionTokensDetails(
+            accepted_prediction_tokens=0,
+            audio_tokens=0,
+            reasoning_tokens=0,
+            rejected_prediction_tokens=0,
+        ),
+        prompt_tokens_details=PromptTokensDetails(
+            audio_tokens=0, cached_tokens=0
+        ),
+    ),
+]

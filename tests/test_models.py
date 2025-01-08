@@ -2,10 +2,12 @@
 # pyright: reportPrivateUsage=false
 
 import os
-from typing import cast
+from dataclasses import dataclass
+from typing import TypedDict, cast
 
 import pytest
-from openai import OpenAI
+from openai import NOT_GIVEN
+from openai._client import AsyncOpenAI
 
 from conatus.actions.action import action
 from conatus.models.base import NotGiven
@@ -15,7 +17,6 @@ from conatus.models.messages import (
     AIToolCall,
     AIToolSpecification,
     AssistantAIMessage,
-    AssistantAIMessageContentPart,
     AssistantAIMessageContentTextPart,
     AssistantAIMessageContentToolCallPart,
     CompletionUsage,
@@ -61,7 +62,7 @@ def openai_model() -> OpenAIModel:
     Returns:
         The OpenAI model.
     """
-    return OpenAIModel(client=OpenAI(api_key="fake"), model_name="gpt-4o")
+    return OpenAIModel(client=AsyncOpenAI(api_key="fake"), model_name="gpt-4o")
 
 
 def test_ai_prompt_messages_are_properly_converted(
@@ -149,10 +150,7 @@ def test_openai_prompt_with_system_prompt_is_properly_converted(
 
 def test_conversion_of_tool_call_arguments_to_dict() -> None:
     """Test the conversion of tool call arguments."""
-    content = cast(
-        "list[AssistantAIMessageContentPart]",
-        mock_response_with_tool_calls.message_received.content,
-    )
+    content = mock_response_with_tool_calls.message_received.content
     assert (
         cast(
             "AssistantAIMessageContentToolCallPart", content[1]
@@ -420,7 +418,15 @@ def test_openai_model_call_with_mock() -> None:
         messages_sent=original_prompt_no_tool_calls.messages,
         message_received=AssistantAIMessage(
             content=[
-                AssistantAIMessageContentTextPart(text="hi, how are you?")
+                AssistantAIMessageContentTextPart(text="hi, how are you?"),
+                AssistantAIMessageContentToolCallPart(
+                    tool_call=AIToolCall(
+                        id="mock_tool_call_id",
+                        name="mock_function_name",
+                        returned_arguments="mock_arguments",
+                        type="function",
+                    )
+                ),
             ],
             role="assistant",
             refusal=None,
@@ -430,3 +436,80 @@ def test_openai_model_call_with_mock() -> None:
             prompt_tokens=101, completion_tokens=102, total_tokens=203
         ),
     )
+
+
+def test_to_kwargs() -> None:
+    """Test the to_kwargs method."""
+    assert OpenAIModelConfig().to_kwargs() == {
+        "max_tokens": 4096,
+        "model_name": "gpt-4o",
+        "stdout_mode": "normal",
+        "stream": False,
+        "temperature": NOT_GIVEN,
+        "use_mock": False,
+        "timeout": NOT_GIVEN,
+    }
+
+
+def test_to_kwargs_with_spec_and_not_given() -> None:
+    """Test the to_kwargs method."""
+
+    class MySpecTD(TypedDict):
+        temperature: float
+        max_tokens: int
+        timeout: float | None | NotGiven
+
+    assert OpenAIModelConfig().to_kwargs(
+        specification=MySpecTD,
+        not_given_sentinel=NOT_GIVEN,
+    ) == {
+        "max_tokens": 4096,
+    }
+
+
+def test_to_kwargs_fails_no_typed_dict() -> None:
+    """Test the to_kwargs method."""
+
+    @dataclass
+    class MySpec:
+        temperature: float
+        max_tokens: int
+        timeout: float | None | NotGiven
+
+    with pytest.raises(
+        TypeError,
+        match="The specification must be a TypedDict",
+    ):
+        _ = OpenAIModelConfig().to_kwargs(
+            specification=MySpec,
+            not_given_sentinel=NOT_GIVEN,
+        )
+
+
+def test_openai_model_simple_call_with_mock() -> None:
+    """Test the OpenAI model simple call with mock."""
+    assert (
+        OpenAIModel(config={"use_mock": True}).simple_call("blah")
+        == OpenAIModel._default_mock_msg
+    )
+
+
+def test_completion_usage_add() -> None:
+    """Test the completion usage add."""
+    usage0 = CompletionUsage(
+        prompt_tokens=10,
+        completion_tokens=20,
+        total_tokens=30,
+    )
+    usage1 = CompletionUsage(
+        prompt_tokens=10,
+        completion_tokens=20,
+        total_tokens=30,
+    )
+    assert usage0 + usage1 == CompletionUsage(
+        prompt_tokens=20,
+        completion_tokens=40,
+        total_tokens=60,
+    )
+    assert usage1 + None == usage1
+    assert None + usage1 == usage1
