@@ -1,5 +1,6 @@
 """Interface with OpenAI's API."""
 
+import os
 import shutil
 import sys
 import time
@@ -169,13 +170,15 @@ class OpenAIModel(BaseAIModel):
                 arguments.
         """
         logger.info("Initializing OpenAI model: %s", model)
+        if os.environ.get("ALWAYS_USE_MOCK", "false").lower() == "true":
+            use_mock = True
         if use_mock:
             api_key = "fake"
             stream = False
         else:
             api_key = api_key or self.get_api_key()
             stream = bool(additional_kwargs.get("stream"))
-        client = client or OpenAI(api_key=api_key if not use_mock else None)
+        client = client or OpenAI(api_key=api_key)
         stdout_mode = additional_kwargs.pop("stdout_mode", self.stdout_mode)
         normalized_stdout_mode: Literal["normal", "preview", "silent"] = (
             cast("Literal['normal', 'preview', 'silent']", stdout_mode)

@@ -47,6 +47,8 @@ def simple_callable(  # type: ignore[empty-body] # pragma: no cover
 
 def test_agent_fails_without_openai_key(html_document: HTML) -> None:
     # unset the OPENAI_API_KEY environment variable
+
+    os.environ["ALWAYS_USE_MOCK"] = "false"
     _ = os.environ.pop("OPENAI_API_KEY", None)
     with pytest.raises(OpenAIAPIKeyMissingError):
         _ = Agent(
@@ -55,6 +57,7 @@ def test_agent_fails_without_openai_key(html_document: HTML) -> None:
             starting_variables=[html_document],
         )
     os.environ["OPENAI_API_KEY"] = "fake"
+    os.environ["ALWAYS_USE_MOCK"] = "true"
 
 
 def test_agent_handle_starting_variables(html_document: HTML) -> None:

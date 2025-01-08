@@ -355,16 +355,32 @@ def test_new_conversation_history() -> None:
     ]
 
 
+def test_openai_model_get_api_key_gets_from_osenv() -> None:
+    """Test the OpenAI model get API key."""
+
+    os.environ["ALWAYS_USE_MOCK"] = "false"
+    old_value = os.environ.pop("OPENAI_API_KEY", None)
+    os.environ["OPENAI_API_KEY"] = "fake"
+    model = OpenAIModel(model_name="gpt-4o")
+    assert model.client.api_key == "fake"
+    os.environ["OPENAI_API_KEY"] = old_value or "fake"
+    os.environ["ALWAYS_USE_MOCK"] = "true"
+
+
 def test_openai_model_get_api_key_fails_no_osenv() -> None:
     """Test the OpenAI model get API key."""
+
+    os.environ["ALWAYS_USE_MOCK"] = "false"
     old_value = os.environ.pop("OPENAI_API_KEY", None)
     with pytest.raises(OpenAIAPIKeyMissingError):
         _ = OpenAIModel(model_name="gpt-4o")
     os.environ["OPENAI_API_KEY"] = old_value or "fake"
+    os.environ["ALWAYS_USE_MOCK"] = "true"
 
 
 def test_openai_model_get_api_key_fails_no_cls_var() -> None:
     """Test the OpenAI model get API key."""
+    os.environ["ALWAYS_USE_MOCK"] = "false"
     api_key_env_var = OpenAIModel.api_key_env_variable
     OpenAIModel.api_key_env_variable = None  # type: ignore[assignment] # pyright: ignore[reportAttributeAccessIssue]
     with pytest.raises(
@@ -373,6 +389,7 @@ def test_openai_model_get_api_key_fails_no_cls_var() -> None:
     ):
         _ = OpenAIModel(model_name="gpt-4o")
     OpenAIModel.api_key_env_variable = api_key_env_var
+    os.environ["ALWAYS_USE_MOCK"] = "true"
 
 
 def test_openai_model_with_config() -> None:

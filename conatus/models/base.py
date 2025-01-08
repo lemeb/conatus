@@ -56,6 +56,7 @@ from conatus.utils.errors import OpenAIAPIKeyMissingError
 
 if TYPE_CHECKING:
     from conatus.models.messages import AIPrompt, AIResponse
+from conatus.utils.logger import logger
 
 
 class NotGiven:
@@ -161,6 +162,9 @@ class BaseAIModel(ABC, Generic[B, C]):
     ) -> None:
         """Initialize the AI model."""
         self.config = self.reconcile_config(self.default_config(), config)
+        if os.environ.get("ALWAYS_USE_MOCK", "false").lower() == "true":
+            self.config.use_mock = True
+            logger.info("Using mock client for %s", self.__class__.__name__)
         if initialize_default_client_if_not_provided:  # pragma: no cover
             self.client = client or self.default_client(
                 config=self.config, **kwargs

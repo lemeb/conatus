@@ -14,6 +14,7 @@ the classes need to be passed manually, but I think I can automate this.)
 import ast
 import inspect
 import logging
+import os
 import sys
 import types
 from importlib import util
@@ -35,6 +36,13 @@ logger = logging.getLogger("conatus")
 
 this_directory: Path = Path(__file__).parent
 docs_path: Path = this_directory / ".." / "docs"
+
+#################
+# ENSURE NO API CALLS
+#################
+
+# This key should be respected by all models.
+os.environ["ALWAYS_USE_MOCK"] = "true"
 
 #################
 # MARKDOWN FILES
