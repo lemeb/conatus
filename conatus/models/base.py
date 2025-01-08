@@ -40,6 +40,7 @@ retrieve them within the class without issues.
 
 import os
 from abc import ABC, abstractmethod
+from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import (
     TYPE_CHECKING,
@@ -52,6 +53,10 @@ from typing import (
     override,
 )
 
+from conatus.models.messages import (
+    AIMessage,
+    AIToolSpecification,
+)
 from conatus.utils.errors import OpenAIAPIKeyMissingError
 
 if TYPE_CHECKING:
@@ -133,14 +138,32 @@ B = TypeVar("B", bound=ModelConfig)
 C = TypeVar("C")
 """The type variable for the client."""
 
+M = TypeVar("M")
+"""The type variable for the type of messages expected by the model.
 
-class BaseAIModel(ABC, Generic[B, C]):
+For example, OpenAI's `chat.completions.create` function expects an
+iterable of this type for its `messages` argument.
+"""
+
+T = TypeVar("T")
+"""The type variable for the type of tools expected by the model.
+
+For example, OpenAI's `chat.completions.create` function expects an
+iterable of this type for its `tools` argument.
+"""
+
+
+class BaseAIModel(ABC, Generic[B, C, M, T]):
     """Base abstract class for all AI models.
 
     This class is a generic class that takes two type variables:
 
-    - `B`: The type of the model configuration.
-    - `C`: The type of the client.
+    - [`B`][conatus.models.base.B]: The type of the model configuration.
+    - [`C`][conatus.models.base.C]: The type of the client.
+    - [`M`][conatus.models.base.M]: The type of the messages expected by the
+        model.
+    - [`T`][conatus.models.base.T]: The type of the tools expected by the
+        model.
     """
 
     config: B
@@ -190,6 +213,40 @@ class BaseAIModel(ABC, Generic[B, C]):
         for key, value in user_provided_config.to_kwargs().items():
             setattr(default_config, key, value)
         return default_config
+
+    @abstractmethod
+    def convert_messages_to_ai_model_format(
+        self, messages: Iterable[AIMessage]
+    ) -> Iterable[M]:  # pragma: no cover
+        """Convert the messages to the AI model format.
+
+        This method is meant to be overridden by subclasses.
+
+        Args:
+            messages: The messages to convert.
+
+        Returns:
+            The converted messages.
+        """
+        _ = (self, messages)
+        raise NotImplementedError
+
+    @abstractmethod
+    def convert_tools_to_ai_model_format(
+        self, tools: Iterable[AIToolSpecification] | None
+    ) -> Iterable[T] | None:  # pragma: no cover
+        """Convert the tools to the AI model format.
+
+        This method is meant to be overridden by subclasses.
+
+        Args:
+            tools: The tools to convert.
+
+        Returns:
+            The converted tools.
+        """
+        _ = (self, tools)
+        raise NotImplementedError
 
     @abstractmethod
     def call(
