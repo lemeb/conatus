@@ -4,7 +4,7 @@ import json
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
 from dataclasses import dataclass, field
-from typing import Any, Literal, Self, cast
+from typing import Any, Literal, Self, cast, override
 
 from pydantic._internal._model_construction import ModelMetaclass
 
@@ -217,6 +217,57 @@ class AIToolCall:
 
 
 @dataclass
+class IncompleteAIToolCall(Addable):
+    """Incomplete tool call."""
+
+    id: str | None
+    """The ID of the tool call."""
+
+    name: str | None
+    """The name of the tool call."""
+
+    returned_arguments: str | None
+    """The arguments of the tool call, as returned by the AI."""
+
+    type: Literal["function"] = "function"
+    """The type of the tool call. Always `"function"`."""
+
+    index: int | str | None = None
+    """The index of the tool call.
+
+    We assume that in the case of additions, the index is the same between
+    `self` and `other`. It's the responsibility of the caller to ensure that
+    this is the case.
+    """
+
+    @override
+    def __add__(self, other: Self | None) -> Self:
+        if other is None:
+            return self
+        return type(self)(
+            index=self.index,
+            id=_merge_str_none_args(self.id, other.id),
+            name=_merge_str_none_args(self.name, other.name),
+            returned_arguments=_merge_str_none_args(
+                self.returned_arguments, other.returned_arguments
+            ),
+        )
+
+    def complete(self) -> AIToolCall:
+        """Create an AIToolCall from an incomplete tool call.
+
+        Returns:
+            The complete tool call.
+        """
+        return AIToolCall(
+            id=self.id or "",
+            name=self.name or "",
+            returned_arguments=self.returned_arguments or "",
+            type=self.type,
+        )
+
+
+@dataclass
 class AssistantAIMessageContentTextPart:
     """The content part of an assistant message that contains text."""
 
@@ -225,6 +276,31 @@ class AssistantAIMessageContentTextPart:
 
     type: Literal["text"] = "text"
     """The type of the assistant message content part. Always `"text"`."""
+
+
+@dataclass
+class IncompleteAssistantAIMessageContentTextPart(Addable):
+    """The content part of an assistant message that contains text."""
+
+    text: str | None
+    """The text of the assistant message content part."""
+
+    type: Literal["text"] = "text"
+    """The type of the assistant message content part. Always `"text"`."""
+
+    @override
+    def __add__(self, other: Self | None) -> Self:
+        if other is None:
+            return self
+        return type(self)(text=_merge_str_none_args(self.text, other.text))
+
+    def complete(self) -> AssistantAIMessageContentTextPart:
+        """Convert an incomplete text part to a complete text part.
+
+        Returns:
+            The complete text part.
+        """
+        return AssistantAIMessageContentTextPart(text=self.text or "")
 
 
 @dataclass
@@ -239,6 +315,33 @@ class AssistantAIMessageContentToolCallPart:
 
 
 @dataclass
+class IncompleteAssistantAIMessageContentToolCallPart(Addable):
+    """The content part of an assistant message that contains a tool call."""
+
+    tool_call: IncompleteAIToolCall
+    """The tool call of the assistant message content part."""
+
+    type: Literal["tool_call"] = "tool_call"
+    """The type of the assistant message content part. Always `"tool_call"`."""
+
+    @override
+    def __add__(self, other: Self | None) -> Self:
+        if other is None:
+            return self
+        return type(self)(tool_call=self.tool_call + other.tool_call)
+
+    def complete(self) -> AssistantAIMessageContentToolCallPart:
+        """Convert an incomplete tool call to a complete tool call.
+
+        Returns:
+            The complete tool call.
+        """
+        return AssistantAIMessageContentToolCallPart(
+            tool_call=self.tool_call.complete(),
+        )
+
+
+@dataclass
 class AssistantAIMessageContentRefusalPart:
     """The content part of an assistant message that contains a refusal."""
 
@@ -247,6 +350,33 @@ class AssistantAIMessageContentRefusalPart:
 
     type: Literal["refusal"] = "refusal"
     """The type of the assistant message content part. Always `"refusal"`."""
+
+
+@dataclass
+class IncompleteAssistantAIMessageContentRefusalPart(Addable):
+    """The content part of an assistant message that contains a refusal."""
+
+    refusal: str | None
+    """The refusal of the assistant message content part."""
+
+    type: Literal["refusal"] = "refusal"
+    """The type of the assistant message content part. Always `"refusal"`."""
+
+    @override
+    def __add__(self, other: Self | None) -> Self:
+        if other is None:
+            return self
+        return type(self)(
+            refusal=_merge_str_none_args(self.refusal, other.refusal)
+        )
+
+    def complete(self) -> AssistantAIMessageContentRefusalPart:
+        """Convert an incomplete refusal to a complete refusal.
+
+        Returns:
+            The complete refusal.
+        """
+        return AssistantAIMessageContentRefusalPart(refusal=self.refusal or "")
 
 
 AssistantAIMessageContentPart = (
@@ -259,6 +389,18 @@ AssistantAIMessageContentPart = (
 While some AI providers might do it differently, we split up the content
 of an assistant message into text and tool calls (and potentially other
 content parts down the road).
+"""
+
+IncompleteAssistantAIMessageContentPart = (
+    IncompleteAssistantAIMessageContentTextPart
+    | IncompleteAssistantAIMessageContentToolCallPart
+    | IncompleteAssistantAIMessageContentRefusalPart
+)
+"""The content part of an assistant message when streaming.
+
+This is the same as [`AssistantAIMessageContentPart`
+][conatus.models.messages.AssistantAIMessageContentPart], but with laxer
+requirements.
 """
 
 
@@ -282,6 +424,101 @@ class AssistantAIMessage:
 
     role: Literal["assistant"] = "assistant"
     """The role of the assistant message."""
+
+
+
+@dataclass
+class IncompleteAssistantAIMessage(Addable):
+    """Incomplete assistant message."""
+
+    content: list[IncompleteAssistantAIMessageContentPart] = field(
+        default_factory=list
+    )
+    """The content of the incomplete assistant message."""
+
+    refusal: str | None = None
+    """The refusal of the incomplete assistant message."""
+
+    role: Literal["assistant"] = "assistant"
+    """The role of the incomplete assistant message."""
+
+    def complete(self) -> AssistantAIMessage:
+        """Convert an incomplete assistant message to a complete one.
+
+        Returns:
+            The complete assistant message.
+        """
+        return AssistantAIMessage(
+            content=[part.complete() for part in self.content],
+            refusal=self.refusal,
+            role=self.role,
+        )
+
+    # NOTE: The criteria for a continuation are:
+    # - Both messages are text parts -> True
+    # - Both messages are tool calls:
+    #   - The tool calls have the same index -> True
+    #   - Otherwise -> False
+    # - Otherwise -> False
+    def _check_if_right_side_message_is_a_continuation(
+        self,
+        left_side_message: IncompleteAssistantAIMessageContentPart,
+        right_side_message: IncompleteAssistantAIMessageContentPart,
+    ) -> bool:
+        # Doing this to make the code more readable
+        text_part = IncompleteAssistantAIMessageContentTextPart
+        tool_call_part = IncompleteAssistantAIMessageContentToolCallPart
+        if isinstance(left_side_message, text_part) and isinstance(
+            right_side_message, text_part
+        ):
+            return True
+        if isinstance(left_side_message, tool_call_part) and isinstance(
+            right_side_message, tool_call_part
+        ):
+            return (
+                left_side_message.tool_call.index
+                == right_side_message.tool_call.index
+            )
+        return False
+
+    # NOTE: Here's the logic behind this code.
+    # The first order of business is to check if we need to add a new
+    # element to the `content` field. We do this with the
+    # `_check_if_right_side_message_is_a_continuation` method.
+    # Continuing with the left-right metaphor, what we pass to that method
+    # is the most left-side content part of the right-side message:
+    # [ 0 | 1 | 2 | 3 ] <> [ 0 | 1 ]
+    #                       ^ This might be the one to merge with the 3
+    # All other content parts are added as new elements to the `content`
+    # field.
+    @override
+    def __add__(self, other: Self | None) -> Self:
+        if other is None:
+            return self
+        _is_continuation = (
+            self._check_if_right_side_message_is_a_continuation(
+                self.content[-1], other.content[0]
+            )
+            if len(self.content) > 0 and len(other.content) > 0
+            else False
+        )
+        new_content = (
+            [*self.content, *other.content]
+            if not _is_continuation
+            else [
+                *self.content[:-1],
+                cast(
+                    IncompleteAssistantAIMessageContentPart,
+                    self.content[-1] + other.content[0],  # pyright: ignore[reportOperatorIssue]
+                ),
+            ]
+        )
+        return type(self)(
+            content=new_content,
+            refusal=self.refusal,
+            role=self.role,
+        )
+
 
 
 @dataclass
@@ -611,6 +848,7 @@ class AIResponse:
     usage: CompletionUsage | None = None
     """The usage statistics of the AI response."""
 
+
     def new_conversation_history(
         self,
         *,
@@ -656,3 +894,49 @@ class AIResponse:
             self.message_received,
             *tool_response_messages,
         ]
+
+
+@dataclass
+class IncompleteAIResponse(Addable):
+    """An incomplete AI response."""
+
+    messages_sent: Iterable[AIMessage] = field(default_factory=list)
+    """The messages sent to the AI."""
+
+    message_received: IncompleteAssistantAIMessage = field(
+        default_factory=IncompleteAssistantAIMessage,
+    )
+    """The message received from the AI."""
+
+    finish_reason: FinishReasons | None = None
+    """The reason the model stopped generating tokens."""
+
+    usage: CompletionUsage | None = None
+    """The usage statistics of the AI response."""
+
+    @override
+    def __add__(self, other: Self | None) -> Self:
+        """Add an incomplete AI response to another incomplete AI response."""
+        if other is None:
+            return self
+        return type(self)(
+            messages_sent=self.messages_sent,
+            message_received=self.message_received + other.message_received,
+            finish_reason=self.finish_reason or other.finish_reason,
+            usage=(
+                self.usage
+                if other.usage is None
+                else other.usage
+                if self.usage is None
+                else self.usage + other.usage
+            ),
+        )
+
+    def complete(self) -> AIResponse:
+        """Complete the incomplete AI response."""
+        return AIResponse(
+            messages_sent=self.messages_sent,
+            message_received=self.message_received.complete(),
+            finish_reason=self.finish_reason,
+            usage=self.usage,
+        )
