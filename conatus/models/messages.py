@@ -9,6 +9,9 @@ from typing import Any, Literal, Self, cast, override
 from pydantic._internal._model_construction import ModelMetaclass
 
 from conatus import Action
+from conatus.utils.common_types import (
+    JSONType,
+)
 
 
 @dataclass
@@ -425,6 +428,23 @@ class AssistantAIMessage:
     role: Literal["assistant"] = "assistant"
     """The role of the assistant message."""
 
+    @property
+    def all_tool_calls(self) -> list[AIToolCall]:
+        """Get all the tool calls from the assistant message."""
+        return [
+            part.tool_call
+            for part in self.content
+            if isinstance(part, AssistantAIMessageContentToolCallPart)
+        ]
+
+    @property
+    def all_text(self) -> str | None:
+        """Get all the text from the assistant message."""
+        return "".join(
+            part.text
+            for part in self.content
+            if isinstance(part, AssistantAIMessageContentTextPart)
+        )
 
 
 @dataclass
@@ -519,6 +539,30 @@ class IncompleteAssistantAIMessage(Addable):
             role=self.role,
         )
 
+    @property
+    def all_text(self) -> str | None:
+        """Get all the text from the assistant message."""
+        all_text: str | None = None
+        for part in self.content:
+            if isinstance(part, IncompleteAssistantAIMessageContentTextPart):
+                if all_text is None and part.text is not None:
+                    all_text = part.text
+                elif all_text is not None and part.text is not None:
+                    all_text += part.text
+                elif all_text is not None and part.text is None:
+                    all_text += ""
+                else:
+                    all_text = None
+        return all_text
+
+    @property
+    def all_tool_calls(self) -> list[IncompleteAIToolCall]:
+        """Get all the tool calls from the assistant message."""
+        return [
+            part.tool_call
+            for part in self.content
+            if isinstance(part, IncompleteAssistantAIMessageContentToolCallPart)
+        ]
 
 
 @dataclass
@@ -848,6 +892,17 @@ class AIResponse:
     usage: CompletionUsage | None = None
     """The usage statistics of the AI response."""
 
+    @property
+    def tool_calls(self) -> list[tuple[str, dict[str, JSONType]]]:
+        """Get all the tool calls from the assistant message."""
+        return [
+            (
+                part.tool_call.name,
+                part.tool_call.arguments_as_dict,
+            )
+            for part in self.message_received.content
+            if isinstance(part, AssistantAIMessageContentToolCallPart)
+        ]
 
     def new_conversation_history(
         self,
