@@ -34,10 +34,10 @@ from typing import TYPE_CHECKING, override
 from conatus.actions.action import Action, ActionBlueprint
 from conatus.actions.utils.type_hint_handling import ParamType, TypeOfType
 from conatus.agents.base import BaseGenericAgent
-from conatus.agents.models.open_ai import OpenAIModel
-from conatus.agents.prompt import AIPrompt
 from conatus.agents.runs import AgentRun
 from conatus.agents.state import AgentState, AgentVariable
+from conatus.models.messages import AIPrompt
+from conatus.models.open_ai import OpenAIModel
 
 if TYPE_CHECKING:
     from collections import OrderedDict

@@ -100,7 +100,6 @@ from conatus.actions.preloaded.standard_actions import terminate
 from conatus.actions.utils.type_hint_handling import ParamType, TypeOfType
 from conatus.agents.config import RunConfig
 from conatus.agents.models.common import get_model
-from conatus.agents.models.open_ai import OpenAIModel
 from conatus.agents.runs.base import (
     BaseAgentRun,
     BaseGenericAgentRun,
@@ -109,6 +108,7 @@ from conatus.agents.runtime import AgentRuntime
 from conatus.agents.state import AgentState, AgentVariable
 from conatus.agents.task import AgentTask
 from conatus.agents.types_ import ExpectedInputType, ExpectedOutputType
+from conatus.models.open_ai import OpenAIModel
 from conatus.utils.errors import (
     EmptyActionListError,
     WrongArgsToAgentRunError,

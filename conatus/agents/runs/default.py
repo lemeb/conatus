@@ -2,16 +2,12 @@
 
 import json
 from collections import OrderedDict
+from collections.abc import Iterable
 from typing import override
 
-from openai.types import CompletionUsage
-from openai.types.chat import ChatCompletionMessage, ChatCompletionMessageParam
-
 from conatus.actions.utils.type_hint_handling import ParamType
-from conatus.agents.ai_interface import AIInterface, AIResponse
+from conatus.agents.ai_interface import AIInterface
 from conatus.agents.config import RunConfig
-from conatus.agents.models.open_ai import OpenAIModel
-from conatus.agents.prompt import AIPrompt
 from conatus.agents.runs.base import (
     BaseGenericAgentRun,
     RunResult,
@@ -20,6 +16,14 @@ from conatus.agents.runtime import AgentRuntime
 from conatus.agents.state import AgentVariable
 from conatus.agents.task import AgentTask
 from conatus.io.file import FileWriter
+from conatus.models.messages import (
+    AIMessage,
+    AIPrompt,
+    AIResponse,
+    AssistantAIMessage,
+    CompletionUsage,
+)
+from conatus.models.open_ai import OpenAIModel
 from conatus.utils.logger import logger
 from conatus.utils.printshop import (
     blue,
@@ -116,8 +120,8 @@ class AgentRun(BaseGenericAgentRun[AgentRuntime]):
 
     def _pretty_print_step(self, ai_response: AIResponse) -> None:
         print_h3("AI response")
-        if ai_response.message_received.content:
-            print_body(ai_response.message_received.content, limit=1000)
+        if ai_response.message_received.all_text:
+            print_body(ai_response.message_received.all_text, limit=1000)
         else:
             print_grey("The AI did not return any text message.")
         print_h3("Instructions")
@@ -169,7 +173,6 @@ class AgentRun(BaseGenericAgentRun[AgentRuntime]):
         )
         self.runtime.process_llm_responses(ai_response.tool_calls)
         self._pretty_print_step(ai_response)
-        self.runtime.state.scratchpad.extend(ai_response.scratchpad_entries)
         self.ai_interface = self._new_ai_interface()
 
     @override
@@ -189,8 +192,8 @@ class AgentRun(BaseGenericAgentRun[AgentRuntime]):
         self,
         *,
         prompt: AIPrompt,
-        messages_sent: list[ChatCompletionMessageParam],
-        message_received: ChatCompletionMessage,
+        messages_sent: Iterable[AIMessage],
+        message_received: AssistantAIMessage,
         usage: CompletionUsage | None,
     ) -> None:
         """Write the messages to the file.
@@ -204,8 +207,8 @@ class AgentRun(BaseGenericAgentRun[AgentRuntime]):
         messages_as_json = json.dumps(
             {
                 "messages_sent": messages_sent,
-                "messages_received": message_received.model_dump(),
-                "usage": usage.model_dump() if usage is not None else None,
+                "messages_received": message_received,
+                "usage": usage,
             },
             indent=4,
         )

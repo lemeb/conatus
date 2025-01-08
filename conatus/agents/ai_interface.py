@@ -1,50 +1,31 @@
 """AI Interface."""
 
 import json
-from typing import TYPE_CHECKING
 
-from openai.types import CompletionUsage
 from openai.types.chat import (
-    ChatCompletion,
-    ChatCompletionMessage,
-    ChatCompletionMessageParam,
     ChatCompletionToolParam,
 )
 from openai.types.shared_params import FunctionDefinition
-from pydantic import BaseModel
 
 from conatus.actions.action import Action
 from conatus.actions.utils.schema_extraction import (
     generate_pydantic_json_schema_model,
 )
-from conatus.agents.models.open_ai import OpenAIModel
-from conatus.agents.prompt import AIPrompt
 from conatus.agents.state import AgentState
 from conatus.agents.task import AgentTask
+from conatus.models.messages import AIPrompt, AIResponse
+from conatus.models.open_ai import OpenAIModel
 from conatus.utils.common_types import (
     ArbitraryBaseModel,
     JSONType,
 )
 from conatus.utils.errors import NoAvailableActionsError
 
-if TYPE_CHECKING:
-    from openai.types.chat import ChatCompletionMessageToolCall
-
 type ToolCalls = list[tuple[str, dict[str, JSONType]]]
 """Type for tool calls.
 
 Format: [(tool_name, {arg_name: arg_value})]
 """
-
-
-class AIResponse(BaseModel):
-    """The response from the AI."""
-
-    messages_sent: list[ChatCompletionMessageParam]
-    message_received: ChatCompletionMessage
-    tool_calls: ToolCalls
-    scratchpad_entries: list[str]
-    usage: CompletionUsage | None
 
 
 class AIInterface(ArbitraryBaseModel):
@@ -65,7 +46,7 @@ class AIInterface(ArbitraryBaseModel):
     model: OpenAIModel
     """The model to use for the agent."""
 
-    raw_response: ChatCompletion | None = None
+    raw_response: AIResponse | None = None
     """The raw response from the LLM."""
 
     @staticmethod
@@ -133,10 +114,7 @@ class AIInterface(ArbitraryBaseModel):
             available_actions, formatted_compatibility_matrix
         )
 
-        prompt = AIPrompt(
-            messages=[],
-            developer_message="Hi",
-        )
+        prompt = AIPrompt()
         data = {
             "available_actions": available_actions,
             "formatted_compatibility_matrix": formatted_compatibility_matrix,
@@ -170,7 +148,7 @@ class AIInterface(ArbitraryBaseModel):
 
     @staticmethod
     def retrieve_tool_calls(
-        response: ChatCompletion,
+        response: AIResponse,
     ) -> ToolCalls:
         """Retrieve the tool calls from the response.
 
@@ -180,20 +158,16 @@ class AIInterface(ArbitraryBaseModel):
         Returns:
             The tool calls from the response.
         """
-        tool_calls: list[ChatCompletionMessageToolCall] = (
-            response.choices[0].message.tool_calls
-        ) or []
+        tool_calls = response.message_received.all_tool_calls
         processed_tool_calls: ToolCalls = []
         for tool_call in tool_calls:
-            args_as_json: dict[str, JSONType] = json.loads(
-                tool_call.function.arguments
-            )
-            processed_tool_calls.append((tool_call.function.name, args_as_json))
+            args_as_json = tool_call.arguments_as_dict
+            processed_tool_calls.append((tool_call.name, args_as_json))
         return processed_tool_calls
 
     @staticmethod
     def retrieve_scratchpad_entries(
-        response: ChatCompletion,
+        response: AIResponse,
     ) -> list[str]:
         """Retrieve the scratchpad entries from the response.
 
@@ -203,11 +177,11 @@ class AIInterface(ArbitraryBaseModel):
         Returns:
             The scratchpad entries from the response.
         """
-        if response.choices[0].message.content is None:
+        if response.message_received.all_text is None:
             return []
         return [
             entry.split("</scratchpad_entry>")[0].strip()
-            for entry in response.choices[0].message.content.split(
+            for entry in response.message_received.all_text.split(
                 "<scratchpad_entry>"
             )
         ]
@@ -218,16 +192,8 @@ class AIInterface(ArbitraryBaseModel):
         Returns:
             The response from the AI.
         """
-        messages, response = self.model.call_one_step(
-            self.prompt, [s[1] for s in self.openai_schemas.values()]
+        response = self.model.call(
+            prompt=self.prompt,
         )
         self.raw_response = response
-        tool_calls = self.retrieve_tool_calls(response)
-        scratchpad_entries = self.retrieve_scratchpad_entries(response)
-        return AIResponse(
-            messages_sent=messages,
-            message_received=response.choices[0].message,
-            tool_calls=tool_calls,
-            scratchpad_entries=scratchpad_entries,
-            usage=response.usage,
-        )
+        return response

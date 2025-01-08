@@ -17,9 +17,9 @@ from conatus.actions.preloaded.html_actions import (
 )
 from conatus.actions.preloaded.html_helpers import HTML
 from conatus.agents import Agent
-from conatus.agents.models.open_ai import OpenAIModel
 from conatus.agents.print import LLMReprProvider, llm_repr
 from conatus.agents.state import AgentVariable
+from conatus.models.open_ai import OpenAIModel
 from conatus.utils.errors import (
     EmptyActionListError,
     InvalidStepNumberError,
@@ -585,7 +585,7 @@ def test_agent_custom_model_name() -> None:
     assert agent.variables == OrderedDict()
     default_model = agent.run_config.maybe_default_model
     assert default_model is not None
-    assert default_model.name == "gpt-3.5-turbo"
+    assert default_model.config.model_name == "gpt-3.5-turbo"
 
 
 def test_agent_custom_model() -> None:
@@ -594,13 +594,13 @@ def test_agent_custom_model() -> None:
         task="Get all the links from the page",
         actions=[add_two_numbers_and_two_as_well],
         starting_variables=None,
-        model=OpenAIModel("gpt-4.5-turbo"),
+        model=OpenAIModel(model_name="gpt-4.5-turbo"),
     )
     _ = agent._initialize_run()
     assert agent.variables == OrderedDict()
     default_model = agent.run_config.maybe_default_model
     assert default_model is not None
-    assert default_model.name == "gpt-4.5-turbo"
+    assert default_model.config.model_name == "gpt-4.5-turbo"
 
 
 def test_agent_last_run_with_no_run() -> None:

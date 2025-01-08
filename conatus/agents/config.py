@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from conatus.agents.models.open_ai import OpenAIModel
+from conatus.models.open_ai import OpenAIModel
 
 DEFAULT_MAX_VAR_REPR_LEN = 300
 """The default maximum length of the string representation of a variable."""

@@ -1,6 +1,6 @@
 """Common functions across the AI models."""
 
-from conatus.agents.models.open_ai import DEFAULT_OPENAI_MODEL, OpenAIModel
+from conatus.models.open_ai import OpenAIModel
 
 
 def get_model(model: str | OpenAIModel | None) -> OpenAIModel:
@@ -14,8 +14,8 @@ def get_model(model: str | OpenAIModel | None) -> OpenAIModel:
     """
     match model:
         case str():
-            return OpenAIModel(model)
+            return OpenAIModel(model_name=model)
         case OpenAIModel():
             return model
         case None:  # pragma: no branch
-            return OpenAIModel(DEFAULT_OPENAI_MODEL)
+            return OpenAIModel()
