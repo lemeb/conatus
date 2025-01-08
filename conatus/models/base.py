@@ -50,6 +50,7 @@ from typing import (
     Self,
     TypeVar,
     cast,
+    overload,
     override,
 )
 
@@ -90,6 +91,12 @@ This is a type that can be either a value or the [`NotGiven`
 CTUS_NOT_GIVEN = NotGiven()
 """Not given sentinel object, specific to our project."""
 
+S = TypeVar("S")
+"""Specification type.
+
+This is a dictionary that matches the arguments expected by the provider.
+"""
+
 
 @dataclass
 class ModelConfig:
@@ -98,6 +105,16 @@ class ModelConfig:
     We're only showing some of the available arguments; if you need more, you
     can always add them after instantiation. Or, even better, you can subclass
     this class and add them there.
+
+
+    One method that might be useful is [`to_kwargs`
+    ][conatus.models.base.ModelConfig.to_kwargs], which returns a dictionary
+    of the configuration. In that method, you can provide a specification,
+    which is a [`TypedDict`][typing.TypedDict] that matches some of the
+    arguments expected by the provider, as well as a not_given_sentinel,
+    which is an object that is used to represent a missing argument. See the
+    [`OpenAIModel`][conatus.models.open_ai.OpenAIModel] implementation for
+    an example.
     """
 
     model_name: OptionalArg[str] = CTUS_NOT_GIVEN
@@ -132,12 +149,66 @@ class ModelConfig:
     - `'silent'`: Do not print anything to the standard output.
     """
 
-    def to_kwargs(self) -> dict[str, str | int | float | bool]:
-        """Return the keyword arguments for the model."""
+    @overload
+    def to_kwargs(
+        self,
+        specification: None = None,
+        not_given_sentinel: object = CTUS_NOT_GIVEN,
+    ) -> dict[str, str | int | float | bool]: ...
+
+    @overload
+    def to_kwargs(
+        self,
+        specification: type[S],
+        not_given_sentinel: object = CTUS_NOT_GIVEN,
+    ) -> S: ...
+
+    def to_kwargs(
+        self,
+        specification: type[S] | None = None,
+        not_given_sentinel: object = CTUS_NOT_GIVEN,
+    ) -> dict[str, str | int | float | bool] | S:
+        """Return the configuration as a dictionary.
+
+        The user can provide a specification, which is a dictionary that
+        matches the arguments expected by the provider. If the user provides a
+        specification, the method will return the configuration as a dictionary.
+
+        The user can also provide a not_given_sentinel, which is an object
+        that is used to represent a missing argument. If we encounter this
+        sentinel object, we will not include it in the returned dictionary.
+
+        If this confusing to you, look at the [`OpenAIModel`
+        ][conatus.models.open_ai.OpenAIModel] implementation.
+
+        This is useful for passing the configuration to the model.
+
+        Args:
+            specification: The specification to use. This should be a
+                [`TypedDict`][typing.TypedDict]; if it's not, the method will
+                throw a `TypeError`.
+            not_given_sentinel: The sentinel object to use.
+
+        Returns:
+            The configuration as a dictionary.
+        """
+        keys: list[str]
+        if specification is not None:
+            optional_keys = getattr(specification, "__optional_keys__", None)
+            required_keys = getattr(specification, "__required_keys__", None)
+            if optional_keys is None or required_keys is None:
+                msg = "The specification must be a TypedDict."
+                raise TypeError(msg)
+            keys = [
+                *(cast(frozenset[str], required_keys)),
+                *(cast(frozenset[str], optional_keys)),
+            ]
+        else:
+            keys = list(self.__dict__.keys())
         return {
             k: v
             for k, v in self.__dict__.items()  # pyright: ignore[reportAny]
-            if not isinstance(v, NotGiven) and v is not None
+            if v is not not_given_sentinel and k in keys
         }
 
 
