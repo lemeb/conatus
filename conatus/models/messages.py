@@ -654,12 +654,19 @@ class CompletionUsage:
         usage_was_never_given = (
             self.usage_was_never_given or other.usage_was_never_given
         )
-        extra_fields = (
-            self.extra_fields.copy() if self.extra_fields is not None else {}
-        )
-        if other.extra_fields is not None:
-            for field, value in other.extra_fields.items():
-                extra_fields[field] = extra_fields.get(field, 0) + value
+
+        if self.extra_fields is None and other.extra_fields is None:
+            extra_fields = None
+        else:
+            extra_fields = (
+                self.extra_fields.copy()
+                if self.extra_fields is not None
+                else {}
+            )
+            if other.extra_fields is not None:
+                for field, value in other.extra_fields.items():
+                    extra_fields[field] = extra_fields.get(field, 0) + value
+
         return type(self)(
             prompt_tokens=prompt_tokens,
             completion_tokens=completion_tokens,
