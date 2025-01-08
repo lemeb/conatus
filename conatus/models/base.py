@@ -46,7 +46,7 @@ class NotGiven:
 
 V = TypeVar("V")
 
-OptionalArg = V | NotGiven
+OptionalArg = V | NotGiven  # type: ignore[misc]
 """Optional argument type.
 
 This is a type that can be either a value or the [`NotGiven`
@@ -83,16 +83,16 @@ class ModelConfig:
     an example.
     """
 
-    model_name: OptionalArg[str] = CTUS_NOT_GIVEN
+    model_name: OptionalArg[str] = CTUS_NOT_GIVEN  # type: ignore[valid-type]
     """The name of the model to use."""
 
-    max_tokens: OptionalArg[int] = CTUS_NOT_GIVEN
+    max_tokens: OptionalArg[int] = CTUS_NOT_GIVEN  # type: ignore[valid-type]
     """The maximum number of tokens to generate."""
 
-    stream: OptionalArg[bool] = CTUS_NOT_GIVEN
+    stream: OptionalArg[bool] = CTUS_NOT_GIVEN  # type: ignore[valid-type]
     """Whether to stream the response or not."""
 
-    temperature: OptionalArg[float] = CTUS_NOT_GIVEN
+    temperature: OptionalArg[float] = CTUS_NOT_GIVEN  # type: ignore[valid-type]
     """The temperature for the model."""
 
     use_mock: bool = False
@@ -157,6 +157,10 @@ class ModelConfig:
 
         Returns:
             The configuration as a dictionary.
+
+        Raises:
+            TypeError: If the specification is not a [`TypedDict`
+                ][typing.TypedDict].
         """
         keys: list[str]
         if specification is not None:
@@ -166,8 +170,8 @@ class ModelConfig:
                 msg = "The specification must be a TypedDict."
                 raise TypeError(msg)
             keys = [
-                *(cast(frozenset[str], required_keys)),
-                *(cast(frozenset[str], optional_keys)),
+                *(cast("frozenset[str]", required_keys)),
+                *(cast("frozenset[str]", optional_keys)),
             ]
         else:
             keys = list(self.__dict__.keys())
@@ -179,8 +183,15 @@ class ModelConfig:
 
     @classmethod
     def from_dict(cls, config: dict[str, int | bool | str]) -> Self:
-        """Create a new instance from a dictionary."""
-        return cls(**config)  # pyright: ignore[reportArgumentType]
+        """Create a new instance from a dictionary.
+
+        Args:
+            config: The configuration as a dictionary.
+
+        Returns:
+            The new instance.
+        """
+        return cls(**config)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType]
 
 
 class AIModelPrintingMixin:
@@ -362,7 +373,7 @@ class AIModelPrintingMixin:
 
         # Move the cursor up
         if self.i > 0:
-            _ = sys.stdout.write(f"\033[{self.lines_to_clear-1}A\r")
+            _ = sys.stdout.write(f"\033[{self.lines_to_clear - 1}A\r")
             for _ in range(new_lines_to_clear):
                 _ = sys.stdout.write(" " * self.terminal_width + "\n")
             _ = sys.stdout.write(f"\033[{new_lines_to_clear}A")

@@ -8,7 +8,7 @@ from typing import Any, Literal, Self, cast, override
 
 from pydantic._internal._model_construction import ModelMetaclass
 
-from conatus import Action
+from conatus.actions.action import Action
 from conatus.utils.common_types import (
     JSONType,
 )
@@ -114,7 +114,15 @@ def _merge_str_none_args(
     left: str | None,
     right: str | None,
 ) -> str | None:
-    """Merge two string or None arguments."""
+    """Merge two string or None arguments.
+
+    Args:
+        left: The left string or None.
+        right: The right string or None.
+
+    Returns:
+        The merged string or None.
+    """
     if left is None and right is None:
         return None
     if left is None:
@@ -129,10 +137,24 @@ class Addable(ABC):
 
     @abstractmethod
     def __add__(self, other: Self | None) -> Self:
-        """Add an incomplete tool call to an incomplete tool call."""
+        """Add an incomplete tool call to an incomplete tool call.
+
+        Args:
+            other: The other incomplete tool call.
+
+        Returns:
+            The sum of the two incomplete tool calls.
+        """
 
     def __radd__(self, other: Self | None) -> Self:
-        """Add an incomplete tool call to an incomplete tool call."""
+        """Add an incomplete tool call to an incomplete tool call.
+
+        Args:
+            other: The other incomplete tool call.
+
+        Returns:
+            The sum of the two incomplete tool calls.
+        """
         return self.__add__(other)
 
 
@@ -480,8 +502,8 @@ class IncompleteAssistantAIMessage(Addable):
     #   - The tool calls have the same index -> True
     #   - Otherwise -> False
     # - Otherwise -> False
+    @staticmethod
     def _check_if_right_side_message_is_a_continuation(
-        self,
         left_side_message: IncompleteAssistantAIMessageContentPart,
         right_side_message: IncompleteAssistantAIMessageContentPart,
     ) -> bool:
@@ -515,7 +537,7 @@ class IncompleteAssistantAIMessage(Addable):
     def __add__(self, other: Self | None) -> Self:
         if other is None:
             return self
-        _is_continuation = (
+        is_continuation = (
             self._check_if_right_side_message_is_a_continuation(
                 self.content[-1], other.content[0]
             )
@@ -524,12 +546,12 @@ class IncompleteAssistantAIMessage(Addable):
         )
         new_content = (
             [*self.content, *other.content]
-            if not _is_continuation
+            if not is_continuation
             else [
                 *self.content[:-1],
                 cast(
-                    IncompleteAssistantAIMessageContentPart,
-                    self.content[-1] + other.content[0],  # pyright: ignore[reportOperatorIssue]
+                    "IncompleteAssistantAIMessageContentPart",
+                    self.content[-1] + other.content[0],  # type: ignore[operator] # pyright: ignore[reportOperatorIssue]
                 ),
             ]
         )
@@ -978,7 +1000,14 @@ class IncompleteAIResponse(Addable):
 
     @override
     def __add__(self, other: Self | None) -> Self:
-        """Add an incomplete AI response to another incomplete AI response."""
+        """Add an incomplete AI response to another incomplete AI response.
+
+        Args:
+            other: The other incomplete AI response.
+
+        Returns:
+            The sum of the two incomplete AI responses.
+        """
         if other is None:
             return self
         return type(self)(
@@ -995,7 +1024,11 @@ class IncompleteAIResponse(Addable):
         )
 
     def complete(self) -> AIResponse:
-        """Complete the incomplete AI response."""
+        """Complete the incomplete AI response.
+
+        Returns:
+            The complete AI response.
+        """
         return AIResponse(
             messages_sent=self.messages_sent,
             message_received=self.message_received.complete(),

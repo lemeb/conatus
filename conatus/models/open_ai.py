@@ -112,11 +112,11 @@ class OpenAIModelConfigTD(TypedDict):
 
     temperature: float | NotGiven
     max_tokens: int
-    timeout: float | None | NotGiven
+    timeout: float | NotGiven | None
 
 
 @dataclass
-class OpenAIModelConfig(ModelConfig):  # type: ignore[override]
+class OpenAIModelConfig(ModelConfig):
     """The configuration for an OpenAI model, with defaults."""
 
     model_name: str = DEFAULT_OPENAI_MODEL_NAME
@@ -134,7 +134,7 @@ class OpenAIModelConfig(ModelConfig):  # type: ignore[override]
     use_mock: bool = DEFAULT_OPENAI_USE_MOCK
     """Whether to use a mock response."""
 
-    timeout: float | None | NotGiven = NOT_GIVEN
+    timeout: float | NotGiven | None = NOT_GIVEN
     """The timeout to use."""
 
     stdout_mode: Literal["normal", "preview", "silent"] = "normal"

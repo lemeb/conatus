@@ -6,8 +6,7 @@ from dataclasses import dataclass
 from typing import TypedDict, cast
 
 import pytest
-from openai import NOT_GIVEN
-from openai._client import AsyncOpenAI
+from openai import NOT_GIVEN, AsyncOpenAI
 
 from conatus.actions.action import action
 from conatus.models.base import NotGiven
@@ -457,7 +456,7 @@ def test_to_kwargs_with_spec_and_not_given() -> None:
     class MySpecTD(TypedDict):
         temperature: float
         max_tokens: int
-        timeout: float | None | NotGiven
+        timeout: float | NotGiven | None
 
     assert OpenAIModelConfig().to_kwargs(
         specification=MySpecTD,
@@ -474,7 +473,7 @@ def test_to_kwargs_fails_no_typed_dict() -> None:
     class MySpec:
         temperature: float
         max_tokens: int
-        timeout: float | None | NotGiven
+        timeout: float | NotGiven | None
 
     with pytest.raises(
         TypeError,
