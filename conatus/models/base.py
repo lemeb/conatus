@@ -77,9 +77,18 @@ class NotGiven:
         return "NOT_GIVEN"
 
 
-T = TypeVar("T")
-type OptionalArg[T] = T | NotGiven
-NOT_GIVEN = NotGiven()
+V = TypeVar("V")
+
+OptionalArg = V | NotGiven
+"""Optional argument type.
+
+This is a type that can be either a value or the [`NotGiven`
+][conatus.models.base.NotGiven] sentinel object.
+"""
+
+
+CTUS_NOT_GIVEN = NotGiven()
+"""Not given sentinel object, specific to our project."""
 
 
 @dataclass
@@ -91,16 +100,16 @@ class ModelConfig:
     this class and add them there.
     """
 
-    model_name: OptionalArg[str] = NOT_GIVEN
+    model_name: OptionalArg[str] = CTUS_NOT_GIVEN
     """The name of the model to use."""
 
-    max_tokens: OptionalArg[int] = NOT_GIVEN
+    max_tokens: OptionalArg[int] = CTUS_NOT_GIVEN
     """The maximum number of tokens to generate."""
 
-    stream: OptionalArg[bool] = NOT_GIVEN
+    stream: OptionalArg[bool] = CTUS_NOT_GIVEN
     """Whether to stream the response or not."""
 
-    temperature: OptionalArg[float] = NOT_GIVEN
+    temperature: OptionalArg[float] = CTUS_NOT_GIVEN
     """The temperature for the model."""
 
     use_mock: bool = False
