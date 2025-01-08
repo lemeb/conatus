@@ -1,3 +1,7 @@
+## New
+
+::: conatus.models.open_ai
+
 ## OpenAI models
 
 ::: conatus.agents.models.open_ai

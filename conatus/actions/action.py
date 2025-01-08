@@ -44,6 +44,7 @@ from typing import (
 
 from openai.types.shared_params import FunctionDefinition
 from pydantic import ValidationError
+from pydantic._internal._model_construction import ModelMetaclass
 
 from conatus.actions.exceptions import (
     ActionFunctionNotFoundError,
@@ -1002,7 +1003,7 @@ class Action(
             The OpenAI schema of the action function.
         """
         return generate_openai_json_schema(
-            self._pydantic_models.json_schema,
+            self.json_schema_pydantic_model,
             strict_mode=strict_mode,
         )
 
@@ -1010,6 +1011,11 @@ class Action(
     def openai_schema(self) -> FunctionDefinition:
         """The OpenAI schema of the action function."""
         return self.get_openai_schema(strict_mode=self.strict_mode)
+
+    @property
+    def json_schema_pydantic_model(self) -> ModelMetaclass:
+        """The Pydantic model of the action function."""
+        return self._pydantic_models.json_schema
 
     def pretty_function_info(self) -> None:  # pragma: no cover
         """Pretty-print the function information."""
@@ -1514,7 +1520,7 @@ def action(
         )
         try:
             _ = generate_openai_json_schema(
-                instance._pydantic_models.json_schema,
+                instance.json_schema_pydantic_model,
                 strict_mode=True,
             )
         except OpenAIStrictCastError as e:

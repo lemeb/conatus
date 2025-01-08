@@ -1,0 +1,287 @@
+"""Base abstract class for all AI models.
+
+This class is meant to be a wrapper around a client for an AI model. In
+general, there should one instantiation of the class **per model
+configuration**.
+
+# The [`BaseAIModel`][conatus.models.base.BaseAIModel] 'contract'
+
+The [`BaseAIModel`][conatus.models.base.BaseAIModel] class is an abstract
+class that defines the interface for all AI models.
+
+## One instantiation per model configuration
+
+As said before, there should be one instantiation of the class **per model
+configuration**. In multi-agent scenarios, you might have multiple
+instantiations of the class, but each one should be for a different model
+configuration.
+
+Therefore, you should design your classes so that instantiating a new model
+with a given configuration is really quick. For example, it's probably a bad
+idea to create a new client for every instance of the class.
+
+## Configuration
+
+XXX
+
+The configuration might be passed either at `__init__` or at the `call` method.
+In either case, you must try to honor its values. If they differ, the values
+passed at the `call` method will override the ones passed at the `__init__`
+method.
+
+XXX
+
+You can add additional arguments to the [`ModelConfig`
+][conatus.models.base.ModelConfig] class to support your specific needs. This is
+why [`BaseAIModel`][conatus.models.base.BaseAIModel] is a generic class; this
+way, you can be sure that if you add configuration arguments, you can
+retrieve them within the class without issues.
+"""
+
+import os
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    Generic,
+    Literal,
+    Self,
+    TypeVar,
+    cast,
+    override,
+)
+
+from conatus.utils.errors import OpenAIAPIKeyMissingError
+
+if TYPE_CHECKING:
+    from conatus.models.messages import AIPrompt, AIResponse
+
+
+class NotGiven:
+    """A sentinel object to represent a missing argument."""
+
+    def __bool__(self) -> Literal[False]:
+        """Return False."""
+        return False
+
+    @override
+    def __repr__(self) -> str:
+        """Return the string representation of the sentinel object."""
+        return "NOT_GIVEN"
+
+
+T = TypeVar("T")
+type OptionalArg[T] = T | NotGiven
+NOT_GIVEN = NotGiven()
+
+
+@dataclass
+class ModelConfig:
+    """The configuration for a given model.
+
+    We're only showing some of the available arguments; if you need more, you
+    can always add them after instantiation. Or, even better, you can subclass
+    this class and add them there.
+    """
+
+    model_name: OptionalArg[str] = NOT_GIVEN
+    """The name of the model to use."""
+
+    max_tokens: OptionalArg[int] = NOT_GIVEN
+    """The maximum number of tokens to generate."""
+
+    stream: OptionalArg[bool] = NOT_GIVEN
+    """Whether to stream the response or not."""
+
+    temperature: OptionalArg[float] = NOT_GIVEN
+    """The temperature for the model."""
+
+    use_mock: bool = False
+    """Whether to use a mock client or not.
+
+    This is useful for testing purposes.
+    """
+
+    stdout_mode: Literal["normal", "preview", "silent"] = "normal"
+    """The mode to use for the standard output.
+
+    - `'normal'`: Notify the user that we're waiting for a response, and then
+        that we're receiving the response.
+
+    - `'preview'`: Preview the response with a fancy output that updates as them
+        response is received. Only works if the response is a stream. If
+       `preview` is set and the response is not a stream, it will default
+        to `'normal'`.
+
+    - `'silent'`: Do not print anything to the standard output.
+    """
+
+    def to_kwargs(self) -> dict[str, str | int | float | bool]:
+        """Return the keyword arguments for the model."""
+        return {
+            k: v
+            for k, v in self.__dict__.items()  # pyright: ignore[reportAny]
+            if not isinstance(v, NotGiven) and v is not None
+        }
+
+
+B = TypeVar("B", bound=ModelConfig)
+"""The type variable for the model configuration."""
+
+C = TypeVar("C")
+"""The type variable for the client."""
+
+
+class BaseAIModel(ABC, Generic[B, C]):
+    """Base abstract class for all AI models.
+
+    This class is a generic class that takes two type variables:
+
+    - `B`: The type of the model configuration.
+    - `C`: The type of the client.
+    """
+
+    config: B
+    """The configuration for the AI model."""
+
+    client: C
+    """The client for the AI model."""
+
+    api_key_env_variable: str
+    """The environment variable that contains the API key."""
+
+    def __init__(
+        self,
+        *,
+        config: B | None = None,
+        client: C | None = None,
+        initialize_default_client_if_not_provided: bool = True,
+        **kwargs: Any,  # pyright: ignore[reportExplicitAny, reportAny] # noqa: ANN401
+    ) -> None:
+        """Initialize the AI model."""
+        self.config = self.reconcile_config(self.default_config(), config)
+        if initialize_default_client_if_not_provided:  # pragma: no cover
+            self.client = client or self.default_client(
+                config=self.config, **kwargs
+            )
+
+    def reconcile_config(
+        self, default_config: B, user_provided_config: B | None
+    ) -> B:
+        """Reconcile the default configuration with the provided configuration.
+
+        This method is meant to be overridden by subclasses.
+
+        Args:
+            default_config: The default configuration.
+            user_provided_config: The user-provided configuration.
+
+        Returns:
+            The reconciled configuration.
+        """
+        _ = self
+        if user_provided_config is None:
+            return default_config
+        for key, value in user_provided_config.to_kwargs().items():
+            setattr(default_config, key, value)
+        return default_config
+
+    @abstractmethod
+    def call(
+        self,
+        prompt: "AIPrompt",
+        config: ModelConfig | None = None,
+        **kwargs: Any,  # pyright: ignore[reportExplicitAny, reportAny] # noqa: ANN401
+    ) -> "AIResponse":
+        """Standardized call to the AI model.
+
+        The input is a [`AIPrompt`][conatus.models.messages.AIPrompt] object,
+        and the output is a [`AIResponse`][conatus.models.messages.AIResponse]
+        object. We use these standardized inputs and outputs to make it easier
+        to swap between AI models.
+
+        If you want to implement this method, you should read carefully the
+        [`AIPrompt`][conatus.models.messages.AIPrompt] and
+        [`AIResponse`][conatus.models.messages.AIResponse] classes, because
+        you will have to create the mapping between the custom data structures
+        of the AI provider to the standardized data structures.
+
+        Args:
+            prompt: The prompt to send to the AI model.
+            config: The configuration for the AI model.
+            **kwargs: Additional keyword arguments.
+
+        Returns:
+            The response from the AI model.
+        """
+        raise NotImplementedError  # pragma: no cover
+
+    def default_config(self) -> B:  # pragma: no cover
+        """Return the default configuration for the model.
+
+        This method is meant to be overridden by subclasses, but it is not
+        mandatory; this is just a useful function for `__init__`.
+
+        This is also an alternative to hard-coding the configuration in the
+        class definition, which is generally frowned upon because a dictionary
+        is a mutable object.
+        """
+        _ = self
+        return cast("B", ModelConfig())
+
+    def default_client(self, config: B, **kwargs: Any) -> C:  # noqa: ANN401  # pyright: ignore[reportUnusedParameter, reportExplicitAny, reportAny]
+        """Return the default client for the model.
+
+        This is a convenience method for `__init__`.
+
+        Args:
+            config: The configuration for the model.
+            **kwargs: Additional keyword arguments.
+
+        Returns:
+            The default client for the model.
+        """
+        raise NotImplementedError  # pragma: no cover
+
+    def with_config(self, config: B) -> Self:
+        """Return a new instance of the model with the given configuration.
+
+        This is useful for quickly creating a new model without having to
+        instantiate a new client.
+
+        Args:
+            config: The configuration to use for the new model.
+
+        Returns:
+            A new instance of the model with the given configuration.
+        """
+        return self.__class__(config=config, client=self.client)
+
+    def get_api_key(self) -> str:
+        """Get the API key for the model.
+
+        This function should be implemented to retrieve environment variables.
+
+        Returns:
+            The API key.
+
+        Raises:
+            OpenAIAPIKeyMissingError: If the API key is not found in the
+                environment variables.
+            ValueError: If the API key is not set in the class attribute.
+        """
+        if getattr(self, "api_key_env_variable", None) is None:
+            msg = (
+                "You need to set the `api_key_env_variable` class attribute "
+                "in the subclass.\n"
+            )
+            raise ValueError(msg)
+        if self.api_key_env_variable not in os.environ:
+            msg = (
+                f"You need to set the {self.api_key_env_variable} "
+                "environment variable.\n"
+            )
+            raise OpenAIAPIKeyMissingError(msg)
+
+        return os.environ[self.api_key_env_variable]

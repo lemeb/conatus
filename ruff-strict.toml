@@ -41,3 +41,5 @@
 "conatus/actions/utils/schema_extraction.py" = ["RUF027"]
 # Fine to use private Pydantic API for typechecking
 "conatus/agents/agent.py" = ["PLC2701"]
+# Fine to use __radd__
+"tests/test_models.py" = ["PLC2801"]

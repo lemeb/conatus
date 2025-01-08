@@ -1,0 +1,631 @@
+"""Common interface for AI messages."""
+
+import json
+from collections.abc import Iterable
+from dataclasses import dataclass
+from typing import Any, Literal, Self, cast
+
+from pydantic._internal._model_construction import ModelMetaclass
+
+from conatus import Action
+
+
+@dataclass
+class DeveloperAIMessage:
+    """Developer message.
+
+    We make the distinction between developer messages and system messages
+    because different AI providers have different terminologies.
+
+    See [`SystemAIMessage`][conatus.models.messages.SystemAIMessage] for its
+    counterpart.
+    """
+
+    content: str
+    """The content of the developer message."""
+
+    role: Literal["developer"] = "developer"
+    """The role of the developer message. Always `"developer"`."""
+
+
+@dataclass
+class SystemAIMessage:
+    """System message.
+
+    We make the distinction between developer messages and system messages
+    because different AI providers have different terminologies.
+
+    See [`DeveloperAIMessage`][conatus.models.messages.DeveloperAIMessage] for
+    its counterpart.
+    """
+
+    content: str
+    """The content of the system message."""
+
+    role: Literal["system"] = "system"
+    """The role of the system message. Always `"system"`."""
+
+
+@dataclass
+class UserAIMessageContentTextPart:
+    """The content part of a user message that contains text."""
+
+    text: str
+    """The text of the user message content part."""
+
+    type: Literal["text"] = "text"
+    """The type of the user message content part. Always `"text"`."""
+
+
+@dataclass
+class UserAIMessageContentImagePart:
+    """The content part of a user message that contains an image."""
+
+    image_data: str
+    """The URL of the image or the base64 encoded image data."""
+
+    is_base64: bool
+    """Whether the image is base64 encoded.
+
+    If `True`, the `image_data` field is the base64 encoded image data.
+    If `False`, the `image_data` field is the URL of the image.
+
+    Note that URL retrieval is only supported by OpenAI.
+    """
+
+    detail: Literal["auto", "low", "high"] | None = "auto"
+    """The detail level of the image.
+
+    Only supported by OpenAI.
+
+    Learn more in the
+    [OpenAI Vision guide](https://platform.openai.com/docs/guides/vision#low-or-high-fidelity-image-understanding).
+    """
+
+    type: Literal["image"] = "image"
+    """The type of the user message content part. Always `"image"`."""
+
+
+UserAIMessageContentPart = (
+    UserAIMessageContentTextPart | UserAIMessageContentImagePart
+)
+"""The content part of a user message.
+
+AI APIs allow a message to consist of multiple parts, such as text and images.
+"""
+
+
+@dataclass
+class UserAIMessage:
+    """User message."""
+
+    content: str | Iterable[UserAIMessageContentPart]
+    """The content of the user message."""
+
+    role: Literal["user"] = "user"
+    """The role of the user message. Always `"user"`."""
+
+
+@dataclass
+class AIToolCall:
+    """Tool call by the AI.
+
+    This is contained in the [`AssistantAIMessage`
+    ][conatus.models.messages.AssistantAIMessage].
+
+    This is the tool call data returned by the AI provider. What's raw about it
+    is the `arguments` field, which is a stringified JSON.
+
+    We also provide properties to convert the `returned_arguments` field to a
+    dictionary or a stringified JSON.
+    """
+
+    id: str
+    """The ID of the tool call."""
+
+    type: Literal["function"]
+    """The type of the tool call."""
+
+    name: str
+    """The name of the tool called."""
+
+    returned_arguments: (
+        dict[str, Any]  # pyright: ignore[reportExplicitAny]
+        | str
+    )
+    """The arguments of the tool call, as returned by the AI.
+
+    We do not apply any pre-processing to the arguments, so they can be either
+    a dictionary or a stringified JSON.
+
+    The [`arguments_as_dict`
+    ][conatus.models.messages.AIToolCall.arguments_as_dict] property converts
+    the stringified JSON to a dictionary if necessary.
+
+    The [`arguments_as_str`
+    ][conatus.models.messages.AIToolCall.arguments_as_str] property returns the
+    stringified JSON.
+    """
+
+    @property
+    def arguments_as_dict(
+        self,
+    ) -> dict[str, Any]:  # pyright: ignore[reportExplicitAny]
+        """The arguments of the tool call as a dictionary.
+
+        Returns:
+            The arguments of the tool call as a dictionary.
+
+        Raises:
+            TypeError: If the returned arguments are not a dictionary.
+        """
+        if isinstance(self.returned_arguments, str):
+            processed = json.loads(  # pyright: ignore[reportAny]
+                self.returned_arguments
+            )
+            if not isinstance(processed, dict):
+                msg = (
+                    "The returned arguments are not a dictionary. "
+                    "This is likely a bug in the AI provider."
+                )
+                raise TypeError(msg)
+            return cast(
+                "dict[str, Any]",  # pyright: ignore[reportExplicitAny]
+                processed,
+            )
+        return self.returned_arguments
+
+    @property
+    def arguments_as_str(self) -> str:
+        """The arguments of the tool call as a string.
+
+        Converts the dictionary to a stringified JSON if necessary.
+
+        Returns:
+            The arguments of the tool call as a string.
+        """
+        if isinstance(self.returned_arguments, dict):
+            return json.dumps(self.returned_arguments)
+        return self.returned_arguments
+
+
+@dataclass
+class AssistantAIMessageContentTextPart:
+    """The content part of an assistant message that contains text."""
+
+    text: str
+    """The text of the assistant message content part."""
+
+    type: Literal["text"] = "text"
+    """The type of the assistant message content part. Always `"text"`."""
+
+
+@dataclass
+class AssistantAIMessageContentToolCallPart:
+    """The content part of an assistant message that contains a tool call."""
+
+    tool_call: AIToolCall
+    """The tool call of the assistant message content part."""
+
+    type: Literal["tool_call"] = "tool_call"
+    """The type of the assistant message content part. Always `"tool_call"`."""
+
+
+@dataclass
+class AssistantAIMessageContentRefusalPart:
+    """The content part of an assistant message that contains a refusal."""
+
+    refusal: str
+    """The refusal of the assistant message content part."""
+
+    type: Literal["refusal"] = "refusal"
+    """The type of the assistant message content part. Always `"refusal"`."""
+
+
+AssistantAIMessageContentPart = (
+    AssistantAIMessageContentTextPart
+    | AssistantAIMessageContentToolCallPart
+    | AssistantAIMessageContentRefusalPart
+)
+"""The content part of an assistant message.
+
+While some AI providers might do it differently, we split up the content
+of an assistant message into text and tool calls (and potentially other
+content parts down the road).
+"""
+
+
+@dataclass
+class AssistantAIMessage:
+    """Assistant message.
+
+    This is the message returned by the AI.
+    """
+
+    content: Iterable[AssistantAIMessageContentPart]
+    """The content of the assistant message.
+
+    See [`AssistantAIMessageContentPart`
+    ][conatus.models.messages.AssistantAIMessageContentPart] for more
+    information.
+    """
+
+    refusal: str | None
+    """The refusal of the assistant message."""
+
+    role: Literal["assistant"] = "assistant"
+    """The role of the assistant message."""
+
+
+@dataclass
+class ToolResponseAIMessage:
+    """Tool response message.
+
+    This message should _not_ be returned by the AI. It is only used to
+    indicate that the AI has called a tool. In general, you want to put this
+    after the [`AssistantAIMessage`][conatus.models.messages.AssistantAIMessage]
+    that called the tool.
+    """
+
+    content: str
+    """The content of the tool message. (e.g. `{"success": true}`)"""
+
+    tool_call_id: str | None
+    """The tool call ID of the tool message."""
+
+    role: Literal["tool"] = "tool"
+    """The role of the tool message. Always `"tool"`."""
+
+
+AIMessage = (
+    DeveloperAIMessage
+    | SystemAIMessage
+    | UserAIMessage
+    | AssistantAIMessage
+    | ToolResponseAIMessage
+)
+"""Common interface for AI messages.
+
+These are all the messages that can be sent to the AI. A list of these messages
+should always be valid as a `messages` field for an AI provider.
+
+Note that not all types of messages will be _returned_ by the AI, but only
+[`AssistantAIMessage`][conatus.models.messages.AssistantAIMessage].
+"""
+
+
+@dataclass
+class CompletionUsage:
+    """Completion usage statistics.
+
+    Note that you can add `CompletionUsage` instances together, which is
+    useful for accumulating usage during streaming.
+    """
+
+    prompt_tokens: int = 0
+    """The prompt tokens of the completion usage."""
+
+    completion_tokens: int = 0
+    """The completion tokens of the completion usage."""
+
+    total_tokens: int = 0
+    """The total tokens of the completion usage."""
+
+    extra_fields: dict[str, int] | None = None
+    """Extra fields to store additional usage statistics.
+
+    These fields need to be addable as well, and we assume that the default
+    value is `0`.
+    """
+
+    usage_was_never_given: bool = True
+    """Flag to indicate that the usage was never given.
+
+    This is useful to indicate errors if the usage was not sent back by the
+    AI provider.
+    """
+
+    def __add__(self, other: Self | None) -> Self:
+        """Add a `CompletionUsage` and a `CompletionUsage`.
+
+        Note that neither `self` nor `other` are modified.
+
+        Args:
+            other: The instance of `CompletionUsage`.
+
+        Returns:
+            (CompletionUsage): The instance of `CompletionUsage`
+                that is the sum of the two.
+        """
+        if other is None:
+            return self
+
+        prompt_tokens = self.prompt_tokens + other.prompt_tokens
+        completion_tokens = self.completion_tokens + other.completion_tokens
+        total_tokens = self.total_tokens + other.total_tokens
+        usage_was_never_given = (
+            self.usage_was_never_given or other.usage_was_never_given
+        )
+        extra_fields = (
+            self.extra_fields.copy() if self.extra_fields is not None else {}
+        )
+        if other.extra_fields is not None:
+            for field, value in other.extra_fields.items():
+                extra_fields[field] = extra_fields.get(field, 0) + value
+        return type(self)(
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+            total_tokens=total_tokens,
+            extra_fields=extra_fields,
+            usage_was_never_given=usage_was_never_given,
+        )
+
+    def __radd__(self, other: Self | None) -> Self:
+        """Add a `CompletionUsage` and a `CompletionUsage`.
+
+        Args:
+            other: The instance of `CompletionUsage`.
+
+        Returns:
+            (CompletionUsage): The instance of `CompletionUsage`
+                that is the sum of the two.
+        """
+        return self.__add__(other)
+
+
+@dataclass
+class AIToolSpecification:
+    """Tool specification to be passed to the AI."""
+
+    name: str
+    """The name of the tool."""
+
+    json_schema_pydantic_model: ModelMetaclass
+    """The JSON schema of the tool, which is a Pydantic model."""
+
+
+@dataclass
+class AIPrompt:
+    """Standardized structure for the AI prompt.
+
+    To faciliate the initialization, you can use the [`easy_init`
+    ][conatus.models.messages.AIPrompt.easy_init] or [`from_str`
+    ][conatus.models.messages.AIPrompt.from_str] methods.
+
+    This class can be initialized directly, but it is the user's responsibility
+    to ensure that it is structured in a way that will be accepted by the AI
+    provider. A few things to keep in mind:
+
+    * The system / developer prompt needs to be in the [`messages`
+      ][conatus.models.messages.AIPrompt.messages] field, as it will be
+      retrieved from there.
+    * Most AI providers require a [`ToolResponseAIMessage`
+      ][conatus.models.messages.ToolResponseAIMessage] to be present after every
+      time the AI calls a tool.
+    * The [`tools`][conatus.models.messages.AIPrompt.tools] field is optional,
+      but if provided, it needs to be a list of [`AIToolSpecification`
+      ][conatus.models.messages.AIToolSpecification], which requires a
+      [`json_schema_pydantic_model`][conatus.models.messages.AIToolSpecification.json_schema_pydantic_model]
+      to be provided. That last property needs to be a Pydantic model _class_,
+      not an instance. In general, your safest bet is to use the [`action`
+      ][conatus.actions.action] decorator over your function, and then
+      retrieve the Pydantic model from the [`json_schema_pydantic_model`
+      ][conatus.actions.action.Action.json_schema_pydantic_model] property.
+
+    Note also the [`maybe_developer_prompt`
+    ][conatus.models.messages.AIPrompt.maybe_developer_prompt] property,
+    which concatenates all the developer (or system) messages and returns the
+    result.
+    """
+
+    messages: Iterable[AIMessage]
+    """The messages for the AI prompt."""
+
+    tools: Iterable[AIToolSpecification] | None = None
+    """The tools for the AI prompt."""
+
+    @classmethod
+    def from_str(cls, prompt: str) -> Self:
+        """Create an AI prompt from a simple string message.
+
+        ```python
+        from conatus.models import OpenAIModel
+        from conatus.models.messages import AIPrompt
+
+        prompt = AIPrompt.from_str(
+            "What did Kurt Gödel say about the US Constitution?"
+        )
+        # And now you can do something like this:
+        # response = OpenAIModel().call(prompt)
+        ```
+
+        Args:
+            prompt: The prompt to create the AI prompt from.
+
+        Returns:
+            The AI prompt.
+        """
+        return cls(messages=[UserAIMessage(content=prompt, role="user")])
+
+    @classmethod
+    def easy_init(
+        cls,
+        user_prompt: str,
+        *,
+        developer_prompt: str | None = None,
+        actions: Iterable[Action] | None = None,
+    ) -> Self:
+        """Easy initialization for the AI prompt.
+
+        This method is useful for quickly creating an AI prompt with a user
+        prompt, an optional developer prompt, and an optional list of actions.
+
+        We take care of converting the actions to tools and adding them to the
+        AI prompt.
+
+        ```python
+        from conatus import action
+        from conatus.models.messages import AIPrompt
+
+        @action
+        def add_two_numbers(a: int, b: int) -> int:
+            return a + b
+
+        prompt = AIPrompt.easy_init(
+            user_prompt="what is the sum of 2222 and 3828?",
+            developer_prompt="Use the tools if necessary",
+            actions=[add_two_numbers],
+        )
+
+        # and now you can do something like this:
+        # response = OpenAIModel().call(prompt)
+        ```
+
+        Args:
+            user_prompt: The user prompt.
+            developer_prompt: The developer prompt.
+            actions: The actions to add to the AI prompt.
+
+        Returns:
+            The AI prompt.
+        """
+        tools: list[AIToolSpecification] | None = (
+            [
+                AIToolSpecification(
+                    name=action.name,
+                    json_schema_pydantic_model=(
+                        action.json_schema_pydantic_model
+                    ),
+                )
+                for action in actions
+            ]
+            if actions is not None
+            else None
+        )
+        messages: list[AIMessage] = []
+        if developer_prompt is not None:
+            messages.append(
+                DeveloperAIMessage(content=developer_prompt, role="developer")
+            )
+        messages.append(UserAIMessage(content=user_prompt, role="user"))
+        return cls(
+            messages=messages,
+            tools=tools,
+        )
+
+    @property
+    def maybe_developer_prompt(self) -> str | None:
+        """The developer (or system) prompt for the AI prompt.
+
+        We concatenate all the developer (or system) messages and return the
+        result.
+
+        Returns:
+            The developer (or system) prompt for the AI prompt, or `None` if it
+                is not present.
+        """
+        developer_prompts: list[str] = [
+            message.content
+            for message in self.messages
+            if isinstance(message, DeveloperAIMessage | SystemAIMessage)
+        ]
+        return (
+            "\n".join(developer_prompts) if len(developer_prompts) > 0 else None
+        )
+
+
+FinishReasons = Literal[
+    "stop",
+    "length",
+    "tool_calls",
+    "content_filter",
+]
+"""Possible reasons for a model to finish generating tokens.
+
+The precise wording varies from provider to provider, so this is meant to be
+a common interface.
+"""
+
+
+@dataclass
+class AIResponse:
+    """Base structure for the AI response.
+
+    This is the data structure meant for later processing.
+
+    Note the [`new_conversation_history`
+    ][conatus.models.messages.AIResponse.new_conversation_history] method,
+    which adds the [`message_received`
+    ][conatus.models.messages.AIResponse.message_received] to the
+    [`messages_sent`][conatus.models.messages.AIResponse.messages_sent]
+    field.
+    """
+
+    messages_sent: Iterable[AIMessage]
+    """The messages sent to the AI.
+
+    This is the same as the [`messages`
+    ][conatus.models.messages.AIPrompt.messages] field in the [`AIPrompt`
+    ][conatus.models.messages.AIPrompt] that was used to create the response.
+    This is purely a convenience property.
+    """
+
+    message_received: AssistantAIMessage
+    """The message received from the AI.
+
+    Note that, for now, we only pick one 'choice' from the AI response. Some
+    APIs offer the ability to look at multiple choices, but we do not support
+    that yet.
+    """
+
+    finish_reason: FinishReasons | None
+    """The reason the model stopped generating tokens."""
+
+    usage: CompletionUsage | None
+    """The usage statistics of the AI response."""
+
+    def new_conversation_history(
+        self,
+        *,
+        add_tool_response_if_tool_call: bool = False,
+    ) -> Iterable[AIMessage]:
+        """Generate a new conversation history.
+
+        Convenience method that adds the [`message_received`
+        ][conatus.models.messages.AIResponse.message_received] to the
+        [`messages_sent`][conatus.models.messages.AIResponse.messages_sent]
+        field.
+
+        If you want to add a [`ToolResponseAIMessage`
+        ][conatus.models.messages.ToolResponseAIMessage] after the
+        [`message_received`
+        ][conatus.models.messages.AIResponse.message_received]
+        if the AI called a tool, you can set the
+        `add_tool_response_if_tool_call` argument to `True`.
+
+        Args:
+            add_tool_response_if_tool_call (bool): If set to `True`, and
+                if the AI called a tool in the last message, we will add an
+                [`ToolResponseAIMessage`
+                ][conatus.models.messages.ToolResponseAIMessage] with
+                content `{"success": true}` at the end of the new conversation
+                history.
+
+        Returns:
+            The new conversation history.
+        """
+        tool_response_messages: list[ToolResponseAIMessage] = []
+        if add_tool_response_if_tool_call:
+            tool_response_messages.extend(
+                ToolResponseAIMessage(
+                    content='{"success": true}',
+                    tool_call_id=part.tool_call.id,
+                )
+                for part in self.message_received.content
+                if isinstance(part, AssistantAIMessageContentToolCallPart)
+            )
+        return [
+            *self.messages_sent,
+            self.message_received,
+            *tool_response_messages,
+        ]
