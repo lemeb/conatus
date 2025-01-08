@@ -1,12 +1,13 @@
 """OpenAI models."""
 # pyright: reportIncompatibleVariableOverride=false
 
+import asyncio
 import time
 from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Literal, cast, override
+from typing import TYPE_CHECKING, Any, Literal, TypedDict, override
 
-from openai import NOT_GIVEN, NotGiven, OpenAI
+from openai import NOT_GIVEN, AsyncOpenAI, NotGiven
 from openai.types import CompletionUsage as OpenAICompletionUsage
 from openai.types.chat import (
     ChatCompletion,
@@ -25,25 +26,38 @@ from openai.types.chat import (
     ChatCompletionUserMessageParam,
 )
 from openai.types.chat.chat_completion import Choice
+from openai.types.chat.chat_completion_chunk import (
+    ChatCompletionChunk,
+    ChoiceDelta,
+)
 from openai.types.chat.chat_completion_content_part_image_param import ImageURL
+from openai.types.chat.chat_completion_message_tool_call import (
+    ChatCompletionMessageToolCall,
+)
+from openai.types.chat.chat_completion_message_tool_call import (
+    Function as FunctionDuringModelResponse,
+)
 from openai.types.chat.chat_completion_message_tool_call_param import Function
 
 from conatus.actions.json_schema import generate_openai_json_schema
-from conatus.models.base import BaseAIModel, ModelConfig
+from conatus.models.base import AIModelPrintingMixin, BaseAIModel, ModelConfig
 from conatus.models.messages import (
     AIMessage,
     AIPrompt,
     AIResponse,
-    AIToolCall,
     AIToolSpecification,
     AssistantAIMessage,
-    AssistantAIMessageContentPart,
     AssistantAIMessageContentRefusalPart,
     AssistantAIMessageContentTextPart,
-    AssistantAIMessageContentToolCallPart,
     CompletionUsage,
     DeveloperAIMessage,
     FinishReasons,
+    IncompleteAIResponse,
+    IncompleteAIToolCall,
+    IncompleteAssistantAIMessage,
+    IncompleteAssistantAIMessageContentPart,
+    IncompleteAssistantAIMessageContentTextPart,
+    IncompleteAssistantAIMessageContentToolCallPart,
     SystemAIMessage,
     ToolResponseAIMessage,
     UserAIMessage,
@@ -88,6 +102,19 @@ DEFAULT_OPENAI_USE_MOCK = False
 """The default use mock value."""
 
 
+class OpenAIModelConfigTD(TypedDict):
+    """The arguments expected by the OpenAI client.
+
+    This is distinct from [`OpenAIModelConfig`
+    ][conatus.models.open_ai.OpenAIModelConfig] in the sense that the
+    arguments here are only the ones that are passed to the OpenAI client.
+    """
+
+    temperature: float | NotGiven
+    max_tokens: int
+    timeout: float | None | NotGiven
+
+
 @dataclass
 class OpenAIModelConfig(ModelConfig):  # type: ignore[override]
     """The configuration for an OpenAI model, with defaults."""
@@ -125,22 +152,34 @@ class OpenAIModelConfig(ModelConfig):  # type: ignore[override]
 
 
 @dataclass
-class OpenAIModel(BaseAIModel[OpenAIModelConfig, OpenAI]):
+class OpenAIModel(
+    BaseAIModel[
+        OpenAIModelConfig,
+        AsyncOpenAI,
+        ChatCompletionMessageParam,
+        ChatCompletionToolParam,
+    ]
+):
     """OpenAI model."""
 
     config: OpenAIModelConfig
     """The configuration for the OpenAI model."""
 
-    client: OpenAI
+    client: AsyncOpenAI
     """The OpenAI client."""
 
     api_key_env_variable: str = "OPENAI_API_KEY"
     """The environment variable that contains the API key."""
 
+    _default_mock_msg: str = "hi, how are you?"
+
     def __init__(
         self,
-        config: OpenAIModelConfig | None = None,
-        client: OpenAI | None = None,
+        config: OpenAIModelConfig
+        | ModelConfig
+        | dict[str, int | bool | str | float]
+        | None = None,
+        client: AsyncOpenAI | None = None,
         *,
         api_key: str | None = None,
         model_name: str | None = None,
@@ -148,9 +187,10 @@ class OpenAIModel(BaseAIModel[OpenAIModelConfig, OpenAI]):
         """Initialize the OpenAI model.
 
         Args:
-            config: The configuration for the OpenAI model. Any values not
-                provided will be set to [`OpenAIModelConfig`
-                ][conatus.models.open_ai.OpenAIModelConfig] defaults.
+            config: The configuration for the OpenAI model. This can be a
+                [`OpenAIModelConfig`][conatus.models.open_ai.OpenAIModelConfig]
+                object, a [`ModelConfig`][conatus.models.base.ModelConfig]
+                object, or a dictionary.
             client: The client to use. If not provided, a new client will be
                 created.
             api_key: The API key to use. If not provided, it will be read from
@@ -168,7 +208,7 @@ class OpenAIModel(BaseAIModel[OpenAIModelConfig, OpenAI]):
     def _get_client(
         self,
         api_key: str | None,
-    ) -> OpenAI:
+    ) -> AsyncOpenAI:
         """Get the OpenAI client.
 
         Args:
@@ -178,8 +218,8 @@ class OpenAIModel(BaseAIModel[OpenAIModelConfig, OpenAI]):
             The OpenAI client.
         """
         logger.info("Initializing OpenAI model: %s", self.config.model_name)
-        return OpenAI(
-            api_key=None
+        return AsyncOpenAI(
+            api_key="fake"
             if self.config.use_mock
             else (api_key or self.get_api_key())
         )
@@ -190,22 +230,91 @@ class OpenAIModel(BaseAIModel[OpenAIModelConfig, OpenAI]):
         return OpenAIModelConfig()
 
     @override
-    def reconcile_config(
-        self,
-        default_config: OpenAIModelConfig,
-        user_provided_config: OpenAIModelConfig | ModelConfig | None,
-    ) -> OpenAIModelConfig:
-        """Reconcile the configuration."""
-        return super().reconcile_config(
-            default_config,
-            cast("OpenAIModelConfig | None", user_provided_config),
-        )
-
-    @override
     def call(
         self,
         prompt: AIPrompt,
-        config: ModelConfig | None = None,
+        config: OpenAIModelConfig
+        | ModelConfig
+        | dict[str, int | bool | str | float]
+        | None = None,
+        *,
+        printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
+        **kwargs: Any,  # pyright: ignore[reportExplicitAny, reportAny]
+    ) -> AIResponse:
+        """Call the OpenAI model using the standardized prompt and response.
+
+        Args:
+            prompt: The prompt to send to the OpenAI model.
+            config: The configuration to use for the OpenAI model. Passing a
+                dictionary is recommended, so that users don't unintentionally
+                re-establish default values.
+            printing_mixin_cls: The class to use for printing.
+            **kwargs: Additional arguments to pass to the OpenAI model.
+
+        Returns:
+            The response from the OpenAI model.
+        """
+        return asyncio.run(
+            self.acall(
+                prompt, config, printing_mixin_cls=printing_mixin_cls, **kwargs
+            )
+        )
+
+    @override
+    async def acall(
+        self,
+        prompt: AIPrompt,
+        config: OpenAIModelConfig
+        | ModelConfig
+        | dict[str, int | bool | str | float]
+        | None = None,
+        *,
+        printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
+        **kwargs: Any,  # pyright: ignore[reportExplicitAny, reportAny]
+    ) -> AIResponse:
+        """Call the OpenAI model using the standardized prompt and response.
+
+        Args:
+            prompt: The prompt to send to the OpenAI model.
+            config: The configuration to use for the OpenAI model. Passing a
+                dictionary is recommended, so that users don't unintentionally
+                re-establish default values.
+            printing_mixin_cls: The class to use for printing.
+            **kwargs: Additional arguments to pass to the OpenAI model.
+
+        Returns:
+            The response from the OpenAI model.
+        """
+        config, messages, tools = self.prepare_call_args(prompt, config)
+        printing_mixin = printing_mixin_cls(config=config, prompt=prompt)
+        printing_mixin.print_before_sending()
+        raw_response = (
+            await self.client.chat.completions.create(
+                messages=messages,
+                model=config.model_name,
+                tools=tools or NOT_GIVEN,
+                **config.to_kwargs(
+                    specification=OpenAIModelConfigTD,
+                    not_given_sentinel=NOT_GIVEN,
+                ),
+            )
+            if not config.use_mock
+            else MockChatCompletion(self._default_mock_msg)
+        )
+        ai_response = self._openai_response_to_ai_response(raw_response, prompt)
+        printing_mixin.clean_after_receiving()
+        return ai_response
+
+    @override
+    def call_stream(
+        self,
+        prompt: AIPrompt,
+        config: OpenAIModelConfig
+        | ModelConfig
+        | dict[str, int | bool | str | float]
+        | None = None,
+        *,
+        printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
         **kwargs: Any,  # pyright: ignore[reportExplicitAny, reportAny]
     ) -> AIResponse:
         """Call the OpenAI model using the standardized prompt and response.
@@ -213,24 +322,74 @@ class OpenAIModel(BaseAIModel[OpenAIModelConfig, OpenAI]):
         Args:
             prompt: The prompt to send to the OpenAI model.
             config: The configuration to use for the OpenAI model.
+            printing_mixin_cls: The class to use for printing.
             **kwargs: Additional arguments to pass to the OpenAI model.
 
         Returns:
             The response from the OpenAI model.
         """
-        config = self.reconcile_config(self.config, config)
-        messages = self._ai_prompt_messages_to_openai_messages(prompt.messages)
-        tools = self._ai_prompt_tools_to_openai_tools(prompt.tools)
-        raw_response = (
-            self.client.chat.completions.create(
-                messages=messages,
-                model=config.model_name,
-                tools=tools or NOT_GIVEN,
+        return asyncio.run(
+            self.acall_stream(
+                prompt, config, printing_mixin_cls=printing_mixin_cls, **kwargs
             )
-            if not config.use_mock
-            else MockChatCompletion("hi, how are you?")
         )
-        return self._openai_response_to_ai_response(raw_response, prompt)
+
+    @override
+    async def acall_stream(
+        self,
+        prompt: AIPrompt,
+        config: OpenAIModelConfig
+        | ModelConfig
+        | dict[str, int | bool | str | float]
+        | None = None,
+        *,
+        printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
+        **kwargs: Any,  # pyright: ignore[reportExplicitAny, reportAny]
+    ) -> AIResponse:
+        """Call the OpenAI model using the standardized prompt and response.
+
+        Args:
+            prompt: The prompt to send to the OpenAI model.
+            config: The configuration to use for the OpenAI model.
+            printing_mixin_cls: The class to use for printing.
+            **kwargs: Additional arguments to pass to the OpenAI model.
+
+        Returns:
+            The response from the OpenAI model.
+        """
+        config, messages, tools = self.prepare_call_args(prompt, config)
+        printing_mixin = printing_mixin_cls(config=config, prompt=prompt)
+        printing_mixin.print_before_sending()
+        response_stream = await self.client.chat.completions.create(
+            messages=messages,
+            model=config.model_name,
+            tools=tools or NOT_GIVEN,
+            stream=True,
+            stream_options={"include_usage": True},
+            **config.to_kwargs(
+                specification=OpenAIModelConfigTD,
+                not_given_sentinel=NOT_GIVEN,
+            ),
+        )
+        ai_response = IncompleteAIResponse(messages_sent=prompt.messages)
+        async for chunk in response_stream:
+            ai_response += self._openai_chunk_to_ai_response(chunk, prompt)
+            printing_mixin.write_preview_response(ai_response)
+
+        printing_mixin.clean_after_receiving()
+        return ai_response.complete()
+
+    @override
+    def convert_messages_to_ai_model_format(
+        self, messages: Iterable[AIMessage]
+    ) -> list[ChatCompletionMessageParam]:
+        return self._ai_prompt_messages_to_openai_messages(messages)
+
+    @override
+    def convert_tools_to_ai_model_format(
+        self, tools: Iterable[AIToolSpecification] | None
+    ) -> list[ChatCompletionToolParam] | None:
+        return self._ai_prompt_tools_to_openai_tools(tools)
 
     # HELPER METHODS TO PREPARE MODELS BEFORE SENDING TO OPENAI
 
@@ -385,7 +544,7 @@ class OpenAIModel(BaseAIModel[OpenAIModelConfig, OpenAI]):
     @staticmethod
     def _ai_prompt_tools_to_openai_tools(
         tools: Iterable[AIToolSpecification] | None,
-    ) -> Iterable[ChatCompletionToolParam] | None:
+    ) -> list[ChatCompletionToolParam] | None:
         """Convert an AI prompt tools to OpenAI tools.
 
         This leverages the `generate_openai_json_schema` function to convert the
@@ -415,8 +574,9 @@ class OpenAIModel(BaseAIModel[OpenAIModelConfig, OpenAI]):
     def _openai_finish_reason_to_finish_reason(
         finish_reason: Literal[
             "stop", "length", "tool_calls", "content_filter", "function_call"
-        ],
-    ) -> FinishReasons:
+        ]
+        | None,
+    ) -> FinishReasons | None:
         """Convert an OpenAI finish reason to a `FinishReasons`.
 
         Args:
@@ -432,7 +592,7 @@ class OpenAIModel(BaseAIModel[OpenAIModelConfig, OpenAI]):
             "content_filter": "content_filter",
             "function_call": "tool_calls",
         }
-        return mapping[finish_reason]
+        return mapping[finish_reason] if finish_reason else None
 
     def _openai_response_to_ai_response(
         self, raw_response: ChatCompletion, prompt: AIPrompt
@@ -452,11 +612,31 @@ class OpenAIModel(BaseAIModel[OpenAIModelConfig, OpenAI]):
                 self._openai_assistant_message_to_assistant_ai_message(
                     raw_response.choices[0].message
                 )
-            ),
+            ).complete(),
             finish_reason=self._openai_finish_reason_to_finish_reason(
                 raw_response.choices[0].finish_reason
             ),
             usage=self._openai_usage_to_completion_usage(raw_response.usage),
+        )
+
+    def _openai_chunk_to_ai_response(
+        self, chunk: ChatCompletionChunk, prompt: AIPrompt
+    ) -> IncompleteAIResponse:
+        return IncompleteAIResponse(
+            messages_sent=prompt.messages,
+            message_received=(
+                self._openai_assistant_message_to_assistant_ai_message(
+                    chunk.choices[0].delta
+                )
+                if len(chunk.choices) > 0
+                else IncompleteAssistantAIMessage()
+            ),
+            finish_reason=self._openai_finish_reason_to_finish_reason(
+                chunk.choices[0].finish_reason
+            )
+            if len(chunk.choices) > 0
+            else None,
+            usage=self._openai_usage_to_completion_usage(chunk.usage),
         )
 
     @staticmethod
@@ -498,8 +678,8 @@ class OpenAIModel(BaseAIModel[OpenAIModelConfig, OpenAI]):
 
     @staticmethod
     def _openai_assistant_message_to_assistant_ai_message(
-        raw_assistant_message: ChatCompletionMessage,
-    ) -> AssistantAIMessage:
+        raw_assistant_message: ChatCompletionMessage | ChoiceDelta,
+    ) -> IncompleteAssistantAIMessage:
         """Convert an OpenAI assistant message to an AssistantAIMessage.
 
         Args:
@@ -508,33 +688,40 @@ class OpenAIModel(BaseAIModel[OpenAIModelConfig, OpenAI]):
         Returns:
             The AssistantAIMessage.
         """
-        all_content_parts: list[AssistantAIMessageContentPart] = []
+        all_content_parts: list[IncompleteAssistantAIMessageContentPart] = []
         # Add text content if present
-        all_content_parts.append(
-            AssistantAIMessageContentTextPart(
-                text=raw_assistant_message.content or "",
-                type="text",
+        if raw_assistant_message.content:
+            all_content_parts.append(
+                IncompleteAssistantAIMessageContentTextPart(
+                    text=raw_assistant_message.content,
+                    type="text",
+                )
             )
-        )
         if (
             raw_assistant_message.tool_calls
             and len(raw_assistant_message.tool_calls) > 0
         ):
             all_content_parts.extend(
                 [
-                    AssistantAIMessageContentToolCallPart(
-                        tool_call=AIToolCall(
+                    IncompleteAssistantAIMessageContentToolCallPart(
+                        tool_call=IncompleteAIToolCall(
                             id=tool_call.id,
-                            name=tool_call.function.name,
-                            returned_arguments=tool_call.function.arguments,
-                            type="function",
+                            name=(
+                                tool_call.function.name
+                                if tool_call.function
+                                else None
+                            ),
+                            returned_arguments=(
+                                tool_call.function.arguments
+                                if tool_call.function
+                                else None
+                            ),
                         ),
-                        type="tool_call",
                     )
                     for tool_call in raw_assistant_message.tool_calls
                 ]
             )
-        return AssistantAIMessage(
+        return IncompleteAssistantAIMessage(
             content=all_content_parts,
             refusal=raw_assistant_message.refusal,
             role="assistant",
@@ -558,7 +745,18 @@ class MockChatCompletion(ChatCompletion):
                 finish_reason="stop",
                 index=0,
                 message=ChatCompletionMessage(
-                    content=content, role="assistant"
+                    content=content,
+                    role="assistant",
+                    tool_calls=[
+                        ChatCompletionMessageToolCall(
+                            id="mock_tool_call_id",
+                            function=FunctionDuringModelResponse(
+                                name="mock_function_name",
+                                arguments="mock_arguments",
+                            ),
+                            type="function",
+                        )
+                    ],
                 ),
             )
         ]
