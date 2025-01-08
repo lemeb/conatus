@@ -43,7 +43,6 @@ from abc import ABC, abstractmethod
 from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import (
-    TYPE_CHECKING,
     Any,
     Generic,
     Literal,
@@ -56,12 +55,11 @@ from typing import (
 
 from conatus.models.messages import (
     AIMessage,
+    AIPrompt,
+    AIResponse,
     AIToolSpecification,
 )
 from conatus.utils.errors import OpenAIAPIKeyMissingError
-
-if TYPE_CHECKING:
-    from conatus.models.messages import AIPrompt, AIResponse
 from conatus.utils.logger import logger
 
 
@@ -353,10 +351,13 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
     @abstractmethod
     def call(
         self,
-        prompt: "AIPrompt",
-        config: ModelConfig | None = None,
+        prompt: AIPrompt,
+        config: B
+        | ModelConfig
+        | dict[str, int | bool | str | float]
+        | None = None,
         **kwargs: Any,  # pyright: ignore[reportExplicitAny, reportAny] # noqa: ANN401
-    ) -> "AIResponse":
+    ) -> AIResponse:
         """Standardized call to the AI model.
 
         The input is a [`AIPrompt`][conatus.models.messages.AIPrompt] object,
