@@ -1236,7 +1236,7 @@ class TypedAction(Action, Generic[Ps, R]):
 
     @overload
     def __new__(
-        cls: type[Self],
+        cls,
         direct_execute: Literal[False],
         *args: None,
         **kwargs: None,
@@ -1244,23 +1244,15 @@ class TypedAction(Action, Generic[Ps, R]):
 
     @overload
     def __new__(  # type: ignore[misc]
-        cls: type[Self],
-        direct_execute: Literal[True],
-        *args: None,
-        **kwargs: None,
-    ) -> R: ...
-
-    @overload
-    def __new__(  # type: ignore[misc]
-        cls: type[Self],
+        cls,
         *args: Ps.args,
         **kwargs: Ps.kwargs,
     ) -> R: ...
 
     def __new__(  # type: ignore[misc]
-        cls: type[Self],
-        *args: Any,  # pyright: ignore[reportAny]
-        **kwargs: Any,  # pyright: ignore[reportAny]
+        cls,
+        *args: ParamType,
+        **kwargs: ParamType,
     ) -> R | Self:
         """Create a new TypedAction instance.
 
@@ -1282,9 +1274,11 @@ class TypedAction(Action, Generic[Ps, R]):
         """
         instance = super(Action, cls).__new__(cls)
         instance.__init__()  # type: ignore[misc]
-        if kwargs.get("direct_execute", True):
-            kwargs.pop("direct_execute", None)
-            return instance._action_function_wrapper(*args, **kwargs)  # pyright: ignore[reportAny]
+        if kwargs.pop("direct_execute", True):
+            return instance._action_function_wrapper(
+                *args,  # type: ignore[arg-type]
+                **kwargs,  # type: ignore[arg-type]
+            )  # pyright: ignore[reportCallIssue]
         return instance
 
     @override
