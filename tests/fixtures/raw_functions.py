@@ -566,7 +566,7 @@ validation_process_user_data = OrderedDict(
                 default_value=None,
                 is_required=False,
                 is_json_serializable=True,
-                json_serializable_subtype=Optional[dict[str, str | int | bool]],  # noqa: UP007
+                json_serializable_subtype=Optional[dict[str, str | int | bool]],
             ),
             flags=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
@@ -614,7 +614,7 @@ validation_process_user_data = OrderedDict(
                 default_value=None,
                 is_required=False,
                 is_json_serializable=True,
-                json_serializable_subtype=Optional[dict[str, str | int | bool]],  # noqa: UP007
+                json_serializable_subtype=Optional[dict[str, str | int | bool]],
             ),
             flags=ParamInfo(
                 type_hint=set[Literal["active", "pending", "archived"]],
@@ -680,7 +680,7 @@ validation_transform_data = OrderedDict(
                 default_value=None,
                 is_required=False,
                 is_json_serializable=True,
-                json_serializable_subtype=Optional[list[str]],  # noqa: UP007
+                json_serializable_subtype=Optional[list[str]],
             ),
         ),
         returns=ReturnInfoFromSignature(
@@ -725,7 +725,7 @@ validation_transform_data = OrderedDict(
                 default_value=None,
                 is_required=False,
                 is_json_serializable=True,
-                json_serializable_subtype=Optional[list[str]],  # noqa: UP007
+                json_serializable_subtype=Optional[list[str]],
             ),
         ),
         returns=ReturnInfo(
@@ -2806,7 +2806,7 @@ validation_function_with_not_json_serializable_dict = OrderedDict(
             ),
             z=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
-                raw_type_hint=Optional[NotJSONSerializable],  # noqa: UP007
+                raw_type_hint=Optional[NotJSONSerializable],
                 description=None,
                 default_value=...,
                 is_required=True,
@@ -2833,7 +2833,7 @@ validation_function_with_not_json_serializable_dict = OrderedDict(
                 default_value=...,
             ),
             z=ParamInfoFromDocstring(
-                raw_type_hint=Optional[NotJSONSerializable],  # noqa: UP007
+                raw_type_hint=Optional[NotJSONSerializable],
                 description="Optional[Not JSON-serializable dict]",
                 default_value=...,
             ),
@@ -2865,7 +2865,7 @@ validation_function_with_not_json_serializable_dict = OrderedDict(
                 json_serializable_subtype=...,
             ),
             z=ParamInfo(
-                type_hint=Optional[NotJSONSerializable],  # noqa: UP007
+                type_hint=Optional[NotJSONSerializable],
                 type_hint_for_llm=(
                     "tests.fixtures.raw_functions.NotJSONSerializable | None"
                 ),

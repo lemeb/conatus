@@ -116,6 +116,9 @@ ignore = [
 "tests/fixtures/griffe_docstrings.py" = ["E501"]
 # Fine to use print in the printshop :)
 "conatus/utils/printshop.py" = ["T201"]
+# Fine to use Union / Optional in raw functions, because
+# we want to compare to what's given at runtime
+"tests/fixtures/raw_functions.py" = ["UP007"]
 
 [tool.ruff.lint.flake8-pytest-style]
 # pytest.fixture -- no parentheses
