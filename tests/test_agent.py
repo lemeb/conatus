@@ -17,6 +17,7 @@ from conatus.actions.preloaded.html_actions import (
 )
 from conatus.actions.preloaded.html_helpers import HTML
 from conatus.agents import Agent
+from conatus.agents.default import StrictlyTypedAgent
 from conatus.agents.print import LLMReprProvider, llm_repr
 from conatus.agents.state import AgentVariable
 from conatus.models.open_ai import OpenAIModel
@@ -51,7 +52,7 @@ def test_agent_fails_without_openai_key(html_document: HTML) -> None:
     os.environ["ALWAYS_USE_MOCK"] = "false"
     _ = os.environ.pop("OPENAI_API_KEY", None)
     with pytest.raises(OpenAIAPIKeyMissingError):
-        _ = Agent(
+        _ = StrictlyTypedAgent(
             task="Get all the links from the page",
             actions=[html_find_all],
             starting_variables=[html_document],
@@ -61,7 +62,7 @@ def test_agent_fails_without_openai_key(html_document: HTML) -> None:
 
 
 def test_agent_handle_starting_variables(html_document: HTML) -> None:
-    agent = Agent(
+    agent = StrictlyTypedAgent(
         task="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
         starting_variables=[html_document],
@@ -82,7 +83,7 @@ def test_agent_handle_starting_variables(html_document: HTML) -> None:
 
 
 def test_agent_handle_no_specified_return(html_document: HTML) -> None:
-    agent = Agent(
+    agent = StrictlyTypedAgent(
         task="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
         starting_variables=[html_document],
@@ -98,7 +99,7 @@ def test_agent_handle_no_specified_return(html_document: HTML) -> None:
 
 
 def test_agent_handle_inputs() -> None:
-    agent = Agent(
+    agent = StrictlyTypedAgent(
         task="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
         inputs={"htmldoc": HTML},
@@ -113,7 +114,7 @@ def test_agent_handle_inputs() -> None:
 
 
 def test_agent_handle_inputs_as_list() -> None:
-    agent = Agent(
+    agent = StrictlyTypedAgent(
         task="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
         inputs=[HTML],
@@ -128,7 +129,7 @@ def test_agent_handle_inputs_as_list() -> None:
 
 
 def test_agent_handle_inputs_as_singleton() -> None:
-    agent = Agent(
+    agent = StrictlyTypedAgent(
         task="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
         inputs=HTML,
@@ -143,7 +144,7 @@ def test_agent_handle_inputs_as_singleton() -> None:
 
 
 def test_agent_setting_inputs_type_fails() -> None:
-    agent = Agent(
+    agent = StrictlyTypedAgent(
         task="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
         inputs={"htmldoc": HTML},
@@ -159,7 +160,7 @@ def test_agent_setting_inputs_type_fails() -> None:
 
 
 def test_agent_set_inputs_fail() -> None:
-    agent = Agent(
+    agent = StrictlyTypedAgent(
         task="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
     )
@@ -174,7 +175,7 @@ def test_agent_set_inputs_fail() -> None:
 
 
 def test_agent_setting_outputs_type_fails() -> None:
-    agent = Agent(
+    agent = StrictlyTypedAgent(
         task="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
         outputs={"links": list[str]},
@@ -193,7 +194,7 @@ def test_agent_fails_inputs_and_starting_variables(html_document: HTML) -> None:
     with pytest.raises(
         ValueError, match="You provided both 'inputs' and 'starting_variables'"
     ):
-        _ = Agent(
+        _ = StrictlyTypedAgent(
             task="Get all the links from the page",
             actions=[html_find_all, get_attributes_from_list],
             starting_variables=[html_document],
@@ -213,7 +214,7 @@ def test_agent_handle_simple_callable() -> None:
 
 
 def test_agent_handle_action_subclass() -> None:
-    agent = Agent(
+    agent = StrictlyTypedAgent(
         task="Get all the links from the page",
         actions=[ActionTest3],
         starting_variables=None,
@@ -224,7 +225,7 @@ def test_agent_handle_action_subclass() -> None:
 
 
 def test_agent_handle_starting_variables_dict(html_document: HTML) -> None:
-    agent = Agent(
+    agent = StrictlyTypedAgent(
         task="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
         starting_variables={"html_doc": html_document},
@@ -237,7 +238,7 @@ def test_agent_handle_starting_variables_dict(html_document: HTML) -> None:
 
 
 def test_agent_handle_no_vars_and_no_compatible_actions() -> None:
-    agent = Agent(
+    agent = StrictlyTypedAgent(
         task=(
             "Get all the links from the page, and "
             "return the HTML documents and the links"
@@ -252,7 +253,7 @@ def test_agent_handle_no_vars_and_no_compatible_actions() -> None:
 
 def test_agent_handle_empty_action_list() -> None:
     with pytest.raises(EmptyActionListError):
-        _ = Agent(
+        _ = StrictlyTypedAgent(
             task="Get all the links from the page",
             actions=[],
             starting_variables=None,
@@ -260,7 +261,7 @@ def test_agent_handle_empty_action_list() -> None:
 
 
 def test_agent_handle_empty_output(html_document: HTML) -> None:
-    agent = Agent(
+    agent = StrictlyTypedAgent(
         task="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
         starting_variables=[html_document],
@@ -270,7 +271,7 @@ def test_agent_handle_empty_output(html_document: HTML) -> None:
 
 
 def test_agent_handle_output_empty_list(html_document: HTML) -> None:
-    agent = Agent(
+    agent = StrictlyTypedAgent(
         task="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
         starting_variables=[html_document],
@@ -282,7 +283,7 @@ def test_agent_handle_output_empty_list(html_document: HTML) -> None:
 
 
 def test_agent_handle_output_dict(html_document: HTML) -> None:
-    agent = Agent(
+    agent = StrictlyTypedAgent(
         task="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
         starting_variables=[html_document],
@@ -292,7 +293,7 @@ def test_agent_handle_output_dict(html_document: HTML) -> None:
 
 
 def test_agent_handle_output_list(html_document: HTML) -> None:
-    agent = Agent(
+    agent = StrictlyTypedAgent(
         task="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
         starting_variables=[html_document],
@@ -315,7 +316,7 @@ def test_llm_repr_len_propagate_and_custom_repr(html_document: HTML) -> None:
     """Test max_var_repr_len propagates and LLMReprProvider."""
     big_a = "a" * 1000
     big_b = CustomVar("b" * 20)
-    agent = Agent(
+    agent = StrictlyTypedAgent(
         task="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
         starting_variables={
@@ -372,7 +373,7 @@ def test_llm_repr_len_propagate_and_custom_repr(html_document: HTML) -> None:
 def test_detect_user_provided_vars_with_n(html_document: HTML) -> None:
     """Test retrieve_value_at_step."""
     thirty_two = 32
-    agent = Agent(
+    agent = StrictlyTypedAgent(
         task="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
         starting_variables={
@@ -388,7 +389,7 @@ def test_detect_user_provided_vars_with_n(html_document: HTML) -> None:
 
 def test_repr_at_step(html_document: HTML) -> None:
     """Test repr_at_step."""
-    agent = Agent(
+    agent = StrictlyTypedAgent(
         task="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
         starting_variables={"html_doc": html_document},
@@ -401,7 +402,7 @@ def test_repr_at_step(html_document: HTML) -> None:
 
 def test_repr_at_step_errors(html_document: HTML) -> None:
     """Test repr_at_step."""
-    agent = Agent(
+    agent = StrictlyTypedAgent(
         task="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
         starting_variables={"html_doc": html_document},
@@ -429,7 +430,7 @@ def add_two_numbers_and_two_as_well(a: int, b: int) -> int:  # pragma: no cover
 
 
 def test_agent_handle_starting_variables_none() -> None:
-    agent = Agent(
+    agent = StrictlyTypedAgent(
         task="Get all the links from the page",
         actions=[add_two_numbers_and_two_as_well],
         starting_variables=None,
@@ -467,7 +468,7 @@ class ActionTestPandas(Action):
 
 
 def test_agent_one_input_one_output(html_document: HTML) -> None:
-    agent = Agent(
+    agent = StrictlyTypedAgent(
         task="Get all the links from the page",
         actions=[html_find_all],
         starting_variables=[html_document],
@@ -650,7 +651,7 @@ def test_agent_set_actions_while_running() -> None:
 def test_agent_pass_inputs_to_initialize_run(
     html_document: HTML,
 ) -> None:
-    agent = Agent(
+    agent = StrictlyTypedAgent(
         task="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
         inputs={"htmldoc": HTML},
@@ -665,7 +666,7 @@ def test_agent_pass_inputs_to_initialize_run(
 def test_agent_pass_inputs_list_to_initialize_run(
     html_document: HTML,
 ) -> None:
-    agent = Agent(
+    agent = StrictlyTypedAgent(
         task="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
         inputs=[HTML],
@@ -680,7 +681,7 @@ def test_agent_pass_inputs_list_to_initialize_run(
 def test_agent_pass_wrong_size_inputs_list_to_initialize_run(
     html_document: HTML,
 ) -> None:
-    agent = Agent(
+    agent = StrictlyTypedAgent(
         task="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
         inputs=[HTML],
@@ -696,7 +697,7 @@ def test_agent_pass_wrong_size_inputs_list_to_initialize_run(
 def test_agent_pass_inputs_to_agent_that_does_not_accept_them(
     html_document: HTML,
 ) -> None:
-    agent = Agent(
+    agent = StrictlyTypedAgent(
         task="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
         outputs={"links": list[str]},
@@ -711,7 +712,7 @@ def test_agent_pass_inputs_to_agent_that_does_not_accept_them(
 def test_agent_more_than_one_input_passed_to_initialize_run(
     html_document: HTML,
 ) -> None:
-    agent = Agent(
+    agent = StrictlyTypedAgent(
         task="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
         inputs=HTML,
@@ -725,7 +726,7 @@ def test_agent_more_than_one_input_passed_to_initialize_run(
 
 
 def test_agent_singleton_inputs_no_args_passed() -> None:
-    agent = Agent(
+    agent = StrictlyTypedAgent(
         task="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
         inputs=HTML,
@@ -744,7 +745,7 @@ def test_agent_singleton_inputs_no_args_passed() -> None:
 def test_agent_singleton_input(
     html_document: HTML,
 ) -> None:
-    agent = Agent(
+    agent = StrictlyTypedAgent(
         task="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
         inputs=HTML,
@@ -759,7 +760,7 @@ def test_agent_singleton_input(
 def test_agent_singleton_inputs_and_keyword_arguments(
     html_document: HTML,
 ) -> None:
-    agent = Agent(
+    agent = StrictlyTypedAgent(
         task="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
         inputs=HTML,
@@ -788,7 +789,7 @@ def test_agent_singleton_inputs_and_keyword_arguments(
 def test_agent_list_inputs_and_keyword_arguments(
     html_document: HTML,
 ) -> None:
-    agent = Agent(
+    agent = StrictlyTypedAgent(
         task="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
         inputs=[HTML],
@@ -807,7 +808,7 @@ def test_agent_list_inputs_and_keyword_arguments(
 def test_agent_wrong_keyword_inputs(
     html_document: HTML,
 ) -> None:
-    agent = Agent(
+    agent = StrictlyTypedAgent(
         task="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
         inputs={"htmldoc": HTML, "html_1": HTML},

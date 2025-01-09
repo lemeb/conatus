@@ -5,7 +5,9 @@ import os
 
 import pytest
 
+from conatus.actions.action import action
 from conatus.agents import Agent
+from conatus.agents.default import StrictlyTypedAgent
 from conatus.agents.state import AgentInstruction, AgentStateStep
 
 os.environ["OPENAI_API_KEY"] = "fake"
@@ -73,9 +75,9 @@ def test_agent_step_python_call() -> None:
 
 @pytest.fixture
 def simplest_agent() -> Agent:
-    return Agent(
+    return StrictlyTypedAgent(
         task="task",
-        actions=[simple_callable],
+        actions=[action(simple_callable)],
     )
 
 

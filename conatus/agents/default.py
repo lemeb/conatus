@@ -28,7 +28,7 @@ agent = Agent(
 ```
 """
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import TYPE_CHECKING, override
 
 from conatus.actions.action import Action, ActionBlueprint
@@ -55,7 +55,7 @@ class Agent(BaseGenericAgent[AgentRun]):
     def __init__(
         self,
         task: str,
-        actions: list[Action | ActionBlueprint | Callable[..., ParamType]],
+        actions: Sequence[Action | ActionBlueprint | Callable[..., ParamType]],
         *,
         inputs: dict[str, TypeOfType]
         | list[TypeOfType]
@@ -199,7 +199,7 @@ class Agent(BaseGenericAgent[AgentRun]):
         """
         super().__init__(
             task=task,
-            actions=actions,
+            actions=list(actions),
             inputs=inputs,
             outputs=outputs,
             starting_variables=starting_variables,
@@ -300,3 +300,61 @@ class Agent(BaseGenericAgent[AgentRun]):
         run_result = new_run.run()
         self.running = False
         return run_result.raw_result
+
+
+class StrictlyTypedAgent(Agent):
+    """An agent that is strictly typed.
+
+    This is accomplished by only passing `Action` and `ActionBlueprint`
+    objects to the agent, so that we can avoid a type declaration that
+    contains a `Callable` type, which inevitably will have `Any` as a
+    parameter.
+
+    This is mostly for internal use.
+    """
+
+    def __init__(
+        self,
+        task: str,
+        actions: Sequence[Action | ActionBlueprint],
+        *,
+        inputs: dict[str, TypeOfType]
+        | list[TypeOfType]
+        | TypeOfType
+        | None = None,
+        outputs: dict[str, TypeOfType]
+        | list[TypeOfType]
+        | TypeOfType
+        | None = None,
+        max_var_repr_len: int | None = None,
+        model: str | OpenAIModel | None = None,
+        starting_variables: list[ParamType]
+        | dict[str, ParamType]
+        | None = None,
+    ) -> None:
+        """Initialize the agent.
+
+        The difference with the `Agent` class is that this class only accepts
+        `Action` and `ActionBlueprint` objects, so that we can avoid a type
+        declaration that contains a `Callable` type, which inevitably will
+        have `Any` as a parameter.
+
+        Args:
+            task: The task to perform.
+            actions: The actions to perform.
+            inputs: The inputs to the task.
+            outputs: The expected output of the task.
+            max_var_repr_len: The maximum length of the string
+                representation of a variable, as it will be passed to the LLM.
+            model: The model to use for the agent.
+            starting_variables: The variables to start with.
+        """
+        super().__init__(
+            task=task,
+            actions=actions,
+            inputs=inputs,
+            outputs=outputs,
+            max_var_repr_len=max_var_repr_len,
+            model=model,
+            starting_variables=starting_variables,
+        )

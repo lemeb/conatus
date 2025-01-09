@@ -7,7 +7,7 @@ from collections import Counter, OrderedDict
 import pytest
 
 from conatus.actions.preloaded.html_actions import html_find_all
-from conatus.agents import Agent
+from conatus.agents.default import StrictlyTypedAgent
 from conatus.agents.state import (
     AgentState,
     AgentVariable,
@@ -108,7 +108,7 @@ def test_fail_outputs_with_write_keyword_argument() -> None:
             " a Conatus reserved name"
         ),
     ):
-        _ = Agent(
+        _ = StrictlyTypedAgent(
             task="Get all the links from the page",
             inputs={"write": list[str]},
             actions=[html_find_all],
