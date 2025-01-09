@@ -546,8 +546,9 @@ def test_agent_non_recipe_action_locals(
     )
     assert (
         "test_agent_non_recipe_action_locals.<locals>.offending_action"
-    ) in caplog.records[-1].msg
-    assert ("It is within the locals of a function.") in caplog.records[-1].msg
+        in caplog.records[-1].msg
+    )
+    assert "It is within the locals of a function." in caplog.records[-1].msg
 
     _ = agent._initialize_run()
     assert agent.variables == OrderedDict()
@@ -692,7 +693,7 @@ def test_agent_pass_wrong_size_inputs_list_to_initialize_run(
         _ = agent._initialize_run(html_document, html_document)
 
 
-def test_agent_pass_inputs_to_agent_that_doesnt_accept_them(
+def test_agent_pass_inputs_to_agent_that_does_not_accept_them(
     html_document: HTML,
 ) -> None:
     agent = Agent(

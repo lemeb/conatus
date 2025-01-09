@@ -254,7 +254,7 @@ mock_response_with_tool_calls_after_processing = AIResponse(
                     id="call_6kQ5OsrTSFub7PIqIdDngGFZ",
                     name="get_attributes_from_list",
                     returned_arguments=(
-                        '{"elements": "<<var:test_var0>>", ' '"attr": "href"}'
+                        '{"elements": "<<var:test_var0>>", "attr": "href"}'
                     ),
                     type="function",
                 ),
@@ -277,7 +277,7 @@ mock_response_with_tool_calls_after_processing = AIResponse(
                     id="call_Yo10hgUxBzgzKJ9XhYoJgsyE",
                     name="html_full_view",
                     returned_arguments=(
-                        '{"elements": "<<var:test_var0>>", ' '"nth_element": 2}'
+                        '{"elements": "<<var:test_var0>>", "nth_element": 2}'
                     ),
                     type="function",
                 ),
@@ -288,8 +288,7 @@ mock_response_with_tool_calls_after_processing = AIResponse(
                     id="call_fLmjXLJt6DrN7OTvLH8eRDYe",
                     name="terminate_",
                     returned_arguments=(
-                        '{"output_str_0": '
-                        '"This is just a test termination."}'
+                        '{"output_str_0": "This is just a test termination."}'
                     ),
                     type="function",
                 ),
@@ -328,7 +327,7 @@ mock_response_with_tool_calls = AIResponse(
             AssistantAIMessageContentTextPart(text="", type="text"),
             AssistantAIMessageContentToolCallPart(
                 tool_call=AIToolCall(
-                    id="call_6THSvZcCSAARZePbVIrlQ9AK",
+                    id="call_6TZcb",
                     name="html_find_all",
                     returned_arguments=(
                         '{"html": "<<var:test_var0>>", '
@@ -342,7 +341,7 @@ mock_response_with_tool_calls = AIResponse(
             ),
             AssistantAIMessageContentToolCallPart(
                 tool_call=AIToolCall(
-                    id="call_qigYJtcqBiHyC310wf1lSzIe",
+                    id="call_qigY",
                     name="get_attributes_from_list",
                     returned_arguments=(
                         '{"elements": "<<var:test_var0>>", "attr": "href"}'
@@ -353,7 +352,7 @@ mock_response_with_tool_calls = AIResponse(
             ),
             AssistantAIMessageContentToolCallPart(
                 tool_call=AIToolCall(
-                    id="call_ZsJfWpQzWCqZs78muB6lDw6I",
+                    id="call_ZsJ",
                     name="html_view_slice",
                     returned_arguments=(
                         '{"elements": "<<var:test_var0>>", "start": 0, '
@@ -365,10 +364,10 @@ mock_response_with_tool_calls = AIResponse(
             ),
             AssistantAIMessageContentToolCallPart(
                 tool_call=AIToolCall(
-                    id="call_Tdy3Mjh1esgGkYXQG2cuUOp9",
+                    id="call_Tdy32",
                     name="html_full_view",
                     returned_arguments=(
-                        '{"elements": "<<var:test_var0>>", ' '"nth_element": 0}'
+                        '{"elements": "<<var:test_var0>>", "nth_element": 0}'
                     ),
                     type="function",
                 ),
@@ -376,7 +375,7 @@ mock_response_with_tool_calls = AIResponse(
             ),
             AssistantAIMessageContentToolCallPart(
                 tool_call=AIToolCall(
-                    id="call_sHSt8LPfSH8si9Sd0jNYM1St",
+                    id="call_sHSt8",
                     name="terminate_",
                     returned_arguments=(
                         '{"output_str_0": "Test termination with'
@@ -400,27 +399,27 @@ mock_response_with_tool_calls_tool_responses = [
     ToolResponseAIMessage(
         content='{"success": true}',
         role="tool",
-        tool_call_id="call_6THSvZcCSAARZePbVIrlQ9AK",
+        tool_call_id="call_6TZcb",
     ),
     ToolResponseAIMessage(
         content='{"success": true}',
         role="tool",
-        tool_call_id="call_qigYJtcqBiHyC310wf1lSzIe",
+        tool_call_id="call_qigY",
     ),
     ToolResponseAIMessage(
         content='{"success": true}',
         role="tool",
-        tool_call_id="call_ZsJfWpQzWCqZs78muB6lDw6I",
+        tool_call_id="call_ZsJ",
     ),
     ToolResponseAIMessage(
         content='{"success": true}',
         role="tool",
-        tool_call_id="call_Tdy3Mjh1esgGkYXQG2cuUOp9",
+        tool_call_id="call_Tdy32",
     ),
     ToolResponseAIMessage(
         content='{"success": true}',
         role="tool",
-        tool_call_id="call_sHSt8LPfSH8si9Sd0jNYM1St",
+        tool_call_id="call_sHSt8",
     ),
 ]
 

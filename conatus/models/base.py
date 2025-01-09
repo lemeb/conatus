@@ -351,7 +351,7 @@ class AIModelPrintingMixin:
             - Token usage statistics
 
         The display is updated in-place using ANSI escape sequences for smooth
-        updates. We also calcualte the number of lines to clear after writing
+        updates. We also calculate the number of lines to clear after writing
         the new content, as well as the current terminal width.
 
         Example Output:

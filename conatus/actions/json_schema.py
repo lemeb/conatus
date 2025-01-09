@@ -618,7 +618,7 @@ def cast_strict_prop(  # noqa: C901, PLR0911, PLR0912, PLR0915
     msg: str = ""
     desc = jsc.description or NO_DESC
     if getattr(jsc, "default", None):
-        desc += f" -- Default: {getattr(jsc, "default", None)}"
+        desc += f" -- Default: {getattr(jsc, 'default', None)}"
 
     match jsc:
         case AnyPydanticJSON():
@@ -695,7 +695,7 @@ def cast_strict_prop(  # noqa: C901, PLR0911, PLR0912, PLR0915
                 desc += " -- Items NEED to be distinct. NO DUPLICATES."
             if jsc.max_items or jsc.min_items:
                 desc += f" -- Number of items: {jsc.min_items or 0}"
-                desc += f" to {jsc.max_items or "infinity"}"
+                desc += f" to {jsc.max_items or 'infinity'}"
             if isinstance(jsc.items, AnyPydanticJSON) and jsc.prefix_items:
                 jsc.items = AnyOfPydanticJSON(anyOf=jsc.prefix_items)
             items, err_delta = cast_strict_prop(
@@ -819,7 +819,7 @@ def cast_strict_mode(oai_jsc: OpenAIJSONSchema) -> OpenAIJSONStrictSchema:  # no
         # Doesn't seem like there's ever a default for $defs, but keeping
         # this in case.
         if getattr(def_, "default", None):  # pragma: no cover
-            desc += f" -- Default: {getattr(def_, "default", None)}"
+            desc += f" -- Default: {getattr(def_, 'default', None)}"
         if isinstance(def_, ObjectPydanticJSON) and def_.properties:
             new_def_prop_dict: dict[str, PropertyOpenAIStrictJSON] = {}
             if isinstance(def_.properties, AnyPydanticJSON):  # pragma: no cover

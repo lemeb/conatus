@@ -36,7 +36,7 @@ the `BaseAgent` class as follows:
   in the constructor of the [`BaseAgent`][conatus.agents.base.BaseAgent] class
   is the default model to use for the agent. If the user passes a value for
   this parameter, you should assume that the user wants to use this model
-  everytime we call an LLM. You should strive to honor this behavior, since
+  every time we call an LLM. You should strive to honor this behavior, since
   we assume that the behavior is intentional. (For instance, imagine that the
   user wants to test a model that was just released.)
 
@@ -441,8 +441,7 @@ class BaseAgent(ABC):
     def inputs(self, value: OrderedDict[str, TypeOfType]) -> None:
         _ = self, value
         msg = (
-            "You cannot change the inputs. "
-            "Please use the constructor instead."
+            "You cannot change the inputs. Please use the constructor instead."
         )
         raise AttributeError(msg)
 

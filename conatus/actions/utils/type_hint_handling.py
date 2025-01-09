@@ -595,7 +595,7 @@ def generate_typehint_for_llm(type_hint: ParamType) -> str:  # noqa: C901, PLR09
             msg = f"Origin is None for type hint {type_hint}"
             msg += f" with args {args}"
             raise ValueError(msg)
-        type_hint_str = f'{getattr(origin, "__name__", "")}['
+        type_hint_str = f"{getattr(origin, '__name__', '')}["
         type_hint_str += ", ".join(
             [generate_typehint_for_llm(arg) for arg in args]
         )
@@ -604,7 +604,7 @@ def generate_typehint_for_llm(type_hint: ParamType) -> str:  # noqa: C901, PLR09
     if isinstance(type_hint, list | tuple):
         type_hint = cast("list[ParamType]|tuple[ParamType]", type_hint)
         args_ = [generate_typehint_for_llm(arg) for arg in type_hint]
-        return f"[{", ".join(args_)}]"
+        return f"[{', '.join(args_)}]"
 
     type_hint_str = str(type_hint)
 

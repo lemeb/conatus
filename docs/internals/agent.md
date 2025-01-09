@@ -2,9 +2,8 @@
 
 ## Available actions check ✅
 
-When you [`run`][conatus.agents.Agent.run] the agent, we do a good faith
-effort to ensure that the inputs, outputs, and actions are compatible with one
-another.
+When you [`run`][conatus.agents.Agent.run] the agent, we do a good faith effort
+to ensure that the inputs, outputs, and actions are compatible with one another.
 
 This, for instance, will not run:
 
@@ -32,15 +31,14 @@ We know this because :
 
 1. The agent will start with no variables defined.
 2. The user-provided actions [`html_find_all`
-  ][conatus.actions.preloaded.html_actions.html_find_all] and
-  [`get_attributes_from_list`
-  ][conatus.actions.preloaded.html_actions.get_attributes_from_list] are
-  compatible with one another.
+   ][conatus.actions.preloaded.html_actions.html_find_all] and
+   [`get_attributes_from_list`
+   ][conatus.actions.preloaded.html_actions.get_attributes_from_list] are
+   compatible with one another.
 
-
-----
+---
 
 Implementing new agents
 
--> Declarative way of defining the agent by subclassing the different agent subclasses.
--> Possibility to use generics to make the code more readable
+-> Declarative way of defining the agent by sub-classing the different agent
+subclasses. -> Possibility to use generics to make the code more readable

@@ -175,7 +175,7 @@ class ArgForPrint(BaseModel):
         if self.type_hint_for_llm:
             repr_str += (
                 f"- {blue('Type hint shown to the LLM', colors=colors)}: "
-                f"'{ self.type_hint_for_llm }'\n"
+                f"'{self.type_hint_for_llm}'\n"
             )
         if self.is_required is not None:
             repr_str += f"- {blue('Required', colors=colors)}:"

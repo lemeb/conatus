@@ -1,5 +1,4 @@
 """Common interface for AI messages."""
-# mypy: disable-error-code="redundant-expr, unreachable"
 
 from __future__ import annotations
 
@@ -14,8 +13,6 @@ from typing import (
     override,
 )
 
-from conatus.utils.common_types import JSONType
-
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
@@ -23,6 +20,7 @@ if TYPE_CHECKING:
 
     from conatus.actions.action import Action
     from conatus.actions.utils.type_hint_handling import ParamType
+    from conatus.utils.common_types import JSONType
 
 
 @dataclass
@@ -723,7 +721,7 @@ class AIToolSpecification:
 class AIPrompt:
     """Standardized structure for the AI prompt.
 
-    To faciliate the initialization, you can use the [`easy_init`
+    To facilitate the initialization, you can use the [`easy_init`
     ][conatus.models.messages.AIPrompt.easy_init] or [`from_str`
     ][conatus.models.messages.AIPrompt.from_str] methods.
 
@@ -936,7 +934,7 @@ class AIResponse:
             (
                 tool_call_content_part.tool_call.name,
                 cast(
-                    dict[str, JSONType],
+                    "dict[str, JSONType]",
                     tool_call_content_part.tool_call.arguments_as_dict,
                 ),
             )

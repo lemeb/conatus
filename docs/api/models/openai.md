@@ -60,15 +60,15 @@ response = model.simple_call(
     "What is the world's oldest newspaper still in circulation?",
     config={"temperature": 0.9},
 )
-# > The world's oldest newspaper still in circulation is the Post- och
-# > Inrikes Tidningar of Sweden.
+# > The world's oldest newspaper still in circulation is the public
+# > record from the government of Sweden.
 ```
 
 ## Model
 
 ::: conatus.models.open_ai.OpenAIModel
 
-## Configuration
+## Configuration class
 
 ::: conatus.models.open_ai.OpenAIModelConfig
 

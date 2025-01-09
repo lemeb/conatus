@@ -23,7 +23,6 @@
 # TODO(lemeb): for now, the doc is in the explanation section. when the class
 # is done, it should be also moved here.
 # CTUS-35
-
 import copy
 import re
 from collections import OrderedDict
@@ -1292,7 +1291,12 @@ class TypedAction(Action, Generic[Ps, R]):
         return self._action_function_wrapper(*args, **kwargs)
 
 
-class UntypedAction(TypedAction[Concatenate[ParamType, ...], ParamType]):
+class UntypedAction(
+    TypedAction[
+        Concatenate[ParamType, ...],
+        ParamType,
+    ]
+):
     """Untyped action."""
 
 

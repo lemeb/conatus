@@ -507,11 +507,6 @@ def test_nested_blocks_with_add_indentation() -> None:
     second_block = "first block:\n" + add_indentation(first_block, 4)
     third_block = "second block:\n" + add_indentation(second_block, 4)
 
-    expected = (
-        "second block:\n"
-        "    first block:\n"
-        "        Line 1\n"
-        "        Line 2"
-    )
+    expected = "second block:\n    first block:\n        Line 1\n        Line 2"
 
     assert third_block == expected

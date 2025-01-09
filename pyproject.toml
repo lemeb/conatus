@@ -165,7 +165,7 @@ testpaths = ["tests"]
 # Ignoring docs artifacts as well as scratch, which is git-ignored
 exclude = ["build", "site", "scratch"]
 
-# nest_asyncio doesn't have type hints and is not maintained
+# nest_asyncio doesn't have type hints and is not maintained (RIP)
 [[tool.mypy.overrides]]
 module = "nest_asyncio.*"
 ignore_missing_imports = true

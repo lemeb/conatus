@@ -168,6 +168,7 @@ def test_typed_action_function_decorator() -> None:
     """Test the `action_function` decorator for typed actions"""
     action = ActionTest2(direct_execute=False)
     assert action.execute(1, "test") == 1.0
+
     assert action.attr_2 == "value at init for test2test"
 
 
@@ -456,7 +457,7 @@ def test_action_with_conatus_reserved_name() -> None:
         ValueError,
         match=(
             r"The name of this action \('terminate'\)"
-            " overrides a Conatus reserved name."
+            r" overrides a Conatus reserved name\."
         ),
     ):
         _ = action(terminate)
@@ -487,6 +488,6 @@ def my_fn2(x: int, y: str) -> float:
 def test_typeify_simple_callable() -> None:
     with pytest.raises(
         TypeError,
-        match="The function cannot be a top-level function.",
+        match="The function cannot be a top-level function",
     ):
         _ = typeify(my_fn2)  # pyright: ignore[reportArgumentType]

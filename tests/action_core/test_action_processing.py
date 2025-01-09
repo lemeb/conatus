@@ -1,6 +1,6 @@
 """Tests for the functions that process functions and extract info from them."""
-# pyright: reportUnknownVariableType=false, reportUnknownArgumentType=false, reportUnknownParameterType=false, reportPrivateUsage=false
 
+# pyright: reportUnknownVariableType=false, reportUnknownArgumentType=false, reportUnknownParameterType=false, reportPrivateUsage=false
 import importlib
 from collections import OrderedDict
 from collections.abc import Callable

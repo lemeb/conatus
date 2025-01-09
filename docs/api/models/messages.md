@@ -12,7 +12,7 @@ relies on two classes defined here:
 
 ### If you want to customize the AI prompt
 
-To faciliate the creation of AI prompts, we provide a class method
+To facilitate the creation of AI prompts, we provide a class method
 [`AIPrompt.easy_init`][conatus.models.messages.AIPrompt.easy_init] that
 takes a user prompt, an optional developer prompt, and an optional list of
 actions, and converts all of this to a valid [`AIPrompt`
@@ -43,11 +43,10 @@ example.
 
 ### Visual explanation
 
-This visualisation should help you understand the class hierarchy of the
+This visualization should help you understand the class hierarchy of the
 messages:
 
-[![Message class hierarachy](../../NarrativeSlides/NarrativeSlides.037.jpeg)
-](../../NarrativeSlides/NarrativeSlides.037.jpeg)
+[![Message class hierarchy](../../NarrativeSlides/NarrativeSlides.037.jpeg)](../../NarrativeSlides/NarrativeSlides.037.jpeg)
 
 ## Main classes
 

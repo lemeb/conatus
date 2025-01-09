@@ -85,9 +85,7 @@ def get_node_ref(
         node_ref_id = str(arguments.get("node_ref"))
         directory = arguments.get("dir")
         if directory is None:
-            msg = (
-                "No `dir` argument specified. " "We're aborting the execution."
-            )
+            msg = "No `dir` argument specified. We're aborting the execution."
             logger.critical(msg)
             raise ValueError(msg)
         node_ref = load_node_ref(directory, node_ref_id)  # pyright: ignore[reportAny]
@@ -263,8 +261,7 @@ def get_node(
     if is_winning:
         winning_node = fallback_nodes[0]
         logger.debug(
-            f"Found a winning node: {winning_node}; "
-            f"{winning_node.attributes}."
+            f"Found a winning node: {winning_node}; {winning_node.attributes}."
         )
         return winning_node
     if not fallback_nodes:

@@ -35,7 +35,7 @@ class AgentVariable(ArbitraryBaseModel):
     ) -> str:
         """Convert a type string to a potential variable name.
 
-        This is very much a belts-and-supenders safety net in case one of
+        This is very much a belts-and-suspenders safety net in case one of
         the type identifiers contain something like a '[', but it's not
         clear that it's necessary in practice.
 

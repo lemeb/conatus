@@ -564,7 +564,7 @@ class OpenAIModel(
             for tool in tools
         ]
 
-    # HELPER METHODS TO CONVERT OPENAI RESPONSE TO OUR STANDARDIZED AIRESPONSE
+    # HELPER METHODS TO CONVERT OPENAI RESPONSE TO OUR STANDARDIZED AI RESPONSE
 
     @staticmethod
     def _openai_finish_reason_to_finish_reason(

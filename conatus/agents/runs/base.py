@@ -41,8 +41,8 @@ At its most basic level, what's above is all you need to implement. The
 [`BaseAgentRun`][conatus.agents.runs.base.BaseAgentRun] class is theoretically
 agnostic about how you implement the `run` method.
 
-In practice, however, you might want to architect your agentrun class as
-follows:
+In practice, however, you might want to architect your [`BaseAgentRun`
+][conatus.agents.runs.base.BaseAgentRun] class as follows:
 
 * The agent run has access to a [`runtime`
   ][conatus.agents.runs.base.BaseAgentRun.runtime] attribute, which is an
@@ -164,18 +164,24 @@ class BaseAgentRun(ABC):
 
     To override this attribute in a subclass, you can either:
 
-    * Set the `ai_interfaces` attribute in the class definition. This is the
-      easiest and most readable. It comes with a big downside, though:
-      modifying the `ai_interfaces` attribute will modify it for all
-      instances of the subclass. (See more about this [here](
-      https://docs.astral.sh/ruff/rules/mutable-class-default/).) If you're
-      confident that the `ai_interfaces` attribute will not change, you can
-      set it in the class definition.
+    * Set the [`ai_interfaces`
+      ][conatus.agents.runs.base.BaseAgentRun.ai_interfaces] attribute in the
+      class definition. This is the easiest and most readable. It comes with
+      a big downside, though: modifying the [`ai_interfaces`
+      ][conatus.agents.runs.base.BaseAgentRun.ai_interfaces] attribute will
+      modify it for all instances of the subclass. (See more about this
+      [here](https://docs.astral.sh/ruff/rules/mutable-class-default/).) If you
+      are confident that the [`ai_interfaces`
+      ][conatus.agents.runs.base.BaseAgentRun.ai_interfaces] attribute will
+      not change, you can set it in the class definition.
 
-    * Ovverride the `_get_ai_interfaces` method in the subclass. By default,
-      this method will be called by the constructor, and it will return the
-      `ai_interfaces` attribute of the subclass. You can override this method
-      to return a different dictionary of AI interfaces.
+    * Override the [`get_ai_interfaces`
+      ][conatus.agents.runs.base.BaseAgentRun.get_ai_interfaces] method in
+      the subclass. By default, this method will be called by the constructor,
+      and it will return the [`ai_interfaces`
+      ][conatus.agents.runs.base.BaseAgentRun.ai_interfaces] attribute of the
+      subclass. You can override this method to return a different dictionary
+      of AI interfaces.
     """
 
     def get_ai_interfaces(self) -> dict[str, type[AIInterface]]:
