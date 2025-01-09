@@ -158,12 +158,7 @@ class AIInterface(ArbitraryBaseModel):
         Returns:
             The tool calls from the response.
         """
-        tool_calls = response.message_received.all_tool_calls
-        processed_tool_calls: ToolCalls = []
-        for tool_call in tool_calls:
-            args_as_json = tool_call.arguments_as_dict
-            processed_tool_calls.append((tool_call.name, args_as_json))
-        return processed_tool_calls
+        return response.tool_calls
 
     @staticmethod
     def retrieve_scratchpad_entries(

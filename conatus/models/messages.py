@@ -451,10 +451,12 @@ class AssistantAIMessage:
     """The role of the assistant message."""
 
     @property
-    def all_tool_calls(self) -> list[AIToolCall]:
-        """Get all the tool calls from the assistant message."""
+    def tool_call_content_parts(
+        self,
+    ) -> list[AssistantAIMessageContentToolCallPart]:
+        """Get all the tool calls content parts from the assistant message."""
         return [
-            part.tool_call
+            part
             for part in self.content
             if isinstance(part, AssistantAIMessageContentToolCallPart)
         ]
@@ -578,10 +580,12 @@ class IncompleteAssistantAIMessage(Addable):
         return all_text
 
     @property
-    def all_tool_calls(self) -> list[IncompleteAIToolCall]:
+    def tool_call_content_parts(
+        self,
+    ) -> list[IncompleteAssistantAIMessageContentToolCallPart]:
         """Get all the tool calls from the assistant message."""
         return [
-            part.tool_call
+            part
             for part in self.content
             if isinstance(part, IncompleteAssistantAIMessageContentToolCallPart)
         ]
@@ -625,7 +629,7 @@ Note that not all types of messages will be _returned_ by the AI, but only
 
 
 @dataclass
-class CompletionUsage:
+class CompletionUsage(Addable):
     """Completion usage statistics.
 
     Note that you can add `CompletionUsage` instances together, which is
@@ -912,14 +916,20 @@ class AIResponse:
 
     @property
     def tool_calls(self) -> list[tuple[str, dict[str, JSONType]]]:
-        """Get all the tool calls from the assistant message."""
+        """Get all the tool calls from the assistant message.
+
+        This is different from the [`tool_calls_content_parts`
+        ][conatus.models.messages.AIResponse.tool_calls_content_parts]
+        property, which returns all the tool calls in our internal
+        representation. Consider this as the 'raw' tool calls.
+        """
+        tool_call_content_parts = self.message_received.tool_call_content_parts
         return [
             (
-                part.tool_call.name,
-                part.tool_call.arguments_as_dict,
+                tool_call_content_part.tool_call.name,
+                tool_call_content_part.tool_call.arguments_as_dict,
             )
-            for part in self.message_received.content
-            if isinstance(part, AssistantAIMessageContentToolCallPart)
+            for tool_call_content_part in tool_call_content_parts
         ]
 
     def new_conversation_history(

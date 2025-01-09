@@ -24,7 +24,7 @@ from conatus.models.messages import (
     AIToolSpecification,
     AssistantAIMessageContentTextPart,
     IncompleteAIResponse,
-    IncompleteAIToolCall,
+    IncompleteAssistantAIMessageContentToolCallPart,
 )
 from conatus.utils.errors import OpenAIAPIKeyMissingError
 from conatus.utils.logger import logger
@@ -284,23 +284,30 @@ class AIModelPrintingMixin:
 
     @staticmethod
     def _pretty_print_tool_calls(
-        tool_calls: list[IncompleteAIToolCall] | None,
+        tool_call_content_parts: list[
+            IncompleteAssistantAIMessageContentToolCallPart
+        ]
+        | None,
     ) -> str:
         """Pretty print the tool calls.
 
         Args:
-            tool_calls: The tool calls to pretty print.
+            tool_call_content_parts: The tool call content parts
+                from which to get the tool calls.
 
         Returns:
             str: The pretty printed tool calls.
         """
         tool_calls_str = ""
-        if not tool_calls:
+        if not tool_call_content_parts:
             return tool_calls_str
-        for i, tool_call in enumerate(tool_calls):
+        # We add a little ellipsis if it's not the last tool call
+        # because we don't know yet what the arguments of the tool call are
+        for i, tool_call_content_part in enumerate(tool_call_content_parts):
+            tool_call = tool_call_content_part.tool_call
             tool_calls_str += (
                 f"{tool_call.name}({tool_call.returned_arguments}"
-            ) + ("..." if i < len(tool_calls) - 1 else ")")
+            ) + ("..." if i == len(tool_call_content_parts) - 1 else ")")
         return tool_calls_str
 
     def write_preview_response(
@@ -380,7 +387,7 @@ class AIModelPrintingMixin:
 
         new_lines_to_clear = 3 + len(message_content_lines) - 1
         pp_tool_calls = self._pretty_print_tool_calls(
-            response.message_received.all_tool_calls
+            response.message_received.tool_call_content_parts
         ).replace("\n", " ")[:max_len]
         total_tokens = getattr(response.usage, "total_tokens", 0)
 
