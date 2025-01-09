@@ -263,12 +263,10 @@ class AIModelPrintingMixin:
         # We do this in a loop instead of a single call to `sys.stdout.write`
         # because there '\033[0A' is equivalent to '\033[1A', even though
         # there's a difference to us.
-        _ = sys.stdout.write(f"{self.lines_to_clear=}\r")
         for _ in range(self.lines_to_clear - 1):
             _ = sys.stdout.write("\033[0A")
         # This is important because otherwise you run of the risk of
         # only cleaning a horizontal part of the terminal.
-        _ = sys.stdout.write(f"{self.lines_to_clear=}\r")
         # Clear the lines
         for _ in range(self.lines_to_clear):
             _ = sys.stdout.write(" " * self.terminal_width + "\n" + "\r")
