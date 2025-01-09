@@ -666,7 +666,7 @@ mock_message_stream_chunks = [
         choices=[
             ChoiceChunk(
                 delta=ChoiceDelta(
-                    content="Will call a",
+                    content="Sure thing! \n Will first ",
                     function_call=None,
                     refusal=None,
                     role="assistant",
@@ -689,7 +689,33 @@ mock_message_stream_chunks = [
         choices=[
             ChoiceChunk(
                 delta=ChoiceDelta(
-                    content=" tool",
+                    content=(
+                        "write a super long message that's just long enough"
+                        " for testing purposes"
+                    ),
+                    function_call=None,
+                    refusal=None,
+                    role="assistant",
+                    tool_calls=None,
+                ),
+                finish_reason=None,
+                index=0,
+                logprobs=None,
+            )
+        ],
+        created=1736360591,
+        model="gpt-4o-2024-08-06",
+        object="chat.completion.chunk",
+        service_tier=None,
+        system_fingerprint="fp_d28bcae782",
+        usage=None,
+    ),
+    ChatCompletionChunk(
+        id="chatcmpl-AnUzv4eD7DR6eDgXjlJ900N9wy7K9",
+        choices=[
+            ChoiceChunk(
+                delta=ChoiceDelta(
+                    content=" and then call a tool",
                     function_call=None,
                     refusal=None,
                     role=None,
@@ -879,20 +905,19 @@ mock_message_stream_chunks = [
         object="chat.completion.chunk",
         service_tier=None,
         system_fingerprint="fp_d28bcae782",
-        usage=None,
-    ),
-    OpenAICompletionUsage(
-        completion_tokens=22,
-        prompt_tokens=351,
-        total_tokens=373,
-        completion_tokens_details=CompletionTokensDetails(
-            accepted_prediction_tokens=0,
-            audio_tokens=0,
-            reasoning_tokens=0,
-            rejected_prediction_tokens=0,
-        ),
-        prompt_tokens_details=PromptTokensDetails(
-            audio_tokens=0, cached_tokens=0
+        usage=OpenAICompletionUsage(
+            completion_tokens=22,
+            prompt_tokens=351,
+            total_tokens=373,
+            completion_tokens_details=CompletionTokensDetails(
+                accepted_prediction_tokens=0,
+                audio_tokens=0,
+                reasoning_tokens=0,
+                rejected_prediction_tokens=0,
+            ),
+            prompt_tokens_details=PromptTokensDetails(
+                audio_tokens=0, cached_tokens=0
+            ),
         ),
     ),
 ]
