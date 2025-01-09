@@ -245,13 +245,13 @@ class AIToolCall:
 class IncompleteAIToolCall(Addable):
     """Incomplete tool call."""
 
-    id: str | None
+    id: str | None = None
     """The ID of the tool call."""
 
-    name: str | None
+    name: str | None = None
     """The name of the tool call."""
 
-    returned_arguments: str | None
+    returned_arguments: str | None = None
     """The arguments of the tool call, as returned by the AI."""
 
     type: Literal["function"] = "function"
@@ -307,7 +307,7 @@ class AssistantAIMessageContentTextPart:
 class IncompleteAssistantAIMessageContentTextPart(Addable):
     """The content part of an assistant message that contains text."""
 
-    text: str | None
+    text: str | None = None
     """The text of the assistant message content part."""
 
     type: Literal["text"] = "text"
@@ -655,6 +655,7 @@ class CompletionUsage:
     AI provider.
     """
 
+    @override
     def __add__(self, other: Self | None) -> Self:
         """Add a `CompletionUsage` and a `CompletionUsage`.
 
@@ -696,18 +697,6 @@ class CompletionUsage:
             extra_fields=extra_fields,
             usage_was_never_given=usage_was_never_given,
         )
-
-    def __radd__(self, other: Self | None) -> Self:
-        """Add a `CompletionUsage` and a `CompletionUsage`.
-
-        Args:
-            other: The instance of `CompletionUsage`.
-
-        Returns:
-            (CompletionUsage): The instance of `CompletionUsage`
-                that is the sum of the two.
-        """
-        return self.__add__(other)
 
 
 @dataclass
