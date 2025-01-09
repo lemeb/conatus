@@ -1,6 +1,7 @@
 """Runtime for Agents."""
 
 from collections import OrderedDict
+from collections.abc import Iterable
 from typing import TYPE_CHECKING, cast
 
 from pydantic import (
@@ -267,6 +268,8 @@ class AgentRuntime(ArbitraryBaseModel):
         Raises:
             AvailableActionNotFoundError: If the action is not found in the
                 available actions.
+            TypeError: If the action returns a list of results, but the function
+                does not return an iterable.
         """
         is_reference_call: list[str] = []
         # This is the dictionary used for the Python pretty-printing of the
@@ -299,13 +302,27 @@ class AgentRuntime(ArbitraryBaseModel):
         # TODO(lemeb): Implement the logic of returning the results to an
         # existing variable.
         # CTUS-49
-        results = action(**resolved_params)  # pyright: ignore[reportAny]
+        results = action(**resolved_params)
         rets = action._function_info.returns  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
-        results_as_list = [results] if not isinstance(rets, list) else results
+        # If we know we expect a tuple of results, we can safely assume that
+        # the action returns a list of results.
+        if isinstance(rets, list):
+            if not isinstance(results, Iterable):  # pragma: no cover
+                msg = (
+                    f"Action {action_name} should return a list of results, "
+                    f"as indicated by {rets}, but it does not, since "
+                    f"it returns {results}."
+                    "This is a bug in the action implementation."
+                    "Please report it."
+                )
+                raise TypeError(msg)
+            results_as_list = results
+        else:
+            results_as_list = [results]
         results_for_instruction: list[tuple[str, str]] = []
         results_variable_names: list[str] = []
-        for result in results_as_list:  # pyright: ignore[reportAny]
-            var = self.state.add_result(result)  # pyright: ignore[reportAny]
+        for result in results_as_list:
+            var = self.state.add_result(result)
             results_for_instruction.append((var.name, str(var.type_hint)))
             results_variable_names.append(var.name)
         self.state.add_instruction(
