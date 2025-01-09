@@ -336,6 +336,21 @@ class AIModelPrintingMixin:
         Args:
             response: The current incomplete response from the AI model.
         """
+        self.i += 1
+
+        if self.stdout_mode == "silent":
+            return
+        if self.stdout_mode == "normal":
+            _ = sys.stdout.write(
+                grey(
+                    "\rThe AI is responding, hang tight... "
+                    f"(We have received {self.i} chunks so far)"
+                )
+            )
+            _ = sys.stdout.flush()
+            self.lines_to_clear = 2
+            return
+
         max_len = self.terminal_width - 15
         # Prepare content
         message_content = (response.message_received.all_text or " ").replace(
@@ -372,15 +387,13 @@ class AIModelPrintingMixin:
         total_tokens = getattr(response.usage, "total_tokens", 0)
 
         # Move the cursor up
-        if self.i > 0:
+        if self.i > 1:
             _ = sys.stdout.write(f"\033[{self.lines_to_clear - 1}A\r")
             for _ in range(new_lines_to_clear):
                 _ = sys.stdout.write(" " * self.terminal_width + "\n")
             _ = sys.stdout.write(f"\033[{new_lines_to_clear}A")
         else:
             _ = sys.stdout.write("\r")  # move cursor up 1 line
-
-        self.i += 1
 
         # Write content
         _ = sys.stdout.write(" " * self.terminal_width + "\r")  # clear line 1
