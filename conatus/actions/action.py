@@ -735,15 +735,6 @@ class Action(
     desc: str = ""
     """A small, LLM-friendly description of the action."""
 
-    # TODO(lemeb): Deprecate @action_function in favor of Action.function
-    # CTUS-48
-    function = action_function  # pyright: ignore[reportUnannotatedClassAttribute]
-    """Decorator to specify an action function within an `Action` subclass.
-
-    This is a shortcut to [`action_function`
-    ][conatus.actions.action.action_function].
-    """
-
     strict_mode: bool
     """Whether to use strict mode when passing the action to the API.
 
@@ -757,6 +748,37 @@ class Action(
     action that generally doesn't execute anything, but rather signals the end
     of the conversation.
     """
+
+    # TODO(lemeb): Deprecate @action_function in favor of Action.function
+    # CTUS-48
+    @overload
+    @classmethod
+    def function(cls) -> Callable[[F], F]: ...
+
+    @overload
+    @classmethod
+    def function(cls, func: None) -> Callable[[F], F]: ...
+
+    @overload
+    @classmethod
+    def function(cls, func: F) -> F: ...
+
+    @classmethod
+    def function(cls, func: F | None = None) -> F | Callable[[F], F]:
+        """Decorator to specify an action function within an `Action` subclass.
+
+        This is a shortcut to [`action_function`
+        ][conatus.actions.action.action_function].
+
+        Args:
+            func: The function that the action will call.
+
+        Returns:
+            The same function that was passed as an argument.
+        """
+        if func is None:
+            return mark_action_function
+        return mark_action_function(func)
 
     def __deepcopy__(self: X, memo: dict[int, "Action"]) -> X:
         """Deepcopy the action.
