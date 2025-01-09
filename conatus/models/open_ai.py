@@ -4,7 +4,7 @@
 import asyncio
 from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Literal, TypedDict, override
+from typing import TYPE_CHECKING, Literal, TypedDict, override
 
 from openai import NOT_GIVEN, AsyncOpenAI, NotGiven
 from openai.types import CompletionUsage as OpenAICompletionUsage
@@ -32,6 +32,7 @@ from openai.types.chat.chat_completion_content_part_image_param import ImageURL
 from openai.types.chat.chat_completion_message_tool_call_param import Function
 
 from conatus.actions.json_schema import generate_openai_json_schema
+from conatus.actions.utils.type_hint_handling import ParamType
 from conatus.models.base import AIModelPrintingMixin, BaseAIModel, ModelConfig
 from conatus.models.messages import (
     AIMessage,
@@ -192,9 +193,7 @@ class OpenAIModel(
             model_name: The name of the model to use. If not provided, it will
                 be set to the default model name.
         """
-        super().__init__(
-            config=config, initialize_default_client_if_not_provided=False
-        )
+        super().__init__(config=config, get_default_client_if_not_given=False)
         self.config.model_name = model_name or self.config.model_name
         self.client = client or self._get_client(api_key)
 
@@ -232,7 +231,7 @@ class OpenAIModel(
         | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
-        **kwargs: Any,  # pyright: ignore[reportExplicitAny, reportAny]
+        **kwargs: ParamType,
     ) -> AIResponse:
         """Call the OpenAI model using the standardized prompt and response.
 
@@ -263,7 +262,7 @@ class OpenAIModel(
         | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
-        **kwargs: Any,  # pyright: ignore[reportExplicitAny, reportAny]
+        **kwargs: ParamType,
     ) -> AIResponse:
         """Call the OpenAI model using the standardized prompt and response.
 
@@ -308,7 +307,7 @@ class OpenAIModel(
         | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
-        **kwargs: Any,  # pyright: ignore[reportExplicitAny, reportAny]
+        **kwargs: ParamType,
     ) -> AIResponse:
         """Call the OpenAI model using the standardized prompt and response.
 
@@ -337,7 +336,7 @@ class OpenAIModel(
         | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
-        **kwargs: Any,  # pyright: ignore[reportExplicitAny, reportAny]
+        **kwargs: ParamType,
     ) -> AIResponse:
         """Call the OpenAI model using the standardized prompt and response.
 

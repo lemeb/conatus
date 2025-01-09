@@ -1,17 +1,28 @@
 """Common interface for AI messages."""
+# mypy: disable-error-code="redundant-expr, unreachable"
+
+from __future__ import annotations
 
 import json
 from abc import ABC, abstractmethod
-from collections.abc import Iterable
 from dataclasses import dataclass, field
-from typing import Any, Literal, Self, cast, override
-
-from pydantic._internal._model_construction import ModelMetaclass
-
-from conatus.actions.action import Action
-from conatus.utils.common_types import (
-    JSONType,
+from typing import (
+    TYPE_CHECKING,
+    Literal,
+    Self,
+    cast,
+    override,
 )
+
+from conatus.utils.common_types import JSONType
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
+
+    from pydantic._internal._model_construction import ModelMetaclass
+
+    from conatus.actions.action import Action
+    from conatus.actions.utils.type_hint_handling import ParamType
 
 
 @dataclass
@@ -178,10 +189,7 @@ class AIToolCall:
     name: str
     """The name of the tool called."""
 
-    returned_arguments: (
-        dict[str, Any]  # pyright: ignore[reportExplicitAny]
-        | str
-    )
+    returned_arguments: dict[str, ParamType] | str
     """The arguments of the tool call, as returned by the AI.
 
     We do not apply any pre-processing to the arguments, so they can be either
@@ -202,7 +210,7 @@ class AIToolCall:
     @property
     def arguments_as_dict(
         self,
-    ) -> dict[str, Any]:  # pyright: ignore[reportExplicitAny]
+    ) -> dict[str, ParamType]:
         """The arguments of the tool call as a dictionary.
 
         Returns:
@@ -221,10 +229,7 @@ class AIToolCall:
                     "This is likely a bug in the AI provider."
                 )
                 raise TypeError(msg)
-            return cast(
-                "dict[str, Any]",  # pyright: ignore[reportExplicitAny]
-                processed,
-            )
+            return cast("dict[str, ParamType]", processed)
         return self.returned_arguments
 
     @property
@@ -918,16 +923,22 @@ class AIResponse:
     def tool_calls(self) -> list[tuple[str, dict[str, JSONType]]]:
         """Get all the tool calls from the assistant message.
 
-        This is different from the [`tool_calls_content_parts`
-        ][conatus.models.messages.AIResponse.tool_calls_content_parts]
-        property, which returns all the tool calls in our internal
-        representation. Consider this as the 'raw' tool calls.
+        This is different from the `tool_calls_content_parts` property,
+        which is implemented in some of our subclasses, and which returns all
+        the tool calls in our internal representation. This instead returns
+        each tool call under the format `(tool_name, {arg_name: arg_value})`.
+
+        Returns:
+            The tool calls.
         """
         tool_call_content_parts = self.message_received.tool_call_content_parts
         return [
             (
                 tool_call_content_part.tool_call.name,
-                tool_call_content_part.tool_call.arguments_as_dict,
+                cast(
+                    dict[str, JSONType],
+                    tool_call_content_part.tool_call.arguments_as_dict,
+                ),
             )
             for tool_call_content_part in tool_call_content_parts
         ]

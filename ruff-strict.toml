@@ -45,3 +45,5 @@
 "tests/test_models.py" = ["PLC2801", "PLC2701"]
 # Fine to have a wrapper async function
 "conatus/models/mocks/open_ai.py" = ["RUF029"]
+# Fine to have a return section in a function that raises NotImplementedError
+"conatus/models/base.py" = ["DOC202"]

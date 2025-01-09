@@ -7,7 +7,6 @@ from abc import ABC, abstractmethod
 from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import (
-    Any,
     Generic,
     Literal,
     Self,
@@ -17,6 +16,7 @@ from typing import (
     override,
 )
 
+from conatus.actions.utils.type_hint_handling import ParamType
 from conatus.models.messages import (
     AIMessage,
     AIPrompt,
@@ -62,6 +62,9 @@ S = TypeVar("S")
 
 This is a dictionary that matches the arguments expected by the provider.
 """
+
+SimpleDict = dict[str, str | int | float | bool]
+"""Simple dictionary type."""
 
 
 @dataclass
@@ -120,7 +123,7 @@ class ModelConfig:
         self,
         specification: None = None,
         not_given_sentinel: object = CTUS_NOT_GIVEN,
-    ) -> dict[str, str | int | float | bool]: ...
+    ) -> SimpleDict: ...
 
     @overload
     def to_kwargs(
@@ -133,7 +136,7 @@ class ModelConfig:
         self,
         specification: type[S] | None = None,
         not_given_sentinel: object = CTUS_NOT_GIVEN,
-    ) -> dict[str, str | int | float | bool] | S:
+    ) -> SimpleDict | S:
         """Return the configuration as a dictionary.
 
         The user can provide a specification, which is a dictionary that
@@ -176,13 +179,13 @@ class ModelConfig:
         else:
             keys = list(self.__dict__.keys())
         return {
-            k: v
+            k: cast("str | int | float | bool", v)
             for k, v in self.__dict__.items()  # pyright: ignore[reportAny]
             if v is not not_given_sentinel and k in keys
         }
 
     @classmethod
-    def from_dict(cls, config: dict[str, int | bool | str]) -> Self:
+    def from_dict(cls, config: SimpleDict) -> Self:
         """Create a new instance from a dictionary.
 
         Args:
@@ -235,20 +238,44 @@ class AIModelPrintingMixin:
             prompt: The prompt to send to the AI model.
         """
         self.stdout_mode = config.stdout_mode
-        self.model_name = config.model_name or "model"
+        if isinstance(config.model_name, str):
+            self.model_name = config.model_name
+        else:
+            self.model_name = "model"
         self.prompt = prompt
         self.terminal_width = shutil.get_terminal_size().columns
         self.lines_to_clear = 1
         self.i = 0
 
+    @staticmethod
+    def _stdout_write(text: str, *, flush: bool = False) -> None:
+        """Write to the standard output.
+
+        We do this to make the code less awkward looking and more type-checker
+        friendly (i.e. we don't need to ignore the `Any` type, and we don't
+        need to pretend that `sys.stdout.write` returns anything).
+
+        Args:
+            text: The text to write.
+            flush: Whether to flush the standard output.
+        """
+        _ = sys.stdout.write(text)
+        if flush:
+            _ = sys.stdout.flush()
+
+    @staticmethod
+    def _stdout_flush() -> None:
+        """Flush the standard output."""
+        _ = sys.stdout.flush()
+
     def print_before_sending(self) -> None:
         """Print a user-facing message before the AI model call."""
         if self.stdout_mode != "silent":
-            _ = sys.stdout.write(
+            self._stdout_write(
                 grey(f"Waiting for response from {self.model_name}...")
-                + ("\r" if self.stdout_mode == "preview" else "")
+                + ("\r" if self.stdout_mode == "preview" else ""),
+                flush=True,
             )
-            _ = sys.stdout.flush()
 
     def _clean_preview_response(self) -> None:
         """Clean the preview response.
@@ -264,18 +291,18 @@ class AIModelPrintingMixin:
         # because there '\033[0A' is equivalent to '\033[1A', even though
         # there's a difference to us.
         for _ in range(self.lines_to_clear - 1):
-            _ = sys.stdout.write("\033[0A")
+            self._stdout_write("\033[0A")
         # This is important because otherwise you run of the risk of
         # only cleaning a horizontal part of the terminal.
         # Clear the lines
         for _ in range(self.lines_to_clear):
-            _ = sys.stdout.write(" " * self.terminal_width + "\n" + "\r")
+            self._stdout_write(" " * self.terminal_width + "\n" + "\r")
 
         # Move cursor up again
         for _ in range(self.lines_to_clear):
-            _ = sys.stdout.write("\033[0A")
+            self._stdout_write("\033[0A")
 
-        _ = sys.stdout.flush()
+        self._stdout_flush()
 
     def clean_after_receiving(self) -> None:
         """Clean the terminal after the AI model call."""
@@ -346,13 +373,13 @@ class AIModelPrintingMixin:
         if self.stdout_mode == "silent":
             return
         if self.stdout_mode == "normal":
-            _ = sys.stdout.write(
+            self._stdout_write(
                 grey(
                     "\rThe AI is responding, hang tight... "
                     f"(We have received {self.i} chunks so far)"
-                )
+                ),
+                flush=True,
             )
-            _ = sys.stdout.flush()
             self.lines_to_clear = 2
             return
 
@@ -393,27 +420,26 @@ class AIModelPrintingMixin:
 
         # Move the cursor up
         if self.i > 1:
-            _ = sys.stdout.write(f"\033[{self.lines_to_clear - 1}A\r")
+            self._stdout_write(f"\033[{self.lines_to_clear - 1}A\r")
             for _ in range(new_lines_to_clear):
-                _ = sys.stdout.write(" " * self.terminal_width + "\n")
-            _ = sys.stdout.write(f"\033[{new_lines_to_clear}A")
+                self._stdout_write(" " * self.terminal_width + "\n")
+            self._stdout_write(f"\033[{new_lines_to_clear}A")
         else:
-            _ = sys.stdout.write("\r")  # move cursor up 1 line
+            self._stdout_write("\r")  # move cursor up 1 line
 
         # Write content
-        _ = sys.stdout.write(" " * self.terminal_width + "\r")  # clear line 1
-        _ = sys.stdout.write(grey(f"Message: {message_content_lines[0]}\n"))
+        self._stdout_write(" " * self.terminal_width + "\r")  # clear line 1
+        self._stdout_write(grey(f"Message: {message_content_lines[0]}\n"))
         for j in range(1, len(message_content_lines)):
-            _ = sys.stdout.write(" " * self.terminal_width + "\r")
-            _ = sys.stdout.write(grey(f"         {message_content_lines[j]}\n"))
+            self._stdout_write(" " * self.terminal_width + "\r")
+            self._stdout_write(grey(f"         {message_content_lines[j]}\n"))
 
-        _ = sys.stdout.write(" " * self.terminal_width + "\r")  # clear line 2
-        _ = sys.stdout.write(grey(f"Tool calls: {pp_tool_calls}\n"))
+        self._stdout_write(" " * self.terminal_width + "\r")  # clear line 2
+        self._stdout_write(grey(f"Tool calls: {pp_tool_calls}\n"))
 
-        _ = sys.stdout.write(" " * self.terminal_width + "\r")  # clear line 3
-        _ = sys.stdout.write(grey(f"Total tokens: {total_tokens}"))
+        self._stdout_write(" " * self.terminal_width + "\r")  # clear line 3
+        self._stdout_write(grey(f"Total tokens: {total_tokens}"), flush=True)
 
-        _ = sys.stdout.flush()
         self.lines_to_clear = new_lines_to_clear
 
 
@@ -505,15 +531,17 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
 
     From a user perspective:
 
-    * The configuration might be passed either at `__init__` or at the `call`
-      method. In either case, you must try to honor its values. If they differ,
-      the values passed at the `call` method will override the ones passed at
-      the `__init__` method.
+    * The configuration might be passed either at `__init__` or at the [`call`
+      ][conatus.models.base.BaseAIModel.call] method. In either case, you must
+      try to honor its values. If they differ, the values passed at the
+      [`call`][conatus.models.base.BaseAIModel.call] method will override the
+      ones passed at the `__init__` method.
 
-    * Users should be able to pass a dictionary to the `call` method, and the
-      values will be used to override the ones in the configuration. In fact,
-      for the `call` method, the user should generally pass a dictionary, lest
-      they unintentionally re-establish default values.
+    * Users should be able to pass a dictionary to the [`call`
+      ][conatus.models.base.BaseAIModel.call] method, and the values will be
+      used to override the ones in the configuration. In fact, for the [`call`
+      ][conatus.models.base.BaseAIModel.call] method, the user should generally
+      pass a dictionary, lest they unintentionally re-establish default values.
 
     We provide a convenience method [`reconcile_config`
     ][conatus.models.base.BaseAIModel.reconcile_config] to help you reconcile
@@ -541,7 +569,8 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
     ][conatus.models.messages.AIResponse] object.
 
     The [`simple_call`][conatus.models.base.BaseAIModel.simple_call] method is
-    a convenience method for the `call` method.
+    a convenience method for the [`call`][conatus.models.base.BaseAIModel.call]
+    method.
 
     ## Converting messages and tools to the AI model format
 
@@ -572,14 +601,11 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
     def __init__(
         self,
         *,
-        config: B
-        | ModelConfig
-        | dict[str, int | bool | str | float]
-        | None = None,
+        config: B | ModelConfig | SimpleDict | None = None,
         client: C | None = None,
-        initialize_default_client_if_not_provided: bool = True,
+        get_default_client_if_not_given: bool = True,
         api_key: str | None = None,
-        **kwargs: Any,  # pyright: ignore[reportExplicitAny, reportAny] # noqa: ANN401
+        **kwargs: ParamType,
     ) -> None:
         """Initialize the AI model.
 
@@ -590,7 +616,7 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
                 [`ModelConfig`][conatus.models.base.ModelConfig] object, or a
                 dictionary.
             client: The client to use.
-            initialize_default_client_if_not_provided: Whether to initialize
+            get_default_client_if_not_given: Whether to initialize
                 the default client if not provided. If you want to implement
                 your own client setup logic, you should always set this to
                 `False`.
@@ -607,7 +633,7 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
         if os.environ.get("ALWAYS_USE_MOCK", "false").lower() == "true":
             self.config.use_mock = True
             logger.info("Using mock client for %s", self.__class__.__name__)
-        if initialize_default_client_if_not_provided:  # pragma: no cover
+        if get_default_client_if_not_given:  # pragma: no cover
             self.client = client or self.default_client(
                 config=self.config,
                 api_key=api_key or self.get_api_key(),
@@ -617,10 +643,7 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
     def reconcile_config(
         self,
         default_config: B,
-        user_provided_config: B
-        | ModelConfig
-        | dict[str, int | bool | str | float]
-        | None,
+        user_provided_config: B | ModelConfig | SimpleDict | None,
     ) -> B:
         """Reconcile the default configuration with the provided configuration.
 
@@ -682,10 +705,7 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
     def prepare_call_args(
         self,
         prompt: AIPrompt,
-        user_provided_config: B
-        | ModelConfig
-        | dict[str, int | bool | str | float]
-        | None = None,
+        user_provided_config: B | ModelConfig | SimpleDict | None = None,
     ) -> tuple[
         B,
         Iterable[M],
@@ -712,7 +732,7 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
         """
         if isinstance(user_provided_config, dict):
             user_provided_config = type(self.config).from_dict(
-                self.config.__dict__ | user_provided_config
+                self.config.to_kwargs() | user_provided_config
             )
         config = self.reconcile_config(self.config, user_provided_config)
         messages = self.convert_messages_to_ai_model_format(prompt.messages)
@@ -723,13 +743,10 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
     def call(
         self,
         prompt: AIPrompt,
-        config: B
-        | ModelConfig
-        | dict[str, int | bool | str | float]
-        | None = None,
+        config: B | ModelConfig | SimpleDict | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
-        **kwargs: Any,  # pyright: ignore[reportExplicitAny, reportAny] # noqa: ANN401
+        **kwargs: ParamType,
     ) -> AIResponse:
         """Standardized call to the AI model.
 
@@ -761,13 +778,10 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
     async def acall(
         self,
         prompt: AIPrompt,
-        config: B
-        | ModelConfig
-        | dict[str, int | bool | str | float]
-        | None = None,
+        config: B | ModelConfig | SimpleDict | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
-        **kwargs: Any,  # pyright: ignore[reportExplicitAny, reportAny] # noqa: ANN401
+        **kwargs: ParamType,
     ) -> AIResponse:  # pragma: no cover
         """Call the AI model asynchronously.
 
@@ -788,13 +802,10 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
     def call_stream(
         self,
         prompt: AIPrompt,
-        config: B
-        | ModelConfig
-        | dict[str, int | bool | str | float]
-        | None = None,
+        config: B | ModelConfig | SimpleDict | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
-        **kwargs: Any,  # pyright: ignore[reportExplicitAny, reportAny] # noqa: ANN401
+        **kwargs: ParamType,
     ) -> AIResponse:
         """Call the AI model and stream the response.
 
@@ -815,13 +826,10 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
     async def acall_stream(
         self,
         prompt: AIPrompt,
-        config: B
-        | ModelConfig
-        | dict[str, int | bool | str | float]
-        | None = None,
+        config: B | ModelConfig | SimpleDict | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
-        **kwargs: Any,  # pyright: ignore[reportExplicitAny, reportAny] # noqa: ANN401
+        **kwargs: ParamType,
     ) -> AIResponse:  # pragma: no cover
         """Call the AI model and stream the response.
 
@@ -841,10 +849,7 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
     def simple_call(
         self,
         prompt: str,
-        config: B
-        | ModelConfig
-        | dict[str, int | bool | str | float]
-        | None = None,
+        config: B | ModelConfig | SimpleDict | None = None,
     ) -> str:
         """Simple call to the AI model.
 
@@ -891,7 +896,9 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
         _ = self
         return cast("B", ModelConfig())
 
-    def default_client(self, config: B, **kwargs: Any) -> C:  # noqa: ANN401  # pyright: ignore[reportUnusedParameter, reportExplicitAny, reportAny]
+    def default_client(
+        self, config: B, **kwargs: ParamType
+    ) -> C:  # pragma: no cover
         """Return the default client for the model.
 
         This is a convenience method for `__init__`.
@@ -903,7 +910,8 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
         Returns:
             The default client for the model.
         """
-        raise NotImplementedError  # pragma: no cover
+        _ = (self, config, kwargs)
+        raise NotImplementedError
 
     def with_config(self, config: B) -> Self:
         """Return a new instance of the model with the given configuration.
