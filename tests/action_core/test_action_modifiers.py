@@ -57,7 +57,7 @@ def test_with_config_class_level() -> None:
 
     # New class should have modified values
     assert ModifiedAction.desc == "New description200"
-    assert ModifiedAction.custom_attr == "Modified value200"  # type: ignore[attr-defined] # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
+    assert ModifiedAction.custom_attr == "Modified value200"
 
     # Test that the modified configuration affects execution
     val = 5
@@ -84,7 +84,7 @@ def test_with_config_instance_level() -> None:
 
     # Modified instance should have new values
     assert modified_instance.desc == "Instance description"
-    assert modified_instance.custom_attr == "Modified value"  # type: ignore[attr-defined] # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
+    assert modified_instance.custom_attr == "Modified value"
 
     # Test that the modified configuration affects execution
     val = 5
@@ -95,7 +95,7 @@ def test_with_config_instance_level() -> None:
 def test_with_config_typed_action_class_level() -> None:
     """Test class-level configuration changes for TypedAction."""
     # Modify the class configuration
-    ModifiedTypedAction = ConfigTestTypedAction.with_config(  # type: ignore[misc]  # noqa: N806
+    ModifiedTypedAction = ConfigTestTypedAction.with_config(  # noqa: N806
         desc="New typed description", custom_attr="Modified typed value"
     )
 
@@ -105,7 +105,7 @@ def test_with_config_typed_action_class_level() -> None:
 
     # New class should have modified values
     assert ModifiedTypedAction.desc == "New typed description"
-    assert ModifiedTypedAction.custom_attr == "Modified typed value"  # type: ignore[attr-defined] # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
+    assert ModifiedTypedAction.custom_attr == "Modified typed value"
 
     # Test that the modified configuration affects execution
     val = 5
@@ -127,7 +127,7 @@ def test_with_config_typed_action_instance_level() -> None:
 
     # Modified instance should have new values
     assert modified_instance.desc == "Instance typed description"
-    assert modified_instance.custom_attr == "Modified typed value"  # type: ignore[attr-defined] # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
+    assert modified_instance.custom_attr == "Modified typed value"
 
     # Test that the modified configuration affects execution
     val = 5
@@ -145,7 +145,7 @@ def test_with_config_chaining() -> None:
     assert ConfigTestAction.desc == "Original description"
     assert ConfigTestAction.custom_attr == "Original value"
     assert ModifiedAction.desc == "First modification"
-    assert ModifiedAction.custom_attr == "Second modification"  # type: ignore[attr-defined] # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
+    assert ModifiedAction.custom_attr == "Second modification"
 
     # Test instance-level chaining
     instance = (
@@ -157,7 +157,7 @@ def test_with_config_chaining() -> None:
     assert ConfigTestAction.desc == "Original description"
     assert ConfigTestAction.custom_attr == "Original value"
     assert instance.desc == "First instance mod"
-    assert instance.custom_attr == "Second instance mod"  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
+    assert instance.custom_attr == "Second instance mod"
 
     second_instance = instance.with_config(desc="Third instance mod")
     assert instance.desc == "First instance mod"
@@ -171,7 +171,7 @@ def test_with_config_type_preservation() -> None:
     assert isinstance(ModifiedAction(direct_execute=False), ConfigTestAction)
 
     # Test with TypedAction
-    ModifiedTypedAction = ConfigTestTypedAction.with_config(desc="New desc")  # type: ignore[misc]  # noqa: N806
+    ModifiedTypedAction = ConfigTestTypedAction.with_config(desc="New desc")  # noqa: N806
     assert isinstance(
         ModifiedTypedAction(direct_execute=False), ConfigTestTypedAction
     )
@@ -192,9 +192,18 @@ def test_with_config_execution_modes() -> None:
     assert instance(val) == val + 1
 
 
+def custom_config_args(
+    desc: str | None = None,
+    custom_attr: str | None = None,
+    another_custom_attr: str | None = None,
+) -> None:
+    """Custom configuration arguments."""
+    _ = desc, custom_attr, another_custom_attr
+
+
 class ConfigTestTypedActionWithCustomWithConfig(ConfigTestTypedAction):
-    with_config: WithConfigDescriptor["ConfigTestTypedAction"] = (  # type: ignore[misc] # pyright: ignore[reportIncompatibleVariableOverride]
-        WithConfigDescriptor["ConfigTestTypedAction"]()  # type: ignore[assignment]
+    with_config = (  # pyright: ignore[reportUnannotatedClassAttribute]
+        WithConfigDescriptor(custom_config_args)  # type: ignore[arg-type]
     )
 
 
@@ -232,7 +241,7 @@ def test_class_with_config_inplace() -> None:
     assert ConfigTestAction.desc == "New description"
     assert ConfigTestAction.custom_attr == "Modified value"
     assert ModifiedAction.desc == "New description"
-    assert ModifiedAction.custom_attr == "Modified value"  # type: ignore[attr-defined] # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
+    assert ModifiedAction.custom_attr == "Modified value"
     assert ModifiedAction._changes == {  # pyright: ignore[reportPrivateUsage]
         "desc": "New description",
         "custom_attr": "Modified value",

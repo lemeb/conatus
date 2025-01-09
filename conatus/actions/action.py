@@ -30,7 +30,6 @@ from collections.abc import Callable
 from types import FunctionType as PyFunctionType
 from typing import (
     Any,
-    ClassVar,
     Concatenate,
     Generic,
     Literal,
@@ -470,7 +469,7 @@ X = TypeVar("X", bound="Action")
 Y = TypeVar("Y", bound="Action")
 
 
-class WithConfigDescriptor(Generic[Y]):
+class WithConfigDescriptor(Generic[Ps]):
     """Descriptor to set configuration attributes on the class.
 
     This is not meant to be used directly, but through the `with_config`
@@ -489,23 +488,33 @@ class WithConfigDescriptor(Generic[Y]):
             setattr(instance_or_cls, k, v)
             instance_or_cls._changes[k] = v
 
+    def __init__(
+        self,
+        config_function: Callable[Ps, None],
+    ) -> None:
+        """Initialize the descriptor and slurp the paramspec."""
+        _ = config_function
+
     @overload
     def __get__(
         self, instance: None, owner: type[Y]
-    ) -> Callable[..., type[Y]]: ...
+    ) -> Callable[Ps, type[Y]]: ...
 
     @overload
-    def __get__(self, instance: Y, owner: type[Y]) -> Callable[..., Y]: ...
+    def __get__(self, instance: Y, owner: type[Y]) -> Callable[Ps, Y]: ...
 
     def __get__(
         self, instance: Y | None, owner: type[Y]
-    ) -> Callable[..., Y | type[Y]]:
+    ) -> Callable[Ps, Y | type[Y]]:
         """Get the configuration attributes of the class.
 
         This method is called when the `with_config` attribute is accessed
         on the class or on an instance of the class. It returns
         a function that will set the configuration attributes on the class
         or on the instance.
+
+        Note that the returned function does not look at the `args` at all.
+        You need to pass the configuration attributes as keyword arguments.
 
         Args:
             instance: The instance of the class, or None if
@@ -521,9 +530,9 @@ class WithConfigDescriptor(Generic[Y]):
         # constrain user behavior
         # CTUS-43
         # Returned when accessed via class: Action.with_config(...)
-        def class_with_config(**kwargs: ParamType) -> type[Y]:
+        def class_with_config(*_: Ps.args, **kwargs: Ps.kwargs) -> type[Y]:
             if "inplace" in kwargs and kwargs["inplace"] is True:
-                _ = kwargs.pop("inplace")
+                __ = kwargs.pop("inplace")
                 self.config_set(owner, **kwargs)
                 return owner
 
@@ -544,7 +553,7 @@ class WithConfigDescriptor(Generic[Y]):
             return class_with_config
 
         # Returned when accessed via instance: Action().with_config(...)
-        def instance_with_config(**kwargs: ParamType) -> Y:
+        def instance_with_config(*_: Ps.args, **kwargs: Ps.kwargs) -> Y:
             if "inplace" not in kwargs or kwargs["inplace"] is False:
                 instance_or_instance_copy = copy.deepcopy(instance)
             else:
@@ -553,6 +562,19 @@ class WithConfigDescriptor(Generic[Y]):
             return instance_or_instance_copy
 
         return instance_with_config
+
+
+def _config_args(
+    desc: str | None = None,
+    custom_attr: str | None = None,
+    *,
+    inplace: bool = True,
+) -> None:  # pragma: no cover
+    """Dummy function to define configuration attributes.
+
+    Will be slurped by the `with_config` descriptor.
+    """
+    _ = desc, custom_attr, inplace
 
 
 class Action(
@@ -664,9 +686,7 @@ class Action(
     variables compatible with the discriminator parameters.
     """
 
-    with_config: ClassVar[WithConfigDescriptor["Action"]] = (
-        WithConfigDescriptor["Action"]()
-    )
+    with_config = WithConfigDescriptor(_config_args)  # pyright: ignore[reportUnannotatedClassAttribute]
     """Descriptor to set configuration attributes on the class.
 
     # How to use `with_config`
@@ -696,6 +716,15 @@ class Action(
     new_instance = instance.with_config(desc="New description")
     assert new_instance.desc == "New description"
     ```
+
+    ??? note "Why is `with_config` an attribute?"
+
+        We use an attribute here because we want to be able to set configuration
+        attributes on the class or on an instance of the class. In situations
+        like this (where there needs to be a single call that works on both
+        the class and the instance), a common pattern is to use a
+        **descriptor**. Descriptors essentially hijack attribute access and
+        allow you to define custom behavior when an attribute is accessed.
 
     You can, for now, set any attribute you want on the class. We might
     restrict that functionality in the future, in order to make the behavior
@@ -1166,9 +1195,8 @@ class TypedAction(Action, Generic[Ps, R]):
             `Action` attribute is that this one is typed.
     """
 
-    with_config: WithConfigDescriptor["TypedAction[Ps, R]"] = (  # type: ignore[misc] # pyright: ignore[reportIncompatibleVariableOverride]
-        WithConfigDescriptor["TypedAction[Ps,R]"]()  # type: ignore[assignment]
-    )
+    with_config = WithConfigDescriptor(_config_args)  # pyright: ignore[reportUnannotatedClassAttribute]
+
     _action_function: Callable[Ps, R]
     _function_info: FunctionInfo
     _is_instance_method: bool = False
