@@ -3,7 +3,7 @@
 
 import os
 from dataclasses import dataclass
-from typing import TypedDict, cast
+from typing import TYPE_CHECKING, TypedDict, cast
 
 import pytest
 from openai import NOT_GIVEN, AsyncOpenAI
@@ -56,6 +56,9 @@ from tests.fixtures.mock_messages.open_ai import (
     original_prompt,
     original_prompt_no_tool_calls,
 )
+
+if TYPE_CHECKING:
+    from conatus.actions.utils.type_hint_handling import ParamType
 
 
 def test_not_given() -> None:
@@ -205,7 +208,7 @@ def test_conversion_of_tool_call_arguments_to_str() -> None:
 
 def test_conversion_of_tool_call_arguments_to_dict_when_dict() -> None:
     """Test the conversion of tool call arguments."""
-    arguments = {
+    arguments: dict[str, ParamType] = {
         "html": "<<var:test_var0>>",
         "class_": None,
         "href": None,
