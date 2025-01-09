@@ -460,3 +460,33 @@ def test_action_with_conatus_reserved_name() -> None:
         ),
     ):
         _ = action(terminate)
+
+
+def test_typeify_callable_not_fn() -> None:
+    # Checking that passing a normal looking callable
+    # that is not a function fails typeify
+    class MyCallable:
+        def __init__(self, message: str) -> None:
+            self.message: str = message
+
+        def __call__(self, action: Action, name: str) -> str:
+            _ = action
+            return f"{self.message}, {name}!"
+
+    with pytest.raises(
+        TypeError,
+        match="The callable must be a function",
+    ):
+        _ = typeify(MyCallable("Hello"))
+
+
+def my_fn2(x: int, y: str) -> float:
+    return float(x) + float(y)
+
+
+def test_typeify_simple_callable() -> None:
+    with pytest.raises(
+        TypeError,
+        match="The function cannot be a top-level function.",
+    ):
+        _ = typeify(my_fn2)  # pyright: ignore[reportArgumentType]

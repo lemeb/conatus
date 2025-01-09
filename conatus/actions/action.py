@@ -28,6 +28,7 @@ import copy
 import re
 from collections import OrderedDict
 from collections.abc import Callable
+from types import FunctionType as PyFunctionType
 from typing import (
     Any,
     ClassVar,
@@ -1684,12 +1685,29 @@ def typeify(
 
     Raises:
         TypeError: If the function is not part of an `Action` subclass.
+        TypeError: If the callable is not a function.
     """
-    cls_ = func.__globals__[func.__qualname__.split(".")[0]]  # pyright: ignore[reportAny]
-    if not issubclass(cls_, Action):
-        msg = f"The function must be part of an Action subclass, not {cls_}"
+    if not isinstance(func, PyFunctionType):
+        msg = f"The callable must be a function, not {type(func)}"
         raise TypeError(msg)
-    return cast("TypedAction[Ps, R]", cls_(direct_execute=False))
+
+    qualname_list = func.__qualname__.split(".")
+    if len(qualname_list) <= 1:
+        msg = (
+            "The function cannot be a top-level function."
+            " `typeify` should be used only on methods of an `Action`"
+            " subclass."
+        )
+        raise TypeError(msg)
+
+    maybe_action = cast("type", func.__globals__[qualname_list[0]])  # type: ignore[no-any-expr]
+    if not issubclass(maybe_action, Action):
+        msg = (
+            f"The function must be part of an Action subclass, "
+            f"not {maybe_action}"
+        )
+        raise TypeError(msg)
+    return cast("TypedAction[Ps, R]", maybe_action(direct_execute=False))
 
 
 def termination_action(
