@@ -6,8 +6,10 @@ from dataclasses import dataclass
 import pytest
 
 from conatus.actions.action import (
+    Action,
     TypedAction,
     action,
+    action_function,
     typeify,
 )
 from tests.fixtures.raw_functions import (
@@ -23,6 +25,47 @@ def test_action_decorator_as_function() -> None:
     empty_action = action(empty_fn)
     assert type(empty_action) is TypedAction
     assert empty_action() is None
+
+
+def test_action_decorator_as_fn_with_action_fails() -> None:
+    """Test the `action` decorator with an `action` function as argument."""
+
+    class MyAction(Action):
+        @action_function
+        def my_fn(self) -> None:
+            pass
+
+    with pytest.raises(
+        TypeError, match="decorator can only be used on functions"
+    ):
+        _ = action(MyAction)
+
+
+def test_action_decorator_with_action_fails() -> None:
+    """Test the `action` decorator with an `action` class as argument."""
+
+    with pytest.raises(
+        TypeError, match="decorator can only be used on functions"
+    ):
+
+        @action
+        class _(Action):  # noqa: N801
+            @Action.function
+            def my_fn(self) -> None:
+                pass
+
+
+def test_action_decorator_as_class_with_parentheses() -> None:
+    """Test the `action` decorator as a class with parentheses."""
+    with pytest.raises(
+        TypeError, match="decorator can only be used on functions"
+    ):
+
+        @action()  # type: ignore[call-arg] # pyright: ignore[reportUntypedClassDecorator, reportCallIssue]
+        class _(Action):  # noqa: N801
+            @Action.function
+            def my_fn(self) -> None:
+                pass
 
 
 def test_action_decorator_as_function_with_parentheses() -> None:

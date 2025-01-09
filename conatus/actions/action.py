@@ -28,6 +28,7 @@ import re
 from collections import OrderedDict
 from collections.abc import Callable
 from types import FunctionType as PyFunctionType
+from types import MethodType
 from typing import (
     Any,
     Concatenate,
@@ -1391,7 +1392,7 @@ def action(
 ) -> Callable[[Callable[P, R]], Callable[P, R]]: ...
 
 
-def action(
+def action(  # noqa: C901
     func: Callable[P, R] | None = None,
     /,
     *,
@@ -1536,6 +1537,10 @@ def action(
         If `func` is not provided, a function that takes a function and
         returns an `Action` subclass. If `func` is provided, an `Action`
         subclass.
+
+    Raises:
+        TypeError: If the `func` argument is a non-function [`Callable`
+            ][typing.Callable].
     """
 
     def wrapper(
@@ -1543,6 +1548,9 @@ def action(
         *,
         _privileged: bool = False,
     ) -> TypedAction[P, R]:
+        if not isinstance(func, PyFunctionType | MethodType):
+            msg = "The `action` decorator can only be used on functions."
+            raise TypeError(msg)
         cls_ = TypedAction[P, R]  # type: ignore[valid-type]
         instance = cls_(direct_execute=False)
         instance._intercept_setattr = False
@@ -1599,7 +1607,10 @@ def action(
         return instance
 
     if func:
-        return wrapper(func)
+        if isinstance(func, PyFunctionType | MethodType):
+            return wrapper(func)
+        msg = "The `action` decorator can only be used on functions."
+        raise TypeError(msg)
     if as_passthrough:
 
         def passthrough_wrapper(func: Callable[P, R]) -> Callable[P, R]:
@@ -1755,7 +1766,7 @@ def typeify(
         )
         raise TypeError(msg)
 
-    maybe_action = cast("type", func.__globals__[qualname_list[0]])  # type: ignore[no-any-expr]
+    maybe_action = cast("type", func.__globals__[qualname_list[0]])
     if not issubclass(maybe_action, Action):
         msg = (
             f"The function must be part of an Action subclass, "
