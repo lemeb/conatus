@@ -47,6 +47,15 @@ class ActionTest0(Action):
         return float(x)
 
 
+def test_typeify() -> None:
+    typeified = typeify(ActionTest0.action_function_0)
+    assert typeified(10, "test") == float(10)
+    # All type checkers should find the right value
+    # if TYPE_CHECKING:
+    #     reveal_type(typeified)
+    #     reveal_type(typeified(10, "test"))
+
+
 class ActionTest1(Action):
     """Test action class #1"""
 

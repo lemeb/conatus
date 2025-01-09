@@ -254,3 +254,11 @@ def test_action_decorator_inside_class_passthrough() -> None:
         )
         == 2021 - 1970
     )
+
+
+def test_action_decorator_on_fn_with_args() -> None:
+    def fn_with_args(a: int, b: int) -> int:
+        return a + b + 1
+
+    action_fn = action(fn_with_args)
+    assert type(action_fn) is TypedAction
