@@ -472,8 +472,7 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
 
     ## Initialization
 
-    The [`__init__`][conatus.models.base.BaseAIModel.__init__] method is
-    already implemented, and offers a few features:
+    The `__init__` method is already implemented, and offers a few features:
 
     * It automatically reconciles the configuration passed by the user with the
       default configuration (see below), which is obtained by calling the
@@ -486,8 +485,7 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
       which needs to be implemented by subclasses, is responsible for creating
       the client. If your subclass implements the [`api_key_env_variable`
       ][conatus.models.base.BaseAIModel.api_key_env_variable] class attribute,
-      the default [`__init__`][conatus.models.base.BaseAIModel.__init__] method
-      will use the [`get_api_key`
+      the default `__init__` method will use the [`get_api_key`
       ][conatus.models.base.BaseAIModel.get_api_key] method to retrieve the
       API key from the environment variables.
 
