@@ -2,7 +2,7 @@
 import json
 from collections import OrderedDict
 from pathlib import Path
-from typing import Any, cast
+from typing import TYPE_CHECKING, cast
 
 from openai.types import CompletionUsage as OpenAICompletionUsage
 from openai.types.chat import (
@@ -49,6 +49,9 @@ from conatus.models.messages import (
     UserAIMessageContentImagePart,
     UserAIMessageContentTextPart,
 )
+
+if TYPE_CHECKING:
+    from conatus.utils.common_types import JSONType
 
 original_prompt = AIPrompt(
     messages=[
@@ -99,7 +102,7 @@ original_prompt = AIPrompt(
 THIS_FOLDER = Path(__file__).parent
 with (THIS_FOLDER / "openai_json_schema.json").open("r") as file:
     openai_json_schema = cast(
-        "list[dict[str, Any]]",  # pyright: ignore[reportExplicitAny]
+        "list[dict[str, JSONType]]",
         json.load(file),
     )
 
@@ -475,7 +478,9 @@ openai_prompt_with_system_and_dev_prompt = AIPrompt(
 )
 
 
-converted_openai_prompt_with_image: list[dict[str, Any]] = [  # pyright: ignore[reportExplicitAny]
+converted_openai_prompt_with_image: list[
+    dict[str, str | list[dict[str, str | dict[str, str]]]]
+] = [
     {
         "role": "developer",
         "content": "you should try to identify things in an image.",
@@ -527,7 +532,9 @@ openai_prompt_with_system_prompt = AIPrompt(
     ]
 )
 
-converted_openai_prompt_with_system_prompt: list[dict[str, Any]] = [  # pyright: ignore[reportExplicitAny]
+converted_openai_prompt_with_system_prompt: list[
+    dict[str, str | list[dict[str, str]]]
+] = [
     {
         "role": "system",
         "content": "you should try to identify things in an image.",
