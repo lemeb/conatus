@@ -88,7 +88,7 @@ class ActionTest2(TypedAction):  # type: ignore[type-arg] # pyright: ignore[repo
         return float(x)
 
 
-class ActionTest2Pandas(TypedAction):  # type: ignore[type-arg] # pyright: ignore[reportMissingTypeArgument]
+class ActionTest2Pandas(Action):
     """Test action class #2"""
 
     maybe_df: pd.DataFrame | None = None
@@ -151,7 +151,7 @@ def test_action_different_ways_of_executing() -> None:
 def test_action_changes_are_tracked() -> None:
     a, b = 2.0, 3.0
     act = ActionTest1(direct_execute=False)
-    _ = act(a, b)  # pyright: ignore[reportAny]
+    _ = act(a, b)
     assert act.counter == 1
     assert act._changes == {"counter": 1}
 
@@ -199,7 +199,7 @@ def test_changes_with_non_json_serializable() -> None:
     act = ActionTest2Pandas(direct_execute=False)
     assert act._recipe_retrievable is True
     df = pd.DataFrame({"a": [1, 2, 3], "b": [4, 5, 6]})
-    _ = act(df)  # pyright: ignore[reportUnknownVariableType]
+    _ = act(df)
     assert act._changes == {"maybe_df": df}
     assert act._recipe_retrievable is False
     assert act._reason_why_not_retrievable == "changes_not_json_serializable"

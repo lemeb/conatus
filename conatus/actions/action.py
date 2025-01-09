@@ -664,7 +664,7 @@ class Action(
     _changes: dict[str, ParamType]
     """Changes made to the action."""
 
-    _action_function: Callable[..., Any]
+    _action_function: Callable[..., ParamType]
     _function_info: FunctionInfo
     _pydantic_models: FunctionPydanticModels
 
@@ -856,11 +856,11 @@ class Action(
         ]
         return validate_params(params, args, kwargs)
 
-    def _action_function_wrapper(  # pyright: ignore[reportAny]
+    def _action_function_wrapper(
         self,
-        *args: Any,  # pyright: ignore[reportAny] # noqa: ANN401
-        **kwargs: Any,  # pyright: ignore[reportAny] # noqa: ANN401
-    ) -> Any:  # noqa: ANN401
+        *args: ParamType,
+        **kwargs: ParamType,
+    ) -> ParamType:
         """Wrapper for the action function.
 
         This wrapper is used to call the action function, and optionally
@@ -877,8 +877,8 @@ class Action(
             ActionParamValidationError: If the parameters are not valid.
         """
         input_args_for_pydantic = self._check_params(
-            *args,  # pyright: ignore[reportAny]
-            **kwargs,  # pyright: ignore[reportAny]
+            *args,
+            **kwargs,
         )
         try:
             _ = self._pydantic_models.input_model(  # pyright: ignore[reportAny]
@@ -891,38 +891,38 @@ class Action(
             msg += f"\n- Input arguments: {input_args_for_pydantic}"
             msg += f"\n- Errors: {e.errors()}"
             raise ActionParamValidationError(msg) from e
-        res = self._action_function(*args, **kwargs)  # pyright: ignore[reportAny]
-        return res  # pyright: ignore[reportAny] # noqa: RET504
+        return self._action_function(*args, **kwargs)
 
     @overload
     def __new__(
         cls,
-        *args: Any,  # noqa: ANN401 # pyright: ignore[reportAny]
+        *args: ParamType,
         direct_execute: Literal[False],
-        **kwargs: Any,  # noqa: ANN401 # pyright: ignore[reportAny]
+        **kwargs: ParamType,
     ) -> Self: ...
 
     @overload
-    def __new__(  # pyright: ignore[reportAny]
+    def __new__(  # type: ignore[misc]
         cls,
-        *args: Any,  # noqa: ANN401 # pyright: ignore[reportAny]
+        *args: ParamType,
         direct_execute: Literal[True],
-        **kwargs: Any,  # noqa: ANN401 # pyright: ignore[reportAny]
-    ) -> Any: ...  # noqa: ANN401
+        **kwargs: ParamType,
+    ) -> ParamType: ...
 
     @overload
-    def __new__(  # pyright: ignore[reportAny]
+    def __new__(  # type: ignore[misc]
         cls,
-        *args: Any,  # noqa: ANN401 # pyright: ignore[reportAny]
-        **kwargs: Any,  # noqa: ANN401 # pyright: ignore[reportAny]
-    ) -> Any: ...  # noqa: ANN401
+        *args: ParamType,
+        direct_execute: bool = True,
+        **kwargs: ParamType,
+    ) -> ParamType: ...
 
     def __new__(  # type: ignore[misc]
         cls,
-        *args: Any,  # pyright: ignore[reportAny]
+        *args: ParamType,
         direct_execute: bool = True,
-        **kwargs: Any,  # pyright: ignore[reportAny]
-    ) -> Any | Self:
+        **kwargs: ParamType,
+    ) -> ParamType | Self:
         """Create a new Action instance.
 
         This method is called when a new instance of an `Action` class is
@@ -945,10 +945,10 @@ class Action(
         instance = super().__new__(cls)
         instance.__init__(*args, **kwargs)  # type: ignore[misc]
         if direct_execute:
-            return cls._action_function_wrapper(instance, *args, **kwargs)  # pyright: ignore[reportAny]
-        return instance
+            return cls._action_function_wrapper(instance, *args, **kwargs)
+        return cast("Action", instance)
 
-    def __call__(self, *args: Any, **kwargs: Any) -> Any:  # noqa: ANN401 # pyright: ignore[reportAny]
+    def __call__(self, *args: ParamType, **kwargs: ParamType) -> ParamType:
         """Call the action function.
 
         This is a convenience method that allows you to call the action
@@ -961,7 +961,7 @@ class Action(
         Returns:
             The result of the action function.
         """
-        return type(self)._action_function_wrapper(self, *args, **kwargs)  # pyright: ignore[reportAny]
+        return type(self)._action_function_wrapper(self, *args, **kwargs)
 
     @override
     def __setattr__(self, name: str, value: ParamType) -> None:
@@ -988,7 +988,7 @@ class Action(
             self._changes[name] = value
         super().__setattr__(name, value)
 
-    def execute(self, *args: Any, **kwargs: Any) -> Any:  # noqa: ANN401 # pyright: ignore[reportAny]
+    def execute(self, *args: ParamType, **kwargs: ParamType) -> ParamType:
         """Explicit execution of the action function.
 
         This is useful if you've created an instance of an `Action` class with
@@ -1019,7 +1019,7 @@ class Action(
         Returns:
             The result of the action function.
         """
-        return self._action_function_wrapper(*args, **kwargs)  # pyright: ignore[reportAny]
+        return self._action_function_wrapper(*args, **kwargs)
 
     @property
     def name(self) -> str:
@@ -1203,7 +1203,7 @@ class TypedAction(Action, Generic[Ps, R]):
     strict_mode: bool
 
     @override
-    def _action_function_wrapper(
+    def _action_function_wrapper(  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride]
         self, *args: Ps.args, **kwargs: Ps.kwargs
     ) -> R:
         """Wrapper for the action function.
@@ -1288,7 +1288,7 @@ class TypedAction(Action, Generic[Ps, R]):
         return instance
 
     @override
-    def __call__(self, *args: Ps.args, **kwargs: Ps.kwargs) -> R:
+    def __call__(self, *args: Ps.args, **kwargs: Ps.kwargs) -> R:  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride]
         """Call the action function.
 
         This is a convenience method that allows you to call the action
@@ -1312,7 +1312,7 @@ class TypedAction(Action, Generic[Ps, R]):
     # CTUS-42
 
     @override
-    def execute(self, *args: Ps.args, **kwargs: Ps.kwargs) -> R:
+    def execute(self, *args: Ps.args, **kwargs: Ps.kwargs) -> R:  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride]
         """Explicit execution of the action function.
 
         This is useful if you've created an instance of an `Action` class with

@@ -484,7 +484,7 @@ def test_agent_non_recipe_action(caplog: pytest.LogCaptureFixture) -> None:
     """Test a non-recipe action is handled correctly."""
     offending_action = ActionTestPandas(direct_execute=False)
     df = pd.DataFrame({"a": [1, 2, 3], "b": [4, 5, 6]})
-    _ = offending_action(new_df=df)  # pyright: ignore[reportAny]
+    _ = offending_action(new_df=df)
 
     # Check that the warning is printed
     with caplog.at_level(logging.WARNING):
