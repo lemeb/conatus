@@ -94,7 +94,7 @@ type ReasonWhyNotRetrievable = Literal[
 ]
 
 
-def is_action_function(func: Callable[..., ParamType]) -> bool:
+def is_action_function(func: Callable[Ps, ParamType]) -> bool:
     """Internal function to check if a function is an action function.
 
     To be used in conjunction with [`@action_function`](
@@ -271,8 +271,8 @@ class ActionBlueprint(type):
     @staticmethod
     def identify_action_function(
         name: str,
-        namespace: dict[str, Any],
-    ) -> Callable[..., Any]:
+        namespace: dict[str, ParamType],
+    ) -> Callable[Ps, ParamType]:
         """Identify the action function in the class namespace.
 
         We use the `__is_action_function` attribute to identify the action
@@ -296,13 +296,15 @@ class ActionBlueprint(type):
             MultipleActionFunctionsError: If multiple action functions were
                 found in the class namespace.
         """
-        executable: Callable[..., Any] | None = None
+        executable: Callable[Ps, ParamType] | None = None
 
         for value in namespace.values():  # pyright: ignore[reportAny]
-            if is_action_function(value):  # pyright: ignore[reportAny]
-                if executable is not None:
-                    raise MultipleActionFunctionsError(name)
-                executable = value
+            if isinstance(value, Callable):
+                cast_value = cast(Callable[Ps, ParamType], value)
+                if is_action_function(cast_value):
+                    if executable is not None:
+                        raise MultipleActionFunctionsError(name)
+                    executable = cast_value
 
         if executable is None:
             raise ActionFunctionNotFoundError(name)
