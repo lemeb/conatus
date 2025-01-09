@@ -122,7 +122,13 @@ def is_action_function(func: Callable[Ps, ParamType]) -> bool:
     return hasattr(func, "__is_action_function")
 
 
-def mark_action_function(func: Callable[P, R]) -> Callable[P, R]:
+# We use this type variable to represent the type of the action function.
+# This is used in `action_function` and `Action.function` to signify
+# that they are passthrough functions.
+F = TypeVar("F")
+
+
+def mark_action_function(func: F) -> F:
     """Internal function to mark a method as an action function.
 
     Can be used in conjunction with [`is_action_function`](
@@ -144,7 +150,7 @@ def mark_action_function(func: Callable[P, R]) -> Callable[P, R]:
     Returns:
         The same function that was passed as an argument.
     """
-    func.__is_action_function = True  # type: ignore[attr-defined] # pyright: ignore[reportFunctionMemberAccess]
+    func.__is_action_function = True  # type: ignore[attr-defined] # pyright: ignore[reportAttributeAccessIssue]
     return func
 
 
@@ -155,22 +161,18 @@ def mark_action_function(func: Callable[P, R]) -> Callable[P, R]:
 
 
 @overload
-def action_function() -> Callable[[Callable[P, R]], Callable[P, R]]: ...
+def action_function() -> Callable[[F], F]: ...
 
 
 @overload
-def action_function(
-    func: None,
-) -> Callable[[Callable[P, R]], Callable[P, R]]: ...
+def action_function(func: None) -> Callable[[F], F]: ...
 
 
 @overload
-def action_function(func: Callable[P, R]) -> Callable[P, R]: ...
+def action_function(func: F) -> F: ...
 
 
-def action_function(
-    func: Callable[P, R] | None = None,
-) -> Callable[P, R] | Callable[[Callable[P, R]], Callable[P, R]]:
+def action_function(func: F | None = None) -> F | Callable[[F], F]:
     """Decorator to specify an action function within an `Action` subclass.
 
     This method is not meant to be called directly. This only adds a bit of
@@ -298,9 +300,9 @@ class ActionBlueprint(type):
         """
         executable: Callable[Ps, ParamType] | None = None
 
-        for value in namespace.values():  # pyright: ignore[reportAny]
-            if isinstance(value, Callable):
-                cast_value = cast(Callable[Ps, ParamType], value)
+        for value in namespace.values():
+            if isinstance(value, Callable):  # type: ignore[arg-type]
+                cast_value = cast("Callable[Ps, ParamType]", value)
                 if is_action_function(cast_value):
                     if executable is not None:
                         raise MultipleActionFunctionsError(name)
