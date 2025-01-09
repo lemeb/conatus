@@ -367,7 +367,7 @@ class ActionBlueprint(type):
         cls,
         name: str,
         bases: tuple[type, ...],
-        namespace: dict[str, Any],
+        namespace: dict[str, ParamType],
     ) -> type:
         """Create a new Action class or subclass.
 
@@ -383,14 +383,16 @@ class ActionBlueprint(type):
             New Action class
         """
         namespace["_origin_type"] = "subclass"
-        namespace["_origin_module"] = namespace.get("__module__") or ""
-        namespace["_origin_qualname"] = namespace.get("__qualname__") or ""
+        origin_module = str(namespace.get("__module__")) or ""
+        origin_qualname = str(namespace.get("__qualname__")) or ""
         recipe_retrievable, reason_why_not_retrievable = (
             cls.process_retrievability(
-                namespace["_origin_module"],
-                namespace["_origin_qualname"],
+                origin_module,
+                origin_qualname,
             )
         )
+        namespace["_origin_module"] = origin_module
+        namespace["_origin_qualname"] = origin_qualname
         namespace["_recipe_retrievable"] = recipe_retrievable
         namespace["_reason_why_not_retrievable"] = reason_why_not_retrievable
         namespace["_intercept_setattr"] = True
@@ -404,24 +406,26 @@ class ActionBlueprint(type):
         if has_af_already or inherits_action_function:
             return super().__new__(cls, name, bases, namespace)
 
-        func = cls.identify_action_function(name, namespace)
+        func = cls.identify_action_function(name, namespace)  # type: ignore[var-annotated]
         namespace["_action_function"] = func
         override_th_raw = namespace.get("override_type_hint_for_llm")
         override_th = isinstance(override_th_raw, bool) and override_th_raw
         # Normally, this should defer to None if desc == ""
-        desc: str | None = namespace.get("desc") or None
+        desc: str | None = (
+            str(raw_desc) if (raw_desc := namespace.get("desc")) else None
+        )
         function_info = extract_function_info(
             func,
             is_action_function=True,
             override_type_hint_for_llm=override_th,
             desc=desc,
         )
-        namespace["_function_info"] = function_info
         action_name = cast("str", namespace.get("name", _to_snake_case(name)))
         if not namespace.get("_privileged"):
             check_name_is_not_reserved(action_name, kind="action")
         namespace["_name"] = action_name
-        namespace["_function_info"].fn_name = action_name
+        function_info.fn_name = action_name
+        namespace["_function_info"] = function_info
         namespace["always_available"], namespace["discriminator_keys"] = (
             determine_always_available(function_info)
         )
@@ -436,7 +440,8 @@ class ActionBlueprint(type):
             except OpenAIStrictCastError as e:
                 logger.debug(e)
                 logger.warning(
-                    f"{func.__name__} cannot be represented in "
+                    f"{getattr(func, '__name__', '<no name found>')}"
+                    " cannot be represented in "
                     "OpenAI's strict mode, so it will be passed to OpenAI "
                     "in non-strict mode. For more information, set the "
                     "`strict_mode` keyword to `True` and read the errors."
