@@ -43,3 +43,5 @@
 "conatus/agents/agent.py" = ["PLC2701"]
 # Fine to use __radd__
 "tests/test_models.py" = ["PLC2801"]
+# Fine to have a wrapper async function
+"conatus/models/mocks/open_ai.py" = ["RUF029"]

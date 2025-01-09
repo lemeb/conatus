@@ -2,7 +2,6 @@
 # pyright: reportIncompatibleVariableOverride=false
 
 import asyncio
-import time
 from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Literal, TypedDict, override
@@ -25,18 +24,11 @@ from openai.types.chat import (
     ChatCompletionToolParam,
     ChatCompletionUserMessageParam,
 )
-from openai.types.chat.chat_completion import Choice
 from openai.types.chat.chat_completion_chunk import (
     ChatCompletionChunk,
     ChoiceDelta,
 )
 from openai.types.chat.chat_completion_content_part_image_param import ImageURL
-from openai.types.chat.chat_completion_message_tool_call import (
-    ChatCompletionMessageToolCall,
-)
-from openai.types.chat.chat_completion_message_tool_call import (
-    Function as FunctionDuringModelResponse,
-)
 from openai.types.chat.chat_completion_message_tool_call_param import Function
 
 from conatus.actions.json_schema import generate_openai_json_schema
@@ -64,6 +56,7 @@ from conatus.models.messages import (
     UserAIMessageContentImagePart,
     UserAIMessageContentTextPart,
 )
+from conatus.models.mocks.open_ai import MockChatCompletion, mock_stream
 from conatus.utils.logger import logger
 
 if TYPE_CHECKING:
@@ -360,16 +353,20 @@ class OpenAIModel(
         config, messages, tools = self.prepare_call_args(prompt, config)
         printing_mixin = printing_mixin_cls(config=config, prompt=prompt)
         printing_mixin.print_before_sending()
-        response_stream = await self.client.chat.completions.create(
-            messages=messages,
-            model=config.model_name,
-            tools=tools or NOT_GIVEN,
-            stream=True,
-            stream_options={"include_usage": True},
-            **config.to_kwargs(
-                specification=OpenAIModelConfigTD,
-                not_given_sentinel=NOT_GIVEN,
-            ),
+        response_stream = await (
+            self.client.chat.completions.create(
+                messages=messages,
+                model=config.model_name,
+                tools=tools or NOT_GIVEN,
+                stream=True,
+                stream_options={"include_usage": True},
+                **config.to_kwargs(
+                    specification=OpenAIModelConfigTD,
+                    not_given_sentinel=NOT_GIVEN,
+                ),
+            )
+            if not config.use_mock
+            else mock_stream(0.001)
         )
         ai_response = IncompleteAIResponse(messages_sent=prompt.messages)
         async for chunk in response_stream:
@@ -725,48 +722,4 @@ class OpenAIModel(
             content=all_content_parts,
             refusal=raw_assistant_message.refusal,
             role="assistant",
-        )
-
-
-class MockChatCompletion(ChatCompletion):
-    """Mock OpenAI chat completion."""
-
-    choices: list[Choice]
-
-    def __init__(self, content: str) -> None:
-        """Initialize the mock chat completion.
-
-        Args:
-            content: The content of the mock chat completion.
-        """
-        unix_timestamp = int(time.time())
-        choices = [
-            Choice(
-                finish_reason="stop",
-                index=0,
-                message=ChatCompletionMessage(
-                    content=content,
-                    role="assistant",
-                    tool_calls=[
-                        ChatCompletionMessageToolCall(
-                            id="mock_tool_call_id",
-                            function=FunctionDuringModelResponse(
-                                name="mock_function_name",
-                                arguments="mock_arguments",
-                            ),
-                            type="function",
-                        )
-                    ],
-                ),
-            )
-        ]
-        super().__init__(
-            choices=choices,
-            id="mock_id",
-            model="mock_model",
-            object="chat.completion",
-            created=unix_timestamp,
-            usage=OpenAICompletionUsage(
-                prompt_tokens=101, completion_tokens=102, total_tokens=203
-            ),
         )
