@@ -16,7 +16,6 @@ from conatus.agents.task import AgentTask
 from conatus.models.messages import AIPrompt, AIResponse
 from conatus.models.open_ai import OpenAIModel
 from conatus.utils.common_types import (
-    ArbitraryBaseModel,
     JSONType,
 )
 from conatus.utils.errors import NoAvailableActionsError
@@ -28,7 +27,7 @@ Format: [(tool_name, {arg_name: arg_value})]
 """
 
 
-class AIInterface(ArbitraryBaseModel):
+class AIInterface:
     """The interface between the agent runtime and LLMs."""
 
     available_actions: list[Action]
@@ -115,14 +114,11 @@ class AIInterface(ArbitraryBaseModel):
         )
 
         prompt = AIPrompt()
-        data = {
-            "available_actions": available_actions,
-            "formatted_compatibility_matrix": formatted_compatibility_matrix,
-            "openai_schemas": openai_schemas,
-            "prompt": prompt,
-            "model": model,
-        }
-        super().__init__(**data)
+        self.available_actions = available_actions
+        self.formatted_compatibility_matrix = formatted_compatibility_matrix
+        self.openai_schemas = openai_schemas
+        self.prompt = prompt
+        self.model = model
 
     @property
     def openai_schema_dump(self) -> str:
