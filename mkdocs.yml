@@ -132,9 +132,10 @@ nav:
   - Preloaded Recipe Writers: api/preloaded_recipewriters.md
   - Models:
     - Configuration: api/models/config.md
-    - Base AI Model: api/models/base.md
-    - AI Messages: api/models/messages.md
     - OpenAI: api/models/openai.md
+    - Internals (for developers):
+      - Base AI Model: api/models/base.md
+      - AI Messages: api/models/messages.md
   - Internal utilities:
     - Common types: api/internal/common_types.md
 - Internals:
