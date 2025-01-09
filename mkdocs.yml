@@ -76,6 +76,7 @@ nav:
   - Agent Routine Language (ARL): a_tour/arl.md
   - Recipe Auto Write (RAW): a_tour/raw.md
 - Concepts and Deep-Dives:
+  - Overview: explanation/overview.md
   - 'ARL: Actions': explanation/action.md
   - Browser: explanation/browser.md
   - Inputs, Logs, and Outputs: explanation/io.md
