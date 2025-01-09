@@ -16,11 +16,21 @@ from conatus.models.messages import (
     AIToolCall,
     AIToolSpecification,
     AssistantAIMessage,
+    AssistantAIMessageContentRefusalPart,
     AssistantAIMessageContentTextPart,
     AssistantAIMessageContentToolCallPart,
     CompletionUsage,
     DeveloperAIMessage,
+    IncompleteAIResponse,
+    IncompleteAIToolCall,
+    IncompleteAssistantAIMessage,
+    IncompleteAssistantAIMessageContentRefusalPart,
+    IncompleteAssistantAIMessageContentTextPart,
+    IncompleteAssistantAIMessageContentToolCallPart,
     UserAIMessage,
+)
+from conatus.models.messages import (
+    _merge_str_none_args as merge_str_none,
 )
 from conatus.models.open_ai import (
     OpenAIModel,
@@ -512,3 +522,307 @@ def test_completion_usage_add() -> None:
     )
     assert usage1 + None == usage1
     assert None + usage1 == usage1
+
+
+def test_incomplete_tool_call_add() -> None:
+    """Test the IncompleteAIToolCall add."""
+    tool_call0 = IncompleteAIToolCall(
+        index=0, name="fn_na", returned_arguments=None
+    )
+    tool_call1 = IncompleteAIToolCall(
+        index=1, name="fn_na", returned_arguments="args"
+    )
+    tool_call2 = IncompleteAIToolCall(
+        index=0, name="me", returned_arguments="{arg:"
+    )
+
+    # Check that the addition works properly if the index is the same
+    assert tool_call0 + tool_call2 == IncompleteAIToolCall(
+        index=0, name="fn_name", returned_arguments="{arg:"
+    )
+
+    # Check that the calculation fails silently if the index is different
+    assert tool_call0 + tool_call1 == IncompleteAIToolCall(
+        index=0, name="fn_nafn_na", returned_arguments="args"
+    )
+
+    assert tool_call0 + None == tool_call0
+    assert None + tool_call0 == tool_call0
+
+
+def test_incomplete_assistant_ai_message_content_text_part_add() -> None:
+    """Test the IncompleteAssistantAIMessageContentTextPart add."""
+    text_part0 = IncompleteAssistantAIMessageContentTextPart(text="hello")
+    text_part1 = IncompleteAssistantAIMessageContentTextPart(text="world")
+    text_part2 = IncompleteAssistantAIMessageContentTextPart(text="!")
+    test_part3 = IncompleteAssistantAIMessageContentTextPart(text=None)
+    assert (
+        text_part0 + text_part1 + text_part2 + test_part3
+        == IncompleteAssistantAIMessageContentTextPart(text="helloworld!")
+    )
+    assert (
+        text_part0 + text_part1 + test_part3 + text_part2
+        == IncompleteAssistantAIMessageContentTextPart(text="helloworld!")
+    )
+    assert text_part0 + None == text_part0
+    assert None + text_part0 == text_part0
+    assert test_part3 + None == test_part3
+    assert None + test_part3 == test_part3
+
+
+def test_incomplete_assistant_ai_message_content_tool_call_part_add() -> None:
+    """Test the IncompleteAssistantAIMessageContentToolCallPart add."""
+    tool_call0 = IncompleteAIToolCall(
+        index=0, name="fn_na", returned_arguments=None
+    )
+    tool_call1 = IncompleteAIToolCall(
+        index=1, name="fn_na", returned_arguments="args"
+    )
+    tool_call2 = IncompleteAIToolCall(
+        index=0, name="me", returned_arguments="{arg:"
+    )
+    content_part0 = IncompleteAssistantAIMessageContentToolCallPart(
+        tool_call=tool_call0
+    )
+    content_part1 = IncompleteAssistantAIMessageContentToolCallPart(
+        tool_call=tool_call1
+    )
+    content_part2 = IncompleteAssistantAIMessageContentToolCallPart(
+        tool_call=tool_call2
+    )
+    assert (
+        content_part0 + content_part2
+        == IncompleteAssistantAIMessageContentToolCallPart(
+            tool_call=IncompleteAIToolCall(
+                index=0, name="fn_name", returned_arguments="{arg:"
+            )
+        )
+    )
+    assert (
+        content_part0 + content_part1
+        == IncompleteAssistantAIMessageContentToolCallPart(
+            tool_call=IncompleteAIToolCall(
+                index=0, name="fn_nafn_na", returned_arguments="args"
+            )
+        )
+    )
+    assert content_part0 + None == content_part0
+    assert None + content_part0 == content_part0
+
+
+def test_incomplete_assistant_ai_message_content_refusal_part_add() -> None:
+    """Test the IncompleteAssistantAIMessageContentRefusalPart add."""
+    refusal0 = IncompleteAssistantAIMessageContentRefusalPart(
+        refusal="i respectfully decline"
+    )
+    refusal1 = IncompleteAssistantAIMessageContentRefusalPart(
+        refusal=" to answer that question"
+    )
+    assert (
+        refusal0 + refusal1
+        == IncompleteAssistantAIMessageContentRefusalPart(
+            refusal="i respectfully decline to answer that question"
+        )
+    )
+    assert refusal0.complete() == AssistantAIMessageContentRefusalPart(
+        refusal="i respectfully decline"
+    )
+    assert refusal0 + None == refusal0
+    assert None + refusal0 == refusal0
+
+
+def test_openai_model_simple_call_with_mock_stream(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Test the OpenAI model simple call with mock."""
+    model = OpenAIModel(config={"use_mock": True, "stdout_mode": "preview"})
+    prompt = AIPrompt.easy_init(user_prompt="blah")
+    _ = model.call_stream(prompt)
+    records = capsys.readouterr()
+    assert "\x1b[90mWaiting for response from gpt-4o...\x1b[0m" in records.out
+    assert "\x1b[0A\x1b[0A\x1b[0A" in records.out
+
+
+def test_openai_model_simple_call_with_mock_stream_silent(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Test the OpenAI model simple call with mock."""
+    model = OpenAIModel(config={"use_mock": True, "stdout_mode": "silent"})
+    prompt = AIPrompt.easy_init(user_prompt="blah")
+    _ = model.call_stream(prompt)
+    records = capsys.readouterr()
+    assert not records.out
+
+
+def test_openai_model_simple_call_with_mock_stream_normal(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Test the OpenAI model simple call with mock."""
+    model = OpenAIModel(config={"use_mock": True, "stdout_mode": "normal"})
+    prompt = AIPrompt.easy_init(user_prompt="blah")
+    _ = model.call_stream(prompt)
+    records = capsys.readouterr()
+    assert (
+        "The AI is responding, hang tight... (We have received 1 chunks so far)"
+        in records.out
+    )
+
+
+def test_merge_str_none() -> None:
+    """Test the merge_str_none method."""
+    assert merge_str_none("hello", None) == "hello"
+    assert merge_str_none(None, "world") == "world"
+    assert merge_str_none(None, None) is None
+    assert merge_str_none("hello", "world") == "helloworld"
+
+
+def test_tool_calls_content_parts_jproperty() -> None:
+    assert (
+        mock_response_with_tool_calls.message_received.tool_call_content_parts
+        == [
+            AssistantAIMessageContentToolCallPart(
+                tool_call=AIToolCall(
+                    id="call_6THSvZcCSAARZePbVIrlQ9AK",
+                    name="html_find_all",
+                    returned_arguments=(
+                        '{"html": "<<var:test_var0>>", "class_": null, '
+                        '"href": null, "id": null, "tag": null, '
+                        '"attrs_pairs": null, "treat_as_regex": null}'
+                    ),
+                    type="function",
+                )
+            ),
+            AssistantAIMessageContentToolCallPart(
+                tool_call=AIToolCall(
+                    id="call_qigYJtcqBiHyC310wf1lSzIe",
+                    name="get_attributes_from_list",
+                    returned_arguments=(
+                        '{"elements": "<<var:test_var0>>", "attr": ' '"href"}'
+                    ),
+                    type="function",
+                )
+            ),
+            AssistantAIMessageContentToolCallPart(
+                tool_call=AIToolCall(
+                    id="call_ZsJfWpQzWCqZs78muB6lDw6I",
+                    name="html_view_slice",
+                    returned_arguments=(
+                        '{"elements": "<<var:test_var0>>", "start": 0, '
+                        '"end": 10}'
+                    ),
+                    type="function",
+                )
+            ),
+            AssistantAIMessageContentToolCallPart(
+                tool_call=AIToolCall(
+                    id="call_Tdy3Mjh1esgGkYXQG2cuUOp9",
+                    name="html_full_view",
+                    returned_arguments=(
+                        '{"elements": "<<var:test_var0>>", ' '"nth_element": 0}'
+                    ),
+                    type="function",
+                )
+            ),
+            AssistantAIMessageContentToolCallPart(
+                tool_call=AIToolCall(
+                    id="call_sHSt8LPfSH8si9Sd0jNYM1St",
+                    name="terminate_",
+                    returned_arguments=(
+                        '{"output_str_0": '
+                        '"Test termination with sample '
+                        'output."}'
+                    ),
+                    type="function",
+                )
+            ),
+        ]
+    )
+
+
+def test_all_text_property() -> None:
+    assert (
+        mock_response_no_tool_calls_after_processing.message_received.all_text
+        == "The sum of 2222 and 3828 is 6050."
+    )
+
+
+def test_add_incomplete_assistant_ai_message() -> None:
+    tool_calls_assistant_msg = (
+        OpenAIModel._openai_assistant_message_to_assistant_ai_message(
+            openai_mock_response_with_tool_calls.choices[0].message
+        )
+    )
+    assert tool_calls_assistant_msg + None == tool_calls_assistant_msg
+    assert None + tool_calls_assistant_msg == tool_calls_assistant_msg
+    assert tool_calls_assistant_msg.all_text is None
+
+    tool_calls_assistant_msg.content.extend(
+        [
+            IncompleteAssistantAIMessageContentTextPart(text=None),
+        ]
+    )
+    assert tool_calls_assistant_msg.all_text is None
+
+    tool_calls_assistant_msg.content.extend(
+        [
+            IncompleteAssistantAIMessageContentTextPart(text="something"),
+        ]
+    )
+    assert tool_calls_assistant_msg.all_text == "something"
+
+    tool_calls_assistant_msg.content.extend(
+        [
+            IncompleteAssistantAIMessageContentTextPart(text=None),
+            IncompleteAssistantAIMessageContentTextPart(text="beautiful"),
+        ]
+    )
+    assert tool_calls_assistant_msg.all_text == "somethingbeautiful"
+
+
+def test_add_incomplete_ai_response() -> None:
+    tool_calls_assistant_msg = (
+        OpenAIModel._openai_assistant_message_to_assistant_ai_message(
+            openai_mock_response_with_tool_calls.choices[0].message
+        )
+    )
+    response = IncompleteAIResponse(
+        message_received=tool_calls_assistant_msg,
+    )
+    response2 = IncompleteAIResponse(
+        message_received=IncompleteAssistantAIMessage(),
+    )
+
+    assert response + None == response
+    assert None + response == response
+    assert response + response2 == response
+    assert response2 + response == response
+
+
+def test_tool_calls_property() -> None:
+    assert mock_response_with_tool_calls.tool_calls == [
+        (
+            "html_find_all",
+            {
+                "attrs_pairs": None,
+                "class_": None,
+                "href": None,
+                "html": "<<var:test_var0>>",
+                "id": None,
+                "tag": None,
+                "treat_as_regex": None,
+            },
+        ),
+        (
+            "get_attributes_from_list",
+            {"attr": "href", "elements": "<<var:test_var0>>"},
+        ),
+        (
+            "html_view_slice",
+            {"elements": "<<var:test_var0>>", "end": 10, "start": 0},
+        ),
+        ("html_full_view", {"elements": "<<var:test_var0>>", "nth_element": 0}),
+        (
+            "terminate_",
+            {"output_str_0": "Test termination with sample output."},
+        ),
+    ]
