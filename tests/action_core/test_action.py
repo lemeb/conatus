@@ -499,4 +499,4 @@ def test_typeify_simple_callable() -> None:
         TypeError,
         match="The function cannot be a top-level function",
     ):
-        _ = typeify(my_fn2)  # pyright: ignore[reportArgumentType]
+        _ = typeify(my_fn2)  # type: ignore[type-var] # pyright: ignore[reportArgumentType]

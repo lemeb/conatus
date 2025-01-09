@@ -7,7 +7,6 @@ This test checks:
 * Code blocks in the members of every class in the Python files. (For now,
 the classes need to be passed manually, but I think I can automate this.)
 """
-
 # TODO(lemeb): Refactor to a more comprehensive module
 # CTUS-26
 
@@ -19,7 +18,6 @@ import sys
 import types
 from importlib import util
 from pathlib import Path
-from typing import Any
 
 import pytest
 from mktestdocs import (  # pyright: ignore[reportMissingTypeStubs]
@@ -139,7 +137,7 @@ def docstrings_to_codeblocks(
         docstring_no_first_line = docstring.split("\n", 1)
         if len(docstring_no_first_line) == 1:
             continue
-        codeblocks = grab_code_blocks(docstring_no_first_line[1])
+        codeblocks: list[str] = grab_code_blocks(docstring_no_first_line[1])
         if len(codeblocks) > 0:
             codeblocks_with_path.append((codeblocks, path))
     return codeblocks_with_path
@@ -196,7 +194,12 @@ def import_module_from_file(filepath: Path) -> types.ModuleType:
     return module
 
 
-def get_codeblock_members() -> list[tuple[list[str], type]]:  # noqa: C901
+type MemberType = (
+    types.MethodType | types.FunctionType | Action | type | property
+)
+
+
+def get_codeblock_members() -> list[tuple[list[str], MemberType]]:  # noqa: C901
     """
     Grabs the docstrings of any methods of any classes that are passed in.
     Overrides mktestdocs
@@ -208,7 +211,7 @@ def get_codeblock_members() -> list[tuple[list[str], type]]:  # noqa: C901
         A list of tuples of (codeblocks, members)
     """
     docstrings: list[str] = []
-    validated_members: list[Any] = []  # pyright: ignore[reportExplicitAny]
+    validated_members: list[MemberType] = []
     # Get all classes defined in all_python_files
     all_classes: list[tuple[ast.ClassDef, Path]] = []
     all_methods: list[tuple[ast.FunctionDef, Path]] = []
@@ -280,9 +283,9 @@ for _, member in member_codeblocks:
     if isinstance(member, property):
         fget = member.fget
         assert fget is not None, "Property has no getter."
-        str_for_members.append(f"{fget.__qualname__}")
+        str_for_members.append(f"{getattr(fget, '__qualname__', 'fget')}")
     else:
-        str_for_members.append(member.__qualname__)
+        str_for_members.append(str(getattr(member, "__qualname__", "member")))
 
 
 # Note the use of `__qualname__`, makes for pretty output

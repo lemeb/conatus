@@ -27,7 +27,7 @@ from openai.types.completion_usage import (
 )
 
 
-class MockChatCompletion(ChatCompletion):  # type: ignore[no-any-decorated, no-any-explicit]
+class MockChatCompletion(ChatCompletion):
     """Mock OpenAI chat completion."""
 
     choices: list[Choice]

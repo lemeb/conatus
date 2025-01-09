@@ -20,7 +20,7 @@ def runs_test_other_folder() -> Path:
 def test_create_file_writer_instance() -> None:
     """Test creating a file writer instance."""
     writer = FileWriter()
-    assert writer
+    assert writer is not None
     assert writer.run_id
     assert writer.base_folder == Path.cwd() / "runs"
     assert writer.run_folder == writer.base_folder / writer.run_id
@@ -31,7 +31,7 @@ def test_create_file_writer_instance() -> None:
 def test_create_file_writer_instance_with_base_folder() -> None:
     """Test creating a file writer instance with a base folder."""
     writer = FileWriter(base_folder=runs_base_folder)
-    assert writer
+    assert writer is not None
     assert writer.run_id
     assert writer.base_folder == runs_base_folder
     assert writer.run_folder == runs_base_folder / writer.run_id
@@ -46,7 +46,7 @@ def test_create_file_writer_instance_with_log_folder(
     base folder.
     """
     writer = FileWriter(log_folder=runs_test_other_folder)
-    assert writer
+    assert writer is not None
     assert writer.run_id
     assert writer.base_folder == Path.cwd() / "runs"
     assert writer.run_folder == writer.base_folder / writer.run_id

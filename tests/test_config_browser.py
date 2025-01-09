@@ -15,12 +15,18 @@ import logging
 from itertools import starmap
 from pathlib import Path
 from types import GenericAlias
-from typing import Any, TypedDict, get_args
+from typing import TypedDict, cast, get_args
 
 import pytest
 from pydantic import BaseModel, ValidationError
 
-from conatus.utils.browser.config import DEFAULT_SCALE_F, BrowserConfig
+from conatus.actions.utils.type_hint_handling import ParamType
+from conatus.utils.browser.config import (
+    DEFAULT_SCALE_F,
+    BrowserConfig,
+    BrowserConfigDict,
+    BrowserContextConfigDict,
+)
 from conatus.utils.browser.context import (
     DEFAULT_USER_AGENT,
     DEFAULT_VIEWPORT_OBJ,
@@ -124,25 +130,32 @@ def browser_config_wrong_type_in_list(
 
 
 def test_config_browser_deserialization(
-    browser_config_dict: dict[str, Any],  # pyright: ignore[ reportExplicitAny]
+    browser_config_dict: BrowserConfigDict,
 ) -> None:
     cfg = BrowserConfig(browser_config_dict)
     assert cfg.headless == browser_config_dict["headless"]
     assert (
         cfg.context.initial_viewport
-        == browser_config_dict["context"]["initial_viewport"]
+        == cast("BrowserContextConfigDict", browser_config_dict["context"])[
+            "initial_viewport"
+        ]
     )
     assert (
         cfg.context.device_scale_factor
-        == browser_config_dict["context"]["device_scale_factor"]
+        == cast("BrowserContextConfigDict", browser_config_dict["context"])[
+            "device_scale_factor"
+        ]
     )
     assert (
-        cfg.context.device_type == browser_config_dict["context"]["device_type"]
+        cfg.context.device_type
+        == cast("BrowserContextConfigDict", browser_config_dict["context"])[
+            "device_type"
+        ]
     )
 
 
 def check_recursively(
-    d: dict[str, Any],  # pyright: ignore[reportExplicitAny]
+    d: dict[str, ParamType],
     model: type[BaseModel],
 ) -> tuple[bool, str]:
     res, s = True, ""
@@ -151,26 +164,29 @@ def check_recursively(
     if dict_keys != model_keys:
         s += f"Mismatched keys: {dict_keys} != {model_keys}"
         return (False, s)
-    for k, v in d.items():  # pyright: ignore[reportAny]
+    for k, v in d.items():
         typ = model.__annotations__[k]  # pyright: ignore[reportAny]
         if isinstance(v, dict):
-            res_, s_ = check_recursively(v, typ)  # pyright:ignore[reportUnknownArgumentType, reportAny]
+            res_, s_ = check_recursively(
+                cast("dict[str, ParamType]", v), cast("type[BaseModel]", typ)
+            )
             res &= res_
             s += s_
-        elif isinstance(typ, GenericAlias) or typ == list | tuple:  # pyright: ignore[reportMissingTypeArgument]
+        elif isinstance(typ, GenericAlias) or typ is list or typ is tuple:
             type_args = get_args(typ)
             if not isinstance(v, list | tuple):
                 return (False, s + f"Not a list {k}: {v} != {typ}")
-            if len(v) == len(type_args):  # pyright: ignore[reportUnknownArgumentType]
+            v = cast("list[ParamType] | tuple[ParamType, ...]", v)
+            if len(v) == len(type_args):
                 is_compatible = all(
-                    starmap(isinstance, zip(v, type_args, strict=True))  # pyright: ignore[reportUnknownArgumentType]
+                    starmap(isinstance, zip(v, type_args, strict=True))
                 )
                 if not is_compatible:
                     return (False, s + f"Wrong type in list {k}: {v} != {typ}")
             else:
                 return False, s + f"Length mismatch for key {k}"
         elif not isinstance(v, typ):
-            return (False, (s + f"Mismatched value for {k}: {v} " f"!= {typ}"))
+            return (False, (s + f"Mismatched value for {k}: {v} != {typ}"))
     return res & True, s
 
 

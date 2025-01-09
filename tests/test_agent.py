@@ -50,7 +50,7 @@ def test_agent_fails_without_openai_key(html_document: HTML) -> None:
     # unset the OPENAI_API_KEY environment variable
 
     os.environ["ALWAYS_USE_MOCK"] = "false"
-    _ = os.environ.pop("OPENAI_API_KEY", None)
+    _ = str(os.environ.pop("OPENAI_API_KEY", "none"))
     with pytest.raises(OpenAIAPIKeyMissingError):
         _ = StrictlyTypedAgent(
             task="Get all the links from the page",

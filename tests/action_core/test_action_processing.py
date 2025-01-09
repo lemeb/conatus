@@ -5,7 +5,7 @@ import importlib
 from collections import OrderedDict
 from collections.abc import Callable
 from inspect import signature
-from typing import Any
+from typing import TYPE_CHECKING, Any, cast
 
 import pytest
 
@@ -87,6 +87,9 @@ from tests.fixtures.raw_functions import (
     validation_variadic_generic_function,
     variadic_generic_function,
 )
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 test_cases = [
     (empty_fn, validation_empty_fn),
@@ -276,7 +279,7 @@ def test_function_validation(
         FunctionInfoFromSignature | FunctionInfoFromDocstring | FunctionInfo,
     ],
 ) -> None:
-    remove_self = getattr(func, "__is_action_function", False)
+    remove_self = bool(getattr(func, "__is_action_function", False))
     val0, att0 = (
         validation_dict["function_info_from_sig"],
         info_from_signature(signature(func), remove_self=remove_self),
@@ -333,7 +336,7 @@ def test_make_action_from_func(func: Callable[..., ParamType]) -> None:
         if "." in a._origin_qualname:
             qual_names = a._origin_qualname.split(".")
             for q in qual_names[:-1]:
-                module = getattr(module, q)  # pyright: ignore[reportAny]
+                module = cast("ModuleType", getattr(module, q))
             name = qual_names[-1]
         else:
             name = a._origin_qualname
