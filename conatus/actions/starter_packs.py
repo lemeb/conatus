@@ -1,6 +1,6 @@
 """Module defining starter packs of actions."""
 
-from typing import Self, cast
+from typing import Self, cast, override
 
 from conatus._types import FunctionType
 from conatus.actions.action import Action, ActionBlueprint, convert_to_action
@@ -55,8 +55,11 @@ class ActionStarterPack:
     with the [`actions`
     ][conatus.actions.starter_packs.ActionStarterPack.actions] property.
 
-    You can also use the `+` and `-` operators to add and remove actions from
-    the starter pack.
+    You can also use:
+
+    - the `+` and `-` operators to add and remove actions from
+      the starter pack.
+    - the `len` function to get the number of actions in the starter pack.
     """
 
     def __init__(
@@ -278,6 +281,22 @@ class ActionStarterPack:
             The starter pack with the action removed.
         """
         return self.__sub__(other)
+
+    def __len__(self) -> int:
+        """The number of actions in the starter pack."""
+        return len(self._actions)
+
+    @override
+    def __eq__(self, other: object) -> bool:
+        """Check if two starter packs are equal."""
+        if not isinstance(other, ActionStarterPack):
+            return False
+        return self._actions == other._actions
+
+    @override
+    def __hash__(self) -> int:
+        """Hash the starter pack."""
+        return hash(tuple(self._actions))
 
 
 browsing_actions = ActionStarterPack(
