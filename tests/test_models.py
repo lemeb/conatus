@@ -646,6 +646,18 @@ def test_openai_model_simple_call_with_mock_stream(
     assert "\x1b[0A\x1b[0A\x1b[0A" in records.out
 
 
+def test_openai_model_simple_call_with_mock_stream_and_no_model_name(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    model = OpenAIModel(config={"use_mock": True, "stdout_mode": "preview"})
+    model.config.model_name = None  # type: ignore[assignment] # pyright: ignore[reportAttributeAccessIssue]
+    prompt = AIPrompt.easy_init(user_prompt="blah")
+    _ = model.call_stream(prompt)
+    records = capsys.readouterr()
+    assert "\x1b[90mWaiting for response from model...\x1b[0m" in records.out
+    assert "\x1b[0A\x1b[0A\x1b[0A" in records.out
+
+
 def test_openai_model_simple_call_with_mock_stream_silent(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
