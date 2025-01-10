@@ -123,6 +123,14 @@ def test_agent_add_instruction(simplest_agent: Agent) -> None:
         "arg0": "10",
         "arg1": '"hello"',
     }
+
+
+def test_agent_add_instruction_with_bool_args_and_print_as_python_call(
+    simplest_agent: Agent,
+) -> None:
+    agent = simplest_agent
+    _ = agent._initialize_run()
+    agent.last_run.increment_step()
     agent.state.add_instruction(
         action_name="another_callable_with_bool_args",
         params={
@@ -135,10 +143,10 @@ def test_agent_add_instruction(simplest_agent: Agent) -> None:
         ],
     )
     assert (
-        agent.state.steps[1].instructions[1].action_name
+        agent.state.steps[1].instructions[0].action_name
         == "another_callable_with_bool_args"
     )
-    assert agent.state.steps[1].instructions[1].arguments == {
+    assert agent.state.steps[1].instructions[0].arguments == {
         "arg0": "True",
         "arg1": "False",
     }
@@ -148,7 +156,63 @@ def test_agent_add_instruction(simplest_agent: Agent) -> None:
         "# Import the variables\n"
         "_ = import()\n"
         "# Step 1\n"
-        'result0: int, result1: str = simple_callable(arg0=10, arg1="hello")\n'
         "result0: int, result1: str = another_callable_with_bool_args("
         "arg0=True, arg1=False)"
+    )
+
+
+def test_agent_no_instructions(simplest_agent: Agent) -> None:
+    agent = simplest_agent
+    _ = agent._initialize_run()
+    assert agent.state.last_step == AgentStateStep(
+        instructions=[
+            AgentInstruction(action_name="import", arguments={}, results=[])
+        ],
+        step_number=0,
+    )
+    agent.last_run.increment_step()
+    assert agent.state.last_step == AgentStateStep(
+        instructions=[],
+        step_number=1,
+    )
+
+
+def test_agent_add_instruction_and_get_last_step(simplest_agent: Agent) -> None:
+    agent = simplest_agent
+    _ = agent._initialize_run()
+    agent.last_run.increment_step()
+    agent.state.add_instruction(
+        action_name="simple_callable",
+        params={"arg0": "10", "arg1": '"hello"'},
+        rets=[("result0", "int"), ("result1", "str")],
+    )
+    agent.state.add_instruction(
+        action_name="more_complex_callable",
+        params={"my_arg": "1000", "my_other_arg": '"hello!!"'},
+        rets=[("int_0", "int"), ("str_1", "str")],
+    )
+    assert agent.state.last_step == AgentStateStep(
+        instructions=[
+            AgentInstruction(
+                action_name="simple_callable",
+                arguments={"arg0": "10", "arg1": '"hello"'},
+                results=[("result0", "int"), ("result1", "str")],
+            ),
+            AgentInstruction(
+                action_name="more_complex_callable",
+                arguments={"my_arg": "1000", "my_other_arg": '"hello!!"'},
+                results=[("int_0", "int"), ("str_1", "str")],
+            ),
+        ],
+        step_number=1,
+    )
+    assert agent.state.print_steps_as_python_call() == (
+        "# Step 0\n"
+        "# Import the variables\n"
+        "_ = import()\n"
+        "# Step 1\n"
+        "result0: int, result1: str = simple_callable("
+        'arg0=10, arg1="hello")\n'
+        "int_0: int, str_1: str = more_complex_callable("
+        'my_arg=1000, my_other_arg="hello!!")'
     )
