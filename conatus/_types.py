@@ -52,9 +52,10 @@ class NotGiven:
 
 V = TypeVar("V")
 
-if sys.version_info >= (3, 12):
+# For now, we do our testing on Python 3.12+, so we can skip the branch
+if sys.version_info >= (3, 12):  # pragma: no branch
     type OptionalArg[V] = V | NotGiven
-else:
+else:  # pragma: no cover
     OptionalArg: TypeAlias = V | NotGiven  # pyright: ignore[reportUnreachable]
     """Optional argument type.
 

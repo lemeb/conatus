@@ -14,7 +14,7 @@ def print_page_title(browser: Browser) -> None:
     print(browser.page.title)
 
 # Now let's import a starter pack
-from conatus import browsing_actions
+from conatus import browsing_actions, Task
 
 task = Task(
     description="Go to Google and print the page title",

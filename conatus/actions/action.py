@@ -1873,5 +1873,5 @@ def convert_to_action(
             return cast("Action", raw_action)
         case "class":
             return cast("Action", raw_action(direct_execute=False))
-        case "none":
+        case "none":  # pragma: no branch
             return action(raw_action)
