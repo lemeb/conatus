@@ -54,3 +54,4 @@ def close_browser(browser: SimpleBrowser) -> SimpleBrowser:
 browser_start = action(start_browser)
 browser_goto = action(goto_url)
 browser_close = action(close_browser)
+browser_start_visible = action(start_browser_visible)
