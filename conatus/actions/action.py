@@ -566,16 +566,18 @@ class WithConfigDescriptor(Generic[Ps]):
 
 
 def _config_args(
+    *,
     desc: str | None = None,
     custom_attr: str | None = None,
-    *,
     inplace: bool = True,
+    strict_mode: bool = False,
+    override_type_hint_for_llm: bool = False,
 ) -> None:  # pragma: no cover
     """Dummy function to define configuration attributes.
 
     Will be slurped by the `with_config` descriptor.
     """
-    _ = desc, custom_attr, inplace
+    _ = desc, custom_attr, inplace, strict_mode, override_type_hint_for_llm
 
 
 class Action(
@@ -754,7 +756,16 @@ class Action(
         inplace (bool): If True, the configuration attributes will be set on the
             class or instance directly, rather than creating a new class or
             instance. **Discouraged**. Defaults to False.
-        **kwargs (Any): Configuration attributes to set on the class.
+        **kwargs (Any): Configuration attributes to set on the class. For now,
+            only the following attributes are supported:
+            - `desc`: The description of the action.
+            - `inplace`: Whether to set the configuration attributes on the
+                class or instance directly, rather than creating a new class or
+                instance.
+            - `strict_mode`: Whether to use strict mode when passing the action
+                to the API.
+            - `override_type_hint_for_llm`: Whether to override the type hint
+                for the LLM.
 
     Returns:
         (Action as class or instance): An instance of the class with the
