@@ -109,6 +109,7 @@ nav:
     - Pre-loaded actions:
       - Standard actions: api/action/preloaded/stdlib.md
       - HTML processing: api/action/preloaded/html.md
+      - Browsing: api/action/preloaded/browsing.md
     - Action internals:
       - Exceptions: api/action/exceptions.md
       - JSON Schema generation: api/action/json_schema.md

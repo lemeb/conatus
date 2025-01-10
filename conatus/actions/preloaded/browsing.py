@@ -4,7 +4,8 @@ from conatus.actions.action import action
 from conatus.utils.browser import SimpleBrowser
 
 
-def start_browser(*, headless: bool = True) -> SimpleBrowser:
+@action
+def browser_start(*, headless: bool = True) -> SimpleBrowser:
     """Start a browser.
 
     Args:
@@ -17,7 +18,8 @@ def start_browser(*, headless: bool = True) -> SimpleBrowser:
     return SimpleBrowser(headless=headless)
 
 
-def start_browser_visible() -> SimpleBrowser:  # pragma: no cover
+@action
+def browser_start_visible() -> SimpleBrowser:  # pragma: no cover
     """Start a browser that is visible.
 
     Returns:
@@ -26,8 +28,12 @@ def start_browser_visible() -> SimpleBrowser:  # pragma: no cover
     return SimpleBrowser(headless=False)
 
 
-def goto_url(browser: SimpleBrowser, url: str) -> SimpleBrowser:
+@action
+def browser_goto(browser: SimpleBrowser, url: str) -> SimpleBrowser:
     """Go to a URL.
+
+    Ultimately, if you provide a URL that is invalid, the browser will
+    throw an error.
 
     Args:
         browser: The browser to use.
@@ -39,7 +45,8 @@ def goto_url(browser: SimpleBrowser, url: str) -> SimpleBrowser:
     return browser.goto(url)
 
 
-def close_browser(browser: SimpleBrowser) -> SimpleBrowser:
+@action
+def browser_close(browser: SimpleBrowser) -> SimpleBrowser:
     """Close the browser.
 
     Args:
@@ -49,9 +56,3 @@ def close_browser(browser: SimpleBrowser) -> SimpleBrowser:
         (SimpleBrowser): The browser
     """
     return browser.close()
-
-
-browser_start = action(start_browser)
-browser_goto = action(goto_url)
-browser_close = action(close_browser)
-browser_start_visible = action(start_browser_visible)
