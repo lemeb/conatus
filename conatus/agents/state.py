@@ -315,26 +315,32 @@ class AgentState(ArbitraryBaseModel):
 
             - `input_types`: We pass the user input for the `inputs` fields,
               which is meant to be a singleton, list or dictionary of
-              TypeOfTypes. We return an OrderedDict of TypeOfTypes. That dict
-              either keeps the keys of the input dictionary, or generates new
-              keys based on the type of the variables.
+              TypeOfTypes. We return an [`OrderedDict`
+              ][collections.OrderedDict] of [`TypeOfType`
+              ][conatus._types.TypeOfType]s. That dict either keeps the keys of
+              the input dictionary, or generates new keys based on the type of
+              the variables.
             - `output_types`: We pass the user input for the `outputs` fields,
               and perform the same operations as for `input_types`.
             - `starting_variables`: We pass the user input for the
                `starting_variables` field, which can be a singleton, list or
-               dictionary of ParamTypes. We return an OrderedDict of
-               AgentVariables. That dict either keeps the keys of the input
-               dictionary, or generates new keys based on the type of the
-               variables.
+               dictionary of ParamTypes. We return an [`OrderedDict`
+               ][collections.OrderedDict] of [`AgentVariable`
+               ][conatus.agents.state.AgentVariable]s. That dict either keeps
+               the keys of the input dictionary, or generates new keys based on
+               the type of the variables.
 
         Args:
             in_or_outputs: The input types, output types, or starting variables.
                 If the kind_of_in_outputs is "starting_variables", this should
-                be a list or dictionary of ParamTypes. We don't accept a single
-                ParamType because we can't tell if it's a list or a dictionary,
-                and this could lead to confusion. If the kind_of_in_outputs is
-                "input_types" or "output_types", this should be a list or
-                dictionary of TypeOfTypes, or a single TypeOfType.
+                be a list or dictionary of [`ParamType`
+                ][conatus._types.ParamType]. We don't accept a single
+                [`ParamType`][conatus._types.ParamType] because we can't tell if
+                it's a list or a dictionary, and this could lead to confusion.
+                If the kind_of_in_outputs is "input_types" or "output_types",
+                this should be a list or dictionary of [`TypeOfType`
+                ][conatus._types.TypeOfType], or a single [`TypeOfType
+                ][conatus._types.TypeOfType].
             kind_of_in_outputs: The kind of `in_or_outputs`. This should be one
                 of "input_types", "output_types", or "starting_variables".
             max_var_repr_len: The maximum length of the string
@@ -343,8 +349,10 @@ class AgentState(ArbitraryBaseModel):
         Returns:
             (OrderedDict[str, AgentVariable] | OrderedDict[str, TypeOfType]):
                 If the kind_of_in_outputs is "starting_variables", we return an
-                OrderedDict of AgentVariables. Otherwise, we return an
-                OrderedDict of TypeOfTypes.
+                [`OrderedDict`][collections.OrderedDict] of [`AgentVariable`
+                ][conatus.agents.state.AgentVariable]s. Otherwise, we return an
+                [`OrderedDict`][collections.OrderedDict] of [`TypeOfType`
+                ][conatus._types.TypeOfType]s.
             (Counter[str]): The counter of the number of variables of each type.
             (ExpectedInputType): The type of the starting variables, as a string
                 indicating whether they were a list, a dictionary, or None.
