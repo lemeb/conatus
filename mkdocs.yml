@@ -96,6 +96,11 @@ nav:
   - Create a custom Executor: tutorials/executor.md
 - API:
   - API Reference Home: api/index.md
+  - Task:
+    - Task: api/tasks/default.md
+    - Internals:
+      - BaseTask: api/tasks/base.md
+      - TaskInfo: api/tasks/info.md
   - Agent:
     - Agent: api/agents/default.md
     - AgentRun: api/agents/default_run.md

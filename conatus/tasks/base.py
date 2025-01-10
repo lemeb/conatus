@@ -1,0 +1,574 @@
+"""Base abstract classes for [`Task`][conatus.tasks.default.Task].
+
+!!! warning "Not meant to be used directly"
+
+    If you are an end-user, you should use the [`Task`
+    ][conatus.tasks.default.Task] class instead. This class is
+    meant for developers who want to create their own task classes.
+
+# The BaseTask 'contract'
+
+If we use the design-by-contract approach, we can define the contract of
+the `BaseTask` class as follows:
+"""
+
+from abc import ABC, abstractmethod
+from collections import OrderedDict
+from collections.abc import Sequence
+from typing import Generic, ParamSpec, TypedDict, TypeVar
+
+from conatus._types import FunctionType, ParamType, TypeOfType
+from conatus.actions.action import (
+    Action,
+    ActionBlueprint,
+    convert_to_action,
+)
+from conatus.actions.preloaded.standard_actions import terminate
+from conatus.actions.starter_packs import ActionStarterPack
+from conatus.agents.state import AgentState, AgentVariable
+from conatus.tasks.config import DEFAULT_MAX_VAR_REPR_LEN, TaskConfig
+from conatus.tasks.info import TaskInfo
+from conatus.tasks.types import ExpectedInputForm, ExpectedOutputForm
+from conatus.utils.errors import EmptyActionListError
+from conatus.utils.logger import logger
+
+type RawAction = Action | ActionBlueprint | ActionStarterPack | FunctionType
+"""A raw action that can be converted to an action."""
+
+
+class ProcessedInputsOutputs(TypedDict):
+    """The processed inputs and outputs of a task.
+
+    Convenience [`TypedDict`] to simplify the handling of inputs and outputs
+    in the constructor of [`BaseTask`][conatus.tasks.base.BaseTask].
+    """
+
+    inputs: OrderedDict[str, TypeOfType]
+    """The normalized inputs of the task."""
+
+    inputs_are_predefined: bool
+    """Whether the inputs are predefined."""
+
+    inputs_form: ExpectedInputForm
+    """The form of the inputs of the task (singleton, list, or dictionary)."""
+
+    outputs: OrderedDict[str, TypeOfType]
+    """The normalized outputs of the task."""
+
+    outputs_form: ExpectedOutputForm
+    """The form of the outputs of the task (singleton, list, or dictionary)."""
+
+    predefined_inputs: OrderedDict[str, AgentVariable] | None
+    """The predefined inputs of the task."""
+
+
+Ps = ParamSpec("Ps")
+"""Type variable for the task parameters (or inputs)."""
+
+R = TypeVar("R", bound=ParamType)
+"""Type variable for the task result."""
+
+A = TypeVar("A")
+"""Type variable for the agent class linked to the Task."""
+
+
+class BaseTask(ABC, Generic[R, Ps]):
+    """Base class for [`Task`][conatus.tasks.default.Task] implementations."""
+
+    task_info: TaskInfo
+    """The task information.
+
+    It contains information about the task, such as the user prompt,
+    the actions that can be used to perform the task, and the expected
+    inputs and outputs of the task. It should be set by the constructor
+    of the [`BaseTask`][conatus.tasks.base.BaseTask] subclass.
+
+    [`TaskInfo`][conatus.tasks.info.TaskInfo] can be subclassed to add
+    additional information to the task; the downside, of course, is that
+    lower classes such as [`BaseAgent`][conatus.agents.base.BaseAgent]
+    will have to be updated to support the new information.
+    """
+
+    config: TaskConfig
+    """The task configuration."""
+
+    # Class Variables
+
+    accepts_empty_actions_parameter: bool = True
+    """Whether the task accepts an empty list of actions.
+
+    Set this to `True` if you're already providing some pre-defined
+    actions in the constructor.
+    """
+
+    additional_actions: frozenset[
+        Action | ActionBlueprint | ActionStarterPack | FunctionType
+    ] = frozenset()
+    """Additional actions to add to the task.
+
+    Keep empty by default, unless you want to provide some pre-defined
+    actions to the user.
+    """
+
+    running: bool = False
+    """Whether the task is currently running."""
+
+    def __init__(
+        self,
+        description: str,
+        actions: Sequence[RawAction] | ActionStarterPack | None = None,
+        *,
+        inputs: dict[str, TypeOfType]
+        | list[TypeOfType]
+        | TypeOfType
+        | None = None,
+        outputs: dict[str, TypeOfType] | list[TypeOfType] | R | None = None,
+        starting_variables: list[ParamType]
+        | dict[str, ParamType]
+        | None = None,
+        config: TaskConfig | None = None,
+        **kwargs: ParamType,
+    ) -> None:
+        """Initialize the task.
+
+        # Using generic parameters
+
+        If you want to benefit from the generic parameters, you just need to
+        specific a specific type in the `outputs` parameter.
+
+        ```python
+        from conatus import Task
+
+        write_generics_poem = Task(
+            description="Write me a poem about generics",
+            outputs=str
+        )
+        # Type-checkers will infer 'result' to be of type 'str'
+        # result = write_generics_poem()
+        ```
+
+        Args:
+            description: The description of the task.
+            actions: The actions to perform.
+            inputs: The inputs to the task. Can be a list of type hints, a
+                dictionary of type hints, a single type hint,
+                or None. If you don't provide any inputs, or pass None,
+                you will not be able to pass any variables to the task,
+                or the recipe that you will generate from it.
+                If you want to specify specific variables instead of type
+                hints, you can use the `starting_variables` parameter instead.
+            outputs: The expected output of the task. It should either be a
+                dictionary of format {output_name: output_type}, a list of
+                output types, a single output type, or None. If None,
+                it will be up to the LLM to determine the expected output.
+                If you want the task to return `None`, you need to provide
+                an empty list or dictionary. If you pass a singleton type,
+                it will be considered as the expected output of the task.
+            starting_variables: The variables to start with. Can be a list of
+                variables, or a dictionary of variables, or None. This
+                parameter is mutually exclusive with the `inputs` parameter.
+                We don't allow single values for the starting variables in order
+                to reduce ambiguity (e.g. if you pass a list of two items,
+                should we consider it as a single variable or as two variables?)
+            config: The task configuration, as a dictionary. Many other
+                values can also be set in the keyword arguments, and will
+                override the values set in the `config` dictionary.
+            **kwargs: The keyword arguments to set in the task configuration.
+        """
+        user_provided_config = config or {}
+        self.config = (
+            user_provided_config | TaskConfig(**kwargs)  # type: ignore[typeddict-item] # pyright: ignore[reportArgumentType]
+        )
+        processed_inputs_outputs = self.process_inputs_outputs(
+            inputs=inputs,
+            outputs=outputs,
+            starting_variables=starting_variables,
+        )
+        processed_user_provided_actions = self.process_user_provided_actions(
+            user_provided_actions=actions or []
+        )
+        all_actions = self.add_additional_and_default_actions(
+            user_provided_actions=processed_user_provided_actions,
+            expected_outputs=processed_inputs_outputs.get("outputs"),  # type: ignore[arg-type]
+        )
+        actions_as_dict = OrderedDict(
+            {action.name: action for action in all_actions}
+        )
+        user_provided_actions_keys = [
+            action.name for action in processed_user_provided_actions
+        ]
+        self.task_info = TaskInfo(
+            user_prompt=description,
+            actions=actions_as_dict,
+            user_provided_actions_keys=user_provided_actions_keys,
+            **processed_inputs_outputs,
+        )
+
+    def __call__(self, *args: Ps.args, **kwargs: Ps.kwargs) -> R:
+        """Run the task.
+
+        This is a convenience method to run the task.
+
+        Args:
+            *args: The arguments to pass to the task.
+            **kwargs: The keyword arguments to pass to the task.
+
+        Returns:
+            The result of the task.
+        """
+        return self.run(*args, **kwargs)
+
+    def process_inputs_outputs(
+        self,
+        inputs: dict[str, TypeOfType] | list[TypeOfType] | TypeOfType | None,
+        outputs: dict[str, TypeOfType] | list[TypeOfType] | TypeOfType | None,
+        starting_variables: list[ParamType] | dict[str, ParamType] | None,
+    ) -> ProcessedInputsOutputs:
+        """Process the inputs and outputs of the task.
+
+        Args:
+            inputs: The inputs to the task.
+            outputs: The outputs of the task.
+            starting_variables: The starting variables of the task.
+
+        Returns:
+            The normalized inputs and outputs of the task.
+
+        Raises:
+            ValueError: If both `inputs` and `starting_variables` are
+                provided.
+        """
+        if inputs is not None and starting_variables is not None:
+            msg = (
+                "You provided both 'inputs' and 'starting_variables'. "
+                "Please provide only one of them."
+            )
+            raise ValueError(msg)
+        max_var_repr_len = self.config.get(
+            "max_var_repr_len", DEFAULT_MAX_VAR_REPR_LEN
+        )
+        if starting_variables is not None:
+            inputs_are_predefined = True
+            predefined_inputs, _, inputs_form = (
+                AgentState.process_unstructured_inputs_or_outputs(
+                    in_or_outputs=starting_variables,
+                    kind_of_in_outputs="starting_variables",
+                    max_var_repr_len=max_var_repr_len,
+                )
+            )
+            normalized_inputs = OrderedDict(
+                {
+                    input_.name: input_.type_hint
+                    for input_ in predefined_inputs.values()
+                }
+            )
+
+        else:
+            normalized_inputs, _, inputs_form = (
+                AgentState.process_unstructured_inputs_or_outputs(
+                    in_or_outputs=inputs,
+                    kind_of_in_outputs="input_types",
+                    max_var_repr_len=max_var_repr_len,
+                )
+            )
+            inputs_are_predefined = False
+            predefined_inputs = None
+        normalized_outputs, _, outputs_form = (
+            AgentState.process_unstructured_inputs_or_outputs(
+                in_or_outputs=outputs,
+                kind_of_in_outputs="output_types",
+                max_var_repr_len=max_var_repr_len,
+            )
+        )
+        return ProcessedInputsOutputs(
+            inputs=normalized_inputs,
+            inputs_are_predefined=inputs_are_predefined,
+            inputs_form=inputs_form,
+            outputs=normalized_outputs,
+            outputs_form=outputs_form,
+            predefined_inputs=predefined_inputs,
+        )
+
+    def process_user_provided_actions(
+        self,
+        user_provided_actions: Sequence[RawAction] | ActionStarterPack,
+    ) -> list[Action]:
+        """Normalize the values of the 'actions' parameter to a list of actions.
+
+        Note that this function does **not** add the default actions to the
+        list of actions.
+
+        Args:
+            user_provided_actions: The list of actions, or action-like objects
+                that need to be cast to actions.
+
+        Returns:
+            The list of actions instances.
+
+        Raises:
+            EmptyActionListError: If the list of actions is empty and the task
+                does not accept empty lists of actions.
+        """
+        new_actions_list: list[Action] = []
+
+        # We prepare the groundwork for the warning message in case at least
+        # one action is not retrievable.
+        at_least_one_not_retrievable = False
+        msg = ""
+
+        maybe_actions = (
+            user_provided_actions.actions
+            if isinstance(user_provided_actions, ActionStarterPack)
+            else user_provided_actions
+        )
+
+        if not self.accepts_empty_actions_parameter and len(maybe_actions) == 0:
+            msg = (
+                "You provided an empty list of actions. "
+                "Please provide at least one action."
+            )
+            raise EmptyActionListError(msg)
+
+        for i, maybe_action in enumerate(maybe_actions):
+            # Adding starter packs to the list of actions
+            if isinstance(maybe_action, ActionStarterPack):
+                new_actions_list.extend(maybe_action.actions)
+                continue
+
+            # Convert the maybe_action to an action
+            new_action = convert_to_action(maybe_action)
+            new_actions_list.append(new_action)
+
+            # We add the warnings to the message in case at least one action is
+            # not retrievable.
+            new_msg = new_action.get_maybe_recipe_retrievability_warnings(
+                i=i, with_first_message=(i == 0)
+            )
+            logger.debug(new_msg)
+            msg += new_msg if new_msg is not None else ""
+            at_least_one_not_retrievable = (
+                True if new_msg is not None else at_least_one_not_retrievable
+            )
+
+        if at_least_one_not_retrievable:
+            logger.warning(msg + "\n")
+
+        # Add default actions
+        return new_actions_list
+
+    def add_additional_and_default_actions(
+        self,
+        user_provided_actions: list[Action],
+        expected_outputs: OrderedDict[str, TypeOfType],
+        *extra_actions: Action
+        | ActionBlueprint
+        | ActionStarterPack
+        | FunctionType,
+    ) -> list[Action]:
+        """Add the additional and default actions to the list of actions.
+
+        Args:
+            user_provided_actions: The list of actions provided by the user.
+            expected_outputs: The expected outputs of the task. We need this to
+                add the termination action, which is dependent on the outputs.
+            extra_actions: The extra actions to add to the list of actions. This
+                is really a last resort, and should be used sparingly.
+
+        Returns:
+            The list of actions.
+        """
+        # Adding the actions defined in the task
+        task_defined_actions: list[Action] = []
+        for action in [*self.additional_actions, *extra_actions]:
+            if isinstance(action, ActionStarterPack):
+                task_defined_actions.extend(action.actions)
+            else:
+                task_defined_actions.append(convert_to_action(action))
+
+        # Adding the termination action (which is dependent on the outputs)
+        termination_action = terminate(expected_outputs)
+
+        # Return all of that
+        return [
+            *user_provided_actions,
+            *task_defined_actions,
+            termination_action,
+        ]
+
+    @abstractmethod
+    def run(self, *args: Ps.args, **kwargs: Ps.kwargs) -> R:
+        """Run the task."""
+
+    @property
+    def actions(self) -> list[Action]:
+        """The actions to perform the task.
+
+        Note that you cannot modify this attribute while the task is running.
+        """
+        return self.task_info.actions_list
+
+    @actions.setter
+    def actions(
+        self,
+        actions: list[RawAction] | ActionStarterPack,  # pyright: ignore[reportPropertyTypeMismatch]
+    ) -> None:
+        """Set the actions to perform the task.
+
+        Args:
+            actions: The actions to set. Can be a list of [`Action`
+                ][conatus.actions.action.Action] instances or class instances,
+                or functions that can be converted to an action, or
+                [`ActionStarterPack`
+                ][conatus.actions.starter_packs.ActionStarterPack]
+                instances, or a combination of all of them.
+                It can also be an [`ActionStarterPack`
+                ][conatus.actions.starter_packs.ActionStarterPack] instance.
+
+        Raises:
+            AttributeError: If the task is running.
+        """
+        if self.running:
+            msg = (
+                "You cannot change the actions while the task is running. "
+                "Please wait for the task to finish running before changing "
+                "the actions."
+            )
+            raise AttributeError(msg)
+        processed_user_provided_actions = self.process_user_provided_actions(
+            actions
+        )
+        all_actions = self.add_additional_and_default_actions(
+            user_provided_actions=processed_user_provided_actions,
+            expected_outputs=self.task_info.outputs,
+        )
+        actions_as_dict = OrderedDict(
+            {action.name: action for action in all_actions}
+        )
+        self.task_info.actions = actions_as_dict
+        self.task_info.user_provided_actions_keys = [
+            action.name for action in processed_user_provided_actions
+        ]
+
+    @property
+    def inputs(self) -> OrderedDict[str, TypeOfType]:
+        """The inputs of the task.
+
+        Note that you cannot modify this attribute.
+        """
+        return self.task_info.inputs
+
+    @inputs.setter
+    def inputs(self, value: OrderedDict[str, TypeOfType]) -> None:
+        _ = self, value
+        msg = (
+            "You cannot change the inputs. Please use the constructor instead."
+        )
+        raise AttributeError(msg)
+
+    @property
+    def inputs_form(self) -> ExpectedInputForm:
+        """The form of the inputs of the task.
+
+        Note that you cannot modify this attribute.
+        """
+        return self.task_info.inputs_form
+
+    @inputs_form.setter
+    def inputs_form(self, value: ExpectedInputForm) -> None:
+        _ = self, value
+        msg = (
+            "You cannot change the inputs form. "
+            "Please use the constructor instead."
+        )
+        raise AttributeError(msg)
+
+    @property
+    def outputs(self) -> OrderedDict[str, TypeOfType]:
+        """The outputs of the task.
+
+        Note that you cannot modify this attribute while the task is running.
+        """
+        return self.task_info.outputs
+
+    @outputs.setter
+    def outputs(self, outputs: OrderedDict[str, TypeOfType]) -> None:
+        if self.running:
+            msg = (
+                "You cannot change the outputs while the task is running. "
+                "Please wait for the task to finish running before changing "
+                "the outputs."
+            )
+            raise AttributeError(msg)
+        self.task_info.outputs, _, self.task_info.outputs_form = (
+            AgentState.process_unstructured_inputs_or_outputs(
+                in_or_outputs=outputs,
+                kind_of_in_outputs="output_types",
+                max_var_repr_len=self.config.get(
+                    "max_var_repr_len", DEFAULT_MAX_VAR_REPR_LEN
+                ),
+            )
+        )
+
+    @property
+    def outputs_form(self) -> ExpectedOutputForm:
+        """The form of the outputs of the task.
+
+        Note that you cannot modify this attribute.
+        """
+        return self.task_info.outputs_form
+
+    @outputs_form.setter
+    def outputs_form(self, value: ExpectedOutputForm) -> None:
+        _ = self, value
+        msg = (
+            "You cannot change the outputs form. "
+            "Please use the constructor instead."
+        )
+        raise AttributeError(msg)
+
+    @property
+    def starting_variables(self) -> dict[str, AgentVariable] | None:
+        """The starting variables of the task.
+
+        If the inputs are not predefined, this is set to `None`.
+
+        Note that you cannot modify this attribute.
+        """
+        return self.task_info.predefined_inputs
+
+    @property
+    def description(self) -> str:
+        """The description of the task."""
+        return self.task_info.user_prompt
+
+
+class StrictlyTypedBaseTask(BaseTask[R, Ps], ABC):
+    """A task that is strictly typed.
+
+    This is a convenience class to make type-checkers happy, but it is
+    equivalent in functionality to the non-generic [`BaseTask`
+    ][conatus.tasks.base.BaseTask].
+    """
+
+    def __init__(
+        self,
+        description: str,
+        actions: Sequence[Action | ActionBlueprint]
+        | ActionStarterPack
+        | None = None,
+        *,
+        inputs: dict[str, TypeOfType]
+        | list[TypeOfType]
+        | TypeOfType
+        | None = None,
+        outputs: dict[str, TypeOfType] | list[TypeOfType] | R | None = None,
+    ) -> None:
+        """Initialize the task.
+
+        The difference between this class and the [`BaseTask`
+        ][conatus.tasks.base.BaseTask] class is purely for type-checking
+        purposes: it expects the actions to be instances or class instances
+        of the [`Action`][conatus.actions.action.Action] class. It will
+        not raise an error if that happens, though.
+        """
+        super().__init__(description, actions, inputs=inputs, outputs=outputs)

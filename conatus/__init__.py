@@ -11,6 +11,7 @@ from conatus.actions.starter_packs import (
 )
 from conatus.agents import Agent
 from conatus.agents.runs import AgentRun
+from conatus.tasks.default import Task
 from conatus.utils.browser import Browser
 
 __all__ = [
@@ -18,6 +19,7 @@ __all__ = [
     "Agent",
     "AgentRun",
     "Browser",
+    "Task",
     "action",
     "browsing_actions",
     "visible_browsing_actions",
