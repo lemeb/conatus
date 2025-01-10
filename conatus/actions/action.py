@@ -47,6 +47,7 @@ from pydantic import ValidationError
 from pydantic._internal._model_construction import ModelMetaclass
 
 from conatus._types import (
+    FunctionType,
     ParamType,
     TypeOfType,
 )
@@ -827,6 +828,22 @@ class Action(
         if func is None:
             return mark_action_function
         return mark_action_function(func)
+
+    @classmethod
+    def is_action(
+        cls, action: Self | ActionBlueprint | FunctionType
+    ) -> Literal["class", "instance", "none"]:
+        """Check if the action is an instance or class of `Action`.
+
+        Returns:
+            "class" if the action is a class of `Action`, "instance" if it is
+                an instance of `Action`, and "none" if it is neither.
+        """
+        if isinstance(action, Action):
+            return "instance"
+        if isinstance(action, type) and issubclass(action, Action):
+            return "class"
+        return "none"
 
     def __deepcopy__(self: Self, memo: dict[int, "Action"]) -> Self:
         """Deepcopy the action.
@@ -1838,3 +1855,23 @@ def termination_action(
     )
     action._pydantic_models = generate_pydantic_models(action._function_info)
     return action
+
+
+def convert_to_action(
+    raw_action: Action | ActionBlueprint | FunctionType,
+) -> Action:
+    """Convert a raw action to an action.
+
+    Args:
+        raw_action: The raw action to convert.
+
+    Returns:
+        The action.
+    """
+    match Action.is_action(raw_action):
+        case "instance":
+            return cast("Action", raw_action)
+        case "class":
+            return cast("Action", raw_action(direct_execute=False))
+        case "none":
+            return action(raw_action)
