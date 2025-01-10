@@ -262,7 +262,7 @@ def test_prompt_from_str() -> None:
 
 def test_prompt_easy_init() -> None:
     @action
-    def add_two_numbers(a: int, b: int) -> int:
+    def add_two_numbers(a: int, b: int) -> int:  # pragma: no cover
         """Add two numbers.
 
         Args:

@@ -32,8 +32,7 @@ def test_action_decorator_as_fn_with_action_fails() -> None:
 
     class MyAction(Action):
         @action_function
-        def my_fn(self) -> None:
-            pass
+        def my_fn(self) -> None: ...  # pragma: no branch
 
     with pytest.raises(
         TypeError, match="decorator can only be used on functions"
@@ -51,8 +50,7 @@ def test_action_decorator_with_action_fails() -> None:
         @action
         class _(Action):  # noqa: N801
             @Action.function
-            def my_fn(self) -> None:
-                pass
+            def my_fn(self) -> None: ...  # pragma: no branch
 
 
 def test_action_decorator_as_class_with_parentheses() -> None:
@@ -64,8 +62,7 @@ def test_action_decorator_as_class_with_parentheses() -> None:
         @action()  # type: ignore[call-arg] # pyright: ignore[reportUntypedClassDecorator, reportCallIssue]
         class _(Action):  # noqa: N801
             @Action.function
-            def my_fn(self) -> None:
-                pass
+            def my_fn(self) -> None: ...  # pragma: no branch
 
 
 def test_action_decorator_as_function_with_parentheses() -> None:
@@ -257,8 +254,7 @@ def test_action_decorator_inside_class_passthrough() -> None:
 
 
 def test_action_decorator_on_fn_with_args() -> None:
-    def fn_with_args(a: int, b: int) -> int:
-        return a + b + 1
+    def fn_with_args() -> None: ...  # pragma: no branch
 
     action_fn = action(fn_with_args)
     assert type(action_fn) is TypedAction

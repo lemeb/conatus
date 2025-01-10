@@ -177,7 +177,7 @@ def import_module_from_file(filepath: Path) -> types.ModuleType:
     path = Path(Path(filepath).name)
     module_name = path.stem
     spec = util.spec_from_file_location(module_name, filepath)
-    if spec is None:
+    if spec is None:  # pragma: no cover
         msg = f"Could not import module from file: {filepath}"
         logger.error(msg)
         raise ImportError(msg)
@@ -186,7 +186,7 @@ def import_module_from_file(filepath: Path) -> types.ModuleType:
     setattr(module, "__imported_for_testing__", True)  # noqa: B010
     # There's a fight between Ruff and pyright on the correct way of doing this.
     loader = spec.loader
-    if loader is None:
+    if loader is None:  # pragma: no cover
         msg = f"Could not import module from file (spec error): {filepath}"
         logger.error(msg)
         raise ImportError(msg)
@@ -236,7 +236,7 @@ def get_codeblock_members() -> list[tuple[list[str], MemberType]]:  # noqa: C901
     for cls, filepath in all_classes:
         module_with_class = import_module_from_file(filepath)
         cl = getattr(module_with_class, cls.name)  # pyright: ignore[reportAny]
-        if not isinstance(cl, type):
+        if not isinstance(cl, type):  # pragma: no cover
             msg = f"Class {cls.name} from module {filepath} is not a class."
             logger.error(msg)
             raise TypeError(msg)
@@ -261,7 +261,9 @@ def get_codeblock_members() -> list[tuple[list[str], MemberType]]:  # noqa: C901
     for func, filepath in all_methods:
         module_with_methods = import_module_from_file(filepath)
         fn = getattr(module_with_methods, func.name)  # pyright: ignore[reportAny]
-        if not isinstance(fn, types.MethodType | types.FunctionType | Action):
+        if not isinstance(
+            fn, types.MethodType | types.FunctionType | Action
+        ):  # pragma: no cover
             msg = f"Func {func.name} from module {filepath} is not a class."
             logger.error(msg)
             raise TypeError(msg)

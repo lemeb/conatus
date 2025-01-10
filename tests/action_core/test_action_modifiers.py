@@ -196,7 +196,7 @@ def custom_config_args(
     desc: str | None = None,
     custom_attr: str | None = None,
     another_custom_attr: str | None = None,
-) -> None:
+) -> None:  # pragma: no cover
     """Custom configuration arguments."""
     _ = desc, custom_attr, another_custom_attr
 

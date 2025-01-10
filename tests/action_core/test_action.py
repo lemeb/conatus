@@ -102,7 +102,8 @@ class ActionTest2Pandas(Action):
 
     maybe_df: pd.DataFrame | None = None
 
-    @action_function
+    # We do the decorator differently to improve coverage :)
+    @Action.function()
     def action_function_2(self, new_df: pd.DataFrame) -> pd.DataFrame:
         """Test action function #2.0
 
@@ -338,8 +339,7 @@ def test_actions_in_locals_means_not_recipe_retrievable() -> None:
 
 
 def test_action_in_locals_fn_still_not_recipe_retrievable() -> None:
-    def action_in_locals_fn() -> None:
-        pass
+    def action_in_locals_fn() -> None: ...  # pragma: no branch
 
     a = action(action_in_locals_fn)
     assert a._origin_type == "decorator"
@@ -442,12 +442,10 @@ def test_typed_action_execute_with_wrong_args() -> None:
         _ = ActionTest2(2, 2)
 
 
-def format() -> None:  # noqa: A001
-    pass
+def format() -> None: ...  # noqa: A001 # pragma: no branch
 
 
-def terminate() -> None:
-    pass
+def terminate() -> None: ...  # pragma: no branch
 
 
 def test_action_with_python_built_in_name() -> None:
@@ -479,9 +477,10 @@ def test_typeify_callable_not_fn() -> None:
         def __init__(self, message: str) -> None:
             self.message: str = message
 
-        def __call__(self, action: Action, name: str) -> str:
-            _ = action
-            return f"{self.message}, {name}!"
+        def __call__(
+            self, action: Action, name: str
+        ) -> None:  # pragma: no cover
+            ...
 
     with pytest.raises(
         TypeError,
@@ -490,8 +489,9 @@ def test_typeify_callable_not_fn() -> None:
         _ = typeify(MyCallable("Hello"))
 
 
-def my_fn2(x: int, y: str) -> float:
-    return float(x) + float(y)
+# We don't really need to add arguments here, it's just to make sure
+# that typeify works with top-level functions
+def my_fn2() -> None: ...  # pragma: no branch
 
 
 def test_typeify_simple_callable() -> None:
@@ -499,4 +499,4 @@ def test_typeify_simple_callable() -> None:
         TypeError,
         match="The function cannot be a top-level function",
     ):
-        _ = typeify(my_fn2)  # type: ignore[type-var] # pyright: ignore[reportArgumentType]
+        _ = typeify(my_fn2)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType]

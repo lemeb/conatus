@@ -622,7 +622,7 @@ class BaseAgent(ABC):
                     )
                     raise WrongArgsToAgentRunError(msg)
                 return dict(zip(self.inputs, args, strict=True))
-            case "dict":
+            case _:  # Meaning "dict"
                 if set(self.inputs.keys()) != set(kwargs.keys()):
                     msg = (
                         "The inputs you provided do not match the expected "

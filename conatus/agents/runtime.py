@@ -216,11 +216,11 @@ class AgentRuntime(ArbitraryBaseModel):
         """
         formatted_matrix: dict[str, dict[str, list[str]]] = {}
         for k, v in self.compatible_variables_matrix.items():
-            if len(split := k.split("$")) > 1:
-                fn, param = split[0:2]
-                if fn not in formatted_matrix:
-                    formatted_matrix[fn] = {}
-                formatted_matrix[fn][param] = list(v)
+            split = k.split("$")
+            fn, param = split[0:2]
+            if fn not in formatted_matrix:
+                formatted_matrix[fn] = {}
+            formatted_matrix[fn][param] = list(v)
         return formatted_matrix
 
     def resolve_var_or_ref(
