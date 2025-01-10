@@ -319,3 +319,13 @@ class Page:
     def last_screenshot(self) -> Image.Image:
         """Get the last screenshot (of the last step)."""
         return self.last_step.artifacts.screenshot
+
+    @property
+    def title(self) -> str:
+        """Get the current title of the page."""
+        return run_async(self.pw_page.title(), loop=self.pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+
+    @property
+    def url(self) -> str:
+        """Get the current URL of the page."""
+        return self.pw_page.url
