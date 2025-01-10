@@ -828,7 +828,7 @@ class Action(
             return mark_action_function
         return mark_action_function(func)
 
-    def __deepcopy__(self: X, memo: dict[int, "Action"]) -> X:
+    def __deepcopy__(self: Self, memo: dict[int, "Action"]) -> Self:
         """Deepcopy the action.
 
         This method is called when a deep copy of the action is made.
