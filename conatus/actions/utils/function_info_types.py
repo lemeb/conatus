@@ -8,11 +8,11 @@ from typing import (
     override,
 )
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import ConfigDict, Field
 from pydantic._internal._model_construction import ModelMetaclass
 from pydantic.fields import FieldInfo
 
-from conatus._types import ParamType
+from conatus._types import ParamType, TypeOfType
 from conatus.utils.common_types import (
     ArbitraryBaseModel,
 )
@@ -98,7 +98,7 @@ def add_indentation(text: str, indentation: int) -> str:
     )
 
 
-class ArgForPrint(BaseModel):
+class ArgForPrint(ArbitraryBaseModel):
     """Argument for pretty printing (works for both parameters and returns).
 
     Attributes:
@@ -115,7 +115,7 @@ class ArgForPrint(BaseModel):
 
     # Mandatory attributes
     description: str | None
-    type_hint: str | ParamType
+    type_hint: str | TypeOfType
 
     # Optional attributes
     name: str | None = None
@@ -124,7 +124,7 @@ class ArgForPrint(BaseModel):
     default_value: ParamType | None = None
     is_required: bool | None = None
     is_json_serializable: bool | None = None
-    json_serializable_subtype: ParamType = Field(default_factory=lambda: ...)
+    json_serializable_subtype: TypeOfType = Field(default_factory=lambda: ...)
 
     # Flags
     from_signature: bool = False
@@ -192,7 +192,7 @@ class ArgForPrint(BaseModel):
         return repr_str
 
 
-class ParamInfoFromDocstring(BaseModel):
+class ParamInfoFromDocstring(ArbitraryBaseModel):
     """Information about a raw parameter (according to the docstring).
 
     Attributes:
@@ -201,7 +201,7 @@ class ParamInfoFromDocstring(BaseModel):
         default_value: The default value of the parameter.
     """
 
-    raw_type_hint: str | ParamType
+    raw_type_hint: str | TypeOfType
     description: str | None
     default_value: ParamType | None
 
@@ -225,7 +225,7 @@ class ParamInfoFromDocstring(BaseModel):
         return self.pretty_print(colors=False)  # pragma: no cover
 
 
-class ReturnInfoFromDocstring(BaseModel):
+class ReturnInfoFromDocstring(ArbitraryBaseModel):
     """Information about a raw return parameter (according to the docstring).
 
     Attributes:
@@ -235,7 +235,7 @@ class ReturnInfoFromDocstring(BaseModel):
     """
 
     name: str | None
-    raw_type_hint: str | ParamType
+    raw_type_hint: str | TypeOfType
     description: str | None
 
     def pretty_print(self, *, colors: bool = True) -> str:
@@ -312,7 +312,7 @@ class ReturnInfoFromSignature(ArbitraryBaseModel):
         description: The description of the return parameter.
     """
 
-    raw_type_hint: ParamType
+    raw_type_hint: TypeOfType
     description: str | None
 
     def pretty_print(self, *, colors: bool = True) -> str:
@@ -350,12 +350,12 @@ class ParamInfoFromSignature(ArbitraryBaseModel):
     """
 
     kind: ParamKind
-    raw_type_hint: ParamType
+    raw_type_hint: TypeOfType
     description: str | None
     default_value: ParamType
     is_required: bool
     is_json_serializable: bool = False
-    json_serializable_subtype: ParamType = ...
+    json_serializable_subtype: TypeOfType = ...
 
     def pretty_print(self, *, colors: bool = True) -> str:
         """Returns the pretty print string of the parameter.
@@ -429,7 +429,7 @@ class ReturnInfo(ArbitraryBaseModel):
         description: The description of the return parameter.
     """
 
-    type_hint: ParamType
+    type_hint: TypeOfType
     type_hint_for_llm: str
     description: str | None
 
@@ -468,14 +468,14 @@ class ParamInfo(ArbitraryBaseModel):
             serialized to JSON.
     """
 
-    type_hint: ParamType
+    type_hint: TypeOfType
     type_hint_for_llm: str
     kind: ParamKind
     description: str | None
     default_value: ParamType
     is_required: bool
     is_json_serializable: bool = False
-    json_serializable_subtype: ParamType = ...
+    json_serializable_subtype: TypeOfType = ...
 
     def pretty_print(self, *, colors: bool = True) -> str:
         """Returns the pretty print string of the parameter.
