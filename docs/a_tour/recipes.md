@@ -94,7 +94,7 @@ executor:
   actions:
     - conatus.actions.browsing:all
 outputs:
-  file: conatus.types.File
+  file: conatus._types.File
 ```
 
 Let’s look into the components:
@@ -151,7 +151,7 @@ output_info:
 
 **The `out` folder stores the official output of the recipe.** If you look at
 the Recipefile, you see that we have one output: `file`, which is a
-`conatus.types.File`. By default, this means that when the recipe runs, it
+`conatus._types.File`. By default, this means that when the recipe runs, it
 stores a file called `file.pdf` in the run folder.
 
 **The `log` folder stores the rest**. By default, recipes have the ability to

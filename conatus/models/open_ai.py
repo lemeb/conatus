@@ -31,8 +31,8 @@ from openai.types.chat.chat_completion_chunk import (
 from openai.types.chat.chat_completion_content_part_image_param import ImageURL
 from openai.types.chat.chat_completion_message_tool_call_param import Function
 
+from conatus._types import ParamType
 from conatus.actions.json_schema import generate_openai_json_schema
-from conatus.actions.utils.type_hint_handling import ParamType
 from conatus.models.base import AIModelPrintingMixin, BaseAIModel, ModelConfig
 from conatus.models.messages import (
     AIMessage,

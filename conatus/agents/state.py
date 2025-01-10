@@ -3,7 +3,7 @@
 from collections import Counter, OrderedDict
 from typing import Literal, cast, overload
 
-from conatus.actions.utils.type_hint_handling import ParamType, TypeOfType
+from conatus._types import ParamType, TypeOfType
 from conatus.agents.config import RunConfig
 from conatus.agents.print import llm_repr
 from conatus.agents.types_ import ExpectedInputType

@@ -14,7 +14,7 @@ from collections.abc import Mapping, Sequence, ValuesView
 from dataclasses import is_dataclass
 from enum import IntEnum, StrEnum
 from inspect import Parameter, Signature
-from types import GenericAlias, NoneType, UnionType
+from types import NoneType, UnionType
 from typing import (  # noqa: UP035
     Annotated,
     Any,
@@ -28,8 +28,6 @@ from typing import (  # noqa: UP035
     Optional,  # pyright: ignore[reportDeprecated]
     Required,
     Tuple,  # pyright: ignore[reportDeprecated]
-    TypeAliasType,
-    TypeVar,
     Union,  # pyright: ignore[reportDeprecated]
     cast,
     get_args,
@@ -43,28 +41,10 @@ from typing import Literal as LiteralExt
 from griffe import DocstringParameter
 from pydantic import BaseModel, PydanticInvalidForJsonSchema, TypeAdapter
 
+from conatus._types import ParamType, TypeOfType
 from conatus.utils.common_types import ArbitraryBaseModel
 
 AnnotatedPythonTypes = {Annotated, AnnotatedExt}
-
-ParamType = object | None
-"""The type of a parameter.
-
-This is essentially a more rigorous version of [`Any`][typing.Any].
-"""
-
-TypeOfType = object | GenericAlias | TypeAliasType | UnionType | TypeVar | str
-"""The type of a type hint.
-
-Unfortunately, we have to include [`object`][object] here, since
-some of the type hints we deal with (e.g. [`Annotated`][typing.Annotated])
-are a typing special form, meaning that their type
-[cannot be expressed in a Python file](
-https://stackoverflow.com/questions/78845949), at least as of Python 3.13.
-"""
-
-FunctionType = ABCCallable[..., ParamType]
-"""The type of a function."""
 
 IsLiteral = type[ParamType]
 """The type of a Literal type."""
@@ -195,7 +175,7 @@ def get_restricted_annotation(
 
 def get_annotation(
     param: Parameter | DocstringParameter,
-    func_for_forward_refs: FunctionType | None = None,
+    func_for_forward_refs: ABCCallable[..., ParamType] | None = None,
 ) -> TypeOfType:
     """Get the annotation of a parameter.
 

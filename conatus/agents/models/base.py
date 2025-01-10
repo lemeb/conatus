@@ -17,7 +17,7 @@ from typing import (
 
 from openai.types.chat import ChatCompletion, ChatCompletionMessageParam
 
-from conatus.actions.utils.type_hint_handling import ParamType
+from conatus._types import ParamType
 from conatus.agents.prompt import AIPrompt, AIPromptWithToolSchemas
 from conatus.utils.errors import OpenAIAPIKeyMissingError
 

@@ -139,6 +139,7 @@ nav:
       - AI Messages: api/models/messages.md
   - Internal utilities:
     - Common types: api/internal/common_types.md
+    - Types: api/internal/types.md
 - Internals:
   - Action: internals/action.md
   - Agent: internals/agent.md

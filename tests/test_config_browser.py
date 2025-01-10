@@ -20,7 +20,7 @@ from typing import TypedDict, cast, get_args
 import pytest
 from pydantic import BaseModel, ValidationError
 
-from conatus.actions.utils.type_hint_handling import ParamType
+from conatus._types import ParamType
 from conatus.utils.browser.config import (
     DEFAULT_SCALE_F,
     BrowserConfig,

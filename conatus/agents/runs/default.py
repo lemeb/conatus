@@ -5,7 +5,7 @@ from collections import OrderedDict
 from collections.abc import Iterable
 from typing import override
 
-from conatus.actions.utils.type_hint_handling import ParamType
+from conatus._types import ParamType
 from conatus.agents.ai_interface import AIInterface
 from conatus.agents.config import RunConfig
 from conatus.agents.runs.base import (

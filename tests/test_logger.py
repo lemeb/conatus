@@ -4,7 +4,7 @@ from collections.abc import Generator
 import pytest
 
 # Import the module under test
-from conatus.actions.utils.type_hint_handling import ParamType
+from conatus._types import ParamType
 from conatus.utils.logger import (
     DEFAULT_LOG_LEVEL,
     LOG_LEVEL_ENV_VAR,

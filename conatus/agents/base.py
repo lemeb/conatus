@@ -95,9 +95,9 @@ from collections import OrderedDict
 from collections.abc import Callable
 from typing import Generic, TypeVar, cast, override
 
+from conatus._types import ParamType, TypeOfType
 from conatus.actions.action import Action, ActionBlueprint, action
 from conatus.actions.preloaded.standard_actions import terminate
-from conatus.actions.utils.type_hint_handling import ParamType, TypeOfType
 from conatus.agents.config import RunConfig
 from conatus.agents.models.common import get_model
 from conatus.agents.runs.base import (

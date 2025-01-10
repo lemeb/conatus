@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, Any, cast
 import pytest
 
 from conatus import action
+from conatus._types import ParamType
 from conatus.actions.utils.docstring import info_from_docstring
 from conatus.actions.utils.function_info_types import (
     FunctionInfo,
@@ -24,7 +25,6 @@ from conatus.actions.utils.schema_extraction import (
     info_from_signature,
     reconcile_info,
 )
-from conatus.actions.utils.type_hint_handling import ParamType
 from tests.fixtures.raw_functions import (
     ActionTest3,
     FunctionWithTupleArg,

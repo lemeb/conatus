@@ -31,8 +31,8 @@ agent = Agent(
 from collections.abc import Callable, Sequence
 from typing import TYPE_CHECKING, override
 
+from conatus._types import ParamType, TypeOfType
 from conatus.actions.action import Action, ActionBlueprint
-from conatus.actions.utils.type_hint_handling import ParamType, TypeOfType
 from conatus.agents.base import BaseGenericAgent
 from conatus.agents.runs import AgentRun
 from conatus.agents.state import AgentState, AgentVariable

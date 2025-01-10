@@ -17,6 +17,7 @@ from typing import (
 from pydantic import Field, create_model
 from pydantic._internal._model_construction import ModelMetaclass
 
+from conatus._types import FunctionType, ParamType, TypeOfType
 from conatus.actions.utils.docstring import info_from_docstring
 from conatus.actions.utils.function_info_types import (
     NO_DESC,
@@ -33,9 +34,6 @@ from conatus.actions.utils.function_info_types import (
     ReturnInfoFromSignature,
 )
 from conatus.actions.utils.type_hint_handling import (
-    FunctionType,
-    ParamType,
-    TypeOfType,
     generate_typehint_for_llm,
     get_annotation,
     get_default_value,

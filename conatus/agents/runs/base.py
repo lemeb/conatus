@@ -84,7 +84,7 @@ from collections import OrderedDict
 from dataclasses import dataclass
 from typing import Generic, TypeVar, override
 
-from conatus.actions.utils.type_hint_handling import ParamType
+from conatus._types import ParamType
 from conatus.agents.ai_interface import AIInterface
 from conatus.agents.config import RunConfig
 from conatus.agents.runtime import AgentRuntime

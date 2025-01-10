@@ -11,8 +11,8 @@ from pydantic import (
 )
 from pydantic._internal._model_construction import ModelMetaclass
 
+from conatus._types import ParamType
 from conatus.actions.action import Action
-from conatus.actions.utils.type_hint_handling import ParamType
 from conatus.agents.config import RunConfig
 from conatus.agents.state import (
     AgentState,

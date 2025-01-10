@@ -10,8 +10,8 @@ from typing import (
 
 from pydantic import BaseModel
 
+from conatus._types import ParamType
 from conatus.actions.utils.function_info_types import add_indentation
-from conatus.actions.utils.type_hint_handling import ParamType
 
 DEFAULT_MAX_STR_REPR_LEN_PER_VARIABLE = 300
 

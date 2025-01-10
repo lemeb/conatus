@@ -16,7 +16,7 @@ from typing import (
     override,
 )
 
-from conatus.actions.utils.type_hint_handling import ParamType
+from conatus._types import ParamType, SimpleDict
 from conatus.models.messages import (
     AIMessage,
     AIPrompt,
@@ -62,9 +62,6 @@ S = TypeVar("S")
 
 This is a dictionary that matches the arguments expected by the provider.
 """
-
-SimpleDict = dict[str, str | int | float | bool]
-"""Simple dictionary type."""
 
 
 @dataclass

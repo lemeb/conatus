@@ -8,8 +8,8 @@ from typing import TYPE_CHECKING, TypedDict, cast
 import pytest
 from openai import NOT_GIVEN, AsyncOpenAI
 
+from conatus._types import NotGiven
 from conatus.actions.action import action
-from conatus.models.base import NotGiven
 from conatus.models.messages import (
     AIPrompt,
     AIResponse,
@@ -58,7 +58,7 @@ from tests.fixtures.mock_messages.open_ai import (
 )
 
 if TYPE_CHECKING:
-    from conatus.actions.utils.type_hint_handling import ParamType
+    from conatus._types import ParamType
 
 
 def test_not_given() -> None:

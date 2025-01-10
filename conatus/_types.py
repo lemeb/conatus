@@ -1,0 +1,71 @@
+"""Types used throughout the library."""
+
+import sys
+from collections.abc import Callable
+from types import FunctionType as PyFunctionType
+from types import GenericAlias, MethodType, UnionType
+from typing import (
+    Literal,
+    TypeAlias,
+    TypeAliasType,
+    TypeVar,
+    override,
+)
+
+TypeOfType = object | GenericAlias | TypeAliasType | UnionType | TypeVar | str
+"""The type of a type hint.
+
+Unfortunately, we have to include [`object`][object] here, since
+some of the type hints we deal with (e.g. [`Annotated`][typing.Annotated])
+are a typing special form, meaning that their type
+[cannot be expressed in a Python file](
+https://stackoverflow.com/questions/78845949), at least as of Python 3.13.
+"""
+
+
+ParamType = object | None
+"""The type of a parameter.
+
+This is essentially a more rigorous version of [`Any`][typing.Any].
+"""
+
+FunctionType = PyFunctionType | MethodType | Callable[..., ParamType]
+"""The type of a function.
+
+Can be either a [Python function][types.FunctionType] or a
+[method][types.MethodType].
+"""
+
+
+class NotGiven:
+    """A sentinel object to represent a missing argument."""
+
+    def __bool__(self) -> Literal[False]:
+        """Return False."""
+        return False
+
+    @override
+    def __repr__(self) -> str:
+        """Return the string representation of the sentinel object."""
+        return "NOT_GIVEN"
+
+
+V = TypeVar("V")
+
+if sys.version_info >= (3, 12):
+    type OptionalArg[V] = V | NotGiven
+else:
+    OptionalArg: TypeAlias = V | NotGiven  # pyright: ignore[reportUnreachable]
+    """Optional argument type.
+
+    This is a type that can be either a value or the [`NotGiven`
+    ][conatus._types.NotGiven] sentinel object.
+    """
+
+
+CTUS_NOT_GIVEN = NotGiven()
+"""Not given sentinel object, specific to our project."""
+
+
+SimpleDict = dict[str, str | int | float | bool]
+"""Simple dictionary type."""

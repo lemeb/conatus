@@ -12,9 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from pydantic._internal._model_construction import ModelMetaclass
 from pydantic.fields import FieldInfo
 
-from conatus.actions.utils.type_hint_handling import (
-    ParamType,
-)
+from conatus._types import ParamType
 from conatus.utils.common_types import (
     ArbitraryBaseModel,
 )

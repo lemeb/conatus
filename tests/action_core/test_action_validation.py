@@ -2,9 +2,9 @@
 
 import pytest
 
+from conatus._types import FunctionType, ParamType
 from conatus.actions.action import action
 from conatus.actions.exceptions import ActionWrongParamsError
-from conatus.actions.utils.type_hint_handling import FunctionType, ParamType
 from conatus.utils.logger import logger
 from tests.fixtures.raw_functions import simple_func_0
 

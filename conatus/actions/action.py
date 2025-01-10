@@ -46,6 +46,10 @@ from openai.types.shared_params import FunctionDefinition
 from pydantic import ValidationError
 from pydantic._internal._model_construction import ModelMetaclass
 
+from conatus._types import (
+    ParamType,
+    TypeOfType,
+)
 from conatus.actions.exceptions import (
     ActionFunctionNotFoundError,
     ActionParamValidationError,
@@ -64,8 +68,6 @@ from conatus.actions.utils.schema_extraction import (
     generate_pydantic_models,
 )
 from conatus.actions.utils.type_hint_handling import (
-    ParamType,
-    TypeOfType,
     generate_typehint_for_llm,
     is_json_serializable_type,
     is_json_serializable_value,

@@ -34,7 +34,7 @@ from openai.types.chat.chat_completion import Choice
 from openai.types.chat.completion_create_params import ResponseFormat
 from openai.types.shared_params import FunctionDefinition
 
-from conatus.actions.utils.type_hint_handling import ParamType
+from conatus._types import ParamType
 from conatus.agents.models.base import BaseAIModel, ModelDefaults
 from conatus.agents.models.open_ai_addable_types import AddableCompletion
 from conatus.agents.prompt import (
