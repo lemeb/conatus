@@ -5,6 +5,10 @@ module possible. This is to avoid circular imports. Thanks.
 """
 
 from conatus.actions.action import Action, action
+from conatus.actions.starter_packs import (
+    browsing_actions,
+    visible_browsing_actions,
+)
 from conatus.agents import Agent
 from conatus.agents.runs import AgentRun
 from conatus.utils.browser import Browser
@@ -15,4 +19,6 @@ __all__ = [
     "AgentRun",
     "Browser",
     "action",
+    "browsing_actions",
+    "visible_browsing_actions",
 ]
