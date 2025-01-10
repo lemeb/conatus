@@ -33,7 +33,8 @@ from openai.types.chat.chat_completion_message_tool_call_param import Function
 
 from conatus._types import ParamType
 from conatus.actions.json_schema import generate_openai_json_schema
-from conatus.models.base import AIModelPrintingMixin, BaseAIModel, ModelConfig
+from conatus.models.base import AIModelPrintingMixin, BaseAIModel
+from conatus.models.config import ModelConfig
 from conatus.models.messages import (
     AIMessage,
     AIPrompt,
@@ -110,7 +111,7 @@ class OpenAIModelConfigTD(TypedDict):
 
 
 @dataclass
-class OpenAIModelConfig(ModelConfig):
+class OpenAIModelConfig(ModelConfig):  # type: ignore[override]
     """The configuration for an OpenAI model, with defaults."""
 
     model_name: str = DEFAULT_OPENAI_MODEL_NAME
@@ -122,7 +123,7 @@ class OpenAIModelConfig(ModelConfig):
     stream: bool = DEFAULT_OPENAI_STREAM
     """Whether to stream the response."""
 
-    temperature: float | NotGiven = NOT_GIVEN
+    temperature: float | NotGiven = NOT_GIVEN  # type: ignore[assignment]
     """The temperature to use."""
 
     use_mock: bool = DEFAULT_OPENAI_USE_MOCK

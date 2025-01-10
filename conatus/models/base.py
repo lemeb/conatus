@@ -5,18 +5,16 @@ import shutil
 import sys
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
-from dataclasses import dataclass
 from typing import (
     Generic,
     Literal,
     Self,
     TypeVar,
     cast,
-    overload,
-    override,
 )
 
 from conatus._types import ParamType, SimpleDict
+from conatus.models.config import ModelConfig
 from conatus.models.messages import (
     AIMessage,
     AIPrompt,
@@ -29,169 +27,6 @@ from conatus.models.messages import (
 from conatus.utils.errors import OpenAIAPIKeyMissingError
 from conatus.utils.logger import logger
 from conatus.utils.printshop import grey
-
-
-class NotGiven:
-    """A sentinel object to represent a missing argument."""
-
-    def __bool__(self) -> Literal[False]:
-        """Return False."""
-        return False
-
-    @override
-    def __repr__(self) -> str:
-        """Return the string representation of the sentinel object."""
-        return "NOT_GIVEN"
-
-
-V = TypeVar("V")
-
-OptionalArg = V | NotGiven  # type: ignore[misc]
-"""Optional argument type.
-
-This is a type that can be either a value or the [`NotGiven`
-][conatus.models.base.NotGiven] sentinel object.
-"""
-
-
-CTUS_NOT_GIVEN = NotGiven()
-"""Not given sentinel object, specific to our project."""
-
-S = TypeVar("S")
-"""Specification type.
-
-This is a dictionary that matches the arguments expected by the provider.
-"""
-
-
-@dataclass
-class ModelConfig:
-    """The configuration for a given model.
-
-    We're only showing some of the available arguments; if you need more, you
-    can always add them after instantiation. Or, even better, you can subclass
-    this class and add them there. See the [`OpenAIModelConfig`
-    ][conatus.models.open_ai.OpenAIModelConfig] implementation for an example.
-
-    One method that might be useful is [`to_kwargs`
-    ][conatus.models.base.ModelConfig.to_kwargs], which returns a dictionary
-    of the configuration. In that method, you can provide a specification,
-    which is a [`TypedDict`][typing.TypedDict] that matches some of the
-    arguments expected by the provider, as well as a not_given_sentinel,
-    which is an object that is used to represent a missing argument. See the
-    [`OpenAIModel`][conatus.models.open_ai.OpenAIModel] implementation for
-    an example.
-    """
-
-    model_name: OptionalArg[str] = CTUS_NOT_GIVEN  # type: ignore[valid-type]
-    """The name of the model to use."""
-
-    max_tokens: OptionalArg[int] = CTUS_NOT_GIVEN  # type: ignore[valid-type]
-    """The maximum number of tokens to generate."""
-
-    stream: OptionalArg[bool] = CTUS_NOT_GIVEN  # type: ignore[valid-type]
-    """Whether to stream the response or not."""
-
-    temperature: OptionalArg[float] = CTUS_NOT_GIVEN  # type: ignore[valid-type]
-    """The temperature for the model."""
-
-    use_mock: bool = False
-    """Whether to use a mock client or not.
-
-    This is useful for testing purposes.
-    """
-
-    stdout_mode: Literal["normal", "preview", "silent"] = "normal"
-    """The mode to use for the standard output.
-
-    - `'normal'`: Notify the user that we're waiting for a response, and then
-        that we're receiving the response.
-
-    - `'preview'`: Preview the response with a fancy output that updates as them
-        response is received. Only works if the response is a stream. If
-       `preview` is set and the response is not a stream, it will default
-        to `'normal'`.
-
-    - `'silent'`: Do not print anything to the standard output.
-    """
-
-    @overload
-    def to_kwargs(
-        self,
-        specification: None = None,
-        not_given_sentinel: object = CTUS_NOT_GIVEN,
-    ) -> SimpleDict: ...
-
-    @overload
-    def to_kwargs(
-        self,
-        specification: type[S],
-        not_given_sentinel: object = CTUS_NOT_GIVEN,
-    ) -> S: ...
-
-    def to_kwargs(
-        self,
-        specification: type[S] | None = None,
-        not_given_sentinel: object = CTUS_NOT_GIVEN,
-    ) -> SimpleDict | S:
-        """Return the configuration as a dictionary.
-
-        The user can provide a specification, which is a dictionary that
-        matches the arguments expected by the provider. If the user provides a
-        specification, the method will return the configuration as a dictionary.
-
-        The user can also provide a not_given_sentinel, which is an object
-        that is used to represent a missing argument. If we encounter this
-        sentinel object, we will not include it in the returned dictionary.
-
-        If this confusing to you, look at the [`OpenAIModel`
-        ][conatus.models.open_ai.OpenAIModel] implementation.
-
-        This is useful for passing the configuration to the model.
-
-        Args:
-            specification: The specification to use. This should be a
-                [`TypedDict`][typing.TypedDict]; if it's not, the method will
-                throw a `TypeError`.
-            not_given_sentinel: The sentinel object to use.
-
-        Returns:
-            The configuration as a dictionary.
-
-        Raises:
-            TypeError: If the specification is not a [`TypedDict`
-                ][typing.TypedDict].
-        """
-        keys: list[str]
-        if specification is not None:
-            optional_keys = getattr(specification, "__optional_keys__", None)
-            required_keys = getattr(specification, "__required_keys__", None)
-            if optional_keys is None or required_keys is None:
-                msg = "The specification must be a TypedDict."
-                raise TypeError(msg)
-            keys = [
-                *(cast("frozenset[str]", required_keys)),
-                *(cast("frozenset[str]", optional_keys)),
-            ]
-        else:
-            keys = list(self.__dict__.keys())
-        return {
-            k: cast("str | int | float | bool", v)
-            for k, v in self.__dict__.items()  # pyright: ignore[reportAny]
-            if v is not not_given_sentinel and k in keys
-        }
-
-    @classmethod
-    def from_dict(cls, config: SimpleDict) -> Self:
-        """Create a new instance from a dictionary.
-
-        Args:
-            config: The configuration as a dictionary.
-
-        Returns:
-            The new instance.
-        """
-        return cls(**config)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType]
 
 
 class AIModelPrintingMixin:
