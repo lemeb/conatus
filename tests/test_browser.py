@@ -91,6 +91,14 @@ def test_browser_current_page_goto_directly_with_inputs() -> None:
     full_browser.current_page.goto(test_url_with_inputs)
 
 
+def test_browser_current_url() -> None:
+    assert full_browser.current_page.url == test_url_with_inputs
+
+
+def test_browser_current_page_title() -> None:
+    assert full_browser.current_page.title is not None
+
+
 def test_browser_new_step_manual() -> None:
     step = Step(
         full_browser.current_page.pw_page, full_browser.config, last_step_n=999
