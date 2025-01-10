@@ -513,5 +513,6 @@ def test_convert_to_action() -> None:
     callable_ = my_fn2
     class_ = ActionTest0
     instance = ActionTest0(direct_execute=False)
-    for obj_ in [callable_, class_, instance]:
-        assert Action.is_action(convert_to_action(obj_)) == "instance"
+    assert Action.is_action(convert_to_action(callable_)) == "instance"
+    assert Action.is_action(convert_to_action(class_)) == "instance"
+    assert Action.is_action(convert_to_action(instance)) == "instance"

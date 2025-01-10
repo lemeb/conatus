@@ -258,7 +258,7 @@ def test_task_with_starting_variables() -> None:
 
 def test_task_with_additional_actions() -> None:
     class BrowserTask(Task[R, Ps]):
-        additional_actions = [browsing_actions]  # pyright: ignore[reportAssignmentType, reportUnannotatedClassAttribute] # noqa: RUF012
+        additional_actions = [browsing_actions]  # type: ignore[assignment] # pyright: ignore[reportAssignmentType, reportUnannotatedClassAttribute] # noqa: RUF012
 
     browser_task = BrowserTask(
         description="Get all the links from the page",
@@ -274,7 +274,7 @@ def test_task_with_additional_actions_but_is_callable() -> None:
         pass  # pragma: no cover
 
     class SimpleCallableTask(Task[R, Ps]):
-        additional_actions = [simple_callable]  # pyright: ignore[reportAssignmentType, reportUnannotatedClassAttribute] # noqa: RUF012
+        additional_actions = [simple_callable]  # type: ignore[assignment] # pyright: ignore[reportAssignmentType, reportUnannotatedClassAttribute] # noqa: RUF012
 
     simple_task = SimpleCallableTask(
         description="Don't do anything",
@@ -306,12 +306,12 @@ def test_task_set_outputs_property_fails() -> None:
     task = Task(description="")  # pyright: ignore[reportUnknownVariableType]
     task.running = True
     with pytest.raises(AttributeError):
-        task.outputs = {"links": list[str]}  # pyright: ignore[reportAttributeAccessIssue]
+        task.outputs = {"links": list[str]}  # type: ignore[assignment] # pyright: ignore[reportAttributeAccessIssue]
 
 
 def test_task_set_outputs_property_succeeds() -> None:
     task = Task(description="")  # pyright: ignore[reportUnknownVariableType]
-    task.outputs = {"links": list[str]}  # pyright: ignore[reportAttributeAccessIssue]
+    task.outputs = {"links": list[str]}  # type: ignore[assignment] # pyright: ignore[reportAttributeAccessIssue]
     assert task.outputs == OrderedDict({"links": list[str]})
 
 
