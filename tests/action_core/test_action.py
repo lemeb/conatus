@@ -12,6 +12,7 @@ from conatus.actions.action import (
     TypedAction,
     action,
     action_function,
+    convert_to_action,
     typeify,
 )
 from conatus.actions.exceptions import (
@@ -500,3 +501,17 @@ def test_typeify_simple_callable() -> None:
         match="The function cannot be a top-level function",
     ):
         _ = typeify(my_fn2)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType]
+
+
+def test_action_is_action() -> None:
+    assert Action.is_action(my_fn2) == "none"
+    assert Action.is_action(ActionTest0) == "class"
+    assert Action.is_action(ActionTest0(direct_execute=False)) == "instance"
+
+
+def test_convert_to_action() -> None:
+    callable_ = my_fn2
+    class_ = ActionTest0
+    instance = ActionTest0(direct_execute=False)
+    for obj_ in [callable_, class_, instance]:
+        assert Action.is_action(convert_to_action(obj_)) == "instance"
