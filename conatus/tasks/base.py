@@ -26,9 +26,9 @@ from conatus.actions.action import (
 from conatus.actions.preloaded.standard_actions import terminate
 from conatus.actions.starter_packs import ActionStarterPack
 from conatus.agents.state import AgentState, AgentVariable
+from conatus.tasks._types import ExpectedInputForm, ExpectedOutputForm
 from conatus.tasks.config import DEFAULT_MAX_VAR_REPR_LEN, TaskConfig
 from conatus.tasks.info import TaskInfo
-from conatus.tasks.types import ExpectedInputForm, ExpectedOutputForm
 from conatus.utils.errors import EmptyActionListError
 from conatus.utils.logger import logger
 

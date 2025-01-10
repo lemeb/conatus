@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from conatus._types import TypeOfType
 from conatus.actions.action import Action
 from conatus.agents.state import AgentVariable
-from conatus.tasks.types import ExpectedInputForm, ExpectedOutputForm
+from conatus.tasks._types import ExpectedInputForm, ExpectedOutputForm
 
 
 @dataclass
