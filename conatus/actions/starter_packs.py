@@ -283,19 +283,40 @@ class ActionStarterPack:
         return self.__sub__(other)
 
     def __len__(self) -> int:
-        """The number of actions in the starter pack."""
+        """The number of actions in the starter pack.
+
+        This is the same as the length of the [`actions`
+        ][conatus.actions.starter_packs.ActionStarterPack.actions] property.
+
+        Returns:
+            The number of actions in the starter pack.
+        """
         return len(self._actions)
 
     @override
     def __eq__(self, other: object) -> bool:
-        """Check if two starter packs are equal."""
+        """Check if two starter packs are equal.
+
+        Args:
+            other: The other starter pack to compare to.
+
+        Returns:
+            Whether the two starter packs are equal.
+        """
         if not isinstance(other, ActionStarterPack):
             return False
         return self._actions == other._actions
 
     @override
     def __hash__(self) -> int:
-        """Hash the starter pack."""
+        """Hash the starter pack.
+
+        This is the same as the hash of the [`actions`
+        ][conatus.actions.starter_packs.ActionStarterPack.actions] property.
+
+        Returns:
+            The hash of the starter pack.
+        """
         return hash(tuple(self._actions))
 
 
