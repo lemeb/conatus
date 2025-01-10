@@ -106,11 +106,13 @@ nav:
       - Agent utils: api/agent_utils.md
   - Action:
     - Action: api/action.md
+    - Starter packs: api/action/starter_packs.md
     - Pre-loaded actions:
       - Standard actions: api/action/preloaded/stdlib.md
       - HTML processing: api/action/preloaded/html.md
       - Browsing: api/action/preloaded/browsing.md
     - Action internals:
+      - Action starter packs: api/action/actionstarterpack.md
       - Exceptions: api/action/exceptions.md
       - JSON Schema generation: api/action/json_schema.md
       - Action utils: api/action_utils.md
