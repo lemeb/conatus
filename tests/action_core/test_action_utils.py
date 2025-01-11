@@ -179,6 +179,12 @@ def test_basic_types_unchanged(type_hint: type) -> None:
     assert result is type_hint
 
 
+if sys.version_info >= (3, 11):
+    any_form = "_AnyMeta"
+else:
+    any_form = "_SpecialForm"  # pyright: ignore[reportUnreachable]
+
+
 @pytest.fixture
 def info_from_ds_simple_func_1() -> str:
     return (
@@ -186,7 +192,7 @@ def info_from_ds_simple_func_1() -> str:
         "required_pos\x1b[0m:\n    - \x1b[94mDescription\x1b[0m: Required"
         " input value (should be float but isn't typed)\n    - \x1b[94mType"
         " hint\x1b[0m: typing.Any\n    \x1b[90m-- Type of type hint: <class"
-        " 'typing._AnyMeta'>\x1b[0m\n    - \x1b[94mDefault value\x1b[0m:"
+        f" 'typing.{any_form}'>\x1b[0m\n    - \x1b[94mDefault value\x1b[0m:"
         " \x1b[90m<No default value>\x1b[0m\n  - \x1b[92mParameter"
         " pos_or_kw\x1b[0m:\n    - \x1b[94mDescription\x1b[0m: A string to"
         " process\n    - \x1b[94mType hint\x1b[0m: str\n    \x1b[90m-- Type"
@@ -223,7 +229,7 @@ def info_from_sig_simple_func_1() -> str:
         "\x1b[0m: \x1b[90m<No description>\x1b[0m\n    - \x1b[94mType hint"
         "\x1b[0m: typing.Any (\x1b[92mJSON OK\x1b[0m)\x1b[90m\n    -- "
         "JSON-serializable subtype: typing.Any\x1b[0m\n    \x1b[90m-- "
-        "Type of type hint: <class 'typing._AnyMeta'>\x1b[0m\n    - "
+        f"Type of type hint: <class 'typing.{any_form}'>\x1b[0m\n    - "
         "\x1b[94mRequired\x1b[0m: True\n    - \x1b[94mDefault value\x1b[0m: "
         "\x1b[90m<No default value>\x1b[0m\n  - \x1b[92mParameter pos_or_kw\x1b"
         "[0m:\n    - \x1b[94mDescription (if in Annotated)\x1b[0m: A string to "
@@ -238,7 +244,8 @@ def info_from_sig_simple_func_1() -> str:
         "[0m: \x1b[90m<No description>"
         "\x1b[0m\n    - \x1b[94mType hint\x1b[0m: typing.Any (\x1b[92mJSON "
         "OK\x1b[0m)\x1b[90m\n    -- JSON-serializable subtype: typing.Any"
-        "\x1b[0m\n    \x1b[90m-- Type of type hint: <class 'typing._AnyMeta'>"
+        f"\x1b[0m\n    \x1b[90m-- Type of type hint: <class 'typing.{any_form}"
+        "'>"
         "\x1b[0m\n    - \x1b[94mRequired\x1b[0m: False\n    - \x1b[94mKind "
         "of parameter\x1b[0m: VAR_POSITIONAL (2)\n    - \x1b[94mDefault "
         "value\x1b[0m: \x1b[90m<No default value>\x1b[0m\n  - \x1b[92mParameter"
@@ -255,7 +262,7 @@ def info_from_sig_simple_func_1() -> str:
         " (\x1b[92mJSON OK\x1b[0m)\x1b[90m\n    -- JSON-serializable "
         "subtype: typing.Any\x1b[0m\n    \x1b[90m--"
         " Type of type hint: <class 'ty"
-        "ping._AnyMeta'>\x1b[0m\n    - \x1b[94mRequired\x1b[0m: False\n    "
+        f"ping.{any_form}'>\x1b[0m\n    - \x1b[94mRequired\x1b[0m: False\n    "
         "- \x1b[94mKind of parameter\x1b[0m: VAR_KEYWORD (4)\n    - \x1b[9"
         "4mDefault value\x1b[0m: \x1b[90m<No default value>\x1b[0m\n  - \x1b"
         "[92mReturns\x1b[0m:\n    - \x1b[94mDescription (if in Annotated"
@@ -277,7 +284,7 @@ def function_info_simple_func_1() -> str:
         "(\x1b[92mJSON OK\x1b[0m)\x1b"
         "[90m\n "
         "   -- JSON-serializable subtype: typing.Any\x1b[0m\n    \x1b[90m-- "
-        "Type of type hint: <class 'typing._AnyMeta'>\x1b[0m\n  "
+        f"Type of type hint: <class 'typing.{any_form}'>\x1b[0m\n  "
         "  - \x1b[94mType "
         "hint shown to the LLM\x1b[0m: 'Any'\n  "
         "  - \x1b[94mRequired\x1b[0m: True"
@@ -299,7 +306,7 @@ def function_info_simple_func_1() -> str:
         " A list of numbers to process\n    - \x1b[94mType hint\x1b[0m:"
         " typing.Any (\x1b[92mJSON OK\x1b[0m)\x1b[90m\n    -- JSON-serializable"
         " subtype: typing.Any\x1b[0m\n    \x1b[90m-- Type of type hint: <class "
-        "'typing._AnyMeta'>\x1b[0m\n    - \x1b[94mType hint shown to the LLM"
+        f"'typing.{any_form}'>\x1b[0m\n    - \x1b[94mType hint shown to the LLM"
         "\x1b[0m: 'Any'\n    - \x1b[94mRequired\x1b[0m: False\n   "
         " - \x1b[94mKind"
         " of parameter\x1b[0m: VAR_POSITIONAL (2)\n    - \x1b[94mDefault value"
@@ -316,7 +323,7 @@ def function_info_simple_func_1() -> str:
         "Extra keyword arguments\n    - \x1b[94mType hint\x1b[0m:"
         " typing.Any (\x1b[92mJSON OK\x1b[0m)\x1b[90m\n    -- JSON-serializable"
         " subtype: typing.Any\x1b[0m\n    \x1b[90m-- Type of type hint:"
-        " <class 'typing._AnyMeta'>\x1b[0m\n    - \x1b[94mType hint shown "
+        f" <class 'typing.{any_form}'>\x1b[0m\n    - \x1b[94mType hint shown "
         "to the LLM\x1b[0m: 'Any'\n    - \x1b[94mRequired\x1b[0m: False\n  "
         "  - \x1b[94mKind of parameter\x1b[0m: VAR_KEYWORD (4)\n    -"
         " \x1b[94mDefault value\x1b[0m: \x1b[90m<No default value>\x1b[0m\n "

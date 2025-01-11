@@ -2,6 +2,7 @@
 
 # pyright: reportUnknownVariableType=false, reportUnknownArgumentType=false, reportUnknownParameterType=false, reportPrivateUsage=false
 import importlib
+import sys
 from collections import OrderedDict
 from collections.abc import Callable
 from inspect import signature
@@ -102,7 +103,6 @@ test_cases = [
     (analyze_numeric_data, validation_analyze_numeric_data),
     (batch_process, validation_batch_process),
     (create_pipeline, validation_create_pipeline),
-    (complex_annotations, validation_complex_annotations),
     (draw_shapes, validation_draw_shapes),
     (process_record, validation_process_record),
     (base_transformer, validation_base_transformer),
@@ -135,6 +135,13 @@ test_cases = [
     (function_with_datetime_arg, validation_function_with_datetime_arg),
     (fn_with_enum_arg, validation_fn_with_enum_arg),
 ]
+
+# NOTE: We only add this test case if we're running on Python 3.11 or higher
+# because the processing of type aliases is different in Python 3.11
+# and Python 3.12 (basically, Python 3.11 eagerly unpacks the type aliases
+# in inspect.signature, whereas Python 3.12 does not).
+if sys.version_info >= (3, 11):
+    test_cases.append((complex_annotations, validation_complex_annotations))  # pyright: ignore[reportUnknownMemberType, reportArgumentType]
 
 function_info_sigs = [
     info_from_signature(
