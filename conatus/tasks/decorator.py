@@ -6,7 +6,7 @@ from typing import (
     overload,
 )
 
-from conatus._types import FunctionType
+from conatus._types import FunctionType, ParamType
 from conatus.actions.action import (
     Action,
     ActionBlueprint,
@@ -37,12 +37,6 @@ type RawAction = Action | ActionBlueprint | ActionStarterPack | FunctionType
 # (Well, the decorator function as a classmethod works totally fine, but the
 # type checkers loudly freak out.)
 
-# NOTE: I have not deciphered the reason, but `mypy` does not like __one__ of
-# the overloads. You can see from `tests/tasks/test_task_decorator.py` that
-# `test_task_decorator_with_arguments` has a `type: ignore[arg-type]`
-# annotation. This is because, as of writing, `mypy` does not like when
-# `task` is called with at least one argument. It's really not clear why.
-
 
 @overload
 def task() -> Callable[[Callable[Ps, R]], BaseTask[R, Ps]]: ...
@@ -51,10 +45,10 @@ def task() -> Callable[[Callable[Ps, R]], BaseTask[R, Ps]]: ...
 @overload
 def task(
     *,
-    extend: type[BaseTask[R, Ps]] | None = None,
     actions: Sequence[Action | ActionBlueprint]
     | ActionStarterPack
     | None = None,
+    extend: type[BaseTask[ParamType, ...]] = Task,
 ) -> Callable[[Callable[Ps, R]], BaseTask[R, Ps]]: ...
 
 
@@ -66,20 +60,20 @@ def task(fn: Callable[Ps, R], /) -> BaseTask[R, Ps]: ...
 def task(
     fn: Callable[Ps, R],
     *,
-    extend: type[BaseTask[R, Ps]] | None = None,
     actions: Sequence[Action | ActionBlueprint]
     | ActionStarterPack
     | None = None,
+    extend: type[BaseTask[ParamType, ...]] = Task,
 ) -> BaseTask[R, Ps]: ...
 
 
 def task(
     fn: Callable[Ps, R] | None = None,
     *,
-    extend: type[BaseTask[R, Ps]] | None = None,
     actions: Sequence[Action | ActionBlueprint]
     | ActionStarterPack
     | None = None,
+    extend: type[BaseTask[ParamType, ...]] = Task,
 ) -> BaseTask[R, Ps] | Callable[[Callable[Ps, R]], BaseTask[R, Ps]]:
     """Create a [`Task`][conatus.tasks.default.Task] from a function.
 
@@ -95,8 +89,6 @@ def task(
         returned, since it's an abstract class; a subclass of
         [`BaseTask`][conatus.tasks.base.BaseTask] will always be returned.
     """
-    if not extend:
-        extend = Task
 
     def wrapper(fn: Callable[Ps, R]) -> BaseTask[R, Ps]:
         function_info = extract_function_info(fn)
@@ -115,11 +107,14 @@ def task(
             else ""
         )
         description = f"{fn.__name__}{description_part2}"
-        return extend(
-            description=description,
-            actions=actions,
-            inputs=inputs,
-            outputs=outputs,
+        return cast(
+            "BaseTask[R, Ps]",
+            extend(
+                description=description,
+                actions=actions,
+                inputs=inputs,
+                outputs=outputs,
+            ),
         )
 
     if fn is None:

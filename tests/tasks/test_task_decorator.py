@@ -33,6 +33,7 @@ def test_task_decorator_with_docstring() -> None:
         """This is a complex task."""
 
     assert complex_task.description == "complex_task -- This is a complex task."
+    assert type(complex_task) is Task
 
 
 def test_task_decorator_with_docstring_and_parentheses() -> None:
@@ -41,13 +42,12 @@ def test_task_decorator_with_docstring_and_parentheses() -> None:
         """This is a complex task."""
 
     assert complex_task.description == "complex_task -- This is a complex task."
+    assert type(complex_task) is Task
 
 
 def test_task_decorator_with_arguments() -> None:
-    # NOTE: For reference, what mypy says here:
-    # Argument 1 has incompatible type "Callable[[int, str], tuple[int, str]]";
-    # expected "Callable[[VarArg(Never), KwArg(Never)], Never]"
-    @task(actions=[html_find_all])  # type: ignore[arg-type]
+    @task(actions=[html_find_all])
+    @task(actions=[html_find_all])
     def complex_task(a: int, b: str) -> tuple[int, str]:  # type: ignore[empty-body] # pyright: ignore[reportReturnType, reportUnusedParameter]
         """This is a complex task."""
         # pragma: no cover
@@ -56,19 +56,16 @@ def test_task_decorator_with_arguments() -> None:
     assert complex_task.task_info.user_provided_actions_keys == [
         "html_find_all"
     ]
-    assert type(complex_task) is Task  # pyright: ignore[reportUnknownArgumentType]
+    assert type(complex_task) is Task
 
 
 def test_task_decorator_with_extend() -> None:
-    # NOTE: For reference, what mypy says here:
-    # Argument 1 has incompatible type "Callable[[int, str], tuple[int, str]]";
-    # expected "Callable[[VarArg(Never), KwArg(Never)], Any]"
-    @task(extend=StrictlyTypedTask)  # type: ignore[arg-type]
+    @task(extend=StrictlyTypedTask)
     def complex_task(a: int, b: str) -> tuple[int, str]:  # type: ignore[empty-body] # pyright: ignore[reportReturnType, reportUnusedParameter]
         """This is a complex task."""
         # pragma: no cover
 
-    assert type(complex_task) is StrictlyTypedTask  # pyright: ignore[reportUnknownArgumentType]
+    assert type(complex_task) is StrictlyTypedTask
 
 
 def test_cls_specific_decorator() -> None:
