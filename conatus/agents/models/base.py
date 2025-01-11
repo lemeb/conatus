@@ -10,7 +10,6 @@ from abc import ABC, abstractmethod
 from typing import (
     Generic,
     Literal,
-    NotRequired,
     TypeVar,
     overload,
 )
@@ -21,6 +20,14 @@ else:
     from typing_extensions import (
         TypedDict,  # pyright: ignore[reportUnreachable]
     )
+
+if sys.version_info >= (3, 11):
+    from typing import NotRequired
+else:
+    from typing_extensions import (
+        NotRequired,  # pyright: ignore[reportUnreachable]
+    )
+
 
 from openai.types.chat import ChatCompletion, ChatCompletionMessageParam
 

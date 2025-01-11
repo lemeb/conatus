@@ -1,7 +1,13 @@
 """Configuration for tasks."""
 
 import sys
-from typing import NotRequired
+
+if sys.version_info >= (3, 11):
+    from typing import NotRequired
+else:
+    from typing_extensions import (
+        NotRequired,  # pyright: ignore[reportUnreachable]
+    )
 
 if sys.version_info >= (3, 12):
     from typing import TypedDict

@@ -1,6 +1,7 @@
 """Testing various utility functions in the action module."""
 
 import re
+import sys
 from collections.abc import Callable
 from dataclasses import dataclass
 from inspect import signature
@@ -9,9 +10,16 @@ from typing import (
     ClassVar,
     Final,
     Literal,
-    NotRequired,
-    Required,
 )
+
+if sys.version_info >= (3, 11):
+    from typing import NotRequired, Required
+else:
+    from typing_extensions import (  # pyright: ignore[reportUnreachable]
+        NotRequired,
+        Required,
+    )
+
 
 import pytest
 from pydantic import BaseModel

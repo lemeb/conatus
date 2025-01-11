@@ -7,7 +7,6 @@ import time
 from typing import (
     TYPE_CHECKING,
     Literal,
-    NotRequired,
     cast,
     overload,
 )
@@ -16,6 +15,13 @@ if sys.version_info >= (3, 12):
     from typing import override
 else:
     from typing_extensions import override  # pyright: ignore[reportUnreachable]
+
+if sys.version_info >= (3, 11):
+    from typing import NotRequired
+else:
+    from typing_extensions import (
+        NotRequired,  # pyright: ignore[reportUnreachable]
+    )
 
 
 if TYPE_CHECKING:

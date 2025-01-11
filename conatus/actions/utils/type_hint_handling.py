@@ -25,9 +25,7 @@ from typing import (  # noqa: UP035
     ForwardRef,
     List,  # pyright: ignore[reportDeprecated]
     Literal,
-    NotRequired,
     Optional,  # pyright: ignore[reportDeprecated]
-    Required,
     Tuple,  # pyright: ignore[reportDeprecated]
     Union,  # pyright: ignore[reportDeprecated]
     cast,

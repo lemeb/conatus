@@ -18,15 +18,11 @@ from typing import (
     ForwardRef,
     Generic,
     Literal,
-    NotRequired,
     Optional,
     Protocol,
-    Required,
     TypeAlias,
     TypeVar,
-    TypeVarTuple,
     Union,  # pyright: ignore[reportDeprecated]
-    Unpack,
     runtime_checkable,
 )
 
@@ -36,6 +32,20 @@ else:
     from typing_extensions import (  # pyright: ignore[reportUnreachable]
         TypedDict,
     )
+
+if sys.version_info >= (3, 11):
+    from typing import NotRequired, Required, TypeVarTuple, Unpack
+
+    UTC = datetime.UTC
+else:  # pyright: ignore[reportUnreachable]
+    from typing_extensions import (
+        NotRequired,
+        Required,
+        TypeVarTuple,
+        Unpack,
+    )
+
+    UTC = datetime.timezone.utc
 
 import numpy as np
 import pandas as pd
@@ -104,7 +114,7 @@ class Record:
     id: int
     status: Status = Status.PENDING
     metadata: Metadata = field(
-        default_factory=lambda: Metadata(datetime.datetime.now(tz=datetime.UTC))
+        default_factory=lambda: Metadata(datetime.datetime.now(tz=UTC))
     )
     _private: str = field(init=False, default="hidden")
 
@@ -1019,7 +1029,7 @@ def batch_process(
         return errors
 
     return ProcessingResult(
-        timestamp=datetime.datetime.now(tz=datetime.UTC),
+        timestamp=datetime.datetime.now(tz=UTC),
         success=len(errors) == 0,
         data=processed_data,
     )

@@ -2,9 +2,9 @@
 
 # TODO(lemeb): Finish this
 # CTUS-16
-
 import datetime
 import logging
+import sys
 from enum import IntEnum
 from io import BytesIO, StringIO
 from pathlib import Path
@@ -44,7 +44,11 @@ class FileWriter(BaseModel):
         Returns:
             The base folder and the run ID.
         """
-        timestamp = datetime.datetime.now(datetime.UTC).strftime("%Y%m%d%H%M%S")
+        if sys.version_info >= (3, 11):
+            tz = datetime.UTC
+        else:
+            tz = datetime.timezone.utc  # pyright: ignore[reportUnreachable]
+        timestamp = datetime.datetime.now(tz).strftime("%Y%m%d%H%M%S")
         base_folder = Path.cwd() / "runs"
         return base_folder, timestamp
 
