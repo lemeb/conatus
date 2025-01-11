@@ -9,7 +9,6 @@ from dataclasses import dataclass, field
 from typing import (
     TYPE_CHECKING,
     Literal,
-    Self,
     cast,
 )
 
@@ -17,6 +16,11 @@ if sys.version_info >= (3, 12):
     from typing import override
 else:
     from typing_extensions import override  # pyright: ignore[reportUnreachable]
+
+if sys.version_info >= (3, 11):
+    from typing import Self
+else:
+    from typing_extensions import Self  # pyright: ignore[reportUnreachable]
 
 if TYPE_CHECKING:
     from collections.abc import Iterable

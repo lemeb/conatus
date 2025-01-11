@@ -1,7 +1,13 @@
 """Configuration for models."""
 
+import sys
 from dataclasses import dataclass
-from typing import Literal, Self, TypeVar, cast, overload
+from typing import Literal, TypeVar, cast, overload
+
+if sys.version_info >= (3, 11):
+    from typing import Self
+else:
+    from typing_extensions import Self  # pyright: ignore[reportUnreachable]
 
 from conatus._types import CTUS_NOT_GIVEN, OptionalArg, SimpleDict
 

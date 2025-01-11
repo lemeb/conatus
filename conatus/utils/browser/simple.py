@@ -21,7 +21,12 @@ functions:
 # TODO(lemeb): Support popups from a root page in `SimpleBrowser`.
 # CTUS-9
 
-from typing import Self
+import sys
+
+if sys.version_info >= (3, 11):
+    from typing import Self
+else:
+    from typing_extensions import Self  # pyright: ignore[reportUnreachable]
 
 from PIL import Image
 

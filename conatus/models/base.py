@@ -8,10 +8,14 @@ from collections.abc import Iterable
 from typing import (
     Generic,
     Literal,
-    Self,
     TypeVar,
     cast,
 )
+
+if sys.version_info >= (3, 11):
+    from typing import Self
+else:
+    from typing_extensions import Self  # pyright: ignore[reportUnreachable]
 
 from conatus._types import ParamType, SimpleDict
 from conatus.models.config import ModelConfig
