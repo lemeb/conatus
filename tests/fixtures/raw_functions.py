@@ -1255,6 +1255,12 @@ def complex_annotations(
     """
 
 
+# NOTE: This test uses `TypeAlias`es (with `ComplexType` and `Position`).
+# It would also be nice to have another test leveraging the `type` keyword,
+# but because it's new syntax, it's not something that we can even run on
+# Python 3.10 - 3.11 even with the sys.version_info check.
+
+
 validation_complex_annotations = OrderedDict(
     function_info_from_sig=FunctionInfoFromSignature(
         parameters=OrderedDict(
@@ -1280,7 +1286,7 @@ validation_complex_annotations = OrderedDict(
             ),
             scores=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
-                raw_type_hint=ComplexType,
+                raw_type_hint=dict[str, list[int | str]],
                 description=None,
                 default_value=...,
                 is_required=True,
@@ -1289,7 +1295,9 @@ validation_complex_annotations = OrderedDict(
             ),
             position=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
-                raw_type_hint=Position,
+                raw_type_hint=tuple[
+                    Annotated[float, "x"], Annotated[float, "y"]
+                ],
                 description=None,
                 default_value=(0.0, 0.0),
                 is_required=False,
@@ -1320,12 +1328,14 @@ validation_complex_annotations = OrderedDict(
                 default_value=...,
             ),
             scores=ParamInfoFromDocstring(
-                raw_type_hint=ComplexType,
+                raw_type_hint=dict[str, list[int | str]],
                 description="Complex scoring data structure",
                 default_value=...,
             ),
             position=ParamInfoFromDocstring(
-                raw_type_hint=Position,
+                raw_type_hint=tuple[
+                    Annotated[float, "x"], Annotated[float, "y"]
+                ],
                 description="Tuple representing x,y coordinates",
                 default_value=(0.0, 0.0),
             ),
@@ -1362,8 +1372,8 @@ validation_complex_annotations = OrderedDict(
                 json_serializable_subtype=str,
             ),
             scores=ParamInfo(
-                type_hint=ComplexType,
-                type_hint_for_llm="ComplexType",
+                type_hint=dict[str, list[int | str]],
+                type_hint_for_llm="dict[str, list[int | str]]",
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
                 description="Complex scoring data structure",
                 default_value=...,
@@ -1372,8 +1382,8 @@ validation_complex_annotations = OrderedDict(
                 json_serializable_subtype=dict[str, list[int | str]],
             ),
             position=ParamInfo(
-                type_hint=Position,
-                type_hint_for_llm="Position",
+                type_hint=tuple[Annotated[float, "x"], Annotated[float, "y"]],
+                type_hint_for_llm="tuple[float, float]",
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
                 description="Tuple representing x,y coordinates",
                 default_value=(0.0, 0.0),
