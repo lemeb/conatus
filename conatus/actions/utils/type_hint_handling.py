@@ -481,7 +481,8 @@ def is_json_serializable_type(type_hint: TypeOfType) -> tuple[bool, TypeOfType]:
 
     ```python
     ComplexType = int | str # OK
-    type ComplexType = int | str # We can't access
+    # type ComplexType = int | str # We can't access
+    # Also, this is only accessible in Python 3.12+
     ```
 
     Args:
