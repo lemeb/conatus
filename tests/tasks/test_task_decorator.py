@@ -35,7 +35,18 @@ def test_task_decorator_with_docstring() -> None:
     assert complex_task.description == "complex_task -- This is a complex task."
 
 
+def test_task_decorator_with_docstring_and_parentheses() -> None:
+    @task()
+    def complex_task(a: int, b: str) -> tuple[int, str]:  # type: ignore[empty-body] # pyright: ignore[reportReturnType, reportUnusedParameter]
+        """This is a complex task."""
+
+    assert complex_task.description == "complex_task -- This is a complex task."
+
+
 def test_task_decorator_with_arguments() -> None:
+    # NOTE: For reference, what mypy says here:
+    # Argument 1 has incompatible type "Callable[[int, str], tuple[int, str]]";
+    # expected "Callable[[VarArg(Never), KwArg(Never)], Never]"
     @task(actions=[html_find_all])  # type: ignore[arg-type]
     def complex_task(a: int, b: str) -> tuple[int, str]:  # type: ignore[empty-body] # pyright: ignore[reportReturnType, reportUnusedParameter]
         """This is a complex task."""
@@ -49,9 +60,21 @@ def test_task_decorator_with_arguments() -> None:
 
 
 def test_task_decorator_with_extend() -> None:
+    # NOTE: For reference, what mypy says here:
+    # Argument 1 has incompatible type "Callable[[int, str], tuple[int, str]]";
+    # expected "Callable[[VarArg(Never), KwArg(Never)], Any]"
     @task(extend=StrictlyTypedTask)  # type: ignore[arg-type]
     def complex_task(a: int, b: str) -> tuple[int, str]:  # type: ignore[empty-body] # pyright: ignore[reportReturnType, reportUnusedParameter]
         """This is a complex task."""
         # pragma: no cover
 
     assert type(complex_task) is StrictlyTypedTask  # pyright: ignore[reportUnknownArgumentType]
+
+
+def test_cls_specific_decorator() -> None:
+    @StrictlyTypedTask.from_function
+    def complex_task2(a: int, b: str) -> tuple[int, str]:  # type: ignore[empty-body] # pyright: ignore[reportReturnType, reportUnusedParameter]
+        """This is a complex task."""
+        # pragma: no cover
+
+    assert type(complex_task2) is StrictlyTypedTask  # pyright: ignore[reportUnknownArgumentType]

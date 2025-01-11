@@ -20,12 +20,32 @@ type RawAction = Action | ActionBlueprint | ActionStarterPack | FunctionType
 """A raw action that can be converted to an action."""
 
 
+# NOTE: I originally wanted to do this as a classmethod, which had the benefit
+# of not needing to potentially specific specific classes of tasks to extend
+# or use on that function. The problem, as far as I can tell, is that:
+# * on class / instance methods, you cannot mix-and-match generics. In other
+#   words, the only thing allowed as a return type is not Self[R, Ps], but
+#   rather just Self.
+# * the classmethods don't seem to be valid constructors (even though they
+#   return new instances.) This means that type checkers don't want to perform
+#   inference of the instance based on the arguments of the classmethod. Here,
+#   Ps and R are fixed through __init__ or the class definition, but through
+#   this sort of class method back door, they are not.
+# So we are left with this implementation (which is similar to the [`@action`]
+# one): we have to have a decorator whose generic parameters are defined
+# outside of the class definition. That's sort of the only way this can work.
+# (Well, the decorator function as a classmethod works totally fine, but the
+# type checkers loudly freak out.)
+
+# NOTE: I have not deciphered the reason, but `mypy` does not like __one__ of
+# the overloads. You can see from `tests/tasks/test_task_decorator.py` that
+# `test_task_decorator_with_arguments` has a `type: ignore[arg-type]`
+# annotation. This is because, as of writing, `mypy` does not like when
+# `task` is called with at least one argument. It's really not clear why.
+
+
 @overload
 def task() -> Callable[[Callable[Ps, R]], BaseTask[R, Ps]]: ...
-
-
-@overload
-def task(fn: Callable[Ps, R], /) -> BaseTask[R, Ps]: ...
 
 
 @overload
@@ -39,9 +59,13 @@ def task(
 
 
 @overload
+def task(fn: Callable[Ps, R], /) -> BaseTask[R, Ps]: ...
+
+
+@overload
 def task(
     fn: Callable[Ps, R],
-    /,
+    *,
     extend: type[BaseTask[R, Ps]] | None = None,
     actions: Sequence[Action | ActionBlueprint]
     | ActionStarterPack
@@ -51,7 +75,7 @@ def task(
 
 def task(
     fn: Callable[Ps, R] | None = None,
-    /,
+    *,
     extend: type[BaseTask[R, Ps]] | None = None,
     actions: Sequence[Action | ActionBlueprint]
     | ActionStarterPack

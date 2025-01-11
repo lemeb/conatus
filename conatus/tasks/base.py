@@ -14,8 +14,8 @@ the `BaseTask` class as follows:
 
 from abc import ABC, abstractmethod
 from collections import OrderedDict
-from collections.abc import Sequence
-from typing import Generic, ParamSpec, TypedDict, TypeVar
+from collections.abc import Callable, Sequence
+from typing import Generic, ParamSpec, Self, TypedDict, TypeVar, cast, overload
 
 from conatus._types import FunctionType, ParamType, TypeOfType
 from conatus.actions.action import (
@@ -25,6 +25,7 @@ from conatus.actions.action import (
 )
 from conatus.actions.preloaded.standard_actions import terminate
 from conatus.actions.starter_packs import ActionStarterPack
+from conatus.actions.utils.schema_extraction import extract_function_info
 from conatus.agents.state import AgentState, AgentVariable
 from conatus.tasks._types import ExpectedInputForm, ExpectedOutputForm
 from conatus.tasks.config import DEFAULT_MAX_VAR_REPR_LEN, TaskConfig
@@ -540,6 +541,90 @@ class BaseTask(ABC, Generic[R, Ps]):
     def description(self) -> str:
         """The description of the task."""
         return self.task_info.user_prompt
+
+    @overload
+    @classmethod
+    def from_function(cls, /) -> Callable[[Callable[Ps, R]], Self]: ...
+
+    @overload
+    @classmethod
+    def from_function(
+        cls,
+        /,
+        *,
+        actions: Sequence[Action | ActionBlueprint]
+        | ActionStarterPack
+        | None = None,
+    ) -> Callable[[Callable[Ps, R]], Self]: ...
+
+    @overload
+    @classmethod
+    def from_function(cls, fn: Callable[Ps, R], /) -> Self: ...
+
+    @overload
+    @classmethod
+    def from_function(
+        cls,
+        fn: Callable[Ps, R],
+        /,
+        *,
+        actions: Sequence[Action | ActionBlueprint]
+        | ActionStarterPack
+        | None = None,
+    ) -> Self: ...
+
+    @classmethod
+    def from_function(
+        cls,
+        fn: Callable[Ps, R] | None = None,
+        /,
+        *,
+        actions: Sequence[Action | ActionBlueprint]
+        | ActionStarterPack
+        | None = None,
+    ) -> Self | Callable[[Callable[Ps, R]], Self]:
+        """Create a [`Task`][conatus.tasks.default.Task] from a function.
+
+        Args:
+            fn: The function to wrap in a task.
+            actions: The actions to add to the task.
+            extend: The task to extend.
+
+        Returns:
+            The [`BaseTask`][conatus.tasks.base.BaseTask] or a callable that
+            returns a [`BaseTask`][conatus.tasks.base.BaseTask]. Note that a
+            [`BaseTask`][conatus.tasks.base.BaseTask] will never actually be
+            returned, since it's an abstract class; a subclass of
+            [`BaseTask`][conatus.tasks.base.BaseTask] will always be returned.
+        """
+
+        def wrapper(fn: Callable[Ps, R]) -> Self:
+            function_info = extract_function_info(fn)
+            outputs = (
+                cast("R", function_info.returns.type_hint)
+                if not isinstance(function_info.returns, list)
+                else [return_.type_hint for return_ in function_info.returns]
+            )
+            inputs = {
+                param_name: param_info.type_hint
+                for param_name, param_info in function_info.parameters.items()
+            }
+            description_part2 = (
+                " -- " + function_info.description
+                if function_info.description
+                else ""
+            )
+            description = f"{fn.__name__}{description_part2}"
+            return cls(
+                description=description,
+                actions=actions,
+                inputs=inputs,
+                outputs=outputs,
+            )
+
+        if fn is None:
+            return wrapper
+        return wrapper(fn)
 
 
 class StrictlyTypedBaseTask(BaseTask[R, Ps], ABC):
