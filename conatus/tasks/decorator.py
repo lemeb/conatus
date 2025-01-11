@@ -21,7 +21,7 @@ type RawAction = Action | ActionBlueprint | ActionStarterPack | FunctionType
 
 
 # NOTE: I originally wanted to do this as a classmethod, which had the benefit
-# of not needing to potentially specific specific classes of tasks to extend
+# of not needing to potentially specific specific classes of tasks to using
 # or use on that function. The problem, as far as I can tell, is that:
 # * on class / instance methods, you cannot mix-and-match generics. In other
 #   words, the only thing allowed as a return type is not Self[R, Ps], but
@@ -59,10 +59,10 @@ def task() -> Callable[[Callable[Ps, R]], BaseTask[R, Ps]]: ...
 @overload
 def task(
     *,
+    using: type[BaseTask[ParamType, ...]] = Task,
     actions: Sequence[Action | ActionBlueprint]
     | ActionStarterPack
     | None = None,
-    extend: type[BaseTask[ParamType, ...]] = Task,
 ) -> Callable[[Callable[Ps, R]], BaseTask[R, Ps]]: ...
 
 
@@ -74,27 +74,30 @@ def task(fn: Callable[Ps, R], /) -> BaseTask[R, Ps]: ...
 def task(
     fn: Callable[Ps, R],
     *,
+    using: type[BaseTask[ParamType, ...]] = Task,
     actions: Sequence[Action | ActionBlueprint]
     | ActionStarterPack
     | None = None,
-    extend: type[BaseTask[ParamType, ...]] = Task,
 ) -> BaseTask[R, Ps]: ...
 
 
 def task(
     fn: Callable[Ps, R] | None = None,
     *,
+    using: type[BaseTask[ParamType, ...]] = Task,
     actions: Sequence[Action | ActionBlueprint]
     | ActionStarterPack
     | None = None,
-    extend: type[BaseTask[ParamType, ...]] = Task,
 ) -> BaseTask[R, Ps] | Callable[[Callable[Ps, R]], BaseTask[R, Ps]]:
     """Create a [`Task`][conatus.tasks.default.Task] from a function.
 
     Args:
         fn: The function to wrap in a task.
         actions: The actions to add to the task.
-        extend: The task to extend.
+        using: If you want to mention a specific class of [`BaseTask`
+            ][conatus.tasks.base.BaseTask] to use, you can do so here. Doing
+            this will be equivalent to calling this class's constructor with
+            the same arguments.
 
     Returns:
         The [`BaseTask`][conatus.tasks.base.BaseTask] or a callable that returns
@@ -123,7 +126,7 @@ def task(
         description = f"{fn.__name__}{description_part2}"
         return cast(
             "BaseTask[R, Ps]",
-            extend(
+            using(
                 description=description,
                 actions=actions,
                 inputs=inputs,
