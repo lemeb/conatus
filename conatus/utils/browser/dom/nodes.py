@@ -29,8 +29,13 @@ The three classes are :
 
 from __future__ import annotations
 
+import sys
 from enum import IntEnum
-from typing import override
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 from pydantic import BaseModel
 

@@ -1,6 +1,7 @@
 """AI Interface."""
 
 import json
+from typing import TypeAlias
 
 from openai.types.chat import (
     ChatCompletionToolParam,
@@ -20,7 +21,10 @@ from conatus.utils.common_types import (
 )
 from conatus.utils.errors import NoAvailableActionsError
 
-type ToolCalls = list[tuple[str, dict[str, JSONType]]]
+# TODO(lemeb): Use `type` keyword argument when Python 3.11 is deprecated.
+# CTUS-53
+
+ToolCalls: TypeAlias = list[tuple[str, dict[str, JSONType]]]
 """Type for tool calls.
 
 Format: [(tool_name, {arg_name: arg_value})]

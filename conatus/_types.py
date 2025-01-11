@@ -7,10 +7,17 @@ from types import GenericAlias, MethodType, UnionType
 from typing import (
     Literal,
     TypeAlias,
-    TypeAliasType,
     TypeVar,
-    override,
 )
+
+if sys.version_info >= (3, 12):
+    from typing import TypeAliasType, override
+else:
+    from typing_extensions import (  # pyright: ignore[reportUnreachable]
+        TypeAliasType,
+        override,
+    )
+
 
 TypeOfType = object | GenericAlias | TypeAliasType | UnionType | TypeVar | str
 """The type of a type hint.
@@ -52,16 +59,15 @@ class NotGiven:
 
 V = TypeVar("V")
 
-# For now, we do our testing on Python 3.12+, so we can skip the branch
-if sys.version_info >= (3, 12):  # pragma: no branch
-    type OptionalArg[V] = V | NotGiven
-else:  # pragma: no cover
-    OptionalArg: TypeAlias = V | NotGiven  # pyright: ignore[reportUnreachable]
-    """Optional argument type.
+# TODO(lemeb): Use `type` keyword argument when Python 3.11 is deprecated.
+# CTUS-53
 
-    This is a type that can be either a value or the [`NotGiven`
-    ][conatus._types.NotGiven] sentinel object.
-    """
+OptionalArg: TypeAlias = V | NotGiven
+"""Optional argument type.
+
+This is a type that can be either a value or the [`NotGiven`
+][conatus._types.NotGiven] sentinel object.
+"""
 
 
 CTUS_NOT_GIVEN = NotGiven()

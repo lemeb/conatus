@@ -3,8 +3,14 @@
 
 import logging
 import os
+import sys
 from collections import OrderedDict
-from typing import Any, final, override
+from typing import Any, final
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 import pandas as pd
 import pytest

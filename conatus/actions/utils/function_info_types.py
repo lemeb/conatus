@@ -1,12 +1,17 @@
 """Types used in the actions module."""
 
 import enum
+import sys
 from collections import OrderedDict
 from dataclasses import dataclass
 from typing import (
     cast,
-    override,
 )
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 from pydantic import ConfigDict, Field
 from pydantic._internal._model_construction import ModelMetaclass

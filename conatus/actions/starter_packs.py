@@ -1,6 +1,12 @@
 """Module defining starter packs of actions."""
 
-from typing import Self, cast, override
+import sys
+from typing import Self, cast
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 from conatus._types import FunctionType
 from conatus.actions.action import Action, ActionBlueprint, convert_to_action

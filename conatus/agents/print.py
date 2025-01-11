@@ -1,12 +1,18 @@
 """Printing for Agents."""
 
+import sys
 from abc import abstractmethod
 from collections.abc import Iterable
 from typing import (
     Protocol,
-    override,
     runtime_checkable,
 )
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
+
 
 from pydantic import BaseModel
 

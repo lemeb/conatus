@@ -37,7 +37,7 @@ You can configure some parameters for the page:
 import asyncio
 import logging
 import time
-from typing import Any, Literal, overload
+from typing import Any, Literal, TypeAlias, overload
 
 from PIL import Image
 from playwright.async_api import BrowserContext as PWBrowserContext
@@ -54,7 +54,10 @@ logger = logging.getLogger("conatus")
 # TODO(lemeb): Maybe worth it to move `artifacts` to `BrowserContext`?
 # CTUS-10
 
-type ScrollDirection = Literal["up", "down", "left", "right"]
+# TODO(lemeb): Use `type` keyword argument when Python 3.11 is deprecated.
+# CTUS-53
+
+ScrollDirection: TypeAlias = Literal["up", "down", "left", "right"]
 """Type for scroll directions."""
 
 

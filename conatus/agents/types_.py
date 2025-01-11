@@ -3,7 +3,10 @@
 (also, it prevents circular imports)
 """
 
-from typing import Literal
+from typing import Literal, TypeAlias
 
-type ExpectedInputType = Literal["none", "singleton", "list", "dict"]
-type ExpectedOutputType = ExpectedInputType
+# TODO(lemeb): Use `type` keyword argument when Python 3.11 is deprecated.
+# CTUS-53
+
+ExpectedInputType: TypeAlias = Literal["none", "singleton", "list", "dict"]
+ExpectedOutputType: TypeAlias = ExpectedInputType

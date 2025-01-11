@@ -2,7 +2,13 @@
 
 import logging
 import os
-from typing import ClassVar, override
+import sys
+from typing import ClassVar
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 logging_map = {
     "DEBUG": logging.DEBUG,

@@ -21,6 +21,7 @@ from typing import (
     Optional,
     Protocol,
     Required,
+    TypeAlias,
     TypedDict,
     TypeVar,
     TypeVarTuple,
@@ -102,8 +103,11 @@ class Record:
 
 
 # Cell 3: Type aliases and complex types
-type ComplexType = dict[str, list[int | str]]
-type Position = tuple[Annotated[float, "x"], Annotated[float, "y"]]
+# TODO(lemeb): Use `type` keyword argument when Python 3.11 is deprecated.
+# CTUS-53
+
+ComplexType: TypeAlias = dict[str, list[int | str]]
+Position: TypeAlias = tuple[Annotated[float, "x"], Annotated[float, "y"]]
 Ts = TypeVarTuple("Ts")
 
 

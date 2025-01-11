@@ -174,7 +174,7 @@ def validate_params(  # noqa: C901, PLR0912, PLR0915
         msg += f"\n- Expected parameters: {params_pretty_str}"
         msg += f"\n- Passed arguments: {args}, {kwargs}"
         msg += f"\n- Inferred arguments: {inferred_args_msgs}"
-        msg += f"\n- Errors: {'\n '.join(errors)}"
+        msg += "\n- Errors:\n " + "\n ".join(errors)
         raise ActionWrongParamsError(msg)
 
     return inferred_arguments

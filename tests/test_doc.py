@@ -18,6 +18,7 @@ import sys
 import types
 from importlib import util
 from pathlib import Path
+from typing import TypeAlias
 
 import pytest
 from mktestdocs import (  # pyright: ignore[reportMissingTypeStubs]
@@ -194,7 +195,10 @@ def import_module_from_file(filepath: Path) -> types.ModuleType:
     return module
 
 
-type MemberType = (
+# TODO(lemeb): Use `type` keyword argument when Python 3.11 is deprecated.
+# CTUS-53
+
+MemberType: TypeAlias = (
     types.MethodType | types.FunctionType | Action | type | property
 )
 

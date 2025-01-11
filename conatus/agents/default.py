@@ -28,8 +28,14 @@ agent = Agent(
 ```
 """
 
+import sys
 from collections.abc import Callable, Sequence
-from typing import TYPE_CHECKING, override
+from typing import TYPE_CHECKING, TypeAlias
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 from conatus._types import ParamType, TypeOfType
 from conatus.actions.action import Action, ActionBlueprint
@@ -42,7 +48,10 @@ from conatus.models.open_ai import OpenAIModel
 if TYPE_CHECKING:
     from collections import OrderedDict
 
-type RawAction = Action | ActionBlueprint | Callable[..., ParamType]
+# TODO(lemeb): Use `type` keyword argument when Python 3.11 is deprecated.
+# CTUS-53
+
+RawAction: TypeAlias = Action | ActionBlueprint | Callable[..., ParamType]
 """A raw action that can be converted to an action."""
 
 

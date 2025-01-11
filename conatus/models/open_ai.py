@@ -2,9 +2,15 @@
 # pyright: reportIncompatibleVariableOverride=false
 
 import asyncio
+import sys
 from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Literal, TypedDict, override
+from typing import TYPE_CHECKING, Literal, TypedDict
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 from openai import NOT_GIVEN, AsyncOpenAI, NotGiven
 from openai.types import CompletionUsage as OpenAICompletionUsage
@@ -111,7 +117,7 @@ class OpenAIModelConfigTD(TypedDict):
 
 
 @dataclass
-class OpenAIModelConfig(ModelConfig):  # type: ignore[override]
+class OpenAIModelConfig(ModelConfig):
     """The configuration for an OpenAI model, with defaults."""
 
     model_name: str = DEFAULT_OPENAI_MODEL_NAME

@@ -90,10 +90,16 @@ The `BaseAgent` class provides the following niceties:
   ][conatus.agents.state.AgentState] already does this when we create it.
 """
 
+import sys
 from abc import ABC, abstractmethod
 from collections import OrderedDict
 from collections.abc import Callable
-from typing import Generic, TypeVar, cast, override
+from typing import Generic, TypeAlias, TypeVar, cast
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 from conatus._types import ParamType, TypeOfType
 from conatus.actions.action import Action, ActionBlueprint, action
@@ -115,7 +121,10 @@ from conatus.utils.errors import (
 )
 from conatus.utils.logger import logger
 
-type RawAction = Action | ActionBlueprint | Callable[..., ParamType]
+# TODO(lemeb): Use `type` keyword argument when Python 3.11 is deprecated.
+# CTUS-53
+
+RawAction: TypeAlias = Action | ActionBlueprint | Callable[..., ParamType]
 """A raw action that can be converted to an action."""
 
 

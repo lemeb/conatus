@@ -19,12 +19,16 @@ See: https://github.com/mkdocstrings/griffe/blob/502084b1a24d615cc28d2904b8244e7
 """
 
 import ast
+import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import (
-    cast,
-    override,  # Yes, you need Python 3.12+
-)
+from typing import cast
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
+
 
 import requests
 from griffe import Docstring, DocstringStyle

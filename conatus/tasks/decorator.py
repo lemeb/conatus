@@ -2,6 +2,7 @@
 
 from collections.abc import Callable, Sequence
 from typing import (
+    TypeAlias,
     overload,
 )
 
@@ -14,7 +15,12 @@ from conatus.actions.starter_packs import ActionStarterPack
 from conatus.tasks.base import BaseTask, Ps, R
 from conatus.tasks.default import Task
 
-type RawAction = Action | ActionBlueprint | ActionStarterPack | FunctionType
+# TODO(lemeb): Use `type` keyword argument when Python 3.11 is deprecated.
+# CTUS-53
+
+RawAction: TypeAlias = (
+    Action | ActionBlueprint | ActionStarterPack | FunctionType
+)
 """A raw action that can be converted to an action."""
 
 

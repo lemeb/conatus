@@ -79,10 +79,16 @@ class. This is not necessary, but it's useful if you rely heavily on
 type-checkers.
 """
 
+import sys
 from abc import ABC, abstractmethod
 from collections import OrderedDict
 from dataclasses import dataclass
-from typing import Generic, TypeVar, override
+from typing import Generic, TypeVar
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 from conatus._types import ParamType
 from conatus.agents.ai_interface import AIInterface

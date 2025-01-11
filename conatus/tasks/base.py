@@ -15,7 +15,15 @@ the `BaseTask` class as follows:
 from abc import ABC, abstractmethod
 from collections import OrderedDict
 from collections.abc import Callable, Sequence
-from typing import Generic, ParamSpec, TypedDict, TypeVar, cast, overload
+from typing import (
+    Generic,
+    ParamSpec,
+    TypeAlias,
+    TypedDict,
+    TypeVar,
+    cast,
+    overload,
+)
 
 from conatus._types import FunctionType, ParamType, TypeOfType
 from conatus.actions.action import (
@@ -33,7 +41,12 @@ from conatus.tasks.info import TaskInfo
 from conatus.utils.errors import EmptyActionListError
 from conatus.utils.logger import logger
 
-type RawAction = Action | ActionBlueprint | ActionStarterPack | FunctionType
+# TODO(lemeb): Use `type` keyword argument when Python 3.11 is deprecated.
+# CTUS-53
+
+RawAction: TypeAlias = (
+    Action | ActionBlueprint | ActionStarterPack | FunctionType
+)
 """A raw action that can be converted to an action."""
 
 

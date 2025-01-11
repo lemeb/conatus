@@ -25,6 +25,7 @@
 # CTUS-35
 import copy
 import re
+import sys
 from collections import OrderedDict
 from collections.abc import Callable
 from types import FunctionType as PyFunctionType
@@ -36,11 +37,16 @@ from typing import (
     Literal,
     ParamSpec,
     Self,
+    TypeAlias,
     TypeVar,
     cast,
     overload,
-    override,
 )
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 from openai.types.shared_params import FunctionDefinition
 from pydantic import ValidationError
@@ -87,10 +93,12 @@ Ps = ParamSpec("Ps")
 # TypeVar for the return type of an action function.
 R = TypeVar("R")
 
+# TODO(lemeb): Use `type` keyword argument when Python 3.11 is deprecated.
+# CTUS-53
 
-type ActionOriginType = Literal["subclass", "decorator"]
+ActionOriginType: TypeAlias = Literal["subclass", "decorator"]
 
-type ReasonWhyNotRetrievable = Literal[
+ReasonWhyNotRetrievable: TypeAlias = Literal[
     "within_locals",
     "within_main",
     "changes_not_json_serializable",

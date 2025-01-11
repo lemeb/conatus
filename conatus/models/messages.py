@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import (
@@ -10,8 +11,12 @@ from typing import (
     Literal,
     Self,
     cast,
-    override,
 )
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 if TYPE_CHECKING:
     from collections.abc import Iterable

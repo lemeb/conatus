@@ -1,9 +1,14 @@
 """AgentRun class."""
 
 import json
+import sys
 from collections import OrderedDict
 from collections.abc import Iterable
-from typing import override
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 from conatus._types import ParamType
 from conatus.agents.ai_interface import AIInterface

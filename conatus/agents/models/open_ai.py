@@ -10,8 +10,13 @@ from typing import (
     NotRequired,
     cast,
     overload,
-    override,
 )
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
+
 
 if TYPE_CHECKING:
     from openai._streaming import Stream

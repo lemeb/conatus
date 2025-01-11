@@ -4,9 +4,15 @@ We separate the helper classes from the actions to clarify the API.
 """
 
 import hashlib
+import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import cast, override
+from typing import cast
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 try:
     from bs4 import BeautifulSoup, ResultSet, Tag
