@@ -1012,7 +1012,7 @@ def batch_process(
         try:
             success = processor(item)  # type: ignore[misc]
             processed_data[str(item.get("id", "unknown"))] = success
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001, PERF203
             errors.append(e)
 
     if errors:
@@ -1966,9 +1966,11 @@ validation_ambiguous_none = OrderedDict(
 )
 
 
+# TODO(lemeb): Use `tuple[*Ts, ...]` once we drop Python 3.10 support.
+# CTUS-54
 def variadic_generic_function(  # type: ignore[empty-body]
     x: Annotated[tuple[Unpack[Ts], ...], SkipValidation],  # type: ignore[valid-type] # pyright: ignore[reportInvalidTypeForm]
-    y: tuple[*Ts, ...],  # type: ignore[valid-type] # pyright: ignore[reportInvalidTypeForm]
+    y: tuple[Unpack[Ts], ...],  # type: ignore[valid-type] # pyright: ignore[reportInvalidTypeForm]
 ) -> Annotated[tuple[Unpack[Ts], ...], SkipValidation]:  # type: ignore[valid-type] # pyright: ignore[reportInvalidTypeForm] reportReturnType]
     """Process tuples with variable types.
 
@@ -1999,7 +2001,7 @@ validation_variadic_generic_function = OrderedDict(
             ),
             y=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
-                raw_type_hint=tuple[*Ts, ...],  # type: ignore[valid-type] # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]
+                raw_type_hint=tuple[Unpack[Ts], ...],  # type: ignore[valid-type] # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]
                 description=None,
                 default_value=...,
                 is_required=True,
@@ -2021,7 +2023,7 @@ validation_variadic_generic_function = OrderedDict(
                 default_value=None,
             ),
             y=ParamInfoFromDocstring(
-                raw_type_hint=tuple[*Ts, ...],  # type: ignore[valid-type] # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]
+                raw_type_hint=tuple[Unpack[Ts], ...],  # type: ignore[valid-type] # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]
                 description="Second variadic tuple",
                 default_value=...,
             ),

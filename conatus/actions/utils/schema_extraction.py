@@ -535,7 +535,10 @@ def generate_pydantic_json_schema_model(
         to_pass_to_create_model[name] = (
             cast(
                 "type | UnionType",
-                cast("object", Union[*annotation_lst]),  # pyright: ignore[reportDeprecated]
+                # TODO(lemeb): Use `Union[*annotation_lst]` once we drop
+                # Python 3.10 support.
+                # CTUS-54
+                cast("object", Union[tuple(annotation_lst)]),  # noqa: UP007 # pyright: ignore[reportDeprecated]
             ),
             cast(
                 "FieldInfo",
@@ -583,8 +586,11 @@ def generate_pydantic_models(
     if not isinstance(returns, list) and returns.type_hint is None:
         output_model = None
     else:
+        # TODO(lemeb): Use `tuple[*list(ret.type_hint for ret in returns)]`
+        # once we drop Python 3.10 support.
+        # CTUS-54
         returns_type = (
-            tuple[*list(ret.type_hint for ret in returns)]  # type: ignore[misc]  # noqa: C400
+            tuple[tuple(ret.type_hint for ret in returns)]  # type: ignore[misc]
             if isinstance(returns, list)
             else returns.type_hint
         )

@@ -417,7 +417,9 @@ def _is_json_serializable_type_handle_union(
         return True, (
             allowed_ths[0] if allowed_ths[0] is not NoneType else None
         )
-    return True, Union[*allowed_ths]  # pyright: ignore[reportDeprecated]
+    # TODO(lemeb): Use `Union[*allowed_ths]` once we drop Python 3.10 support.
+    # CTUS-54
+    return True, Union[tuple(allowed_ths)]  # noqa: UP007 # pyright: ignore[reportDeprecated]
 
 
 def _is_json_serializable_type_handle_literal(
@@ -426,7 +428,9 @@ def _is_json_serializable_type_handle_literal(
     # Literals must hold values that are JSON scalars
     # If all literal values are JSON scalars, it's json-serializable
     res = list(filter(lambda val: type(val) in json_scalars, args))
-    return len(res) > 0, (Literal[*tuple(res)] if len(res) > 0 else ...)
+    # TODO(lemeb): Use `Literal[*tuple(res)]` once we drop Python 3.10 support.
+    # CTUS-54
+    return len(res) > 0, Literal[tuple(res)]
 
 
 def _is_json_serializable_type_handle_mapping(
