@@ -12,7 +12,6 @@ from conatus.actions.action import (
     ActionBlueprint,
 )
 from conatus.actions.starter_packs import ActionStarterPack
-from conatus.actions.utils.schema_extraction import extract_function_info
 from conatus.tasks.base import BaseTask, Ps, R
 from conatus.tasks.default import Task
 
@@ -108,30 +107,9 @@ def task(
     """
 
     def wrapper(fn: Callable[Ps, R]) -> BaseTask[R, Ps]:
-        function_info = extract_function_info(fn)
-        outputs = (
-            cast("R", function_info.returns.type_hint)
-            if not isinstance(function_info.returns, list)
-            else [return_.type_hint for return_ in function_info.returns]
-        )
-        inputs = {
-            param_name: param_info.type_hint
-            for param_name, param_info in function_info.parameters.items()
-        }
-        description_part2 = (
-            " -- " + function_info.description
-            if function_info.description
-            else ""
-        )
-        description = f"{fn.__name__}{description_part2}"
         return cast(
             "BaseTask[R, Ps]",
-            using(
-                description=description,
-                actions=actions,
-                inputs=inputs,
-                outputs=outputs,
-            ),
+            using.from_function(fn, actions=actions),
         )
 
     if fn is None:
