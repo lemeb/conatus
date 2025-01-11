@@ -5,12 +5,15 @@ import asyncio
 import sys
 from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Literal, TypedDict
+from typing import TYPE_CHECKING, Literal
 
 if sys.version_info >= (3, 12):
-    from typing import override
+    from typing import TypedDict, override
 else:
-    from typing_extensions import override  # pyright: ignore[reportUnreachable]
+    from typing_extensions import (  # pyright: ignore[reportUnreachable]
+        TypedDict,
+        override,
+    )
 
 from openai import NOT_GIVEN, AsyncOpenAI, NotGiven
 from openai.types import CompletionUsage as OpenAICompletionUsage

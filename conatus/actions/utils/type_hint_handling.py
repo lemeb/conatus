@@ -40,6 +40,7 @@ from typing import Literal as LiteralExt
 
 from griffe import DocstringParameter
 from pydantic import BaseModel, PydanticInvalidForJsonSchema, TypeAdapter
+from typing_extensions import is_typeddict as is_typeddict_ext  # noqa: UP035
 
 from conatus._types import ParamType, TypeOfType
 from conatus.utils.common_types import ArbitraryBaseModel
@@ -473,7 +474,7 @@ def is_json_serializable_type(type_hint: ParamType) -> tuple[bool, ParamType]:  
     )
     if res:
         return res
-    if is_typeddict(type_hint):
+    if is_typeddict(type_hint) or is_typeddict_ext(type_hint):
         return _is_json_serializable_type_handle_typeddict(type_hint)
 
     # If no origin, could be a plain type like `int` or `Any` or a forward ref

@@ -12,11 +12,18 @@ We also test `DeviceConfig` and `Viewport` from `conatus.utils.browser.context`.
 # pyright: reportArgumentType=false, reportUnusedCallResult=false
 
 import logging
+import sys
 from itertools import starmap
 from pathlib import Path
 from types import GenericAlias
-from typing import TypedDict, cast, get_args
+from typing import cast, get_args
 
+if sys.version_info >= (3, 12):
+    from typing import TypedDict
+else:
+    from typing_extensions import (  # pyright: ignore[reportUnreachable]
+        TypedDict,
+    )
 import pytest
 from pydantic import BaseModel, ValidationError
 

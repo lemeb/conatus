@@ -1,6 +1,15 @@
 """Configuration for tasks."""
 
-from typing import NotRequired, TypedDict
+import sys
+from typing import NotRequired
+
+if sys.version_info >= (3, 12):
+    from typing import TypedDict
+else:
+    from typing_extensions import (  # pyright: ignore[reportUnreachable]
+        TypedDict,
+    )
+
 
 from conatus.models.names import ModelName, ProviderName
 

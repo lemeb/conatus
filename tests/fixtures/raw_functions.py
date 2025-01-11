@@ -4,6 +4,7 @@
 # pyright: reportUnusedParameter=false, reportUnannotatedClassAttribute=false
 import copy
 import datetime
+import sys
 from collections import OrderedDict
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -22,13 +23,19 @@ from typing import (
     Protocol,
     Required,
     TypeAlias,
-    TypedDict,
     TypeVar,
     TypeVarTuple,
     Union,  # pyright: ignore[reportDeprecated]
     Unpack,
     runtime_checkable,
 )
+
+if sys.version_info >= (3, 12):
+    from typing import TypedDict
+else:
+    from typing_extensions import (  # pyright: ignore[reportUnreachable]
+        TypedDict,
+    )
 
 import numpy as np
 import pandas as pd

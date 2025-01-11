@@ -12,6 +12,7 @@ If we use the design-by-contract approach, we can define the contract of
 the `BaseTask` class as follows:
 """
 
+import sys
 from abc import ABC, abstractmethod
 from collections import OrderedDict
 from collections.abc import Callable, Sequence
@@ -19,11 +20,18 @@ from typing import (
     Generic,
     ParamSpec,
     TypeAlias,
-    TypedDict,
     TypeVar,
     cast,
     overload,
 )
+
+if sys.version_info >= (3, 12):
+    from typing import TypedDict
+else:
+    from typing_extensions import (  # pyright: ignore[reportUnreachable]
+        TypedDict,
+    )
+
 
 from conatus._types import FunctionType, ParamType, TypeOfType
 from conatus.actions.action import (
