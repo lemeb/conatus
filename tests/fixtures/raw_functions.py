@@ -8,7 +8,7 @@ import sys
 from collections import OrderedDict
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from enum import Enum, StrEnum, auto
+from enum import Enum, auto
 from functools import partial
 from typing import (
     Annotated,
@@ -2962,7 +2962,7 @@ def simple_untyped_func(x):  # type: ignore[no-untyped-def]  # noqa:  ANN001, AN
     pass
 
 
-class AStringEnum(StrEnum):
+class AStringEnum(str, Enum):
     A = "a"
     B = "b"
 

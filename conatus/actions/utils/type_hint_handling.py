@@ -8,11 +8,12 @@ import datetime
 import inspect
 import json
 import logging
+import sys
 from collections.abc import Callable as ABCCallable
 from collections.abc import Callable as TypingCallable
 from collections.abc import Mapping, Sequence, ValuesView
 from dataclasses import is_dataclass
-from enum import IntEnum, StrEnum
+from enum import Enum
 from inspect import Parameter, Signature
 from types import NoneType, UnionType
 from typing import (  # noqa: UP035
@@ -37,6 +38,15 @@ from typing import (  # noqa: UP035
 )
 from typing import Annotated as AnnotatedExt
 from typing import Literal as LiteralExt
+
+if sys.version_info >= (3, 11):
+    from enum import IntEnum, StrEnum
+    from typing import NotRequired, Required
+else:
+    from typing_extensions import (  # pyright: ignore[reportUnreachable]
+        NotRequired,
+        Required,
+    )
 
 from griffe import DocstringParameter
 from pydantic import BaseModel, PydanticInvalidForJsonSchema, TypeAdapter
@@ -316,6 +326,29 @@ def _is_json_serializable_type_handle_typeddict(
     return True, type_hint
 
 
+def _is_json_serializable_type_handle_enum(
+    type_hint: TypeOfType,
+) -> tuple[bool, TypeOfType] | tuple[None, None]:
+    # TODO(lemeb): I think `Enums` that happen to be composed of only
+    # JSON-serializable values can be missed. Should be doing duck typing
+    # value by value.
+    # CTUS-55
+    # Check for string and int Enums
+    # This is only available in Python 3.11+
+    if inspect.isclass(type_hint):  # pragma: no cover
+        is_enum = issubclass(type_hint, Enum)
+        type_hint = cast("type[Enum]", type_hint)
+        is_str = issubclass(type_hint, str)
+        is_int = issubclass(type_hint, int)
+        if is_enum and (is_str or is_int):
+            return True, type_hint
+        if sys.version_info >= (3, 11) and (
+            issubclass(type_hint, StrEnum) or issubclass(type_hint, IntEnum)
+        ):
+            return True, type_hint
+    return None, None
+
+
 def _is_json_serializable_type_handle_none_origin(  # noqa: PLR0911
     type_hint: TypeOfType,
 ) -> tuple[bool, TypeOfType]:
@@ -327,11 +360,10 @@ def _is_json_serializable_type_handle_none_origin(  # noqa: PLR0911
     # extremely unlikely to be JSON-serializable.
     if isinstance(type_hint, str):
         return False, ...
-    # Check for string and int Enums
-    if inspect.isclass(type_hint) and (
-        issubclass(type_hint, StrEnum) or issubclass(type_hint, IntEnum)
-    ):
-        return True, type_hint
+    # Handle Enums
+    res0, res1 = _is_json_serializable_type_handle_enum(type_hint)
+    if res0 is not None:
+        return res0, res1
     # Any is fine
     if type_hint is Any:
         return True, type_hint

@@ -2,7 +2,7 @@
 
 from collections import OrderedDict
 from collections.abc import Callable
-from enum import StrEnum
+from enum import Enum
 from inspect import Signature, signature
 from types import NoneType, UnionType
 from typing import (
@@ -483,7 +483,7 @@ def generate_pydantic_json_schema_model(
         desc = f"(type: {th_llm}) {desc}"
         default_value = param.default_value
 
-        annotation_lst: list[StrEnum | TypeOfType] = []
+        annotation_lst: list[Enum | TypeOfType] = []
 
         # Allow for variables to be passed by values if available
         if param.is_json_serializable:
@@ -507,9 +507,11 @@ def generate_pydantic_json_schema_model(
                 if (compatible_variables is None)
                 else compatible_variables[name]
             )
-            formatted_variables = [f"<<var:{var}>>" for var in variables]
+            formatted_variables = [(var, f"<<var:{var}>>") for var in variables]
             enum_name = f"{name}_possible_variables"
-            var_enum = StrEnum(enum_name, formatted_variables)  # type: ignore[misc]
+            # TODO(lemeb): Use `StrEnum` once we drop Python 3.10 support.
+            # CTUS-55
+            var_enum = Enum(enum_name, formatted_variables)  # type: ignore[misc]
             var_enum.__doc__ = (
                 f" You can pass '{name}' by reference"
                 r" with a formatted reference '<<var:{name}>>'"
