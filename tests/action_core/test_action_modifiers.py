@@ -1,7 +1,5 @@
 """Tests functionality that modifies `Action` classes, such as `with_config`."""
 
-from typing import Concatenate
-
 from conatus.actions.action import (
     Action,
     TypedAction,
@@ -26,7 +24,7 @@ class ConfigTestAction(Action):
         return x + (1 if self.custom_attr.startswith("Modified value") else 0)
 
 
-class ConfigTestTypedAction(TypedAction[Concatenate[int, ...], int]):
+class ConfigTestTypedAction(TypedAction[[int], int]):
     """Test typed action class for configuration testing."""
 
     desc: str = "Original typed description"

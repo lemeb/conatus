@@ -1387,7 +1387,7 @@ class TypedAction(Action, Generic[Ps, R]):
 
 class UntypedAction(
     TypedAction[
-        Concatenate[ParamType, ...],
+        P,
         ParamType,
     ]
 ):
@@ -1770,7 +1770,7 @@ def typeify(
     result = MyAction(1, 2) # Pyright: 👎, mypy: 👎
     typeified = typeify(MyAction.my_action)(1, 2) # Pyright: ✅, mypy: ✅
 
-    class MyTypedAction(TypedAction[Concatenate[int, int, ...], int]):
+    class MyTypedAction(TypedAction[[int,int], int]):
         @action_function
         def now_typed(self, a: int, b: int) -> int:
             return a + b

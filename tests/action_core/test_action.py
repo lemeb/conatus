@@ -2,7 +2,6 @@
 # pyright: reportPrivateUsage=false
 
 import logging
-from typing import Concatenate
 
 import pandas as pd
 import pytest
@@ -298,7 +297,7 @@ def test_schema_extraction_with_desc_in_docstring() -> None:
     assert ActionTest6(10.0, "will be ignored") == int(10.0)  # type: ignore[comparison-overlap]
 
 
-class NewAction2(TypedAction[Concatenate[int, ...], float]):
+class NewAction2(TypedAction[[int], float]):
     """New action class."""
 
     @action_function
