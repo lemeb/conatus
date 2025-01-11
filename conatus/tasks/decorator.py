@@ -36,6 +36,20 @@ type RawAction = Action | ActionBlueprint | ActionStarterPack | FunctionType
 # outside of the class definition. That's sort of the only way this can work.
 # (Well, the decorator function as a classmethod works totally fine, but the
 # type checkers loudly freak out.)
+# Another alternative considered, which would have been even more ergonomic,
+# was simply to hijack the `__call__` method of the `Task` class and its
+# subclasses. But `__call__` is already use as a wrapper around `run`, and
+# we really need this function to behave correctly with the generics related
+# to the inputs / outputs of the task. Making `__call__` a two-headed hydra
+# made it so that type-checkers would not properly infer generics when you
+# wanted to use `__call__` to run the task, defeating the purpose of generics
+# in the first place. But if a genius overloading construct could be devised,
+# it would be the best solution. As far as I can tell, however, cramming
+# two different `ParamSpec`s into the same function signature [1] is not
+# possible.
+# [1] the expected signature of `__call__` in this situation would be something
+# like the following:
+# self, fn: Callable[Ps2, R2] | None = None, *args: Ps.args, **kwargs: Ps.kwargs
 
 
 @overload
