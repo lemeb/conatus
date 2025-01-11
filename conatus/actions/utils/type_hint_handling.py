@@ -317,8 +317,8 @@ def _is_json_serializable_type_handle_typeddict(
 
 
 def _is_json_serializable_type_handle_none_origin(  # noqa: PLR0911
-    type_hint: ParamType,
-) -> tuple[bool, ParamType]:
+    type_hint: TypeOfType,
+) -> tuple[bool, TypeOfType]:
     # NOTE: Will never happen in practice, but we keep it to tell type-checkers
     # that type_hint is never None.
     if type_hint is None:  # pragma: no cover
@@ -341,7 +341,7 @@ def _is_json_serializable_type_handle_none_origin(  # noqa: PLR0911
     # Maybe a `type` alias, which we need to unpack
     try:
         bool_value, th = is_json_serializable_type(
-            type_hint=type_hint.__value__  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownArgumentType]
+            type_hint=type_hint.__value__  # type: ignore[union-attr]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType, reportUnknownArgumentType]
         )
     except AttributeError:
         pass
@@ -352,9 +352,9 @@ def _is_json_serializable_type_handle_none_origin(  # noqa: PLR0911
 
 
 def _is_json_serializable_type_handle_sequence(
-    args: tuple[ParamType],
-    type_hint: ParamType,
-) -> tuple[bool, ParamType]:
+    args: tuple[TypeOfType],
+    type_hint: TypeOfType,
+) -> tuple[bool, TypeOfType]:
     # NOTE: Unlike other functions, we don't 'clean' the type hint. The reason
     # for this is that reconstituting a set or tuple or list of types would
     # lead to perplexing results (e.g. list[str] -> [<class 'str'>]). For now,
@@ -374,8 +374,8 @@ def _is_json_serializable_type_handle_sequence(
 
 
 def _is_json_serializable_type_handle_union(
-    args: tuple[ParamType],
-) -> tuple[bool, ParamType]:
+    args: tuple[TypeOfType],
+) -> tuple[bool, TypeOfType]:
     # All subtypes must be JSON-serializable
     res = [is_json_serializable_type(a) for a in args]
     allowed_ths = [th for bool_value, th in res if bool_value]
@@ -389,8 +389,8 @@ def _is_json_serializable_type_handle_union(
 
 
 def _is_json_serializable_type_handle_literal(
-    args: tuple[ParamType],
-) -> tuple[bool, ParamType]:
+    args: tuple[TypeOfType],
+) -> tuple[bool, TypeOfType]:
     # Literals must hold values that are JSON scalars
     # If all literal values are JSON scalars, it's json-serializable
     res = list(filter(lambda val: type(val) in json_scalars, args))
@@ -398,9 +398,9 @@ def _is_json_serializable_type_handle_literal(
 
 
 def _is_json_serializable_type_handle_mapping(
-    args: tuple[ParamType],
-    type_hint: ParamType,
-) -> tuple[bool, ParamType]:
+    args: tuple[TypeOfType],
+    type_hint: TypeOfType,
+) -> tuple[bool, TypeOfType]:
     # Both the key and value types must be JSON-serializable
     res = [is_json_serializable_type(a) for a in args]
     for bool_value, _ in res:
@@ -425,7 +425,7 @@ def is_json_serializable_value(value: ParamType) -> bool:
     return True
 
 
-def is_json_serializable_type(type_hint: ParamType) -> tuple[bool, ParamType]:  # noqa: PLR0911, C901
+def is_json_serializable_type(type_hint: TypeOfType) -> tuple[bool, TypeOfType]:  # noqa: PLR0911, C901
     """Check whether part of all of a type hint is JSON-serializable.
 
     This function returns two values: a boolean indicating whether the type
@@ -455,21 +455,21 @@ def is_json_serializable_type(type_hint: ParamType) -> tuple[bool, ParamType]:  
 
     Returns:
         (bool): Whether the type is SOMETIMES JSON-serializable.
-        (ParamType): The part of the type hint that is JSON-serializable. If
+        (TypeOfType): The part of the type hint that is JSON-serializable. If
             the type hint is JSON-serializable, we return Ellipsis.
     """
     if type_hint in json_scalars or type_hint is None:
         return True, type_hint
 
-    origin = cast("ParamType", get_origin(type_hint))
-    args = cast("tuple[ParamType]", get_args(type_hint))
+    origin = cast("TypeOfType", get_origin(type_hint))
+    args = cast("tuple[TypeOfType]", get_args(type_hint))
 
     # If it's a Callable, that's not JSON-serializable
     if origin in OneOfCallables:
         return False, ...
 
     # Handle dataclasses, Pydantic, and TypedDict
-    res: tuple[bool, ParamType] | None = (
+    res: tuple[bool, TypeOfType] | None = (
         _is_json_serializable_type_handle_dataclass(type_hint)
     )
     if res:
@@ -514,7 +514,7 @@ def is_json_serializable_type(type_hint: ParamType) -> tuple[bool, ParamType]:  
 
 
 # This is a complex function, but it's fine, so we disable the Ruff checks.
-def generate_typehint_for_llm(type_hint: ParamType) -> str:  # noqa: C901, PLR0911, PLR0912
+def generate_typehint_for_llm(type_hint: TypeOfType) -> str:  # noqa: C901, PLR0911, PLR0912
     """Generate the type hint for the LLM.
 
     We use a few tricks and rules to make the generated type hint more 'human-
@@ -532,14 +532,14 @@ def generate_typehint_for_llm(type_hint: ParamType) -> str:  # noqa: C901, PLR09
     """
     # Unpack some Annotated values
     type_hint_str: str = ""
-    origin = cast("ParamType", get_origin(type_hint))
-    args = cast("tuple[ParamType]", get_args(type_hint))
+    origin = cast("TypeOfType", get_origin(type_hint))
+    args = cast("tuple[TypeOfType]", get_args(type_hint))
 
     # If the type hint is Annotated, we unpack it
     if origin in AnnotatedPythonTypes:
         # new_args, devoid of the first string we find
         # we don't extract the string because it was done elsewhere.
-        new_args: list[ParamType] = []
+        new_args: list[TypeOfType] = []
         found_first_string = False
         for arg in args:
             if isinstance(arg, str) and not found_first_string:
