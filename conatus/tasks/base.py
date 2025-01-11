@@ -15,7 +15,7 @@ the `BaseTask` class as follows:
 from abc import ABC, abstractmethod
 from collections import OrderedDict
 from collections.abc import Callable, Sequence
-from typing import Generic, ParamSpec, Self, TypedDict, TypeVar, cast, overload
+from typing import Generic, ParamSpec, TypedDict, TypeVar, cast, overload
 
 from conatus._types import FunctionType, ParamType, TypeOfType
 from conatus.actions.action import (
@@ -68,6 +68,13 @@ Ps = ParamSpec("Ps")
 
 R = TypeVar("R", bound=ParamType)
 """Type variable for the task result."""
+
+Ps2 = ParamSpec("Ps2")
+"""Type variable for the task parameters (or inputs)."""
+
+R2 = TypeVar("R2", bound=ParamType)
+"""Type variable for the task result."""
+
 
 A = TypeVar("A")
 """Type variable for the agent class linked to the Task."""
@@ -544,7 +551,9 @@ class BaseTask(ABC, Generic[R, Ps]):
 
     @overload
     @classmethod
-    def from_function(cls, /) -> Callable[[Callable[Ps, R]], Self]: ...
+    def from_function(
+        cls, /
+    ) -> Callable[[Callable[Ps2, R2]], "BaseTask[R2, Ps2]"]: ...
 
     @overload
     @classmethod
@@ -555,34 +564,34 @@ class BaseTask(ABC, Generic[R, Ps]):
         actions: Sequence[Action | ActionBlueprint]
         | ActionStarterPack
         | None = None,
-    ) -> Callable[[Callable[Ps, R]], Self]: ...
+    ) -> Callable[[Callable[Ps2, R2]], "BaseTask[R2, Ps2]"]: ...
 
     @overload
     @classmethod
-    def from_function(cls, fn: Callable[Ps, R], /) -> Self: ...
+    def from_function(cls, fn: Callable[Ps2, R2], /) -> "BaseTask[R2, Ps2]": ...
 
     @overload
     @classmethod
     def from_function(
         cls,
-        fn: Callable[Ps, R],
+        fn: Callable[Ps2, R2],
         /,
         *,
         actions: Sequence[Action | ActionBlueprint]
         | ActionStarterPack
         | None = None,
-    ) -> Self: ...
+    ) -> "BaseTask[R2, Ps2]": ...
 
     @classmethod
     def from_function(
         cls,
-        fn: Callable[Ps, R] | None = None,
+        fn: Callable[Ps2, R2] | None = None,
         /,
         *,
         actions: Sequence[Action | ActionBlueprint]
         | ActionStarterPack
         | None = None,
-    ) -> Self | Callable[[Callable[Ps, R]], Self]:
+    ) -> "BaseTask[R2, Ps2] | Callable[[Callable[Ps2, R2]], BaseTask[R2, Ps2]]":
         """Create a [`Task`][conatus.tasks.default.Task] from a function.
 
         Args:
@@ -598,7 +607,7 @@ class BaseTask(ABC, Generic[R, Ps]):
             [`BaseTask`][conatus.tasks.base.BaseTask] will always be returned.
         """
 
-        def wrapper(fn: Callable[Ps, R]) -> Self:
+        def wrapper(fn: Callable[Ps2, R2]) -> "BaseTask[R2, Ps2]":
             function_info = extract_function_info(fn)
             outputs = (
                 cast("R", function_info.returns.type_hint)
@@ -615,11 +624,14 @@ class BaseTask(ABC, Generic[R, Ps]):
                 else ""
             )
             description = f"{fn.__name__}{description_part2}"
-            return cls(
-                description=description,
-                actions=actions,
-                inputs=inputs,
-                outputs=outputs,
+            return cast(
+                "BaseTask[R2, Ps2]",
+                cls(
+                    description=description,
+                    actions=actions,
+                    inputs=inputs,
+                    outputs=outputs,
+                ),
             )
 
         if fn is None:

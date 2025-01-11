@@ -69,9 +69,9 @@ def test_task_decorator_with_extend() -> None:
 
 
 def test_cls_specific_decorator() -> None:
-    @StrictlyTypedTask.from_function
+    @StrictlyTypedTask
     def complex_task2(a: int, b: str) -> tuple[int, str]:  # type: ignore[empty-body] # pyright: ignore[reportReturnType, reportUnusedParameter]
         """This is a complex task."""
         # pragma: no cover
 
-    assert type(complex_task2) is StrictlyTypedTask  # pyright: ignore[reportUnknownArgumentType]
+    assert type(complex_task2) is StrictlyTypedTask

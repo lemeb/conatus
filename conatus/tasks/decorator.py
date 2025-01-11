@@ -2,7 +2,6 @@
 
 from collections.abc import Callable, Sequence
 from typing import (
-    cast,
     overload,
 )
 
@@ -107,10 +106,7 @@ def task(
     """
 
     def wrapper(fn: Callable[Ps, R]) -> BaseTask[R, Ps]:
-        return cast(
-            "BaseTask[R, Ps]",
-            using.from_function(fn, actions=actions),
-        )
+        return using.from_function(fn, actions=actions)
 
     if fn is None:
         return wrapper
