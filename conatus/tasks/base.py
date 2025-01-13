@@ -91,11 +91,21 @@ R = TypeVar("R", bound=ParamType)
 """Type variable for the task result."""
 
 Ps2 = ParamSpec("Ps2")
-"""Type variable for the task parameters (or inputs)."""
+"""Type variable for the task parameters (or inputs).
+
+This type variable is used when the user creates a task with [`from_function`
+][conatus.tasks.base.BaseTask.from_function], while [`Ps`
+][conatus.tasks.base.Ps] is used when the user creates a task with the
+constructor.
+"""
 
 R2 = TypeVar("R2", bound=ParamType)
-"""Type variable for the task result."""
+"""Type variable for the task result.
 
+This type variable is used when the user creates a task with [`from_function`
+][conatus.tasks.base.BaseTask.from_function], while [`R`][conatus.tasks.base.R]
+is used when the user creates a task with the constructor.
+"""
 
 A = TypeVar("A")
 """Type variable for the agent class linked to the Task."""
@@ -618,7 +628,6 @@ class BaseTask(ABC, Generic[R, Ps]):
         Args:
             fn: The function to wrap in a task.
             actions: The actions to add to the task.
-            extend: The task to extend.
 
         Returns:
             The [`BaseTask`][conatus.tasks.base.BaseTask] or a callable that
