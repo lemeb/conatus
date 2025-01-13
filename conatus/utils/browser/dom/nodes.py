@@ -32,14 +32,14 @@ from __future__ import annotations
 import sys
 from enum import IntEnum
 
-if sys.version_info >= (3, 12):
-    from typing import override
-else:
-    from typing_extensions import override  # pyright: ignore[reportUnreachable]
-
 from pydantic import BaseModel
 
 from conatus.utils.browser.dom.html_elements import VOID_ELEMENTS
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:  # pragma: no cover
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 BoundsType = tuple[int | float, int | float, int | float, int | float]
 """ Bounds of a node, represented as a tuple of 4 integers or floats. """

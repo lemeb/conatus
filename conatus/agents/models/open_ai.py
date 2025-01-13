@@ -11,19 +11,6 @@ from typing import (
     overload,
 )
 
-if sys.version_info >= (3, 12):
-    from typing import override
-else:
-    from typing_extensions import override  # pyright: ignore[reportUnreachable]
-
-if sys.version_info >= (3, 11):
-    from typing import NotRequired
-else:
-    from typing_extensions import (
-        NotRequired,  # pyright: ignore[reportUnreachable]
-    )
-
-
 if TYPE_CHECKING:
     from openai._streaming import Stream
     from openai.types.chat import ChatCompletionChunk
@@ -55,6 +42,18 @@ from conatus.agents.prompt import (
 )
 from conatus.utils.logger import logger
 from conatus.utils.printshop import grey
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:  # pragma: no cover
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
+
+if sys.version_info >= (3, 11):
+    from typing import NotRequired
+else:  # pragma: no cover
+    from typing_extensions import (
+        NotRequired,  # pyright: ignore[reportUnreachable]
+    )
 
 DEFAULT_OPENAI_MODEL = "gpt-4o"
 

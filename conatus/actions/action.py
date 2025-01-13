@@ -42,16 +42,6 @@ from typing import (
     overload,
 )
 
-if sys.version_info >= (3, 12):
-    from typing import override
-else:
-    from typing_extensions import override  # pyright: ignore[reportUnreachable]
-
-if sys.version_info >= (3, 11):
-    from typing import Self
-else:
-    from typing_extensions import Self  # pyright: ignore[reportUnreachable]
-
 from openai.types.shared_params import FunctionDefinition
 from pydantic import ValidationError
 from pydantic._internal._model_construction import ModelMetaclass
@@ -87,6 +77,16 @@ from conatus.actions.utils.validation import validate_params
 from conatus.utils.common_processing import check_name_is_not_reserved
 from conatus.utils.errors import NotRetrievableActionLacksReasonError
 from conatus.utils.logger import logger
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:  # pragma: no cover
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
+
+if sys.version_info >= (3, 11):
+    from typing import Self
+else:  # pragma: no cover
+    from typing_extensions import Self  # pyright: ignore[reportUnreachable]
 
 ACTION_BASE_CLASSES: set[str] = {"Action", "TypedAction", "UntypedAction"}
 

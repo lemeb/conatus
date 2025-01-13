@@ -99,18 +99,6 @@ from typing import Annotated, Generic, Literal, TypeAlias, TypeVar, cast
 
 from pydantic.types import Discriminator
 
-from conatus.tasks.config import (
-    ConsolidatedTaskConfig,
-    TaskConfig,
-)
-from conatus.tasks.info import TaskInfo
-
-if sys.version_info >= (3, 12):
-    from typing import override
-else:
-    from typing_extensions import override  # pyright: ignore[reportUnreachable]
-
-
 from conatus._types import ParamType, TypeOfType
 from conatus.actions.action import Action, ActionBlueprint, action
 from conatus.actions.preloaded.standard_actions import terminate
@@ -124,11 +112,22 @@ from conatus.agents.state import AgentState, AgentVariable
 from conatus.agents.task import AgentTask
 from conatus.agents.types_ import ExpectedInputType, ExpectedOutputType
 from conatus.models.open_ai import OpenAIModel
+from conatus.tasks.config import (
+    ConsolidatedTaskConfig,
+    TaskConfig,
+)
+from conatus.tasks.info import TaskInfo
 from conatus.utils.errors import (
     EmptyActionListError,
     WrongArgsToAgentRunError,
 )
 from conatus.utils.logger import logger
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:  # pragma: no cover
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
+
 
 # TODO(lemeb): Use `type` keyword argument when Python 3.11 is deprecated.
 # CTUS-53
@@ -745,9 +744,9 @@ class BBaseAgent(ABC):
     task_info: TaskInfo
     config: ConsolidatedTaskConfig
     ai_interfaces: dict[str, type[BaseAIInterface]] = field(
-        default_factory=lambda: initialize_ai_interfaces_dictionary()
+        default_factory=initialize_ai_interfaces_dictionary
     )
-    runs: list[RunData] = field(default_factory=list)
+    previous_runs: list[RunData] = field(default_factory=list)
 
     @abstractmethod
     def run(self, *args: ParamType, **kwargs: ParamType) -> RunData:
@@ -777,5 +776,5 @@ class DefaultAgent(BBaseAgent):
             The data of the run.
         """
         run_data = CompleteRunData(result=1, recipe=[], complete=True)
-        self.runs.append(run_data)
+        self.previous_runs.append(run_data)
         return run_data

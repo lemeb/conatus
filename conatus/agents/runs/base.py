@@ -85,13 +85,6 @@ from collections import OrderedDict
 from dataclasses import dataclass
 from typing import Generic, TypeVar
 
-from conatus.tasks.config import ConsolidatedTaskConfig
-
-if sys.version_info >= (3, 12):
-    from typing import override
-else:
-    from typing_extensions import override  # pyright: ignore[reportUnreachable]
-
 from conatus._types import ParamType
 from conatus.agents.ai_interface import AIInterface
 from conatus.agents.runtime import AgentRuntime
@@ -101,7 +94,13 @@ from conatus.agents.state import (
 )
 from conatus.agents.task import AgentTask
 from conatus.io.file import FileWriter
+from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.utils.errors import NoRunResultFoundError
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:  # pragma: no cover
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 
 @dataclass

@@ -5,11 +5,6 @@ import sys
 from collections import OrderedDict
 from typing import Annotated
 
-if sys.version_info >= (3, 12):
-    from typing import override
-else:
-    from typing_extensions import override  # pyright: ignore[reportUnreachable]
-
 import pytest
 
 from conatus.actions.preloaded.html_actions import (
@@ -23,6 +18,11 @@ from conatus.tasks.base import BaseTask, Ps, R, StrictlyTypedBaseTask
 from conatus.tasks.default import StrictlyTypedTask, Task
 from conatus.utils.errors import EmptyActionListError
 from tests.utils import fixtures_folder
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:  # pragma: no cover
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 
 @pytest.fixture

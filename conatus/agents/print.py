@@ -8,16 +8,16 @@ from typing import (
     runtime_checkable,
 )
 
-if sys.version_info >= (3, 12):
-    from typing import override
-else:
-    from typing_extensions import override  # pyright: ignore[reportUnreachable]
-
-
 from pydantic import BaseModel
 
 from conatus._types import ParamType
 from conatus.actions.utils.function_info_types import add_indentation
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:  # pragma: no cover
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
+
 
 DEFAULT_MAX_STR_REPR_LEN_PER_VARIABLE = 300
 

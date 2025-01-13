@@ -14,26 +14,25 @@ from typing import (
     overload,
 )
 
+from openai.types.chat import ChatCompletion, ChatCompletionMessageParam
+
+from conatus._types import ParamType
+from conatus.agents.prompt import AIPrompt, AIPromptWithToolSchemas
+from conatus.utils.errors import OpenAIAPIKeyMissingError
+
 if sys.version_info >= (3, 12):
     from typing import TypedDict
-else:
+else:  # pragma: no cover
     from typing_extensions import (
         TypedDict,  # pyright: ignore[reportUnreachable]
     )
 
 if sys.version_info >= (3, 11):
     from typing import NotRequired
-else:
+else:  # pragma: no cover
     from typing_extensions import (
         NotRequired,  # pyright: ignore[reportUnreachable]
     )
-
-
-from openai.types.chat import ChatCompletion, ChatCompletionMessageParam
-
-from conatus._types import ParamType
-from conatus.agents.prompt import AIPrompt, AIPromptWithToolSchemas
-from conatus.utils.errors import OpenAIAPIKeyMissingError
 
 
 class ModelDefaults(TypedDict):

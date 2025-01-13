@@ -46,7 +46,7 @@ class FileWriter(BaseModel):
         """
         if sys.version_info >= (3, 11):
             tz = datetime.UTC
-        else:
+        else:  # pragma: no cover
             tz = datetime.timezone.utc  # pyright: ignore[reportUnreachable]
         timestamp = datetime.datetime.now(tz).strftime("%Y%m%d%H%M%S")
         base_folder = Path.cwd() / "runs"

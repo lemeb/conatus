@@ -13,14 +13,6 @@ from typing import (
     overload,
 )
 
-if sys.version_info >= (3, 12):
-    from typing import TypedDict
-else:
-    from typing_extensions import (  # pyright: ignore[reportUnreachable]
-        TypedDict,
-    )
-
-
 from conatus._types import FunctionType, ParamType, TypeOfType
 from conatus.actions.action import (
     Action,
@@ -37,6 +29,13 @@ from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
 from conatus.tasks.info import TaskInfo
 from conatus.utils.errors import EmptyActionListError
 from conatus.utils.logger import logger
+
+if sys.version_info >= (3, 12):
+    from typing import TypedDict
+else:  # pragma: no cover
+    from typing_extensions import (  # pyright: ignore[reportUnreachable]
+        TypedDict,
+    )
 
 # TODO(lemeb): Use `type` keyword argument when Python 3.11 is deprecated.
 # CTUS-53

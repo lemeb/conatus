@@ -8,11 +8,6 @@ from typing import (
     cast,
 )
 
-if sys.version_info >= (3, 12):
-    from typing import override
-else:
-    from typing_extensions import override  # pyright: ignore[reportUnreachable]
-
 from pydantic import ConfigDict, Field
 from pydantic._internal._model_construction import ModelMetaclass
 from pydantic.fields import FieldInfo
@@ -22,6 +17,12 @@ from conatus.utils.common_types import (
     ArbitraryBaseModel,
 )
 from conatus.utils.printshop import blue, green, grey
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:  # pragma: no cover
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
+
 
 PRINT_TYPE_OF_TYPE = True
 

@@ -10,11 +10,6 @@ from typing import (
     TypeAlias,
 )
 
-if sys.version_info >= (3, 11):
-    from typing import Self
-else:
-    from typing_extensions import Self  # pyright: ignore[reportUnreachable]
-
 from conatus._types import ParamType, SimpleDict
 from conatus.models.config import ModelConfig
 from conatus.models.messages import (
@@ -29,6 +24,11 @@ from conatus.models.messages import (
 from conatus.utils.errors import OpenAIAPIKeyMissingError
 from conatus.utils.logger import logger
 from conatus.utils.printshop import grey
+
+if sys.version_info >= (3, 11):
+    from typing import Self
+else:  # pragma: no cover
+    from typing_extensions import Self  # pyright: ignore[reportUnreachable]
 
 
 class AIModelPrintingMixin:

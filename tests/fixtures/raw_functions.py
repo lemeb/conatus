@@ -26,27 +26,6 @@ from typing import (
     runtime_checkable,
 )
 
-if sys.version_info >= (3, 12):
-    from typing import TypedDict
-else:
-    from typing_extensions import (  # pyright: ignore[reportUnreachable]
-        TypedDict,
-    )
-
-if sys.version_info >= (3, 11):
-    from typing import NotRequired, Required, TypeVarTuple, Unpack
-
-    UTC = datetime.UTC
-else:  # pyright: ignore[reportUnreachable]
-    from typing_extensions import (
-        NotRequired,
-        Required,
-        TypeVarTuple,
-        Unpack,
-    )
-
-    UTC = datetime.timezone.utc
-
 import numpy as np
 import pandas as pd
 from pandas import DataFrame
@@ -65,6 +44,27 @@ from conatus.actions.utils.function_info_types import (
     ReturnInfoFromDocstring,
     ReturnInfoFromSignature,
 )
+
+if sys.version_info >= (3, 12):
+    from typing import TypedDict
+else:  # pragma: no cover
+    from typing_extensions import (  # pyright: ignore[reportUnreachable]
+        TypedDict,
+    )
+
+if sys.version_info >= (3, 11):
+    from typing import NotRequired, Required, TypeVarTuple, Unpack
+
+    UTC = datetime.UTC
+else:  # pyright: ignore[reportUnreachable] # pragma: no cover
+    from typing_extensions import (
+        NotRequired,
+        Required,
+        TypeVarTuple,
+        Unpack,
+    )
+
+    UTC = datetime.timezone.utc
 
 # Custom types for testing
 T = TypeVar("T")

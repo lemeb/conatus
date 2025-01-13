@@ -6,13 +6,6 @@ import sys
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, cast
 
-if sys.version_info >= (3, 12):
-    from typing import TypedDict
-else:
-    from typing_extensions import (  # pyright: ignore[reportUnreachable]
-        TypedDict,
-    )
-
 import pytest
 from openai import NOT_GIVEN, AsyncOpenAI
 
@@ -64,6 +57,13 @@ from tests.fixtures.mock_messages.open_ai import (
     original_prompt,
     original_prompt_no_tool_calls,
 )
+
+if sys.version_info >= (3, 12):
+    from typing import TypedDict
+else:  # pragma: no cover
+    from typing_extensions import (  # pyright: ignore[reportUnreachable]
+        TypedDict,
+    )
 
 if TYPE_CHECKING:
     from conatus._types import ParamType

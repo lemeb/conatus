@@ -12,15 +12,6 @@ from typing import (
     Literal,
 )
 
-if sys.version_info >= (3, 11):
-    from typing import NotRequired, Required
-else:
-    from typing_extensions import (  # pyright: ignore[reportUnreachable]
-        NotRequired,
-        Required,
-    )
-
-
 import pytest
 from pydantic import BaseModel
 
@@ -47,6 +38,15 @@ from tests.fixtures.raw_functions import (
     empty_fn,
     simple_func_1,  # pyright: ignore[reportUnknownVariableType]
 )
+
+if sys.version_info >= (3, 11):
+    from typing import NotRequired, Required
+else:  # pragma: no cover
+    from typing_extensions import (  # pyright: ignore[reportUnreachable]
+        NotRequired,
+        Required,
+    )
+
 
 # TODO(lemeb): Finish the tests for the __repr__ and __str__ of the types
 # etc. But maybe we should wait until we're finished with it to properly do so.

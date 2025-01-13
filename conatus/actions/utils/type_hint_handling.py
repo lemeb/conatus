@@ -37,21 +37,21 @@ from typing import (  # noqa: UP035
 from typing import Annotated as AnnotatedExt
 from typing import Literal as LiteralExt
 
-if sys.version_info >= (3, 11):
-    from enum import IntEnum, StrEnum
-    from typing import NotRequired, Required
-else:
-    from typing_extensions import (  # pyright: ignore[reportUnreachable]
-        NotRequired,
-        Required,
-    )
-
 from griffe import DocstringParameter
 from pydantic import BaseModel, PydanticInvalidForJsonSchema, TypeAdapter
 from typing_extensions import is_typeddict as is_typeddict_ext  # noqa: UP035
 
 from conatus._types import ParamType, TypeOfType
 from conatus.utils.common_types import ArbitraryBaseModel
+
+if sys.version_info >= (3, 11):
+    from enum import IntEnum, StrEnum
+    from typing import NotRequired, Required
+else:  # pragma: no cover
+    from typing_extensions import (  # pyright: ignore[reportUnreachable]
+        NotRequired,
+        Required,
+    )
 
 AnnotatedPythonTypes = {Annotated, AnnotatedExt}
 

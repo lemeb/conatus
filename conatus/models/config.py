@@ -4,12 +4,12 @@ import sys
 from dataclasses import dataclass
 from typing import Literal, TypeVar, cast, overload
 
+from conatus._types import CTUS_NOT_GIVEN, OptionalArg, SimpleDict
+
 if sys.version_info >= (3, 11):
     from typing import Self
-else:
+else:  # pragma: no cover
     from typing_extensions import Self  # pyright: ignore[reportUnreachable]
-
-from conatus._types import CTUS_NOT_GIVEN, OptionalArg, SimpleDict
 
 S = TypeVar("S")
 """Specification type.

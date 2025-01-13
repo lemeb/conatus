@@ -11,7 +11,7 @@ from typing import cast
 
 if sys.version_info >= (3, 12):
     from typing import override
-else:
+else:  # pragma: no cover
     from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 try:

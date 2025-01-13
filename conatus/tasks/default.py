@@ -4,13 +4,13 @@
 import sys
 from typing import cast
 
-if sys.version_info >= (3, 12):
-    from typing import override
-else:
-    from typing_extensions import override  # pyright: ignore[reportUnreachable]
-
 from conatus.agents.base import DefaultAgent
 from conatus.tasks.base import BaseTask, Ps, R, StrictlyTypedBaseTask
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:  # pragma: no cover
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 
 class Task(BaseTask[R, Ps]):

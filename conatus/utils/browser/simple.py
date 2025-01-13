@@ -23,11 +23,6 @@ functions:
 
 import sys
 
-if sys.version_info >= (3, 11):
-    from typing import Self
-else:
-    from typing_extensions import Self  # pyright: ignore[reportUnreachable]
-
 from PIL import Image
 
 from conatus.io.file import FileWriter
@@ -36,6 +31,11 @@ from conatus.utils.browser.full import FullBrowser
 from conatus.utils.browser.page import Page
 from conatus.utils.browser.step import Step
 from conatus.utils.run_async import run_async
+
+if sys.version_info >= (3, 11):
+    from typing import Self
+else:  # pragma: no cover
+    from typing_extensions import Self  # pyright: ignore[reportUnreachable]
 
 
 class SimpleBrowser:

@@ -3,24 +3,23 @@
 import sys
 from dataclasses import dataclass
 
+from conatus._types import ParamType
+from conatus.models.base import BaseAIModel
+from conatus.models.names import ModelName, ProviderName
+
 if sys.version_info >= (3, 11):
     from typing import NotRequired
-else:
+else:  # pragma: no cover
     from typing_extensions import (
         NotRequired,  # pyright: ignore[reportUnreachable]
     )
 
 if sys.version_info >= (3, 12):
     from typing import TypedDict
-else:
+else:  # pragma: no cover
     from typing_extensions import (  # pyright: ignore[reportUnreachable]
         TypedDict,
     )
-
-
-from conatus._types import ParamType
-from conatus.models.base import BaseAIModel
-from conatus.models.names import ModelName, ProviderName
 
 
 class TaskConfig(TypedDict, total=False):

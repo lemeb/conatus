@@ -32,11 +32,6 @@ import sys
 from collections.abc import Callable, Sequence
 from typing import TYPE_CHECKING, TypeAlias
 
-if sys.version_info >= (3, 12):
-    from typing import override
-else:
-    from typing_extensions import override  # pyright: ignore[reportUnreachable]
-
 from conatus._types import ParamType, TypeOfType
 from conatus.actions.action import Action, ActionBlueprint
 from conatus.agents.base import BaseGenericAgent
@@ -45,8 +40,14 @@ from conatus.agents.state import AgentState, AgentVariable
 from conatus.models.messages import AIPrompt
 from conatus.models.open_ai import OpenAIModel
 
+if sys.version_info >= (3, 12):
+    from typing import override
+else:  # pragma: no cover
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
+
 if TYPE_CHECKING:
     from collections import OrderedDict
+
 
 # TODO(lemeb): Use `type` keyword argument when Python 3.11 is deprecated.
 # CTUS-53

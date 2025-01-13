@@ -24,16 +24,15 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import cast
 
-if sys.version_info >= (3, 12):
-    from typing import override
-else:
-    from typing_extensions import override  # pyright: ignore[reportUnreachable]
-
-
 import requests
 from griffe import Docstring, DocstringStyle
 
 from conatus.actions.utils.docstring import infer_docstring_style
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:  # pragma: no cover
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 URL_TEMPLATE = "https://raw.githubusercontent.com/mkdocstrings/griffe/refs/heads/main/tests/test_docstrings/test_{}.py"
 FORMATS = ["google", "numpy", "sphinx"]

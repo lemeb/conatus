@@ -5,13 +5,6 @@ import sys
 from collections import OrderedDict
 from collections.abc import Iterable
 
-from conatus.tasks.config import ConsolidatedTaskConfig
-
-if sys.version_info >= (3, 12):
-    from typing import override
-else:
-    from typing_extensions import override  # pyright: ignore[reportUnreachable]
-
 from conatus._types import ParamType
 from conatus.agents.ai_interface import AIInterface
 from conatus.agents.runs.base import (
@@ -29,6 +22,7 @@ from conatus.models.messages import (
     AssistantAIMessage,
     CompletionUsage,
 )
+from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.utils.logger import logger
 from conatus.utils.printshop import (
     blue,
@@ -39,6 +33,11 @@ from conatus.utils.printshop import (
     print_h4,
     print_kv,
 )
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:  # pragma: no cover
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 
 class AgentRun(BaseGenericAgentRun[AgentRuntime]):

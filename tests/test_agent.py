@@ -643,13 +643,13 @@ def test_agent_custom_model() -> None:
         task="Get all the links from the page",
         actions=[add_two_numbers_and_two_as_well],
         starting_variables=None,
-        model=OpenAIModel(model_name="gpt-4.5-turbo"),
+        model=OpenAIModel(model_name="gpt-o1-mini"),
     )
     _ = agent._initialize_run()
     assert agent.variables == OrderedDict()
     default_model = agent.run_config.preferred_model
     assert isinstance(default_model, OpenAIModel)
-    assert default_model.config.model_name == "gpt-4.5-turbo"
+    assert default_model.config.model_name == "gpt-o1-mini"
 
 
 def test_agent_last_run_with_no_run() -> None:

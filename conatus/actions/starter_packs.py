@@ -3,16 +3,6 @@
 import sys
 from typing import cast
 
-if sys.version_info >= (3, 12):
-    from typing import override
-else:
-    from typing_extensions import override  # pyright: ignore[reportUnreachable]
-
-if sys.version_info >= (3, 11):
-    from typing import Self
-else:
-    from typing_extensions import Self  # pyright: ignore[reportUnreachable]
-
 from conatus._types import FunctionType
 from conatus.actions.action import Action, ActionBlueprint, convert_to_action
 from conatus.actions.preloaded.browsing import (
@@ -21,6 +11,16 @@ from conatus.actions.preloaded.browsing import (
     browser_start,
     browser_start_visible,
 )
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:  # pragma: no cover
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
+
+if sys.version_info >= (3, 11):
+    from typing import Self
+else:  # pragma: no cover
+    from typing_extensions import Self  # pyright: ignore[reportUnreachable]
 
 
 class ActionStarterPack:

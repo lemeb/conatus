@@ -62,19 +62,20 @@ from conatus.models.messages import (
 from conatus.models.mocks.open_ai import MockChatCompletion, mock_stream
 from conatus.utils.logger import logger
 
+if sys.version_info >= (3, 12):
+    from typing import TypedDict, override
+else:  # pragma: no cover
+    from typing_extensions import (  # pyright: ignore[reportUnreachable]
+        TypedDict,
+        override,
+    )
+
 if TYPE_CHECKING:
     from openai.types import ChatModel
     from openai.types.chat.chat_completion_assistant_message_param import (
         ContentArrayOfContentPart,
     )
 
-if sys.version_info >= (3, 12):
-    from typing import TypedDict, override
-else:
-    from typing_extensions import (  # pyright: ignore[reportUnreachable]
-        TypedDict,
-        override,
-    )
 
 DEFAULT_OPENAI_MODEL_NAME = "gpt-4o"
 """The default model name.
