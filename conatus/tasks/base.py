@@ -1,16 +1,4 @@
-"""Base abstract classes for [`Task`][conatus.tasks.default.Task].
-
-!!! warning "Not meant to be used directly"
-
-    If you are an end-user, you should use the [`Task`
-    ][conatus.tasks.default.Task] class instead. This class is
-    meant for developers who want to create their own task classes.
-
-# The BaseTask 'contract'
-
-If we use the design-by-contract approach, we can define the contract of
-the `BaseTask` class as follows:
-"""
+"""Base abstract classes for [`Task`][conatus.tasks.default.Task]."""
 
 import sys
 from abc import ABC, abstractmethod
@@ -112,7 +100,19 @@ A = TypeVar("A")
 
 
 class BaseTask(ABC, Generic[R, Ps]):
-    """Base class for [`Task`][conatus.tasks.default.Task] implementations."""
+    """Base class for [`Task`][conatus.tasks.default.Task] implementations.
+
+    !!! warning "Not meant to be used directly"
+
+        If you are an end-user, you should use the [`Task`
+        ][conatus.tasks.default.Task] class instead. This class is
+        meant for developers who want to create their own task classes.
+
+    # The BaseTask 'contract'
+
+    If we use the design-by-contract approach, we can define the contract of
+    the `BaseTask` class as follows:
+    """
 
     task_info: TaskInfo
     """The task information.
