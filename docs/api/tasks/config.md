@@ -1,0 +1,1 @@
+::: conatus.tasks.config.ConsolidatedTaskConfig

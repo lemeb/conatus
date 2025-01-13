@@ -101,6 +101,7 @@ nav:
     - Internals:
       - BaseTask: api/tasks/base.md
       - TaskInfo: api/tasks/info.md
+      - TaskConfig: api/tasks/config.md
   - Agent:
     - Agent: api/agents/default.md
     - AgentRun: api/agents/default_run.md
