@@ -705,13 +705,40 @@ RunData = Annotated[
 
 
 @dataclass
-class BBaseAgent:
+class BBaseAgent(ABC):
     """Abstract agent class."""
 
     task_info: TaskInfo
     config: TaskConfig
     runs: list[RunData] = field(default_factory=list)
 
+    @abstractmethod
+    def run(self, *args: ParamType, **kwargs: ParamType) -> RunData:
+        """Run the agent.
+
+        Args:
+            *args: The arguments.
+            **kwargs: The keyword arguments.
+
+        Returns:
+            The data of the run.
+        """
+
 
 class DefaultAgent(BBaseAgent):
     """Default agent."""
+
+    @override
+    def run(self, *args: ParamType, **kwargs: ParamType) -> RunData:
+        """Run the agent.
+
+        Args:
+            *args: The arguments.
+            **kwargs: The keyword arguments.
+
+        Returns:
+            The data of the run.
+        """
+        run_data = CompleteRunData(result=1, recipe=[], complete=True)
+        self.runs.append(run_data)
+        return run_data
