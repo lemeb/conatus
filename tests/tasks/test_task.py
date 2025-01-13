@@ -13,10 +13,11 @@ from conatus.actions.preloaded.html_actions import (
 )
 from conatus.actions.preloaded.html_helpers import HTML
 from conatus.actions.starter_packs import browsing_actions
+from conatus.agents.base import DefaultAgent
 from conatus.agents.state import AgentVariable
 from conatus.tasks.base import BaseTask, Ps, R, StrictlyTypedBaseTask
 from conatus.tasks.default import StrictlyTypedTask, Task
-from conatus.utils.errors import EmptyActionListError
+from conatus.utils.errors import EmptyActionListError, WrongArgsToAgentRunError
 from tests.utils import fixtures_folder
 
 if sys.version_info >= (3, 12):
@@ -54,11 +55,11 @@ def test_task_description_is_immutable() -> None:
 
 
 def test_task_handle_inputs() -> None:
-    task = Task(
+    task = Task(  # pyright: ignore[reportUnknownVariableType]
         description="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
         inputs={"htmldoc": HTML},
-        outputs=Annotated[list[str], "links"],
+        outputs=Annotated[list[str], "links"],  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
     )
     assert task.task_info.inputs_are_predefined is False
     assert task.task_info.predefined_inputs is None
@@ -209,7 +210,7 @@ class StrictTask(BaseTask[R, Ps]):
     accepts_empty_actions_parameter: bool = False
 
     @override
-    def run(self, *args: Ps.args, **kwargs: Ps.kwargs) -> None:  # type: ignore[override]
+    def _run(self, *args: Ps.args, **kwargs: Ps.kwargs) -> None:  # type: ignore[override]
         pass  # pragma: no cover
 
 
@@ -324,3 +325,258 @@ def test_task_set_outputs_property_succeeds() -> None:
 def test_strictly_typed_task_is_same_as_task() -> None:
     task = StrictlyTypedTask(description="")  # pyright: ignore[reportUnknownVariableType]
     assert task.task_info == Task(description="").task_info
+
+
+def test_task_with_specific_agent_cls() -> None:
+    task = Task(description="", agent_cls=DefaultAgent)  # pyright: ignore[reportUnknownVariableType]
+    assert task.agent_cls is DefaultAgent
+
+
+def test_task_agent_cls_not_instance() -> None:
+    task_0 = Task(description="")  # pyright: ignore[reportUnknownVariableType]
+    agent = task_0.agent
+    with pytest.raises(
+        TypeError,
+        match="The 'agent' parameter must be a class, not an instance",
+    ):
+        _ = Task(description="", agent=agent)  # type: ignore[arg-type]  # pyright: ignore[reportUnknownVariableType, reportArgumentType]
+
+
+@pytest.fixture
+def task_with_no_inputs() -> Task[list[str], []]:
+    return Task(description="", outputs=list[str])
+
+
+@pytest.fixture
+def task_with_singleton_inputs() -> Task[list[str], [HTML]]:
+    return Task(description="", inputs=HTML, outputs=list[str])
+
+
+@pytest.fixture
+def task_with_list_inputs() -> Task[list[str], [HTML, str]]:
+    return Task(description="", inputs=[HTML, str], outputs=list[str])
+
+
+@pytest.fixture
+def task_with_dict_inputs() -> Task[list[str], [HTML, str]]:
+    return Task(
+        description="",
+        inputs={"html_doc": HTML, "str_doc": str},
+        outputs=list[str],
+    )
+
+
+@pytest.fixture
+def task_with_predefined_singleton_inputs() -> Task[list[str], [HTML]]:
+    return Task(
+        description="",
+        outputs=list[str],
+        starting_variables={"html_doc": html_document},
+    )
+
+
+@pytest.fixture
+def task_with_predefined_list_inputs() -> Task[list[str], [HTML, str]]:
+    return Task(
+        description="",
+        outputs=list[str],
+        starting_variables=[html_document, "hello"],
+    )
+
+
+@pytest.fixture
+def task_with_predefined_dict_inputs() -> Task[list[str], [HTML, str]]:
+    return Task(
+        description="",
+        outputs=list[str],
+        starting_variables={"html_doc": html_document, "str_doc": "hello"},
+    )
+
+
+def test_task_with_no_inputs(task_with_no_inputs: Task[list[str], []]) -> None:
+    assert task_with_no_inputs.task_info.inputs_form == "none"
+    assert task_with_no_inputs.task_info.inputs == OrderedDict()
+
+
+def test_task_with_no_inputs_succeeds_with_no_input(
+    task_with_no_inputs: Task[list[str], []],
+) -> None:
+    assert task_with_no_inputs.extract_starting_variables() == OrderedDict()
+
+
+def test_task_with_no_inputs_fails_with_singleton(
+    task_with_no_inputs: Task[list[str], []],
+    html_document: HTML,
+) -> None:
+    with pytest.raises(
+        WrongArgsToAgentRunError,
+        match="You provided inputs, but the agent does not expect",
+    ):
+        _ = task_with_no_inputs.extract_starting_variables(html_document)
+
+
+def test_task_with_no_inputs_fails_with_list(
+    task_with_no_inputs: Task[list[str], []],
+    html_document: HTML,
+) -> None:
+    with pytest.raises(
+        WrongArgsToAgentRunError,
+        match="You provided inputs, but the agent does not expect",
+    ):
+        _ = task_with_no_inputs.extract_starting_variables(
+            html_document, html_document
+        )
+
+
+def test_task_with_no_inputs_fails_with_dict(
+    task_with_no_inputs: Task[list[str], []],
+    html_document: HTML,
+) -> None:
+    with pytest.raises(
+        WrongArgsToAgentRunError,
+        match="You provided inputs, but the agent does not expect",
+    ):
+        _ = task_with_no_inputs.extract_starting_variables(
+            html_doc=html_document, str_doc="hello"
+        )
+
+
+def test_task_with_singleton_inputs(
+    task_with_singleton_inputs: Task[list[str], [HTML]],
+) -> None:
+    assert task_with_singleton_inputs.task_info.inputs_form == "singleton"
+    assert task_with_singleton_inputs.task_info.inputs == OrderedDict(
+        {"html_0": HTML}
+    )
+
+
+def test_task_with_list_inputs(
+    task_with_list_inputs: Task[list[str], [HTML, str]],
+) -> None:
+    assert task_with_list_inputs.task_info.inputs_form == "list"
+    assert task_with_list_inputs.task_info.inputs == OrderedDict(
+        {"html_0": HTML, "str_0": str}
+    )
+
+
+def test_task_with_dict_inputs(
+    task_with_dict_inputs: Task[list[str], [HTML, str]],
+) -> None:
+    assert task_with_dict_inputs.task_info.inputs_form == "dict"
+    assert task_with_dict_inputs.task_info.inputs == OrderedDict(
+        {"html_doc": HTML, "str_doc": str}
+    )
+
+
+def test_extract_starting_variable_singleton(
+    task_with_singleton_inputs: Task[list[str], [HTML]],
+    html_document: HTML,
+) -> None:
+    assert task_with_singleton_inputs.extract_starting_variables(
+        html_document
+    ) == OrderedDict({"html_0": html_document})
+
+
+def test_extract_starting_variable_singleton_fails_with_no_input(
+    task_with_singleton_inputs: Task[list[str], [HTML]],
+) -> None:
+    with pytest.raises(
+        WrongArgsToAgentRunError,
+        match="You provided no inputs, but the agent expects one",
+    ):
+        _ = task_with_singleton_inputs.extract_starting_variables()
+
+
+def test_extract_starting_variable_singleton_fails_with_list(
+    task_with_singleton_inputs: Task[list[str], [HTML]],
+    html_document: HTML,
+) -> None:
+    with pytest.raises(
+        WrongArgsToAgentRunError,
+        match="You provided more than one input, but the agent",
+    ):
+        _ = task_with_singleton_inputs.extract_starting_variables(
+            html_document, html_document
+        )
+
+
+def test_extract_starting_variable_singleton_fails_with_kwarg(
+    task_with_singleton_inputs: Task[list[str], [HTML]],
+    html_document: HTML,
+) -> None:
+    with pytest.raises(
+        WrongArgsToAgentRunError,
+        match="Your agent expects one input, whose auto-generated name",
+    ):
+        _ = task_with_singleton_inputs.extract_starting_variables(
+            html_doc=html_document
+        )
+
+
+def test_extract_starting_variable_singleton_works_with_kwarg_with_right_name(
+    task_with_singleton_inputs: Task[list[str], [HTML]],
+    html_document: HTML,
+) -> None:
+    assert task_with_singleton_inputs.extract_starting_variables(
+        html_0=html_document
+    ) == OrderedDict({"html_0": html_document})
+
+
+def test_extract_starting_variable_list(
+    task_with_list_inputs: Task[list[str], [HTML, str]],
+    html_document: HTML,
+) -> None:
+    assert task_with_list_inputs.extract_starting_variables(
+        html_document, "hello"
+    ) == OrderedDict({"html_0": html_document, "str_0": "hello"})
+
+
+def test_extract_starting_variable_list_fails_with_dict(
+    task_with_list_inputs: Task[list[str], [HTML, str]],
+    html_document: HTML,
+) -> None:
+    with pytest.raises(
+        WrongArgsToAgentRunError,
+        match=(
+            "You provided keyword arguments, but the agent expects"
+            " a list of inputs"
+        ),
+    ):
+        _ = task_with_list_inputs.extract_starting_variables(
+            html_doc=html_document, str_doc="hello"
+        )
+
+
+def test_extract_starting_variable_dict_fails_with_list(
+    task_with_dict_inputs: Task[list[str], [HTML, str]],
+    html_document: HTML,
+) -> None:
+    with pytest.raises(
+        WrongArgsToAgentRunError,
+        match="The inputs you provided do not match the expected inputs",
+    ):
+        _ = task_with_dict_inputs.extract_starting_variables(
+            html_document, "hello"
+        )
+
+
+def test_extract_starting_variable_dict(
+    task_with_dict_inputs: Task[list[str], [HTML, str]],
+    html_document: HTML,
+) -> None:
+    assert task_with_dict_inputs.extract_starting_variables(
+        html_doc=html_document, str_doc="hello"
+    ) == OrderedDict({"html_doc": html_document, "str_doc": "hello"})
+
+
+def test_task_with_predefined_singleton_inputs_fails_with_list(
+    task_with_predefined_singleton_inputs: Task[list[str], [HTML]],
+    html_document: HTML,
+) -> None:
+    with pytest.raises(
+        WrongArgsToAgentRunError,
+        match="The inputs you provided do not match the expected inputs",
+    ):
+        _ = task_with_predefined_singleton_inputs.extract_starting_variables(
+            html_doc=html_document, str_doc="hello"
+        )
