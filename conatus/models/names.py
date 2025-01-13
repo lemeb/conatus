@@ -1,6 +1,9 @@
 """Known model names."""
+# ruff: noqa: PLC0415 # Fine to import inside a function
 
 from typing import Literal
+
+from conatus.models.base import BaseAIModel
 
 ProviderName = Literal["openai"]
 
@@ -15,3 +18,62 @@ ModelName = Literal[
     "openai:gpt-3.5-turbo",
 ]
 """Known AI model names."""
+
+
+def get_model_from_provider(
+    provider_name: ProviderName, model_name: ModelName | None = None
+) -> BaseAIModel:
+    """Get a model from a provider and a name.
+
+    !!! warning "Don't call this function often"
+
+        This function will make some imports after being called. There's no
+        real way around this, since we don't want to call every optional
+        AI provider library just to get a model name.
+
+        Use this function sparingly.
+
+    Args:
+        provider_name: The name of the provider.
+        model_name: The name of the model.
+
+    Returns:
+        The model, with the proper provider class
+
+    Raises:
+        ValueError: If the provider name is unknown.
+    """
+    if provider_name == "openai":
+        from conatus.models.open_ai import OpenAIModel
+
+        return OpenAIModel(model_name=model_name)
+    msg = f"Unknown provider name: {provider_name}"  # pyright: ignore[reportUnreachable]
+    raise ValueError(msg)
+
+
+def get_model_from_name(model_name: ModelName) -> BaseAIModel:
+    """Get a model from a name.
+
+    !!! warning "Don't call this function often"
+
+        This function will make some imports after being called. There's no
+        real way around this, since we don't want to call every optional
+        AI provider library just to get a model name.
+
+        Use this function sparingly.
+
+    Args:
+        model_name: The name of the model.
+
+    Returns:
+        The model, with the proper provider class.
+
+    Raises:
+        ValueError: If the model name is unknown.
+    """
+    if model_name.startswith("openai:"):
+        return get_model_from_provider(
+            provider_name="openai", model_name=model_name
+        )
+    msg = f"Unknown model name: {model_name}"
+    raise ValueError(msg)
