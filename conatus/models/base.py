@@ -6,10 +6,8 @@ import sys
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
 from typing import (
-    Generic,
     Literal,
-    TypeVar,
-    cast,
+    TypeAlias,
 )
 
 if sys.version_info >= (3, 11):
@@ -279,38 +277,35 @@ class AIModelPrintingMixin:
         self.lines_to_clear = new_lines_to_clear
 
 
-B = TypeVar("B", bound=ModelConfig)
-"""The type variable for the model configuration."""
+ClientType: TypeAlias = ParamType
+"""Alias for the type of the client.
 
-C = TypeVar("C")
-"""The type variable for the client."""
+This is a convenience type alias to make the code more readable.
+"""
 
-M = TypeVar("M")
-"""The type variable for the type of messages expected by the model.
+MessageType: TypeAlias = object
+"""Alias for the type of messages expected by the model.
 
 For example, OpenAI's `chat.completions.create` function expects an
 iterable of this type for its `messages` argument.
+
+This can be anything, and is a convenience type alias to make the code more
+readable.
 """
 
-T = TypeVar("T")
-"""The type variable for the type of tools expected by the model.
+ToolType: TypeAlias = object
+"""Alias for the type of the tools expected by the model.
 
 For example, OpenAI's `chat.completions.create` function expects an
 iterable of this type for its `tools` argument.
+
+This can be anything, and is a convenience type alias to make the code more
+readable.
 """
 
 
-class BaseAIModel(ABC, Generic[B, C, M, T]):
+class BaseAIModel(ABC):
     """Base abstract class for all AI models.
-
-    This class is a generic class that takes two type variables:
-
-    - [`B`][conatus.models.base.B]: The type of the model configuration.
-    - [`C`][conatus.models.base.C]: The type of the client.
-    - [`M`][conatus.models.base.M]: The type of the messages expected by the
-        model.
-    - [`T`][conatus.models.base.T]: The type of the tools expected by the
-        model.
 
     This class is meant to be a wrapper around a client for an AI model. In
     general, there should one instantiation of the class **per model
@@ -425,11 +420,15 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
     can be used as is, as long as you override the methods above.
     """
 
-    config: B
+    config: ModelConfig
     """The configuration for the AI model."""
 
-    client: C
-    """The client for the AI model."""
+    client: ClientType
+    """The client for the AI model.
+
+    Don't be fooled by [`ClientType`][conatus.models.base.ClientType], the
+    client can be of any type.
+    """
 
     api_key_env_variable: str
     """The environment variable that contains the API key."""
@@ -437,8 +436,8 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
     def __init__(
         self,
         *,
-        config: B | ModelConfig | SimpleDict | None = None,
-        client: C | None = None,
+        config: ModelConfig | SimpleDict | None = None,
+        client: ClientType = None,
         get_default_client_if_not_given: bool = True,
         api_key: str | None = None,
         **kwargs: ParamType,
@@ -478,9 +477,9 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
 
     def reconcile_config(
         self,
-        default_config: B,
-        user_provided_config: B | ModelConfig | SimpleDict | None,
-    ) -> B:
+        default_config: ModelConfig,
+        user_provided_config: ModelConfig | SimpleDict | None,
+    ) -> ModelConfig:
         """Reconcile the default configuration with the provided configuration.
 
         Args:
@@ -507,7 +506,7 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
     @abstractmethod
     def convert_messages_to_ai_model_format(
         self, messages: Iterable[AIMessage]
-    ) -> Iterable[M]:  # pragma: no cover
+    ) -> Iterable[MessageType]:  # pragma: no cover
         """Convert the messages to the AI model format.
 
         This method is meant to be overridden by subclasses.
@@ -516,7 +515,9 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
             messages: The messages to convert.
 
         Returns:
-            The converted messages.
+            The converted messages. (Don't be fooled by the [`MessageType`
+                ][conatus.models.base.MessageType] -- the messages can
+                be of any type.)
         """
         _ = (self, messages)
         raise NotImplementedError
@@ -524,7 +525,7 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
     @abstractmethod
     def convert_tools_to_ai_model_format(
         self, tools: Iterable[AIToolSpecification] | None
-    ) -> Iterable[T] | None:  # pragma: no cover
+    ) -> Iterable[ToolType] | None:  # pragma: no cover
         """Convert the tools to the AI model format.
 
         This method is meant to be overridden by subclasses.
@@ -533,7 +534,9 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
             tools: The tools to convert.
 
         Returns:
-            The converted tools.
+            The converted tools. (Don't be fooled by the [`ToolType`
+                ][conatus.models.base.ToolType] -- the tools can be of any
+                type.)
         """
         _ = (self, tools)
         raise NotImplementedError
@@ -541,11 +544,11 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
     def prepare_call_args(
         self,
         prompt: AIPrompt,
-        user_provided_config: B | ModelConfig | SimpleDict | None = None,
+        user_provided_config: ModelConfig | SimpleDict | None = None,
     ) -> tuple[
-        B,
-        Iterable[M],
-        Iterable[T] | None,
+        ModelConfig,
+        Iterable[MessageType],
+        Iterable[ToolType] | None,
     ]:
         """Prepare the arguments for the call to the AI model.
 
@@ -579,7 +582,7 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
     def call(
         self,
         prompt: AIPrompt,
-        config: B | ModelConfig | SimpleDict | None = None,
+        config: ModelConfig | SimpleDict | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
         **kwargs: ParamType,
@@ -614,7 +617,7 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
     async def acall(
         self,
         prompt: AIPrompt,
-        config: B | ModelConfig | SimpleDict | None = None,
+        config: ModelConfig | SimpleDict | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
         **kwargs: ParamType,
@@ -638,7 +641,7 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
     def call_stream(
         self,
         prompt: AIPrompt,
-        config: B | ModelConfig | SimpleDict | None = None,
+        config: ModelConfig | SimpleDict | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
         **kwargs: ParamType,
@@ -662,7 +665,7 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
     async def acall_stream(
         self,
         prompt: AIPrompt,
-        config: B | ModelConfig | SimpleDict | None = None,
+        config: ModelConfig | SimpleDict | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
         **kwargs: ParamType,
@@ -685,7 +688,7 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
     def simple_call(
         self,
         prompt: str,
-        config: B | ModelConfig | SimpleDict | None = None,
+        config: ModelConfig | SimpleDict | None = None,
     ) -> str:
         """Simple call to the AI model.
 
@@ -719,7 +722,7 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
                 response_string += content_part.text
         return response_string
 
-    def default_config(self) -> B:  # pragma: no cover
+    def default_config(self) -> ModelConfig:  # pragma: no cover
         """Return the default configuration for the model.
 
         This method is meant to be overridden by subclasses, but it is not
@@ -730,11 +733,11 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
         is a mutable object.
         """
         _ = self
-        return cast("B", ModelConfig())
+        return ModelConfig()
 
     def default_client(
-        self, config: B, **kwargs: ParamType
-    ) -> C:  # pragma: no cover
+        self, config: ModelConfig, **kwargs: ParamType
+    ) -> ParamType:  # pragma: no cover
         """Return the default client for the model.
 
         This is a convenience method for `__init__`.
@@ -749,7 +752,7 @@ class BaseAIModel(ABC, Generic[B, C, M, T]):
         _ = (self, config, kwargs)
         raise NotImplementedError
 
-    def with_config(self, config: B) -> Self:
+    def with_config(self, config: ModelConfig) -> Self:
         """Return a new instance of the model with the given configuration.
 
         This is useful for quickly creating a new model without having to

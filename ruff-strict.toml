@@ -50,3 +50,5 @@
 "tests/test_logger.py" = ["DOC402"]
 # Fine to have a return section in a function that raises NotImplementedError
 "conatus/models/base.py" = ["DOC202"]
+# Fine to have one cast without a streaming
+"conatus/models/open_ai.py" = ["TC006"]

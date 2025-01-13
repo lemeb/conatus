@@ -5,15 +5,7 @@ import asyncio
 import sys
 from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Literal
-
-if sys.version_info >= (3, 12):
-    from typing import TypedDict, override
-else:
-    from typing_extensions import (  # pyright: ignore[reportUnreachable]
-        TypedDict,
-        override,
-    )
+from typing import TYPE_CHECKING, Literal, cast
 
 from openai import NOT_GIVEN, AsyncOpenAI, NotGiven
 from openai.types import CompletionUsage as OpenAICompletionUsage
@@ -40,7 +32,7 @@ from openai.types.chat.chat_completion_chunk import (
 from openai.types.chat.chat_completion_content_part_image_param import ImageURL
 from openai.types.chat.chat_completion_message_tool_call_param import Function
 
-from conatus._types import ParamType
+from conatus._types import ParamType, SimpleDict
 from conatus.actions.json_schema import generate_openai_json_schema
 from conatus.models.base import AIModelPrintingMixin, BaseAIModel
 from conatus.models.config import ModelConfig
@@ -71,8 +63,17 @@ from conatus.models.mocks.open_ai import MockChatCompletion, mock_stream
 from conatus.utils.logger import logger
 
 if TYPE_CHECKING:
+    from openai.types import ChatModel
     from openai.types.chat.chat_completion_assistant_message_param import (
         ContentArrayOfContentPart,
+    )
+
+if sys.version_info >= (3, 12):
+    from typing import TypedDict, override
+else:
+    from typing_extensions import (  # pyright: ignore[reportUnreachable]
+        TypedDict,
+        override,
     )
 
 DEFAULT_OPENAI_MODEL_NAME = "gpt-4o"
@@ -120,7 +121,7 @@ class OpenAIModelConfigTD(TypedDict):
 
 
 @dataclass
-class OpenAIModelConfig(ModelConfig):
+class OpenAIModelConfig(ModelConfig):  # type: ignore[override]
     """The configuration for an OpenAI model, with defaults."""
 
     model_name: str = DEFAULT_OPENAI_MODEL_NAME
@@ -156,14 +157,7 @@ class OpenAIModelConfig(ModelConfig):
 
 
 @dataclass
-class OpenAIModel(
-    BaseAIModel[
-        OpenAIModelConfig,
-        AsyncOpenAI,
-        ChatCompletionMessageParam,
-        ChatCompletionToolParam,
-    ]
-):
+class OpenAIModel(BaseAIModel):
     """OpenAI model."""
 
     config: OpenAIModelConfig
@@ -363,10 +357,11 @@ class OpenAIModel(
         printing_mixin = printing_mixin_cls(config=config, prompt=prompt)
         printing_mixin.print_before_sending()
         response_stream = await (
-            self.client.chat.completions.create(
+            self.client.chat.completions.create(  # type: ignore[call-overload]
                 messages=messages,
-                model=config.model_name,
-                tools=tools or NOT_GIVEN,
+                model=cast("ChatModel | str", config.model_name),
+                tools=cast("Iterable[ChatCompletionToolParam]", tools)
+                or NOT_GIVEN,
                 stream=True,
                 stream_options={"include_usage": True},
                 **config.to_kwargs(
@@ -384,6 +379,21 @@ class OpenAIModel(
 
         printing_mixin.clean_after_receiving()
         return ai_response.complete()
+
+    @override
+    def prepare_call_args(
+        self,
+        prompt: AIPrompt,
+        user_provided_config: ModelConfig | SimpleDict | None = None,
+    ) -> tuple[
+        OpenAIModelConfig,
+        Iterable[ChatCompletionMessageParam],
+        Iterable[ChatCompletionToolParam] | None,
+    ]:
+        return cast(
+            "tuple[OpenAIModelConfig, Iterable[ChatCompletionMessageParam], Iterable[ChatCompletionToolParam] | None]",  # noqa: E501
+            super().prepare_call_args(prompt, user_provided_config),
+        )
 
     @override
     def convert_messages_to_ai_model_format(
