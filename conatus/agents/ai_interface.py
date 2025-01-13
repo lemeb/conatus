@@ -1,7 +1,7 @@
 """AI Interface."""
 
 import json
-from typing import TypeAlias, cast
+from typing import TypeAlias
 
 from openai.types.chat import (
     ChatCompletionToolParam,
@@ -16,7 +16,7 @@ from conatus.agents.state import AgentState
 from conatus.agents.task import AgentTask
 from conatus.models.base import BaseAIModel
 from conatus.models.messages import AIPrompt, AIResponse
-from conatus.models.names import ModelName, get_model_from_name
+from conatus.models.names import get_model_from_name
 from conatus.utils.common_types import (
     JSONType,
 )
@@ -105,7 +105,6 @@ class AIInterface:
 
         Raises:
             NoAvailableActionsError: If no actions are available.
-            ValueError: If the model is not a valid model name.
         """
         _ = task, state, unavailable_actions
         if len(available_actions) == 0:
@@ -126,12 +125,8 @@ class AIInterface:
         self.prompt = prompt
         if isinstance(model, BaseAIModel):
             self.model = model
-        elif model in ModelName.__args__:
-            model = cast(ModelName, model)
-            self.model = get_model_from_name(model)
         else:
-            msg = f"Unknown model type: {type(model)}"
-            raise ValueError(msg)
+            self.model = get_model_from_name(model)
 
     @property
     def openai_schema_dump(self) -> str:

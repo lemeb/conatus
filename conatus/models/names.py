@@ -1,7 +1,7 @@
 """Known model names."""
 # ruff: noqa: PLC0415 # Fine to import inside a function
 
-from typing import Literal
+from typing import Literal, cast
 
 from conatus.models.base import BaseAIModel
 
@@ -18,6 +18,19 @@ ModelName = Literal[
     "openai:gpt-3.5-turbo",
 ]
 """Known AI model names."""
+
+unclean_model_names_to_model_name: dict[str, ModelName] = {
+    "gpt-4o": "openai:gpt-4o",
+    "gpt-4o-mini": "openai:gpt-4o-mini",
+    "gpt-4-turbo": "openai:gpt-4-turbo",
+    "gpt-4": "openai:gpt-4",
+    "gpt4": "openai:gpt-4",
+    "gpt4o": "openai:gpt-4o",
+    "o1-preview": "openai:o1-preview",
+    "o1-mini": "openai:o1-mini",
+    "o1": "openai:o1",
+    "gpt-3.5-turbo": "openai:gpt-3.5-turbo",
+}
 
 
 def get_model_from_provider(
@@ -51,7 +64,7 @@ def get_model_from_provider(
     raise ValueError(msg)
 
 
-def get_model_from_name(model_name: ModelName) -> BaseAIModel:
+def get_model_from_name(model_name: str) -> BaseAIModel:
     """Get a model from a name.
 
     !!! warning "Don't call this function often"
@@ -71,6 +84,9 @@ def get_model_from_name(model_name: ModelName) -> BaseAIModel:
     Raises:
         ValueError: If the model name is unknown.
     """
+    if model_name in unclean_model_names_to_model_name:
+        model_name = unclean_model_names_to_model_name[model_name]
+    model_name = cast("ModelName", model_name)
     if model_name.startswith("openai:"):
         return get_model_from_provider(
             provider_name="openai", model_name=model_name
