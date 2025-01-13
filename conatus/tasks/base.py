@@ -161,7 +161,10 @@ class BaseTask(ABC, Generic[R, Ps]):
         | list[TypeOfType]
         | TypeOfType
         | None = None,
-        outputs: dict[str, TypeOfType] | list[TypeOfType] | R | None = None,
+        outputs: dict[str, TypeOfType]
+        | list[TypeOfType]
+        | type[R]
+        | None = None,
         starting_variables: list[ParamType]
         | dict[str, ParamType]
         | None = None,
@@ -640,7 +643,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         def wrapper(fn: Callable[Ps2, R2]) -> "BaseTask[R2, Ps2]":
             function_info = extract_function_info(fn)
             outputs = (
-                cast("R", function_info.returns.type_hint)
+                cast("type[R]", function_info.returns.type_hint)
                 if not isinstance(function_info.returns, list)
                 else [return_.type_hint for return_ in function_info.returns]
             )
@@ -688,7 +691,10 @@ class StrictlyTypedBaseTask(BaseTask[R, Ps], ABC):
         | list[TypeOfType]
         | TypeOfType
         | None = None,
-        outputs: dict[str, TypeOfType] | list[TypeOfType] | R | None = None,
+        outputs: dict[str, TypeOfType]
+        | list[TypeOfType]
+        | type[R]
+        | None = None,
     ) -> None:
         """Initialize the task.
 
