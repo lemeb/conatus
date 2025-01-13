@@ -201,6 +201,16 @@ test-all: check-dotenv ## Run all tests with coverage
 	@$(UV) run coverage run -m pytest --log-cli-level=2
 	@$(UV) run coverage html --show-contexts
 
+.PHONY: test-all-versions
+test-all-versions: check-dotenv ## Run all tests with coverage for all supported Python versions
+	@$(UV) run --all-groups --python 3.10 coverage run -p -m pytest --log-cli-level=2
+	@$(UV) run --all-groups --python 3.11 coverage run -p -m pytest --log-cli-level=2
+	@$(UV) run --all-groups --python 3.12 coverage run -p -m pytest --log-cli-level=2
+	@$(UV) run --all-groups --python 3.13 coverage run -p -m pytest --log-cli-level=2
+	@$(UV) run coverage combine
+	@$(UV) run coverage html --show-contexts
+
+
 ###################
 # Documentation  #
 ###################
