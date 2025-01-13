@@ -1,7 +1,7 @@
 """AI Interface."""
 
 import json
-from typing import TypeAlias
+from typing import TypeAlias, cast
 
 from openai.types.chat import (
     ChatCompletionToolParam,
@@ -14,8 +14,9 @@ from conatus.actions.utils.schema_extraction import (
 )
 from conatus.agents.state import AgentState
 from conatus.agents.task import AgentTask
+from conatus.models.base import BaseAIModel
 from conatus.models.messages import AIPrompt, AIResponse
-from conatus.models.open_ai import OpenAIModel
+from conatus.models.names import ModelName, get_model_from_name
 from conatus.utils.common_types import (
     JSONType,
 )
@@ -46,7 +47,7 @@ class AIInterface:
     prompt: AIPrompt
     """The prompt for the agent."""
 
-    model: OpenAIModel
+    model: BaseAIModel
     """The model to use for the agent."""
 
     raw_response: AIResponse | None = None
@@ -85,7 +86,7 @@ class AIInterface:
         self,
         *,
         task: AgentTask,
-        model: OpenAIModel,
+        model: BaseAIModel | str,
         state: AgentState,
         available_actions: list[Action],
         unavailable_actions: list[Action],
@@ -104,6 +105,7 @@ class AIInterface:
 
         Raises:
             NoAvailableActionsError: If no actions are available.
+            ValueError: If the model is not a valid model name.
         """
         _ = task, state, unavailable_actions
         if len(available_actions) == 0:
@@ -122,7 +124,14 @@ class AIInterface:
         self.formatted_compatibility_matrix = formatted_compatibility_matrix
         self.openai_schemas = openai_schemas
         self.prompt = prompt
-        self.model = model
+        if isinstance(model, BaseAIModel):
+            self.model = model
+        elif model in ModelName.__args__:
+            model = cast(ModelName, model)
+            self.model = get_model_from_name(model)
+        else:
+            msg = f"Unknown model type: {type(model)}"
+            raise ValueError(msg)
 
     @property
     def openai_schema_dump(self) -> str:
