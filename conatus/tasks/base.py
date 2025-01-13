@@ -27,7 +27,7 @@ from conatus.agents.state import AgentState, AgentVariable
 from conatus.tasks._types import ExpectedInputForm, ExpectedOutputForm
 from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
 from conatus.tasks.info import TaskInfo
-from conatus.utils.errors import EmptyActionListError
+from conatus.utils.errors import EmptyActionListError, WrongArgsToAgentRunError
 from conatus.utils.logger import logger
 
 if sys.version_info >= (3, 12):
@@ -278,6 +278,38 @@ class BaseTask(ABC, Generic[R, Ps]):
             task_info=self.task_info, config=self.config
         )
 
+    ##########################
+    # ABSTRACT METHODS
+    ##########################
+
+    @abstractmethod
+    def _run(self, *args: Ps.args, **kwargs: Ps.kwargs) -> R:
+        """Run the task."""
+        raise NotImplementedError
+
+    def run(self, *args: Ps.args, **kwargs: Ps.kwargs) -> R:
+        """Run the task.
+
+        Just treat this is a normal function call.
+
+        Args:
+            *args: The arguments to pass to the task.
+            **kwargs: The keyword arguments to pass to the task.
+
+        Returns:
+            The result of the task.
+        """
+        extracted_starting_variables = (
+            self.extract_starting_variables(*args, **kwargs)
+            if not self.task_info.inputs_are_predefined
+            else self.task_info.predefined_inputs
+        )
+        _ = AgentState(
+            starting_variables=extracted_starting_variables,
+            config=self.config,
+        )
+        return self._run(*args, **kwargs)
+
     def __call__(self, *args: Ps.args, **kwargs: Ps.kwargs) -> R:
         """Run the task.
 
@@ -466,10 +498,6 @@ class BaseTask(ABC, Generic[R, Ps]):
             *task_defined_actions,
             termination_action,
         ]
-
-    @abstractmethod
-    def run(self, *args: Ps.args, **kwargs: Ps.kwargs) -> R:
-        """Run the task."""
 
     @property
     def actions(self) -> list[Action]:
@@ -698,6 +726,126 @@ class BaseTask(ABC, Generic[R, Ps]):
         if fn is None:
             return wrapper
         return wrapper(fn)
+
+    def _extract_singleton_inputs(
+        self, *args: ParamType, **kwargs: ParamType
+    ) -> OrderedDict[str, ParamType]:
+        """Extract the singleton inputs from the arguments passed Agent.run.
+
+        See the documentation of [`Agent.extract_starting_variables`
+        ][conatus.agents.default.Agent.extract_starting_variables]
+        for more information.
+
+        Args:
+            args: The arguments.
+            kwargs: The keyword arguments.
+
+        Returns:
+            The singleton inputs.
+
+        Raises:
+            WrongArgsToAgentRunError: If the arguments are not correct.
+        """
+        arg_key = next(iter(self.inputs.keys()))
+        if (len(args) + len(kwargs)) > 1:
+            msg = (
+                "You provided more than one input, but the agent "
+                "expects only one input. Please provide only one input."
+            )
+            raise WrongArgsToAgentRunError(msg)
+        if len(args) > 0:
+            return OrderedDict({arg_key: args[0]})
+        if len(kwargs) > 0:
+            if kwargs.keys() != self.inputs.keys():
+                msg = (
+                    "Your agent expects one input, "
+                    f"whose auto-generated name is {arg_key}.\n"
+                    "You provided an input with name"
+                    f" {next(iter(kwargs.keys()))}.\n"
+                    "Please provide the input with the correct name,"
+                    " or just pass the input without the keyword."
+                )
+                raise WrongArgsToAgentRunError(msg)
+            return OrderedDict(kwargs)
+        msg = (
+            "You provided no inputs, but the agent expects one input. "
+            "Please provide the input."
+        )
+        raise WrongArgsToAgentRunError(msg)
+
+    def extract_starting_variables(
+        self, *args: ParamType, **kwargs: ParamType
+    ) -> OrderedDict[str, ParamType]:
+        """Extract the starting variables from the arguments passed Agent.run.
+
+        We perform some checks to make sure that the arguments are correct:
+
+        * No inputs:
+          * If the agent expects no inputs, we check that the user did not
+            provide any inputs.
+        * Singleton inputs:
+          * If the agent expects a single input, we check that the user
+            provided only one input.
+          * If the user provided a keyword argument, we check that the
+            keyword argument is the same as the auto-generated name of the
+            input.
+        * List inputs:
+          * If the agent expects a list of inputs, we check that the user
+            provided the correct number of inputs.
+          * If the user provided keyword arguments, we check that the
+            keyword arguments are the same as the auto-generated names of
+            the inputs.
+        * Dictionary inputs:
+          * If the agent expects a dictionary of inputs, we check that the
+            user provided the correct number of inputs.
+          * If the user provided keyword arguments, we check that the
+            keyword arguments are the same as the auto-generated names of
+            the inputs.
+
+        !!! warning "No type checking"
+
+            At this time, we do not perform any type checking on the inputs.
+
+        Args:
+            args: The arguments.
+            kwargs: The keyword arguments.
+
+        Returns:
+            The starting variables.
+
+        Raises:
+            WrongArgsToAgentRunError: If the arguments are not correct.
+        """
+        match self.inputs_form:
+            case "none":
+                if len(args) > 0 or len(kwargs) > 0:
+                    msg = (
+                        "You provided inputs, but the agent does not expect "
+                        "any inputs. Please remove the inputs."
+                    )
+                    raise WrongArgsToAgentRunError(msg)
+                return OrderedDict()
+            case "singleton":
+                return self._extract_singleton_inputs(*args, **kwargs)
+            case "list":
+                if len(kwargs) > 0:
+                    msg = (
+                        "You provided keyword arguments, but the agent expects "
+                        "a list of inputs. Please provide the inputs as a list."
+                    )
+                    raise WrongArgsToAgentRunError(msg)
+                return OrderedDict(zip(self.inputs, args, strict=True))
+            case _:  # Meaning "dict"
+                if set(self.inputs.keys()) != set(kwargs.keys()):
+                    msg = (
+                        "The inputs you provided do not match the expected "
+                        "inputs. Please provide the inputs with the"
+                        " correct names.\n"
+                        f"Expected inputs: {list(self.inputs.keys())}\n"
+                        f"Provided inputs: {list(kwargs.keys())}"
+                    )
+                    raise WrongArgsToAgentRunError(msg)
+                return OrderedDict(kwargs)
 
 
 class StrictlyTypedBaseTask(BaseTask[R, Ps], ABC):
