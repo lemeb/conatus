@@ -94,12 +94,17 @@ import sys
 from abc import ABC, abstractmethod
 from collections import OrderedDict
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Generic, TypeAlias, TypeVar, cast
+
+from conatus.tasks.config import TaskConfig
+from conatus.tasks.info import TaskInfo
 
 if sys.version_info >= (3, 12):
     from typing import override
 else:
     from typing_extensions import override  # pyright: ignore[reportUnreachable]
+
 
 from conatus._types import ParamType, TypeOfType
 from conatus.actions.action import Action, ActionBlueprint, action
@@ -668,3 +673,15 @@ class BaseGenericAgent(BaseAgent, ABC, Generic[R]):
     def last_run(self) -> R:
         """The last run."""
         return cast("R", super().last_run)
+
+
+@dataclass
+class BBaseAgent:
+    """Abstract agent class."""
+
+    task_info: TaskInfo
+    config: TaskConfig
+
+
+class DefaultAgent(BBaseAgent):
+    """Default agent."""

@@ -30,6 +30,7 @@ from conatus.actions.action import (
 from conatus.actions.preloaded.standard_actions import terminate
 from conatus.actions.starter_packs import ActionStarterPack
 from conatus.actions.utils.schema_extraction import extract_function_info
+from conatus.agents.base import BBaseAgent
 from conatus.agents.state import AgentState, AgentVariable
 from conatus.tasks._types import ExpectedInputForm, ExpectedOutputForm
 from conatus.tasks.config import DEFAULT_MAX_VAR_REPR_LEN, TaskConfig
@@ -131,6 +132,10 @@ class BaseTask(ABC, Generic[R, Ps]):
     config: TaskConfig
     """The task configuration."""
 
+    agent_cls: type[BBaseAgent]
+
+    agent: BBaseAgent
+
     # Class Variables
 
     accepts_empty_actions_parameter: bool = True
@@ -169,6 +174,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         | dict[str, ParamType]
         | None = None,
         config: TaskConfig | None = None,
+        agent: type[BBaseAgent] | None = None,
         **kwargs: ParamType,
     ) -> None:
         """Initialize the task.
@@ -215,7 +221,12 @@ class BaseTask(ABC, Generic[R, Ps]):
             config: The task configuration, as a dictionary. Many other
                 values can also be set in the keyword arguments, and will
                 override the values set in the `config` dictionary.
+            agent: The class of the agent to use for the task.
             **kwargs: The keyword arguments to set in the task configuration.
+
+        Raises:
+            TypeError: If the `agent` parameter is an instance of the agent
+                class, since what should be passed is the class itself.
         """
         user_provided_config = config or {}
         self.config = (
@@ -244,6 +255,17 @@ class BaseTask(ABC, Generic[R, Ps]):
             actions=actions_as_dict,
             user_provided_actions_keys=user_provided_actions_keys,
             **processed_inputs_outputs,
+        )
+        if isinstance(agent, BBaseAgent):
+            msg = (
+                "The 'agent' parameter must be a class, not an instance. "
+                "In other words, instead of doing `task(..., agent=MyAgent())`,"
+                " you should do `task(..., agent=MyAgent)`."
+            )
+            raise TypeError(msg)
+        self.agent_cls = agent or self.agent_cls
+        self.agent = self.agent_cls(
+            task_info=self.task_info, config=self.config
         )
 
     def __call__(self, *args: Ps.args, **kwargs: Ps.kwargs) -> R:

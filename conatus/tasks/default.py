@@ -1,4 +1,5 @@
 """Default [`Task`][conatus.tasks.default.Task] implementation."""
+# pyright: reportIncompatibleVariableOverride=false
 
 import sys
 from typing import cast
@@ -8,11 +9,16 @@ if sys.version_info >= (3, 12):
 else:
     from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
+from conatus.agents.base import DefaultAgent
 from conatus.tasks.base import BaseTask, Ps, R, StrictlyTypedBaseTask
 
 
 class Task(BaseTask[R, Ps]):
     """Default [`Task`][conatus.tasks.default.Task] implementation."""
+
+    agent_cls: type[DefaultAgent] = DefaultAgent
+
+    agent: DefaultAgent
 
     @override
     def run(self, *args: Ps.args, **kwargs: Ps.kwargs) -> R:
