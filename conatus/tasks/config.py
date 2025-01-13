@@ -1,6 +1,7 @@
 """Configuration for tasks."""
 
 import sys
+from dataclasses import dataclass
 
 if sys.version_info >= (3, 11):
     from typing import NotRequired
@@ -17,30 +18,52 @@ else:
     )
 
 
+from conatus._types import ParamType
+from conatus.models.base import BaseAIModel
 from conatus.models.names import ModelName, ProviderName
-
-DEFAULT_MAX_VAR_REPR_LEN = 300
-"""The default maximum length of the string representation of a variable."""
 
 
 class TaskConfig(TypedDict, total=False):
-    """The configuration for a task."""
+    """The configuration for a task, as passed by the user.
+
+    This is a dictionary that can be passed to the [`Task`
+    ][conatus.tasks.default.Task] constructor:
+
+    ```python
+    from conatus import Task
+
+    task = Task(
+        description="Actually, I don't want to do a task today.",
+        config={
+            "preferred_model": "openai:gpt-o1",
+        }
+    )
+    ```
+
+    Internally, this dictionary is consolidated with the default values,
+    and the result is stored in the [`ConsolidatedTaskConfig`
+    ][conatus.tasks.config.ConsolidatedTaskConfig] class. If you want to write
+    your own [`Task`][conatus.tasks.default.Task] subclass, it is with __that__
+    class that you will be dealing instead.
+    """
 
     max_var_repr_len: NotRequired[int | None]
     """The maximum length of the string representation of a variable.
 
     This is used to limit the length of the string representation of a variable
-    in the agent's output.
+    in the agent's output. Think of this as a way to prevent your AI bill from
+    exploding. This is particularly useful when you're dealing with variables
+    with verbose string representations, like lists or dictionaries.
 
     Possible values are:
 
-    - `None`: No limit (dangerous, can make your AI bill explode).
-    - `0`: None.
-    - `> 0`: The maximum length of the string representation of a variable.
+    - `None`: No limit (dangerous!).
+    - `0`: None, the variable will be represented as `...`.
+    - `> 0`: Length of the string representation of the variable.
 
-    We provide a [`DEFAULT_MAX_VAR_REPR_LEN`
-    ][conatus.tasks.config.DEFAULT_MAX_VAR_REPR_LEN] constant that subclasses
-    can use as a default value.
+    If not passed, defaults to [`ConsolidatedTaskConfig.max_var_repr_len`
+    ][conatus.tasks.config.ConsolidatedTaskConfig.max_var_repr_len], which
+    is 300.
     """
 
     preferred_provider: NotRequired[ProviderName | str]
@@ -59,9 +82,13 @@ class TaskConfig(TypedDict, total=False):
     In general, [`BaseTask`][conatus.tasks.base.BaseTask] and [`BaseAgent`
     ][conatus.agents.base.BaseAgent] implementations should strive to honor
     this attribute when deciding which provider to use, but it is not required.
+
+    If not passed, defaults to [`ConsolidatedTaskConfig.preferred_provider`
+    ][conatus.tasks.config.ConsolidatedTaskConfig.preferred_provider], which
+    is `"openai"`.
     """
 
-    preferred_model: NotRequired[ModelName | str]
+    preferred_model: NotRequired[BaseAIModel | ModelName | str]
     """The default model to use, if any.
 
     !!! info "You do NOT have to use this attribute"
@@ -80,46 +107,140 @@ class TaskConfig(TypedDict, total=False):
     The ideal format is a string that can be parsed by the [`ModelName`
     ][conatus.models.names.ModelName] type, which is something like
     `"openai:gpt-4o"`.
+
+    The user can also pass an instance of a [`BaseAIModel`
+    ][conatus.models.base.BaseAIModel] if they want to instantiate a model
+    with specific parameters.
+
+    If not passed, defaults to [`ConsolidatedTaskConfig.preferred_model`
+    ][conatus.tasks.config.ConsolidatedTaskConfig.preferred_model], which
+    is `"openai:gpt-4o"`.
     """
 
 
-DEFAULT_TASK_CONFIG: TaskConfig = {
-    "max_var_repr_len": DEFAULT_MAX_VAR_REPR_LEN,
-    "preferred_provider": "openai",
-    "preferred_model": "openai:gpt-4o",
-}
-"""The default task configuration.
+@dataclass
+class ConsolidatedTaskConfig:
+    """The configuration for a task, consolidated with defaults.
 
-This can be used to generate a complete task configuration from a user-provided
-one, like this:
+    The user can provide a [`TaskConfig`][conatus.tasks.config.TaskConfig]
+    dictionary when instantiating a [`Task`][conatus.tasks.default.Task]. This
+    class consolidates the user-provided values with the default values.
 
-```python
-from conatus.tasks.config import DEFAULT_TASK_CONFIG, TaskConfig
+    # Hierarchy of configuration values
 
-user_provided_config: TaskConfig = {"preferred_model": "gpt-4o"}
+    The hierarchy of configuration values is as follows (higher values override
+    lower values):
 
-config = DEFAULT_TASK_CONFIG | user_provided_config
+    - User-provided values.
+    - Defaults defined in the [`Task`][conatus.tasks.default.BaseTask] class.
+    - Defaults defined in the [`Agent`][conatus.agents.base.BaseAgent] class.
+    - Defaults defined in the [`AIInterface`
+      ][conatus.interfaces.base.BaseAIInterface] class.
+    - System-defined defaults.
 
-config.get("preferred_model")
-# "gpt-4o" (user provided value)
+    This hierarchy is used to determine the value of a configuration attribute.
 
-config.get("max_var_repr_len")
-# 300 (default value)
-```
+    # How we handle the hierarchy
 
-# Attention, danger!
+    This class contains the system default values for all configuration
+    attributes. When the user provides a configuration dictionary, we
+    consolidate the user-provided values with the default values.
 
-In order to prevent mayhem, you want to perform this operation as late
-as possible.
+    Crucially, this class keeps track of what the user actually provided. This
+    means that, as it is passed from [`Task`][conatus.tasks.default.Task] to
+    [`AIInterface`][conatus.interfaces.base.BaseAIInterface], the classes
+    can send their defaults, and they will be properly handled: they will
+    **not** override the user-provided values if the user has set them; but if
+    the user hasn't, then the values will override the system defaults.
 
-Creating this new dictionary will remove any information about which arguments
-were originally passed to the constructor and are meant to be overridden by the
-user. This new dictionary, in essence, is communicating that the user wants to
-set a value for every attribute.
+    # How to use this class
 
-Imagine, for instance, that you have designed an agent that relies on one
-specific AI model. If the user passes a `preferred_model` value to the
-constructor, it communicates that your agent should use that model. But if the
-string you gets also happens to be the default value, how do you know if you
-need to override your agent's default value?
-"""
+    This class is instantiated with a [`TaskConfig`
+    ][conatus.tasks.config.TaskConfig] dictionary. This dictionary is then
+    passed to the constructor of the [`Task`][conatus.tasks.default.Task]
+    class.
+
+    After that's done, you can use the instance of this class like a normal
+    dataclass, and the confidence that you will get correctly typed values.
+
+    Classes should use the `add_default_values` method to add the default
+    values to the class:
+
+    ```python
+    from conatus.tasks.config import ConsolidatedTaskConfig
+
+    class MyClass:
+        # Imagine you want to add the default value for the preferred_model
+        # attribute, but only set it if the user (or a class up the hierarachy)
+        # hasn't provided a value.
+        preferred_model: str = "openai:gpt-4o"
+
+        config: ConsolidatedTaskConfig
+
+        def __init__(self, config: ConsolidatedTaskConfig) -> None:
+            self.config = config.add_default_values(
+                preferred_model=self.preferred_model,
+            )
+    ```
+    """
+
+    user_provided: TaskConfig
+    """Attributes provided by the user, at the top of the hierarchy."""
+
+    class_provided: list[dict[str, ParamType]]
+    """Attributes provided by the various classes in the hierarchy.
+
+    This is a list of dictionaries, where each dictionary is the configuration
+    for a class in the hierarchy.
+    """
+
+    max_var_repr_len: int | None = 300
+    """The maximum length of the string representation of a variable.
+
+    For more information, see [`TaskConfig.max_var_repr_len`
+    ][conatus.tasks.config.TaskConfig.max_var_repr_len].
+    """
+
+    preferred_provider: ProviderName | str = "openai"
+    """The preferred AI provider to use, if any.
+
+    For more information, see [`TaskConfig.preferred_provider`
+    ][conatus.tasks.config.TaskConfig.preferred_provider].
+    """
+
+    preferred_model: BaseAIModel | ModelName | str = "openai:gpt-4o"
+    """The default model to use, if any.
+
+    For more information, see [`TaskConfig.preferred_model`
+    ][conatus.tasks.config.TaskConfig.preferred_model].
+    """
+
+    def __init__(self, user_provided_config: TaskConfig) -> None:
+        """Initialize the configuration.
+
+        Initialize the configuration with the user-provided values.
+
+        Args:
+            user_provided_config: The user-provided configuration.
+        """
+        for k, v in user_provided_config.items():
+            setattr(self, k, v)
+        self.user_provided = user_provided_config
+
+    def add_default_values(self, **kwargs: ParamType) -> None:
+        """Add default values to the configuration.
+
+        Pass new default values to the configuration. These values will be
+        added at the lowest level of the hierarchy.
+
+        Args:
+            kwargs: The new default values to add to the configuration.
+        """
+        self.class_provided.append(kwargs)
+
+        for class_provided_attributes in reversed(self.class_provided):
+            for k, v in class_provided_attributes.items():
+                setattr(self, k, v)
+
+        for k, v in self.user_provided.items():
+            setattr(self, k, v)

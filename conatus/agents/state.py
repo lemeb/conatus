@@ -4,9 +4,11 @@ from collections import Counter, OrderedDict
 from typing import Literal, cast, overload
 
 from conatus._types import ParamType, TypeOfType
-from conatus.agents.config import RunConfig
 from conatus.agents.print import llm_repr
 from conatus.agents.types_ import ExpectedInputType
+from conatus.tasks.config import (
+    ConsolidatedTaskConfig,
+)
 from conatus.utils.common_processing import check_name_is_not_reserved
 from conatus.utils.common_types import ArbitraryBaseModel, JSONType
 from conatus.utils.errors import InvalidStepNumberError
@@ -521,7 +523,7 @@ class AgentState(ArbitraryBaseModel):
         | OrderedDict[str, AgentVariable]
         | None,
         *,
-        config: RunConfig,
+        config: ConsolidatedTaskConfig,
     ) -> None:
         """Initialize the AgentState.
 

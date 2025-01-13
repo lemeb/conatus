@@ -13,11 +13,11 @@ from pydantic._internal._model_construction import ModelMetaclass
 
 from conatus._types import ParamType
 from conatus.actions.action import Action
-from conatus.agents.config import RunConfig
 from conatus.agents.state import (
     AgentState,
     AgentVariable,
 )
+from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.utils.common_types import (
     ArbitraryBaseModel,
     JSONType,
@@ -103,8 +103,12 @@ class AgentRuntime(ArbitraryBaseModel):
     compatible_variables_matrix: dict[str, set[str]]
     """Matrix of compatible variables for each parameter."""
 
-    config: RunConfig
-    """Configuration for the run."""
+    config: ConsolidatedTaskConfig
+    """Configuration for the run.
+
+    For more information, see [`ConsolidatedTaskConfig`
+    ][conatus.tasks.config.ConsolidatedTaskConfig].
+    """
 
     @staticmethod
     def create_parameter_validation_model(
@@ -360,7 +364,7 @@ class AgentRuntime(ArbitraryBaseModel):
         | OrderedDict[str, AgentVariable]
         | None,
         actions: list[Action],
-        config: RunConfig,
+        config: ConsolidatedTaskConfig,
     ) -> None:
         """Initialize the AgentRuntime."""
         actions_dict = {action.name: action for action in actions}

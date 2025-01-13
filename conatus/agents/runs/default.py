@@ -5,6 +5,8 @@ import sys
 from collections import OrderedDict
 from collections.abc import Iterable
 
+from conatus.tasks.config import ConsolidatedTaskConfig
+
 if sys.version_info >= (3, 12):
     from typing import override
 else:
@@ -12,7 +14,6 @@ else:
 
 from conatus._types import ParamType
 from conatus.agents.ai_interface import AIInterface
-from conatus.agents.config import RunConfig
 from conatus.agents.runs.base import (
     BaseGenericAgentRun,
     RunResult,
@@ -28,7 +29,6 @@ from conatus.models.messages import (
     AssistantAIMessage,
     CompletionUsage,
 )
-from conatus.models.open_ai import OpenAIModel
 from conatus.utils.logger import logger
 from conatus.utils.printshop import (
     blue,
@@ -59,7 +59,7 @@ class AgentRun(BaseGenericAgentRun[AgentRuntime]):
     task: AgentTask
     """The task of the agent."""
 
-    config: RunConfig
+    config: ConsolidatedTaskConfig
     """The configuration of the runs of the agent."""
 
     def _get_ai_interfaces(self) -> dict[str, type[AIInterface]]:
@@ -88,7 +88,7 @@ class AgentRun(BaseGenericAgentRun[AgentRuntime]):
         )
         return AIInterface(
             task=self.task,
-            model=self.config.maybe_default_model or OpenAIModel(),
+            model=self.config.preferred_model,
             state=self.runtime.state,
             available_actions=self.runtime.available_actions,
             unavailable_actions=self.runtime.unavailable_actions,
@@ -101,7 +101,7 @@ class AgentRun(BaseGenericAgentRun[AgentRuntime]):
         starting_variables: dict[str, ParamType]
         | OrderedDict[str, AgentVariable]
         | None,
-        config: RunConfig,
+        config: ConsolidatedTaskConfig,
     ) -> None:
         """Initializing the run."""
         self.writer = FileWriter()

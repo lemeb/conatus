@@ -85,6 +85,8 @@ from collections import OrderedDict
 from dataclasses import dataclass
 from typing import Generic, TypeVar
 
+from conatus.tasks.config import ConsolidatedTaskConfig
+
 if sys.version_info >= (3, 12):
     from typing import override
 else:
@@ -92,7 +94,6 @@ else:
 
 from conatus._types import ParamType
 from conatus.agents.ai_interface import AIInterface
-from conatus.agents.config import RunConfig
 from conatus.agents.runtime import AgentRuntime
 from conatus.agents.state import (
     AgentInstruction,
@@ -130,8 +131,12 @@ class BaseAgentRun(ABC):
 
     # RUN CONFIGURATION
 
-    run_config: RunConfig
-    """The configuration of the runs of the agent."""
+    run_config: ConsolidatedTaskConfig
+    """The configuration of the runs of the agent.
+
+    For more information, see [`ConsolidatedTaskConfig`
+    ][conatus.tasks.config.ConsolidatedTaskConfig].
+    """
 
     # RUNTIME
 
@@ -212,7 +217,7 @@ class BaseAgentRun(ABC):
             dict[str, ParamType] | OrderedDict[str, AgentVariable]
         ),
         *,
-        config: RunConfig,
+        config: ConsolidatedTaskConfig,
         ai_interfaces: dict[str, type[AIInterface]] | None = None,
     ) -> None:
         """Initialize the agent run.
@@ -377,7 +382,7 @@ class BaseStepByStepAgentRun(BaseAgentRun, ABC):
         task: AgentTask,
         starting_variables: dict[str, ParamType],
         *,
-        config: RunConfig,
+        config: ConsolidatedTaskConfig,
         ai_interfaces: dict[str, type[AIInterface]] | None = None,
     ) -> None:
         """Initialize the agent run.

@@ -33,7 +33,7 @@ from conatus.actions.utils.schema_extraction import extract_function_info
 from conatus.agents.base import BBaseAgent
 from conatus.agents.state import AgentState, AgentVariable
 from conatus.tasks._types import ExpectedInputForm, ExpectedOutputForm
-from conatus.tasks.config import DEFAULT_MAX_VAR_REPR_LEN, TaskConfig
+from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
 from conatus.tasks.info import TaskInfo
 from conatus.utils.errors import EmptyActionListError
 from conatus.utils.logger import logger
@@ -129,8 +129,19 @@ class BaseTask(ABC, Generic[R, Ps]):
     will have to be updated to support the new information.
     """
 
-    config: TaskConfig
-    """The task configuration."""
+    config: ConsolidatedTaskConfig
+    """The task configuration.
+
+    The user can provide a [`TaskConfig`][conatus.tasks.config.TaskConfig]
+    dictionary when instantiating a [`Task`][conatus.tasks.default.Task].
+    The [`config`][conatus.tasks.base.BaseTask.config] attribute is a
+    [`ConsolidatedTaskConfig`][conatus.tasks.config.ConsolidatedTaskConfig]
+    instance, which contains the user-provided values, as well as the default
+    values.
+
+    For more information, see [`ConsolidatedTaskConfig`
+    ][conatus.tasks.config.ConsolidatedTaskConfig].
+    """
 
     agent_cls: type[BBaseAgent]
 
@@ -229,7 +240,7 @@ class BaseTask(ABC, Generic[R, Ps]):
                 class, since what should be passed is the class itself.
         """
         user_provided_config = config or {}
-        self.config = (
+        self.config = ConsolidatedTaskConfig(
             user_provided_config | TaskConfig(**kwargs)  # type: ignore[typeddict-item] # pyright: ignore[reportArgumentType]
         )
         processed_inputs_outputs = self.process_inputs_outputs(
@@ -308,9 +319,7 @@ class BaseTask(ABC, Generic[R, Ps]):
                 "Please provide only one of them."
             )
             raise ValueError(msg)
-        max_var_repr_len = self.config.get(
-            "max_var_repr_len", DEFAULT_MAX_VAR_REPR_LEN
-        )
+        max_var_repr_len = self.config.max_var_repr_len
         if starting_variables is not None:
             inputs_are_predefined = True
             predefined_inputs, _, inputs_form = (
@@ -567,9 +576,7 @@ class BaseTask(ABC, Generic[R, Ps]):
             AgentState.process_unstructured_inputs_or_outputs(
                 in_or_outputs=outputs,
                 kind_of_in_outputs="output_types",
-                max_var_repr_len=self.config.get(
-                    "max_var_repr_len", DEFAULT_MAX_VAR_REPR_LEN
-                ),
+                max_var_repr_len=self.config.max_var_repr_len,
             )
         )
 

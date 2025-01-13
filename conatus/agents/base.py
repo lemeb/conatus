@@ -99,7 +99,10 @@ from typing import Annotated, Generic, Literal, TypeAlias, TypeVar, cast
 
 from pydantic.types import Discriminator
 
-from conatus.tasks.config import TaskConfig
+from conatus.tasks.config import (
+    ConsolidatedTaskConfig,
+    TaskConfig,
+)
 from conatus.tasks.info import TaskInfo
 
 if sys.version_info >= (3, 12):
@@ -112,8 +115,6 @@ from conatus._types import ParamType, TypeOfType
 from conatus.actions.action import Action, ActionBlueprint, action
 from conatus.actions.preloaded.standard_actions import terminate
 from conatus.agents.ai_interface_.base import BaseAIInterface
-from conatus.agents.config import RunConfig
-from conatus.agents.models.common import get_model
 from conatus.agents.runs.base import (
     BaseAgentRun,
     BaseGenericAgentRun,
@@ -159,8 +160,12 @@ class BaseAgent(ABC):
     The list is ordered from the first run to the last run.
     """
 
-    run_config: RunConfig
-    """Run-wide configuration parameters."""
+    run_config: ConsolidatedTaskConfig
+    """Task-wide configuration parameters.
+
+    For more information, see [`ConsolidatedTaskConfig`
+    ][conatus.tasks.config.ConsolidatedTaskConfig].
+    """
 
     @staticmethod
     def normalize_actions(
@@ -278,11 +283,14 @@ class BaseAgent(ABC):
             raise EmptyActionListError(msg)
         normalized_actions = self.normalize_actions(actions)
 
-        self.run_config = RunConfig(
-            max_var_repr_len=max_var_repr_len,
-            maybe_default_model=get_model(model),
+        task_config_data: TaskConfig = {}
+        if max_var_repr_len is not None:
+            task_config_data["max_var_repr_len"] = max_var_repr_len
+        if model is not None:
+            task_config_data["preferred_model"] = model
+        self.run_config = ConsolidatedTaskConfig(
+            user_provided_config=TaskConfig(**task_config_data),
         )
-
         if inputs is not None and starting_variables is not None:
             msg = (
                 "You provided both 'inputs' and 'starting_variables'. "
@@ -735,7 +743,7 @@ class BBaseAgent(ABC):
     """Abstract agent class."""
 
     task_info: TaskInfo
-    config: TaskConfig
+    config: ConsolidatedTaskConfig
     ai_interfaces: dict[str, type[BaseAIInterface]] = field(
         default_factory=lambda: initialize_ai_interfaces_dictionary()
     )
