@@ -94,8 +94,10 @@ import sys
 from abc import ABC, abstractmethod
 from collections import OrderedDict
 from collections.abc import Callable
-from dataclasses import dataclass
-from typing import Generic, TypeAlias, TypeVar, cast
+from dataclasses import dataclass, field
+from typing import Annotated, Generic, Literal, TypeAlias, TypeVar, cast
+
+from pydantic.types import Discriminator
 
 from conatus.tasks.config import TaskConfig
 from conatus.tasks.info import TaskInfo
@@ -675,12 +677,40 @@ class BaseGenericAgent(BaseAgent, ABC, Generic[R]):
         return cast("R", super().last_run)
 
 
+AgentResult: TypeAlias = dict[str, ParamType] | tuple[ParamType] | ParamType
+
+
+@dataclass
+class IncompleteRunData:
+    """The data of a run."""
+
+    result: AgentResult | None
+    recipe: list[str] | None
+    complete: Literal[False] = False
+
+
+@dataclass
+class CompleteRunData:
+    """The data of a completed run."""
+
+    result: AgentResult
+    recipe: list[str]
+    complete: Literal[True] = True
+
+
+RunData = Annotated[
+    IncompleteRunData | CompleteRunData,
+    Discriminator("complete"),
+]
+
+
 @dataclass
 class BBaseAgent:
     """Abstract agent class."""
 
     task_info: TaskInfo
     config: TaskConfig
+    runs: list[RunData] = field(default_factory=list)
 
 
 class DefaultAgent(BBaseAgent):
