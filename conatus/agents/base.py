@@ -111,6 +111,7 @@ else:
 from conatus._types import ParamType, TypeOfType
 from conatus.actions.action import Action, ActionBlueprint, action
 from conatus.actions.preloaded.standard_actions import terminate
+from conatus.agents.ai_interface_.base import BaseAIInterface
 from conatus.agents.config import RunConfig
 from conatus.agents.models.common import get_model
 from conatus.agents.runs.base import (
@@ -704,12 +705,40 @@ RunData = Annotated[
 ]
 
 
+def initialize_ai_interfaces_dictionary(
+    default: dict[str, type[BaseAIInterface]] | None = None,
+) -> dict[str, type[BaseAIInterface]]:
+    """Get the AI interfaces.
+
+    This is a helper function to make the `ai_interfaces` field of the
+    [`BBaseAgent`][conatus.agents.base.BBaseAgent] class compatible with
+    the `default_factory` argument of the `field` function.
+
+    Feel free to use this function in your own classes; that way, you ensure
+    that the `ai_interfaces` attribute of your class is always a dictionary,
+    and that the underlying dictionary is not shared accross instances of
+    the same class.
+
+    XXXX Example
+
+    Args:
+        default: The default AI interfaces.
+
+    Returns:
+        The AI interfaces.
+    """
+    return default or {}
+
+
 @dataclass
 class BBaseAgent(ABC):
     """Abstract agent class."""
 
     task_info: TaskInfo
     config: TaskConfig
+    ai_interfaces: dict[str, type[BaseAIInterface]] = field(
+        default_factory=lambda: initialize_ai_interfaces_dictionary()
+    )
     runs: list[RunData] = field(default_factory=list)
 
     @abstractmethod
