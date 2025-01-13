@@ -57,12 +57,14 @@ def test_agent_fails_without_openai_key(html_document: HTML) -> None:
 
     os.environ["ALWAYS_USE_MOCK"] = "false"
     _ = str(os.environ.pop("OPENAI_API_KEY", "none"))
+    agent = StrictlyTypedAgent(
+        task="Get all the links from the page",
+        actions=[html_find_all],
+        starting_variables=[html_document],
+    )
     with pytest.raises(OpenAIAPIKeyMissingError):
-        _ = StrictlyTypedAgent(
-            task="Get all the links from the page",
-            actions=[html_find_all],
-            starting_variables=[html_document],
-        )
+        _ = agent._initialize_run()
+
     os.environ["OPENAI_API_KEY"] = "fake"
     os.environ["ALWAYS_USE_MOCK"] = "true"
 
@@ -630,9 +632,9 @@ def test_agent_custom_model_name() -> None:
     )
     _ = agent._initialize_run()
     assert agent.variables == OrderedDict()
-    default_model = agent.run_config.maybe_default_model
+    default_model = agent.run_config.preferred_model
     assert default_model is not None
-    assert default_model.config.model_name == "gpt-3.5-turbo"
+    assert default_model == "gpt-3.5-turbo"
 
 
 def test_agent_custom_model() -> None:
@@ -645,8 +647,8 @@ def test_agent_custom_model() -> None:
     )
     _ = agent._initialize_run()
     assert agent.variables == OrderedDict()
-    default_model = agent.run_config.maybe_default_model
-    assert default_model is not None
+    default_model = agent.run_config.preferred_model
+    assert isinstance(default_model, OpenAIModel)
     assert default_model.config.model_name == "gpt-4.5-turbo"
 
 
