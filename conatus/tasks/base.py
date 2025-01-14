@@ -279,12 +279,13 @@ class BaseTask(ABC, Generic[R, Ps]):
             raise TypeError(msg)
         self.agent_cls = agent or self.agent_cls
         self.agent = self.agent_cls(
-            task_info=self.task_info, config=self.config
+            task_info=self.task_info,
+            config=self.config,
         )
 
-    ##########################
+    ############################################################
     # ABSTRACT METHODS
-    ##########################
+    ############################################################
 
     @abstractmethod
     def _run(self, state: AgentState, runtime: AgentRuntime) -> CompleteRunData:
@@ -297,6 +298,15 @@ class BaseTask(ABC, Generic[R, Ps]):
         Returns:
             The result of the task.
         """
+        # Reference implementation; you still must override this method.
+        state, runtime = self.prepare_state_and_runtime(state, runtime)
+        run_data = self.agent.run(state=state, runtime=runtime)
+        run_data = self.postprocess_run_data(run_data)
+        return run_data  # noqa: RET504
+
+    ############################################################
+    # OVERRIDEABLE METHODS
+    ############################################################
 
     def run(self, *args: Ps.args, **kwargs: Ps.kwargs) -> R:
         """Run the task.
@@ -313,6 +323,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         extracted_starting_variables = (
             self.extract_starting_variables(*args, **kwargs)
             if not self.task_info.inputs_are_predefined
+            or not self.task_info.predefined_inputs
             else self.task_info.predefined_inputs
         )
         state = AgentState(
@@ -328,6 +339,42 @@ class BaseTask(ABC, Generic[R, Ps]):
         self.task_runs.append(run_data)
         return cast("R", run_data.result)
 
+    def prepare_state_and_runtime(
+        self, state: AgentState, runtime: AgentRuntime
+    ) -> tuple[AgentState, AgentRuntime]:
+        """Prepare the state and runtime for the task.
+
+        This method can be overridden by the user in the task class.
+
+        Args:
+            state: The state of the agent.
+            runtime: The runtime of the agent.
+
+        Returns:
+            The state and runtime of the agent.
+        """
+        _ = self
+        return state, runtime
+
+    def postprocess_run_data(
+        self, run_data: CompleteRunData
+    ) -> CompleteRunData:
+        """Postprocess the run data.
+
+        This method can be overridden by the user in the task class.
+
+        Args:
+            run_data: The run data to postprocess.
+
+        Returns:
+            The postprocessed run data.
+        """
+        _ = self
+        return run_data
+
+    ############################################################
+    # CONVENIENCE METHODS
+    ############################################################
 
     def __call__(self, *args: Ps.args, **kwargs: Ps.kwargs) -> R:
         """Run the task.
