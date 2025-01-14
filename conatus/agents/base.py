@@ -744,7 +744,7 @@ class BBaseAgent(ABC):
     task_info: TaskInfo
     config: ConsolidatedTaskConfig
     ai_interfaces: dict[str, type[BaseAIInterface]] = field(
-        default_factory=initialize_ai_interfaces_dictionary
+        default_factory=lambda: initialize_ai_interfaces_dictionary()
     )
     previous_runs: list[RunData] = field(default_factory=list)
 

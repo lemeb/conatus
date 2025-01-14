@@ -52,3 +52,5 @@
 "conatus/models/base.py" = ["DOC202"]
 # Fine to have one cast without a streaming
 "conatus/models/open_ai.py" = ["TC006"]
+# Fine to use a lambda to show how to initialize a field
+"conatus/agents/base.py" = ["PLW0108"]
