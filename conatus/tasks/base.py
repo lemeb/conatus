@@ -99,8 +99,21 @@ This type variable is used when the user creates a task with [`from_function`
 is used when the user creates a task with the constructor.
 """
 
-A = TypeVar("A")
-"""Type variable for the agent class linked to the Task."""
+# NOTE: I tried really hard to have BaseTask be a generic of the agent class,
+# but it became inordinately complicated:
+# * You basically had to define your type variable 'A' multiple times:
+#   in the class MyTask(BaseTask[R, Ps, A]), then once again in the `agent_cls`
+#   attribute, then again in the `agent` attribute.
+# * Things like `@task` became absolutely unmanageable, since you had
+#   to wrangle two sets of type variables, one for the generics of the agent,
+#   and another for the `input` / `output` parameters of the function. (What
+#   I'm taking about is different than the two sets of type variables in
+#   `from_function`. Since this is a class method that yields a new instance,
+#   it's OK to have two sets of type variables.)
+# * Type-checking was meh at best.
+# * All in all, I really wasn't sure of the usefulness of doing generics in the
+#   first place. Would we manipulate the agent attribute that often anyway?
+#   Do the differences between the agent classes really matter that much?
 
 
 class BaseTask(ABC, Generic[R, Ps]):
