@@ -255,16 +255,16 @@ def test_class_with_config_inplace() -> None:
     """Test that with_config modifies the class in-place."""
     # Modify the class configuration
     ModifiedAction = ConfigTestAction.with_config(  # noqa: N806
-        desc="New description", custom_attr="Modified value", inplace=True
+        desc="New description300", custom_attr="Modified value300", inplace=True
     )
     # Original class should be modified
-    assert ConfigTestAction.desc == "New description"
-    assert ConfigTestAction.custom_attr == "Modified value"
-    assert ModifiedAction.desc == "New description"
-    assert ModifiedAction.custom_attr == "Modified value"
+    assert ConfigTestAction.desc == "New description300"
+    assert ConfigTestAction.custom_attr == "Modified value300"
+    assert ModifiedAction.desc == "New description300"
+    assert ModifiedAction.custom_attr == "Modified value300"
     assert ModifiedAction._changes == {  # pyright: ignore[reportPrivateUsage]
-        "desc": "New description",
-        "custom_attr": "Modified value",
+        "desc": "New description300",
+        "custom_attr": "Modified value300",
     }
 
 
