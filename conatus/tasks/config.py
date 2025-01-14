@@ -225,6 +225,7 @@ class ConsolidatedTaskConfig:
         for k, v in user_provided_config.items():
             setattr(self, k, v)
         self.user_provided = user_provided_config
+        self.class_provided = []
 
     def add_default_values(self, **kwargs: ParamType) -> None:
         """Add default values to the configuration.
