@@ -31,7 +31,6 @@ from conatus.utils.errors import (
     EmptyActionListError,
     InvalidStepNumberError,
     NoAvailableActionsError,
-    NotRetrievableActionLacksReasonError,
     OpenAIAPIKeyMissingError,
     WrongArgsToAgentRunError,
 )
@@ -553,9 +552,9 @@ def test_agent_non_recipe_action(caplog: pytest.LogCaptureFixture) -> None:
 
     _ = agent._initialize_run()
     assert agent.variables == OrderedDict()
-    assert agent.actions[0]._recipe_retrievable is False
+    assert agent.actions[0]._retrievability_info.recipe_retrievable is False
     assert (
-        agent.actions[0]._reason_why_not_retrievable
+        agent.actions[0]._retrievability_info.reason_why_not_retrievable
         == "changes_not_json_serializable"
     )
 
@@ -600,26 +599,11 @@ def test_agent_non_recipe_action_locals(
 
     _ = agent._initialize_run()
     assert agent.variables == OrderedDict()
-    assert agent.actions[0]._recipe_retrievable is False
-    assert agent.actions[0]._reason_why_not_retrievable == "within_locals"
-
-
-def test_agent_non_recipe_action_chaos() -> None:
-    """Test a non-recipe action is handled correctly."""
-
-    @action
-    def offending_action(x: int) -> int:  # pragma: no cover
-        return x
-
-    assert offending_action._recipe_retrievable is False
-    assert offending_action._reason_why_not_retrievable == "within_locals"
-    offending_action._reason_why_not_retrievable = None
-    with pytest.raises(NotRetrievableActionLacksReasonError):
-        _ = Agent(
-            task="Get all the links from the page",
-            actions=[offending_action, simple_callable],
-            starting_variables=None,
-        )
+    assert agent.actions[0]._retrievability_info.recipe_retrievable is False
+    assert (
+        agent.actions[0]._retrievability_info.reason_why_not_retrievable
+        == "within_locals"
+    )
 
 
 def test_agent_custom_model_name() -> None:

@@ -128,11 +128,14 @@ def test_action_function_decorator() -> None:
 
 def test_action_origin_type() -> None:
     action = ActionTest0(direct_execute=False)
-    assert action._origin_type == "subclass"
-    assert action._origin_module == "tests.action_core.test_action"
-    assert action._origin_qualname == "ActionTest0"
-    assert action._recipe_retrievable is True
-    assert action._reason_why_not_retrievable is None
+    assert action._retrievability_info.origin_type == "subclass"
+    assert (
+        action._retrievability_info.origin_module
+        == "tests.action_core.test_action"
+    )
+    assert action._retrievability_info.origin_qualname == "ActionTest0"
+    assert action._retrievability_info.recipe_retrievable is True
+    assert action._retrievability_info.reason_why_not_retrievable is None
 
 
 def test_action_fn_decorator_properly_sets_name() -> None:
@@ -207,12 +210,15 @@ def test_typed_action_changes_are_tracked() -> None:
 
 def test_changes_with_non_json_serializable() -> None:
     act = ActionTest2Pandas(direct_execute=False)
-    assert act._recipe_retrievable is True
+    assert act._retrievability_info.recipe_retrievable is True
     df = pd.DataFrame({"a": [1, 2, 3], "b": [4, 5, 6]})
     _ = act(df)
     assert act._changes == {"maybe_df": df}
-    assert act._recipe_retrievable is False
-    assert act._reason_why_not_retrievable == "changes_not_json_serializable"
+    assert act._retrievability_info.recipe_retrievable is False
+    assert (
+        act._retrievability_info.reason_why_not_retrievable
+        == "changes_not_json_serializable"
+    )
 
 
 def test_action_function_not_found() -> None:
@@ -328,28 +334,36 @@ def test_actions_in_locals_means_not_recipe_retrievable() -> None:
     class EmptySubclass2(NewAction2):
         """Empty subclass of `NewAction2`. The action function is inherited."""
 
-    assert EmptySubclass2._origin_type == "subclass"
-    assert EmptySubclass2._origin_module == "tests.action_core.test_action"
+    assert EmptySubclass2._retrievability_info.origin_type == "subclass"
     assert (
-        EmptySubclass2._origin_qualname
+        EmptySubclass2._retrievability_info.origin_module
+        == "tests.action_core.test_action"
+    )
+    assert (
+        EmptySubclass2._retrievability_info.origin_qualname
         == "test_actions_in_locals_means_not_recipe_retrievable.<locals>.EmptySubclass2"  # noqa: E501
     )
-    assert EmptySubclass2._recipe_retrievable is False
-    assert EmptySubclass2._reason_why_not_retrievable == "within_locals"
+    assert EmptySubclass2._retrievability_info.recipe_retrievable is False
+    assert (
+        EmptySubclass2._retrievability_info.reason_why_not_retrievable
+        == "within_locals"
+    )
 
 
 def test_action_in_locals_fn_still_not_recipe_retrievable() -> None:
     def action_in_locals_fn() -> None: ...  # pragma: no branch
 
     a = action(action_in_locals_fn)
-    assert a._origin_type == "decorator"
-    assert a._origin_module == "tests.action_core.test_action"
+    assert a._retrievability_info.origin_type == "decorator"
     assert (
-        a._origin_qualname
+        a._retrievability_info.origin_module == "tests.action_core.test_action"
+    )
+    assert (
+        a._retrievability_info.origin_qualname
         == "test_action_in_locals_fn_still_not_recipe_retrievable.<locals>.action_in_locals_fn"  # noqa: E501
     )
-    assert a._recipe_retrievable is False
-    assert a._reason_why_not_retrievable == "within_locals"
+    assert a._retrievability_info.recipe_retrievable is False
+    assert a._retrievability_info.reason_why_not_retrievable == "within_locals"
 
 
 def test_high_effort_typed_action() -> None:

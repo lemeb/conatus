@@ -36,7 +36,6 @@ from typing import (
     Generic,
     Literal,
     ParamSpec,
-    TypeAlias,
     TypeVar,
     cast,
     overload,
@@ -54,6 +53,12 @@ from conatus.actions.exceptions import (
     OpenAIStrictCastError,
 )
 from conatus.actions.json_schema import generate_openai_json_schema
+from conatus.actions.retrievability import (
+    ActionOriginType,
+    MaybeRetrievableActionInfo,
+    NonRetrievableActionInfo,
+    RetrievableActionInfo,
+)
 from conatus.actions.utils.function_info_types import (
     FunctionInfo,
     FunctionPydanticModels,
@@ -71,7 +76,6 @@ from conatus.actions.utils.type_hint_handling import (
 )
 from conatus.actions.utils.validation import validate_params
 from conatus.utils.common_processing import check_name_is_not_reserved
-from conatus.utils.errors import NotRetrievableActionLacksReasonError
 from conatus.utils.logger import logger
 
 if sys.version_info >= (3, 12):
@@ -95,14 +99,6 @@ R = TypeVar("R")
 
 # TODO(lemeb): Use `type` keyword argument when Python 3.11 is deprecated.
 # CTUS-53
-
-ActionOriginType: TypeAlias = Literal["subclass", "decorator"]
-
-ReasonWhyNotRetrievable: TypeAlias = Literal[
-    "within_locals",
-    "within_main",
-    "changes_not_json_serializable",
-]
 
 
 def is_action_function(func: Callable[Ps, ParamType]) -> bool:
@@ -326,8 +322,8 @@ class ActionBlueprint(type):
 
     @staticmethod
     def process_retrievability(
-        origin_module: str, origin_qualname: str
-    ) -> tuple[bool, ReasonWhyNotRetrievable | None]:
+        origin_type: ActionOriginType, origin_module: str, origin_qualname: str
+    ) -> MaybeRetrievableActionInfo:
         """Process the retrievability of the action.
 
         This is used to determine if the action can be retrieved in recipes.
@@ -342,20 +338,37 @@ class ActionBlueprint(type):
           the Python REPL or a Jupyter notebook.
 
         Args:
+            origin_type: The origin of the action.
             origin_module: The module where the action was originally defined.
             origin_qualname: The fully qualified name of the action as
                 originally defined.
 
         Returns:
-            (bool): True if the action is retrievable, False otherwise.
-            (ReasonWhyNotRetrievable): The reason why the action is not
-                retrievable, or None if the action is retrievable.
+            (MaybeRetrievableActionInfo): The retrievability info.
         """
         if "<locals>" in origin_qualname:
-            return False, "within_locals"
+            return NonRetrievableActionInfo(
+                origin_type=origin_type,
+                recipe_retrievable=False,
+                reason_why_not_retrievable="within_locals",
+                origin_module=origin_module,
+                origin_qualname=origin_qualname,
+            )
         if origin_module == "__main__":
-            return False, "within_main"
-        return True, None
+            return NonRetrievableActionInfo(
+                origin_type=origin_type,
+                recipe_retrievable=False,
+                reason_why_not_retrievable="within_main",
+                origin_module=origin_module,
+                origin_qualname=origin_qualname,
+            )
+        return RetrievableActionInfo(
+            origin_type=origin_type,
+            recipe_retrievable=True,
+            reason_why_not_retrievable=None,
+            origin_module=origin_module,
+            origin_qualname=origin_qualname,
+        )
 
     @staticmethod
     def detect_action_function_in_bases(bases: tuple[type, ...]) -> bool:
@@ -393,19 +406,14 @@ class ActionBlueprint(type):
         Returns:
             New Action class
         """
-        namespace["_origin_type"] = "subclass"
         origin_module = str(namespace.get("__module__")) or ""
         origin_qualname = str(namespace.get("__qualname__")) or ""
-        recipe_retrievable, reason_why_not_retrievable = (
-            cls.process_retrievability(
-                origin_module,
-                origin_qualname,
-            )
+        retrievability_info = cls.process_retrievability(
+            origin_type="subclass",
+            origin_module=origin_module,
+            origin_qualname=origin_qualname,
         )
-        namespace["_origin_module"] = origin_module
-        namespace["_origin_qualname"] = origin_qualname
-        namespace["_recipe_retrievable"] = recipe_retrievable
-        namespace["_reason_why_not_retrievable"] = reason_why_not_retrievable
+        namespace["_retrievability_info"] = retrievability_info
         namespace["_intercept_setattr"] = True
         namespace["_changes"] = namespace.get("_changes", {})
         # It's OK for a base class not to have an action function
@@ -613,60 +621,25 @@ class Action(
     # NOTE: The private attributes are not documented automatically. If you
     # want them to be documented, please modify the docstring above accordingly.
 
-    _origin_type: ActionOriginType
-    """The origin of the action.
+    _retrievability_info: RetrievableActionInfo | NonRetrievableActionInfo
+    """Information about the retrievability of the action.
 
-    Can be either:
-    - "subclass": The action was created through a subclass of `Action`.
-    - "decorator": The action was a function decorated with `@action` or passed
-        to the `action` function.
-    """
+    If the action is retrievable:
+    - this attribute is a [`RetrievableActionInfo`
+      ][conatus.actions.action.RetrievableActionInfo] instance.
+    - the information enables you to retrieve the original action or function
+      when recipes are executed.
+    - you can use the `get_retrievability_instructions` method to get the
+      instructions needed to retrieve the action in a new session.
 
-    _origin_module: str | None
-    """The module where the action was originally defined.
+    If the action is not retrievable:
+    - this attribute is a [`NonRetrievableActionInfo`
+      ][conatus.actions.action.NonRetrievableActionInfo] instance.
+    - the information enables you to understand why the action is not
+      retrievable.
 
-    To be more precise:
-
-    - If the action was created through a subclass of `Action`, this will be
-      the module where the subclass was defined.
-    - If the action was created through a function decorated with `@action` or
-      passed to the `action` function, this will be the module where the
-      function was defined.
-
-    This attribute enables us to retrieve the original action or function when
-    recipes are executed.
-    """
-
-    _origin_qualname: str | None
-    """The fully qualified name of the action as originally defined.
-
-    To be more precise:
-    - If the action was created through a subclass of `Action`, this will be
-      the fully qualified name of the subclass.
-    - If the action was created through a function decorated with `@action` or
-      passed to the `action` function, this will be the fully qualified name
-      of the function.
-
-    This attribute enables us to retrieve the original action or function when
-    recipes are executed.
-    """
-
-    _recipe_retrievable: bool
-    """Whether the action is retrievable in recipes.
-
-    This is evaluated based on whether the action can be imported like a normal
-    Python function or class. In other words, it will *not* be retrievable if:
-    - The action is part of a <locals> namespace (e.g. a function defined inside
-      another function).
-    - The action is defined in the Python REPL / a Jupyter notebook.
-    """
-
-    _reason_why_not_retrievable: ReasonWhyNotRetrievable | None
-    """The reason why the action is not retrievable in recipes.
-
-    This attribute is set if `_recipe_retrievable` is False, and contains
-    information about why the action is not retrievable. If the action is
-    retrievable, this attribute is None.
+    This is set automatically by the [`ActionBlueprint`
+    ][conatus.actions.action.ActionBlueprint] metaclass.
     """
 
     _intercept_setattr: bool
@@ -1019,10 +992,13 @@ class Action(
             "_reason_why_not_retrievable",
         ]
         if self._intercept_setattr and name not in skip_intercept_for:
-            if not is_json_serializable_value(value):
-                self._recipe_retrievable = False
-                self._reason_why_not_retrievable = (
-                    "changes_not_json_serializable"
+            if not is_json_serializable_value(value) and isinstance(
+                self._retrievability_info, RetrievableActionInfo
+            ):
+                self._retrievability_info = (
+                    self._retrievability_info.change_to_non_retrievable(
+                        "changes_not_json_serializable"
+                    )
                 )
             self._changes[name] = value
         super().__setattr__(name, value)
@@ -1152,10 +1128,6 @@ class Action(
         Returns:
             The warning message if the action is not retrievable, or None
             otherwise.
-
-        Raises:
-            NotRetrievableActionLacksReasonError: If the action lacks a reason
-                why it is not retrievable.
         """
         msg = (
             (
@@ -1167,10 +1139,10 @@ class Action(
             if with_first_message
             else ""
         )
-        if self._recipe_retrievable is False:
-            msg += f"- {self._origin_qualname} "
+        if isinstance(self._retrievability_info, NonRetrievableActionInfo):
+            msg += f"- {self._retrievability_info.origin_qualname} "
             msg += f"({self._to_ith(i)} in your list)\n"
-            match self._reason_why_not_retrievable:
+            match self._retrievability_info.reason_why_not_retrievable:
                 case "within_locals":
                     msg += (
                         "  It is within the locals of a function. \n"
@@ -1195,12 +1167,6 @@ class Action(
                         " make sure "
                         "that the new values are JSON serializable."
                     )
-                case None:  # pragma: no branch
-                    msg += (
-                        "⚠️ The action lacks a reason why it is not "
-                        "retrievable. This is a bug. Please report it."
-                    )
-                    raise NotRetrievableActionLacksReasonError(msg)
             return msg
         return None
 
@@ -1594,14 +1560,11 @@ def action(  # noqa: C901
         instance._intercept_setattr = False
         super(TypedAction, instance).__init__()
         instance._action_function = func
-        instance._origin_type = "decorator"
-        instance._origin_module = func.__module__
-        instance._origin_qualname = func.__qualname__
-        is_retrievable, reason = ActionBlueprint.process_retrievability(
-            instance._origin_module, instance._origin_qualname
+        instance._retrievability_info = ActionBlueprint.process_retrievability(
+            origin_type="decorator",
+            origin_module=func.__module__,
+            origin_qualname=func.__qualname__,
         )
-        instance._recipe_retrievable = is_retrievable
-        instance._reason_why_not_retrievable = reason
         instance._function_info = extract_function_info(
             func,
             is_action_function=False,
