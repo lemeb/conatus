@@ -110,7 +110,7 @@ from pydantic.types import Discriminator
 from conatus._types import ParamType, TypeOfType
 from conatus.actions.action import Action, ActionBlueprint, action
 from conatus.actions.preloaded.standard_actions import terminate
-from conatus.agents.ai_interface_.base import (
+from conatus.agents.ai_interfaces.base import (
     BaseAIInterface,
     ExecutionAIInterface,
     PlanningAIInterface,

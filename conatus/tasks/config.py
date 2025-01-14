@@ -134,7 +134,7 @@ class ConsolidatedTaskConfig:
     - Defaults defined in the [`Task`][conatus.tasks.default.BaseTask] class.
     - Defaults defined in the [`Agent`][conatus.agents.base.BaseAgent] class.
     - Defaults defined in the [`AIInterface`
-      ][conatus.interfaces.base.BaseAIInterface] class.
+      ][conatus.agents.ai_interfaces.base.BaseAIInterface] class.
     - System-defined defaults.
 
     This hierarchy is used to determine the value of a configuration attribute.
@@ -147,10 +147,11 @@ class ConsolidatedTaskConfig:
 
     Crucially, this class keeps track of what the user actually provided. This
     means that, as it is passed from [`Task`][conatus.tasks.default.Task] to
-    [`AIInterface`][conatus.interfaces.base.BaseAIInterface], the classes
-    can send their defaults, and they will be properly handled: they will
-    **not** override the user-provided values if the user has set them; but if
-    the user hasn't, then the values will override the system defaults.
+    [`AIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface],
+    the classes can send their defaults, and they will be properly handled:
+    they will **not** override the user-provided values if the user has set
+    them; but if the user hasn't, then the values will override the system
+    defaults.
 
     # How to use this class
 
