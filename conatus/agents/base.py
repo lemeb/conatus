@@ -128,7 +128,7 @@ from conatus.tasks.config import (
     ConsolidatedTaskConfig,
     TaskConfig,
 )
-from conatus.tasks.info import TaskInfo
+from conatus.tasks.definition import TaskDefinition
 from conatus.utils.errors import (
     EmptyActionListError,
     WrongArgsToAgentRunError,
@@ -753,7 +753,7 @@ def initialize_ai_interfaces_dictionary(
 class BBaseAgent(ABC):
     """Abstract agent class."""
 
-    task_info: TaskInfo
+    definition: TaskDefinition
     config: ConsolidatedTaskConfig
     ai_interfaces: dict[str, type[BaseAIInterface]] = field(
         default_factory=lambda: initialize_ai_interfaces_dictionary()

@@ -10,8 +10,8 @@ from conatus.tasks._types import ExpectedInputForm, ExpectedOutputForm
 
 
 @dataclass
-class TaskInfo:
-    """Information about a [`BaseTask`][conatus.tasks.base.BaseTask].
+class TaskDefinition:
+    """Definition of a [`BaseTask`][conatus.tasks.base.BaseTask].
 
     Note that this information is invariant across runs. This means, in
     practice, that `inputs` and `outputs` are **types**, not values, because
@@ -35,7 +35,7 @@ class TaskInfo:
         ][conatus.actions.preloaded.standard_actions.terminate].
 
     Use the [`user_provided_actions`
-    ][conatus.tasks.info.TaskInfo.user_provided_actions]
+    ][conatus.tasks.definition.TaskDefinition.user_provided_actions]
     property to get the actions as an [`OrderedDict`][collections.OrderedDict].
     """
 

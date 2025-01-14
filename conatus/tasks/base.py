@@ -31,7 +31,7 @@ from conatus.agents.runtime import AgentRuntime
 from conatus.agents.state import AgentState, AgentVariable
 from conatus.tasks._types import ExpectedInputForm, ExpectedOutputForm
 from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
-from conatus.tasks.info import TaskInfo
+from conatus.tasks.definition import TaskDefinition
 from conatus.utils.errors import EmptyActionListError, WrongArgsToAgentRunError
 from conatus.utils.logger import logger
 
@@ -132,18 +132,19 @@ class BaseTask(ABC, Generic[R, Ps]):
     the `BaseTask` class as follows:
     """
 
-    task_info: TaskInfo
-    """The task information.
+    definition: TaskDefinition
+    """The task definition.
 
     It contains information about the task, such as the user prompt,
     the actions that can be used to perform the task, and the expected
     inputs and outputs of the task. It should be set by the constructor
     of the [`BaseTask`][conatus.tasks.base.BaseTask] subclass.
 
-    [`TaskInfo`][conatus.tasks.info.TaskInfo] can be subclassed to add
-    additional information to the task; the downside, of course, is that
-    lower classes such as [`BaseAgent`][conatus.agents.base.BaseAgent]
-    will have to be updated to support the new information.
+    [`TaskDefinition`][conatus.tasks.definition.TaskDefinition] can be
+    subclassed to add additional information to the task; the downside, of
+    course, is that lower classes such as [`BaseAgent`
+    ][conatus.agents.base.BaseAgent] will have to be updated to support the new
+    information.
     """
 
     config: ConsolidatedTaskConfig
@@ -281,7 +282,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         user_provided_actions_keys = [
             action.name for action in processed_user_provided_actions
         ]
-        self.task_info = TaskInfo(
+        self.definition = TaskDefinition(
             user_prompt=description,
             actions=actions_as_dict,
             user_provided_actions_keys=user_provided_actions_keys,
@@ -296,7 +297,7 @@ class BaseTask(ABC, Generic[R, Ps]):
             raise TypeError(msg)
         self.agent_cls = agent or self.agent_cls
         self.agent = self.agent_cls(
-            task_info=self.task_info,
+            definition=self.definition,
             config=self.config,
         )
         self.task_runs = []
@@ -307,7 +308,10 @@ class BaseTask(ABC, Generic[R, Ps]):
 
     @abstractmethod
     def _run(self, state: AgentState, runtime: AgentRuntime) -> CompleteRunData:
-        """Run the task.
+        """Abstract method to run the task.
+
+        What follows in the body of this method is a reference
+        implementation. You still must override this method.
 
         Args:
             state: The state of the agent.
@@ -340,9 +344,9 @@ class BaseTask(ABC, Generic[R, Ps]):
         """
         extracted_starting_variables = (
             self.extract_starting_variables(*args, **kwargs)
-            if not self.task_info.inputs_are_predefined
-            or not self.task_info.predefined_inputs
-            else self.task_info.predefined_inputs
+            if not self.definition.inputs_are_predefined
+            or not self.definition.predefined_inputs
+            else self.definition.predefined_inputs
         )
         state = AgentState(
             starting_variables=extracted_starting_variables,
@@ -589,7 +593,7 @@ class BaseTask(ABC, Generic[R, Ps]):
 
         Note that you cannot modify this attribute while the task is running.
         """
-        return self.task_info.actions_list
+        return self.definition.actions_list
 
     @actions.setter
     def actions(
@@ -623,13 +627,13 @@ class BaseTask(ABC, Generic[R, Ps]):
         )
         all_actions = self.add_additional_and_default_actions(
             user_provided_actions=processed_user_provided_actions,
-            expected_outputs=self.task_info.outputs,
+            expected_outputs=self.definition.outputs,
         )
         actions_as_dict = OrderedDict(
             {action.name: action for action in all_actions}
         )
-        self.task_info.actions = actions_as_dict
-        self.task_info.user_provided_actions_keys = [
+        self.definition.actions = actions_as_dict
+        self.definition.user_provided_actions_keys = [
             action.name for action in processed_user_provided_actions
         ]
 
@@ -639,7 +643,7 @@ class BaseTask(ABC, Generic[R, Ps]):
 
         Note that you cannot modify this attribute.
         """
-        return self.task_info.inputs
+        return self.definition.inputs
 
     @inputs.setter
     def inputs(self, value: OrderedDict[str, TypeOfType]) -> None:
@@ -655,7 +659,7 @@ class BaseTask(ABC, Generic[R, Ps]):
 
         Note that you cannot modify this attribute.
         """
-        return self.task_info.inputs_form
+        return self.definition.inputs_form
 
     @inputs_form.setter
     def inputs_form(self, value: ExpectedInputForm) -> None:
@@ -672,7 +676,7 @@ class BaseTask(ABC, Generic[R, Ps]):
 
         Note that you cannot modify this attribute while the task is running.
         """
-        return self.task_info.outputs
+        return self.definition.outputs
 
     @outputs.setter
     def outputs(self, outputs: OrderedDict[str, TypeOfType]) -> None:
@@ -683,7 +687,7 @@ class BaseTask(ABC, Generic[R, Ps]):
                 "the outputs."
             )
             raise AttributeError(msg)
-        self.task_info.outputs, _, self.task_info.outputs_form = (
+        self.definition.outputs, _, self.definition.outputs_form = (
             AgentState.process_unstructured_inputs_or_outputs(
                 in_or_outputs=outputs,
                 kind_of_in_outputs="output_types",
@@ -697,7 +701,7 @@ class BaseTask(ABC, Generic[R, Ps]):
 
         Note that you cannot modify this attribute.
         """
-        return self.task_info.outputs_form
+        return self.definition.outputs_form
 
     @outputs_form.setter
     def outputs_form(self, value: ExpectedOutputForm) -> None:
@@ -716,12 +720,12 @@ class BaseTask(ABC, Generic[R, Ps]):
 
         Note that you cannot modify this attribute.
         """
-        return self.task_info.predefined_inputs
+        return self.definition.predefined_inputs
 
     @property
     def description(self) -> str:
         """The description of the task."""
-        return self.task_info.user_prompt
+        return self.definition.user_prompt
 
     @overload
     @classmethod

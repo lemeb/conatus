@@ -45,7 +45,7 @@ def test_strictly_typed_task_can_be_instantiated() -> None:
 def test_task_can_be_instantiated() -> None:
     task = Task(description="")  # type: ignore[var-annotated] # pyright: ignore[reportUnknownVariableType]
     assert not task.description
-    assert not task.task_info.user_prompt
+    assert not task.definition.user_prompt
 
 
 def test_task_description_is_immutable() -> None:
@@ -61,11 +61,11 @@ def test_task_handle_inputs() -> None:
         inputs={"htmldoc": HTML},
         outputs=Annotated[list[str], "links"],  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
     )
-    assert task.task_info.inputs_are_predefined is False
-    assert task.task_info.predefined_inputs is None
+    assert task.definition.inputs_are_predefined is False
+    assert task.definition.predefined_inputs is None
     assert task.inputs == OrderedDict({"htmldoc": HTML})
-    assert task.task_info.inputs_form == "dict"
-    assert task.task_info.outputs_form == "singleton"
+    assert task.definition.inputs_form == "dict"
+    assert task.definition.outputs_form == "singleton"
 
 
 def test_task_handle_tuple_outputs() -> None:
@@ -77,12 +77,12 @@ def test_task_handle_tuple_outputs() -> None:
         inputs=str,
         outputs=tuple[str, float],
     )
-    assert task.task_info.inputs_are_predefined is False
-    assert task.task_info.predefined_inputs is None
-    assert task.task_info.inputs_form == "singleton"
-    assert task.task_info.outputs_form == "singleton"
-    assert task.task_info.inputs == OrderedDict({"str_0": str})
-    assert task.task_info.outputs == OrderedDict(
+    assert task.definition.inputs_are_predefined is False
+    assert task.definition.predefined_inputs is None
+    assert task.definition.inputs_form == "singleton"
+    assert task.definition.outputs_form == "singleton"
+    assert task.definition.inputs == OrderedDict({"str_0": str})
+    assert task.definition.outputs == OrderedDict(
         {"output_tuple_0": tuple[str, float]}
     )
 
@@ -96,8 +96,8 @@ def test_task_handle_list_outputs() -> None:
         inputs=str,
         outputs=[str, float],
     )
-    assert task.task_info.inputs == OrderedDict({"str_0": str})
-    assert task.task_info.outputs == OrderedDict(
+    assert task.definition.inputs == OrderedDict({"str_0": str})
+    assert task.definition.outputs == OrderedDict(
         {"output_str_0": str, "output_float_0": float}
     )
 
@@ -109,12 +109,12 @@ def test_task_handle_inputs_as_list() -> None:
         inputs=[HTML],
         outputs=[list[str]],
     )
-    assert task.task_info.inputs_are_predefined is False
-    assert task.task_info.predefined_inputs is None
+    assert task.definition.inputs_are_predefined is False
+    assert task.definition.predefined_inputs is None
     assert task.inputs == OrderedDict({"html_0": HTML})
-    assert task.task_info.inputs_form == "list"
+    assert task.definition.inputs_form == "list"
     assert task.outputs == OrderedDict({"output_list_0": list[str]})
-    assert task.task_info.outputs_form == "list"
+    assert task.definition.outputs_form == "list"
 
 
 def test_task_handle_inputs_as_singleton() -> None:
@@ -124,8 +124,8 @@ def test_task_handle_inputs_as_singleton() -> None:
         inputs=HTML,
         outputs=list[str],
     )
-    assert task.task_info.inputs_are_predefined is False
-    assert task.task_info.predefined_inputs is None
+    assert task.definition.inputs_are_predefined is False
+    assert task.definition.predefined_inputs is None
     assert task.inputs == OrderedDict({"html_0": HTML})
     assert task.inputs_form == "singleton"
     assert task.outputs == OrderedDict({"output_list_0": list[str]})
@@ -154,13 +154,13 @@ def test_task_actions_provided_are_handled() -> None:
         actions=[html_find_all, get_attributes_from_list],
         inputs={"htmldoc": HTML},
     )
-    assert task.task_info.user_provided_actions == OrderedDict(
+    assert task.definition.user_provided_actions == OrderedDict(
         [
             ("html_find_all", html_find_all),
             ("get_attributes_from_list", get_attributes_from_list),
         ]
     )
-    assert "terminate_" in task.task_info.task_provided_actions
+    assert "terminate_" in task.definition.task_provided_actions
 
 
 def test_task_set_inputs_fail() -> None:
@@ -237,9 +237,9 @@ def test_task_with_starting_variables() -> None:
         outputs=list[str],
     )
     assert len(links_task.actions) > 0
-    assert links_task.task_info.predefined_inputs is not None
-    assert links_task.task_info.inputs_are_predefined is True
-    assert links_task.task_info.predefined_inputs == OrderedDict(
+    assert links_task.definition.predefined_inputs is not None
+    assert links_task.definition.inputs_are_predefined is True
+    assert links_task.definition.predefined_inputs == OrderedDict(
         [
             (
                 "html_doc",
@@ -275,7 +275,7 @@ def test_task_with_additional_actions() -> None:
     )
     three = 3
     assert len(browser_task.actions) > three
-    assert len(browser_task.task_info.user_provided_actions_keys) == 0
+    assert len(browser_task.definition.user_provided_actions_keys) == 0
 
 
 def test_task_with_additional_actions_but_is_callable() -> None:
@@ -291,11 +291,11 @@ def test_task_with_additional_actions_but_is_callable() -> None:
     )
     one = 1
     assert len(simple_task.actions) > one
-    assert simple_task.task_info.user_provided_actions_keys == []
+    assert simple_task.definition.user_provided_actions_keys == []
     assert (
         "test_task_with_additional_actions_but_is_callable-"
         "<locals>-simple_callable"
-    ) in simple_task.task_info.task_provided_actions
+    ) in simple_task.definition.task_provided_actions
 
 
 def test_task_set_actions_property_fails() -> None:
@@ -308,7 +308,7 @@ def test_task_set_actions_property_fails() -> None:
 def test_task_set_actions_property_succeeds() -> None:
     task = Task(description="")  # pyright: ignore[reportUnknownVariableType]
     task.actions = [html_find_all]
-    assert len(task.task_info.user_provided_actions_keys) == 1
+    assert len(task.definition.user_provided_actions_keys) == 1
 
 
 def test_task_set_outputs_property_fails() -> None:
@@ -326,7 +326,7 @@ def test_task_set_outputs_property_succeeds() -> None:
 
 def test_strictly_typed_task_is_same_as_task() -> None:
     task = StrictlyTypedTask(description="")  # pyright: ignore[reportUnknownVariableType]
-    assert task.task_info == Task(description="").task_info
+    assert task.definition == Task(description="").definition
 
 
 def test_task_with_specific_agent_cls() -> None:
@@ -396,8 +396,8 @@ def task_with_predefined_dict_inputs() -> Task[list[str], [HTML, str]]:
 
 
 def test_task_with_no_inputs(task_with_no_inputs: Task[list[str], []]) -> None:
-    assert task_with_no_inputs.task_info.inputs_form == "none"
-    assert task_with_no_inputs.task_info.inputs == OrderedDict()
+    assert task_with_no_inputs.definition.inputs_form == "none"
+    assert task_with_no_inputs.definition.inputs == OrderedDict()
 
 
 def test_task_with_no_inputs_succeeds_with_no_input(
@@ -446,8 +446,8 @@ def test_task_with_no_inputs_fails_with_dict(
 def test_task_with_singleton_inputs(
     task_with_singleton_inputs: Task[list[str], [HTML]],
 ) -> None:
-    assert task_with_singleton_inputs.task_info.inputs_form == "singleton"
-    assert task_with_singleton_inputs.task_info.inputs == OrderedDict(
+    assert task_with_singleton_inputs.definition.inputs_form == "singleton"
+    assert task_with_singleton_inputs.definition.inputs == OrderedDict(
         {"html_0": HTML}
     )
 
@@ -455,8 +455,8 @@ def test_task_with_singleton_inputs(
 def test_task_with_list_inputs(
     task_with_list_inputs: Task[list[str], [HTML, str]],
 ) -> None:
-    assert task_with_list_inputs.task_info.inputs_form == "list"
-    assert task_with_list_inputs.task_info.inputs == OrderedDict(
+    assert task_with_list_inputs.definition.inputs_form == "list"
+    assert task_with_list_inputs.definition.inputs == OrderedDict(
         {"html_0": HTML, "str_0": str}
     )
 
@@ -464,8 +464,8 @@ def test_task_with_list_inputs(
 def test_task_with_dict_inputs(
     task_with_dict_inputs: Task[list[str], [HTML, str]],
 ) -> None:
-    assert task_with_dict_inputs.task_info.inputs_form == "dict"
-    assert task_with_dict_inputs.task_info.inputs == OrderedDict(
+    assert task_with_dict_inputs.definition.inputs_form == "dict"
+    assert task_with_dict_inputs.definition.inputs == OrderedDict(
         {"html_doc": HTML, "str_doc": str}
     )
 

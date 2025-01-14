@@ -52,7 +52,7 @@ def test_task_decorator_with_arguments() -> None:
         # pragma: no cover
 
     assert complex_task.description == "complex_task -- This is a complex task."
-    assert complex_task.task_info.user_provided_actions_keys == [
+    assert complex_task.definition.user_provided_actions_keys == [
         "html_find_all"
     ]
     assert type(complex_task) is Task
