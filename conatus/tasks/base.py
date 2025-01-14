@@ -25,6 +25,7 @@ from conatus.actions.utils.schema_extraction import extract_function_info
 from conatus.agents.base import (
     BBaseAgent,
     CompleteRunData,
+    RunData,
 )
 from conatus.agents.runtime import AgentRuntime
 from conatus.agents.state import AgentState, AgentVariable
@@ -158,6 +159,9 @@ class BaseTask(ABC, Generic[R, Ps]):
     For more information, see [`ConsolidatedTaskConfig`
     ][conatus.tasks.config.ConsolidatedTaskConfig].
     """
+
+    task_runs: list[RunData]
+    """The runs of the task."""
 
     agent_cls: type[BBaseAgent]
 
@@ -295,6 +299,7 @@ class BaseTask(ABC, Generic[R, Ps]):
             task_info=self.task_info,
             config=self.config,
         )
+        self.task_runs = []
 
     ############################################################
     # ABSTRACT METHODS
