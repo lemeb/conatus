@@ -761,6 +761,14 @@ class BBaseAgent(ABC):
         """
 
 
+class MockAgent(BBaseAgent):
+    """Mock agent."""
+
+    @override
+    def run(self, state: AgentState, runtime: AgentRuntime) -> CompleteRunData:
+        return CompleteRunData(result="1", recipe=[], complete=True)
+
+
 class DefaultAgent(BBaseAgent):
     """Default agent."""
 
