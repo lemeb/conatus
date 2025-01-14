@@ -15,7 +15,7 @@ from collections.abc import Callable
 from contextlib import contextmanager
 from inspect import Signature
 from logging import Logger, getLogger
-from typing import TYPE_CHECKING, Literal, cast
+from typing import Literal, cast
 
 from griffe import (
     Docstring,
@@ -25,6 +25,7 @@ from griffe import (
     DocstringSectionKind,
     DocstringYield,
 )
+from griffe import Object as GriffeObject
 
 from conatus._types import ParamType
 from conatus.actions.exceptions import DocstringParsingError
@@ -37,10 +38,6 @@ from conatus.actions.utils.type_hint_handling import (
     get_annotation,
     get_default_value,
 )
-
-if TYPE_CHECKING:
-    from griffe import Object as GriffeObject
-
 
 logger: Logger = getLogger("conatus")
 

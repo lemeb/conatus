@@ -46,11 +46,7 @@ from openai.types.shared_params import FunctionDefinition
 from pydantic import ValidationError
 from pydantic._internal._model_construction import ModelMetaclass
 
-from conatus._types import (
-    FunctionType,
-    ParamType,
-    TypeOfType,
-)
+from conatus._types import FunctionType, ParamType, TypeOfType
 from conatus.actions.exceptions import (
     ActionFunctionNotFoundError,
     ActionParamValidationError,

@@ -13,9 +13,7 @@ from pydantic._internal._model_construction import ModelMetaclass
 from pydantic.fields import FieldInfo
 
 from conatus._types import ParamType, TypeOfType
-from conatus.utils.common_types import (
-    ArbitraryBaseModel,
-)
+from conatus.utils.common_types import ArbitraryBaseModel
 from conatus.utils.printshop import blue, green, grey
 
 if sys.version_info >= (3, 12):
