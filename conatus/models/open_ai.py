@@ -122,7 +122,7 @@ class OpenAIModelConfigTD(TypedDict):
 
 
 @dataclass
-class OpenAIModelConfig(ModelConfig):  # type: ignore[override]
+class OpenAIModelConfig(ModelConfig):
     """The configuration for an OpenAI model, with defaults."""
 
     model_name: str = DEFAULT_OPENAI_MODEL_NAME
