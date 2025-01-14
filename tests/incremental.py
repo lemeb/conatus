@@ -1,4 +1,4 @@
-# ruff: noqa: T201
+# ruff: noqa: T201, S404, S607, S603
 import subprocess
 import sys
 from itertools import chain
@@ -22,8 +22,8 @@ def get_git_changes() -> tuple[list[str], list[str]]:
     """
     # Get staged files
     staged = (
-        subprocess.run(  # noqa: S603
-            ["git", "diff", "--cached", "--name-only"],  # noqa: S607
+        subprocess.run(
+            ["git", "diff", "--cached", "--name-only"],
             capture_output=True,
             text=True,
             check=False,
@@ -35,8 +35,8 @@ def get_git_changes() -> tuple[list[str], list[str]]:
 
     # Get unstaged files
     unstaged = (
-        subprocess.run(  # noqa: S603
-            [  # noqa: S607
+        subprocess.run(
+            [
                 "git",
                 "ls-files",
                 "--modified",
@@ -57,6 +57,28 @@ def get_git_changes() -> tuple[list[str], list[str]]:
     return sorted(staged), sorted(unstaged)
 
 
+def get_new_tests(staged: list[str], unstaged: list[str]) -> list[str]:
+    all_new_tests: list[str] = []
+
+    for file in [*staged, *unstaged]:
+        file_paths = file.split("/")
+        file_name = file_paths[-1]
+        file_dirs = file_paths[:-1]
+
+        file_is_python = file_name.endswith(".py")
+        file_is_test = file_name.startswith("test_")
+        file_in_tests_folder = "tests" in file_dirs
+
+        if file_is_python and file_is_test and file_in_tests_folder:
+            all_new_tests.append(file)
+
+    print("New tests: (we take whole files)")
+    for test in all_new_tests:
+        print(f"- file: {test}")
+
+    return all_new_tests
+
+
 def get_tests_from_git_changes(
     staged: list[str], unstaged: list[str], data: coverage.CoverageData
 ) -> list[str]:
@@ -72,7 +94,7 @@ def get_tests_from_git_changes(
 def get_test_pytest_format(tests: list[str]) -> list[str]:
     file_test_mapping: dict[str, list[str]] = {}
     for test in tests:
-        if test == "":
+        if not test:
             continue
         test_parts = test.split(".")
         test_file_path, test_name = "/".join(test_parts[:-1]), test_parts[-1]
@@ -103,15 +125,19 @@ if __name__ == "__main__":
     for file in unstaged:
         print(f"- {file}")
 
+    new_tests = get_new_tests(staged, unstaged)
+
     tests = get_tests_from_git_changes(staged, unstaged, data)
 
-    test_pytest_format = get_test_pytest_format(tests)
+    test_pytest_format_list = get_test_pytest_format(tests)
+
+    test_pytest_format_list.extend(new_tests)
 
     cov = coverage.Coverage(data_suffix=True)
     print(len(data.measured_contexts()))
 
     with cov.collect():
-        retcode = pytest.main(test_pytest_format)
+        retcode = pytest.main(test_pytest_format_list)
 
     if retcode != 0:
         print("Tests failed, not saving coverage data")
@@ -119,14 +145,22 @@ if __name__ == "__main__":
 
     print("Purging coverage data for files that are not staged")
     # Purge coverage data for files that are not staged
-    print(len(data.measured_contexts()))
     data.purge_files([*staged, *unstaged])
-    print(len(data.measured_contexts()))
     data.update(cov.get_data())
-    print(len(data.measured_contexts()))
     data.write()
-    print(len(data.measured_contexts()))
 
     print("Combining coverage data")
     cov.combine()
-    print(len(data.measured_contexts()))
+
+    print("Generating coverage report")
+    retcode = subprocess.run(
+        ["uv", "run", "coverage", "html", "--show-contexts"],
+        capture_output=True,
+        check=True,
+    ).returncode
+
+    if retcode != 0:
+        print("Failed to generate coverage report")
+        sys.exit(retcode)
+
+    print("Opening coverage report")
