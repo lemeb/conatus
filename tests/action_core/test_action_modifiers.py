@@ -48,7 +48,7 @@ def test_with_config_class_level() -> None:
     ModifiedAction = ConfigTestAction.with_config(  # noqa: N806
         desc="New description200", custom_attr="Modified value200"
     )
-
+    assert ConfigTestAction._changes == {}  # pyright: ignore[reportPrivateUsage]
     # Original class should remain unchanged
     assert ConfigTestAction.desc == "Original description"
     assert ConfigTestAction.custom_attr == "Original value"
@@ -79,10 +79,15 @@ def test_with_config_instance_level() -> None:
     # Original instance should remain unchanged
     assert original_instance.desc == "Original description"
     assert original_instance.custom_attr == "Original value"
+    assert original_instance._changes == {}  # pyright: ignore[reportPrivateUsage]
 
     # Modified instance should have new values
     assert modified_instance.desc == "Instance description"
     assert modified_instance.custom_attr == "Modified value"
+    assert modified_instance._changes == {  # pyright: ignore[reportPrivateUsage]
+        "desc": "Instance description",
+        "custom_attr": "Modified value",
+    }
 
     # Test that the modified configuration affects execution
     val = 5
@@ -94,16 +99,24 @@ def test_with_config_typed_action_class_level() -> None:
     """Test class-level configuration changes for TypedAction."""
     # Modify the class configuration
     ModifiedTypedAction = ConfigTestTypedAction.with_config(  # noqa: N806
-        desc="New typed description", custom_attr="Modified typed value"
+        desc="New typed description",
+        custom_attr="Modified typed value, mon ami",
     )
 
     # Original class should remain unchanged
     assert ConfigTestTypedAction.desc == "Original typed description"
     assert ConfigTestTypedAction.custom_attr == "Original typed value"
 
+    assert ConfigTestTypedAction._changes == {}  # pyright: ignore[reportPrivateUsage]
+
     # New class should have modified values
     assert ModifiedTypedAction.desc == "New typed description"
-    assert ModifiedTypedAction.custom_attr == "Modified typed value"
+    assert ModifiedTypedAction.custom_attr == "Modified typed value, mon ami"
+
+    assert ModifiedTypedAction._changes == {  # pyright: ignore[reportPrivateUsage]
+        "desc": "New typed description",
+        "custom_attr": "Modified typed value, mon ami",
+    }
 
     # Test that the modified configuration affects execution
     val = 5
@@ -116,16 +129,24 @@ def test_with_config_typed_action_instance_level() -> None:
     # Create instances
     original_instance = ConfigTestTypedAction(direct_execute=False)
     modified_instance = original_instance.with_config(
-        desc="Instance typed description", custom_attr="Modified typed value"
+        desc="Instance typed description",
+        custom_attr="Modified typed value, my friend",
     )
 
     # Original instance should remain unchanged
     assert original_instance.desc == "Original typed description"
     assert original_instance.custom_attr == "Original typed value"
+    assert ConfigTestTypedAction.custom_attr == "Original typed value"
+    assert original_instance._changes == {}  # pyright: ignore[reportPrivateUsage]
 
     # Modified instance should have new values
     assert modified_instance.desc == "Instance typed description"
-    assert modified_instance.custom_attr == "Modified typed value"
+    assert modified_instance.custom_attr == "Modified typed value, my friend"
+    assert ConfigTestTypedAction.custom_attr == "Original typed value"
+    assert modified_instance._changes == {  # pyright: ignore[reportPrivateUsage]
+        "desc": "Instance typed description",
+        "custom_attr": "Modified typed value, my friend",
+    }
 
     # Test that the modified configuration affects execution
     val = 5
@@ -154,6 +175,7 @@ def test_with_config_chaining() -> None:
 
     assert ConfigTestAction.desc == "Original description"
     assert ConfigTestAction.custom_attr == "Original value"
+    assert ConfigTestAction._changes == {}  # pyright: ignore[reportPrivateUsage]
     assert instance.desc == "First instance mod"
     assert instance.custom_attr == "Second instance mod"
 
@@ -209,7 +231,7 @@ def test_with_config_custom_with_config() -> None:
     """Test with_config with a custom WithConfigDescriptor."""
     # Modify the class configuration
     ModifiedTypedAction = ConfigTestTypedActionWithCustomWithConfig.with_config(  # noqa: N806
-        desc="New typed description", custom_attr="Modified typed value"
+        desc="New typed description", custom_attr="Modified typed value, OK?"
     )
     # Original class should remain unchanged
     assert (
@@ -222,7 +244,7 @@ def test_with_config_custom_with_config() -> None:
     )
     # New class should have modified values
     assert ModifiedTypedAction.desc == "New typed description"
-    assert ModifiedTypedAction.custom_attr == "Modified typed value"
+    assert ModifiedTypedAction.custom_attr == "Modified typed value, OK?"
     # Test that the modified configuration affects execution
     val = 5
     assert ConfigTestTypedActionWithCustomWithConfig(val) == val  # type: ignore[comparison-overlap]

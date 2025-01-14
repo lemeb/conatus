@@ -563,9 +563,12 @@ class WithConfigDescriptor(Generic[Ps]):
                 type(
                     owner.__name__,
                     (owner,),
-                    {**owner.__dict__},
+                    {**owner.__dict__, "__qualname__": owner.__qualname__},
                 ),
             )
+            # Removing the pointer to the original class's '_changes'
+            # dictionary
+            new_cls._changes = new_cls._changes.copy()
             # We manually set the `_changes` dictionary because it doesn't
             # seem like `setattr` triggers `Action.__setattr__`.
             self.config_set(new_cls, **kwargs)
@@ -580,6 +583,11 @@ class WithConfigDescriptor(Generic[Ps]):
                 instance_or_instance_copy = copy.deepcopy(instance)
             else:
                 instance_or_instance_copy = instance
+            # Removing the pointer to the original class's '_changes'
+            # dictionary.
+            instance_or_instance_copy._changes = (
+                instance_or_instance_copy._changes.copy()
+            )
             self.config_set(instance_or_instance_copy, **kwargs)
             return instance_or_instance_copy
 
@@ -650,7 +658,7 @@ class Action(
     This should be set to True when the instance finishes initialization.
     """
 
-    _changes: dict[str, ParamType]
+    _changes: OrderedDict[str, ParamType]
     """Changes made to the action."""
 
     _action_function: Callable[..., ParamType]
@@ -990,8 +998,11 @@ class Action(
         skip_intercept_for = [
             "_intercept_setattr",
             "_changes",
-            "_recipe_retrievable",
-            "_reason_why_not_retrievable",
+            "_retrievability_info",
+            "__orig_class__",
+            "_action_function",
+            "_function_info",
+            "_pydantic_models",
         ]
         if self._intercept_setattr and name not in skip_intercept_for:
             if not is_json_serializable_value(value) and isinstance(
@@ -1645,7 +1656,7 @@ def action(  # noqa: C901
             instance.strict_mode = True
 
         instance._intercept_setattr = True
-        instance._changes = {}
+        instance._changes = OrderedDict()
         return instance
 
     if func:
