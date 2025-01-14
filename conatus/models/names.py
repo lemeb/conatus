@@ -59,7 +59,9 @@ def get_model_from_provider(
     if provider_name == "openai":
         from conatus.models.open_ai import OpenAIModel
 
-        return OpenAIModel(model_name=model_name)
+        return OpenAIModel(
+            model_name=model_name.split(":")[1] if model_name else None
+        )
     msg = f"Unknown provider name: {provider_name}"  # pyright: ignore[reportUnreachable]
     raise ValueError(msg)
 
