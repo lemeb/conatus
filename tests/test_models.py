@@ -33,6 +33,7 @@ from conatus.models.messages import (
 from conatus.models.messages import (
     _merge_str_none_args as merge_str_none,
 )
+from conatus.models.names import get_model_from_name, get_model_from_provider
 from conatus.models.open_ai import (
     OpenAIModel,
     OpenAIModelConfig,
@@ -849,3 +850,30 @@ def test_tool_calls_property() -> None:
             {"output_str_0": "Test termination with sample output."},
         ),
     ]
+
+
+def test_models_names() -> None:
+    assert (
+        get_model_from_provider(
+            provider_name="openai", model_name="openai:gpt-4o"
+        ).config.model_name
+        == "gpt-4o"
+    )
+
+
+def test_model_names_incorrect() -> None:
+    with pytest.raises(ValueError, match="Unknown provider name: anthropic"):
+        _ = get_model_from_provider(provider_name="anthropic")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType]
+
+
+def test_get_model_from_name() -> None:
+    assert get_model_from_name("openai:gpt-4o").config.model_name == "gpt-4o"
+
+
+def test_get_model_from_unclean_name() -> None:
+    assert get_model_from_name("gpt4").config.model_name == "gpt-4"
+
+
+def test_get_model_from_incorrect_name_fails() -> None:
+    with pytest.raises(ValueError, match="Unknown model name: m0d3l"):
+        _ = get_model_from_name("m0d3l")
