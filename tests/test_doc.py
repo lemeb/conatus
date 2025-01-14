@@ -244,7 +244,7 @@ def get_codeblock_members() -> list[tuple[list[str], MemberType]]:  # noqa: C901
             msg = f"Class {cls.name} from module {filepath} is not a class."
             logger.error(msg)
             raise TypeError(msg)
-        if cl.__doc__:
+        if cl.__doc__:  # pragma: no branch
             # logger.debug(cl) # noqa: ERA001
             doc_split = cl.__doc__.split("\n", 1)
             docstrings.append(doc_split[1] if len(doc_split) > 1 else "")

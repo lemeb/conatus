@@ -304,7 +304,9 @@ class BaseTask(ABC, Generic[R, Ps]):
     ############################################################
 
     @abstractmethod
-    def _run(self, state: AgentState, runtime: AgentRuntime) -> CompleteRunData:
+    def _run(
+        self, state: AgentState, runtime: AgentRuntime
+    ) -> CompleteRunData:  # pragma: no cover
         """Abstract method to run the task.
 
         What follows in the body of this method is a reference
@@ -317,7 +319,8 @@ class BaseTask(ABC, Generic[R, Ps]):
         Returns:
             The result of the task.
         """
-        # Reference implementation; you still must override this method.
+        # NOTE: This is the reference implementation. You still must override
+        # this method.
         state, runtime = self.prepare_state_and_runtime(state, runtime)
         run_data = self.agent.run(state=state, runtime=runtime)
         run_data = self.postprocess_run_data(run_data)

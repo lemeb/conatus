@@ -90,8 +90,8 @@ class RetrievabilityInstructions:
 
     This string might be `{}` if no changes are needed, and might contain
     values if the action is a result of a [`with_config`
-    ][conatus.actions.action.with_config] call or if the user has changed the
-    attributes of the action.
+    ][conatus.actions.action.Action.with_config] call or if the user has
+    changed the attributes of the action.
     """
 
     def to_python_lines(self) -> tuple[str, str | None]:

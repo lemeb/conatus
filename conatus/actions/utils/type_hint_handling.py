@@ -375,7 +375,10 @@ def _is_json_serializable_type_handle_none_origin(  # noqa: PLR0911
         )
     except AttributeError:
         pass
-    else:
+    # TODO(lemeb): Make tests specifically for the `type` construct in
+    # a test file that runs only with the right Python version
+    # CTUS-57
+    else:  # pragma: no cover
         return bool_value, th if bool_value else ...
     bool_value = type_hint in json_scalars
     return bool_value, type_hint if bool_value else ...

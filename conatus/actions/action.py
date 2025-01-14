@@ -1168,7 +1168,7 @@ class Action(
                         "  You will not be able to write a recipe with it "
                         "unless you move it to a file."
                     )
-                case "changes_not_json_serializable":
+                case "changes_not_json_serializable":  # pragma: no branch
                     msg += (
                         "  Some of its attributes have changed, and "
                         "these new attributes are not JSON serializable.\n"

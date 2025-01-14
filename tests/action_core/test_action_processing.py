@@ -140,7 +140,7 @@ test_cases = [
 # because the processing of type aliases is different in Python 3.11
 # and Python 3.12 (basically, Python 3.11 eagerly unpacks the type aliases
 # in inspect.signature, whereas Python 3.12 does not).
-if sys.version_info >= (3, 11):
+if sys.version_info >= (3, 11):  # pragma: no branch
     test_cases.append((complex_annotations, validation_complex_annotations))  # pyright: ignore[reportUnknownMemberType, reportArgumentType]
 
 function_info_sigs = [

@@ -181,7 +181,7 @@ def test_basic_types_unchanged(type_hint: type) -> None:
 
 if sys.version_info >= (3, 11):
     any_form = "_AnyMeta"
-else:
+else:  # pragma: no cover
     any_form = "_SpecialForm"  # pyright: ignore[reportUnreachable]
 
 
