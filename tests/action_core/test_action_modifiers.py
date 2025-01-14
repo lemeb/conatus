@@ -256,3 +256,35 @@ def test_instance_with_config_inplace() -> None:
     # Original instance should be modified
     assert original_instance.desc == "Instance description"
     assert original_instance.custom_attr == "Modified value"
+
+
+def test_retrievability_instructions() -> None:
+    """Test that retrievability instructions are correctly generated."""
+    cfg_class_2 = ConfigTestTypedAction.with_config(
+        desc="Absolutely brand new description"
+    )
+    cfg_original_inst = ConfigTestTypedAction(direct_execute=False)
+    retrievability_instructions_original = (
+        cfg_original_inst.get_maybe_recipe_retrievability_instructions()
+    )
+    assert retrievability_instructions_original is not None
+    assert retrievability_instructions_original.to_python_lines() == (
+        "from tests.action_core.test_action_modifiers import "
+        "ConfigTestTypedAction",
+        None,
+    )
+
+    cfg_act_inst = cfg_class_2(direct_execute=False)
+    retrievability_instructions = (
+        cfg_act_inst.get_maybe_recipe_retrievability_instructions()
+    )
+    assert retrievability_instructions is not None
+    assert retrievability_instructions.to_python_lines() == (
+        # Line 1
+        "from tests.action_core.test_action_modifiers import"
+        " ConfigTestTypedAction",
+        # Line 2
+        "ConfigTestTypedAction = "
+        "ConfigTestTypedAction.with_config(desc="
+        '"Absolutely brand new description")',
+    )

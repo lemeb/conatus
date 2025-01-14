@@ -24,6 +24,7 @@
 # is done, it should be also moved here.
 # CTUS-35
 import copy
+import json
 import re
 import sys
 from collections import OrderedDict
@@ -57,6 +58,7 @@ from conatus.actions.retrievability import (
     ActionOriginType,
     MaybeRetrievableActionInfo,
     NonRetrievableActionInfo,
+    RetrievabilityInstructions,
     RetrievableActionInfo,
 )
 from conatus.actions.utils.function_info_types import (
@@ -1168,6 +1170,45 @@ class Action(
                         "that the new values are JSON serializable."
                     )
             return msg
+        return None
+
+    def get_maybe_recipe_retrievability_instructions(
+        self,
+    ) -> RetrievabilityInstructions | None:
+        """Get the retrievability instructions for the action.
+
+        If the action is not retrievable, returns None.
+
+        In general, there should be no surprises with this method. If you
+        have established that the action is retrievable, (by asserting that
+        [`action._retrievability_info`
+        ][conatus.actions.action.Action._retrievability_info] is an instance of
+        [`RetrievableActionInfo`
+        ][conatus.actions.retrievability.RetrievableActionInfo]),
+        then you should be sure that this method will the instructions.
+        Nevertheless, if the JSON serialization of the changes fails,
+        we will raise a `TypeError`.
+
+        Returns:
+            The retrievability instructions for the action, or None if the
+            action is not retrievable.
+
+        Raises:
+            TypeError: If the changes are not JSON serializable.
+        """
+        if isinstance(self._retrievability_info, RetrievableActionInfo):
+            try:
+                changes_json = json.dumps(self._changes)
+            except TypeError as e:
+                msg = (
+                    "Even though the action is marked as retrievable, "
+                    "we were not able to serialize the changes. "
+                    "This is a bug, please report it."
+                )
+                raise TypeError(msg) from e
+            return self._retrievability_info.get_retrievability_instructions(
+                changes_as_json=changes_json,
+            )
         return None
 
 
