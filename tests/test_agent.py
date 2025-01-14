@@ -552,9 +552,9 @@ def test_agent_non_recipe_action(caplog: pytest.LogCaptureFixture) -> None:
 
     _ = agent._initialize_run()
     assert agent.variables == OrderedDict()
-    assert agent.actions[0]._retrievability_info.recipe_retrievable is False
+    assert agent.actions[0].retrievability_info.recipe_retrievable is False
     assert (
-        agent.actions[0]._retrievability_info.reason_why_not_retrievable
+        agent.actions[0].retrievability_info.reason_why_not_retrievable
         == "changes_not_json_serializable"
     )
 
@@ -599,9 +599,9 @@ def test_agent_non_recipe_action_locals(
 
     _ = agent._initialize_run()
     assert agent.variables == OrderedDict()
-    assert agent.actions[0]._retrievability_info.recipe_retrievable is False
+    assert agent.actions[0].retrievability_info.recipe_retrievable is False
     assert (
-        agent.actions[0]._retrievability_info.reason_why_not_retrievable
+        agent.actions[0].retrievability_info.reason_why_not_retrievable
         == "within_locals"
     )
 

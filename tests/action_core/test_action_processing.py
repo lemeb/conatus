@@ -333,16 +333,16 @@ def test_make_action_from_func(func: Callable[..., ParamType]) -> None:
     """Test that the make_action_from_func function works for all functions."""
     if func not in functions_with_superfluous_warnings:
         a = action(func)
-        assert a._retrievability_info.origin_type == "decorator"
-        assert a._retrievability_info.origin_module == func.__module__
-        assert a._retrievability_info.origin_qualname == func.__qualname__
-        assert a._retrievability_info.recipe_retrievable is True
-        module = importlib.import_module(a._retrievability_info.origin_module)
-        if "." in a._retrievability_info.origin_qualname:
-            qual_names = a._retrievability_info.origin_qualname.split(".")
+        assert a.retrievability_info.origin_type == "decorator"
+        assert a.retrievability_info.origin_module == func.__module__
+        assert a.retrievability_info.origin_qualname == func.__qualname__
+        assert a.retrievability_info.recipe_retrievable is True
+        module = importlib.import_module(a.retrievability_info.origin_module)
+        if "." in a.retrievability_info.origin_qualname:
+            qual_names = a.retrievability_info.origin_qualname.split(".")
             for q in qual_names[:-1]:
                 module = cast("ModuleType", getattr(module, q))
             name = qual_names[-1]
         else:
-            name = a._retrievability_info.origin_qualname
+            name = a.retrievability_info.origin_qualname
         assert getattr(module, name) == func

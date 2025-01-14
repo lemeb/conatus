@@ -415,7 +415,7 @@ class ActionBlueprint(type):
             origin_module=origin_module,
             origin_qualname=origin_qualname,
         )
-        namespace["_retrievability_info"] = retrievability_info
+        namespace["retrievability_info"] = retrievability_info
         namespace["_intercept_setattr"] = True
         namespace["_changes"] = namespace.get("_changes", {})
         # It's OK for a base class not to have an action function
@@ -631,7 +631,7 @@ class Action(
     # NOTE: The private attributes are not documented automatically. If you
     # want them to be documented, please modify the docstring above accordingly.
 
-    _retrievability_info: RetrievableActionInfo | NonRetrievableActionInfo
+    retrievability_info: RetrievableActionInfo | NonRetrievableActionInfo
     """Information about the retrievability of the action.
 
     If the action is retrievable:
@@ -998,7 +998,7 @@ class Action(
         skip_intercept_for = [
             "_intercept_setattr",
             "_changes",
-            "_retrievability_info",
+            "retrievability_info",
             "__orig_class__",
             "_action_function",
             "_function_info",
@@ -1006,10 +1006,10 @@ class Action(
         ]
         if self._intercept_setattr and name not in skip_intercept_for:
             if not is_json_serializable_value(value) and isinstance(
-                self._retrievability_info, RetrievableActionInfo
+                self.retrievability_info, RetrievableActionInfo
             ):
-                self._retrievability_info = (
-                    self._retrievability_info.change_to_non_retrievable(
+                self.retrievability_info = (
+                    self.retrievability_info.change_to_non_retrievable(
                         "changes_not_json_serializable"
                     )
                 )
@@ -1152,10 +1152,10 @@ class Action(
             if with_first_message
             else ""
         )
-        if isinstance(self._retrievability_info, NonRetrievableActionInfo):
-            msg += f"- {self._retrievability_info.origin_qualname} "
+        if isinstance(self.retrievability_info, NonRetrievableActionInfo):
+            msg += f"- {self.retrievability_info.origin_qualname} "
             msg += f"({self._to_ith(i)} in your list)\n"
-            match self._retrievability_info.reason_why_not_retrievable:
+            match self.retrievability_info.reason_why_not_retrievable:
                 case "within_locals":
                     msg += (
                         "  It is within the locals of a function. \n"
@@ -1192,8 +1192,8 @@ class Action(
 
         In general, there should be no surprises with this method. If you
         have established that the action is retrievable, (by asserting that
-        [`action._retrievability_info`
-        ][conatus.actions.action.Action._retrievability_info] is an instance of
+        [`action.retrievability_info`
+        ][conatus.actions.action.Action.retrievability_info] is an instance of
         [`RetrievableActionInfo`
         ][conatus.actions.retrievability.RetrievableActionInfo]),
         then you should be sure that this method will the instructions.
@@ -1207,7 +1207,7 @@ class Action(
         Raises:
             TypeError: If the changes are not JSON serializable.
         """
-        if isinstance(self._retrievability_info, RetrievableActionInfo):
+        if isinstance(self.retrievability_info, RetrievableActionInfo):
             try:
                 changes_json = json.dumps(self._changes)
             except TypeError as e:
@@ -1217,8 +1217,8 @@ class Action(
                     "This is a bug, please report it."
                 )
                 raise TypeError(msg) from e
-            return self._retrievability_info.get_retrievability_instructions(
-                changes_as_json=changes_json,
+            return self.retrievability_info.get_retrievability_instructions(
+                changes_as_json=changes_json if changes_json != "{}" else None,
             )
         return None
 
@@ -1612,7 +1612,7 @@ def action(  # noqa: C901
         instance._intercept_setattr = False
         super(TypedAction, instance).__init__()
         instance._action_function = func
-        instance._retrievability_info = ActionBlueprint.process_retrievability(
+        instance.retrievability_info = ActionBlueprint.process_retrievability(
             origin_type="decorator",
             origin_module=func.__module__,
             origin_qualname=func.__qualname__,
