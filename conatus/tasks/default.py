@@ -2,7 +2,6 @@
 # pyright: reportIncompatibleVariableOverride=false
 
 import sys
-from typing import cast
 
 from conatus.agents.base import (
     CompleteRunData,
@@ -36,11 +35,15 @@ class Task(BaseTask[R, Ps]):
         Returns:
             The result of the task.
         """
-        return cast("R", 1)
+        return self.agent.run(state=state, runtime=runtime)
 
 
 class StrictlyTypedTask(StrictlyTypedBaseTask[R, Ps]):
     """A strictly typed [`Task`][conatus.tasks.default.Task] implementation."""
+
+    agent_cls: type[DefaultAgent] = DefaultAgent
+
+    agent: DefaultAgent
 
     @override
     def _run(self, state: AgentState, runtime: AgentRuntime) -> CompleteRunData:
@@ -53,4 +56,4 @@ class StrictlyTypedTask(StrictlyTypedBaseTask[R, Ps]):
         Returns:
             The result of the task.
         """
-        return cast("R", 1)
+        return self.agent.run(state=state, runtime=runtime)
