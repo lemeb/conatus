@@ -359,16 +359,27 @@ class AgentRuntime(ArbitraryBaseModel):
     def __init__(
         self,
         *,
+        state: AgentState | None = None,
         starting_variables: list[ParamType]
         | dict[str, ParamType]
         | OrderedDict[str, AgentVariable]
-        | None,
+        | None = None,
         actions: list[Action],
         config: ConsolidatedTaskConfig,
     ) -> None:
-        """Initialize the AgentRuntime."""
+        """Initialize the AgentRuntime.
+
+        Args:
+            state: The state of the agent. If provided, the starting variables
+                will be ignored.
+            starting_variables: The starting variables. If provided, and the
+                state is not provided, the state will be created from these
+                variables.
+            actions: The actions.
+            config: The configuration of the run.
+        """
         actions_dict = {action.name: action for action in actions}
-        state = AgentState(
+        state = state or AgentState(
             starting_variables=starting_variables,
             config=config,
         )
