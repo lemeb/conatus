@@ -729,7 +729,7 @@ class BaseTask(ABC, Generic[R, Ps]):
 
     def _extract_singleton_inputs(
         self, *args: ParamType, **kwargs: ParamType
-    ) -> OrderedDict[str, ParamType]:
+    ) -> OrderedDict[str, AgentVariable]:
         """Extract the singleton inputs from the arguments passed Agent.run.
 
         See the documentation of [`Agent.extract_starting_variables`
@@ -747,6 +747,7 @@ class BaseTask(ABC, Generic[R, Ps]):
             WrongArgsToAgentRunError: If the arguments are not correct.
         """
         arg_key = next(iter(self.inputs.keys()))
+        dict_of_param_type: OrderedDict[str, ParamType]
         if (len(args) + len(kwargs)) > 1:
             msg = (
                 "You provided more than one input, but the agent "
@@ -754,8 +755,8 @@ class BaseTask(ABC, Generic[R, Ps]):
             )
             raise WrongArgsToAgentRunError(msg)
         if len(args) > 0:
-            return OrderedDict({arg_key: args[0]})
-        if len(kwargs) > 0:
+            dict_of_param_type = OrderedDict({arg_key: args[0]})
+        elif len(kwargs) > 0:
             if kwargs.keys() != self.inputs.keys():
                 msg = (
                     "Your agent expects one input, "
@@ -766,16 +767,29 @@ class BaseTask(ABC, Generic[R, Ps]):
                     " or just pass the input without the keyword."
                 )
                 raise WrongArgsToAgentRunError(msg)
-            return OrderedDict(kwargs)
-        msg = (
-            "You provided no inputs, but the agent expects one input. "
-            "Please provide the input."
+            dict_of_param_type = OrderedDict(kwargs)
+        else:
+            msg = (
+                "You provided no inputs, but the agent expects one input. "
+                "Please provide the input."
+            )
+            raise WrongArgsToAgentRunError(msg)
+
+        return OrderedDict(
+            {
+                k: AgentVariable(
+                    name=k,
+                    var=v,
+                    imported=True,
+                    max_var_repr_len=self.config.max_var_repr_len,
+                )
+                for k, v in dict_of_param_type.items()
+            }
         )
-        raise WrongArgsToAgentRunError(msg)
 
     def extract_starting_variables(
         self, *args: ParamType, **kwargs: ParamType
-    ) -> OrderedDict[str, ParamType]:
+    ) -> OrderedDict[str, AgentVariable]:
         """Extract the starting variables from the arguments passed Agent.run.
 
         We perform some checks to make sure that the arguments are correct:
@@ -816,6 +830,9 @@ class BaseTask(ABC, Generic[R, Ps]):
         Raises:
             WrongArgsToAgentRunError: If the arguments are not correct.
         """
+        # We use this variable in order to duplicate our code too much
+        dict_of_param_type: OrderedDict[str, ParamType]
+
         match self.inputs_form:
             case "none":
                 if len(args) > 0 or len(kwargs) > 0:
@@ -834,7 +851,9 @@ class BaseTask(ABC, Generic[R, Ps]):
                         "a list of inputs. Please provide the inputs as a list."
                     )
                     raise WrongArgsToAgentRunError(msg)
-                return OrderedDict(zip(self.inputs, args, strict=True))
+                dict_of_param_type = OrderedDict(
+                    zip(self.inputs, args, strict=True)
+                )
             case _:  # Meaning "dict"
                 if set(self.inputs.keys()) != set(kwargs.keys()):
                     msg = (
@@ -845,7 +864,19 @@ class BaseTask(ABC, Generic[R, Ps]):
                         f"Provided inputs: {list(kwargs.keys())}"
                     )
                     raise WrongArgsToAgentRunError(msg)
-                return OrderedDict(kwargs)
+                dict_of_param_type = OrderedDict(kwargs)
+
+        return OrderedDict(
+            {
+                k: AgentVariable(
+                    name=k,
+                    var=v,
+                    imported=True,
+                    max_var_repr_len=self.config.max_var_repr_len,
+                )
+                for k, v in dict_of_param_type.items()
+            }
+        )
 
 
 class StrictlyTypedBaseTask(BaseTask[R, Ps], ABC):

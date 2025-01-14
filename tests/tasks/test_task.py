@@ -13,7 +13,7 @@ from conatus.actions.preloaded.html_actions import (
 )
 from conatus.actions.preloaded.html_helpers import HTML
 from conatus.actions.starter_packs import browsing_actions
-from conatus.agents.base import DefaultAgent
+from conatus.agents.base import DefaultAgent, MockAgent
 from conatus.agents.state import AgentVariable
 from conatus.tasks.base import BaseTask, Ps, R, StrictlyTypedBaseTask
 from conatus.tasks.default import StrictlyTypedTask, Task
@@ -210,7 +210,9 @@ class StrictTask(BaseTask[R, Ps]):
     accepts_empty_actions_parameter: bool = False
 
     @override
-    def _run(self, *args: Ps.args, **kwargs: Ps.kwargs) -> None:  # type: ignore[override]
+    def _run(  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride]
+        self, *args: Ps.args, **kwargs: Ps.kwargs
+    ) -> None:
         pass  # pragma: no cover
 
 
@@ -474,7 +476,13 @@ def test_extract_starting_variable_singleton(
 ) -> None:
     assert task_with_singleton_inputs.extract_starting_variables(
         html_document
-    ) == OrderedDict({"html_0": html_document})
+    ) == OrderedDict(
+        {
+            "html_0": AgentVariable(
+                name="html_0", var=html_document, imported=True
+            )
+        }
+    )
 
 
 def test_extract_starting_variable_singleton_fails_with_no_input(
@@ -519,7 +527,13 @@ def test_extract_starting_variable_singleton_works_with_kwarg_with_right_name(
 ) -> None:
     assert task_with_singleton_inputs.extract_starting_variables(
         html_0=html_document
-    ) == OrderedDict({"html_0": html_document})
+    ) == OrderedDict(
+        {
+            "html_0": AgentVariable(
+                name="html_0", var=html_document, imported=True
+            )
+        }
+    )
 
 
 def test_extract_starting_variable_list(
@@ -528,7 +542,14 @@ def test_extract_starting_variable_list(
 ) -> None:
     assert task_with_list_inputs.extract_starting_variables(
         html_document, "hello"
-    ) == OrderedDict({"html_0": html_document, "str_0": "hello"})
+    ) == OrderedDict(
+        {
+            "html_0": AgentVariable(
+                name="html_0", var=html_document, imported=True
+            ),
+            "str_0": AgentVariable(name="str_0", var="hello", imported=True),
+        }
+    )
 
 
 def test_extract_starting_variable_list_fails_with_dict(
@@ -566,7 +587,16 @@ def test_extract_starting_variable_dict(
 ) -> None:
     assert task_with_dict_inputs.extract_starting_variables(
         html_doc=html_document, str_doc="hello"
-    ) == OrderedDict({"html_doc": html_document, "str_doc": "hello"})
+    ) == OrderedDict(
+        {
+            "html_doc": AgentVariable(
+                name="html_doc", var=html_document, imported=True
+            ),
+            "str_doc": AgentVariable(
+                name="str_doc", var="hello", imported=True
+            ),
+        }
+    )
 
 
 def test_task_with_predefined_singleton_inputs_fails_with_list(
@@ -580,3 +610,39 @@ def test_task_with_predefined_singleton_inputs_fails_with_list(
         _ = task_with_predefined_singleton_inputs.extract_starting_variables(
             html_doc=html_document, str_doc="hello"
         )
+
+
+def test_base_task_is_abstract() -> None:
+    with pytest.raises(
+        TypeError,
+        # The precise error message might vary from python version
+        # to python version, so the regex should be as general as possible
+        match=("Can't instantiate abstract class BaseTask"),
+    ):
+        _ = BaseTask(description="").run()  # type: ignore[abstract] # pyright: ignore[reportAbstractUsage, reportUnknownVariableType]
+
+
+def test_base_task_is_abstract_with_call_method() -> None:
+    with pytest.raises(
+        TypeError,
+        match=("Can't instantiate abstract class BaseTask"),
+    ):
+        _ = BaseTask(description="")()  # type: ignore[abstract] # pyright: ignore[reportAbstractUsage, reportUnknownVariableType]
+
+
+def test_default_task_can_be_init_with_mock_agent_and_run() -> None:
+    task = Task(
+        description="Give me the URL to the connecticut state legislature",
+        outputs=str,
+        agent=MockAgent,
+    )
+    assert task.run() == "1"
+
+
+def test_default_task_can_be_init_with_mock_agent_and_called() -> None:
+    task = Task(
+        description="Give me the URL to the connecticut state legislature",
+        outputs=str,
+        agent=MockAgent,
+    )
+    assert task() == "1"
