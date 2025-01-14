@@ -22,16 +22,13 @@ from conatus.actions.action import (
 from conatus.actions.preloaded.standard_actions import terminate
 from conatus.actions.starter_packs import ActionStarterPack
 from conatus.actions.utils.schema_extraction import extract_function_info
-from conatus.agents.base import (
-    BBaseAgent,
-    CompleteRunData,
-    RunData,
-)
+from conatus.agents.base import BBaseAgent
 from conatus.agents.runtime import AgentRuntime
 from conatus.agents.state import AgentState, AgentVariable
 from conatus.tasks._types import ExpectedInputForm, ExpectedOutputForm
 from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
 from conatus.tasks.definition import TaskDefinition
+from conatus.tasks.run import CompleteRunData, RunData
 from conatus.utils.errors import EmptyActionListError, WrongArgsToAgentRunError
 from conatus.utils.logger import logger
 

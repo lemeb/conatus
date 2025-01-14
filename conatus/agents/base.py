@@ -96,16 +96,12 @@ from collections import OrderedDict
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import (
-    Annotated,
     ClassVar,
     Generic,
-    Literal,
     TypeAlias,
     TypeVar,
     cast,
 )
-
-from pydantic.types import Discriminator
 
 from conatus._types import ParamType, TypeOfType
 from conatus.actions.action import Action, ActionBlueprint, action
@@ -124,11 +120,13 @@ from conatus.agents.state import AgentState, AgentVariable
 from conatus.agents.task import AgentTask
 from conatus.agents.types_ import ExpectedInputType, ExpectedOutputType
 from conatus.models.open_ai import OpenAIModel
+from conatus.recipes.recipe import Recipe
 from conatus.tasks.config import (
     ConsolidatedTaskConfig,
     TaskConfig,
 )
 from conatus.tasks.definition import TaskDefinition
+from conatus.tasks.run import CompleteRunData, RunData
 from conatus.utils.errors import (
     EmptyActionListError,
     WrongArgsToAgentRunError,
@@ -697,33 +695,6 @@ class BaseGenericAgent(BaseAgent, ABC, Generic[R]):
         return cast("R", super().last_run)
 
 
-AgentResult: TypeAlias = dict[str, ParamType] | tuple[ParamType] | ParamType
-
-
-@dataclass
-class IncompleteRunData:
-    """The data of a run."""
-
-    result: AgentResult | None
-    recipe: list[str] | None
-    complete: Literal[False] = False
-
-
-@dataclass
-class CompleteRunData:
-    """The data of a completed run."""
-
-    result: AgentResult
-    recipe: list[str]
-    complete: Literal[True] = True
-
-
-RunData = Annotated[
-    IncompleteRunData | CompleteRunData,
-    Discriminator("complete"),
-]
-
-
 def initialize_ai_interfaces_dictionary(
     default: dict[str, type[BaseAIInterface]] | None = None,
 ) -> dict[str, type[BaseAIInterface]]:
@@ -778,7 +749,11 @@ class MockAgent(BBaseAgent):
 
     @override
     def run(self, state: AgentState, runtime: AgentRuntime) -> CompleteRunData:
-        return CompleteRunData(result="1", recipe=[], complete=True)
+        return CompleteRunData(
+            result="1",
+            recipe=Recipe(instructions=[]),
+            complete=True,
+        )
 
 
 class DefaultAgent(BBaseAgent):
@@ -805,6 +780,10 @@ class DefaultAgent(BBaseAgent):
 
         planning_ai_interface.run()
         execution_ai_interface.run()
-        run_data = CompleteRunData(result=1, recipe=[], complete=True)
+        run_data = CompleteRunData(
+            result=1,
+            recipe=Recipe(instructions=[]),
+            complete=True,
+        )
         self.previous_runs.append(run_data)
         return run_data

@@ -4,12 +4,12 @@
 import sys
 
 from conatus.agents.base import (
-    CompleteRunData,
     DefaultAgent,
 )
 from conatus.agents.runtime import AgentRuntime
 from conatus.agents.state import AgentState
 from conatus.tasks.base import BaseTask, Ps, R, StrictlyTypedBaseTask
+from conatus.tasks.run import CompleteRunData
 
 if sys.version_info >= (3, 12):
     from typing import override
