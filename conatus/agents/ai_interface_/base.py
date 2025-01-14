@@ -1,6 +1,7 @@
 """Base class for AI interfaces."""
 
-from abc import ABC
+from abc import ABC, abstractmethod
+from typing import override
 
 from conatus.agents.models.base import BaseAIModel
 
@@ -13,3 +14,23 @@ class BaseAIInterface(ABC):
 
     model: BaseAIModel
     """The model to use for the AI interface."""
+
+    @abstractmethod
+    def run(self) -> None:
+        """Run the AI interface."""
+
+
+class PlanningAIInterface(BaseAIInterface):
+    """AI interface for planning."""
+
+    @override
+    def run(self) -> None:
+        """Run the AI interface."""
+
+
+class ExecutionAIInterface(BaseAIInterface):
+    """AI interface for execution."""
+
+    @override
+    def run(self) -> None:
+        """Run the AI interface."""

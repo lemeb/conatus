@@ -95,14 +95,26 @@ from abc import ABC, abstractmethod
 from collections import OrderedDict
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Annotated, Generic, Literal, TypeAlias, TypeVar, cast
+from typing import (
+    Annotated,
+    ClassVar,
+    Generic,
+    Literal,
+    TypeAlias,
+    TypeVar,
+    cast,
+)
 
 from pydantic.types import Discriminator
 
 from conatus._types import ParamType, TypeOfType
 from conatus.actions.action import Action, ActionBlueprint, action
 from conatus.actions.preloaded.standard_actions import terminate
-from conatus.agents.ai_interface_.base import BaseAIInterface
+from conatus.agents.ai_interface_.base import (
+    BaseAIInterface,
+    ExecutionAIInterface,
+    PlanningAIInterface,
+)
 from conatus.agents.runs.base import (
     BaseAgentRun,
     BaseGenericAgentRun,
@@ -772,6 +784,11 @@ class MockAgent(BBaseAgent):
 class DefaultAgent(BBaseAgent):
     """Default agent."""
 
+    ai_interfaces: ClassVar[dict[str, type[BaseAIInterface]]] = {  # type: ignore[misc] # pyright: ignore[reportIncompatibleVariableOverride]
+        "planning": PlanningAIInterface,
+        "execution": ExecutionAIInterface,
+    }
+
     @override
     def run(self, state: AgentState, runtime: AgentRuntime) -> CompleteRunData:
         """Run the agent.
@@ -783,6 +800,11 @@ class DefaultAgent(BBaseAgent):
         Returns:
             The data of the run.
         """
+        planning_ai_interface = self.ai_interfaces["planning"]()
+        execution_ai_interface = self.ai_interfaces["execution"]()
+
+        planning_ai_interface.run()
+        execution_ai_interface.run()
         run_data = CompleteRunData(result=1, recipe=[], complete=True)
         self.previous_runs.append(run_data)
         return run_data
