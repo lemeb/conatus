@@ -19,6 +19,7 @@ from conatus.actions.exceptions import (
     ActionParamValidationError,
     MultipleActionFunctionsError,
 )
+from conatus.actions.retrievability import RetrievabilityInstructions
 from tests.fixtures.raw_functions import (
     ActionTest3,
     action3_function_info,
@@ -529,3 +530,76 @@ def test_convert_to_action() -> None:
     assert Action.is_action(convert_to_action(callable_)) == "instance"
     assert Action.is_action(convert_to_action(class_)) == "instance"
     assert Action.is_action(convert_to_action(instance)) == "instance"
+
+
+def test_get_maybe_recipe_retrievability_instructions_with_wrong_fn() -> None:
+    """Test a non-recipe action is handled correctly."""
+
+    @action
+    def offending_action(x: int) -> int:  # pragma: no cover
+        return x
+
+    assert offending_action.retrievability_info.recipe_retrievable is False
+    assert (
+        offending_action.retrievability_info.reason_why_not_retrievable
+        == "within_locals"
+    )
+    assert (
+        offending_action.get_maybe_recipe_retrievability_instructions() is None
+    )
+
+
+@action
+def ok_action(x: int) -> int:  # pragma: no cover
+    return x
+
+
+def test_get_maybe_recipe_retrievability_instructions() -> None:
+    """Test a non-recipe action is handled correctly."""
+
+    assert ok_action.retrievability_info.recipe_retrievable is True
+    assert ok_action.retrievability_info.reason_why_not_retrievable is None
+    instructions = ok_action.get_maybe_recipe_retrievability_instructions()
+    assert instructions is not None
+    assert instructions == (
+        RetrievabilityInstructions(
+            imports=["tests", "action_core", "test_action"],
+            qualname="ok_action",
+            changes="{}",
+        )
+    )
+    assert instructions.to_python_lines() == (
+        "from tests.action_core.test_action import ok_action",
+        None,
+    )
+
+
+def test_get_maybe_recipe_retrievability_instructions_changes() -> None:
+    """Test a non-recipe action is handled correctly."""
+
+    new_action = Action.with_config(
+        desc="A new description, a new hope",
+    )(direct_execute=False)
+    instructions = new_action.get_maybe_recipe_retrievability_instructions()
+    assert instructions is not None
+    assert instructions.to_python_lines() == (
+        "from conatus.actions.action import Action",
+        'Action = Action.with_config(desc="A new description, a new hope")',
+    )
+
+
+def test_get_maybe_recipe_retrievability_instructions_chaos() -> None:
+    """Test a non-recipe action is handled correctly."""
+
+    assert ok_action.retrievability_info.recipe_retrievable is True
+    assert ok_action.retrievability_info.reason_why_not_retrievable is None
+    ok_action._changes = {"chaos_df": pd.DataFrame()}  # type: ignore[assignment]  # pyright: ignore[reportAttributeAccessIssue]
+    with pytest.raises(
+        TypeError,
+        match=(
+            "Even though the action is marked as retrievable, "
+            r"we were not able to serialize the changes. "
+            r"This is a bug, please report it."
+        ),
+    ):
+        _ = ok_action.get_maybe_recipe_retrievability_instructions()
