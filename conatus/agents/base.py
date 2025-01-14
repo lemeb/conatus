@@ -749,12 +749,12 @@ class BBaseAgent(ABC):
     previous_runs: list[RunData] = field(default_factory=list)
 
     @abstractmethod
-    def run(self, *args: ParamType, **kwargs: ParamType) -> RunData:
+    def run(self, state: AgentState, runtime: AgentRuntime) -> CompleteRunData:
         """Run the agent.
 
         Args:
-            *args: The arguments.
-            **kwargs: The keyword arguments.
+            state: The state of the agent.
+            runtime: The runtime of the agent.
 
         Returns:
             The data of the run.
@@ -765,12 +765,12 @@ class DefaultAgent(BBaseAgent):
     """Default agent."""
 
     @override
-    def run(self, *args: ParamType, **kwargs: ParamType) -> RunData:
+    def run(self, state: AgentState, runtime: AgentRuntime) -> CompleteRunData:
         """Run the agent.
 
         Args:
-            *args: The arguments.
-            **kwargs: The keyword arguments.
+            state: The state of the agent.
+            runtime: The runtime of the agent.
 
         Returns:
             The data of the run.

@@ -4,7 +4,12 @@
 import sys
 from typing import cast
 
-from conatus.agents.base import DefaultAgent
+from conatus.agents.base import (
+    CompleteRunData,
+    DefaultAgent,
+)
+from conatus.agents.runtime import AgentRuntime
+from conatus.agents.state import AgentState
 from conatus.tasks.base import BaseTask, Ps, R, StrictlyTypedBaseTask
 
 if sys.version_info >= (3, 12):
@@ -21,12 +26,12 @@ class Task(BaseTask[R, Ps]):
     agent: DefaultAgent
 
     @override
-    def run(self, *args: Ps.args, **kwargs: Ps.kwargs) -> R:
+    def _run(self, state: AgentState, runtime: AgentRuntime) -> CompleteRunData:
         """Run the task.
 
         Args:
-            *args: The arguments to pass to the task.
-            **kwargs: The keyword arguments to pass to the task.
+            state: The state of the agent.
+            runtime: The runtime of the agent.
 
         Returns:
             The result of the task.
@@ -38,8 +43,12 @@ class StrictlyTypedTask(StrictlyTypedBaseTask[R, Ps]):
     """A strictly typed [`Task`][conatus.tasks.default.Task] implementation."""
 
     @override
-    def run(self, *args: Ps.args, **kwargs: Ps.kwargs) -> R:
+    def _run(self, state: AgentState, runtime: AgentRuntime) -> CompleteRunData:
         """Run the task.
+
+        Args:
+            state: The state of the agent.
+            runtime: The runtime of the agent.
 
         Returns:
             The result of the task.

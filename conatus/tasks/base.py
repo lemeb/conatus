@@ -22,7 +22,11 @@ from conatus.actions.action import (
 from conatus.actions.preloaded.standard_actions import terminate
 from conatus.actions.starter_packs import ActionStarterPack
 from conatus.actions.utils.schema_extraction import extract_function_info
-from conatus.agents.base import BBaseAgent
+from conatus.agents.base import (
+    BBaseAgent,
+    CompleteRunData,
+)
+from conatus.agents.runtime import AgentRuntime
 from conatus.agents.state import AgentState, AgentVariable
 from conatus.tasks._types import ExpectedInputForm, ExpectedOutputForm
 from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
@@ -283,9 +287,16 @@ class BaseTask(ABC, Generic[R, Ps]):
     ##########################
 
     @abstractmethod
-    def _run(self, *args: Ps.args, **kwargs: Ps.kwargs) -> R:
-        """Run the task."""
-        raise NotImplementedError
+    def _run(self, state: AgentState, runtime: AgentRuntime) -> CompleteRunData:
+        """Run the task.
+
+        Args:
+            state: The state of the agent.
+            runtime: The runtime of the agent.
+
+        Returns:
+            The result of the task.
+        """
 
     def run(self, *args: Ps.args, **kwargs: Ps.kwargs) -> R:
         """Run the task.
@@ -304,11 +315,19 @@ class BaseTask(ABC, Generic[R, Ps]):
             if not self.task_info.inputs_are_predefined
             else self.task_info.predefined_inputs
         )
-        _ = AgentState(
+        state = AgentState(
             starting_variables=extracted_starting_variables,
             config=self.config,
         )
-        return self._run(*args, **kwargs)
+        runtime = AgentRuntime(
+            state=state,
+            actions=self.actions,
+            config=self.config,
+        )
+        run_data = self._run(state=state, runtime=runtime)
+        self.task_runs.append(run_data)
+        return cast("R", run_data.result)
+
 
     def __call__(self, *args: Ps.args, **kwargs: Ps.kwargs) -> R:
         """Run the task.
