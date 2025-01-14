@@ -150,7 +150,7 @@ class AssignmentInstruction(RecipeExpression):
                         for target in self.targets
                     ]
                 )
-                python_string += f"= {self.source.to_python_string()}"
+                python_string += f" = {self.source.to_python_string()}"
                 return python_string
 
 
