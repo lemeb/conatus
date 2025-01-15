@@ -10,7 +10,6 @@ from conatus.actions.action import (
     Action,
     TypedAction,
     action,
-    action_function,
     convert_to_action,
     typeify,
 )
@@ -33,7 +32,7 @@ class ActionTest0(Action):
 
     attr_0: str = "value at init"
 
-    @action_function
+    @Action.function
     def action_function_0(self, x: int, text_to_add: str) -> float:
         """Test action function #0
 
@@ -62,7 +61,7 @@ class ActionTest1(Action):
 
     counter: int = 0
 
-    @action_function()
+    @Action.function()
     def multiply_and_count(self, a: float, b: float) -> float:
         """Test action function that multiplies two numbers and tracks calls
 
@@ -83,7 +82,7 @@ class ActionTest2(TypedAction):  # type: ignore[type-arg] # pyright: ignore[repo
 
     attr_2: str = "value at init for test2"
 
-    @action_function
+    @Action.function
     def action_function_2(self, x: int, text_to_add: str) -> float:
         """Test action function #2
 
@@ -119,7 +118,7 @@ class ActionTest2Pandas(Action):
 
 
 def test_action_function_decorator() -> None:
-    """Test the `action_function` decorator"""
+    """Test the `Action.function` decorator"""
     action = ActionTest0(direct_execute=False)
     assert action.action_function_0(1, " test") == 1.0
     assert action.attr_0 == "value at init test"
@@ -147,7 +146,7 @@ def test_action_fn_decorator_properly_sets_name() -> None:
 
 
 def test_action_function_decorator_with_parentheses() -> None:
-    """Test the `action_function` decorator with parentheses"""
+    """Test the `Action.function` decorator with parentheses"""
     action = ActionTest1(direct_execute=False)
     a, b = 2.0, 3.0
     assert action.multiply_and_count(a, b) == a * b
@@ -179,7 +178,7 @@ def test_action_fn_decorator_with_parentheses_properly_sets_name() -> None:
 
 
 def test_typed_action_function_decorator() -> None:
-    """Test the `action_function` decorator for typed actions"""
+    """Test the `Action.function` decorator for typed actions"""
     action = ActionTest2(direct_execute=False)
     assert action.execute(1, "test") == 1.0
 
@@ -247,11 +246,11 @@ def test_two_action_functions() -> None:
         class TestAction4(Action):  # pyright: ignore[reportUnusedClass]
             """Offending action (two action functions)"""
 
-            @action_function
+            @Action.function
             def action_function_0(self) -> None:
                 """Test action function"""
 
-            @action_function()
+            @Action.function()
             def action_function_1(self) -> None:
                 """Test action function"""
 
@@ -268,7 +267,7 @@ def test_schema_extraction_with_desc_in_decorator() -> None:
 
         desc: str = "This is a test action"
 
-        @action_function()
+        @Action.function()
         def action_function_5(self, x: int, i: str) -> float:
             """Conflicting description that shouldn't be passed.
 
@@ -288,7 +287,7 @@ def test_schema_extraction_with_desc_in_docstring() -> None:
     class ActionTest6(Action):
         """Test action class #6"""
 
-        @action_function
+        @Action.function
         def action_function_6(self, x: float, i: str) -> int:
             """This is a test action.
 
@@ -307,7 +306,7 @@ def test_schema_extraction_with_desc_in_docstring() -> None:
 class NewAction2(TypedAction[[int], float]):
     """New action class."""
 
-    @action_function
+    @Action.function
     def my_new_action2(self, x: int) -> float:
         """My new action.
 
@@ -403,7 +402,7 @@ def test_action_with_tuple_arg_can_do_strict() -> None:
     class ActionWithTupleArg(Action):
         """Action with tuple argument."""
 
-        @action_function
+        @Action.function
         def action_with_tuple_arg(
             self, x: tuple[int, str]
         ) -> tuple[int, str]:  # pragma: no cover
@@ -425,7 +424,7 @@ def test_action_with_generic_list_no_strict() -> None:
     class ActionWithGenericList(Action):
         """Action with generic list."""
 
-        @action_function
+        @Action.function
         def action_with_generic_list(self, x: list) -> list[int]:  # type: ignore[type-arg] # pyright: ignore[reportMissingTypeArgument, reportUnknownParameterType] # pragma: no cover
             """Action with generic list.
 

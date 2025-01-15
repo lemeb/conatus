@@ -9,7 +9,6 @@ from conatus.actions.action import (
     Action,
     TypedAction,
     action,
-    action_function,
     typeify,
 )
 from tests.fixtures.raw_functions import (
@@ -31,7 +30,7 @@ def test_action_decorator_as_fn_with_action_fails() -> None:
     """Test the `action` decorator with an `action` function as argument."""
 
     class MyAction(Action):
-        @action_function
+        @Action.function
         def my_fn(self) -> None: ...  # pragma: no branch
 
     with pytest.raises(

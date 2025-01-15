@@ -7,13 +7,13 @@
 # If you create the following class:
 # ```python
 # class SomeAction(Action):
-#    @action_function
+#    @Action.function
 #    def some_action(self) -> None:
 #       pass
 # ```
 # The order of execution will be the following:
 # - for class creation:
-#    - @action_function (which triggers _action_function)
+#    - @Action.function (which triggers _action_function)
 #    - ActionBlueprint.__new__ (which triggers identify_action_function)
 # - for class instantiation:
 #   - Action.__new__:
@@ -106,8 +106,8 @@ R = TypeVar("R")
 def is_action_function(func: Callable[Ps, ParamType]) -> bool:
     """Internal function to check if a function is an action function.
 
-    To be used in conjunction with [`@action_function`](
-    ../api/action.md#conatus.actions.action.action_function) and
+    To be used in conjunction with [`@Action.function`](
+    ../api/action.md#conatus.actions.action.Action.function) and
     [`mark_action_function`][conatus.actions.action.mark_action_function]
 
     ```python
@@ -142,7 +142,7 @@ def mark_action_function(func: F) -> F:
 
     Can be used in conjunction with [`is_action_function`](
     ../api/action.md#conatus.actions.action.is_action_function) and
-    [`@action_function`][conatus.actions.action.action_function]
+    [`@Action.function`][conatus.actions.action.Action.function]
 
     ```python
     from conatus.actions.action import mark_action_function, is_action_function
@@ -167,62 +167,6 @@ def mark_action_function(func: F) -> F:
 # define just one method, no? And what about subclasses that define
 # one `execute` function?
 # CTUS-39
-
-
-@overload
-def action_function() -> Callable[[F], F]: ...
-
-
-@overload
-def action_function(func: None) -> Callable[[F], F]: ...
-
-
-@overload
-def action_function(func: F) -> F: ...
-
-
-def action_function(func: F | None = None) -> F | Callable[[F], F]:
-    """Decorator to specify an action function within an `Action` subclass.
-
-    This method is not meant to be called directly. This only adds a bit of
-    metadata to the function so that the class can later find it and properly
-    execute it.
-
-    ```python
-    from conatus.actions.action import Action, action_function
-
-    class MyAction(Action):
-
-        attr0 = 999
-
-        def useful_method(self, a: int) -> int:
-            return a + self.attr0
-
-        # Now we know this is the action function
-        @action_function
-        def my_action(self, a: int, b: int) -> int:
-            return self.useful_method(a) + b
-
-    MyAction(1, 2)  # This will work and return 1002
-    ```
-
-    One of the effects of this decorator is that it will essentially ensure
-    that the `self` argument is removed from the schema we build out of the
-    signature and docstring of the function. This is fine 99.9% of the
-    times, but if you have defined a static method whose first argument is
-    somehow named `self`, you are going to get unexpected behavior.
-
-    Args:
-        func: The function that the action will call.
-
-    Returns:
-        The same function that was passed as an argument.
-    """
-    # NOTE: If we end up allowing users to pass arguments to this decorator,
-    # we'll have to use a wrapper function here.
-    if func is None:
-        return mark_action_function
-    return mark_action_function(func)
 
 
 def _to_snake_case(name: str) -> str:
@@ -287,10 +231,10 @@ class ActionBlueprint(type):
         """Identify the action function in the class namespace.
 
         We use the `__is_action_function` attribute to identify the action
-        function. This attribute is added by the `@action_function` decorator.
+        function. This attribute is added by the `@Action.function` decorator.
 
         Unfortunately, there's no easy way to implement this logic in the
-        `@action_function` decorator, since we're dealing at this stage with
+        `@Action.function` decorator, since we're dealing at this stage with
         classes that haven't been fully created. So we have to wait until
         we are in the metaclass to do this check.
 
@@ -623,7 +567,7 @@ class Action(
     Attributes:
         _action_function: The function that the action will call. This
             function is created automatically if a method in a subclass
-            is marked with the `@action_function` decorator, or if an
+            is marked with the `@Action.function` decorator, or if an
             `Action` class is created through the `@action` decorator. This
             is a private attribute and should not be accessed directly.
     """
@@ -700,7 +644,7 @@ class Action(
 
         desc = "Old description"
 
-        @action_function
+        @Action.function
         def my_action(self, a: int, b: int) -> int:
             return a + b
 
@@ -789,8 +733,12 @@ class Action(
     of the conversation.
     """
 
-    # TODO(lemeb): Deprecate @action_function in favor of Action.function
-    # CTUS-48
+    # TODO(lemeb): We might be able to ditch this decorator of either:
+    # * Say that `def run()` is the only way to define an action function
+    # * Do `@Action.entrypoint` instead
+    # * Auto-detect the action function if it's the only method in the class
+    # CTUS-58
+
     @overload
     @classmethod
     def function(cls) -> Callable[[F], F]: ...
@@ -807,8 +755,38 @@ class Action(
     def function(cls, func: F | None = None) -> F | Callable[[F], F]:
         """Decorator to specify an action function within an `Action` subclass.
 
-        This is a shortcut to [`action_function`
-        ][conatus.actions.action.action_function].
+        This method is not meant to be called directly. This only adds a bit of
+        metadata to the function so that the class can later find it and
+        properly execute it.
+
+        ```python
+        from conatus.actions.action import Action
+
+        class MyAction(Action):
+
+            attr0 = 999
+
+            def useful_method(self, a: int) -> int:
+                return a + self.attr0
+
+            # Now we know this is the action function
+            @Action.function
+            def my_action(self, a: int, b: int) -> int:
+                return self.useful_method(a) + b
+
+        MyAction(1, 2)  # This will work and return 1002
+        ```
+
+        !!! note "Sync functions only"
+
+            This decorator is meant to be used only with sync functions. We'll
+            support async functions in the future.
+
+        One of the effects of this decorator is that it will essentially ensure
+        that the self argument is removed from the schema we build out of the
+        signature and docstring of the function. This is fine 99.9% of the
+        times, but if you have defined a static method whose first argument is
+        somehow named self, you are going to get unexpected behavior.
 
         Args:
             func: The function that the action will call.
@@ -816,6 +794,8 @@ class Action(
         Returns:
             The same function that was passed as an argument.
         """
+        # NOTE: If we end up allowing users to pass arguments to this decorator,
+        # we'll have to use a wrapper function here.
         if func is None:
             return mark_action_function
         return mark_action_function(func)
@@ -1024,11 +1004,11 @@ class Action(
         afterwards. This is also a way to make type checkers happy.
 
         ```python
-        from conatus.actions.action import Action, action_function
+        from conatus.actions.action import Action
 
         class MyAction(Action):
 
-            @action_function
+            @Action.function
             def my_action(self, a: int, b: int) -> int:
                 return a + b
 
@@ -1376,7 +1356,7 @@ class TypedAction(Action, Generic[Ps, R]):
 
         class MyTypedAction(TypedAction[Concatenate[int, int], int]):
 
-            @action_function
+            @Action.function
             def my_action(self, a: int, b: int) -> int:
                 return a + b
 
@@ -1767,14 +1747,14 @@ def typeify(
 
     ```python
     from conatus.actions.action import (
-        typeify, Action, action_function, TypedAction
+        typeify, Action, TypedAction
     )
     from typing import Concatenate
 
     # The emojis indicate whether the type checkers recognize the right types
 
     class MyAction(Action):
-        @action_function
+        @Action.function
         def my_action(self, a: int, b: int) -> int:
             return a + b
 
@@ -1782,7 +1762,7 @@ def typeify(
     typeified = typeify(MyAction.my_action)(1, 2) # Pyright: ✅, mypy: ✅
 
     class MyTypedAction(TypedAction[[int,int], int]):
-        @action_function
+        @Action.function
         def now_typed(self, a: int, b: int) -> int:
             return a + b
 

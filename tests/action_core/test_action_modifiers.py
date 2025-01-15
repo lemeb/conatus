@@ -4,7 +4,6 @@ from conatus.actions.action import (
     Action,
     TypedAction,
     WithConfigDescriptor,
-    action_function,
 )
 
 
@@ -14,7 +13,7 @@ class ConfigTestAction(Action):
     desc: str = "Original description"
     custom_attr: str = "Original value"
 
-    @action_function
+    @Action.function
     def test_action(self, x: int) -> int:
         """Test action that returns the input.
 
@@ -30,7 +29,7 @@ class ConfigTestTypedAction(TypedAction[[int], int]):
     desc: str = "Original typed description"
     custom_attr: str = "Original typed value"
 
-    @action_function
+    @Action.function
     def test_typed_action(self, x: int) -> int:
         """Test action that returns the input.
 

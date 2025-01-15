@@ -31,7 +31,7 @@ import pandas as pd
 from pandas import DataFrame
 from pydantic import BaseModel, Field, PositiveInt, SkipValidation, constr
 
-from conatus.actions.action import Action, action_function
+from conatus.actions.action import Action
 from conatus.actions.utils.function_info_types import (
     FunctionInfo,
     FunctionInfoFromDocstring,
@@ -2067,7 +2067,7 @@ class ActionTest3(Action):
 
     logs: list[tuple[str, int]]
 
-    @action_function
+    @Action.function
     def add_record_and_return_average(self, record: tuple[str, int]) -> float:
         """Test action function that adds a record and returns the average.
 

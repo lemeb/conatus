@@ -48,9 +48,6 @@ class MyAction(Action):
         if self.check_state_exists():
             return self.state
         return "State not found"
-
-# Alternative: from conatus import action_function
-# and use @action_function instead of @Action.function
 ```
 
 We see here that the user can define multiple methods within the class. How do

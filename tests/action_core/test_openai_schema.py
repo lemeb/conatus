@@ -4,7 +4,7 @@ from collections.abc import Callable
 
 import pytest
 
-from conatus.actions.action import Action, action, action_function
+from conatus.actions.action import Action, action
 from conatus.actions.exceptions import OpenAIStrictCastError
 from conatus.actions.json_schema import generate_openai_json_schema
 from conatus.actions.utils.schema_extraction import (
@@ -81,7 +81,7 @@ def test_openai_schema_fails_with_simple_func_and_no_vars() -> None:
     class ActionWithGenericList(Action):
         """Action with generic list."""
 
-        @action_function
+        @Action.function
         def action_with_generic_list(self, x: list) -> list[int]:  # type: ignore[type-arg] # pyright: ignore[reportMissingTypeArgument, reportUnknownParameterType] # pragma: no cover
             """Action with generic list.
 

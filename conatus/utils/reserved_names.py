@@ -215,9 +215,7 @@ CONATUS_RESERVED_NAMES: set[str] = {
     # Keyword argument for Agent.run
     "write",
     # Standard action functions
-    "Action.action_function",
     "Action.function",
-    "TypedAction.action_function",
     "TypedAction.function",
 }
 

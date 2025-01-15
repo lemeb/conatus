@@ -17,7 +17,7 @@
    - `__call__` vs `execute`
    - passthrough mode
 3. Advanced: Writing an `Action` that communicates with the LLM (and
-   `@action_function`)
+   `@Action.function`)
    - Only one act func per class
    - `typeify`
 4. `Action` Schema, JSON Schema, and LLM Schema
