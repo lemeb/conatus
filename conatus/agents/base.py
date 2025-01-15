@@ -204,6 +204,7 @@ class BaseAgent(ABC):
                 maybe_action, Action
             )
             if (not is_action_instance) and (not is_action_subclass):
+                maybe_action = cast("Callable[..., ParamType]", maybe_action)
                 new_action = action(maybe_action)
             elif is_action_subclass:
                 maybe_action = cast("ActionBlueprint", maybe_action)
