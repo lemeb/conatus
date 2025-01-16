@@ -4,7 +4,8 @@ import sys
 from typing import cast
 
 from conatus._types import FunctionType
-from conatus.actions.action import Action, ActionBlueprint, convert_to_action
+from conatus.actions.action import Action, ActionBlueprint
+from conatus.actions.decorators import convert_to_action
 from conatus.actions.preloaded.browsing import (
     browser_close,
     browser_goto,

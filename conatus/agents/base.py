@@ -104,7 +104,8 @@ from typing import (
 )
 
 from conatus._types import ParamType, TypeOfType
-from conatus.actions.action import Action, ActionBlueprint, action
+from conatus.actions.action import Action, ActionBlueprint
+from conatus.actions.decorators import action
 from conatus.actions.preloaded.standard_actions import terminate
 from conatus.agents.ai_interfaces.base import (
     BaseAIInterface,

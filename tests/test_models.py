@@ -10,7 +10,7 @@ import pytest
 from openai import NOT_GIVEN, AsyncOpenAI
 
 from conatus._types import NotGiven
-from conatus.actions.action import action
+from conatus.actions.decorators import action
 from conatus.models.messages import (
     AIPrompt,
     AIResponse,

@@ -2,7 +2,7 @@
 
 import pytest
 
-from conatus.actions.action import action
+from conatus.actions.decorators import action
 from conatus.actions.preloaded.browsing import (
     browser_start,
     browser_start_visible,

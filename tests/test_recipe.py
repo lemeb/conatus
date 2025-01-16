@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from conatus.actions.action import action
+from conatus.actions.decorators import action
 from conatus.recipes.instruction import (
     ActionCall,
     AssignmentInstruction,

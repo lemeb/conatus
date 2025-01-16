@@ -4,7 +4,8 @@ If you modify this file, please make sure to import from the lowest level
 module possible. This is to avoid circular imports. Thanks.
 """
 
-from conatus.actions.action import Action, action
+from conatus.actions.action import Action
+from conatus.actions.decorators import action
 from conatus.actions.starter_packs import (
     browsing_actions,
     visible_browsing_actions,

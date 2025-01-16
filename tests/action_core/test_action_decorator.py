@@ -5,12 +5,8 @@ from dataclasses import dataclass
 
 import pytest
 
-from conatus.actions.action import (
-    Action,
-    TypedAction,
-    action,
-    typeify,
-)
+from conatus.actions.action import Action, TypedAction
+from conatus.actions.decorators import action, typeify
 from tests.fixtures.raw_functions import (
     empty_fn,
 )

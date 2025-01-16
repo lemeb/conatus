@@ -14,11 +14,8 @@ from typing import (
 )
 
 from conatus._types import FunctionType, ParamType, TypeOfType
-from conatus.actions.action import (
-    Action,
-    ActionBlueprint,
-    convert_to_action,
-)
+from conatus.actions.action import Action, ActionBlueprint
+from conatus.actions.decorators import convert_to_action
 from conatus.actions.preloaded.standard_actions import terminate
 from conatus.actions.starter_packs import ActionStarterPack
 from conatus.actions.utils.schema_extraction import extract_function_info

@@ -10,8 +10,8 @@ from typing import TYPE_CHECKING, Any, cast
 
 import pytest
 
-from conatus import action
 from conatus._types import ParamType
+from conatus.actions.decorators import action
 from conatus.actions.utils.docstring import info_from_docstring
 from conatus.actions.utils.function_info_types import (
     FunctionInfo,

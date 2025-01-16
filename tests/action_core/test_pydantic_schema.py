@@ -2,7 +2,7 @@
 
 import pytest
 
-from conatus import action
+from conatus.actions.decorators import action
 from conatus.actions.utils.schema_extraction import (
     generate_pydantic_json_schema_model,
 )

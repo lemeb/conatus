@@ -3,8 +3,8 @@
 from collections import OrderedDict
 
 from conatus._types import ParamType, TypeOfType
-from conatus.actions import Action
-from conatus.actions.action import (
+from conatus.actions.action import Action
+from conatus.actions.decorators import (
     _privileged_action,  # pyright: ignore[reportPrivateUsage]
     termination_action,
 )

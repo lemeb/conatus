@@ -8,9 +8,8 @@ from typing import overload
 import pandas as pd
 import pytest
 
-from conatus.actions.action import (
-    Action,
-    TypedAction,
+from conatus.actions.action import Action, TypedAction
+from conatus.actions.decorators import (
     action,
     convert_to_action,
     typeify,
