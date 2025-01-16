@@ -2,6 +2,8 @@
 # pyright: reportPrivateUsage=false
 
 import logging
+from collections.abc import Awaitable
+from typing import overload
 
 import pandas as pd
 import pytest
@@ -26,6 +28,42 @@ from tests.fixtures.raw_functions import (
 )
 
 logger = logging.getLogger("conatus")
+
+
+@pytest.mark.asyncio
+async def test_async_action() -> None:
+    @action
+    async def async_action(x: int) -> int:
+        return x
+
+    x = 10
+
+    assert await async_action(x) == x
+
+    @action
+    def sync_action_2(x: int) -> int:
+        return x
+
+    assert sync_action_2(x) == x
+
+
+@pytest.mark.asyncio
+async def test_async_action_as_class() -> None:
+    class AsyncAction(TypedAction[[int], Awaitable[int]]):
+        @overload
+        async def async_action(self, x: int) -> int: ...
+
+        @overload
+        async def async_action(self, x: int, y: int) -> int: ...
+
+        async def async_action(self, x: int, y: int = 0) -> int:
+            return x + y
+
+    instance = AsyncAction(direct_execute=False)
+
+    x = 10
+    coro = instance(x)
+    assert await coro == x
 
 
 class ActionTest0(Action):
