@@ -206,6 +206,53 @@ PYTHON_BUILTIN_NAMES: set[str] = {
 }
 
 CONATUS_RESERVED_NAMES: set[str] = {
+    # Reserved names for actions attributes
+    # So that action attributes are not accidentally overwritten
+    # Some names are not actually currently implemented, but are
+    # reserved for future use
+    "_action_function",
+    "_changes",
+    "_execute",
+    "_function_info",
+    "_intercept_setattr",
+    "_pydantic_models",
+    "_run",
+    "_to_ith",
+    "action_function",
+    "always_available",
+    "check_params",
+    "desc",
+    "discriminator_keys",
+    "execute",
+    "function",
+    "function_info",
+    "get_maybe_recipe_retrievability_instructions",
+    "get_maybe_recipe_retrievability_warnings",
+    "get_openai_schema",
+    "is_action",
+    "is_termination_action",
+    "json_schema_pydantic_model",
+    "name",
+    "openai_schema",
+    "override_type_hint_for_llm",
+    "pretty_function_info",
+    "pydantic_models",
+    "retrievability_info",
+    "run",
+    "strict_mode",
+    "with_config",
+    # No reserved dunder names
+    "__init__",
+    "__call__",
+    "__new__",
+    "__repr__",
+    "__str__",
+    "__eq__",
+    "__ne__",
+    "__lt__",
+    "__le__",
+    "__gt__",
+    "__ge__",
     # Printing and logging actions
     "print_to_console",
     "limited_print",
