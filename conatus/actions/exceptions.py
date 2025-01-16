@@ -1,5 +1,9 @@
 """Exceptions related to `Action`s."""
 
+from collections.abc import Callable
+
+from conatus._types import ParamType
+
 
 class ActionFunctionNotFoundError(Exception):
     """Error raised when no action function was found in a class."""
@@ -10,21 +14,65 @@ class ActionFunctionNotFoundError(Exception):
         Args:
             class_name: Name of the class where no action function was found.
         """
-        super().__init__(f"No action function found in class {class_name}")
+        super().__init__(
+            f"No action function found in class {class_name}. \n"
+            "Please define an action function, which you can do by defining "
+            "a method within the class. \n"
+            "If you have multiple methods, you need to use the "
+            "`@Action.function` decorator to define the action function."
+        )
 
 
 class MultipleActionFunctionsError(Exception):
     """Error raised when multiple action functions were found in a class."""
 
-    def __init__(self, class_name: str) -> None:
+    def __init__(
+        self, class_name: str, action_functions: list[Callable[..., ParamType]]
+    ) -> None:
         """Initialize the exception.
 
         Args:
             class_name: Name of the class where multiple action functions
                 were found.
+            action_functions: List of action functions found in the class.
         """
         super().__init__(
-            f"Multiple action functions found in class {class_name}"
+            f"Multiple action functions found in class {class_name}: \n"
+            f"{
+                '\n'.join(
+                    f'{func.__name__}: {func.__doc__}'
+                    for func in action_functions
+                )
+            }"
+            "\n\n"
+            "Please define only one action function per class."
+        )
+
+
+class ActionFunctionInferenceFoundMultipleFunctionsError(Exception):
+    """Error raised when too many functions are found in an Action class."""
+
+    def __init__(
+        self, class_name: str, all_functions: list[Callable[..., ParamType]]
+    ) -> None:
+        """Initialize the exception.
+
+        Args:
+            class_name: Name of the class where multiple action functions
+                were found.
+            all_functions: List of all functions found in the class.
+        """
+        super().__init__(
+            f"We tried to infer the action function for the class {class_name} "
+            f"but found multiple functions: \n"
+            f"{
+                '\n'.join(
+                    f'{func.__name__}: {func.__doc__}' for func in all_functions
+                )
+            }"
+            "\n\n"
+            "Please use the `@Action.function` decorator to define the action "
+            "function."
         )
 
 

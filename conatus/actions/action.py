@@ -48,6 +48,7 @@ from pydantic._internal._model_construction import ModelMetaclass
 
 from conatus._types import FunctionType, ParamType, TypeOfType
 from conatus.actions.exceptions import (
+    ActionFunctionInferenceFoundMultipleFunctionsError,
     ActionFunctionNotFoundError,
     ActionParamValidationError,
     MultipleActionFunctionsError,
@@ -163,12 +164,6 @@ def mark_action_function(func: F) -> F:
     return func
 
 
-# TODO(lemeb): I think we can probably say OK for Action subclasses that
-# define just one method, no? And what about subclasses that define
-# one `execute` function?
-# CTUS-39
-
-
 def _to_snake_case(name: str) -> str:
     """Convert a camel case string to snake case.
 
@@ -230,6 +225,13 @@ class ActionBlueprint(type):
     ) -> Callable[Ps, ParamType]:
         """Identify the action function in the class namespace.
 
+        The rules are the following:
+        1. If there's only one executable method defined, it's the action
+           function.
+        2. Otherwise, it there's one function marked as an action function,
+           it's the action function.
+        3. Otherwise, raise an error.
+
         We use the `__is_action_function` attribute to identify the action
         function. This attribute is added by the `@Action.function` decorator.
 
@@ -250,21 +252,41 @@ class ActionBlueprint(type):
                 class namespace.
             MultipleActionFunctionsError: If multiple action functions were
                 found in the class namespace.
+            ActionFunctionInferenceFoundMultipleFunctionsError: If multiple
+                functions were found in the class namespace, and none of them
+                are marked as an action function.
         """
-        executable: Callable[Ps, ParamType] | None = None
+        action_functions: list[Callable[Ps, ParamType]] = []
+        all_functions: list[Callable[Ps, ParamType]] = []
 
         for value in namespace.values():
             if isinstance(value, Callable):  # type: ignore[arg-type]
                 cast_value = cast("Callable[Ps, ParamType]", value)
                 if is_action_function(cast_value):
-                    if executable is not None:
-                        raise MultipleActionFunctionsError(name)
-                    executable = cast_value
+                    action_functions.append(cast_value)
+                all_functions.append(cast_value)
 
-        if executable is None:
-            raise ActionFunctionNotFoundError(name)
+        len_action_functions = len(action_functions)
+        len_all_functions = len(all_functions)
 
-        return executable
+        # First, only deal with action functions
+        # If there's only one action function, return it
+        if len_action_functions == 1:
+            return action_functions[0]
+        # If there's more than one action function, raise an error
+        if len_action_functions > 1:
+            raise MultipleActionFunctionsError(name, action_functions)
+
+        # If there's only one function, return it
+        if len_all_functions == 1:
+            return all_functions[0]
+        # If there's more than one function, raise an error
+        if len_all_functions > 1:
+            raise ActionFunctionInferenceFoundMultipleFunctionsError(
+                name, all_functions
+            )
+
+        raise ActionFunctionNotFoundError(name)
 
     @staticmethod
     def process_retrievability(

@@ -14,6 +14,7 @@ from conatus.actions.action import (
     typeify,
 )
 from conatus.actions.exceptions import (
+    ActionFunctionInferenceFoundMultipleFunctionsError,
     ActionFunctionNotFoundError,
     ActionParamValidationError,
     MultipleActionFunctionsError,
@@ -602,3 +603,35 @@ def test_get_maybe_recipe_retrievability_instructions_chaos() -> None:
         ),
     ):
         _ = ok_action.get_maybe_recipe_retrievability_instructions()
+
+
+def test_action_function_inference_found_multiple_functions() -> None:
+    with pytest.raises(
+        ActionFunctionInferenceFoundMultipleFunctionsError,
+        match="We tried to infer the action function for the class",
+    ):
+
+        class ActionTestNoActionFunctionDecorator(Action):  # pyright: ignore[reportUnusedClass]
+            """Test action class #3"""
+
+            def action_function_3(self, x: int) -> int:
+                """Test action function #3"""
+                return x
+
+            def action_function_4(self, x: int) -> int:
+                """Test action function #4"""
+                return x
+
+
+def test_action_function_inference() -> None:
+    class ActionTestNoActionFunctionDecorator(Action):
+        """Test action class #3"""
+
+        def action_function_10(self, x: int) -> int:
+            """Test action function #3"""
+            return x
+
+    assert (
+        ActionTestNoActionFunctionDecorator._action_function
+        == ActionTestNoActionFunctionDecorator.action_function_10
+    )
