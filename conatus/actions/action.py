@@ -978,6 +978,27 @@ class Action(
         This is a convenience method that allows you to call the action
         function directly on the instance of the `Action` class.
 
+        This method does not check whether the underlying action function is
+        async or not; you have to deal with that yourself.
+
+        ```python
+        from conatus.actions.action import action
+
+        @action
+        async def async_action(x: int) -> int:
+            return x
+
+        x = 10
+
+        assert await async_action(x) == x
+
+        @action
+        def sync_action_2(x: int) -> int:
+            return x
+
+        assert sync_action_2(x) == x
+        ```
+
         Args:
             *args: Positional arguments passed to the action function.
             **kwargs: Keyword arguments passed to the action function.
