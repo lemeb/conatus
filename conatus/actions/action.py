@@ -858,7 +858,7 @@ class Action(
         ]
         return validate_params(params, args, kwargs)
 
-    def _action_function_wrapper(
+    def _execute(
         self,
         *args: ParamType,
         **kwargs: ParamType,
@@ -947,7 +947,7 @@ class Action(
         instance = super().__new__(cls)
         instance.__init__(*args, **kwargs)  # type: ignore[misc]
         if direct_execute:
-            return cls._action_function_wrapper(instance, *args, **kwargs)
+            return cls._execute(instance, *args, **kwargs)
         return cast("Action", instance)
 
     def __call__(self, *args: ParamType, **kwargs: ParamType) -> ParamType:
@@ -963,7 +963,7 @@ class Action(
         Returns:
             The result of the action function.
         """
-        return type(self)._action_function_wrapper(self, *args, **kwargs)
+        return type(self)._execute(self, *args, **kwargs)
 
     @override
     def __setattr__(self, name: str, value: ParamType) -> None:
@@ -1027,7 +1027,7 @@ class Action(
         Returns:
             The result of the action function.
         """
-        return self._action_function_wrapper(*args, **kwargs)
+        return self._execute(*args, **kwargs)
 
     @property
     def name(self) -> str:
@@ -1240,7 +1240,7 @@ class TypedAction(Action, Generic[Ps, R]):
     strict_mode: bool
 
     @override
-    def _action_function_wrapper(  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride]
+    def _execute(  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride]
         self, *args: Ps.args, **kwargs: Ps.kwargs
     ) -> R:
         """Wrapper for the action function.
@@ -1268,8 +1268,7 @@ class TypedAction(Action, Generic[Ps, R]):
             msg += f"\n- Input arguments: {input_args_for_pydantic}"
             msg += f"\n- Errors: {e.errors()}"
             raise ActionParamValidationError(msg) from e
-        res = self._action_function(*args, **kwargs)
-        return res  # noqa: RET504
+        return self._action_function(*args, **kwargs)
 
     @overload
     def __new__(
@@ -1312,7 +1311,7 @@ class TypedAction(Action, Generic[Ps, R]):
         instance = super(Action, cls).__new__(cls)
         instance.__init__()  # type: ignore[misc]
         if kwargs.pop("direct_execute", True):
-            return instance._action_function_wrapper(
+            return instance._execute(
                 *args,  # type: ignore[arg-type]
                 **kwargs,  # type: ignore[arg-type]
             )  # pyright: ignore[reportCallIssue]
@@ -1332,7 +1331,7 @@ class TypedAction(Action, Generic[Ps, R]):
         Returns:
             The result of the action function.
         """
-        return self._action_function_wrapper(*args, **kwargs)
+        return self._execute(*args, **kwargs)
 
     # TODO(lemeb): A quirk of the current implementation (this goes also with
     # the normal `Action` class) is that when you execute the action function
@@ -1376,7 +1375,7 @@ class TypedAction(Action, Generic[Ps, R]):
         Returns:
             The result of the action function.
         """
-        return self._action_function_wrapper(*args, **kwargs)
+        return self._execute(*args, **kwargs)
 
 
 class UntypedAction(
