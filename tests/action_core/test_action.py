@@ -1,6 +1,7 @@
 """Tests the `Action` class."""
 # pyright: reportPrivateUsage=false
 
+import asyncio
 import logging
 from collections.abc import Awaitable
 from typing import overload
@@ -33,6 +34,7 @@ logger = logging.getLogger("conatus")
 async def test_async_action() -> None:
     @action
     async def async_action(x: int) -> int:
+        await asyncio.sleep(0.0001)
         return x
 
     x = 10
@@ -49,6 +51,8 @@ async def test_async_action() -> None:
 @pytest.mark.asyncio
 async def test_async_action_as_class() -> None:
     class AsyncAction(TypedAction[[int], Awaitable[int]]):
+        sleep_time: float = 0.0001
+
         @overload
         async def async_action(self, x: int) -> int: ...
 
@@ -56,6 +60,7 @@ async def test_async_action_as_class() -> None:
         async def async_action(self, x: int, y: int) -> int: ...
 
         async def async_action(self, x: int, y: int = 0) -> int:
+            await asyncio.sleep(self.sleep_time)
             return x + y
 
     instance = AsyncAction(direct_execute=False)
@@ -652,20 +657,44 @@ def test_action_function_inference_found_multiple_functions() -> None:
             """Test action class #3"""
 
             def action_function_3(self, x: int) -> int:
-                """Test action function #3"""
+                """Test action function #3
+
+                Args:
+                    x: An integer
+
+                Returns:
+                    The same integer
+                """
+                _ = self
                 return x
 
             def action_function_4(self, x: int) -> int:
-                """Test action function #4"""
+                """Test action function #4
+
+                Args:
+                    x: An integer
+
+                Returns:
+                    The same integer
+                """
+                _ = self
                 return x
 
 
 def test_action_function_inference() -> None:
     class ActionTestNoActionFunctionDecorator(Action):
-        """Test action class #3"""
+        """Test action class with no action function decorator."""
 
         def action_function_10(self, x: int) -> int:
-            """Test action function #3"""
+            """Test action function #10
+
+            Args:
+                x: An integer
+
+            Returns:
+                The same integer
+            """
+            _ = self
             return x
 
     assert (
