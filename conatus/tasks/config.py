@@ -171,7 +171,7 @@ class ConsolidatedTaskConfig:
 
     class MyClass:
         # Imagine you want to add the default value for the preferred_model
-        # attribute, but only set it if the user (or a class up the hierarachy)
+        # attribute, but only set it if the user (or a class up the hierarchy)
         # hasn't provided a value.
         preferred_model: str = "openai:gpt-4o"
 

@@ -708,7 +708,7 @@ def initialize_ai_interfaces_dictionary(
 
     Feel free to use this function in your own classes; that way, you ensure
     that the `ai_interfaces` attribute of your class is always a dictionary,
-    and that the underlying dictionary is not shared accross instances of
+    and that the underlying dictionary is not shared across instances of
     the same class.
 
     XXXX Example

@@ -66,8 +66,8 @@ async def test_async_action_as_class() -> None:
     instance = AsyncAction(direct_execute=False)
 
     x = 10
-    coro = instance(x)
-    assert await coro == x
+    coroutine = instance(x)
+    assert await coroutine == x
 
 
 class ActionTest0(Action):

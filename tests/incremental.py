@@ -137,11 +137,11 @@ if __name__ == "__main__":
     print(len(data.measured_contexts()))
 
     with cov.collect():
-        retcode = pytest.main(test_pytest_format_list)
+        return_code = pytest.main(test_pytest_format_list)
 
-    if retcode != 0:
+    if return_code != 0:
         print("Tests failed, not saving coverage data")
-        sys.exit(retcode)
+        sys.exit(return_code)
 
     print("Purging coverage data for files that are not staged")
     # Purge coverage data for files that are not staged
@@ -153,14 +153,14 @@ if __name__ == "__main__":
     cov.combine()
 
     print("Generating coverage report")
-    retcode = subprocess.run(
+    return_code = subprocess.run(
         ["uv", "run", "coverage", "html", "--show-contexts"],
         capture_output=True,
         check=True,
     ).returncode
 
-    if retcode != 0:
+    if return_code != 0:
         print("Failed to generate coverage report")
-        sys.exit(retcode)
+        sys.exit(return_code)
 
     print("Opening coverage report")

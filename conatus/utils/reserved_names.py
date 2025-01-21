@@ -241,7 +241,7 @@ CONATUS_RESERVED_NAMES: set[str] = {
     "run",
     "strict_mode",
     "with_config",
-    # No reserved dunder names
+    # No reserved double underscore names
     "__init__",
     "__call__",
     "__new__",

@@ -324,7 +324,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         return run_data  # noqa: RET504
 
     ############################################################
-    # OVERRIDEABLE METHODS
+    # OVERRIDE-ABLE METHODS
     ############################################################
 
     def run(self, *args: Ps.args, **kwargs: Ps.kwargs) -> R:

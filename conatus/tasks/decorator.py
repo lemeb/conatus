@@ -30,7 +30,7 @@ RawAction: TypeAlias = (
 # * on class / instance methods, you cannot mix-and-match generics. In other
 #   words, the only thing allowed as a return type is not Self[R, Ps], but
 #   rather just Self.
-# * the classmethods don't seem to be valid constructors (even though they
+# * the class methods don't seem to be valid constructors (even though they
 #   return new instances.) This means that type checkers don't want to perform
 #   inference of the instance based on the arguments of the classmethod. Here,
 #   Ps and R are fixed through __init__ or the class definition, but through
