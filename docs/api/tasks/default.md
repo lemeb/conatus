@@ -1,5 +1,7 @@
 # Tasks
 
+::: conatus.tasks.decorator.task
+
 ## Default task
 
 ::: conatus.tasks.default.Task
