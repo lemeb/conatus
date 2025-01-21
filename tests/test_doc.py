@@ -61,6 +61,7 @@ files_to_exclude = [
     docs_path / "explanation" / "action.md",  # Code not ready
     docs_path / "explanation" / "browser.md",  # Code not ready
     docs_path / "index.md",  # Code not ready
+    docs_path / "internals" / "but_why.md",  # Lots of speculative code
 ]
 files_that_need_memory = [docs_path / "explanation" / "browser.md"]
 

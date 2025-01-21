@@ -160,3 +160,4 @@ nav:
 - Internals:
   - Action: internals/action.md
   - Agent: internals/agent.md
+  - But why...?: internals/but_why.md
