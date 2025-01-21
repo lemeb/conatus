@@ -64,7 +64,7 @@ df = hn_stories_df(top_n = 3) # (5)!
 print(df)
 """                          url                          title  points
 0  https://emoji.build/deal-w...  Show HN: I built the most ...     832
-1  https://github.com/Snowiii...  Show HN: Pumpkin – A Moder...     419
+1  https://github.com/Snowiii...   Show HN: Pumpkin – A Mode...     419
 2  https://sqlite.org/wasm/do...            Sqlite3 WebAssembly     647
 """
 
@@ -87,7 +87,7 @@ assert first_df == second_df
 5. Run the task. This will create API calls to the AIs. The result of the
    run is the Pandas DataFrame that you specified in your signature.
    <br><br>This is equivalent to calling `hn_stories_df.run(top_n = 3)`.
-6. Now you can retrieve the playbook, and re-run the task without solliciting
+6. Now you can retrieve the playbook, and re-run the task without soliciting
    the AIs at all.
 7. At this stage, this is also equivalent to calling
    `hn_stories_df.run(top_n = 3)`, since [`Task.run`
@@ -153,7 +153,7 @@ performs a critique on how the task is going? It's just a few lines of code:
     def hn_stories_df_with_critique(top_n: int = 10) -> pd.DataFrame:
         ...
     ```
-=== "subclassing `Task` (simple version)"
+=== "sub-classing `Task` (simple version)"
     ```python
     from conatus import CritiqueMultiAgent, Task, pandas_actions, web_actions
     # Beware, the attributes of this class can be modified across different
@@ -175,7 +175,7 @@ performs a critique on how the task is going? It's just a few lines of code:
     1. A task needs to define an agent class, because we create instances on the
     fly.
 
-=== "subclassing `Task` (rigorous version)"
+=== "sub-classing `Task` (rigorous version)"
     ```python
     from typing import TypeVar, ParamSpec
     from conatus import CritiqueMultiAgent, Task, pandas_actions, web_actions

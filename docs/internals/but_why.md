@@ -12,7 +12,7 @@ decorator, this is the only way to do it:
 
 ```python
 from conatus.tasks import task
-from mypkg import CustomTask, custom_actions
+from my_pkg import CustomTask, custom_actions
 
 @task(using=CustomTask, actions=custom_actions)
 def fn(x: int) -> int:
@@ -45,7 +45,7 @@ decorator that is a class, either:
    argument to [`__call__`][object.__call__]. The type of `custom_task_fn2` here
    would be the output type of `CustomTask.__call__`.
 
-Simple, in apperance: we just need to overload `CustomTask.__call__`:
+Simple, in appearance: we just need to overload `CustomTask.__call__`:
 
 1. **If a function is passed to it**, it returns a `CustomTask` instance.
 2. **Otherwise**, we assume the user wants to call the `CustomTask` instance
@@ -90,7 +90,7 @@ following tradeoff:
 
 - **Option 1: We make the class decorator "clean"**, meaning that [`__call__`
   ][object.__call__] can only be used as a decorator, and not as a function
-  call. This would lead to users having to explicitely use something like
+  call. This would lead to users having to explicitly use something like
   [`Task.run`][conatus.tasks.base.BaseTask.run] to run the task like a function
   call. But this would go against the Pythonic aesthetic of Conatus: why would
   you even decorate a function if you can't use it like a function later on?
