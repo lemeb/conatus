@@ -123,7 +123,7 @@ def action(  # noqa: C901
     without arguments.
 
     ```python
-    from conatus.actions.action import action
+    from conatus.actions.decorators import action
 
     # You can use `action` as a decorator
     @action
@@ -179,7 +179,8 @@ def action(  # noqa: C901
        Concretely:
 
        ```python
-       from conatus.actions.action import action, TypedAction
+       from conatus.actions.action import TypedAction
+       from conatus.actions.decorators import action
 
        @dataclass
        class MyClass:
@@ -208,7 +209,8 @@ def action(  # noqa: C901
        traditionally associated with an `Action`:
 
        ```python
-       from conatus.actions.action import action, TypedAction
+       from conatus.actions.action import TypedAction
+       from conatus.actions.decorators import action
 
        @dataclass
        class MyClass:
@@ -421,9 +423,8 @@ def typeify(
     the class itself.
 
     ```python
-    from conatus.actions.action import (
-        typeify, Action, TypedAction
-    )
+    from conatus.actions.action import Action, TypedAction
+    from conatus.actions.decorators import typeify
     from typing import Concatenate
 
     # The emojis indicate whether the type checkers recognize the right types
