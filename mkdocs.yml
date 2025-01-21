@@ -72,6 +72,7 @@ plugins:
           - https://docs.python.org/3/objects.inv
           - https://docs.pydantic.dev/latest/objects.inv
 
+# Emojis: 🪫 ✅ 🚧 👍
 nav:
 - Get Started:
   - Welcome to Conatus: index.md
