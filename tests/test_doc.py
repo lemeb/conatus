@@ -60,6 +60,7 @@ files_to_exclude = [
     docs_path / "a_tour" / "raw.md",  # Code not ready
     docs_path / "explanation" / "action.md",  # Code not ready
     docs_path / "explanation" / "browser.md",  # Code not ready
+    docs_path / "index.md",  # Code not ready
 ]
 files_that_need_memory = [docs_path / "explanation" / "browser.md"]
 

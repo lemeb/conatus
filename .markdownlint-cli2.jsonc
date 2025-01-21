@@ -1,6 +1,13 @@
 {
   "config": {
     // Necessary to avoid errors for admonitions
-    "code-block-style": false
+    "code-block-style": false,
+    // We allow to put <br> for things like footnotes where Mkdocs
+    // require only one line
+    "MD033": {
+      "allowed_elements": [
+        "br"
+      ]
+    },
   }
 }
