@@ -85,6 +85,7 @@ nav:
 - Concepts and Deep-Dives:
   - Overview: explanation/overview.md
   - 'ARL: Actions': explanation/action.md
+  - Actions: explanation/actions.md
   - Browser: explanation/browser.md
   - Inputs, Logs, and Outputs: explanation/io.md
   - 'Recipes: Advanced Topics':
