@@ -200,8 +200,8 @@ the function signature (e.g. the type hints) takes precedence over what is
 written in the docstring. [^p]
 
 - **Function description**: The user has the option of providing a `desc`
-  argument to the [`@action`][conatus.actions.decorators.action] decorator. If this
-  is provided, we will use this description and nothing else. If it is not
+  argument to the [`@action`][conatus.actions.decorators.action] decorator. If
+  this is provided, we will use this description and nothing else. If it is not
   provided, we will use the description in the docstring if it is present.
 - **Parameters**
   - **Type hint**: We _always_ use the type hint in the signature to infer the

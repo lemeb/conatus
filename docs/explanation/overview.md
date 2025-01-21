@@ -9,9 +9,9 @@ The concept you will most likely interact with is [`Task`
 
 XXXXX
 
-If you want to extend the task: extend `Task` (or `BaseTask` if you're feeling ambitious.)
-If you want to change the way that the AI solves the task: extend `Agent` (or `BaseAgent` if you're feeling ambitious.)
-If you want to do both:
+If you want to extend the task: extend `Task` (or `BaseTask` if you're feeling
+ambitious.) If you want to change the way that the AI solves the task: extend
+`Agent` (or `BaseAgent` if you're feeling ambitious.) If you want to do both:
 
 ```python
 class MyAgent:
