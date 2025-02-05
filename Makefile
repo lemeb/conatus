@@ -2,7 +2,8 @@
 # Environment setup #
 #####################
 
-SHELL := $(shell which bash) # Let's ensure consistent shell behavior
+# Consistent shell behavior
+SHELL := $(shell which bash)
 
 # Enable parallel execution
 MAKEFLAGS += --jobs
