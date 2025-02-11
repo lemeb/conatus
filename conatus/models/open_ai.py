@@ -109,12 +109,17 @@ DEFAULT_OPENAI_USE_MOCK = False
 """The default use mock value."""
 
 
-class OpenAIModelConfigTD(TypedDict):
-    """The arguments expected by the OpenAI client.
+class OpenAIModelCallFuncSpec(TypedDict):
+    """The arguments expected by the OpenAI client's call method.
 
     This is distinct from [`OpenAIModelConfig`
-    ][conatus.models.open_ai.OpenAIModelConfig] in the sense that the
-    arguments here are only the ones that are passed to the OpenAI client.
+    ][conatus.models.open_ai.OpenAIModelConfig]. These arguments are only
+    the ones that are passed to the OpenAI client during the call method.
+
+    In other words, any other arguments in the [`OpenAIModelConfig`
+    ][conatus.models.open_ai.OpenAIModelConfig], which can be meant for
+    general configuration purposes (such as the API key), are not included
+    here.
     """
 
     temperature: float | NotGiven
@@ -292,7 +297,7 @@ class OpenAIModel(BaseAIModel):
                 model=config.model_name,
                 tools=tools or NOT_GIVEN,
                 **config.to_kwargs(
-                    specification=OpenAIModelConfigTD,
+                    specification=OpenAIModelCallFuncSpec,
                     not_given_sentinel=NOT_GIVEN,
                 ),
             )
@@ -367,7 +372,7 @@ class OpenAIModel(BaseAIModel):
                 stream=True,
                 stream_options={"include_usage": True},
                 **config.to_kwargs(
-                    specification=OpenAIModelConfigTD,
+                    specification=OpenAIModelCallFuncSpec,
                     not_given_sentinel=NOT_GIVEN,
                 ),
             )

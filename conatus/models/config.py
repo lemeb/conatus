@@ -11,10 +11,11 @@ if sys.version_info >= (3, 11):
 else:  # pragma: no cover
     from typing_extensions import Self  # pyright: ignore[reportUnreachable]
 
-S = TypeVar("S")
+TDSpec = TypeVar("TDSpec")
 """Specification type.
 
-This is a dictionary that matches the arguments expected by the provider.
+This is a [`TypedDict`][typing.TypedDict] that matches the arguments
+expected by the provider in the call method.
 """
 
 
@@ -79,15 +80,15 @@ class ModelConfig:
     @overload
     def to_kwargs(
         self,
-        specification: type[S],
+        specification: type[TDSpec],
         not_given_sentinel: object = CTUS_NOT_GIVEN,
-    ) -> S: ...
+    ) -> TDSpec: ...
 
     def to_kwargs(
         self,
-        specification: type[S] | None = None,
+        specification: type[TDSpec] | None = None,
         not_given_sentinel: object = CTUS_NOT_GIVEN,
-    ) -> SimpleDict | S:
+    ) -> SimpleDict | TDSpec:
         """Return the configuration as a dictionary.
 
         The user can provide a specification, which is a dictionary that
