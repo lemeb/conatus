@@ -28,7 +28,7 @@ def multiply_two_numbers(a: int, b: int) -> int:
     return a * b
 
 model = OpenAIModel()
-prompt = AIPrompt.easy_init(
+prompt = AIPrompt(
     user_prompt="What is 2219 times 8393?",
     actions=[multiply_two_numbers],
 )
