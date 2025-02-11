@@ -68,7 +68,7 @@ plugins:
           show_symbol_type_toc: true
           extensions:
             - griffe_conatus
-        import:
+        inventories:
           - https://docs.python.org/3/objects.inv
           - https://docs.pydantic.dev/latest/objects.inv
 
