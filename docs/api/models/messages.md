@@ -12,11 +12,23 @@ relies on two classes defined here:
 
 ### If you want to customize the AI prompt
 
-To facilitate the creation of AI prompts, we provide a class method
-[`AIPrompt.easy_init`][conatus.models.messages.AIPrompt.easy_init] that
-takes a user prompt, an optional developer prompt, and an optional list of
-actions, and converts all of this to a valid [`AIPrompt`
-][conatus.models.messages.AIPrompt].
+If you want to create a custom AI prompt, you can use the [`AIPrompt`
+][conatus.models.messages.AIPrompt] constructor as follows:
+
+```python
+from conatus import action
+from conatus.models.messages import AIPrompt, UserAIMessage
+
+@action
+def simple_calculator(a: int, b: int) -> int:
+    return a + b
+
+prompt = AIPrompt(
+    user_prompt="What is the sum of 2222 and 3828?",
+    developer_prompt="Use the tools if necessary",
+    actions=[simple_calculator],
+)
+```
 
 But [`AIPrompt`][conatus.models.messages.AIPrompt] is more flexible than that,
 and as long as you can manipulate the instances of [`AIMessage`
