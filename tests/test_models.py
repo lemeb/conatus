@@ -35,7 +35,13 @@ from conatus.models.messages import (
 )
 from conatus.models.names import get_model_from_name, get_model_from_provider
 from conatus.models.open_ai import (
+    DEFAULT_OPENAI_MAX_TOKENS,
+    DEFAULT_OPENAI_MODEL_NAME,
+    DEFAULT_OPENAI_STREAM,
+    DEFAULT_OPENAI_TEMPERATURE,
+    DEFAULT_OPENAI_TIMEOUT,
     OpenAIModel,
+    OpenAIModelCallFuncSpec,
     OpenAIModelConfig,
 )
 from conatus.utils.errors import OpenAIAPIKeyMissingError
@@ -420,6 +426,38 @@ def test_openai_model_reconcile_config() -> None:
         ).config.model_name
         == "gpt-4o-mini"
     )
+
+
+def test_openai_model_to_kwargs_no_args() -> None:
+    """Test the OpenAI model to_kwargs method with no arguments."""
+    assert OpenAIModel().config.to_kwargs() == {
+        "model_name": DEFAULT_OPENAI_MODEL_NAME,
+        "max_tokens": DEFAULT_OPENAI_MAX_TOKENS,
+        "stream": DEFAULT_OPENAI_STREAM,
+        "temperature": DEFAULT_OPENAI_TEMPERATURE,
+        "use_mock": True,  # Because we're testing
+        "timeout": DEFAULT_OPENAI_TIMEOUT,
+        "stdout_mode": "normal",
+    }
+
+
+def test_openai_model_to_kwargs_with_spec() -> None:
+    """Test the OpenAI model to_kwargs method with a specification."""
+    assert OpenAIModel().config.to_kwargs(
+        specification=OpenAIModelCallFuncSpec,
+    ) == {
+        "max_tokens": DEFAULT_OPENAI_MAX_TOKENS,
+        "temperature": NOT_GIVEN,
+        "timeout": NOT_GIVEN,
+    }
+
+
+def test_openai_model_to_kwargs_with_spec_and_not_given() -> None:
+    """Test to_kwargs method with a specification and a sentinel."""
+    assert OpenAIModel().config.to_kwargs(
+        specification=OpenAIModelCallFuncSpec,
+        not_given_sentinel=NOT_GIVEN,
+    ) == {"max_tokens": DEFAULT_OPENAI_MAX_TOKENS}
 
 
 def test_openai_model_call_with_mock() -> None:
@@ -868,3 +906,47 @@ def test_get_model_from_unclean_name() -> None:
 def test_get_model_from_incorrect_name_fails() -> None:
     with pytest.raises(ValueError, match="Unknown model name: m0d3l"):
         _ = get_model_from_name("m0d3l")
+
+
+def test_ai_prompt_from_str() -> None:
+    prompt = AIPrompt("Just give me a number")
+    assert prompt.messages == [
+        UserAIMessage(content="Just give me a number", role="user")
+    ]
+    assert prompt.tools is None
+
+
+def test_ai_prompt_from_list_of_messages() -> None:
+    prompt = AIPrompt(
+        messages=[UserAIMessage(content="Just give me a number", role="user")]
+    )
+    assert prompt.messages == [
+        UserAIMessage(content="Just give me a number", role="user")
+    ]
+    assert prompt.tools is None
+
+
+def test_ai_prompt_with_both_str_and_list_of_messages() -> None:
+    with pytest.raises(
+        ValueError, match=r"Cannot pass both a prompt and a list of messages."
+    ):
+        _ = AIPrompt(  # type: ignore[call-overload] # pyright: ignore[reportCallIssue]
+            user_prompt="Just give me a number",
+            messages=[
+                UserAIMessage(content="Just give me a number", role="user")
+            ],  # pyright: ignore[reportArgumentType]
+        )
+
+
+def test_ai_prompt_with_neither_str_nor_list_of_messages() -> None:
+    prompt = AIPrompt()
+    assert prompt.messages == []
+    assert prompt.tools is None
+
+
+def test_ai_prompt_with_list_of_actions_and_list_of_tools() -> None:
+    with pytest.raises(
+        ValueError,
+        match=r"Cannot pass both a list of actions and a list of tools.",
+    ):
+        _ = AIPrompt("hey", actions=[], tools=[])  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]
