@@ -21,7 +21,7 @@ expected by the provider in the call method.
 
 @dataclass
 class ModelConfig:
-    """The configuration for a given model.
+    """The configuration for a [`BaseAIModel`][conatus.models.base.BaseAIModel].
 
     We're only showing some of the available arguments; if you need more, you
     can always add them after instantiation. Or, even better, you can subclass
@@ -104,6 +104,28 @@ class ModelConfig:
 
         This is useful for passing the configuration to the model.
 
+        # Example
+
+        ```python
+        from conatus.models.open_ai import OpenAIModel, OpenAIModelCallFuncSpec
+        from openai import NOT_GIVEN
+
+        model = OpenAIModel()
+
+        args_to_pass = model.config.to_kwargs(
+            specification=OpenAIModelCallFuncSpec,
+            not_given_sentinel=NOT_GIVEN,
+        )
+
+        assert args_to_pass == {'max_tokens': 4096}
+
+        # And now you can do something like:
+        # response = self.client.chat.completions.create(
+        #         messages=messages,
+        #         **args_to_pass
+        #  )
+        ```
+
         Args:
             specification: The specification to use. This should be a
                 [`TypedDict`][typing.TypedDict]; if it's not, the method will
@@ -118,6 +140,8 @@ class ModelConfig:
                 ][typing.TypedDict].
         """
         keys: list[str]
+        # If a specification exists, we assume it's a TypedDict,
+        # and extract the optional and required keys.
         if specification is not None:
             optional_keys = getattr(specification, "__optional_keys__", None)
             required_keys = getattr(specification, "__required_keys__", None)
@@ -128,6 +152,7 @@ class ModelConfig:
                 *(cast("frozenset[str]", required_keys)),
                 *(cast("frozenset[str]", optional_keys)),
             ]
+        # Otherwise, we just return all the keys.
         else:
             keys = list(self.__dict__.keys())
         return {
