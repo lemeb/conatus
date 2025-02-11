@@ -3,7 +3,7 @@
 from abc import ABC, abstractmethod
 from typing import override
 
-from conatus.agents.models.base import BaseAIModel
+from conatus.models.base import BaseAIModel
 
 
 class BaseAIInterface(ABC):

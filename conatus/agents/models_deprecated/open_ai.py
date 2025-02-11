@@ -33,8 +33,10 @@ from openai.types.chat.completion_create_params import ResponseFormat
 from openai.types.shared_params import FunctionDefinition
 
 from conatus._types import ParamType
-from conatus.agents.models.base import BaseAIModel, ModelDefaults
-from conatus.agents.models.open_ai_addable_types import AddableCompletion
+from conatus.agents.models_deprecated.base import BaseAIModel, ModelDefaults
+from conatus.agents.models_deprecated.open_ai_addable_types import (
+    AddableCompletion,
+)
 from conatus.agents.prompt import (
     DEVELOPER_MESSAGE,
     AIPrompt,
@@ -110,7 +112,7 @@ class OpenAIModel(BaseAIModel):
     method:
 
     ```python
-    from conatus.agents.models.open_ai import OpenAIModel
+    from conatus.agents.models_deprecated.open_ai import OpenAIModel
 
     # We create a new instance of the OpenAI model (with mock responses,
     # so don't just copy-paste this code)
