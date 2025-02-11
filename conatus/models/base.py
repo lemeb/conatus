@@ -1,4 +1,5 @@
 """Base classes for all AI models."""
+# pyright: reportUnusedParameter=false
 
 import os
 import sys
@@ -241,6 +242,8 @@ class BaseAIModel(ABC):
         Returns:
             The reconciled configuration.
         """
+        # We keep 'self' in this method to make sure that subclasses
+        # can use it if needed.
         _ = self
         if user_provided_config is None:
             return default_config
@@ -269,7 +272,6 @@ class BaseAIModel(ABC):
                 ][conatus.models.base.MessageType] -- the messages can
                 be of any type.)
         """
-        _ = (self, messages)
         raise NotImplementedError
 
     @abstractmethod
@@ -288,7 +290,6 @@ class BaseAIModel(ABC):
                 ][conatus.models.base.ToolType] -- the tools can be of any
                 type.)
         """
-        _ = (self, tools)
         raise NotImplementedError
 
     def prepare_call_args(
@@ -482,6 +483,8 @@ class BaseAIModel(ABC):
         class definition, which is generally frowned upon because a dictionary
         is a mutable object.
         """
+        # We keep 'self' in this method to make sure that subclasses
+        # can use it if needed.
         _ = self
         return ModelConfig()
 
@@ -499,7 +502,6 @@ class BaseAIModel(ABC):
         Returns:
             The default client for the model.
         """
-        _ = (self, config, kwargs)
         raise NotImplementedError
 
     def with_config(self, config: ModelConfig) -> Self:
