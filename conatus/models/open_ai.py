@@ -34,7 +34,7 @@ from openai.types.chat.chat_completion_message_tool_call_param import Function
 
 from conatus._types import ParamType, SimpleDict
 from conatus.actions.json_schema import generate_openai_json_schema
-from conatus.models.base import AIModelPrintingMixin, BaseAIModel
+from conatus.models.base import BaseAIModel
 from conatus.models.config import ModelConfig
 from conatus.models.messages import (
     AIMessage,
@@ -60,6 +60,7 @@ from conatus.models.messages import (
     UserAIMessageContentTextPart,
 )
 from conatus.models.mocks.open_ai import MockChatCompletion, mock_stream
+from conatus.models.printing import AIModelPrintingMixin
 from conatus.utils.logger import logger
 
 if sys.version_info >= (3, 12):
