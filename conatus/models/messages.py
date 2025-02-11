@@ -5,11 +5,13 @@ from __future__ import annotations
 import json
 import sys
 from abc import ABC, abstractmethod
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import (
     TYPE_CHECKING,
     Literal,
     cast,
+    overload,
 )
 
 if sys.version_info >= (3, 12):
@@ -726,17 +728,24 @@ class AIToolSpecification:
     """The JSON schema of the tool, which is a Pydantic model."""
 
 
-@dataclass
 class AIPrompt:
     """Standardized structure for the AI prompt.
 
-    To facilitate the initialization, you can use the [`easy_init`
-    ][conatus.models.messages.AIPrompt.easy_init] or [`from_str`
-    ][conatus.models.messages.AIPrompt.from_str] methods.
+    To faciliate its usage, you can initialize it with just a string (which
+    will be interpreted as a user prompt), optionally with a list of
+    [`Action`][conatus.actions.Action] instances, and/or a list of
+    [`AIToolSpecification`][conatus.models.messages.AIToolSpecification]
+    instances. Look at the documentation below for more information.
 
-    This class can be initialized directly, but it is the user's responsibility
-    to ensure that it is structured in a way that will be accepted by the AI
-    provider. A few things to keep in mind:
+    You can also initialize it like a dataclass, with the following fields:
+
+    1. `messages`: A list of [`AIMessage`][conatus.models.messages.AIMessage]
+       instances.
+    2. `tools`: A list of [`AIToolSpecification`
+        ][conatus.models.messages.AIToolSpecification] instances.
+
+    If you do it that way, however, you need to ensure that the following
+    conditions are met:
 
     * The system / developer prompt needs to be in the [`messages`
       ][conatus.models.messages.AIPrompt.messages] field, as it will be
@@ -760,50 +769,109 @@ class AIPrompt:
     result.
     """
 
-    messages: Iterable[AIMessage] = field(default_factory=list)
+    messages: Iterable[AIMessage]
     """The messages for the AI prompt."""
 
-    tools: Iterable[AIToolSpecification] | None = None
+    tools: Iterable[AIToolSpecification] | None
     """The tools for the AI prompt."""
 
-    @classmethod
-    def from_str(cls, prompt: str) -> Self:
-        """Create an AI prompt from a simple string message.
+    @overload
+    def __init__(
+        self,
+        user_prompt: None = None,
+        *,
+        messages: Iterable[AIMessage],
+        developer_prompt: None = None,
+        tools: Iterable[AIToolSpecification] | None = None,
+        actions: None = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(
+        self,
+        user_prompt: str,
+        *,
+        messages: None = None,
+        developer_prompt: str | None = None,
+        tools: Iterable[AIToolSpecification] | None = None,
+        actions: None = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(
+        self,
+        user_prompt: str,
+        *,
+        messages: None = None,
+        developer_prompt: str | None = None,
+        tools: None = None,
+        actions: Iterable[Action] | None = None,
+    ) -> None: ...
+
+    @overload
+    def __init__(self) -> None: ...
+
+    def __init__(
+        self,
+        user_prompt: str | None = None,
+        *,
+        messages: Iterable[AIMessage] | None = None,
+        developer_prompt: str | None = None,
+        tools: Iterable[AIToolSpecification] | None = None,
+        actions: Iterable[Action] | None = None,
+    ) -> None:
+        """Initialize the AI prompt.
+
+        There are three ways to initialize the AI prompt:
+
+        1. Explicitely pass `messages` and `tools`. This is the "canonical"
+            way to initialize the AI prompt, since it mirrors the attributes
+            of this class.
+        2. Pass a string message, and optionally either a list of [`Action`
+            ][conatus.actions.Action] instances, or a list of
+            [`AIToolSpecification`
+            ][conatus.models.messages.AIToolSpecification] instances. (The
+            former will be converted to the latter.) A developer prompt
+            can also be passed in the `developer_prompt` argument.
+
+        # Examples
+
+        ## Intialize from a simple string
 
         ```python
         from conatus.models import OpenAIModel
         from conatus.models.messages import AIPrompt
 
-        prompt = AIPrompt.from_str(
+        prompt = AIPrompt(
             "What did Kurt Gödel say about the US Constitution?"
         )
         # And now you can do something like this:
         # response = OpenAIModel().call(prompt)
         ```
 
-        Args:
-            prompt: The prompt to create the AI prompt from.
+        ## Intialize from a list of messages
 
-        Returns:
-            The AI prompt.
-        """
-        return cls(messages=[UserAIMessage(content=prompt, role="user")])
+        ```python
+        from conatus.models import OpenAIModel
+        from conatus.models.messages import (
+            AIPrompt,
+            SystemAIMessage,
+            UserAIMessage,
+            AssistantAIMessage,
+        )
 
-    @classmethod
-    def easy_init(
-        cls,
-        user_prompt: str,
-        *,
-        developer_prompt: str | None = None,
-        actions: Iterable[Action] | None = None,
-    ) -> Self:
-        """Easy initialization for the AI prompt.
+        prompt = AIPrompt(
+            messages=[
+                SystemAIMessage(content="You answer very tersely."),
+                UserAIMessage(content="quick, give me a number"),
+                AssistantAIMessage(content="1234"),
+            ]
+        )
+        # and now you can do something like this:
+        # response = OpenAIModel().call(prompt)
+        ```
 
-        This method is useful for quickly creating an AI prompt with a user
-        prompt, an optional developer prompt, and an optional list of actions.
-
-        We take care of converting the actions to tools and adding them to the
-        AI prompt.
+        ## Intialize from a list of actions
 
         ```python
         from conatus import action
@@ -813,7 +881,7 @@ class AIPrompt:
         def add_two_numbers(a: int, b: int) -> int:
             return a + b
 
-        prompt = AIPrompt.easy_init(
+        prompt = AIPrompt(
             user_prompt="what is the sum of 2222 and 3828?",
             developer_prompt="Use the tools if necessary",
             actions=[add_two_numbers],
@@ -825,14 +893,44 @@ class AIPrompt:
 
         Args:
             user_prompt: The user prompt.
+            messages: The messages.
             developer_prompt: The developer prompt.
-            actions: The actions to add to the AI prompt.
+            tools: The tools.
+            actions: The actions.
 
-        Returns:
-            The AI prompt.
+        Raises:
+            ValueError: If both a prompt and a list of messages are passed,
+                if neither a prompt nor a list of messages are passed, or if
+                both a list of actions and a list of tools are passed.
         """
-        tools: list[AIToolSpecification] | None = (
-            [
+        # Disambiguate between prompt and messages
+        if user_prompt is not None and messages is not None:
+            msg = (
+                "Cannot pass both a prompt and a list of messages. Please pass "
+                "either a list of messages, or a prompt, but not both."
+            )
+            raise ValueError(msg)
+        if user_prompt is not None:
+            messages = [UserAIMessage(content=user_prompt, role="user")]
+            if developer_prompt is not None:
+                messages = [
+                    DeveloperAIMessage(
+                        content=developer_prompt, role="developer"
+                    ),
+                    *messages,
+                ]
+        messages = messages or cast("Iterable[AIMessage]", [])
+
+        # Disambiguate between actions and tools
+        if actions is not None and tools is not None:
+            msg = (
+                "Cannot pass both a list of actions and a list of tools. Please"
+                " pass either a list of actions, or a list of tools, but not "
+                "both."
+            )
+            raise ValueError(msg)
+        if actions is not None:
+            tools = [
                 AIToolSpecification(
                     name=action.name,
                     json_schema_pydantic_model=(
@@ -841,19 +939,8 @@ class AIPrompt:
                 )
                 for action in actions
             ]
-            if actions is not None
-            else None
-        )
-        messages: list[AIMessage] = []
-        if developer_prompt is not None:
-            messages.append(
-                DeveloperAIMessage(content=developer_prompt, role="developer")
-            )
-        messages.append(UserAIMessage(content=user_prompt, role="user"))
-        return cls(
-            messages=messages,
-            tools=tools,
-        )
+        self.messages = messages
+        self.tools = tools
 
     @property
     def maybe_developer_prompt(self) -> str | None:

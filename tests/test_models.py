@@ -260,15 +260,6 @@ def test_deficient_tool_call_arguments() -> None:
         _ = tool_call_mock.tool_call.arguments_as_dict
 
 
-def test_prompt_from_str() -> None:
-    """Test the prompt from str."""
-    prompt = AIPrompt.from_str("What is the sum of 2222 and 3828?")
-    assert prompt.messages == [
-        UserAIMessage(content="What is the sum of 2222 and 3828?", role="user")
-    ]
-    assert prompt.tools is None
-
-
 def test_prompt_easy_init() -> None:
     @action
     def add_two_numbers(a: int, b: int) -> int:  # pragma: no cover
@@ -283,7 +274,7 @@ def test_prompt_easy_init() -> None:
         """
         return a + b
 
-    prompt = AIPrompt.easy_init(
+    prompt = AIPrompt(
         user_prompt="what is the sum of 2222 and 3828?",
         actions=[add_two_numbers],
     )
@@ -301,7 +292,7 @@ def test_prompt_easy_init() -> None:
 
 
 def test_prompt_easy_init_with_developer_prompt() -> None:
-    prompt = AIPrompt.easy_init(
+    prompt = AIPrompt(
         developer_prompt="Use the tools if necessary",
         user_prompt="what is the sum of 2222 and 3828?",
     )
@@ -648,7 +639,7 @@ def test_openai_model_simple_call_with_mock_stream(
 ) -> None:
     """Test the OpenAI model simple call with mock."""
     model = OpenAIModel(config={"use_mock": True, "stdout_mode": "preview"})
-    prompt = AIPrompt.easy_init(user_prompt="blah")
+    prompt = AIPrompt(user_prompt="blah")
     _ = model.call_stream(prompt)
     records = capsys.readouterr()
     assert "\x1b[90mWaiting for response from gpt-4o...\x1b[0m" in records.out
@@ -660,7 +651,7 @@ def test_openai_model_simple_call_with_mock_stream_and_no_model_name(
 ) -> None:
     model = OpenAIModel(config={"use_mock": True, "stdout_mode": "preview"})
     model.config.model_name = None  # type: ignore[assignment] # pyright: ignore[reportAttributeAccessIssue]
-    prompt = AIPrompt.easy_init(user_prompt="blah")
+    prompt = AIPrompt(user_prompt="blah")
     _ = model.call_stream(prompt)
     records = capsys.readouterr()
     assert "\x1b[90mWaiting for response from model...\x1b[0m" in records.out
@@ -672,7 +663,7 @@ def test_openai_model_simple_call_with_mock_stream_silent(
 ) -> None:
     """Test the OpenAI model simple call with mock."""
     model = OpenAIModel(config={"use_mock": True, "stdout_mode": "silent"})
-    prompt = AIPrompt.easy_init(user_prompt="blah")
+    prompt = AIPrompt(user_prompt="blah")
     _ = model.call_stream(prompt)
     records = capsys.readouterr()
     assert not records.out
@@ -683,7 +674,7 @@ def test_openai_model_simple_call_with_mock_stream_normal(
 ) -> None:
     """Test the OpenAI model simple call with mock."""
     model = OpenAIModel(config={"use_mock": True, "stdout_mode": "normal"})
-    prompt = AIPrompt.easy_init(user_prompt="blah")
+    prompt = AIPrompt(user_prompt="blah")
     _ = model.call_stream(prompt)
     records = capsys.readouterr()
     assert (

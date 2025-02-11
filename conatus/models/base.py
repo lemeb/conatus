@@ -464,7 +464,7 @@ class BaseAIModel(ABC):
             The response from the AI model.
         """
         ai_response = self.call(
-            prompt=AIPrompt.from_str(prompt),
+            prompt=AIPrompt(prompt),
             config=config,
         )
         response_string = ""
