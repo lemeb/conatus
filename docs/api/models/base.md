@@ -172,5 +172,3 @@ can be used as is, as long as you override the methods above.
 ::: conatus.models.base.MessageType
 ::: conatus.models.base.ToolType
 ::: conatus.models.base.SimpleDict
-
-::: conatus.models.base.AIModelPrintingMixin

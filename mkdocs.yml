@@ -154,6 +154,7 @@ nav:
     - Internals (for developers):
       - Base AI Model: api/models/base.md
       - AI Messages: api/models/messages.md
+      - Printing AI responses: api/models/printing.md
   - Internal utilities:
     - Common types: api/internal/common_types.md
     - Types: api/internal/types.md
