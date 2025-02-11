@@ -81,6 +81,7 @@ response = model.simple_call(
 ## Configuration class
 
 ::: conatus.models.open_ai.OpenAIModelConfig
+::: conatus.models.open_ai.OpenAIModelCallFuncSpec
 
 ### Defaults
 
