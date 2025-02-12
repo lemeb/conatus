@@ -950,3 +950,40 @@ def test_ai_prompt_with_list_of_actions_and_list_of_tools() -> None:
         match=r"Cannot pass both a list of actions and a list of tools.",
     ):
         _ = AIPrompt("hey", actions=[], tools=[])  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]
+
+
+def test_new_openai_model_with_same_client() -> None:
+    model = OpenAIModel()
+    model_with_same_client = OpenAIModel(
+        client=model.client,
+        model_name="o1-preview",
+    )
+    assert model.client == model_with_same_client.client
+    assert model_with_same_client.config.model_name == "o1-preview"
+    assert model.config.model_name == "gpt-4o"
+
+
+def test_new_openai_model_with_no_client_passed_and_get_default_anyway() -> (
+    None
+):
+    model = OpenAIModel()
+    model_with_same_client = OpenAIModel(
+        model_name="o1-preview",
+        get_default_client_if_not_given=True,
+    )
+    assert model.client is not None
+    assert model_with_same_client.client is not None
+    assert model_with_same_client.config.model_name == "o1-preview"
+    assert model.config.model_name == "gpt-4o"
+
+
+def test_new_openai_model_with_no_client_at_all() -> None:
+    model = OpenAIModel()
+    model_with_same_client = OpenAIModel(
+        model_name="o1-preview",
+        get_default_client_if_not_given=False,
+    )
+    assert model.client is not None
+    assert model_with_same_client.client is None
+    assert model_with_same_client.config.model_name == "o1-preview"
+    assert model.config.model_name == "gpt-4o"
