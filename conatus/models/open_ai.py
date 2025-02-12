@@ -178,13 +178,6 @@ class OpenAIModel(BaseAIModel):
 
     _default_mock_msg: str = "hi, how are you?"
 
-    # TODO(lemeb): Standardize the __init__ of BaseAIModel and OpenAIModel.
-    # We honestly should just call super().__init__, and that's it.
-    # But that requires a bit of thinking into what to put in the signature
-    # of BaseAIModel.__init__ (what do we do wrt `api_key` and `model_name`?
-    # do we want the user to pass it in the `config`? etc.)
-    # CTUS-61
-
     def __init__(
         self,
         config: OpenAIModelConfig
