@@ -399,8 +399,10 @@ class OpenAIModel(BaseAIModel):
         config, messages, tools = self.prepare_call_args(prompt, config)
         printing_mixin = printing_mixin_cls(config=config, prompt=prompt)
         printing_mixin.print_before_sending()
-        response_stream = await (
-            self.client.chat.completions.create(  # type: ignore[call-overload]
+        if config.use_mock:
+            response_stream = await mock_stream(0.001)
+        else:
+            response_stream = await self.client.chat.completions.create(  # type: ignore[call-overload]
                 messages=messages,
                 model=cast("ChatModel | str", config.model_name),
                 tools=cast("Iterable[ChatCompletionToolParam]", tools)
@@ -412,9 +414,6 @@ class OpenAIModel(BaseAIModel):
                     not_given_sentinel=NOT_GIVEN,
                 ),
             )
-            if not config.use_mock
-            else mock_stream(0.001)
-        )
         ai_response = IncompleteAIResponse(messages_sent=prompt.messages)
         async for chunk in response_stream:
             ai_response += self._openai_chunk_to_ai_response(chunk, prompt)
