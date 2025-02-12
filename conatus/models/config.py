@@ -38,6 +38,15 @@ class ModelConfig:
     an example.
     """
 
+    api_key: OptionalArg[str] = CTUS_NOT_GIVEN
+    """The API key to use, if any.
+
+    If not provided, the API key will be taken from the environment variable
+    specified in the [`api_key_env_variable`
+    ][conatus.models.base.BaseAIModel.api_key_env_variable]
+    attribute of the model.
+    """
+
     model_name: OptionalArg[str] = CTUS_NOT_GIVEN
     """The name of the model to use."""
 
