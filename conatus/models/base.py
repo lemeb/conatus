@@ -380,7 +380,8 @@ class BaseAIModel(ABC):
     ) -> ParamType:  # pragma: no cover
         """Return the default client for the model.
 
-        This is a convenience method for `__init__`.
+        This is a convenience method used by `__init__` if the user does not
+        provide a client.
 
         Args:
             config: The configuration for the model.

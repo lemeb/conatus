@@ -178,6 +178,13 @@ class OpenAIModel(BaseAIModel):
 
     _default_mock_msg: str = "hi, how are you?"
 
+    # TODO(lemeb): Standardize the __init__ of BaseAIModel and OpenAIModel.
+    # We honestly should just call super().__init__, and that's it.
+    # But that requires a bit of thinking into what to put in the signature
+    # of BaseAIModel.__init__ (what do we do wrt `api_key` and `model_name`?
+    # do we want the user to pass it in the `config`? etc.)
+    # CTUS-61
+
     def __init__(
         self,
         config: OpenAIModelConfig
@@ -207,6 +214,26 @@ class OpenAIModel(BaseAIModel):
         super().__init__(config=config, get_default_client_if_not_given=False)
         self.config.model_name = model_name or self.config.model_name
         self.client = client or self._get_client(api_key)
+
+    @override
+    def default_client(
+        self, config: ModelConfig, **kwargs: ParamType
+    ) -> AsyncOpenAI:
+        """Return the default client for the OpenAI model.
+
+        This is a convenience method used by `__init__` if the user does not
+        provide a client.
+
+
+
+        Args:
+            config: The configuration for the OpenAI model.
+            **kwargs: Additional arguments to pass to the OpenAI client.
+
+        Returns:
+            The OpenAI client.
+        """
+        return self._get_client(api_key=None)
 
     def _get_client(
         self,
