@@ -28,10 +28,10 @@ from conatus.agents.print import LLMReprProvider, llm_repr
 from conatus.agents.state import AgentVariable
 from conatus.models.open_ai import OpenAIModel
 from conatus.utils.errors import (
+    AIModelAPIKeyMissingError,
     EmptyActionListError,
     InvalidStepNumberError,
     NoAvailableActionsError,
-    OpenAIAPIKeyMissingError,
     WrongArgsToAgentRunError,
 )
 from tests.fixtures.raw_functions import ActionTest3
@@ -61,7 +61,7 @@ def test_agent_fails_without_openai_key(html_document: HTML) -> None:
         actions=[html_find_all],
         starting_variables=[html_document],
     )
-    with pytest.raises(OpenAIAPIKeyMissingError):
+    with pytest.raises(AIModelAPIKeyMissingError):
         _ = agent._initialize_run()
 
     os.environ["OPENAI_API_KEY"] = "fake"

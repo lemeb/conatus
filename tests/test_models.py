@@ -44,7 +44,7 @@ from conatus.models.open_ai import (
     OpenAIModelCallFuncSpec,
     OpenAIModelConfig,
 )
-from conatus.utils.errors import OpenAIAPIKeyMissingError
+from conatus.utils.errors import AIModelAPIKeyMissingError
 from tests.fixtures.mock_messages.open_ai import (
     converted_openai_prompt_with_image,
     converted_openai_prompt_with_system_prompt,
@@ -388,7 +388,7 @@ def test_openai_model_get_api_key_fails_no_os_env() -> None:
 
     os.environ["ALWAYS_USE_MOCK"] = "false"
     old_value = os.environ.pop("OPENAI_API_KEY", None)
-    with pytest.raises(OpenAIAPIKeyMissingError):
+    with pytest.raises(AIModelAPIKeyMissingError):
         _ = OpenAIModel(model_name="gpt-4o")
     os.environ["OPENAI_API_KEY"] = old_value or "fake"
     os.environ["ALWAYS_USE_MOCK"] = "true"

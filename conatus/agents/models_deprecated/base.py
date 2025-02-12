@@ -18,7 +18,7 @@ from openai.types.chat import ChatCompletion, ChatCompletionMessageParam
 
 from conatus._types import ParamType
 from conatus.agents.prompt import AIPrompt, AIPromptWithToolSchemas
-from conatus.utils.errors import OpenAIAPIKeyMissingError
+from conatus.utils.errors import AIModelAPIKeyMissingError
 
 if sys.version_info >= (3, 12):
     from typing import TypedDict
@@ -206,7 +206,7 @@ class BaseAIModel(ABC):
             The API key.
 
         Raises:
-            OpenAIAPIKeyMissingError: If the API key is not found in the
+            AIModelAPIKeyMissingError: If the API key is not found in the
                 environment variables.
             ValueError: If the API key is not set in the class attribute.
         """
@@ -215,7 +215,7 @@ class BaseAIModel(ABC):
                 f"You need to set the {self.api_key_env_variable} "
                 "environment variable.\n"
             )
-            raise OpenAIAPIKeyMissingError(msg)
+            raise AIModelAPIKeyMissingError(msg)
         if getattr(self, "api_key_env_variable", None) is None:
             msg = (
                 "You need to set the `api_key_env_variable` class attribute "

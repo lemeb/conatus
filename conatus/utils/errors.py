@@ -97,8 +97,8 @@ class MissingDependencyError(Exception):
         super().__init__(message)
 
 
-class OpenAIAPIKeyMissingError(Exception):
-    """OpenAI API key missing error class."""
+class AIModelAPIKeyMissingError(Exception):
+    """AI model API key missing error class."""
 
     def __init__(self, message: str) -> None:
         """Initialize the class.

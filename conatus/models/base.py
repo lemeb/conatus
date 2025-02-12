@@ -19,7 +19,7 @@ from conatus.models.messages import (
     AssistantAIMessageContentTextPart,
 )
 from conatus.models.printing import AIModelPrintingMixin
-from conatus.utils.errors import OpenAIAPIKeyMissingError
+from conatus.utils.errors import AIModelAPIKeyMissingError
 from conatus.utils.logger import logger
 
 if sys.version_info >= (3, 11):
@@ -449,7 +449,7 @@ class BaseAIModel(ABC):
             The API key.
 
         Raises:
-            OpenAIAPIKeyMissingError: If the API key is not found in the
+            AIModelAPIKeyMissingError: If the API key is not found in the
                 environment variables.
             ValueError: If the API key is not set in the class attribute.
         """
@@ -464,6 +464,6 @@ class BaseAIModel(ABC):
                 f"You need to set the {self.api_key_env_variable} "
                 "environment variable.\n"
             )
-            raise OpenAIAPIKeyMissingError(msg)
+            raise AIModelAPIKeyMissingError(msg)
 
         return os.environ[self.api_key_env_variable]
