@@ -73,9 +73,9 @@ class BaseAIModel(ABC):
 
     def __init__(
         self,
-        *,
         config: ModelConfig | SimpleDict | None = None,
         client: ClientType = None,
+        *,
         get_default_client_if_not_given: bool = True,
         api_key: str | None = None,
         model_name: str | None = None,
@@ -98,7 +98,8 @@ class BaseAIModel(ABC):
             api_key: The API key to use. If not provided, it will be read from
                 the [`self.api_key_env_variable`
                 ][conatus.models.base.BaseAIModel.api_key_env_variable]
-                environment variable.
+                environment variable. Note that if you provide a client, your
+                API key will be discarded.
             model_name: The name of the model to use. If provided, overrides
                 any model name in the config.
             **kwargs: Additional keyword arguments passed to default_client()
