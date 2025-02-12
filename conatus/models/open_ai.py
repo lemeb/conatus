@@ -273,6 +273,15 @@ class OpenAIModel(BaseAIModel):
     ) -> AIResponse:
         """Call the OpenAI model using the standardized prompt and response.
 
+        ```python
+        from conatus.models.open_ai import OpenAIModel
+        from conatus.models.messages import AIPrompt
+
+        model = OpenAIModel()
+        prompt = AIPrompt("Hello, how are you?")
+        response = model.call(prompt)
+        ```
+
         Args:
             prompt: The prompt to send to the OpenAI model.
             config: The configuration to use for the OpenAI model. Passing a
