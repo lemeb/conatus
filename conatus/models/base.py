@@ -323,6 +323,10 @@ class BaseAIModel(ABC):
         """
         raise NotImplementedError  # pragma: no cover
 
+    # TODO(lemeb): Create another `simple_call` API to enable streaming
+    # and real-time preview
+    # CTUS-59
+
     def simple_call(
         self,
         prompt: str,
