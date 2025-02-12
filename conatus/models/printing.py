@@ -15,11 +15,6 @@ from conatus.models.messages import (
 )
 from conatus.utils.printshop import grey
 
-if sys.version_info >= (3, 11):
-    pass
-else:  # pragma: no cover
-    pass  # pyright: ignore[reportUnreachable]
-
 
 class AIModelPrintingMixin:
     """Mixin for printing messages during the AI model call."""

@@ -4,7 +4,6 @@
 # pyright: reportPrivateUsage=false, reportUninitializedInstanceVariable=false
 # pyright: reportExplicitAny=false
 
-import sys
 from collections import OrderedDict
 from collections.abc import Callable
 from types import FunctionType as PyFunctionType
@@ -43,16 +42,6 @@ from conatus.actions.utils.type_hint_handling import (
     is_json_serializable_type,
 )
 from conatus.utils.logger import logger
-
-if sys.version_info >= (3, 12):
-    pass
-else:  # pragma: no cover
-    pass  # pyright: ignore[reportUnreachable]
-
-if sys.version_info >= (3, 11):
-    pass
-else:  # pragma: no cover
-    pass  # pyright: ignore[reportUnreachable]
 
 ACTION_BASE_CLASSES: set[str] = {"Action", "TypedAction", "UntypedAction"}
 
