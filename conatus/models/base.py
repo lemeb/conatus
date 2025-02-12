@@ -89,7 +89,8 @@ class BaseAIModel(ABC):
             config: The configuration for the AI model. This can be either a
                 [`ModelConfig`][conatus.models.base.ModelConfig] object, or a
                 dictionary.
-            client: The client to use.
+            client: The client to use. If not provided, will be created using
+                default_client().
             get_default_client_if_not_given: Whether to initialize
                 the default client if not provided. If you want to implement
                 your own client setup logic, you should always set this to
@@ -113,12 +114,15 @@ class BaseAIModel(ABC):
         if os.environ.get("ALWAYS_USE_MOCK", "false").lower() == "true":
             self.config.use_mock = True
             logger.info("Using mock client for %s", self.__class__.__name__)
-        if get_default_client_if_not_given:  # pragma: no cover
+
+        if get_default_client_if_not_given:
             self.client = client or self.default_client(
                 config=self.config,
                 api_key=api_key or self.get_api_key(),
                 **kwargs,
             )
+        else:
+            self.client = client
 
     def reconcile_config(
         self,
