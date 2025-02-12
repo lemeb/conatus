@@ -61,7 +61,6 @@ from conatus.models.messages import (
 )
 from conatus.models.mocks.open_ai import MockChatCompletion, mock_stream
 from conatus.models.printing import AIModelPrintingMixin
-from conatus.utils.logger import logger
 
 if sys.version_info >= (3, 12):
     from typing import TypedDict, override
@@ -223,41 +222,26 @@ class OpenAIModel(BaseAIModel):
         )
 
     @override
+    @override
     def default_client(
-        self, config: ModelConfig, **kwargs: ParamType
+        self,
+        config: ModelConfig,
+        api_key: str | None = None,
+        **kwargs: ParamType,
     ) -> AsyncOpenAI:
         """Return the default client for the OpenAI model.
 
-        This is a convenience method used by `__init__` if the user does not
-        provide a client.
-
-
-
         Args:
             config: The configuration for the OpenAI model.
+            api_key: The API key to use.
             **kwargs: Additional arguments to pass to the OpenAI client.
 
         Returns:
             The OpenAI client.
         """
-        return self._get_client(api_key=None)
-
-    def _get_client(
-        self,
-        api_key: str | None,
-    ) -> AsyncOpenAI:
-        """Get the OpenAI client.
-
-        Args:
-            api_key: The API key to use.
-
-        Returns:
-            The OpenAI client.
-        """
-        logger.info("Initializing OpenAI model: %s", self.config.model_name)
         return AsyncOpenAI(
             api_key="fake"
-            if self.config.use_mock
+            if config.use_mock
             else (api_key or self.get_api_key())
         )
 
@@ -406,9 +390,10 @@ class OpenAIModel(BaseAIModel):
         config, messages, tools = self.prepare_call_args(prompt, config)
         printing_mixin = printing_mixin_cls(config=config, prompt=prompt)
         printing_mixin.print_before_sending()
-        if config.use_mock:
+        if config.use_mock:  # pragma: no branch
             response_stream = await mock_stream(0.001)
-        else:
+        # We don't cover this since this is an network API call
+        else:  # pragma: no cover
             response_stream = await self.client.chat.completions.create(  # type: ignore[call-overload]
                 messages=messages,
                 model=cast("ChatModel | str", config.model_name),
