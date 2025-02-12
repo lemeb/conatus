@@ -193,6 +193,7 @@ class OpenAIModel(BaseAIModel):
         | None = None,
         client: AsyncOpenAI | None = None,
         *,
+        get_default_client_if_not_given: bool = True,
         api_key: str | None = None,
         model_name: str | None = None,
     ) -> None:
@@ -205,6 +206,8 @@ class OpenAIModel(BaseAIModel):
                 object, or a dictionary.
             client: The client to use. If not provided, a new client will be
                 created.
+            get_default_client_if_not_given: Whether to get the default client
+                if not provided.
             api_key: The API key to use. If not provided, it will be read from
                 the `OPENAI_API_KEY` environment variable. If `client` is
                 provided, `api_key` will be ignored.
@@ -216,6 +219,7 @@ class OpenAIModel(BaseAIModel):
             client=client,
             api_key=api_key,
             model_name=model_name,
+            get_default_client_if_not_given=get_default_client_if_not_given,
         )
 
     @override
