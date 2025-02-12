@@ -397,6 +397,21 @@ class BaseAIModel(ABC):
         This is useful for quickly creating a new model without having to
         instantiate a new client.
 
+        ```python
+        from conatus.models import OpenAIModel
+        from conatus.models.config import ModelConfig
+
+        model = OpenAIModel()
+
+        model_with_config = model.with_config(ModelConfig(model_name="gpt-4o"))
+
+        # Note that this also works if you pass a dictionary.
+        model_with_config = model.with_config({"model_name": "gpt-4o"})
+
+        assert model_with_config.config.model_name == "gpt-4o"
+        assert model_with_config.client == model.client
+        ```
+
         Args:
             config: The configuration to use for the new model.
 
