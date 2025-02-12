@@ -78,6 +78,7 @@ class BaseAIModel(ABC):
         client: ClientType = None,
         get_default_client_if_not_given: bool = True,
         api_key: str | None = None,
+        model_name: str | None = None,
         **kwargs: ParamType,
     ) -> None:
         """Initialize the AI model.
@@ -97,12 +98,18 @@ class BaseAIModel(ABC):
                 the [`self.api_key_env_variable`
                 ][conatus.models.base.BaseAIModel.api_key_env_variable]
                 environment variable.
-            **kwargs: Additional keyword arguments.
+            model_name: The name of the model to use. If provided, overrides
+                any model name in the config.
+            **kwargs: Additional keyword arguments passed to default_client()
+                when creating a new client.
         """
         self.config = self.reconcile_config(
             default_config=self.default_config(),
             user_provided_config=config,
         )
+
+        if model_name is not None:
+            self.config.model_name = model_name
         if os.environ.get("ALWAYS_USE_MOCK", "false").lower() == "true":
             self.config.use_mock = True
             logger.info("Using mock client for %s", self.__class__.__name__)
