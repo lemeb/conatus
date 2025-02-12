@@ -61,6 +61,7 @@ from conatus.models.messages import (
 )
 from conatus.models.mocks.open_ai import MockChatCompletion, mock_stream
 from conatus.models.printing import AIModelPrintingMixin
+from conatus.utils.logger import logger
 
 if sys.version_info >= (3, 12):
     from typing import TypedDict, override
@@ -220,6 +221,7 @@ class OpenAIModel(BaseAIModel):
             model_name=model_name,
             get_default_client_if_not_given=get_default_client_if_not_given,
         )
+        logger.info("Initializing OpenAI model: %s", self.config.model_name)
 
     @override
     @override
