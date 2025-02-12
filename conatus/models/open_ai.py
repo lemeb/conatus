@@ -211,9 +211,12 @@ class OpenAIModel(BaseAIModel):
             model_name: The name of the model to use. If not provided, it will
                 be set to the default model name.
         """
-        super().__init__(config=config, get_default_client_if_not_given=False)
-        self.config.model_name = model_name or self.config.model_name
-        self.client = client or self._get_client(api_key)
+        super().__init__(
+            config=config,
+            client=client,
+            api_key=api_key,
+            model_name=model_name,
+        )
 
     @override
     def default_client(
