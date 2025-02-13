@@ -128,108 +128,23 @@ class BaseAIModel(ABC):
         else:
             self.client = client
 
-    def reconcile_config(
-        self,
-        default_config: ModelConfig,
-        user_provided_config: ModelConfig | SimpleDict | None,
-    ) -> ModelConfig:
-        """Reconcile the default configuration with the provided configuration.
-
-        Args:
-            default_config: The default configuration.
-            user_provided_config: The user-provided configuration, which can
-                be a [`ModelConfig`][conatus.models.base.ModelConfig] object
-                or a dictionary.
-
-        Returns:
-            The reconciled configuration.
-        """
-        # We keep 'self' in this method to make sure that subclasses
-        # can use it if needed.
-        _ = self
-        if user_provided_config is None:
-            return default_config
-        user_provided_config_as_dict = (
-            user_provided_config.to_kwargs()
-            if isinstance(user_provided_config, ModelConfig)
-            else user_provided_config
-        )
-        for key, value in user_provided_config_as_dict.items():
-            setattr(default_config, key, value)
-        return default_config
-
     @abstractmethod
-    def convert_messages_to_ai_model_format(
-        self, messages: Iterable[AIMessage]
-    ) -> Iterable[MessageType]:  # pragma: no cover
-        """Convert the messages to the AI model format.
+    def default_client(
+        self, config: ModelConfig, **kwargs: ParamType
+    ) -> ParamType:  # pragma: no cover
+        """Return the default client for the model.
 
-        This method is meant to be overridden by subclasses.
+        This is a convenience method used by `__init__` if the user does not
+        provide a client.
 
         Args:
-            messages: The messages to convert.
+            config: The configuration for the model.
+            **kwargs: Additional keyword arguments.
 
         Returns:
-            The converted messages. (Don't be fooled by the [`MessageType`
-                ][conatus.models.base.MessageType] -- the messages can
-                be of any type.)
+            The default client for the model.
         """
         raise NotImplementedError
-
-    @abstractmethod
-    def convert_tools_to_ai_model_format(
-        self, tools: Iterable[AIToolSpecification] | None
-    ) -> Iterable[ToolType] | None:  # pragma: no cover
-        """Convert the tools to the AI model format.
-
-        This method is meant to be overridden by subclasses.
-
-        Args:
-            tools: The tools to convert.
-
-        Returns:
-            The converted tools. (Don't be fooled by the [`ToolType`
-                ][conatus.models.base.ToolType] -- the tools can be of any
-                type.)
-        """
-        raise NotImplementedError
-
-    def prepare_call_args(
-        self,
-        prompt: AIPrompt,
-        user_provided_config: ModelConfig | SimpleDict | None = None,
-    ) -> tuple[
-        ModelConfig,
-        Iterable[MessageType],
-        Iterable[ToolType] | None,
-    ]:
-        """Prepare the arguments for the call to the AI model.
-
-        This method can be used as is, as long as you override the methods
-        [`convert_messages_to_ai_model_format`
-        ][conatus.models.base.BaseAIModel.convert_messages_to_ai_model_format]
-        and [`convert_tools_to_ai_model_format`
-        ][conatus.models.base.BaseAIModel.convert_tools_to_ai_model_format].
-
-        If the user provides a dictionary, we ensure that the values of
-        [`self.config`][conatus.models.base.BaseAIModel.config] are always
-        honored, and that only the values provided by the user are used.
-
-        Args:
-            prompt: The prompt to send to the AI model.
-            user_provided_config: The configuration for the AI model.
-
-        Returns:
-            The configuration, messages, and tools.
-        """
-        if isinstance(user_provided_config, dict):
-            user_provided_config = type(self.config).from_dict(
-                self.config.to_kwargs() | user_provided_config
-            )
-        config = self.reconcile_config(self.config, user_provided_config)
-        messages = self.convert_messages_to_ai_model_format(prompt.messages)
-        tools = self.convert_tools_to_ai_model_format(prompt.tools)
-        return config, messages, tools
 
     @abstractmethod
     def call(
@@ -338,6 +253,107 @@ class BaseAIModel(ABC):
         """
         raise NotImplementedError  # pragma: no cover
 
+    def reconcile_config(
+        self,
+        default_config: ModelConfig,
+        user_provided_config: ModelConfig | SimpleDict | None,
+    ) -> ModelConfig:
+        """Reconcile the default configuration with the provided configuration.
+
+        Args:
+            default_config: The default configuration.
+            user_provided_config: The user-provided configuration, which can
+                be a [`ModelConfig`][conatus.models.base.ModelConfig] object
+                or a dictionary.
+
+        Returns:
+            The reconciled configuration.
+        """
+        # We keep 'self' in this method to make sure that subclasses
+        # can use it if needed.
+        _ = self
+        if user_provided_config is None:
+            return default_config
+        user_provided_config_as_dict = (
+            user_provided_config.to_kwargs()
+            if isinstance(user_provided_config, ModelConfig)
+            else user_provided_config
+        )
+        for key, value in user_provided_config_as_dict.items():
+            setattr(default_config, key, value)
+        return default_config
+
+    def prepare_call_args(
+        self,
+        prompt: AIPrompt,
+        user_provided_config: ModelConfig | SimpleDict | None = None,
+    ) -> tuple[
+        ModelConfig,
+        Iterable[MessageType],
+        Iterable[ToolType] | None,
+    ]:
+        """Prepare the arguments for the call to the AI model.
+
+        This method can be used as is, as long as you override the methods
+        [`convert_messages_to_ai_model_format`
+        ][conatus.models.base.BaseAIModel.convert_messages_to_ai_model_format]
+        and [`convert_tools_to_ai_model_format`
+        ][conatus.models.base.BaseAIModel.convert_tools_to_ai_model_format].
+
+        If the user provides a dictionary, we ensure that the values of
+        [`self.config`][conatus.models.base.BaseAIModel.config] are always
+        honored, and that only the values provided by the user are used.
+
+        Args:
+            prompt: The prompt to send to the AI model.
+            user_provided_config: The configuration for the AI model.
+
+        Returns:
+            The configuration, messages, and tools.
+        """
+        if isinstance(user_provided_config, dict):
+            user_provided_config = type(self.config).from_dict(
+                self.config.to_kwargs() | user_provided_config
+            )
+        config = self.reconcile_config(self.config, user_provided_config)
+        messages = self.convert_messages_to_ai_model_format(prompt.messages)
+        tools = self.convert_tools_to_ai_model_format(prompt.tools)
+        return config, messages, tools
+
+    def convert_messages_to_ai_model_format(
+        self, messages: Iterable[AIMessage]
+    ) -> Iterable[MessageType]:  # pragma: no cover
+        """Convert the messages to the AI model format.
+
+        This method is meant to be overridden by subclasses.
+
+        Args:
+            messages: The messages to convert.
+
+        Returns:
+            The converted messages. (Don't be fooled by the [`MessageType`
+                ][conatus.models.base.MessageType] -- the messages can
+                be of any type.)
+        """
+        raise NotImplementedError
+
+    def convert_tools_to_ai_model_format(
+        self, tools: Iterable[AIToolSpecification] | None
+    ) -> Iterable[ToolType] | None:  # pragma: no cover
+        """Convert the tools to the AI model format.
+
+        This method is meant to be overridden by subclasses.
+
+        Args:
+            tools: The tools to convert.
+
+        Returns:
+            The converted tools. (Don't be fooled by the [`ToolType`
+                ][conatus.models.base.ToolType] -- the tools can be of any
+                type.)
+        """
+        raise NotImplementedError
+
     # TODO(lemeb): Create another `simple_call` API to enable streaming
     # and real-time preview
     # CTUS-59
@@ -393,23 +409,6 @@ class BaseAIModel(ABC):
         # can use it if needed.
         _ = self
         return ModelConfig()
-
-    def default_client(
-        self, config: ModelConfig, **kwargs: ParamType
-    ) -> ParamType:  # pragma: no cover
-        """Return the default client for the model.
-
-        This is a convenience method used by `__init__` if the user does not
-        provide a client.
-
-        Args:
-            config: The configuration for the model.
-            **kwargs: Additional keyword arguments.
-
-        Returns:
-            The default client for the model.
-        """
-        raise NotImplementedError
 
     def with_config(self, config: ModelConfig) -> Self:
         """Return a new instance of the model with the given configuration.
