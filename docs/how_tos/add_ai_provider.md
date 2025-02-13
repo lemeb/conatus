@@ -241,8 +241,9 @@ ai_response = incomplete_response.complete()
 ### Printing incomplete AI responses 👍
 
 In practice, this is really useful to display messages to the user as they are
-generated. For this, you will want to use the [`AIModelPrintingMixin`
-](../api/models/printing.md) class, which handles it for you.
+generated. For this, you will want to use the
+[`AIModelPrintingMixin`](../api/models/printing.md) class, which handles it for
+you.
 
 You don't need to subclass this class at all. There are three methods that will
 be useful to you:
@@ -255,8 +256,8 @@ be useful to you:
   ][conatus.models.base.AIModelPrintingMixin.write_preview_response], which will
   be called when a new chunk of the response is received. Note that this method
   is called with the [`IncompleteAIResponse`
-  ][conatus.models.messages.IncompleteAIResponse] instance, so you can access the
-  current state of the response.
+  ][conatus.models.messages.IncompleteAIResponse] instance, so you can access
+  the current state of the response.
 - [`clean_after_receiving`
   ][conatus.models.base.AIModelPrintingMixin.clean_after_receiving], which will
   be called when the response is complete, and cleans up the terminal.

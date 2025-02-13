@@ -65,7 +65,7 @@ my_custom_task_fn: CustomTask = custom_task_instance(custom_task_fn)
 result: int = my_custom_task_fn(x=5)
 ```
 
-But overloading [`__call__`][object.__call__] properly ( so that it can emulate
+But overloading [`__call__`][object.__call__] properly (so that it can emulate
 the function call or serve as a decorator) is immensely complicated. Among other
 factors:
 
@@ -84,16 +84,18 @@ factors:
 
 ### The choice 👍
 
-This means I've found no way to create a two-headed [`__call__`
-][object.__call__] that plays nice with type inference. This leads to the
-following tradeoff:
+This means I've found no way to create a two-headed
+[`__call__`][object.__call__] that plays nice with type inference. This leads to
+the following tradeoff:
 
-- **Option 1: We make the class decorator "clean"**, meaning that [`__call__`
-  ][object.__call__] can only be used as a decorator, and not as a function
-  call. This would lead to users having to explicitly use something like
-  [`Task.run`][conatus.tasks.base.BaseTask.run] to run the task like a function
-  call. But this would go against the Pythonic aesthetic of Conatus: why would
-  you even decorate a function if you can't use it like a function later on?
+- **Option 1: We make the class decorator "clean"**, meaning that
+  [`__call__`][object.__call__] can only be used as a decorator, and not as a
+  function call. This would lead to users having to explicitly use something
+  like [`Task.run`][conatus.tasks.base.BaseTask.run] to run the task like a
+  function call. But this would go against the Pythonic aesthetic of Conatus:
+  why would you even decorate a function if you can't use it like a function
+  later on? you even decorate a function if you can't use it like a function
+  later on?
 - **Option 2: We constrain the user of the class decorator** to a specific, and
   more awkward syntax. Given the importance of keeping a Pythonic aesthetic,
   this is the option we've chosen.

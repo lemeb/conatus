@@ -2,7 +2,8 @@
 
 !!! warning "For developers only"
     This page is addressed to developers who want to extend the [`BaseAIModel`
-    ][conatus.models.base.BaseAIModel] class. <br><br>
+    ][conatus.models.base.BaseAIModel] class.
+
     End users should use classes such as [`OpenAIModel`
     ][conatus.models.open_ai.OpenAIModel].
 
