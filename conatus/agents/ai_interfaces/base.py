@@ -1,9 +1,14 @@
 """Base class for AI interfaces."""
 
+import sys
 from abc import ABC, abstractmethod
-from typing import override
 
 from conatus.models.base import BaseAIModel
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:  # pragma: no cover
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 
 class BaseAIInterface(ABC):

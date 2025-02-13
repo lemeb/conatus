@@ -1,13 +1,18 @@
 """Module defining the instructions."""
 
 import json
+import sys
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import override
 
 from conatus._types import TypeOfType
 from conatus.actions.action import Action
 from conatus.utils.common_types import JSONType
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:  # pragma: no cover
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 
 class RecipeExpression(ABC):
