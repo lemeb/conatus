@@ -80,6 +80,16 @@ class AgentVariable(ArbitraryBaseModel):
         }
         super().__init__(**data)
 
+    def update(self, value: ParamType, step: int) -> None:
+        """Update the value of the variable.
+
+        Args:
+            value: The new value of the variable.
+            step: The step number.
+        """
+        self.value = value
+        self.value_repr_history.append((step, llm_repr(value)))
+
     @staticmethod
     def _convert_type_str_to_potential_var_name(
         type_str: str,
