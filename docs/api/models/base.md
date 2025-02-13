@@ -173,7 +173,11 @@ can be used as is, as long as you override the methods above.
 
 ::: conatus.models.base.BaseAIModel
 
-# Utilities
+## Type utilities
+
+These are type utilities that are used in the [`BaseAIModel`
+][conatus.models.base.BaseAIModel]. They are useful to understand when
+implementing a subclass.
 
 ::: conatus.models.base.ClientType
 ::: conatus.models.base.MessageType
