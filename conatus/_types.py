@@ -19,7 +19,9 @@ else:  # pragma: no cover
     )
 
 
-TypeOfType = object | GenericAlias | TypeAliasType | UnionType | TypeVar | str
+TypeOfType = (
+    object | GenericAlias | TypeAliasType | UnionType | TypeVar | str | type
+)
 """The type of a type hint.
 
 Unfortunately, we have to include [`object`][object] here, since
