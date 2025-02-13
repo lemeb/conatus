@@ -54,8 +54,8 @@ def test_action_decorator_as_class_with_parentheses() -> None:
         TypeError, match="decorator can only be used on functions"
     ):
 
-        @action()  # type: ignore[call-arg] # pyright: ignore[reportUntypedClassDecorator, reportCallIssue]
-        class _(Action):  # noqa: N801
+        @action()  # pyright: ignore[reportUntypedClassDecorator, reportCallIssue]
+        class _(Action):  # type: ignore[call-arg] # noqa: N801
             @Action.function
             def my_fn(self) -> None: ...  # pragma: no branch
 
