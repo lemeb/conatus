@@ -731,7 +731,7 @@ class AIToolSpecification:
 class AIPrompt:
     """Standardized structure for the AI prompt.
 
-    To faciliate its usage, you can initialize it with just a string (which
+    To facilitate its usage, you can initialize it with just a string (which
     will be interpreted as a user prompt), optionally with a list of
     [`Action`][conatus.actions.Action] instances, and/or a list of
     [`AIToolSpecification`][conatus.models.messages.AIToolSpecification]
@@ -824,7 +824,7 @@ class AIPrompt:
 
         There are three ways to initialize the AI prompt:
 
-        1. Explicitely pass `messages` and `tools`. This is the "canonical"
+        1. Explicitly pass `messages` and `tools`. This is the "canonical"
             way to initialize the AI prompt, since it mirrors the attributes
             of this class.
         2. Pass a string message, and optionally either a list of [`Action`
@@ -836,7 +836,7 @@ class AIPrompt:
 
         # Examples
 
-        ## Intialize from a simple string
+        ## Initialize from a simple string
 
         ```python
         from conatus.models import OpenAIModel
@@ -849,7 +849,7 @@ class AIPrompt:
         # response = OpenAIModel().call(prompt)
         ```
 
-        ## Intialize from a list of messages
+        ## Initialize from a list of messages
 
         ```python
         from conatus.models import OpenAIModel
@@ -871,7 +871,7 @@ class AIPrompt:
         # response = OpenAIModel().call(prompt)
         ```
 
-        ## Intialize from a list of actions
+        ## Initialize from a list of actions
 
         ```python
         from conatus import action
