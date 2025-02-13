@@ -36,9 +36,10 @@ from conatus._types import ParamType, TypeOfType
 from conatus.actions.action import Action, ActionBlueprint
 from conatus.agents.base import BaseGenericAgent
 from conatus.agents.runs import AgentRun
-from conatus.agents.state import AgentState, AgentVariable
 from conatus.models.messages import AIPrompt
 from conatus.models.open_ai import OpenAIModel
+from conatus.runtime.state import AgentState
+from conatus.runtime.variable import AgentVariable
 
 if sys.version_info >= (3, 12):
     from typing import override

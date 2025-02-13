@@ -12,11 +12,11 @@ from conatus.actions.action import Action
 from conatus.actions.utils.schema_extraction import (
     generate_pydantic_json_schema_model,
 )
-from conatus.agents.state import AgentState
 from conatus.agents.task import AgentTask
 from conatus.models.base import BaseAIModel
 from conatus.models.messages import AIPrompt, AIResponse
 from conatus.models.names import get_model_from_name
+from conatus.runtime.state import AgentState
 from conatus.utils.common_types import (
     JSONType,
 )

@@ -13,10 +13,8 @@ from pydantic._internal._model_construction import ModelMetaclass
 
 from conatus._types import ParamType
 from conatus.actions.action import Action
-from conatus.agents.state import (
-    AgentState,
-    AgentVariable,
-)
+from conatus.runtime.state import AgentState
+from conatus.runtime.variable import AgentVariable
 from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.utils.common_types import (
     ArbitraryBaseModel,

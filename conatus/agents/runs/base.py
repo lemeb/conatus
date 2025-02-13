@@ -88,12 +88,12 @@ from typing import Generic, TypeVar
 from conatus._types import ParamType
 from conatus.agents.ai_interface import AIInterface
 from conatus.agents.runtime import AgentRuntime
-from conatus.agents.state import (
-    AgentInstruction,
-    AgentVariable,
-)
 from conatus.agents.task import AgentTask
 from conatus.io.file import FileWriter
+from conatus.runtime.state import (
+    AgentInstruction,
+)
+from conatus.runtime.variable import AgentVariable
 from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.utils.errors import NoRunResultFoundError
 

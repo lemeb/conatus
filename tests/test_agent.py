@@ -24,9 +24,8 @@ from conatus.actions.preloaded.html_actions import (
 from conatus.actions.preloaded.html_helpers import HTML
 from conatus.agents import Agent
 from conatus.agents.default import StrictlyTypedAgent
-from conatus.agents.print import LLMReprProvider, llm_repr
-from conatus.agents.state import AgentVariable
 from conatus.models.open_ai import OpenAIModel
+from conatus.runtime.variable import AgentVariable, LLMReprProvider, llm_repr
 from conatus.utils.errors import (
     AIModelAPIKeyMissingError,
     EmptyActionListError,

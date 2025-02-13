@@ -8,10 +8,8 @@ import pytest
 
 from conatus.actions.preloaded.html_actions import html_find_all
 from conatus.agents.default import StrictlyTypedAgent
-from conatus.agents.state import (
-    AgentState,
-    AgentVariable,
-)
+from conatus.runtime.state import AgentState
+from conatus.runtime.variable import AgentVariable
 
 os.environ["OPENAI_API_KEY"] = "fake"
 

@@ -83,11 +83,11 @@ The `BaseAgent` class provides the following niceties:
   provided to the user to extract the starting variables from the inputs or
   the predefined inputs. It returns a dictionary of starting variables.
   You can also use the [`AgentState.process_unstructured_inputs_or_outputs`
-  ][conatus.agents.state.AgentState.process_unstructured_inputs_or_outputs]
+  ][conatus.runtime.state.AgentState.process_unstructured_inputs_or_outputs]
   method to transform them into a dictionary of [`AgentVariable`
-  ][conatus.agents.state.AgentVariable] instances, but that is not necessary,
+  ][conatus.runtime.state.AgentVariable] instances, but that is not necessary,
   since the default implementation of [`AgentState`
-  ][conatus.agents.state.AgentState] already does this when we create it.
+  ][conatus.runtime.state.AgentState] already does this when we create it.
 """
 
 import sys
@@ -122,10 +122,11 @@ from conatus.agents.runs.base import (
     BaseGenericAgentRun,
 )
 from conatus.agents.runtime import AgentRuntime
-from conatus.agents.state import AgentState, AgentVariable
 from conatus.agents.task import AgentTask
 from conatus.models.open_ai import OpenAIModel
 from conatus.recipes.recipe import Recipe
+from conatus.runtime.state import AgentState
+from conatus.runtime.variable import AgentVariable
 from conatus.tasks.config import (
     ConsolidatedTaskConfig,
     TaskConfig,

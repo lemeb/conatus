@@ -14,7 +14,7 @@ from conatus.actions.preloaded.html_actions import (
 from conatus.actions.preloaded.html_helpers import HTML
 from conatus.actions.starter_packs import browsing_actions
 from conatus.agents.base import DefaultAgent, MockAgent
-from conatus.agents.state import AgentVariable
+from conatus.runtime.variable import AgentVariable
 from conatus.tasks.base import BaseTask, Ps, R, StrictlyTypedBaseTask
 from conatus.tasks.default import StrictlyTypedTask, Task
 from conatus.utils.errors import EmptyActionListError, WrongArgsToAgentRunError

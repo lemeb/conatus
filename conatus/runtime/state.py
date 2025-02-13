@@ -1,111 +1,23 @@
 """Module for AgentState."""
 
 from collections import Counter, OrderedDict
-from typing import Literal, cast, overload
+from typing import (
+    Literal,
+    cast,
+    overload,
+)
 
-from conatus._types import ParamType, TypeOfType
-from conatus.agents.print import llm_repr
-from conatus.agents.types_ import ExpectedInputType
+from conatus._types import (
+    ExpectedTaskInputType,
+    ParamType,
+    TypeOfType,
+)
+from conatus.runtime.variable import AgentVariable
 from conatus.tasks.config import (
     ConsolidatedTaskConfig,
 )
 from conatus.utils.common_processing import check_name_is_not_reserved
 from conatus.utils.common_types import ArbitraryBaseModel, JSONType
-from conatus.utils.errors import InvalidStepNumberError
-
-
-class AgentVariable(ArbitraryBaseModel):
-    """Variable for Agents."""
-
-    name: str
-    type_hint: TypeOfType
-    value: ParamType
-    imported: bool
-
-    value_repr_history: list[tuple[int, str]]
-    """Tuple of all of the values the variable has taken on.
-
-    To avoid memory issues, we only track the changes in the value of the
-    variable. This means that the value_repr_history is of the form
-    [(step_number, value_repr), ...]. To find the value of the variable at a
-    given step, we can use the value_at_step method.
-    """
-
-    @staticmethod
-    def _convert_type_str_to_potential_var_name(
-        type_str: str,
-    ) -> str:
-        """Convert a type string to a potential variable name.
-
-        This is very much a belts-and-suspenders safety net in case one of
-        the type identifiers contain something like a '[', but it's not
-        clear that it's necessary in practice.
-
-        Args:
-            type_str: The type string.
-
-        Returns:
-            str: The potential variable name.
-        """
-        clean_type_str = ""
-        for letter in type_str:
-            if letter.isidentifier():
-                clean_type_str += letter
-            else:
-                clean_type_str += "_"
-        return clean_type_str
-
-    def repr_at_step(self, step: int) -> str:
-        """Get the repr of the value of the variable at a given step.
-
-        Args:
-            step: The step number. Use -1 to get the latest value.
-
-        Returns:
-            str: The repr of the value of the variable at the given step.
-
-        Raises:
-            InvalidStepNumberError: If the step number is invalid, either
-                because it is negative or because it is lower than the first
-                step number in the value_repr_history.
-        """
-        # Start at the end of the list and work backwards until we find a step
-        # number that is less than or equal to the given step.
-        if step == -1:
-            return self.value_repr
-        if step < 0:
-            msg = "Step number must be 0 or more, or -1 for the latest value."
-            raise InvalidStepNumberError(msg)
-        for step_number, value_repr in reversed(self.value_repr_history):
-            if step_number <= step:
-                return value_repr
-        msg = f"The variable was not yet defined at step {step}."
-        msg += "Variable history: \n"
-        msg += str(self.value_repr_history)
-        raise InvalidStepNumberError(msg)
-
-    @property
-    def value_repr(self) -> str:
-        """Get the repr of the value of the variable."""
-        return self.value_repr_history[-1][1]
-
-    def __init__(
-        self,
-        name: str,
-        var: ParamType,
-        *,
-        imported: bool = False,
-        max_var_repr_len: int | None = None,
-    ) -> None:
-        """Initialize the AgentVariable."""
-        data = {
-            "name": name,
-            "type_hint": type(var).__name__,
-            "value": var,
-            "imported": imported,
-            "value_repr_history": [(0, llm_repr(var, max_var_repr_len))],
-        }
-        super().__init__(**data)
 
 
 def is_castable_to_int(value: str) -> int | Literal[False]:
@@ -235,7 +147,7 @@ class AgentState(ArbitraryBaseModel):
         the variables that are given.
 
         See [`vars_fallback_counter`
-        ][conatus.agents.state.AgentState.vars_fallback_counter] for more
+        ][conatus.runtime.state.AgentState.vars_fallback_counter] for more
         information.
 
         Args:
@@ -267,7 +179,7 @@ class AgentState(ArbitraryBaseModel):
         kind_of_in_outputs: Literal["input_types"],
         max_var_repr_len: int | None = None,
     ) -> tuple[
-        OrderedDict[str, TypeOfType], Counter[str], ExpectedInputType
+        OrderedDict[str, TypeOfType], Counter[str], ExpectedTaskInputType
     ]: ...
 
     @overload
@@ -280,7 +192,7 @@ class AgentState(ArbitraryBaseModel):
         kind_of_in_outputs: Literal["output_types"],
         max_var_repr_len: int | None = None,
     ) -> tuple[
-        OrderedDict[str, TypeOfType], Counter[str], ExpectedInputType
+        OrderedDict[str, TypeOfType], Counter[str], ExpectedTaskInputType
     ]: ...
 
     @overload
@@ -290,7 +202,7 @@ class AgentState(ArbitraryBaseModel):
         kind_of_in_outputs: Literal["starting_variables"],
         max_var_repr_len: int | None = None,
     ) -> tuple[
-        OrderedDict[str, AgentVariable], Counter[str], ExpectedInputType
+        OrderedDict[str, AgentVariable], Counter[str], ExpectedTaskInputType
     ]: ...
 
     @staticmethod
@@ -308,7 +220,7 @@ class AgentState(ArbitraryBaseModel):
     ) -> tuple[
         OrderedDict[str, AgentVariable] | OrderedDict[str, TypeOfType],
         Counter[str],
-        ExpectedInputType,
+        ExpectedTaskInputType,
     ]:
         """Process unstructured inputs or outputs to an OrderedDict.
 
@@ -328,7 +240,7 @@ class AgentState(ArbitraryBaseModel):
                `starting_variables` field, which can be a singleton, list or
                dictionary of ParamTypes. We return an [`OrderedDict`
                ][collections.OrderedDict] of [`AgentVariable`
-               ][conatus.agents.state.AgentVariable]s. That dict either keeps
+               ][conatus.runtime.state.AgentVariable]s. That dict either keeps
                the keys of the input dictionary, or generates new keys based on
                the type of the variables.
 
@@ -352,12 +264,13 @@ class AgentState(ArbitraryBaseModel):
             (OrderedDict[str, AgentVariable] | OrderedDict[str, TypeOfType]):
                 If the kind_of_in_outputs is "starting_variables", we return an
                 [`OrderedDict`][collections.OrderedDict] of [`AgentVariable`
-                ][conatus.agents.state.AgentVariable]s. Otherwise, we return an
+                ][conatus.runtime.state.AgentVariable]s. Otherwise, we return an
                 [`OrderedDict`][collections.OrderedDict] of [`TypeOfType`
                 ][conatus._types.TypeOfType]s.
             (Counter[str]): The counter of the number of variables of each type.
-            (ExpectedInputType): The type of the starting variables, as a string
-                indicating whether they were a list, a dictionary, or None.
+            (ExpectedTaskInputType): The type of the starting variables, as a
+                string indicating whether they were a list, a dictionary, or
+                None.
         """
         normalized_values: (
             OrderedDict[str, TypeOfType] | OrderedDict[str, AgentVariable]

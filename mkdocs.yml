@@ -150,12 +150,15 @@ nav:
         - Screenshot utilities: api/browser/screenshot.md
   - Preloaded Recipe Writers: api/preloaded_recipewriters.md
   - Models:
-    - Configuration: api/models/config.md
     - OpenAI: api/models/openai.md
+    - Configuration: api/models/config.md
     - Internals (for developers):
       - Base AI Model: api/models/base.md
       - AI Messages: api/models/messages.md
       - Printing AI responses: api/models/printing.md
+  - Runtime:
+    - Variables: api/runtime/variable.md
+    - State: api/runtime/state.md
   - Internal utilities:
     - Common types: api/internal/common_types.md
     - Types: api/internal/types.md

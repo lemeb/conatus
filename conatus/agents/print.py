@@ -1,12 +1,7 @@
 """Printing for Agents."""
 
 import sys
-from abc import abstractmethod
 from collections.abc import Iterable
-from typing import (
-    Protocol,
-    runtime_checkable,
-)
 
 from pydantic import BaseModel
 
@@ -20,41 +15,6 @@ else:  # pragma: no cover
 
 
 DEFAULT_MAX_STR_REPR_LEN_PER_VARIABLE = 300
-
-
-@runtime_checkable
-class LLMReprProvider(Protocol):
-    """Protocol for an LLM repr provider."""
-
-    @abstractmethod
-    def llm_repr(self) -> str:
-        """Get the repr of the variable for the LLM."""
-        ...  # pragma: no cover
-
-
-def llm_repr(var: ParamType, max_var_repr_len: int | None = None) -> str:
-    """Get the repr of the variable for the LLM.
-
-    If the variable has a llm_repr method, we use that. Otherwise, we
-    fallback to the default repr.
-
-    Args:
-        var: The variable to get the repr of.
-        max_var_repr_len: The maximum length of the repr of the variable.
-
-    Returns:
-        str: The repr of the variable.
-    """
-    if max_var_repr_len is None:
-        max_var_repr_len = DEFAULT_MAX_STR_REPR_LEN_PER_VARIABLE
-    if isinstance(var, LLMReprProvider):
-        return var.llm_repr()
-    if len(repr(var)) <= max_var_repr_len:
-        return repr(var)
-    return (
-        f"{repr(var)[:max_var_repr_len]}... "
-        f"(truncated after {max_var_repr_len} characters)"
-    )
 
 
 class XMLAbleBaseModel(BaseModel):
