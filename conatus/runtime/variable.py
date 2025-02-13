@@ -12,19 +12,19 @@ DEFAULT_MAX_STR_REPR_LEN_PER_VARIABLE = 300
 
 @runtime_checkable
 class LLMReprProvider(Protocol):
-    """Protocol for an LLM repr provider."""
+    """Protocol for objects that can provide a custom repr for the LLM."""
 
     @abstractmethod
     def llm_repr(self) -> str:
-        """Get the repr of the variable for the LLM."""
+        """Get the repr of the object for the LLM."""
         ...  # pragma: no cover
 
 
 def llm_repr(var: ParamType, max_var_repr_len: int | None = None) -> str:
-    """Get the repr of the variable for the LLM.
+    """Get the repr of the object for the LLM.
 
-    If the variable has a llm_repr method, we use that. Otherwise, we
-    fallback to the default repr.
+    If the variable has a `llm_repr` method, we use that. Otherwise, we
+    fallback to the default [`repr`][repr] function.
 
     Args:
         var: The variable to get the repr of.
@@ -46,12 +46,87 @@ def llm_repr(var: ParamType, max_var_repr_len: int | None = None) -> str:
 
 
 class AgentVariable(ArbitraryBaseModel):
-    """Variable for Agents."""
+    """Variable wrapper for the runtime.
+
+    This wrapper offers the following niceties:
+
+    1. Automatic type-hinting of the variable.
+    2. The variable can be updated over time through the [`update`
+       method][conatus.runtime.variable.AgentVariable.update]. (Note that you
+       need to specify the step number, as it is not tracked automatically.)
+    3. The variable history is tracked in the [`value_repr_history`
+       attribute][conatus.runtime.variable.AgentVariable.value_repr_history],
+       and you can inspect the history of the variable over time through the
+       [`repr_at_step`][conatus.runtime.variable.AgentVariable.repr_at_step]
+       method.
+
+    # Storing variable representations
+
+    We make heavy use of Python's built-in [`repr`][repr] function to store the
+    representations of the variables. This is done both for historical
+    tracking, and because we send text data to the LLM.
+
+    Classes that want to provide a custom `repr` method for the LLM should
+    follow the [`LLMReprProvider`][conatus.runtime.variable.LLMReprProvider]
+    protocol by implementing the [`llm_repr`
+    ][conatus.runtime.variable.LLMReprProvider.llm_repr] method.
+
+    # Examples
+
+    ## Handling a variable
+
+    ```python
+    from conatus.runtime.variable import AgentVariable
+
+    # Equivalent to 'my_var = 1'
+    var = AgentVariable("my_var", 1)
+    var.update(2, step=10)
+
+    # And now you can inspect the history of the variable over time
+    assert var.value_repr_history == [
+        (0, "1"),
+        (10, "2"),
+    ]
+    assert var.repr_at_step(0) == "1"
+    assert var.repr_at_step(10) == "2"
+    assert var.repr_at_step(4) == "1"
+    ```
+
+    ## Providing a custom repr for the LLM
+
+    ```python
+    from conatus.runtime.variable import AgentVariable
+
+    class AnonymizedAPIKey:
+
+        api_key: str
+
+        def __init__(self, api_key: str) -> None:
+            self.api_key = api_key
+
+        def llm_repr(self) -> str:
+            return self.api_key[:3] + "... (truncated)"
+
+    var = AgentVariable("my_var", AnonymizedAPIKey("1234567890"))
+    assert var.value_repr == "123... (truncated)"
+    ```
+    """
 
     name: str
+    """The name of the variable."""
+
     type_hint: TypeOfType
+    """The type hint of the variable."""
+
     value: ParamType
+    """The value of the variable."""
+
     imported: bool
+    """Whether the variable is imported.
+
+    "imported" here means that it was initialized at the start of the runtime,
+    and that it was not initialized by an operation in the task run.
+    """
 
     value_repr_history: list[tuple[int, str]]
     """Tuple of all of the values the variable has taken on.
