@@ -36,15 +36,12 @@ class MultipleActionFunctionsError(Exception):
                 were found.
             action_functions: List of action functions found in the class.
         """
+        all_functions_as_str = "\n".join(
+            [f"{func.__name__}: {func.__doc__}" for func in action_functions]
+        )
         super().__init__(
-            f"Multiple action functions found in class {class_name}: \n"
-            f"{
-                '\n'.join(
-                    f'{func.__name__}: {func.__doc__}'
-                    for func in action_functions
-                )
-            }"
-            "\n\n"
+            f"Multiple action functions found in class {class_name}:"
+            "\n" + all_functions_as_str + "\n\n"
             "Please define only one action function per class."
         )
 
@@ -62,15 +59,13 @@ class ActionFunctionInferenceFoundMultipleFunctionsError(Exception):
                 were found.
             all_functions: List of all functions found in the class.
         """
+        all_functions_as_str = "\n".join(
+            [f"{func.__name__}: {func.__doc__}" for func in all_functions]
+        )
         super().__init__(
             f"We tried to infer the action function for the class {class_name} "
-            f"but found multiple functions: \n"
-            f"{
-                '\n'.join(
-                    f'{func.__name__}: {func.__doc__}' for func in all_functions
-                )
-            }"
-            "\n\n"
+            f"but found multiple functions:"
+            "\n" + all_functions_as_str + "\n\n"
             "Please use the `@Action.function` decorator to define the action "
             "function."
         )
