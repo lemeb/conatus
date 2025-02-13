@@ -101,6 +101,10 @@ ignore = [
 "conatus/__init__.py" = ["D104"]
 # This file makes heavy use of the private methods of `Action`
 "conatus/actions/action.py" = ["SLF001"]
+# Fine to use typing_extensions in newer Python versions,
+# because we need to have a belt-and-suspenders approach to importing
+# the typeddict checking functions
+"conatus/actions/utils/type_hint_handling.py" = ["UP035"]
 # We don't want to check our docstrings in test
 # We also don't want asserts to be an issue
 # Also, it's fine to call private members in testing

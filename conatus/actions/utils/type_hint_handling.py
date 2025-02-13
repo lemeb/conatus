@@ -16,7 +16,7 @@ from dataclasses import is_dataclass
 from enum import Enum
 from inspect import Parameter, Signature
 from types import NoneType, UnionType
-from typing import (  # noqa: UP035
+from typing import (
     Annotated,
     Any,
     ClassVar,
@@ -39,7 +39,7 @@ from typing import Literal as LiteralExt
 
 from griffe import DocstringParameter
 from pydantic import BaseModel, PydanticInvalidForJsonSchema, TypeAdapter
-from typing_extensions import is_typeddict as is_typeddict_ext  # noqa: UP035
+from typing_extensions import is_typeddict as is_typeddict_ext
 
 from conatus._types import ParamType, TypeOfType
 from conatus.utils.common_types import ArbitraryBaseModel
