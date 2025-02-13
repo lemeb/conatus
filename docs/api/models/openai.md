@@ -91,3 +91,12 @@ response = model.simple_call(
 ::: conatus.models.open_ai.DEFAULT_OPENAI_TEMPERATURE
 ::: conatus.models.open_ai.DEFAULT_OPENAI_TIMEOUT
 ::: conatus.models.open_ai.DEFAULT_OPENAI_USE_MOCK
+
+## Mocks
+
+!!! warning "Developer only"
+
+    The following classes are mocks (e.g. simulated responses) for the OpenAI
+    model. They are not meant to be used directly, but are useful for testing.
+
+::: conatus.models.mocks.open_ai
