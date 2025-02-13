@@ -96,6 +96,7 @@ nav:
   - How-To Home: how_tos/index.md
   - Make a Recipe: how_tos/make_recipes.md
   - Modify a Recipe: how_tos/manual_change.md
+  - Add a new AI provider: how_tos/add_ai_provider.md
 - Tutorials:
   - Tutorials Home: tutorials/index.md
   - 5-minute intro to Conatus: tutorials/intro.md

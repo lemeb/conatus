@@ -6,6 +6,12 @@
     End users should use classes such as [`OpenAIModel`
     ][conatus.models.open_ai.OpenAIModel].
 
+!!! info "More information in the 'How-to' section"
+
+    We also have a [How-to section on adding a new AI provider
+    ](../../how_tos/add_ai_provider.md), which provides a step-by-step guide
+    on how to add a new AI provider to Conatus.
+
 The [`BaseAIModel`][conatus.models.base.BaseAIModel] class is an abstract
 class that defines the interface for all AI models. It is meant to be
 a wrapper around an AI model's client and its call function.
