@@ -865,7 +865,7 @@ class BaseTask(ABC, Generic[R, Ps]):
             {
                 k: AgentVariable(
                     name=k,
-                    var=v,
+                    value=v,
                     imported=True,
                     max_var_repr_len=self.config.max_var_repr_len,
                 )
@@ -956,7 +956,7 @@ class BaseTask(ABC, Generic[R, Ps]):
             {
                 k: AgentVariable(
                     name=k,
-                    var=v,
+                    value=v,
                     imported=True,
                     max_var_repr_len=self.config.max_var_repr_len,
                 )

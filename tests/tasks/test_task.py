@@ -245,7 +245,7 @@ def test_task_with_starting_variables() -> None:
                 "html_doc",
                 AgentVariable(
                     name="html_doc",
-                    var=html_document,
+                    value=html_document,
                     imported=True,
                 ),
             )
@@ -257,7 +257,7 @@ def test_task_with_starting_variables() -> None:
                 "html_doc",
                 AgentVariable(
                     name="html_doc",
-                    var=html_document,
+                    value=html_document,
                     imported=True,
                 ),
             )
@@ -479,7 +479,7 @@ def test_extract_starting_variable_singleton(
     ) == OrderedDict(
         {
             "html_0": AgentVariable(
-                name="html_0", var=html_document, imported=True
+                name="html_0", value=html_document, imported=True
             )
         }
     )
@@ -530,7 +530,7 @@ def test_extract_starting_variable_singleton_works_with_kwarg_with_right_name(
     ) == OrderedDict(
         {
             "html_0": AgentVariable(
-                name="html_0", var=html_document, imported=True
+                name="html_0", value=html_document, imported=True
             )
         }
     )
@@ -545,9 +545,9 @@ def test_extract_starting_variable_list(
     ) == OrderedDict(
         {
             "html_0": AgentVariable(
-                name="html_0", var=html_document, imported=True
+                name="html_0", value=html_document, imported=True
             ),
-            "str_0": AgentVariable(name="str_0", var="hello", imported=True),
+            "str_0": AgentVariable(name="str_0", value="hello", imported=True),
         }
     )
 
@@ -590,10 +590,10 @@ def test_extract_starting_variable_dict(
     ) == OrderedDict(
         {
             "html_doc": AgentVariable(
-                name="html_doc", var=html_document, imported=True
+                name="html_doc", value=html_document, imported=True
             ),
             "str_doc": AgentVariable(
-                name="str_doc", var="hello", imported=True
+                name="str_doc", value="hello", imported=True
             ),
         }
     )

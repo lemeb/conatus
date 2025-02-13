@@ -77,7 +77,7 @@ def test_agent_handle_starting_variables(html_document: HTML) -> None:
     expected_variables = OrderedDict(
         {
             "html_0": AgentVariable(
-                name="html_0", var=html_document, imported=True
+                name="html_0", value=html_document, imported=True
             )
         }
     )

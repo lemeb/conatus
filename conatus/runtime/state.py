@@ -93,10 +93,10 @@ class AgentStateStep(ArbitraryBaseModel):
 
 
 class AgentState(ArbitraryBaseModel):
-    """State of the agent."""
+    """State of the runtime that is available to the agent."""
 
     variables: OrderedDict[str, AgentVariable]
-    """Variables."""
+    """A dictionary of the variables in the state."""
 
     vars_fallback_counter: Counter[str]
     """Counter of the number of variables with fallback type names.
@@ -302,7 +302,7 @@ class AgentState(ArbitraryBaseModel):
                     if kind_of_in_outputs == "starting_variables":
                         normalized_values[v_name] = AgentVariable(
                             name=v_name,
-                            var=cast("ParamType", var),
+                            value=cast("ParamType", var),
                             imported=True,
                             max_var_repr_len=max_var_repr_len,
                         )
@@ -328,7 +328,7 @@ class AgentState(ArbitraryBaseModel):
                     if kind_of_in_outputs == "starting_variables":
                         normalized_values[v_name] = AgentVariable(
                             name=v_name,
-                            var=var,
+                            value=var,
                             imported=True,
                             max_var_repr_len=max_var_repr_len,
                         )
@@ -487,7 +487,7 @@ class AgentState(ArbitraryBaseModel):
         var_name = f"{type_hint}_{self.vars_fallback_counter[type_hint]}"
         self.variables[var_name] = AgentVariable(
             name=var_name,
-            var=result,
+            value=result,
             imported=False,
         )
         return self.variables[var_name]

@@ -62,6 +62,24 @@ class AgentVariable(ArbitraryBaseModel):
     given step, we can use the value_at_step method.
     """
 
+    def __init__(
+        self,
+        name: str,
+        value: ParamType,
+        *,
+        imported: bool = False,
+        max_var_repr_len: int | None = None,
+    ) -> None:
+        """Initialize the AgentVariable."""
+        data = {
+            "name": name,
+            "type_hint": type(value).__name__,
+            "value": value,
+            "imported": imported,
+            "value_repr_history": [(0, llm_repr(value, max_var_repr_len))],
+        }
+        super().__init__(**data)
+
     @staticmethod
     def _convert_type_str_to_potential_var_name(
         type_str: str,
@@ -119,21 +137,3 @@ class AgentVariable(ArbitraryBaseModel):
     def value_repr(self) -> str:
         """Get the repr of the value of the variable."""
         return self.value_repr_history[-1][1]
-
-    def __init__(
-        self,
-        name: str,
-        var: ParamType,
-        *,
-        imported: bool = False,
-        max_var_repr_len: int | None = None,
-    ) -> None:
-        """Initialize the AgentVariable."""
-        data = {
-            "name": name,
-            "type_hint": type(var).__name__,
-            "value": var,
-            "imported": imported,
-            "value_repr_history": [(0, llm_repr(var, max_var_repr_len))],
-        }
-        super().__init__(**data)

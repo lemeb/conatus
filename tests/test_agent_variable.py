@@ -27,7 +27,7 @@ def test_normalize_starting_variables() -> None:
                 "dict_0",
                 AgentVariable(
                     name="dict_0",
-                    var={"name": "var1", "value": 1},
+                    value={"name": "var1", "value": 1},
                     imported=True,
                 ),
             ),
@@ -35,7 +35,7 @@ def test_normalize_starting_variables() -> None:
                 "dict_1",
                 AgentVariable(
                     name="dict_1",
-                    var={"name": "var2", "value": 2},
+                    value={"name": "var2", "value": 2},
                     imported=True,
                 ),
             ),
