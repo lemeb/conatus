@@ -220,24 +220,19 @@ class OpenAIModel(BaseAIModel):
     def default_client(
         self,
         config: ModelConfig,
-        api_key: str | None = None,
         **kwargs: ParamType,
     ) -> AsyncOpenAI:
         """Return the default client for the OpenAI model.
 
         Args:
             config: The configuration for the OpenAI model.
-            api_key: The API key to use.
             **kwargs: Additional arguments to pass to the OpenAI client.
 
         Returns:
             The OpenAI client.
         """
-        return AsyncOpenAI(
-            api_key="fake"
-            if config.use_mock
-            else (api_key or self.get_api_key())
-        )
+        api_key = config.api_key or self.get_api_key()
+        return AsyncOpenAI(api_key="fake" if config.use_mock else api_key)
 
     @override
     def default_config(self) -> OpenAIModelConfig:
