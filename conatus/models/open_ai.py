@@ -217,7 +217,6 @@ class OpenAIModel(BaseAIModel):
         logger.info("Initializing OpenAI model: %s", self.config.model_name)
 
     @override
-    @override
     def default_client(
         self,
         config: ModelConfig,
