@@ -100,18 +100,15 @@ class ModelConfig:
     ) -> SimpleDict | TDSpec:
         """Return the configuration as a dictionary.
 
-        The user can provide a specification, which is a dictionary that
-        matches the arguments expected by the provider. If the user provides a
-        specification, the method will return the configuration as a dictionary.
+        You can provide a specification, which is a dictionary that
+        matches the arguments expected by the provider. If a specification
+        is provided, the method will return a dictionary that matches the
+        specification (i.e. with only the keys that are expected by the
+        provider).
 
-        The user can also provide a not_given_sentinel, which is an object
+        You can also provide a `not_given_sentinel`, which is an object
         that is used to represent a missing argument. If we encounter this
         sentinel object, we will not include it in the returned dictionary.
-
-        If this confusing to you, look at the [`OpenAIModel`
-        ][conatus.models.open_ai.OpenAIModel] implementation.
-
-        This is useful for passing the configuration to the model.
 
         # Example
 
