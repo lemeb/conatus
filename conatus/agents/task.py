@@ -3,10 +3,13 @@
 from collections import OrderedDict
 from dataclasses import dataclass
 
-from conatus._types import TypeOfType
+from conatus._types import (
+    ExpectedTaskInputType,
+    ExpectedTaskOutputType,
+    TypeOfType,
+)
 from conatus.actions.action import Action
-from conatus.agents.state import AgentVariable
-from conatus.agents.types_ import ExpectedInputType, ExpectedOutputType
+from conatus.runtime.variable import AgentVariable
 
 
 @dataclass
@@ -39,7 +42,7 @@ class AgentTask:
     inputs: OrderedDict[str, TypeOfType]
     """The inputs of the agent."""
 
-    inputs_type: ExpectedInputType
+    inputs_type: ExpectedTaskInputType
     """The type of the inputs of the agent (singleton, list, or dict)."""
 
     inputs_are_predefined: bool
@@ -61,5 +64,5 @@ class AgentTask:
     outputs: OrderedDict[str, TypeOfType]
     """The expected outputs of the agent."""
 
-    outputs_type: ExpectedOutputType
+    outputs_type: ExpectedTaskOutputType
     """The type of the outputs of the agent (singleton, list, or dict)."""

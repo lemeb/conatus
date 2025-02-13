@@ -103,7 +103,12 @@ from typing import (
     cast,
 )
 
-from conatus._types import ParamType, TypeOfType
+from conatus._types import (
+    ExpectedTaskInputType,
+    ExpectedTaskOutputType,
+    ParamType,
+    TypeOfType,
+)
 from conatus.actions.action import Action, ActionBlueprint
 from conatus.actions.decorators import action
 from conatus.actions.preloaded.standard_actions import terminate
@@ -119,7 +124,6 @@ from conatus.agents.runs.base import (
 from conatus.agents.runtime import AgentRuntime
 from conatus.agents.state import AgentState, AgentVariable
 from conatus.agents.task import AgentTask
-from conatus.agents.types_ import ExpectedInputType, ExpectedOutputType
 from conatus.models.open_ai import OpenAIModel
 from conatus.recipes.recipe import Recipe
 from conatus.tasks.config import (
@@ -482,7 +486,7 @@ class BaseAgent(ABC):
         raise AttributeError(msg)
 
     @property
-    def inputs_type(self) -> ExpectedInputType:
+    def inputs_type(self) -> ExpectedTaskInputType:
         """The type of the inputs of the agent.
 
         Note that you cannot modify this attribute.
@@ -490,7 +494,7 @@ class BaseAgent(ABC):
         return self.task.inputs_type
 
     @inputs_type.setter
-    def inputs_type(self, value: ExpectedInputType) -> None:
+    def inputs_type(self, value: ExpectedTaskInputType) -> None:
         _ = self, value
         msg = (
             "You cannot change the inputs type. "
@@ -524,7 +528,7 @@ class BaseAgent(ABC):
         )
 
     @property
-    def outputs_type(self) -> ExpectedOutputType:
+    def outputs_type(self) -> ExpectedTaskOutputType:
         """The type of the outputs of the agent.
 
         Note that you cannot modify this attribute.
@@ -532,7 +536,7 @@ class BaseAgent(ABC):
         return self.task.outputs_type
 
     @outputs_type.setter
-    def outputs_type(self, value: ExpectedOutputType) -> None:
+    def outputs_type(self, value: ExpectedTaskOutputType) -> None:
         _ = self, value
         msg = (
             "You cannot change the outputs type. "

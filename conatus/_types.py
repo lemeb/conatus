@@ -78,3 +78,21 @@ CTUS_NOT_GIVEN = NotGiven()
 
 SimpleDict = dict[str, str | int | float | bool]
 """Simple dictionary type."""
+
+
+# TODO(lemeb): Use `type` keyword argument when Python 3.11 is deprecated.
+# CTUS-53
+
+ExpectedTaskInputType: TypeAlias = Literal["none", "singleton", "list", "dict"]
+"""The type of the expected task input.
+
+Possible values are:
+
+- `"none"`: The task has no input.
+- `"singleton"`: The task has a single input.
+- `"list"`: The task has a list of inputs.
+- `"dict"`: The task has a dictionary of inputs.
+"""
+
+ExpectedTaskOutputType: TypeAlias = ExpectedTaskInputType
+"""The type of the expected task output."""
