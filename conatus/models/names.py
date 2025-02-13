@@ -16,6 +16,7 @@ ModelName = Literal[
     "openai:o1-mini",
     "openai:o1",
     "openai:gpt-3.5-turbo",
+    "openai:o3-mini",
 ]
 """Known AI model names."""
 
@@ -29,6 +30,7 @@ unclean_model_names_to_model_name: dict[str, ModelName] = {
     "o1-preview": "openai:o1-preview",
     "o1-mini": "openai:o1-mini",
     "o1": "openai:o1",
+    "o3-mini": "openai:o3-mini",
     "gpt-3.5-turbo": "openai:gpt-3.5-turbo",
 }
 
