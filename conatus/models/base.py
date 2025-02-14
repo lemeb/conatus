@@ -55,6 +55,9 @@ readable.
 """
 
 
+# NOTE: For readability purposes, the documentation of `BaseAIModel` has been
+# moved to the `docs/api/models/base.md` file. Please refer to that file,
+# or the documentation website instead.
 class BaseAIModel(ABC):
     """Base abstract class for all AI models."""
 
