@@ -120,3 +120,42 @@ def test_normalize_type_str() -> None:
         )
         == "Annotated_str__int_"
     )
+
+
+def test_runtime_variable_update() -> None:
+    var = RuntimeVariable("var", 0)
+    var.update(1, step=1)
+    assert var.value == 1
+    assert var.value_repr == "1"
+    assert var.value_repr_history == [(0, "0"), (1, "1")]
+
+
+def test_runtime_variable_update_skip_if_equal() -> None:
+    raw_list: list[int] = []
+    var_list = RuntimeVariable("var_list", raw_list)
+    raw_list.append(1)
+    var_list.update(raw_list, step=1)
+    assert var_list.value == [1]
+    assert var_list.value_repr == "[1]"
+    assert var_list.value_repr_history == [(0, "[]"), (1, "[1]")]
+
+    var_list.update(raw_list, step=2, skip_if_equal=True)
+    assert var_list.value == [1]
+    assert var_list.value_repr == "[1]"
+    assert var_list.value_repr_history == [(0, "[]"), (1, "[1]")]
+
+    raw_list.append(2)
+    var_list.update(raw_list, step=3)
+    assert var_list.value == [1, 2]
+    assert var_list.value_repr == "[1, 2]"
+    assert var_list.value_repr_history == [
+        (0, "[]"),
+        (1, "[1]"),
+        (3, "[1, 2]"),
+    ]
+
+    assert var_list.repr_at_step(step=0) == "[]"
+    assert var_list.repr_at_step(step=1) == "[1]"
+    assert var_list.repr_at_step(step=2) == "[1]"
+    assert var_list.repr_at_step(step=3) == "[1, 2]"
+    assert var_list.repr_at_step(step=-1) == "[1, 2]"
