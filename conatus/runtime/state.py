@@ -49,11 +49,11 @@ class RuntimeInstruction(ArbitraryBaseModel):
     results: list[tuple[str, str]]
     """The results of the action, in the format (name, type_hint)."""
 
-    def print_as_python_call(self) -> str:
-        """Print the instruction as a Python call.
+    def code(self) -> str:
+        """Get the Python code of the instruction.
 
         Returns:
-            str: The instruction as a Python call.
+            str: The Python code of the instruction.
         """
         append = (
             "# Import the variables\n" if self.action_name == "import" else ""
@@ -80,16 +80,15 @@ class RuntimeStateStep(ArbitraryBaseModel):
     step_number: int
     """The step number."""
 
-    def print_as_python_call(self) -> str:
-        """Print the instructions as a Python call.
+    def code(self) -> str:
+        """Get the code of the instructions.
 
         Returns:
-            str: The instructions as a Python call.
+            str: The code of the instructions.
         """
         append = f"# Step {self.step_number}\n"
         return append + "\n".join(
-            instruction.print_as_python_call()
-            for instruction in self.instructions
+            instruction.code() for instruction in self.instructions
         )
 
 
@@ -137,15 +136,13 @@ class RuntimeState:
     steps: OrderedDict[int, RuntimeStateStep]
     """The steps of the agent."""
 
-    def print_steps_as_python_call(self) -> str:
+    def code(self) -> str:
         """Print the steps as a Python call.
 
         Returns:
             str: The steps as a Python call.
         """
-        return "\n".join(
-            step.print_as_python_call() for step in self.steps.values()
-        )
+        return "\n".join(step.code() for step in self.steps.values())
 
     @staticmethod
     def update_vars_fallback_counter(

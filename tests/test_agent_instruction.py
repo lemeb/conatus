@@ -31,7 +31,7 @@ def test_agent_instruction_python_call() -> None:
             ("result1", "pd.DataFrame"),
         ],
     )
-    assert instruction.print_as_python_call() == (
+    assert instruction.code() == (
         "result0: int, result1: pd.DataFrame = python_call("
         'arg0=1, arg1="hello")'
     )
@@ -64,7 +64,7 @@ def test_agent_step_python_call() -> None:
         instructions=[instruction, instruction2],
         step_number=0,
     )
-    assert step.print_as_python_call() == (
+    assert step.code() == (
         "# Step 0\n"
         "result10: int, result11: pd.DataFrame = python_call("
         'arg0=1, arg1="hello")\n'
