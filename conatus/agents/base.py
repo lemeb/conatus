@@ -121,10 +121,10 @@ from conatus.agents.runs.base import (
     BaseAgentRun,
     BaseGenericAgentRun,
 )
-from conatus.agents.runtime import AgentRuntime
 from conatus.agents.task import AgentTask
 from conatus.models.open_ai import OpenAIModel
 from conatus.recipes.recipe import Recipe
+from conatus.runtime.runtime import AgentRuntime
 from conatus.runtime.state import AgentState
 from conatus.runtime.variable import AgentVariable
 from conatus.tasks.config import (

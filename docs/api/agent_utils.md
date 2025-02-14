@@ -1,4 +1,3 @@
-::: conatus.agents.runtime
 ::: conatus.agents.task
 ::: conatus.agents.ai_interface
 ::: conatus.agents.ai_interfaces.base

@@ -6,7 +6,7 @@ import sys
 from conatus.agents.base import (
     DefaultAgent,
 )
-from conatus.agents.runtime import AgentRuntime
+from conatus.runtime.runtime import AgentRuntime
 from conatus.runtime.state import AgentState
 from conatus.tasks.base import BaseTask, Ps, R, StrictlyTypedBaseTask
 from conatus.tasks.run import CompleteRunData

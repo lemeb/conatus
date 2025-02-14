@@ -157,6 +157,7 @@ nav:
       - AI Messages: api/models/messages.md
       - Printing AI responses: api/models/printing.md
   - Runtime:
+    - Runtime: api/runtime/runtime.md
     - Variables: api/runtime/variable.md
     - State: api/runtime/state.md
   - Internal utilities:

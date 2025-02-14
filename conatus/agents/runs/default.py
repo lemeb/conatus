@@ -11,7 +11,6 @@ from conatus.agents.runs.base import (
     BaseGenericAgentRun,
     RunResult,
 )
-from conatus.agents.runtime import AgentRuntime
 from conatus.agents.task import AgentTask
 from conatus.io.file import FileWriter
 from conatus.models.messages import (
@@ -21,6 +20,7 @@ from conatus.models.messages import (
     AssistantAIMessage,
     CompletionUsage,
 )
+from conatus.runtime.runtime import AgentRuntime
 from conatus.runtime.variable import AgentVariable
 from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.utils.logger import logger

@@ -20,7 +20,7 @@ from conatus.actions.preloaded.standard_actions import terminate
 from conatus.actions.starter_packs import ActionStarterPack
 from conatus.actions.utils.schema_extraction import extract_function_info
 from conatus.agents.base import BBaseAgent
-from conatus.agents.runtime import AgentRuntime
+from conatus.runtime.runtime import AgentRuntime
 from conatus.runtime.state import AgentState
 from conatus.runtime.variable import AgentVariable
 from conatus.tasks._types import ExpectedInputForm, ExpectedOutputForm

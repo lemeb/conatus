@@ -46,7 +46,7 @@ In practice, however, you might want to architect your [`BaseAgentRun`
 
 * The agent run has access to a [`runtime`
   ][conatus.agents.runs.base.BaseAgentRun.runtime] attribute, which is an
-  instance of the [`AgentRuntime`][conatus.agents.runtime.AgentRuntime] class.
+  instance of the [`AgentRuntime`][conatus.runtime.runtime.AgentRuntime] class.
 
 * The agent run has also access to a [`ai_interfaces`
   ][conatus.agents.runs.base.BaseAgentRun.ai_interfaces] attribute, which is a
@@ -72,7 +72,7 @@ This is illustrated in the following diagram:
 
 The [`BaseAgentRun`][conatus.agents.runs.base.BaseAgentRun] class is
 covariant, meaning that the run class can be any subclass of [`AgentRuntime`
-][conatus.agents.runtime.AgentRuntime]. If you need to implement a subclass of
+][conatus.runtime.runtime.AgentRuntime]. If you need to implement a subclass of
 [`BaseAgentRun`][conatus.agents.runs.base.BaseAgentRun] that is generic, you can
 use the [`BaseGenericAgentRun`][conatus.agents.runs.base.BaseGenericAgentRun]
 class. This is not necessary, but it's useful if you rely heavily on
@@ -87,9 +87,9 @@ from typing import Generic, TypeVar
 
 from conatus._types import ParamType
 from conatus.agents.ai_interface import AIInterface
-from conatus.agents.runtime import AgentRuntime
 from conatus.agents.task import AgentTask
 from conatus.io.file import FileWriter
+from conatus.runtime.runtime import AgentRuntime
 from conatus.runtime.state import (
     AgentInstruction,
 )
