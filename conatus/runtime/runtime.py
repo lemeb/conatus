@@ -327,7 +327,7 @@ class Runtime(ArbitraryBaseModel):
             var = self.state.add_result(result)
             results_for_instruction.append((var.name, str(var.type_hint)))
             results_variable_names.append(var.name)
-        self.state.add_instruction(
+        self.state.add_json_instruction(
             action_name, params_for_instruction, results_for_instruction
         )
         return results_variable_names

@@ -576,22 +576,68 @@ class RuntimeState:
         )
         return self.variables[var_name]
 
-    def add_instruction(
+    def add_json_instruction(
         self,
         action_name: str,
         params: dict[str, JSONType],
         rets: list[tuple[str, str]],
     ) -> None:
-        """Add an instruction to the state."""
-        if self.step_count not in self.steps:
-            self.steps[self.step_count] = RuntimeStateStep(
-                instructions=[], step_number=self.step_count
-            )
-        self.steps[self.step_count].instructions.append(
-            RuntimeInstruction(
+        """Add a JSON instruction to the state.
+
+        !!! warning "This method does not modify the step number."
+
+            This method does not modify the step number. If you want to add an
+            instruction to a new step, you need to explicitly increment the
+            step number by incrementing [`step_count`
+            ][conatus.runtime.state.RuntimeState.step_count].
+
+        Args:
+            action_name: The name of the action to execute.
+            params: The paramters to pass to the action, as represented in
+                the JSON passed by the AI model.
+            rets: The return variables of the action, as a list of tuples of
+                the form `(name, type_hint)`.
+        """
+        self.add_instruction(
+            RuntimeJSONInstruction(
                 action_name=action_name, arguments=params, results=rets
             )
         )
+
+    def add_python_instruction(self, snippet: str) -> None:
+        """Add a Python instruction to the state.
+
+        !!! warning "This method does not modify the step number."
+
+            This method does not modify the step number. If you want to add an
+            instruction to a new step, you need to explicitly increment the
+            step number by incrementing [`step_count`
+            ][conatus.runtime.state.RuntimeState.step_count].
+
+        Args:
+            snippet: The snippet, as passed by the AI model.
+        """
+        self.add_instruction(RuntimePythonInstruction(snippet))
+
+    def add_instruction(self, instruction: RuntimeInstruction) -> None:
+        """Add an instruction to the state.
+
+        You can use this method if you have your instruction already in the
+        correct format; otherwise, feel free to use [`add_json_instruction`
+        ][conatus.runtime.state.RuntimeState.add_json_instruction] or
+        [`add_python_instruction`][conatus.runtime.state.RuntimeState.add_python_instruction].
+
+        !!! warning "This method does not modify the step number."
+
+            This method does not modify the step number. If you want to add an
+            instruction to a new step, you need to explicitly increment the
+            step number by incrementing [`step_count`
+            ][conatus.runtime.state.RuntimeState.step_count].
+
+        Args:
+            instruction: The instruction to add.
+        """
+        self.last_step.instructions.append(instruction)
 
     @property
     def last_step(self) -> RuntimeStateStep:

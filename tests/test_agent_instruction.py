@@ -105,11 +105,11 @@ def test_agent_add_result(simplest_agent: Agent) -> None:
     assert agent.state.variables["int_1"].value_repr_history == [(0, "1000")]
 
 
-def test_agent_add_instruction(simplest_agent: Agent) -> None:
+def test_agent_add_json_instruction(simplest_agent: Agent) -> None:
     agent = simplest_agent
     _ = agent._initialize_run()
     agent.last_run.increment_step()
-    agent.state.add_instruction(
+    agent.state.add_json_instruction(
         action_name="simple_callable",
         params={
             "arg0": "10",
@@ -128,13 +128,13 @@ def test_agent_add_instruction(simplest_agent: Agent) -> None:
     }
 
 
-def test_agent_add_instruction_with_bool_args_and_print_as_python_call(
+def test_agent_add_json_instruction_with_bool_args_and_print_as_python_call(
     simplest_agent: Agent,
 ) -> None:
     agent = simplest_agent
     _ = agent._initialize_run()
     agent.last_run.increment_step()
-    agent.state.add_instruction(
+    agent.state.add_json_instruction(
         action_name="another_callable_with_bool_args",
         params={
             "arg0": "True",
@@ -182,16 +182,18 @@ def test_agent_no_instructions(simplest_agent: Agent) -> None:
     )
 
 
-def test_agent_add_instruction_and_get_last_step(simplest_agent: Agent) -> None:
+def test_agent_add_json_instruction_and_get_last_step(
+    simplest_agent: Agent,
+) -> None:
     agent = simplest_agent
     _ = agent._initialize_run()
     agent.last_run.increment_step()
-    agent.state.add_instruction(
+    agent.state.add_json_instruction(
         action_name="simple_callable",
         params={"arg0": "10", "arg1": '"hello"'},
         rets=[("result0", "int"), ("result1", "str")],
     )
-    agent.state.add_instruction(
+    agent.state.add_json_instruction(
         action_name="more_complex_callable",
         params={"my_arg": "1000", "my_other_arg": '"hello!!"'},
         rets=[("int_0", "int"), ("str_1", "str")],
