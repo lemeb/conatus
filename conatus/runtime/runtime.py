@@ -1,4 +1,4 @@
-"""Runtime for Agents."""
+"""Runtime for the agent."""
 
 from collections import OrderedDict
 from collections.abc import Iterable

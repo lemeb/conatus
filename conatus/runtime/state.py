@@ -227,31 +227,31 @@ class AgentState(ArbitraryBaseModel):
         This function is meant to be common to all three kinds of inputs or
         outputs: `input_types`, `output_types`, and `starting_variables`:
 
-            - `input_types`: We pass the user input for the `inputs` fields,
-              which is meant to be a singleton, list or dictionary of
-              TypeOfTypes. We return an [`OrderedDict`
-              ][collections.OrderedDict] of [`TypeOfType`
-              ][conatus._types.TypeOfType]s. That dict either keeps the keys of
-              the input dictionary, or generates new keys based on the type of
-              the variables.
-            - `output_types`: We pass the user input for the `outputs` fields,
-              and perform the same operations as for `input_types`.
-            - `starting_variables`: We pass the user input for the
-               `starting_variables` field, which can be a singleton, list or
-               dictionary of ParamTypes. We return an [`OrderedDict`
-               ][collections.OrderedDict] of [`AgentVariable`
-               ][conatus.runtime.state.AgentVariable]s. That dict either keeps
-               the keys of the input dictionary, or generates new keys based on
-               the type of the variables.
+        - `input_types`: We pass the user input for the `inputs` fields,
+            which is meant to be a singleton, list or dictionary of
+            TypeOfTypes. We return an [`OrderedDict`
+            ][collections.OrderedDict] of [`TypeOfType`
+            ][conatus._types.TypeOfType]s. That dict either keeps the keys of
+            the input dictionary, or generates new keys based on the type of
+            the variables.
+        - `output_types`: We pass the user input for the `outputs` fields,
+            and perform the same operations as for `input_types`.
+        - `starting_variables`: We pass the user input for the
+            `starting_variables` field, which can be a singleton, list or
+            dictionary of ParamTypes. We return an [`OrderedDict`
+            ][collections.OrderedDict] of [`AgentVariable`
+            ][conatus.runtime.state.AgentVariable]s. That dict either keeps
+            the keys of the input dictionary, or generates new keys based on
+            the type of the variables.
 
         Args:
             in_or_outputs: The input types, output types, or starting variables.
-                If the kind_of_in_outputs is "starting_variables", this should
+                If `kind_of_in_outputs` is "starting_variables", this should
                 be a list or dictionary of [`ParamType`
                 ][conatus._types.ParamType]. We don't accept a single
                 [`ParamType`][conatus._types.ParamType] because we can't tell if
                 it's a list or a dictionary, and this could lead to confusion.
-                If the kind_of_in_outputs is "input_types" or "output_types",
+                If `kind_of_in_outputs` is "input_types" or "output_types",
                 this should be a list or dictionary of [`TypeOfType`
                 ][conatus._types.TypeOfType], or a single [`TypeOfType
                 ][conatus._types.TypeOfType].
