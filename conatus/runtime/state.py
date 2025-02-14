@@ -263,9 +263,9 @@ class RuntimeState(ArbitraryBaseModel):
         Returns:
             (OrderedDict[str, RuntimeVariable] | OrderedDict[str, TypeOfType]):
                 If the kind_of_in_outputs is "starting_variables", we return an
-                [`OrderedDict`][collections.OrderedDict] of [`AgentVariable`
-                ][conatus.runtime.state.AgentVariable]s. Otherwise, we return an
-                [`OrderedDict`][collections.OrderedDict] of [`TypeOfType`
+                [`OrderedDict`][collections.OrderedDict] of [`RuntimeVariable`
+                ][conatus.runtime.state.RuntimeVariable]s. Otherwise, we return
+                an [`OrderedDict`][collections.OrderedDict] of [`TypeOfType`
                 ][conatus._types.TypeOfType]s.
             (Counter[str]): The counter of the number of variables of each type.
             (ExpectedTaskInputType): The type of the starting variables, as a
