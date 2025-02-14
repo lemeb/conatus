@@ -206,6 +206,42 @@ class RuntimeState:
        [`RuntimeInstruction`][conatus.runtime.state.RuntimeInstruction] objects.
        Note that instructions and steps are two different things, since we can
        execute multiple instructions in a single step.
+
+    !!! note "[`Action`][conatus.actions.Action]s are not stored in the state"
+
+        [`RuntimeState`][conatus.runtime.state.RuntimeState] does not
+        keep track of [`Action`][conatus.actions.Action]s. This has to do with
+        avoiding circular imports.
+
+        [`Action`][conatus.actions.Action]s need to be able to access the
+        [`RuntimeState`][conatus.runtime.state.RuntimeState] if they
+        want to modify it. This means that we can't import [`Action`
+        ][conatus.actions.Action] in this module.
+
+        Therefore, [`RuntimeState`][conatus.runtime.state.RuntimeState]
+        is a class that exists independently of the [`Runtime`
+        ][conatus.runtime.runtime.Runtime], which needs access to
+        [`Action`][conatus.actions.Action]s to use them.
+
+    # Handling starting and unnamed variables
+
+    This class also contains a significant amount of machinery to handle
+    variables that are given by the user. The
+    [`process_unstructured_inputs_or_outputs`
+    ][conatus.runtime.state.RuntimeState.process_unstructured_inputs_or_outputs]
+    method is key to this.
+
+    The general idea is that the user is free to provide inputs with or without
+    names. In the latter case, we generate names for the variables according to
+    the type of the variable.
+
+    For instance, if the user provides two integers as an input, they will be
+    named `int_0` and `int_1`. We also keep track of these variable names, in
+    case we need to create more variables without having explicit names
+    attached to them.
+
+    The tracking of this scheme is done with the [`vars_fallback_counter`
+    ][conatus.runtime.state.RuntimeState.vars_fallback_counter] attribute
     """
 
     variables: OrderedDict[str, RuntimeVariable]
@@ -499,13 +535,13 @@ class RuntimeState:
         """Initialize and normalize the starting variables.
 
         We normalize the starting variables to an [`OrderedDict`
-        ][collections.OrderedDict] of
-        [`RuntimeVariable`][conatus.runtime.variable.RuntimeVariable]s
-        and a [`Counter`][collections.abc.Counter] of the number of variables
-        of each type.
+        ][collections.OrderedDict] of [`RuntimeVariable`
+        ][conatus.runtime.variable.RuntimeVariable]s and a
+        [`Counter`][collections.Counter] of the number of variables of each
+        type.
 
         If that's already the case, we just return the starting variables with
-        the [`Counter`][collections.abc.Counter].
+        the [`Counter`][collections.Counter].
 
         Args:
             starting_variables: The starting variables.
