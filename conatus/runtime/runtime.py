@@ -13,7 +13,7 @@ from pydantic._internal._model_construction import ModelMetaclass
 
 from conatus._types import ParamType
 from conatus.actions.action import Action
-from conatus.runtime.state import AgentState
+from conatus.runtime.state import AgentRuntimeState
 from conatus.runtime.variable import AgentVariable
 from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.utils.common_types import (
@@ -86,7 +86,7 @@ class ActionAvailability(BaseModel):
 class AgentRuntime(ArbitraryBaseModel):
     """Runtime for Agents."""
 
-    state: AgentState
+    state: AgentRuntimeState
     """State of the agent."""
 
     actions_dict: dict[str, Action]
@@ -357,7 +357,7 @@ class AgentRuntime(ArbitraryBaseModel):
     def __init__(
         self,
         *,
-        state: AgentState | None = None,
+        state: AgentRuntimeState | None = None,
         starting_variables: list[ParamType]
         | dict[str, ParamType]
         | OrderedDict[str, AgentVariable]
@@ -377,7 +377,7 @@ class AgentRuntime(ArbitraryBaseModel):
             config: The configuration of the run.
         """
         actions_dict = {action.name: action for action in actions}
-        state = state or AgentState(
+        state = state or AgentRuntimeState(
             starting_variables=starting_variables,
             config=config,
         )

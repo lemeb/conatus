@@ -21,7 +21,7 @@ from conatus.actions.starter_packs import ActionStarterPack
 from conatus.actions.utils.schema_extraction import extract_function_info
 from conatus.agents.base import BBaseAgent
 from conatus.runtime.runtime import AgentRuntime
-from conatus.runtime.state import AgentState
+from conatus.runtime.state import AgentRuntimeState
 from conatus.runtime.variable import AgentVariable
 from conatus.tasks._types import ExpectedInputForm, ExpectedOutputForm
 from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
@@ -303,7 +303,7 @@ class BaseTask(ABC, Generic[R, Ps]):
 
     @abstractmethod
     def _run(
-        self, state: AgentState, runtime: AgentRuntime
+        self, state: AgentRuntimeState, runtime: AgentRuntime
     ) -> CompleteRunData:  # pragma: no cover
         """Abstract method to run the task.
 
@@ -346,7 +346,7 @@ class BaseTask(ABC, Generic[R, Ps]):
             or not self.definition.predefined_inputs
             else self.definition.predefined_inputs
         )
-        state = AgentState(
+        state = AgentRuntimeState(
             starting_variables=extracted_starting_variables,
             config=self.config,
         )
@@ -360,8 +360,8 @@ class BaseTask(ABC, Generic[R, Ps]):
         return cast("R", run_data.result)
 
     def prepare_state_and_runtime(
-        self, state: AgentState, runtime: AgentRuntime
-    ) -> tuple[AgentState, AgentRuntime]:
+        self, state: AgentRuntimeState, runtime: AgentRuntime
+    ) -> tuple[AgentRuntimeState, AgentRuntime]:
         """Prepare the state and runtime for the task.
 
         This method can be overridden by the user in the task class.
@@ -440,7 +440,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         if starting_variables is not None:
             inputs_are_predefined = True
             predefined_inputs, _, inputs_form = (
-                AgentState.process_unstructured_inputs_or_outputs(
+                AgentRuntimeState.process_unstructured_inputs_or_outputs(
                     in_or_outputs=starting_variables,
                     kind_of_in_outputs="starting_variables",
                     max_var_repr_len=max_var_repr_len,
@@ -455,7 +455,7 @@ class BaseTask(ABC, Generic[R, Ps]):
 
         else:
             normalized_inputs, _, inputs_form = (
-                AgentState.process_unstructured_inputs_or_outputs(
+                AgentRuntimeState.process_unstructured_inputs_or_outputs(
                     in_or_outputs=inputs,
                     kind_of_in_outputs="input_types",
                     max_var_repr_len=max_var_repr_len,
@@ -464,7 +464,7 @@ class BaseTask(ABC, Generic[R, Ps]):
             inputs_are_predefined = False
             predefined_inputs = None
         normalized_outputs, _, outputs_form = (
-            AgentState.process_unstructured_inputs_or_outputs(
+            AgentRuntimeState.process_unstructured_inputs_or_outputs(
                 in_or_outputs=outputs,
                 kind_of_in_outputs="output_types",
                 max_var_repr_len=max_var_repr_len,
@@ -686,7 +686,7 @@ class BaseTask(ABC, Generic[R, Ps]):
             )
             raise AttributeError(msg)
         self.definition.outputs, _, self.definition.outputs_form = (
-            AgentState.process_unstructured_inputs_or_outputs(
+            AgentRuntimeState.process_unstructured_inputs_or_outputs(
                 in_or_outputs=outputs,
                 kind_of_in_outputs="output_types",
                 max_var_repr_len=self.config.max_var_repr_len,

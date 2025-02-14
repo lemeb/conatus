@@ -27,7 +27,7 @@ class MyTask:
 - AgentAIInterface
 - AIModel
 - AgentRuntime
-- AgentState
+- AgentRuntimeState
 - AgentStep
 - AgentVariable
 

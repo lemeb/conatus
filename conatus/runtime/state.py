@@ -1,4 +1,4 @@
-"""Module for AgentState."""
+"""Module for AgentRuntimeState."""
 
 from collections import Counter, OrderedDict
 from typing import (
@@ -70,7 +70,7 @@ class AgentInstruction(ArbitraryBaseModel):
         return append + f"{results_part} = {self.action_name}({arguments_part})"
 
 
-class AgentStateStep(ArbitraryBaseModel):
+class AgentRuntimeStateStep(ArbitraryBaseModel):
     """A step of the agent."""
 
     instructions: list[AgentInstruction]
@@ -92,7 +92,7 @@ class AgentStateStep(ArbitraryBaseModel):
         )
 
 
-class AgentState(ArbitraryBaseModel):
+class AgentRuntimeState(ArbitraryBaseModel):
     """State of the runtime that is available to the agent."""
 
     variables: OrderedDict[str, AgentVariable]
@@ -118,7 +118,7 @@ class AgentState(ArbitraryBaseModel):
     step_count: int
     """The current step number."""
 
-    steps: OrderedDict[int, AgentStateStep]
+    steps: OrderedDict[int, AgentRuntimeStateStep]
     """The steps of the agent."""
 
     scratchpad: list[str]
@@ -147,8 +147,8 @@ class AgentState(ArbitraryBaseModel):
         the variables that are given.
 
         See [`vars_fallback_counter`
-        ][conatus.runtime.state.AgentState.vars_fallback_counter] for more
-        information.
+        ][conatus.runtime.state.AgentRuntimeState.vars_fallback_counter] for
+        more information.
 
         Args:
             variables: The variables. We don't really care about the types of
@@ -335,15 +335,17 @@ class AgentState(ArbitraryBaseModel):
                     else:
                         normalized_values[v_name] = cast("TypeOfType", var)  # type: ignore[assignment]
 
-                vars_fallback_counter = AgentState.update_vars_fallback_counter(
-                    normalized_values, vars_fallback_counter
+                vars_fallback_counter = (
+                    AgentRuntimeState.update_vars_fallback_counter(
+                        normalized_values, vars_fallback_counter
+                    )
                 )
                 return normalized_values, vars_fallback_counter, "dict"
 
             case _:
                 # Just convert to a list and call the list case
                 normalized_values, vars_fallback_counter, _ = (
-                    AgentState.process_unstructured_inputs_or_outputs(
+                    AgentRuntimeState.process_unstructured_inputs_or_outputs(
                         in_or_outputs=[in_or_outputs],
                         kind_of_in_outputs=kind_of_in_outputs,
                         max_var_repr_len=max_var_repr_len,
@@ -354,14 +356,14 @@ class AgentState(ArbitraryBaseModel):
     @staticmethod
     def get_first_step(
         variables: OrderedDict[str, AgentVariable],
-    ) -> AgentStateStep:
+    ) -> AgentRuntimeStateStep:
         """Get the first step.
 
         Args:
             variables: The variables.
 
         Returns:
-            AgentStateStep: The first step.
+            AgentRuntimeStateStep: The first step.
         """
         instructions: list[AgentInstruction] = []
         instructions.append(
@@ -374,7 +376,7 @@ class AgentState(ArbitraryBaseModel):
                 ],
             )
         )
-        return AgentStateStep(instructions=instructions, step_number=0)
+        return AgentRuntimeStateStep(instructions=instructions, step_number=0)
 
     @staticmethod
     def normalize_starting_variables(
@@ -413,15 +415,17 @@ class AgentState(ArbitraryBaseModel):
                 "OrderedDict[str, AgentVariable]", starting_variables
             )
             variables: OrderedDict[str, AgentVariable] = starting_variables
-            vars_fallback_counter = AgentState.update_vars_fallback_counter(
-                variables, vars_fallback_counter
+            vars_fallback_counter = (
+                AgentRuntimeState.update_vars_fallback_counter(
+                    variables, vars_fallback_counter
+                )
             )
         else:
             starting_variables = cast(
                 "list[ParamType] | dict[str, ParamType]", starting_variables
             )
             variables, vars_fallback_counter, _ = (
-                AgentState.process_unstructured_inputs_or_outputs(
+                AgentRuntimeState.process_unstructured_inputs_or_outputs(
                     in_or_outputs=starting_variables,
                     kind_of_in_outputs="starting_variables",
                     max_var_repr_len=max_var_repr_len,
@@ -438,7 +442,7 @@ class AgentState(ArbitraryBaseModel):
         *,
         config: ConsolidatedTaskConfig,
     ) -> None:
-        """Initialize the AgentState.
+        """Initialize the AgentRuntimeState.
 
         Args:
             starting_variables: The starting variables.
@@ -500,7 +504,7 @@ class AgentState(ArbitraryBaseModel):
     ) -> None:
         """Add an instruction to the state."""
         if self.step_count not in self.steps:
-            self.steps[self.step_count] = AgentStateStep(
+            self.steps[self.step_count] = AgentRuntimeStateStep(
                 instructions=[], step_number=self.step_count
             )
         self.steps[self.step_count].instructions.append(
@@ -510,10 +514,10 @@ class AgentState(ArbitraryBaseModel):
         )
 
     @property
-    def last_step(self) -> AgentStateStep:
+    def last_step(self) -> AgentRuntimeStateStep:
         """Get the last step."""
         if self.step_count not in self.steps:
-            self.steps[self.step_count] = AgentStateStep(
+            self.steps[self.step_count] = AgentRuntimeStateStep(
                 instructions=[], step_number=self.step_count
             )
         return self.steps[self.step_count]

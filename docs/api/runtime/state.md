@@ -1,5 +1,5 @@
-::: conatus.runtime.state.AgentState
+::: conatus.runtime.state.AgentRuntimeState
 
-::: conatus.runtime.state.AgentStateStep
+::: conatus.runtime.state.AgentRuntimeStateStep
 
 ::: conatus.runtime.state.AgentInstruction

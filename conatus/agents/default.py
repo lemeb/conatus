@@ -38,7 +38,7 @@ from conatus.agents.base import BaseGenericAgent
 from conatus.agents.runs import AgentRun
 from conatus.models.messages import AIPrompt
 from conatus.models.open_ai import OpenAIModel
-from conatus.runtime.state import AgentState
+from conatus.runtime.state import AgentRuntimeState
 from conatus.runtime.variable import AgentVariable
 
 if sys.version_info >= (3, 12):
@@ -224,7 +224,7 @@ class Agent(BaseGenericAgent[AgentRun]):
         return self.last_run.runtime.variables
 
     @property
-    def state(self) -> AgentState:
+    def state(self) -> AgentRuntimeState:
         """The state of the agent."""
         return self.last_run.runtime.state
 
