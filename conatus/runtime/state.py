@@ -1,6 +1,7 @@
 """Module for RuntimeState."""
 
 from collections import Counter, OrderedDict
+from dataclasses import dataclass
 from typing import (
     Literal,
     cast,
@@ -92,8 +93,23 @@ class RuntimeStateStep(ArbitraryBaseModel):
         )
 
 
-class RuntimeState(ArbitraryBaseModel):
-    """State of the runtime that is available to the agent."""
+@dataclass
+class RuntimeState:
+    """State of the the agent's [`Runtime`][conatus.runtime.runtime.Runtime].
+
+    At its most basic level, this class essentially stores two things:
+
+    1. A dictionary of the currently available variables. Each variable is
+       a [`RuntimeVariable`
+       ][conatus.runtime.variable.RuntimeVariable] object,
+       which acts as a wrapper around the real thing.
+    2. Every step that has been executed. Each step is a
+       [`RuntimeStateStep`][conatus.runtime.state.RuntimeStateStep] object,
+       which contains a list of
+       [`RuntimeInstruction`][conatus.runtime.state.RuntimeInstruction] objects.
+       Note that instructions and steps are two different things, since we can
+       execute multiple instructions in a single step.
+    """
 
     variables: OrderedDict[str, RuntimeVariable]
     """A dictionary of the variables in the state."""
@@ -120,9 +136,6 @@ class RuntimeState(ArbitraryBaseModel):
 
     steps: OrderedDict[int, RuntimeStateStep]
     """The steps of the agent."""
-
-    scratchpad: list[str]
-    """The scratchpad for the agent."""
 
     def print_steps_as_python_call(self) -> str:
         """Print the steps as a Python call.
@@ -434,35 +447,6 @@ class RuntimeState(ArbitraryBaseModel):
             )
         return variables, vars_fallback_counter
 
-    def __init__(
-        self,
-        starting_variables: list[ParamType]
-        | dict[str, ParamType]
-        | OrderedDict[str, RuntimeVariable]
-        | None,
-        *,
-        config: ConsolidatedTaskConfig,
-    ) -> None:
-        """Initialize the RuntimeState.
-
-        Args:
-            starting_variables: The starting variables.
-            config: The configuration of the run.
-        """
-        variables, vars_fallback_counter = self.normalize_starting_variables(
-            starting_variables, max_var_repr_len=config.max_var_repr_len
-        )
-        first_step = self.get_first_step(variables)
-        scratchpad: list[str] = []
-        data = {
-            "variables": variables,
-            "vars_fallback_counter": vars_fallback_counter,
-            "step_count": 0,
-            "steps": OrderedDict({0: first_step}),
-            "scratchpad": scratchpad,
-        }
-        super().__init__(**data)
-
     def repr_at_step(self, var_name: str, step: int) -> str:
         """Get the repr of the value of the variable at a given step.
 
@@ -522,3 +506,27 @@ class RuntimeState(ArbitraryBaseModel):
                 instructions=[], step_number=self.step_count
             )
         return self.steps[self.step_count]
+
+    def __init__(
+        self,
+        starting_variables: list[ParamType]
+        | dict[str, ParamType]
+        | OrderedDict[str, RuntimeVariable]
+        | None,
+        *,
+        config: ConsolidatedTaskConfig,
+    ) -> None:
+        """Initialize the RuntimeState.
+
+        Args:
+            starting_variables: The starting variables.
+            config: The configuration of the run.
+        """
+        variables, vars_fallback_counter = self.normalize_starting_variables(
+            starting_variables, max_var_repr_len=config.max_var_repr_len
+        )
+        first_step = self.get_first_step(variables)
+        self.variables = variables
+        self.vars_fallback_counter = vars_fallback_counter
+        self.step_count = 0
+        self.steps = OrderedDict({0: first_step})
