@@ -21,6 +21,7 @@ from conatus.models.messages import (
     CompletionUsage,
 )
 from conatus.runtime.runtime import Runtime
+from conatus.runtime.state import RuntimeJSONInstruction
 from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.utils.logger import logger
@@ -140,11 +141,17 @@ class AgentRun(BaseGenericAgentRun[Runtime]):
         for i, instruction in enumerate(
             self.runtime.state.last_step.instructions
         ):
-            py_call_str = instruction.print_as_python_call()
+            py_call_str = instruction.code()
             logger.debug(f"Executing Python call: {py_call_str}")
             print_h4(f"Instruction #{i + 1}")
             print_kv("* Instruction (formatted like Python code)", py_call_str)
-            if len(instruction.results) > 0:
+            # TODO(lemeb): Make this code compatible with the execution of
+            # actual Python code
+            # CTUS-62
+            if (
+                isinstance(instruction, RuntimeJSONInstruction)
+                and len(instruction.results) > 0
+            ):
                 results_names = [r[0] for r in instruction.results]
                 results_values = {
                     k: self.runtime.state.variables[k].value
