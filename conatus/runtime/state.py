@@ -1,5 +1,7 @@
 """Module for RuntimeState."""
 
+import sys
+from abc import ABC, abstractmethod
 from collections import Counter, OrderedDict
 from dataclasses import dataclass
 from typing import (
@@ -18,7 +20,12 @@ from conatus.tasks.config import (
     ConsolidatedTaskConfig,
 )
 from conatus.utils.common_processing import check_name_is_not_reserved
-from conatus.utils.common_types import ArbitraryBaseModel, JSONType
+from conatus.utils.common_types import JSONType
+
+if sys.version_info >= (3, 11):
+    from typing import override
+else:  # pragma: no cover
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 
 def is_castable_to_int(value: str) -> int | Literal[False]:
@@ -37,8 +44,56 @@ def is_castable_to_int(value: str) -> int | Literal[False]:
     return val
 
 
-class RuntimeInstruction(ArbitraryBaseModel):
-    """An instruction for the agent."""
+class RuntimeInstruction(ABC):
+    """Instruction for the [`Runtime`][conatus.runtime.runtime.Runtime].
+
+    There are two types of instructions that are executable by the [`Runtime`
+    ][conatus.runtime.runtime.Runtime]:
+
+    * [`RuntimeJSONInstruction`][conatus.runtime.state.RuntimeJSONInstruction],
+    which are structured instructions that are sent through the function
+    calling capabilities of an AI model.
+    * [`RuntimePythonInstruction`
+      ][conatus.runtime.state.RuntimePythonInstruction],
+      which is essentially a piece of Python code.
+
+    Each of these classes has a `code` method, which returns the code of the
+    instruction. This will be essentially for replaying the run.
+
+    !!! note "No execution capabilities"
+
+        This class, and its subclasses, do not have any execution capabilities.
+        The actual execution is done by the [`Runtime`
+        ][conatus.runtime.runtime.Runtime] class. Treat this class as a piece
+        of code.
+
+        We're doing this in large part to avoid circular imports. See the
+        documentation of [`RuntimeState`][conatus.runtime.state.RuntimeState]
+        for more information.
+    """
+
+    @abstractmethod
+    def code(self) -> str:
+        """Get the code of the instruction."""
+
+
+@dataclass
+class RuntimeJSONInstruction(RuntimeInstruction):
+    """An instruction for the agent that is a JSON call.
+
+    ```python
+    from conatus.runtime.state import RuntimeJSONInstruction
+
+    instruction = RuntimeJSONInstruction(
+        action_name="search_google",
+        arguments={"query": "What happens if you eat soap?"},
+        results=[("result", "str")],
+    )
+    assert instruction.code() == (
+        "result: str = search_google(query='What happens if you eat soap?')"
+    )
+    ```
+    """
 
     action_name: str
     """The name of the action to perform."""
@@ -49,6 +104,7 @@ class RuntimeInstruction(ArbitraryBaseModel):
     results: list[tuple[str, str]]
     """The results of the action, in the format (name, type_hint)."""
 
+    @override
     def code(self) -> str:
         """Get the Python code of the instruction.
 
@@ -72,8 +128,49 @@ class RuntimeInstruction(ArbitraryBaseModel):
         return append + f"{results_part} = {self.action_name}({arguments_part})"
 
 
-class RuntimeStateStep(ArbitraryBaseModel):
-    """A step of the agent."""
+class RuntimePythonInstruction(RuntimeInstruction):
+    """An instruction for the agent that is a Python code snippet.
+
+    ```python
+    from conatus.runtime.state import RuntimePythonInstruction
+
+    code_snippet = "result = 10093/100"
+    instruction = RuntimePythonInstruction(code_snippet)
+    assert instruction.code() == code_snippet
+    ```
+    """
+
+    snippet: str
+    """The Python code of the instruction."""
+
+    @override
+    def code(self) -> str:
+        """Get the Python code of the instruction.
+
+        It's just the snippet.
+
+        Returns:
+            str: The instruction as Python code.
+        """
+        return self.snippet
+
+    def __init__(self, snippet: str) -> None:
+        """Initialize the instruction."""
+        self.snippet = snippet
+
+
+@dataclass
+class RuntimeStateStep:
+    """Step taken by the agent.
+
+    During the lifecycle of an [agent run
+    ][conatus.agents.runs.base.BaseAgentRun],
+    the agent can take multiple steps. We tend to think of each step as a
+    single action taken by the agent, but this is not the case: a single step
+    can contain multiple instructions. AI providers, in particular, offer
+    parallel tool calling, which allows for multiple instructions to be
+    executed in a single step.
+    """
 
     instructions: list[RuntimeInstruction]
     """The instructions for the step."""
@@ -378,7 +475,7 @@ class RuntimeState:
         """
         instructions: list[RuntimeInstruction] = []
         instructions.append(
-            RuntimeInstruction(
+            RuntimeJSONInstruction(
                 action_name="import",
                 arguments={},
                 results=[

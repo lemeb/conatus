@@ -8,7 +8,10 @@ import pytest
 from conatus.actions.decorators import action
 from conatus.agents import Agent
 from conatus.agents.default import StrictlyTypedAgent
-from conatus.runtime.state import RuntimeInstruction, RuntimeStateStep
+from conatus.runtime.state import (
+    RuntimeJSONInstruction,
+    RuntimeStateStep,
+)
 
 os.environ["OPENAI_API_KEY"] = "fake"
 
@@ -20,7 +23,7 @@ def simple_callable(  # type: ignore[empty-body] # pragma: no cover
 
 
 def test_agent_instruction_python_call() -> None:
-    instruction = RuntimeInstruction(
+    instruction = RuntimeJSONInstruction(
         action_name="python_call",
         arguments={
             "arg0": "1",
@@ -38,7 +41,7 @@ def test_agent_instruction_python_call() -> None:
 
 
 def test_agent_step_python_call() -> None:
-    instruction = RuntimeInstruction(
+    instruction = RuntimeJSONInstruction(
         action_name="python_call",
         arguments={
             "arg0": "1",
@@ -49,7 +52,7 @@ def test_agent_step_python_call() -> None:
             ("result11", "pd.DataFrame"),
         ],
     )
-    instruction2 = RuntimeInstruction(
+    instruction2 = RuntimeJSONInstruction(
         action_name="another_python_call",
         arguments={
             "arg0": "1",
@@ -166,7 +169,9 @@ def test_agent_no_instructions(simplest_agent: Agent) -> None:
     _ = agent._initialize_run()
     assert agent.state.last_step == RuntimeStateStep(
         instructions=[
-            RuntimeInstruction(action_name="import", arguments={}, results=[])
+            RuntimeJSONInstruction(
+                action_name="import", arguments={}, results=[]
+            )
         ],
         step_number=0,
     )
@@ -193,12 +198,12 @@ def test_agent_add_instruction_and_get_last_step(simplest_agent: Agent) -> None:
     )
     assert agent.state.last_step == RuntimeStateStep(
         instructions=[
-            RuntimeInstruction(
+            RuntimeJSONInstruction(
                 action_name="simple_callable",
                 arguments={"arg0": "10", "arg1": '"hello"'},
                 results=[("result0", "int"), ("result1", "str")],
             ),
-            RuntimeInstruction(
+            RuntimeJSONInstruction(
                 action_name="more_complex_callable",
                 arguments={"my_arg": "1000", "my_other_arg": '"hello!!"'},
                 results=[("int_0", "int"), ("str_1", "str")],
