@@ -71,6 +71,13 @@ class RuntimeVariable(ArbitraryBaseModel):
     ][conatus.runtime.variable.LLMReprProvider] protocol by implementing the
     [`llm_repr`][conatus.runtime.variable.LLMReprProvider.llm_repr] method.
 
+    # Handling new variable values
+
+    The [`update`][conatus.runtime.variable.RuntimeVariable.update] method
+    allows you to update the value of the variable at a given step.
+
+    If you are not sure about whether the variable has actually been updated,
+
     # Examples
 
     ## Handling a variable
@@ -155,13 +162,52 @@ class RuntimeVariable(ArbitraryBaseModel):
         }
         super().__init__(**data)
 
-    def update(self, value: ParamType, step: int) -> None:
+    def update(
+        self,
+        value: ParamType,
+        step: int,
+        *,
+        skip_if_equal: bool = False,
+    ) -> None:
         """Update the value of the variable.
+
+        If you want to ensure that the history is not polluted by duplicates,
+        you can use the `skip_if_equal` argument.
+
+        ```python
+        from conatus.runtime.variable import RuntimeVariable
+
+        var0 = RuntimeVariable("var0", 0)
+        var0.update(1, step=1)
+        assert var0.value_repr_history == [(0, "0"), (1, "1")]
+
+        # You can also ensure that the history is not polluted by duplicates
+        var0.update(1, step=2, skip_if_equal=True)
+        assert var0.value_repr_history == [(0, "0"), (1, "1")]
+        ```
+
+        !!! warning
+
+            The `skip_if_equal` argument does not compare the values
+            themselves, but rather the representations of the values as
+            returned by [`repr`][repr] or [`llm_repr`
+            ][conatus.runtime.variable.LLMReprProvider.llm_repr]. We do this
+            so that mutable variables can be tracked over time.
+
+            This means, however, that using this argument will incur a
+            performance cost, as we need to compute the repr of the value at
+            each step.
 
         Args:
             value: The new value of the variable.
             step: The step number.
+            skip_if_equal: If `True`, the variable will not be updated if the
+                new value is equal to the current value. Because the value can
+                be mutable, we compare the representations of the values
+                instead of the values themselves.
         """
+        if skip_if_equal and self.value_repr == llm_repr(value):
+            return
         self.value = value
         self.value_repr_history.append((step, llm_repr(value)))
 
