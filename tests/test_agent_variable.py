@@ -8,14 +8,14 @@ import pytest
 
 from conatus.actions.preloaded.html_actions import html_find_all
 from conatus.agents.default import StrictlyTypedAgent
-from conatus.runtime.state import AgentRuntimeState
+from conatus.runtime.state import RuntimeState
 from conatus.runtime.variable import AgentVariable
 
 os.environ["OPENAI_API_KEY"] = "fake"
 
 
 def test_normalize_starting_variables() -> None:
-    cleaned_vars, counter = AgentRuntimeState.normalize_starting_variables(
+    cleaned_vars, counter = RuntimeState.normalize_starting_variables(
         starting_variables=[
             {"name": "var1", "value": 1},
             {"name": "var2", "value": 2},
@@ -47,7 +47,7 @@ def test_normalize_starting_variables() -> None:
 
 def test_normalize_inputs() -> None:
     cleaned_vars, counter, input_types = (
-        AgentRuntimeState.process_unstructured_inputs_or_outputs(
+        RuntimeState.process_unstructured_inputs_or_outputs(
             in_or_outputs=list[str],
             kind_of_in_outputs="input_types",
         )
@@ -60,7 +60,7 @@ def test_normalize_inputs() -> None:
 def test_normalize_outputs() -> None:
     outputs = {"output_name": list[tuple[str, int]]}
     cleaned_vars, counter, input_types = (
-        AgentRuntimeState.process_unstructured_inputs_or_outputs(
+        RuntimeState.process_unstructured_inputs_or_outputs(
             in_or_outputs=outputs,
             kind_of_in_outputs="output_types",
         )
@@ -78,7 +78,7 @@ def test_fail_inputs_python_built_in() -> None:
             "overrides a Python built-in name"
         ),
     ):
-        _ = AgentRuntimeState.process_unstructured_inputs_or_outputs(
+        _ = RuntimeState.process_unstructured_inputs_or_outputs(
             in_or_outputs={"list": list[str]},
             kind_of_in_outputs="input_types",
         )
@@ -92,7 +92,7 @@ def test_fail_outputs_ctus_reserved() -> None:
             "overrides a Conatus reserved name"
         ),
     ):
-        _ = AgentRuntimeState.process_unstructured_inputs_or_outputs(
+        _ = RuntimeState.process_unstructured_inputs_or_outputs(
             in_or_outputs={"terminate": list[str]},
             kind_of_in_outputs="output_types",
         )

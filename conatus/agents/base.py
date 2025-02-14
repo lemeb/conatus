@@ -83,12 +83,12 @@ The `BaseAgent` class provides the following niceties:
   provided to the user to extract the starting variables from the inputs or
   the predefined inputs. It returns a dictionary of starting variables.
   You can also use the
-  [`AgentRuntimeState.process_unstructured_inputs_or_outputs`
-  ][conatus.runtime.state.AgentRuntimeState.process_unstructured_inputs_or_outputs]
+  [`RuntimeState.process_unstructured_inputs_or_outputs`
+  ][conatus.runtime.state.RuntimeState.process_unstructured_inputs_or_outputs]
   method to transform them into a dictionary of [`AgentVariable`
   ][conatus.runtime.state.AgentVariable] instances, but that is not necessary,
-  since the default implementation of [`AgentRuntimeState`
-  ][conatus.runtime.state.AgentRuntimeState] already does this when we creates
+  since the default implementation of [`RuntimeState`
+  ][conatus.runtime.state.RuntimeState] already does this when we creates
   it.
 """
 
@@ -126,8 +126,8 @@ from conatus.agents.runs.base import (
 from conatus.agents.task import AgentTask
 from conatus.models.open_ai import OpenAIModel
 from conatus.recipes.recipe import Recipe
-from conatus.runtime.runtime import AgentRuntime
-from conatus.runtime.state import AgentRuntimeState
+from conatus.runtime.runtime import Runtime
+from conatus.runtime.state import RuntimeState
 from conatus.runtime.variable import AgentVariable
 from conatus.tasks.config import (
     ConsolidatedTaskConfig,
@@ -318,7 +318,7 @@ class BaseAgent(ABC):
         if starting_variables is not None:
             inputs_are_predefined = True
             predefined_inputs, _, inputs_type = (
-                AgentRuntimeState.process_unstructured_inputs_or_outputs(
+                RuntimeState.process_unstructured_inputs_or_outputs(
                     in_or_outputs=starting_variables,
                     kind_of_in_outputs="starting_variables",
                     max_var_repr_len=max_var_repr_len,
@@ -333,7 +333,7 @@ class BaseAgent(ABC):
 
         else:
             normalized_inputs, _, inputs_type = (
-                AgentRuntimeState.process_unstructured_inputs_or_outputs(
+                RuntimeState.process_unstructured_inputs_or_outputs(
                     in_or_outputs=inputs,
                     kind_of_in_outputs="input_types",
                     max_var_repr_len=max_var_repr_len,
@@ -342,7 +342,7 @@ class BaseAgent(ABC):
             inputs_are_predefined = False
             predefined_inputs = None
         normalized_outputs, _, outputs_type = (
-            AgentRuntimeState.process_unstructured_inputs_or_outputs(
+            RuntimeState.process_unstructured_inputs_or_outputs(
                 in_or_outputs=outputs,
                 kind_of_in_outputs="output_types",
                 max_var_repr_len=max_var_repr_len,
@@ -523,7 +523,7 @@ class BaseAgent(ABC):
             )
             raise AttributeError(msg)
         self.task.outputs, _, self.task.outputs_type = (
-            AgentRuntimeState.process_unstructured_inputs_or_outputs(
+            RuntimeState.process_unstructured_inputs_or_outputs(
                 in_or_outputs=outputs,
                 kind_of_in_outputs="output_types",
                 max_var_repr_len=self.run_config.max_var_repr_len,
@@ -678,7 +678,7 @@ class BaseAgent(ABC):
                 return kwargs
 
 
-R = TypeVar("R", bound=BaseGenericAgentRun[AgentRuntime])
+R = TypeVar("R", bound=BaseGenericAgentRun[Runtime])
 """Type variable for the agent run class.
 
 This variable is used by [`BaseGenericAgent`
@@ -741,9 +741,7 @@ class BBaseAgent(ABC):
     previous_runs: list[RunData] = field(default_factory=list)
 
     @abstractmethod
-    def run(
-        self, state: AgentRuntimeState, runtime: AgentRuntime
-    ) -> CompleteRunData:
+    def run(self, state: RuntimeState, runtime: Runtime) -> CompleteRunData:
         """Run the agent.
 
         Args:
@@ -759,9 +757,7 @@ class MockAgent(BBaseAgent):
     """Mock agent."""
 
     @override
-    def run(
-        self, state: AgentRuntimeState, runtime: AgentRuntime
-    ) -> CompleteRunData:
+    def run(self, state: RuntimeState, runtime: Runtime) -> CompleteRunData:
         return CompleteRunData(
             result="1",
             recipe=Recipe(instructions=[]),
@@ -778,9 +774,7 @@ class DefaultAgent(BBaseAgent):
     }
 
     @override
-    def run(
-        self, state: AgentRuntimeState, runtime: AgentRuntime
-    ) -> CompleteRunData:
+    def run(self, state: RuntimeState, runtime: Runtime) -> CompleteRunData:
         """Run the agent.
 
         Args:

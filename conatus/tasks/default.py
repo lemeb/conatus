@@ -6,8 +6,8 @@ import sys
 from conatus.agents.base import (
     DefaultAgent,
 )
-from conatus.runtime.runtime import AgentRuntime
-from conatus.runtime.state import AgentRuntimeState
+from conatus.runtime.runtime import Runtime
+from conatus.runtime.state import RuntimeState
 from conatus.tasks.base import BaseTask, Ps, R, StrictlyTypedBaseTask
 from conatus.tasks.run import CompleteRunData
 
@@ -25,9 +25,7 @@ class Task(BaseTask[R, Ps]):
     agent: DefaultAgent
 
     @override
-    def _run(
-        self, state: AgentRuntimeState, runtime: AgentRuntime
-    ) -> CompleteRunData:
+    def _run(self, state: RuntimeState, runtime: Runtime) -> CompleteRunData:
         """Run the task.
 
         Args:
@@ -48,9 +46,7 @@ class StrictlyTypedTask(StrictlyTypedBaseTask[R, Ps]):
     agent: DefaultAgent
 
     @override
-    def _run(
-        self, state: AgentRuntimeState, runtime: AgentRuntime
-    ) -> CompleteRunData:
+    def _run(self, state: RuntimeState, runtime: Runtime) -> CompleteRunData:
         """Run the task.
 
         Args:

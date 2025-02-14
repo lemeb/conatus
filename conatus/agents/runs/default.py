@@ -20,7 +20,7 @@ from conatus.models.messages import (
     AssistantAIMessage,
     CompletionUsage,
 )
-from conatus.runtime.runtime import AgentRuntime
+from conatus.runtime.runtime import Runtime
 from conatus.runtime.variable import AgentVariable
 from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.utils.logger import logger
@@ -40,7 +40,7 @@ else:  # pragma: no cover
     from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 
-class AgentRun(BaseGenericAgentRun[AgentRuntime]):
+class AgentRun(BaseGenericAgentRun[Runtime]):
     """Default implementation of the `AgentRun` class."""
 
     writer: FileWriter
@@ -49,10 +49,10 @@ class AgentRun(BaseGenericAgentRun[AgentRuntime]):
     ai_interface: AIInterface
     """The AI interface of the agent."""
 
-    runtime: AgentRuntime
+    runtime: Runtime
     """The runtime of the agent."""
 
-    runtime_cls: type[AgentRuntime] = AgentRuntime
+    runtime_cls: type[Runtime] = Runtime
     """The class to use for the runtime of the agent."""
 
     task: AgentTask

@@ -16,7 +16,7 @@ from conatus.agents.task import AgentTask
 from conatus.models.base import BaseAIModel
 from conatus.models.messages import AIPrompt, AIResponse
 from conatus.models.names import get_model_from_name
-from conatus.runtime.state import AgentRuntimeState
+from conatus.runtime.state import RuntimeState
 from conatus.utils.common_types import (
     JSONType,
 )
@@ -87,7 +87,7 @@ class AIInterface:
         *,
         task: AgentTask,
         model: BaseAIModel | str,
-        state: AgentRuntimeState,
+        state: RuntimeState,
         available_actions: list[Action],
         unavailable_actions: list[Action],
         formatted_compatibility_matrix: dict[str, dict[str, list[str]]],

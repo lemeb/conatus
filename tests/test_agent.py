@@ -457,7 +457,7 @@ def test_remove_var_from_compat_matrix(html_document: HTML) -> None:
         "html_doc"
     }
     # But it doesn't matter, because it's removed from the matrix
-    # after we run it through AgentRuntime.compute_compatible_variables_matrix
+    # after we run it through Runtime.compute_compatible_variables_matrix
     new_compat_matrix = (
         agent.last_run.runtime.compute_compatible_variables_matrix(
             agent.last_run.runtime.state.variables,

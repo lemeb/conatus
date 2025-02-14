@@ -8,7 +8,7 @@ import pytest
 from conatus.actions.decorators import action
 from conatus.agents import Agent
 from conatus.agents.default import StrictlyTypedAgent
-from conatus.runtime.state import AgentInstruction, AgentRuntimeStateStep
+from conatus.runtime.state import AgentInstruction, RuntimeStateStep
 
 os.environ["OPENAI_API_KEY"] = "fake"
 
@@ -60,7 +60,7 @@ def test_agent_step_python_call() -> None:
             ("result21", "pd.DataFrame"),
         ],
     )
-    step = AgentRuntimeStateStep(
+    step = RuntimeStateStep(
         instructions=[instruction, instruction2],
         step_number=0,
     )
@@ -164,14 +164,14 @@ def test_agent_add_instruction_with_bool_args_and_print_as_python_call(
 def test_agent_no_instructions(simplest_agent: Agent) -> None:
     agent = simplest_agent
     _ = agent._initialize_run()
-    assert agent.state.last_step == AgentRuntimeStateStep(
+    assert agent.state.last_step == RuntimeStateStep(
         instructions=[
             AgentInstruction(action_name="import", arguments={}, results=[])
         ],
         step_number=0,
     )
     agent.last_run.increment_step()
-    assert agent.state.last_step == AgentRuntimeStateStep(
+    assert agent.state.last_step == RuntimeStateStep(
         instructions=[],
         step_number=1,
     )
@@ -191,7 +191,7 @@ def test_agent_add_instruction_and_get_last_step(simplest_agent: Agent) -> None:
         params={"my_arg": "1000", "my_other_arg": '"hello!!"'},
         rets=[("int_0", "int"), ("str_1", "str")],
     )
-    assert agent.state.last_step == AgentRuntimeStateStep(
+    assert agent.state.last_step == RuntimeStateStep(
         instructions=[
             AgentInstruction(
                 action_name="simple_callable",

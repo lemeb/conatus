@@ -46,7 +46,7 @@ In practice, however, you might want to architect your [`BaseAgentRun`
 
 * The agent run has access to a [`runtime`
   ][conatus.agents.runs.base.BaseAgentRun.runtime] attribute, which is an
-  instance of the [`AgentRuntime`][conatus.runtime.runtime.AgentRuntime] class.
+  instance of the [`Runtime`][conatus.runtime.runtime.Runtime] class.
 
 * The agent run has also access to a [`ai_interfaces`
   ][conatus.agents.runs.base.BaseAgentRun.ai_interfaces] attribute, which is a
@@ -71,8 +71,8 @@ This is illustrated in the following diagram:
 # Using generic types
 
 The [`BaseAgentRun`][conatus.agents.runs.base.BaseAgentRun] class is
-covariant, meaning that the run class can be any subclass of [`AgentRuntime`
-][conatus.runtime.runtime.AgentRuntime]. If you need to implement a subclass of
+covariant, meaning that the run class can be any subclass of [`Runtime`
+][conatus.runtime.runtime.Runtime]. If you need to implement a subclass of
 [`BaseAgentRun`][conatus.agents.runs.base.BaseAgentRun] that is generic, you can
 use the [`BaseGenericAgentRun`][conatus.agents.runs.base.BaseGenericAgentRun]
 class. This is not necessary, but it's useful if you rely heavily on
@@ -89,7 +89,7 @@ from conatus._types import ParamType
 from conatus.agents.ai_interface import AIInterface
 from conatus.agents.task import AgentTask
 from conatus.io.file import FileWriter
-from conatus.runtime.runtime import AgentRuntime
+from conatus.runtime.runtime import Runtime
 from conatus.runtime.state import (
     AgentInstruction,
 )
@@ -139,10 +139,10 @@ class BaseAgentRun(ABC):
 
     # RUNTIME
 
-    runtime_cls: type[AgentRuntime]
+    runtime_cls: type[Runtime]
     """The class to use for the runtime of the agent."""
 
-    runtime: AgentRuntime
+    runtime: Runtime
     """The runtime of the agent."""
 
     # RUN RESULT
@@ -292,7 +292,7 @@ class BaseAgentRun(ABC):
         raise NotImplementedError
 
 
-R = TypeVar("R", bound=AgentRuntime)
+R = TypeVar("R", bound=Runtime)
 
 
 class BaseGenericAgentRun(BaseAgentRun, ABC, Generic[R]):
