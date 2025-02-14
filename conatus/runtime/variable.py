@@ -66,10 +66,10 @@ class RuntimeVariable(ArbitraryBaseModel):
     representations of the variables. This is done both for historical
     tracking, and because we send text data to the LLM.
 
-    Classes that want to provide a custom `repr` method for the LLM should
-    follow the [`LLMReprProvider`][conatus.runtime.variable.LLMReprProvider]
-    protocol by implementing the [`llm_repr`
-    ][conatus.runtime.variable.LLMReprProvider.llm_repr] method.
+    Classes that want to provide a custom [`repr`][repr] method for the LLM
+    should follow the [`LLMReprProvider`
+    ][conatus.runtime.variable.LLMReprProvider] protocol by implementing the
+    [`llm_repr`][conatus.runtime.variable.LLMReprProvider.llm_repr] method.
 
     # Examples
 
