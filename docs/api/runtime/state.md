@@ -2,4 +2,4 @@
 
 ::: conatus.runtime.state.RuntimeStateStep
 
-::: conatus.runtime.state.AgentInstruction
+::: conatus.runtime.state.RuntimeInstruction

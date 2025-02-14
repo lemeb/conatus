@@ -91,7 +91,7 @@ from conatus.agents.task import AgentTask
 from conatus.io.file import FileWriter
 from conatus.runtime.runtime import Runtime
 from conatus.runtime.state import (
-    AgentInstruction,
+    RuntimeInstruction,
 )
 from conatus.runtime.variable import AgentVariable
 from conatus.tasks.config import ConsolidatedTaskConfig
@@ -116,7 +116,7 @@ class RunResult:
     ][conatus.agents.runs.base.BaseAgentRun.run] method.
     """
 
-    recipe: list[AgentInstruction]
+    recipe: list[RuntimeInstruction]
     """The recipe of the run."""
 
 

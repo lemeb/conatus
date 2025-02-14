@@ -36,7 +36,7 @@ def is_castable_to_int(value: str) -> int | Literal[False]:
     return val
 
 
-class AgentInstruction(ArbitraryBaseModel):
+class RuntimeInstruction(ArbitraryBaseModel):
     """An instruction for the agent."""
 
     action_name: str
@@ -73,7 +73,7 @@ class AgentInstruction(ArbitraryBaseModel):
 class RuntimeStateStep(ArbitraryBaseModel):
     """A step of the agent."""
 
-    instructions: list[AgentInstruction]
+    instructions: list[RuntimeInstruction]
     """The instructions for the step."""
 
     step_number: int
@@ -365,9 +365,9 @@ class RuntimeState(ArbitraryBaseModel):
         Returns:
             RuntimeStateStep: The first step.
         """
-        instructions: list[AgentInstruction] = []
+        instructions: list[RuntimeInstruction] = []
         instructions.append(
-            AgentInstruction(
+            RuntimeInstruction(
                 action_name="import",
                 arguments={},
                 results=[
@@ -506,7 +506,7 @@ class RuntimeState(ArbitraryBaseModel):
                 instructions=[], step_number=self.step_count
             )
         self.steps[self.step_count].instructions.append(
-            AgentInstruction(
+            RuntimeInstruction(
                 action_name=action_name, arguments=params, results=rets
             )
         )
