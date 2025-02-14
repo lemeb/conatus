@@ -45,19 +45,19 @@ def llm_repr(var: ParamType, max_var_repr_len: int | None = None) -> str:
     )
 
 
-class AgentVariable(ArbitraryBaseModel):
+class RuntimeVariable(ArbitraryBaseModel):
     """Variable wrapper for the runtime.
 
     This wrapper offers the following niceties:
 
     1. Automatic type-hinting of the variable.
     2. The variable can be updated over time through the [`update`
-       method][conatus.runtime.variable.AgentVariable.update]. (Note that you
+       method][conatus.runtime.variable.RuntimeVariable.update]. (Note that you
        need to specify the step number, as it is not tracked automatically.)
     3. The variable history is tracked in the [`value_repr_history`
-       attribute][conatus.runtime.variable.AgentVariable.value_repr_history],
+       attribute][conatus.runtime.variable.RuntimeVariable.value_repr_history],
        and you can inspect the history of the variable over time through the
-       [`repr_at_step`][conatus.runtime.variable.AgentVariable.repr_at_step]
+       [`repr_at_step`][conatus.runtime.variable.RuntimeVariable.repr_at_step]
        method.
 
     # Storing variable representations
@@ -76,10 +76,10 @@ class AgentVariable(ArbitraryBaseModel):
     ## Handling a variable
 
     ```python
-    from conatus.runtime.variable import AgentVariable
+    from conatus.runtime.variable import RuntimeVariable
 
     # Equivalent to 'my_var = 1'
-    var = AgentVariable("my_var", 1)
+    var = RuntimeVariable("my_var", 1)
     var.update(2, step=10)
 
     # And now you can inspect the history of the variable over time
@@ -95,7 +95,7 @@ class AgentVariable(ArbitraryBaseModel):
     ## Providing a custom repr for the LLM
 
     ```python
-    from conatus.runtime.variable import AgentVariable
+    from conatus.runtime.variable import RuntimeVariable
 
     class AnonymizedAPIKey:
 
@@ -107,7 +107,7 @@ class AgentVariable(ArbitraryBaseModel):
         def llm_repr(self) -> str:
             return self.api_key[:3] + "... (truncated)"
 
-    var = AgentVariable("my_var", AnonymizedAPIKey("1234567890"))
+    var = RuntimeVariable("my_var", AnonymizedAPIKey("1234567890"))
     assert var.value_repr == "123... (truncated)"
     ```
     """
@@ -145,7 +145,7 @@ class AgentVariable(ArbitraryBaseModel):
         imported: bool = False,
         max_var_repr_len: int | None = None,
     ) -> None:
-        """Initialize the AgentVariable."""
+        """Initialize the RuntimeVariable."""
         data = {
             "name": name,
             "type_hint": type(value).__name__,

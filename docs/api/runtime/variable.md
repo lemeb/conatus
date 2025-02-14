@@ -1,4 +1,4 @@
-::: conatus.runtime.variable.AgentVariable
+::: conatus.runtime.variable.RuntimeVariable
 
 ::: conatus.runtime.variable.LLMReprProvider
 

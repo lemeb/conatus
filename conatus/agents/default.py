@@ -39,7 +39,7 @@ from conatus.agents.runs import AgentRun
 from conatus.models.messages import AIPrompt
 from conatus.models.open_ai import OpenAIModel
 from conatus.runtime.state import RuntimeState
-from conatus.runtime.variable import AgentVariable
+from conatus.runtime.variable import RuntimeVariable
 
 if sys.version_info >= (3, 12):
     from typing import override
@@ -219,7 +219,7 @@ class Agent(BaseGenericAgent[AgentRun]):
         )
 
     @property
-    def variables(self) -> dict[str, AgentVariable]:
+    def variables(self) -> dict[str, RuntimeVariable]:
         """The variables of the agent."""
         return self.last_run.runtime.variables
 
@@ -264,7 +264,7 @@ class Agent(BaseGenericAgent[AgentRun]):
                 should not be.
         """
         starting_variables: (
-            dict[str, ParamType] | OrderedDict[str, AgentVariable] | None
+            dict[str, ParamType] | OrderedDict[str, RuntimeVariable] | None
         )
         if self.task.inputs_are_predefined:
             starting_variables = self.task.predefined_inputs

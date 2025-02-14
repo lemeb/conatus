@@ -12,7 +12,7 @@ from conatus._types import (
     ParamType,
     TypeOfType,
 )
-from conatus.runtime.variable import AgentVariable
+from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.config import (
     ConsolidatedTaskConfig,
 )
@@ -95,7 +95,7 @@ class RuntimeStateStep(ArbitraryBaseModel):
 class RuntimeState(ArbitraryBaseModel):
     """State of the runtime that is available to the agent."""
 
-    variables: OrderedDict[str, AgentVariable]
+    variables: OrderedDict[str, RuntimeVariable]
     """A dictionary of the variables in the state."""
 
     vars_fallback_counter: Counter[str]
@@ -136,7 +136,7 @@ class RuntimeState(ArbitraryBaseModel):
 
     @staticmethod
     def update_vars_fallback_counter(
-        variables: OrderedDict[str, AgentVariable]
+        variables: OrderedDict[str, RuntimeVariable]
         | OrderedDict[str, TypeOfType]
         | OrderedDict[str, ParamType],
         vars_fallback_counter: Counter[str] | None = None,
@@ -202,7 +202,7 @@ class RuntimeState(ArbitraryBaseModel):
         kind_of_in_outputs: Literal["starting_variables"],
         max_var_repr_len: int | None = None,
     ) -> tuple[
-        OrderedDict[str, AgentVariable], Counter[str], ExpectedTaskInputType
+        OrderedDict[str, RuntimeVariable], Counter[str], ExpectedTaskInputType
     ]: ...
 
     @staticmethod
@@ -218,7 +218,7 @@ class RuntimeState(ArbitraryBaseModel):
         ],
         max_var_repr_len: int | None = None,
     ) -> tuple[
-        OrderedDict[str, AgentVariable] | OrderedDict[str, TypeOfType],
+        OrderedDict[str, RuntimeVariable] | OrderedDict[str, TypeOfType],
         Counter[str],
         ExpectedTaskInputType,
     ]:
@@ -239,8 +239,8 @@ class RuntimeState(ArbitraryBaseModel):
         - `starting_variables`: We pass the user input for the
             `starting_variables` field, which can be a singleton, list or
             dictionary of ParamTypes. We return an [`OrderedDict`
-            ][collections.OrderedDict] of [`AgentVariable`
-            ][conatus.runtime.state.AgentVariable]s. That dict either keeps
+            ][collections.OrderedDict] of [`RuntimeVariable`
+            ][conatus.runtime.state.RuntimeVariable]s. That dict either keeps
             the keys of the input dictionary, or generates new keys based on
             the type of the variables.
 
@@ -261,7 +261,7 @@ class RuntimeState(ArbitraryBaseModel):
                 representation of a variable.
 
         Returns:
-            (OrderedDict[str, AgentVariable] | OrderedDict[str, TypeOfType]):
+            (OrderedDict[str, RuntimeVariable] | OrderedDict[str, TypeOfType]):
                 If the kind_of_in_outputs is "starting_variables", we return an
                 [`OrderedDict`][collections.OrderedDict] of [`AgentVariable`
                 ][conatus.runtime.state.AgentVariable]s. Otherwise, we return an
@@ -273,7 +273,7 @@ class RuntimeState(ArbitraryBaseModel):
                 None.
         """
         normalized_values: (
-            OrderedDict[str, TypeOfType] | OrderedDict[str, AgentVariable]
+            OrderedDict[str, TypeOfType] | OrderedDict[str, RuntimeVariable]
         ) = OrderedDict()
         vars_fallback_counter: Counter[str] = Counter()
 
@@ -288,7 +288,7 @@ class RuntimeState(ArbitraryBaseModel):
                     var = cast("TypeOfType | ParamType", var)
                     # Get the key for the variable
                     v_type = (
-                        AgentVariable._convert_type_str_to_potential_var_name(  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
+                        RuntimeVariable._convert_type_str_to_potential_var_name(  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
                             type(cast("ParamType", var)).__name__.lower()
                             if kind_of_in_outputs == "starting_variables"
                             else getattr(var, "__name__", "input").lower()
@@ -300,7 +300,7 @@ class RuntimeState(ArbitraryBaseModel):
                     vars_fallback_counter[v_type] += 1
 
                     if kind_of_in_outputs == "starting_variables":
-                        normalized_values[v_name] = AgentVariable(
+                        normalized_values[v_name] = RuntimeVariable(
                             name=v_name,
                             value=cast("ParamType", var),
                             imported=True,
@@ -319,14 +319,14 @@ class RuntimeState(ArbitraryBaseModel):
 
                     var = cast("TypeOfType | ParamType", var)
                     v_type = (
-                        AgentVariable._convert_type_str_to_potential_var_name(  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
+                        RuntimeVariable._convert_type_str_to_potential_var_name(  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
                             type(cast("ParamType", var)).__name__.lower()
                             if kind_of_in_outputs == "starting_variables"
                             else getattr(var, "__name__", "input").lower()
                         )
                     )
                     if kind_of_in_outputs == "starting_variables":
-                        normalized_values[v_name] = AgentVariable(
+                        normalized_values[v_name] = RuntimeVariable(
                             name=v_name,
                             value=var,
                             imported=True,
@@ -355,7 +355,7 @@ class RuntimeState(ArbitraryBaseModel):
 
     @staticmethod
     def get_first_step(
-        variables: OrderedDict[str, AgentVariable],
+        variables: OrderedDict[str, RuntimeVariable],
     ) -> RuntimeStateStep:
         """Get the first step.
 
@@ -382,19 +382,22 @@ class RuntimeState(ArbitraryBaseModel):
     def normalize_starting_variables(
         starting_variables: list[ParamType]
         | dict[str, ParamType]
-        | OrderedDict[str, AgentVariable]
+        | OrderedDict[str, RuntimeVariable]
         | None,
         *,
         max_var_repr_len: int | None = None,
         vars_fallback_counter: Counter[str] | None = None,
-    ) -> tuple[OrderedDict[str, AgentVariable], Counter[str]]:
+    ) -> tuple[OrderedDict[str, RuntimeVariable], Counter[str]]:
         """Initialize and normalize the starting variables.
 
-        We normalize the starting variables to an OrderedDict of AgentVariables
-        and a Counter of the number of variables of each type.
+        We normalize the starting variables to an [`OrderedDict`
+        ][collections.OrderedDict] of
+        [`RuntimeVariable`][conatus.runtime.variable.RuntimeVariable]s
+        and a [`Counter`][collections.abc.Counter] of the number of variables
+        of each type.
 
         If that's already the case, we just return the starting variables with
-        the Counter.
+        the [`Counter`][collections.abc.Counter].
 
         Args:
             starting_variables: The starting variables.
@@ -404,17 +407,17 @@ class RuntimeState(ArbitraryBaseModel):
                 each type.
 
         Returns:
-            (OrderedDict[str, AgentVariable]): The variables.
+            (OrderedDict[str, RuntimeVariable]): The variables.
             (Counter[str]): The counter of the number of variables of each type.
         """
         if isinstance(starting_variables, OrderedDict) and all(
-            isinstance(var, AgentVariable)
+            isinstance(var, RuntimeVariable)
             for var in starting_variables.values()
         ):
             starting_variables = cast(
-                "OrderedDict[str, AgentVariable]", starting_variables
+                "OrderedDict[str, RuntimeVariable]", starting_variables
             )
-            variables: OrderedDict[str, AgentVariable] = starting_variables
+            variables: OrderedDict[str, RuntimeVariable] = starting_variables
             vars_fallback_counter = RuntimeState.update_vars_fallback_counter(
                 variables, vars_fallback_counter
             )
@@ -435,7 +438,7 @@ class RuntimeState(ArbitraryBaseModel):
         self,
         starting_variables: list[ParamType]
         | dict[str, ParamType]
-        | OrderedDict[str, AgentVariable]
+        | OrderedDict[str, RuntimeVariable]
         | None,
         *,
         config: ConsolidatedTaskConfig,
@@ -472,14 +475,14 @@ class RuntimeState(ArbitraryBaseModel):
         """
         return self.variables[var_name].repr_at_step(step)
 
-    def add_result(self, result: ParamType) -> AgentVariable:
+    def add_result(self, result: ParamType) -> RuntimeVariable:
         """Add a result to the state.
 
         Args:
             result: The result to add.
 
         Returns:
-            AgentVariable: The variable that was added.
+            RuntimeVariable: The variable that was added.
         """
         type_hint = type(result).__name__.lower()
         if type_hint not in self.vars_fallback_counter:
@@ -487,7 +490,7 @@ class RuntimeState(ArbitraryBaseModel):
         else:
             self.vars_fallback_counter[type_hint] += 1
         var_name = f"{type_hint}_{self.vars_fallback_counter[type_hint]}"
-        self.variables[var_name] = AgentVariable(
+        self.variables[var_name] = RuntimeVariable(
             name=var_name,
             value=result,
             imported=False,

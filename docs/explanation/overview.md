@@ -29,7 +29,7 @@ class MyTask:
 - Runtime
 - RuntimeState
 - AgentStep
-- AgentVariable
+- RuntimeVariable
 
 ## Action internals 🪫
 

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 from conatus._types import TypeOfType
 from conatus.actions.action import Action
-from conatus.runtime.variable import AgentVariable
+from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks._types import ExpectedInputForm, ExpectedOutputForm
 
 
@@ -70,7 +70,7 @@ class TaskDefinition:
     [`BaseTask`][conatus.tasks.base.BaseTask] subclass.
     """
 
-    predefined_inputs: OrderedDict[str, AgentVariable] | None
+    predefined_inputs: OrderedDict[str, RuntimeVariable] | None
     """The predefined inputs (a.k.a. starting variables) of the agent.
 
     These are the inputs that are provided in the `starting_variables`

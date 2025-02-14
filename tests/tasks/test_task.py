@@ -14,7 +14,7 @@ from conatus.actions.preloaded.html_actions import (
 from conatus.actions.preloaded.html_helpers import HTML
 from conatus.actions.starter_packs import browsing_actions
 from conatus.agents.base import DefaultAgent, MockAgent
-from conatus.runtime.variable import AgentVariable
+from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.base import BaseTask, Ps, R, StrictlyTypedBaseTask
 from conatus.tasks.default import StrictlyTypedTask, Task
 from conatus.utils.errors import EmptyActionListError, WrongArgsToAgentRunError
@@ -243,7 +243,7 @@ def test_task_with_starting_variables() -> None:
         [
             (
                 "html_doc",
-                AgentVariable(
+                RuntimeVariable(
                     name="html_doc",
                     value=html_document,
                     imported=True,
@@ -255,7 +255,7 @@ def test_task_with_starting_variables() -> None:
         [
             (
                 "html_doc",
-                AgentVariable(
+                RuntimeVariable(
                     name="html_doc",
                     value=html_document,
                     imported=True,
@@ -478,7 +478,7 @@ def test_extract_starting_variable_singleton(
         html_document
     ) == OrderedDict(
         {
-            "html_0": AgentVariable(
+            "html_0": RuntimeVariable(
                 name="html_0", value=html_document, imported=True
             )
         }
@@ -529,7 +529,7 @@ def test_extract_starting_variable_singleton_works_with_kwarg_with_right_name(
         html_0=html_document
     ) == OrderedDict(
         {
-            "html_0": AgentVariable(
+            "html_0": RuntimeVariable(
                 name="html_0", value=html_document, imported=True
             )
         }
@@ -544,10 +544,12 @@ def test_extract_starting_variable_list(
         html_document, "hello"
     ) == OrderedDict(
         {
-            "html_0": AgentVariable(
+            "html_0": RuntimeVariable(
                 name="html_0", value=html_document, imported=True
             ),
-            "str_0": AgentVariable(name="str_0", value="hello", imported=True),
+            "str_0": RuntimeVariable(
+                name="str_0", value="hello", imported=True
+            ),
         }
     )
 
@@ -589,10 +591,10 @@ def test_extract_starting_variable_dict(
         html_doc=html_document, str_doc="hello"
     ) == OrderedDict(
         {
-            "html_doc": AgentVariable(
+            "html_doc": RuntimeVariable(
                 name="html_doc", value=html_document, imported=True
             ),
-            "str_doc": AgentVariable(
+            "str_doc": RuntimeVariable(
                 name="str_doc", value="hello", imported=True
             ),
         }

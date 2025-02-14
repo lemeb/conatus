@@ -85,8 +85,8 @@ The `BaseAgent` class provides the following niceties:
   You can also use the
   [`RuntimeState.process_unstructured_inputs_or_outputs`
   ][conatus.runtime.state.RuntimeState.process_unstructured_inputs_or_outputs]
-  method to transform them into a dictionary of [`AgentVariable`
-  ][conatus.runtime.state.AgentVariable] instances, but that is not necessary,
+  method to transform them into a dictionary of [`RuntimeVariable`
+  ][conatus.runtime.state.RuntimeVariable] instances, but that is not necessary,
   since the default implementation of [`RuntimeState`
   ][conatus.runtime.state.RuntimeState] already does this when we creates
   it.
@@ -128,7 +128,7 @@ from conatus.models.open_ai import OpenAIModel
 from conatus.recipes.recipe import Recipe
 from conatus.runtime.runtime import Runtime
 from conatus.runtime.state import RuntimeState
-from conatus.runtime.variable import AgentVariable
+from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.config import (
     ConsolidatedTaskConfig,
     TaskConfig,
@@ -548,7 +548,7 @@ class BaseAgent(ABC):
         raise AttributeError(msg)
 
     @property
-    def starting_variables(self) -> dict[str, AgentVariable] | None:
+    def starting_variables(self) -> dict[str, RuntimeVariable] | None:
         """The starting variables of the agent.
 
         If the inputs are not predefined, this is set to `None`.

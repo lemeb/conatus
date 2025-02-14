@@ -22,7 +22,7 @@ from conatus.actions.utils.schema_extraction import extract_function_info
 from conatus.agents.base import BBaseAgent
 from conatus.runtime.runtime import Runtime
 from conatus.runtime.state import RuntimeState
-from conatus.runtime.variable import AgentVariable
+from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks._types import ExpectedInputForm, ExpectedOutputForm
 from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
 from conatus.tasks.definition import TaskDefinition
@@ -68,7 +68,7 @@ class ProcessedInputsOutputs(TypedDict):
     outputs_form: ExpectedOutputForm
     """The form of the outputs of the task (singleton, list, or dictionary)."""
 
-    predefined_inputs: OrderedDict[str, AgentVariable] | None
+    predefined_inputs: OrderedDict[str, RuntimeVariable] | None
     """The predefined inputs of the task."""
 
 
@@ -711,7 +711,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         raise AttributeError(msg)
 
     @property
-    def starting_variables(self) -> dict[str, AgentVariable] | None:
+    def starting_variables(self) -> dict[str, RuntimeVariable] | None:
         """The starting variables of the task.
 
         If the inputs are not predefined, this is set to `None`.
@@ -815,7 +815,7 @@ class BaseTask(ABC, Generic[R, Ps]):
 
     def _extract_singleton_inputs(
         self, *args: ParamType, **kwargs: ParamType
-    ) -> OrderedDict[str, AgentVariable]:
+    ) -> OrderedDict[str, RuntimeVariable]:
         """Extract the singleton inputs from the arguments passed Agent.run.
 
         See the documentation of [`Agent.extract_starting_variables`
@@ -863,7 +863,7 @@ class BaseTask(ABC, Generic[R, Ps]):
 
         return OrderedDict(
             {
-                k: AgentVariable(
+                k: RuntimeVariable(
                     name=k,
                     value=v,
                     imported=True,
@@ -875,7 +875,7 @@ class BaseTask(ABC, Generic[R, Ps]):
 
     def extract_starting_variables(
         self, *args: ParamType, **kwargs: ParamType
-    ) -> OrderedDict[str, AgentVariable]:
+    ) -> OrderedDict[str, RuntimeVariable]:
         """Extract the starting variables from the arguments passed Agent.run.
 
         We perform some checks to make sure that the arguments are correct:
@@ -954,7 +954,7 @@ class BaseTask(ABC, Generic[R, Ps]):
 
         return OrderedDict(
             {
-                k: AgentVariable(
+                k: RuntimeVariable(
                     name=k,
                     value=v,
                     imported=True,

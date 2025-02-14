@@ -21,7 +21,7 @@ from conatus.models.messages import (
     CompletionUsage,
 )
 from conatus.runtime.runtime import Runtime
-from conatus.runtime.variable import AgentVariable
+from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.utils.logger import logger
 from conatus.utils.printshop import (
@@ -98,7 +98,7 @@ class AgentRun(BaseGenericAgentRun[Runtime]):
         self,
         task: AgentTask,
         starting_variables: dict[str, ParamType]
-        | OrderedDict[str, AgentVariable]
+        | OrderedDict[str, RuntimeVariable]
         | None,
         config: ConsolidatedTaskConfig,
     ) -> None:

@@ -9,7 +9,7 @@ from conatus._types import (
     TypeOfType,
 )
 from conatus.actions.action import Action
-from conatus.runtime.variable import AgentVariable
+from conatus.runtime.variable import RuntimeVariable
 
 
 @dataclass
@@ -52,7 +52,7 @@ class AgentTask:
     Set to `False` if `inputs` is provided in the constructor.
     """
 
-    predefined_inputs: OrderedDict[str, AgentVariable] | None
+    predefined_inputs: OrderedDict[str, RuntimeVariable] | None
     """The predefined inputs (a.k.a. starting variables) of the agent.
 
     These are the inputs that are provided in the `starting_variables`

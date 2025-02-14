@@ -1,4 +1,4 @@
-"""Test the AgentVariable class."""
+"""Test the RuntimeVariable class."""
 # pyright: reportPrivateUsage=false
 
 import os
@@ -9,7 +9,7 @@ import pytest
 from conatus.actions.preloaded.html_actions import html_find_all
 from conatus.agents.default import StrictlyTypedAgent
 from conatus.runtime.state import RuntimeState
-from conatus.runtime.variable import AgentVariable
+from conatus.runtime.variable import RuntimeVariable
 
 os.environ["OPENAI_API_KEY"] = "fake"
 
@@ -25,7 +25,7 @@ def test_normalize_starting_variables() -> None:
         [
             (
                 "dict_0",
-                AgentVariable(
+                RuntimeVariable(
                     name="dict_0",
                     value={"name": "var1", "value": 1},
                     imported=True,
@@ -33,7 +33,7 @@ def test_normalize_starting_variables() -> None:
             ),
             (
                 "dict_1",
-                AgentVariable(
+                RuntimeVariable(
                     name="dict_1",
                     value={"name": "var2", "value": 2},
                     imported=True,
@@ -115,7 +115,7 @@ def test_fail_outputs_with_write_keyword_argument() -> None:
 
 def test_normalize_type_str() -> None:
     assert (
-        AgentVariable._convert_type_str_to_potential_var_name(
+        RuntimeVariable._convert_type_str_to_potential_var_name(
             "Annotated[str, int]"
         )
         == "Annotated_str__int_"

@@ -25,7 +25,7 @@ from conatus.actions.preloaded.html_helpers import HTML
 from conatus.agents import Agent
 from conatus.agents.default import StrictlyTypedAgent
 from conatus.models.open_ai import OpenAIModel
-from conatus.runtime.variable import AgentVariable, LLMReprProvider, llm_repr
+from conatus.runtime.variable import LLMReprProvider, RuntimeVariable, llm_repr
 from conatus.utils.errors import (
     AIModelAPIKeyMissingError,
     EmptyActionListError,
@@ -76,7 +76,7 @@ def test_agent_handle_starting_variables(html_document: HTML) -> None:
     _ = agent._initialize_run()
     expected_variables = OrderedDict(
         {
-            "html_0": AgentVariable(
+            "html_0": RuntimeVariable(
                 name="html_0", value=html_document, imported=True
             )
         }
@@ -236,7 +236,12 @@ def test_agent_handle_starting_variables_dict(html_document: HTML) -> None:
         starting_variables={"html_doc": html_document},
     )
     expected_variables = OrderedDict(
-        [("html_doc", AgentVariable("html_doc", html_document, imported=True))]
+        [
+            (
+                "html_doc",
+                RuntimeVariable("html_doc", html_document, imported=True),
+            )
+        ]
     )
     _ = agent._initialize_run()
     assert agent.variables == expected_variables
@@ -335,7 +340,7 @@ def test_llm_repr_len_propagate_and_custom_repr(html_document: HTML) -> None:
         [
             (
                 "html_doc",
-                AgentVariable(
+                RuntimeVariable(
                     "html_doc",
                     html_document,
                     imported=True,
@@ -344,7 +349,7 @@ def test_llm_repr_len_propagate_and_custom_repr(html_document: HTML) -> None:
             ),
             (
                 "example_str",
-                AgentVariable(
+                RuntimeVariable(
                     "example_str",
                     big_a,
                     imported=True,
@@ -353,7 +358,7 @@ def test_llm_repr_len_propagate_and_custom_repr(html_document: HTML) -> None:
             ),
             (
                 "custom_var",
-                AgentVariable(
+                RuntimeVariable(
                     "custom_var",
                     big_b,
                     imported=True,
@@ -521,7 +526,7 @@ def test_agent_one_input_one_output(html_document: HTML) -> None:
     )
     _ = agent._initialize_run()
     assert agent.variables == OrderedDict(
-        [("html_0", AgentVariable("html_0", html_document, imported=True))]
+        [("html_0", RuntimeVariable("html_0", html_document, imported=True))]
     )
     assert agent.outputs == OrderedDict([("output_html_0", HTML)])
 
@@ -689,7 +694,7 @@ def test_agent_pass_inputs_to_initialize_run(
     )
     _ = agent._initialize_run(htmldoc=html_document)
     assert agent.variables == OrderedDict(
-        [("htmldoc", AgentVariable("htmldoc", html_document, imported=True))]
+        [("htmldoc", RuntimeVariable("htmldoc", html_document, imported=True))]
     )
 
 
@@ -704,7 +709,7 @@ def test_agent_pass_inputs_list_to_initialize_run(
     )
     _ = agent._initialize_run(html_document)
     assert agent.variables == OrderedDict(
-        [("html_0", AgentVariable("html_0", html_document, imported=True))]
+        [("html_0", RuntimeVariable("html_0", html_document, imported=True))]
     )
 
 
@@ -783,7 +788,7 @@ def test_agent_singleton_input(
     )
     _ = agent._initialize_run(html_document)
     assert agent.variables == OrderedDict(
-        [("html_0", AgentVariable("html_0", html_document, imported=True))]
+        [("html_0", RuntimeVariable("html_0", html_document, imported=True))]
     )
 
 
@@ -940,7 +945,7 @@ def test_agent_some_predefined_inputs_and_switch_to_none() -> None:
     )
     assert agent.task.inputs_are_predefined is True
     assert agent.task.predefined_inputs == OrderedDict(
-        {"int_0": AgentVariable("int_0", 2, imported=True)}
+        {"int_0": RuntimeVariable("int_0", 2, imported=True)}
     )
     agent.task.predefined_inputs = None
     with pytest.raises(

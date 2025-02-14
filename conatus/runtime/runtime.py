@@ -14,7 +14,7 @@ from pydantic._internal._model_construction import ModelMetaclass
 from conatus._types import ParamType
 from conatus.actions.action import Action
 from conatus.runtime.state import RuntimeState
-from conatus.runtime.variable import AgentVariable
+from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.utils.common_types import (
     ArbitraryBaseModel,
@@ -145,7 +145,7 @@ class Runtime(ArbitraryBaseModel):
 
     @staticmethod
     def compute_compatible_variables_matrix(
-        variables: OrderedDict[str, AgentVariable],
+        variables: OrderedDict[str, RuntimeVariable],
         model: ModelMetaclass,
         *,
         from_existing: dict[str, set[str]] | None = None,
@@ -360,7 +360,7 @@ class Runtime(ArbitraryBaseModel):
         state: RuntimeState | None = None,
         starting_variables: list[ParamType]
         | dict[str, ParamType]
-        | OrderedDict[str, AgentVariable]
+        | OrderedDict[str, RuntimeVariable]
         | None = None,
         actions: list[Action],
         config: ConsolidatedTaskConfig,
@@ -404,7 +404,7 @@ class Runtime(ArbitraryBaseModel):
         super().__init__(**data)
 
     @property
-    def variables(self) -> OrderedDict[str, AgentVariable]:
+    def variables(self) -> OrderedDict[str, RuntimeVariable]:
         """Get the variables."""
         return self.state.variables
 

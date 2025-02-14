@@ -93,7 +93,7 @@ from conatus.runtime.runtime import Runtime
 from conatus.runtime.state import (
     RuntimeInstruction,
 )
-from conatus.runtime.variable import AgentVariable
+from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.utils.errors import NoRunResultFoundError
 
@@ -213,7 +213,7 @@ class BaseAgentRun(ABC):
         self,
         task: AgentTask,
         starting_variables: (
-            dict[str, ParamType] | OrderedDict[str, AgentVariable]
+            dict[str, ParamType] | OrderedDict[str, RuntimeVariable]
         ),
         *,
         config: ConsolidatedTaskConfig,
