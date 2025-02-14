@@ -10,6 +10,7 @@ from conatus.agents import Agent
 from conatus.agents.default import StrictlyTypedAgent
 from conatus.runtime.state import (
     RuntimeJSONInstruction,
+    RuntimePythonInstruction,
     RuntimeStateStep,
 )
 
@@ -120,9 +121,13 @@ def test_agent_add_json_instruction(simplest_agent: Agent) -> None:
             ("result1", "str"),
         ],
     )
-    assert agent.state.steps[0].instructions[0].action_name == "import"
-    assert agent.state.steps[1].instructions[0].action_name == "simple_callable"
-    assert agent.state.steps[1].instructions[0].arguments == {
+    json_instruction_0 = agent.state.steps[0].instructions[0]
+    assert isinstance(json_instruction_0, RuntimeJSONInstruction)
+    assert json_instruction_0.action_name == "import"
+    json_instruction_1 = agent.state.steps[1].instructions[0]
+    assert isinstance(json_instruction_1, RuntimeJSONInstruction)
+    assert json_instruction_1.action_name == "simple_callable"
+    assert json_instruction_1.arguments == {
         "arg0": "10",
         "arg1": '"hello"',
     }
@@ -137,24 +142,26 @@ def test_agent_add_json_instruction_with_bool_args_and_print_as_python_call(
     agent.state.add_json_instruction(
         action_name="another_callable_with_bool_args",
         params={
-            "arg0": "True",
-            "arg1": "False",
+            "arg0": True,
+            "arg1": False,
         },
         rets=[
             ("result0", "int"),
             ("result1", "str"),
         ],
     )
-    assert (
-        agent.state.steps[1].instructions[0].action_name
-        == "another_callable_with_bool_args"
-    )
-    assert agent.state.steps[1].instructions[0].arguments == {
-        "arg0": "True",
-        "arg1": "False",
+    json_instruction_0 = agent.state.steps[0].instructions[0]
+    assert isinstance(json_instruction_0, RuntimeJSONInstruction)
+    assert json_instruction_0.action_name == "import"
+    json_instruction_1 = agent.state.steps[1].instructions[0]
+    assert isinstance(json_instruction_1, RuntimeJSONInstruction)
+    assert json_instruction_1.action_name == "another_callable_with_bool_args"
+    assert json_instruction_1.arguments == {
+        "arg0": True,
+        "arg1": False,
     }
 
-    assert agent.state.print_steps_as_python_call() == (
+    assert agent.state.code() == (
         "# Step 0\n"
         "# Import the variables\n"
         "_ = import()\n"
@@ -213,13 +220,61 @@ def test_agent_add_json_instruction_and_get_last_step(
         ],
         step_number=1,
     )
-    assert agent.state.print_steps_as_python_call() == (
+    assert agent.state.code() == (
         "# Step 0\n"
         "# Import the variables\n"
         "_ = import()\n"
         "# Step 1\n"
-        "result0: int, result1: str = simple_callable("
-        'arg0=10, arg1="hello")\n'
-        "int_0: int, str_1: str = more_complex_callable("
-        'my_arg=1000, my_other_arg="hello!!")'
+        "result0: int, result1: str = simple_callable(arg0='10', "
+        "arg1='\"hello\"')\n"
+        "int_0: int, str_1: str = more_complex_callable(my_arg='1000', "
+        "my_other_arg='\"hello!!\"')"
+    )
+
+
+def test_agent_add_python_instruction() -> None:
+    agent = StrictlyTypedAgent(
+        task="task",
+        actions=[action(simple_callable)],
+    )
+    _ = agent._initialize_run()
+    agent.last_run.increment_step()
+    agent.state.add_python_instruction(
+        "print('hello')",
+    )
+    assert agent.state.last_step.instructions[0].code() == "print('hello')"
+    assert isinstance(
+        agent.state.last_step.instructions[0], RuntimePythonInstruction
+    )
+    assert agent.state.last_step.instructions[0].snippet == "print('hello')"
+    assert agent.state.last_step.step_number == 1
+
+
+def test_agent_add_generic_instruction() -> None:
+    agent = StrictlyTypedAgent(
+        task="task",
+        actions=[action(simple_callable)],
+    )
+    _ = agent._initialize_run()
+    agent.last_run.increment_step()
+    json_instruction = RuntimeJSONInstruction(
+        action_name="simple_callable",
+        arguments={"arg0": "10", "arg1": '"hello"'},
+        results=[("result0", "int"), ("result1", "str")],
+    )
+    agent.state.add_instruction(json_instruction)
+    python_instruction = RuntimePythonInstruction("print('hello')")
+    agent.state.add_instruction(python_instruction)
+    assert agent.state.last_step == RuntimeStateStep(
+        instructions=[json_instruction, python_instruction],
+        step_number=1,
+    )
+    assert agent.state.code() == (
+        "# Step 0\n"
+        "# Import the variables\n"
+        "_ = import()\n"
+        "# Step 1\n"
+        "result0: int, result1: str = simple_callable(arg0='10', "
+        "arg1='\"hello\"')\n"
+        "print('hello')"
     )
