@@ -66,7 +66,8 @@ class RuntimeInstruction(ArbitraryBaseModel):
             else "_"
         )
         arguments_part = ", ".join(
-            f"{name}={value}" for name, value in self.arguments.items()
+            f"{name}={value if not isinstance(value, str) else repr(value)}"
+            for name, value in self.arguments.items()
         )
         return append + f"{results_part} = {self.action_name}({arguments_part})"
 
