@@ -1,6 +1,6 @@
 """Common processing functions across all modules."""
 
-from typing import Literal
+from typing import Literal, overload
 
 from conatus.utils.reserved_names import (
     CONATUS_RESERVED_NAMES,
@@ -44,3 +44,49 @@ def check_name_is_not_reserved(
             "reserved name. Please choose a different name."
         )
         raise ValueError(msg)
+
+
+@overload
+def generate_import_statement(
+    t: type, *, skip_if_builtin: Literal[False] = False
+) -> str: ...
+
+
+@overload
+def generate_import_statement(
+    t: type, *, skip_if_builtin: bool = True
+) -> str | None: ...
+
+
+def generate_import_statement(
+    t: type, *, skip_if_builtin: bool = True
+) -> str | None:
+    """Generate an import statement for a given type.
+
+    !!! example
+
+        ```python
+        from conatus.utils.common_processing import generate_import_statement
+        from conatus.runtime.variable import RuntimeVariable
+
+        variable = RuntimeVariable("var", 0)
+        import_statement = generate_import_statement(type(variable))
+        assert (
+            import_statement
+            == "from conatus.runtime.variable import RuntimeVariable"
+        )
+        ```
+
+    Args:
+        t (type): The type object to generate the import for.
+        skip_if_builtin (bool): Whether to skip if the type is a built-in type.
+            Defaults to `True`.
+
+    Returns:
+        str: The formatted import statement.
+    """
+    module = t.__module__
+    name = t.__name__
+    if skip_if_builtin and module == "builtins":
+        return None
+    return f"from {module} import {name}"
