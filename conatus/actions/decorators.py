@@ -38,8 +38,8 @@ from conatus.actions.utils.schema_extraction import (
     generate_pydantic_models,
 )
 from conatus.actions.utils.type_hint_handling import (
-    generate_typehint_for_llm,
     is_json_serializable_type,
+    process_typehint,
 )
 from conatus.utils.logger import logger
 
@@ -505,7 +505,7 @@ def termination_action(
         )
         new_params[name] = ParamInfo(
             type_hint=type_,
-            type_hint_for_llm=generate_typehint_for_llm(type_),
+            type_hint_for_llm=process_typehint(type_, return_type="str"),
             # TODO(lemeb): Add the ability to provide a description
             # and a default values for recipe / runs outputs.
             # CTUS-51

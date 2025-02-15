@@ -5,6 +5,7 @@ import sys
 from collections.abc import Callable
 from dataclasses import dataclass
 from inspect import signature
+from types import NoneType
 from typing import (
     Annotated,
     ClassVar,
@@ -32,6 +33,7 @@ from conatus.actions.utils.type_hint_handling import (
     NotRequiredType,
     get_restricted_annotation,
     is_json_serializable_type,
+    process_typehint,
 )
 from tests.fixtures.raw_functions import (
     ambiguous_none,  # pyright: ignore[reportUnknownVariableType]
@@ -525,3 +527,51 @@ def test_nested_blocks_with_add_indentation() -> None:
     expected = "second block:\n    first block:\n        Line 1\n        Line 2"
 
     assert third_block == expected
+
+
+def test_process_typehint_set_mode_annotated() -> None:
+    assert process_typehint(
+        Annotated[int, "A string to process."], return_type="set"
+    ) == {Annotated, int}
+
+
+def test_process_typehint_set_mode_annotated_two_annotations() -> None:
+    assert process_typehint(
+        Annotated[int, "A string to process.", int], return_type="set"
+    ) == {Annotated, int}
+
+
+def test_process_typehint_set_mode_union() -> None:
+    assert process_typehint(int | str, return_type="set") == {int, str}
+
+
+def test_process_typehint_set_mode_generic() -> None:
+    assert process_typehint(list[int | dict[str, int]], return_type="set") == {
+        list,
+        int,
+        dict,
+        str,
+    }
+
+
+def test_process_typehint_set_mode_literal() -> None:
+    assert process_typehint(Literal["foo", "bar"], return_type="set") == {
+        Literal,
+        "foo",
+        "bar",
+    }
+
+
+def test_process_typehint_set_mode_literal_union() -> None:
+    assert process_typehint(
+        Literal["foo", "bar"] | int | None, return_type="set"
+    ) == {Literal, "foo", "bar", int, NoneType}
+
+
+def test_process_typehint_set_mode_tuple() -> None:
+    assert process_typehint(Callable[[int, str], int], return_type="set") == {
+        Callable,
+        int,
+        str,
+        int,
+    }

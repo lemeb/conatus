@@ -34,12 +34,12 @@ from conatus.actions.utils.function_info_types import (
     ReturnInfoFromSignature,
 )
 from conatus.actions.utils.type_hint_handling import (
-    generate_typehint_for_llm,
     get_annotation,
     get_default_value,
     get_description_from_typehint,
     get_return_annotation,
     is_json_serializable_type,
+    process_typehint,
 )
 from conatus.utils.common_types import cfg_all_types
 from conatus.utils.errors import (
@@ -168,9 +168,11 @@ def reconcile_params(
         type_hint = param_info_sig.raw_type_hint
         # We allow the user to override the type hint passed to the LLM.
         type_hint_for_llm = (
-            generate_typehint_for_llm(param_info_doc.raw_type_hint)
+            process_typehint(param_info_doc.raw_type_hint, return_type="str")
             if override_type_hint_for_llm and param_info_doc
-            else generate_typehint_for_llm(param_info_sig.raw_type_hint)
+            else process_typehint(
+                param_info_sig.raw_type_hint, return_type="str"
+            )
         )
         # We take the description from the signature if it exists.
         # Otherwise, we take it from the docstring.
@@ -225,10 +227,10 @@ def _reconcile_one_return(
     type_hint = cast("ParamType", type_hint)
     # Type hints for LLM: keep the signature unless overridden
     type_hint_for_llm = (
-        str(return_doc.raw_type_hint)
+        process_typehint(return_doc.raw_type_hint, return_type="str")
         if override_type_hint_for_llm
         and return_doc.raw_type_hint not in {Any, None}
-        else generate_typehint_for_llm(type_hint)
+        else process_typehint(type_hint, return_type="str")
     )
     # Descriptions: signature over docstring
     if just_one_return:

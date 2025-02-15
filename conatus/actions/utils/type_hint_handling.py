@@ -15,6 +15,7 @@ from collections.abc import Mapping, Sequence, ValuesView
 from dataclasses import is_dataclass
 from enum import Enum
 from inspect import Parameter, Signature
+from itertools import chain
 from types import NoneType, UnionType
 from typing import (
     Annotated,
@@ -33,6 +34,7 @@ from typing import (
     get_origin,
     get_type_hints,
     is_typeddict,
+    overload,
 )
 from typing import Annotated as AnnotatedExt
 from typing import Literal as LiteralExt
@@ -551,104 +553,222 @@ def is_json_serializable_type(type_hint: TypeOfType) -> tuple[bool, TypeOfType]:
     return False, ...
 
 
-# This is a complex function, but it's fine, so we disable the Ruff checks.
-def generate_typehint_for_llm(type_hint: TypeOfType) -> str:  # noqa: C901, PLR0911, PLR0912
-    """Generate the type hint for the LLM.
+@overload
+def process_typehint(
+    type_hint: TypeOfType,
+    return_type: Literal["str"],
+) -> str: ...
 
-    We use a few tricks and rules to make the generated type hint more 'human-
-    readable', which here means more likely to be understood by the LLM.
+
+@overload
+def process_typehint(
+    type_hint: TypeOfType,
+    return_type: Literal["set"],
+) -> set[type | str]: ...
+
+
+# This is a complex function, but it's fine, so we disable the Ruff checks.
+def process_typehint(
+    type_hint: TypeOfType, return_type: Literal["set", "str"] = "str"
+) -> str | set[type | str]:
+    """Process type hints.
+
+    This function recursively unpacks type hints. It has two uses:
+
+    1. To generate a type hint for the LLM. In this case, we want to return a
+       string that is more likely to be understood by the LLM.
+    2. To get a set of all the types/literals encountered in the type hint.
+       In this case, we want to return a set of the types/literals. We use
+       this to be able to know all the imports that need to be added to the
+       code.
+
+    # Examples
+
+    ## Generating a type hint for the LLM
+
+    ```python
+    from typing import Union
+    from conatus.actions.utils.type_hint_handling import process_typehint
+    assert process_typehint(Union[int, str]) == "int | str"
+    ```
+
+    ## Get all the types/literals encountered in the type hint
+
+    ```python
+    from conatus.actions.utils.type_hint_handling import process_typehint
+    assert process_typehint(int | str, return_type="set") == {int, str}
+    ```
 
     Args:
         type_hint: The original type hint.
+        return_type: The expected return type. If "set", return a set of the
+            types/literals encountered in the type hint; if "str", return a
+            human-readable string.
 
     Returns:
-        The type hint for the LLM.
+        Either the type hint as a string or a set of the types.
 
     Raises:
         ValueError: If the type hint is such that `get_origin` yields None
             and `get_args` yields a non-empty tuple. (Shouldn't happen.)
     """
     # Unpack some Annotated values
-    type_hint_str: str = ""
     origin = cast("TypeOfType", get_origin(type_hint))
     args = cast("tuple[TypeOfType]", get_args(type_hint))
 
     # If the type hint is Annotated, we unpack it
     if origin in AnnotatedPythonTypes:
-        # new_args, devoid of the first string we find
-        # we don't extract the string because it was done elsewhere.
-        new_args: list[TypeOfType] = []
-        found_first_string = False
-        for arg in args:
-            if isinstance(arg, str) and not found_first_string:
-                found_first_string = True
-            else:
-                new_args.append(arg)
-        if len(new_args) == 1:
-            return generate_typehint_for_llm(new_args[0])
-        # If we have multiple arguments in the expression
-        type_hint_str = "Annotated["
-        for arg in new_args:
-            type_hint_str += f"{generate_typehint_for_llm(arg)}, "
-        return (
-            type_hint_str[:-2] + "]"
-            if type_hint_str[-2:] == ", "
-            else type_hint_str + "]"
+        return _handle_annotated(
+            cast("type", origin),
+            args,
+            return_type=return_type,
         )
 
-    # If the type hint is a Union, we unpack it
     if origin in {Union, UnionType}:  # pyright: ignore[reportDeprecated]
-        return " | ".join([generate_typehint_for_llm(arg) for arg in args])
+        return _handle_union(args, return_type=return_type)
 
-    # If the type is a Literal, we unpack it but without unpack it recursively
     if origin in {Literal, LiteralExt}:
-        literal_values = [
-            str(arg) if not isinstance(arg, str) else f"'{arg}'" for arg in args
-        ]
-        return f"Literal[{', '.join(literal_values)}]"
-
-    # If there otherwise are arguments in the type_hint, we recursively
-    # generate the LLM hint
-    if len(get_args(type_hint)) > 0:
-        if origin is None:  # pragma: no cover
-            msg = f"Origin is None for type hint {type_hint}"
-            msg += f" with args {args}"
-            raise ValueError(msg)
-        type_hint_str = f"{getattr(origin, '__name__', '')}["
-        type_hint_str += ", ".join(
-            [generate_typehint_for_llm(arg) for arg in args]
+        return _handle_literal(
+            origin,
+            args,
+            return_type=return_type,  # type: ignore[arg-type]
         )
-        return type_hint_str + "]"
+
+    if len(get_args(type_hint)) > 0:
+        return _handle_generic(type_hint, origin, args, return_type=return_type)
 
     if isinstance(type_hint, list | tuple):
-        type_hint = cast("list[ParamType]|tuple[ParamType]", type_hint)
-        args_ = [generate_typehint_for_llm(arg) for arg in type_hint]
-        return f"[{', '.join(args_)}]"
+        type_hint = cast("list[TypeOfType] | tuple[TypeOfType, ...]", type_hint)
+        return _handle_list_tuple(type_hint, return_type=return_type)
 
+    return _handle_str_and_cleanup(type_hint, return_type=return_type)
+
+
+def _handle_annotated(
+    origin: type, args: tuple[TypeOfType], return_type: Literal["set", "str"]
+) -> str | set[type | str]:
+    # new_args, devoid of the first string we find
+    # we don't extract the string because it was done elsewhere.
+    new_args: list[TypeOfType] = []
+    found_first_string = False
+    for arg in args:
+        if isinstance(arg, str) and not found_first_string:
+            found_first_string = True
+        else:
+            new_args.append(arg)
+
+    results = [
+        process_typehint(arg, return_type=return_type) for arg in new_args
+    ]
+    if return_type == "set":
+        # Set of origin and the chain of results
+        return set(chain(*results, {origin}))
+    if len(results) == 1:
+        return results[0]
+    type_hint_str = "Annotated["
+    for arg in results:
+        type_hint_str += f"{arg}, "
+    return (
+        type_hint_str[:-2] + "]"
+        if type_hint_str[-2:] == ", "
+        else type_hint_str + "]"
+    )
+
+
+def _handle_union(
+    args: tuple[TypeOfType], return_type: Literal["set", "str"]
+) -> str | set[type | str]:
+    # If the type hint is a Union, we unpack it
+    if return_type == "set":
+        result: set[type | str] = set()
+        for arg in args:
+            result = result.union(process_typehint(arg, return_type="set"))
+        return result
+    return " | ".join(
+        [process_typehint(arg, return_type="str") for arg in args]
+    )
+
+
+def _handle_literal(
+    origin: type, args: tuple[TypeOfType], return_type: Literal["set", "str"]
+) -> str | set[type | str]:
+    # If the type is a Literal, we unpack it but without unpack it recursively
+    if return_type == "set":
+        result: set[type | str] = {origin}
+        for arg in args:
+            result = result.union(process_typehint(arg, return_type="set"))
+        return result
+    literal_values = [
+        str(arg) if not isinstance(arg, str) else f"'{arg}'" for arg in args
+    ]
+    return f"Literal[{', '.join(literal_values)}]"
+
+
+def _handle_generic(
+    type_hint: TypeOfType,
+    origin: TypeOfType,
+    args: tuple[TypeOfType],
+    return_type: Literal["set", "str"],
+) -> str | set[type | str]:
+    # If there otherwise are arguments in the type_hint, we recursively
+    # generate the LLM hint
+    if origin is None:  # pragma: no cover
+        msg = f"Origin is None for type hint {type_hint} with args {args}"
+        raise ValueError(msg)
+    if return_type == "set":
+        result: set[type | str] = {cast("type", origin)}
+        for arg in args:
+            result = result.union(process_typehint(arg, return_type="set"))
+        return result
+    type_hint_str = f"{getattr(origin, '__name__', '')}["
+    type_hint_str += ", ".join(
+        [process_typehint(arg, return_type="str") for arg in args]
+    )
+    return type_hint_str + "]"
+
+
+def _handle_list_tuple(
+    type_hint: list[TypeOfType] | tuple[TypeOfType, ...],
+    return_type: Literal["set", "str"],
+) -> str | set[type | str]:
+    # If type_hint is a list or tuple, generate LLM hints for each element
+    if return_type == "set":
+        result: set[type | str] = set()
+        for arg in type_hint:
+            result = result.union(process_typehint(arg, return_type="set"))
+        return result
+    args_ = [process_typehint(arg, return_type="str") for arg in type_hint]
+    return f"[{', '.join(args_)}]"
+
+
+def _handle_str_and_cleanup(
+    type_hint: TypeOfType, return_type: Literal["set", "str"]
+) -> str | set[type | str]:
+    if isinstance(type_hint, type) and return_type == "set":
+        return {type_hint}
     type_hint_str = str(type_hint)
-
     # If the type hint is a string, we add quotes around
     # NOTE: This is an issue with forwardRefs, which become quoted. I'm sure
     # there's a way to circumvent this, but it's probably a fair amount of
     # effort.
     if isinstance(type_hint, str):
+        # In set-mode, if the type hint is a string, return it as is.
+        if return_type == "set":
+            return {type_hint_str}
         type_hint_str = f"'{type_hint}'"
-
+    # If type_hint is a type, return the type object rather than its string.
     # Unpack types belonging to Typing
     if (
         getattr(type_hint, "__module__", None) == "typing"
         and "typing." in type_hint_str
     ):
         type_hint_str = type_hint_str.split("typing.")[1]
-
     # Remove the ugly <class '...'> from the string
     if type_hint_str.startswith("<class '") and type_hint_str.endswith("'>"):
-        type_hint_str = str(type_hint)[8:-2]
-
+        type_hint_str = type_hint_str[8:-2]
     # If the type hint is None, we return "None"
     if type_hint_str == "NoneType":
         return "None"
-
     # Common other cases
     type_hint_simplifications = {
         "pandas.core.frame.DataFrame": "pandas.DataFrame",
@@ -656,5 +776,4 @@ def generate_typehint_for_llm(type_hint: TypeOfType) -> str:  # noqa: C901, PLR0
     }
     if type_hint_str in type_hint_simplifications:
         return type_hint_simplifications[type_hint_str]
-
     return type_hint_str
