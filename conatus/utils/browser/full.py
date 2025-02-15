@@ -74,8 +74,10 @@ provides a simpler interface to the browser (albeit with a few constraints).
 """
 # pyright: reportUninitializedInstanceVariable=false
 
+import asyncio
 import logging
 import sys
+from typing import cast
 
 from playwright.async_api import Browser as PlaywrightBrowser
 from playwright.async_api import Playwright, async_playwright
@@ -94,11 +96,35 @@ if not hasattr(sys.modules[__name__], "__imported_for_testing__"):
     # We only want to start the Playwright instance once, but we may need to
     # import the rest of this module to check its docstrings.
     # See tests/test_doc.py
-    PLAYWRIGHT_INSTANCE: Playwright | None = run_async(
-        async_playwright().start()
-    )
+    _playwright_lock: asyncio.Lock | None = asyncio.Lock()
+    PLAYWRIGHT_INSTANCE: Playwright | None = None
 else:
     PLAYWRIGHT_INSTANCE = None  # pyright: ignore[reportConstantRedefinition]
+    _playwright_lock = None
+
+
+async def get_or_create_playwright_instance() -> Playwright:
+    """Ensure only one Playwright instance is shared across the session.
+
+    This is necessary because Playwright throws an error if you try to
+    create multiple instances.
+
+    Returns:
+        (Playwright): The Playwright instance.
+    """
+    global PLAYWRIGHT_INSTANCE  # noqa: PLW0603
+
+    if PLAYWRIGHT_INSTANCE is None and _playwright_lock is not None:
+        async with _playwright_lock:
+            # Double-check inside the lock, just to be sure
+            if PLAYWRIGHT_INSTANCE is None:  # pragma: no branch
+                logger.info("Starting Playwright instance...")
+                PLAYWRIGHT_INSTANCE = (  # pyright: ignore[reportConstantRedefinition]
+                    await async_playwright().start()
+                )
+
+    return cast("Playwright", PLAYWRIGHT_INSTANCE)
+
 
 DEFAULT_HEADLESS = True
 
@@ -218,17 +244,13 @@ class FullBrowser:
                 available options. Defaults to {}.
             async_init: Whether to initialize the browser asynchronously.
                 The user should not set this parameter. Defaults to False.
-
-        Raises:
-            ValueError: if no Playwright instance is started before creating a
-                `FullBrowser`.
         """
         self.headless = headless
-        if PLAYWRIGHT_INSTANCE is None:  # pragma: no cover
-            msg = "Please start Playwright before creating a FullBrowser."
-            logger.error(msg)
-            raise ValueError(msg)
-        self.pw = PLAYWRIGHT_INSTANCE
+        self.pw = (
+            run_async(get_or_create_playwright_instance())
+            if PLAYWRIGHT_INSTANCE is None
+            else PLAYWRIGHT_INSTANCE
+        )
         self.config = BrowserConfig() if config is None else config
         # We override the writer if it was provided
         self.config.writer = (

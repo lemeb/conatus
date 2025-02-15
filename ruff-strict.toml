@@ -9,6 +9,9 @@
 "conatus/actions/actionv1.py" = ["DOC202"]
 # OK to have 4 positional arguments for BrowserContext._set_device()
 "conatus/utils/browser/context.py" = ["PLR0917"]
+# OK to defer the import of IPython, because we test whether we are in an
+# IPython session
+"conatus/utils/browser/full.py" = ["PLC0415"]
 # To avoid circular imports in ChromeDOM.from_page()
 # and to allow 15+ variables in ChromeDOM._rec_create_node()
 # And we also allow private import from Playwright

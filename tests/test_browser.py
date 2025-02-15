@@ -12,7 +12,10 @@ from conatus.actions.preloaded.browsing import (
 )
 from conatus.utils.browser.config import BrowserConfig
 from conatus.utils.browser.context import BrowserContext
-from conatus.utils.browser.full import FullBrowser
+from conatus.utils.browser.full import (
+    FullBrowser,
+    get_or_create_playwright_instance,
+)
 from conatus.utils.browser.page import Page
 from conatus.utils.browser.post_processing.draw import (
     draw_boxes,
@@ -324,6 +327,12 @@ def test_async_browser() -> None:
         loop=full_browser.pw._loop,  # pyright: ignore[reportPrivateUsage, reportAny]
     )
     assert new_b is not None
+
+
+def test_playwright_instance_is_shared() -> None:
+    pw1 = run_async(get_or_create_playwright_instance())
+    pw2 = run_async(get_or_create_playwright_instance())
+    assert pw1 is pw2
 
 
 ########################
