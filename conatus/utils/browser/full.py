@@ -92,12 +92,37 @@ from conatus.utils.run_async import run_async
 logger = logging.getLogger("conatus")
 
 
+def _in_ipython() -> bool:  # pragma: no cover
+    """Check if we are in an IPython session.
+
+    This is used to trigger the nest_asyncio.apply() call, which is necessary
+    because IPython and Playwright do not play well together.
+
+    Returns:
+        (bool): True if we are in an IPython session, False otherwise.
+    """
+    try:
+        from IPython.core.getipython import get_ipython
+
+        return get_ipython() is not None  # type: ignore[no-untyped-call]
+    except ImportError:
+        return False
+
+
 if not hasattr(sys.modules[__name__], "__imported_for_testing__"):
     # We only want to start the Playwright instance once, but we may need to
     # import the rest of this module to check its docstrings.
     # See tests/test_doc.py
     _playwright_lock: asyncio.Lock | None = asyncio.Lock()
     PLAYWRIGHT_INSTANCE: Playwright | None = None
+
+    if _in_ipython():  # pragma: no cover
+        # NOTE: nest_asyncio is not maintained anymore (the maintainer has
+        # unfortunately died), so eventually this will have to be replaced with
+        # a different solution.
+        import nest_asyncio  # pyright: ignore[reportMissingTypeStubs]
+
+        nest_asyncio.apply()  # pyright: ignore[reportUnknownMemberType]
 else:
     PLAYWRIGHT_INSTANCE = None  # pyright: ignore[reportConstantRedefinition]
     _playwright_lock = None
