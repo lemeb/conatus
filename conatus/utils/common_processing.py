@@ -48,19 +48,19 @@ def check_name_is_not_reserved(
 
 @overload
 def generate_import_statement(
-    t: type, *, skip_if_builtin: Literal[False] = False
-) -> str: ...
+    t: type, *, skip_if_builtin: Literal[False]
+) -> tuple[str, str]: ...
 
 
 @overload
 def generate_import_statement(
-    t: type, *, skip_if_builtin: bool = True
-) -> str | None: ...
+    t: type, *, skip_if_builtin: Literal[True] = True
+) -> tuple[str, str] | None: ...
 
 
 def generate_import_statement(
     t: type, *, skip_if_builtin: bool = True
-) -> str | None:
+) -> tuple[str, str] | None:
     """Generate an import statement for a given type.
 
     !!! example
@@ -73,7 +73,7 @@ def generate_import_statement(
         import_statement = generate_import_statement(type(variable))
         assert (
             import_statement
-            == "from conatus.runtime.variable import RuntimeVariable"
+            == ("conatus.runtime.variable", "RuntimeVariable")
         )
         ```
 
@@ -86,7 +86,7 @@ def generate_import_statement(
         str: The formatted import statement.
     """
     module = t.__module__
-    name = t.__name__
+    qualname = t.__qualname__
     if skip_if_builtin and module == "builtins":
         return None
-    return f"from {module} import {name}"
+    return (module, qualname)
