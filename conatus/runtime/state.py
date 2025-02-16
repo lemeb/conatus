@@ -313,6 +313,172 @@ class RuntimeState:
                 vars_fallback_counter[sp[0]] = i
         return vars_fallback_counter
 
+    @staticmethod
+    def _get_variable_type(
+        var: TypeOfType | ParamType,
+        kind_of_in_outputs: Literal[
+            "input_types", "output_types", "starting_variables"
+        ],
+    ) -> str:
+        """Get the variable type string based on the input variable and kind.
+
+        Args:
+            var: The input type or parameter.
+            kind_of_in_outputs: The kind of input/output.
+
+        Returns:
+            (str): The processed type string.
+        """
+        type_str = (
+            type(cast("ParamType", var)).__name__.lower()
+            if kind_of_in_outputs == "starting_variables"
+            else getattr(var, "__name__", "input").lower()
+        )
+        return (
+            RuntimeVariable._convert_type_str_to_potential_var_name(type_str)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
+        )
+
+    @staticmethod
+    def _process_none() -> (
+        tuple[
+            OrderedDict[str, TypeOfType] | OrderedDict[str, RuntimeVariable],
+            Counter[str],
+            ExpectedTaskInputType,
+        ]
+    ):
+        """Process when the input is None.
+
+        Returns:
+            (OrderedDict): An empty ordered dict.
+            (Counter): An empty counter.
+            (ExpectedTaskInputType): The string "none".
+        """
+        normalized_values: OrderedDict[str, TypeOfType] = OrderedDict()
+        vars_fallback_counter: Counter[str] = Counter()
+        return normalized_values, vars_fallback_counter, "none"
+
+    @staticmethod
+    def _process_list(
+        in_or_outputs: list[TypeOfType] | list[ParamType],
+        kind_of_in_outputs: Literal[
+            "input_types", "output_types", "starting_variables"
+        ],
+        max_var_repr_len: int | None,
+    ) -> tuple[
+        OrderedDict[str, TypeOfType] | OrderedDict[str, RuntimeVariable],
+        Counter[str],
+        ExpectedTaskInputType,
+    ]:
+        """Process a list of inputs or outputs.
+
+        Args:
+            in_or_outputs: A list of types or parameters.
+            kind_of_in_outputs: The kind of inputs/outputs.
+            max_var_repr_len: Maximum length for a variable's repr.
+
+        Returns:
+            (OrderedDict): Normalized values with generated keys.
+            (Counter): A counter of variable types.
+            (ExpectedTaskInputType): The string "list".
+        """
+        normalized_values: (
+            OrderedDict[str, TypeOfType] | OrderedDict[str, RuntimeVariable]
+        ) = OrderedDict()
+        vars_fallback_counter: Counter[str] = Counter()
+
+        for var in in_or_outputs:
+            v_type = RuntimeState._get_variable_type(var, kind_of_in_outputs)
+            v_name = f"{v_type}_{vars_fallback_counter[v_type]}"
+            if kind_of_in_outputs == "output_types":
+                v_name = "output_" + v_name
+            vars_fallback_counter[v_type] += 1
+
+            if kind_of_in_outputs == "starting_variables":
+                normalized_values[v_name] = RuntimeVariable(
+                    name=v_name,
+                    value=cast("ParamType", var),
+                    imported=True,
+                    max_var_repr_len=max_var_repr_len,
+                )
+            else:
+                normalized_values[v_name] = var  # type: ignore[assignment]
+        return normalized_values, vars_fallback_counter, "list"
+
+    @staticmethod
+    def _process_dict(
+        inputs: dict[str, TypeOfType] | dict[str, ParamType],
+        kind_of_in_outputs: Literal[
+            "input_types", "output_types", "starting_variables"
+        ],
+        max_var_repr_len: int | None,
+    ) -> tuple[
+        OrderedDict[str, TypeOfType] | OrderedDict[str, RuntimeVariable],
+        Counter[str],
+        ExpectedTaskInputType,
+    ]:
+        """Process a dictionary of inputs or outputs.
+
+        Args:
+            inputs: A dictionary of types or parameters.
+            kind_of_in_outputs: The kind of inputs/outputs.
+            max_var_repr_len: Maximum length for a variable's repr.
+
+        Returns:
+            (OrderedDict): Normalized values with keys preserved.
+            (Counter): A counter of variable types.
+            (ExpectedTaskInputType): The string "dict".
+        """
+        normalized_values: (
+            OrderedDict[str, TypeOfType] | OrderedDict[str, RuntimeVariable]
+        ) = OrderedDict()
+        vars_fallback_counter: Counter[str] = Counter()
+
+        for key, var in inputs.items():
+            v_name = key
+            check_name_is_not_reserved(v_name, kind="variable")
+            if kind_of_in_outputs == "starting_variables":
+                normalized_values[v_name] = RuntimeVariable(
+                    name=v_name,
+                    value=var,
+                    imported=True,
+                    max_var_repr_len=max_var_repr_len,
+                )
+            else:
+                normalized_values[v_name] = var  # type: ignore[assignment]
+        vars_fallback_counter = RuntimeState.update_vars_fallback_counter(
+            normalized_values, vars_fallback_counter
+        )
+        return normalized_values, vars_fallback_counter, "dict"
+
+    @staticmethod
+    def _process_singleton(
+        in_or_output: TypeOfType | ParamType,
+        kind_of_in_outputs: Literal[
+            "input_types", "output_types", "starting_variables"
+        ],
+        max_var_repr_len: int | None,
+    ) -> tuple[
+        OrderedDict[str, TypeOfType] | OrderedDict[str, RuntimeVariable],
+        Counter[str],
+        ExpectedTaskInputType,
+    ]:
+        """Process a singleton input by wrapping it in a list.
+
+        Args:
+            in_or_output: A single type or parameter.
+            kind_of_in_outputs: The kind of input/output.
+            max_var_repr_len: Maximum length for a variable's repr.
+
+        Returns:
+            (OrderedDict): Normalized values.
+            (Counter): A counter of variable types.
+            (ExpectedTaskInputType): The string "singleton".
+        """
+        normalized_values, counter, _ = RuntimeState._process_list(
+            [in_or_output], kind_of_in_outputs, max_var_repr_len
+        )
+        return normalized_values, counter, "singleton"
+
     @overload
     @staticmethod
     def process_unstructured_inputs_or_outputs(
@@ -416,86 +582,40 @@ class RuntimeState:
                 string indicating whether they were a list, a dictionary, or
                 None.
         """
-        normalized_values: (
-            OrderedDict[str, TypeOfType] | OrderedDict[str, RuntimeVariable]
-        ) = OrderedDict()
-        vars_fallback_counter: Counter[str] = Counter()
-
         match in_or_outputs:
             case None:
-                return normalized_values, vars_fallback_counter, "none"
+                return RuntimeState._process_none()
 
             # Every variable is given a unique name based on its type and the
             # number of variables of that type that have been seen so far.
             case list():
-                for var in in_or_outputs:  # pyright: ignore[reportUnknownVariableType]
-                    var = cast("TypeOfType | ParamType", var)
-                    # Get the key for the variable
-                    v_type = (
-                        RuntimeVariable._convert_type_str_to_potential_var_name(  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
-                            type(cast("ParamType", var)).__name__.lower()
-                            if kind_of_in_outputs == "starting_variables"
-                            else getattr(var, "__name__", "input").lower()
-                        )
-                    )
-                    v_name = v_type + "_" + str(vars_fallback_counter[v_type])
-                    if kind_of_in_outputs == "output_types":
-                        v_name = "output_" + v_name
-                    vars_fallback_counter[v_type] += 1
-
-                    if kind_of_in_outputs == "starting_variables":
-                        normalized_values[v_name] = RuntimeVariable(
-                            name=v_name,
-                            value=cast("ParamType", var),
-                            imported=True,
-                            max_var_repr_len=max_var_repr_len,
-                        )
-                    else:
-                        normalized_values[v_name] = cast("TypeOfType", var)  # type: ignore[assignment]
-                return normalized_values, vars_fallback_counter, "list"
+                return RuntimeState._process_list(
+                    in_or_outputs=cast(
+                        "list[TypeOfType | ParamType]", in_or_outputs
+                    ),
+                    kind_of_in_outputs=kind_of_in_outputs,
+                    max_var_repr_len=max_var_repr_len,
+                )
 
             # If the starting variables are a dictionary, we use the keys as
             # variable names. We still use the counter to ensure homogeneity.
             case dict():  # pragma: no branch
-                for v_name, var in in_or_outputs.items():  # pyright: ignore[reportUnknownVariableType]
-                    v_name = cast("str", v_name)  # type: ignore[redundant-cast]
-                    check_name_is_not_reserved(v_name, kind="variable")
-
-                    var = cast("TypeOfType | ParamType", var)
-                    v_type = (
-                        RuntimeVariable._convert_type_str_to_potential_var_name(  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
-                            type(cast("ParamType", var)).__name__.lower()
-                            if kind_of_in_outputs == "starting_variables"
-                            else getattr(var, "__name__", "input").lower()
-                        )
-                    )
-                    if kind_of_in_outputs == "starting_variables":
-                        normalized_values[v_name] = RuntimeVariable(
-                            name=v_name,
-                            value=var,
-                            imported=True,
-                            max_var_repr_len=max_var_repr_len,
-                        )
-                    else:
-                        normalized_values[v_name] = cast("TypeOfType", var)  # type: ignore[assignment]
-
-                vars_fallback_counter = (
-                    RuntimeState.update_vars_fallback_counter(
-                        normalized_values, vars_fallback_counter
-                    )
+                return RuntimeState._process_dict(
+                    inputs=cast(
+                        "dict[str, TypeOfType | ParamType]", in_or_outputs
+                    ),
+                    kind_of_in_outputs=kind_of_in_outputs,
+                    max_var_repr_len=max_var_repr_len,
                 )
-                return normalized_values, vars_fallback_counter, "dict"
 
+            # If the starting variables are a single type or parameter, we
+            # wrap it in a list and call the list case.
             case _:
-                # Just convert to a list and call the list case
-                normalized_values, vars_fallback_counter, _ = (
-                    RuntimeState.process_unstructured_inputs_or_outputs(
-                        in_or_outputs=[in_or_outputs],
-                        kind_of_in_outputs=kind_of_in_outputs,
-                        max_var_repr_len=max_var_repr_len,
-                    )
+                return RuntimeState._process_singleton(
+                    in_or_output=in_or_outputs,
+                    kind_of_in_outputs=kind_of_in_outputs,
+                    max_var_repr_len=max_var_repr_len,
                 )
-                return normalized_values, vars_fallback_counter, "singleton"
 
     @staticmethod
     def get_first_step(
