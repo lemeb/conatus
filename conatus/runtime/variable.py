@@ -148,6 +148,7 @@ class RuntimeVariable(ArbitraryBaseModel):
         self,
         name: str,
         value: ParamType,
+        type_hint: TypeOfType | None = None,
         *,
         imported: bool = False,
         max_var_repr_len: int | None = None,
@@ -155,7 +156,7 @@ class RuntimeVariable(ArbitraryBaseModel):
         """Initialize the RuntimeVariable."""
         data = {
             "name": name,
-            "type_hint": type(value).__name__,
+            "type_hint": type_hint or type(value),
             "value": value,
             "imported": imported,
             "value_repr_history": [(0, llm_repr(value, max_var_repr_len))],

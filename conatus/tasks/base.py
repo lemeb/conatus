@@ -866,6 +866,7 @@ class BaseTask(ABC, Generic[R, Ps]):
                 k: RuntimeVariable(
                     name=k,
                     value=v,
+                    type_hint=self.inputs[k],
                     imported=True,
                     max_var_repr_len=self.config.max_var_repr_len,
                 )
@@ -957,6 +958,7 @@ class BaseTask(ABC, Generic[R, Ps]):
                 k: RuntimeVariable(
                     name=k,
                     value=v,
+                    type_hint=self.inputs[k],
                     imported=True,
                     max_var_repr_len=self.config.max_var_repr_len,
                 )
