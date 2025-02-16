@@ -557,6 +557,8 @@ def is_json_serializable_type(type_hint: TypeOfType) -> tuple[bool, TypeOfType]:
 def process_typehint(
     type_hint: TypeOfType,
     return_type: Literal["str"],
+    *,
+    allow_qualnames: bool = True,
 ) -> str: ...
 
 
@@ -564,12 +566,17 @@ def process_typehint(
 def process_typehint(
     type_hint: TypeOfType,
     return_type: Literal["set"],
+    *,
+    allow_qualnames: bool = False,
 ) -> set[type | str]: ...
 
 
 # This is a complex function, but it's fine, so we disable the Ruff checks.
 def process_typehint(
-    type_hint: TypeOfType, return_type: Literal["set", "str"] = "str"
+    type_hint: TypeOfType,
+    return_type: Literal["set", "str"] = "str",
+    *,
+    allow_qualnames: bool = True,
 ) -> str | set[type | str]:
     """Process type hints.
 
@@ -604,13 +611,15 @@ def process_typehint(
         return_type: The expected return type. If "set", return a set of the
             types/literals encountered in the type hint; if "str", return a
             human-readable string.
+        allow_qualnames: In string mode, whether to allow qualnames, e.g.
+            `pandas.core.frame.DataFrame`. If this is False, we make sure
+            that only the type name is returned, e.g. `DataFrame`. If you
+            use this method to display a type to a LLM, you should set this
+            to `True`. If you use this method to retrieve imports, you should
+            set this to `False`.
 
     Returns:
         Either the type hint as a string or a set of the types.
-
-    Raises:
-        ValueError: If the type hint is such that `get_origin` yields None
-            and `get_args` yields a non-empty tuple. (Shouldn't happen.)
     """
     # Unpack some Annotated values
     origin = cast("TypeOfType", get_origin(type_hint))
@@ -641,7 +650,11 @@ def process_typehint(
         type_hint = cast("list[TypeOfType] | tuple[TypeOfType, ...]", type_hint)
         return _handle_list_tuple(type_hint, return_type=return_type)
 
-    return _handle_str_and_cleanup(type_hint, return_type=return_type)
+    return _handle_str_and_cleanup(
+        type_hint=cast("type | str", type_hint),
+        return_type=return_type,
+        allow_qualnames=allow_qualnames,
+    )
 
 
 def _handle_annotated(
@@ -742,11 +755,11 @@ def _handle_list_tuple(
 
 
 def _handle_str_and_cleanup(
-    type_hint: TypeOfType, return_type: Literal["set", "str"]
+    *,
+    type_hint: type | str,
+    return_type: Literal["set", "str"],
+    allow_qualnames: bool = True,
 ) -> str | set[type | str]:
-    if isinstance(type_hint, type) and return_type == "set":
-        return {type_hint}
-    type_hint_str = str(type_hint)
     # If the type hint is a string, we add quotes around
     # NOTE: This is an issue with forwardRefs, which become quoted. I'm sure
     # there's a way to circumvent this, but it's probably a fair amount of
@@ -754,8 +767,14 @@ def _handle_str_and_cleanup(
     if isinstance(type_hint, str):
         # In set-mode, if the type hint is a string, return it as is.
         if return_type == "set":
-            return {type_hint_str}
-        type_hint_str = f"'{type_hint}'"
+            return {type_hint}
+        return f"'{type_hint}'"
+
+    # Now we're sure that type_hint is a type
+    if return_type == "set":
+        return {type_hint}
+    # We conver to string to do the final processing
+    type_hint_str = str(type_hint) if allow_qualnames else type_hint.__name__
     # If type_hint is a type, return the type object rather than its string.
     # Unpack types belonging to Typing
     if (
