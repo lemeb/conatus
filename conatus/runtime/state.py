@@ -828,12 +828,6 @@ class RuntimeState:
         Returns:
             RuntimeStateStep: The first step.
         """
-        # TODO(lemeb): For now, we pass the actual type of the variable
-        # as passed, but we should change it to the type hint. This
-        # requires writing a method that will treat things like Union,
-        # aliases, etc. Probably, in practice, rewrite the
-        # `generate_typehint_for_llm` function to handle this.
-        # CTUS-63
         instructions: list[RuntimeInstruction] = [
             RuntimeJSONInstruction(
                 action_name="import_variable",
