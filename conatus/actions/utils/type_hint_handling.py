@@ -628,27 +628,38 @@ def process_typehint(
     # If the type hint is Annotated, we unpack it
     if origin in AnnotatedPythonTypes:
         return _handle_annotated(
-            cast("type", origin),
-            args,
+            origin=cast("type", origin),
+            args=args,
             return_type=return_type,
         )
 
     if origin in {Union, UnionType}:  # pyright: ignore[reportDeprecated]
-        return _handle_union(args, return_type=return_type)
+        return _handle_union(
+            args=args,
+            return_type=return_type,
+        )
 
     if origin in {Literal, LiteralExt}:
         return _handle_literal(
-            origin,
-            args,
-            return_type=return_type,  # type: ignore[arg-type]
+            origin=origin,  # type: ignore[arg-type]
+            args=args,
+            return_type=return_type,
         )
 
     if len(get_args(type_hint)) > 0:
-        return _handle_generic(type_hint, origin, args, return_type=return_type)
+        return _handle_generic(
+            type_hint=type_hint,
+            origin=origin,
+            args=args,
+            return_type=return_type,
+        )
 
     if isinstance(type_hint, list | tuple):
         type_hint = cast("list[TypeOfType] | tuple[TypeOfType, ...]", type_hint)
-        return _handle_list_tuple(type_hint, return_type=return_type)
+        return _handle_list_tuple(
+            type_hint=type_hint,
+            return_type=return_type,
+        )
 
     return _handle_str_and_cleanup(
         type_hint=cast("type | str", type_hint),
@@ -658,7 +669,10 @@ def process_typehint(
 
 
 def _handle_annotated(
-    origin: type, args: tuple[TypeOfType], return_type: Literal["set", "str"]
+    *,
+    origin: type,
+    args: tuple[TypeOfType],
+    return_type: Literal["set", "str"],
 ) -> str | set[type | str]:
     # new_args, devoid of the first string we find
     # we don't extract the string because it was done elsewhere.
@@ -689,7 +703,9 @@ def _handle_annotated(
 
 
 def _handle_union(
-    args: tuple[TypeOfType], return_type: Literal["set", "str"]
+    *,
+    args: tuple[TypeOfType],
+    return_type: Literal["set", "str"],
 ) -> str | set[type | str]:
     # If the type hint is a Union, we unpack it
     if return_type == "set":
@@ -703,7 +719,10 @@ def _handle_union(
 
 
 def _handle_literal(
-    origin: type, args: tuple[TypeOfType], return_type: Literal["set", "str"]
+    *,
+    origin: type,
+    args: tuple[TypeOfType],
+    return_type: Literal["set", "str"],
 ) -> str | set[type | str]:
     # If the type is a Literal, we unpack it but without unpack it recursively
     if return_type == "set":
@@ -718,6 +737,7 @@ def _handle_literal(
 
 
 def _handle_generic(
+    *,
     type_hint: TypeOfType,
     origin: TypeOfType,
     args: tuple[TypeOfType],
@@ -741,6 +761,7 @@ def _handle_generic(
 
 
 def _handle_list_tuple(
+    *,
     type_hint: list[TypeOfType] | tuple[TypeOfType, ...],
     return_type: Literal["set", "str"],
 ) -> str | set[type | str]:
