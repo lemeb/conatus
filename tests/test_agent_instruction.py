@@ -2,7 +2,9 @@
 # pyright: reportPrivateUsage=false
 
 import os
+from collections import OrderedDict
 
+import pandas as pd
 import pytest
 
 from conatus.actions.decorators import action
@@ -31,12 +33,14 @@ def test_agent_instruction_python_call() -> None:
             "arg1": '"hello"',
         },
         results=[
-            ("result0", "int"),
-            ("result1", "pd.DataFrame"),
+            ("result0", int),
+            ("result1", pd.DataFrame),
         ],
     )
     assert instruction.code() == (
-        "result0: int, result1: pd.DataFrame = python_call("
+        "result0: int\n"
+        "result1: DataFrame\n"
+        "result0, result1 = python_call("
         "arg0='1', arg1='\"hello\"')"
     )
 
@@ -49,8 +53,8 @@ def test_agent_step_python_call() -> None:
             "arg1": '"hello"',
         },
         results=[
-            ("result10", "int"),
-            ("result11", "pd.DataFrame"),
+            ("result10", int),
+            ("result11", pd.DataFrame),
         ],
     )
     instruction2 = RuntimeJSONInstruction(
@@ -60,8 +64,8 @@ def test_agent_step_python_call() -> None:
             "arg1": "var_name",
         },
         results=[
-            ("result20", "int"),
-            ("result21", "pd.DataFrame"),
+            ("result20", int),
+            ("result21", pd.DataFrame),
         ],
     )
     step = RuntimeStateStep(
@@ -70,9 +74,13 @@ def test_agent_step_python_call() -> None:
     )
     assert step.code() == (
         "# Step 0\n"
-        "result10: int, result11: pd.DataFrame = python_call("
+        "result10: int\n"
+        "result11: DataFrame\n"
+        "result10, result11 = python_call("
         "arg0='1', arg1='\"hello\"')\n"
-        "result20: int, result21: pd.DataFrame = another_python_call("
+        "result20: int\n"
+        "result21: DataFrame\n"
+        "result20, result21 = another_python_call("
         "arg0='1', arg1='var_name')"
     )
 
@@ -93,7 +101,7 @@ def test_agent_add_result(simplest_agent: Agent) -> None:
     assert agent.state.variables.keys() == {"int_0"}
     assert agent.state.variables["int_0"].value == value
     assert agent.state.variables["int_0"].name == "int_0"
-    assert agent.state.variables["int_0"].type_hint == "int"
+    assert agent.state.variables["int_0"].type_hint is int
     assert agent.state.variables["int_0"].imported is False
     assert agent.state.variables["int_0"].value_repr_history == [(0, "10")]
     second_value = 1000
@@ -101,7 +109,7 @@ def test_agent_add_result(simplest_agent: Agent) -> None:
     assert agent.state.variables.keys() == {"int_0", "int_1"}
     assert agent.state.variables["int_1"].value == second_value
     assert agent.state.variables["int_1"].name == "int_1"
-    assert agent.state.variables["int_1"].type_hint == "int"
+    assert agent.state.variables["int_1"].type_hint is int
     assert agent.state.variables["int_1"].imported is False
     assert agent.state.variables["int_1"].value_repr_history == [(0, "1000")]
 
@@ -117,13 +125,11 @@ def test_agent_add_json_instruction(simplest_agent: Agent) -> None:
             "arg1": '"hello"',
         },
         rets=[
-            ("result0", "int"),
-            ("result1", "str"),
+            ("result0", int),
+            ("result1", str),
         ],
     )
-    json_instruction_0 = agent.state.steps[0].instructions[0]
-    assert isinstance(json_instruction_0, RuntimeJSONInstruction)
-    assert json_instruction_0.action_name == "import"
+    assert len(agent.state.steps[0].instructions) == 0
     json_instruction_1 = agent.state.steps[1].instructions[0]
     assert isinstance(json_instruction_1, RuntimeJSONInstruction)
     assert json_instruction_1.action_name == "simple_callable"
@@ -146,13 +152,12 @@ def test_agent_add_json_instruction_with_bool_args_and_print_as_python_call(
             "arg1": False,
         },
         rets=[
-            ("result0", "int"),
-            ("result1", "str"),
+            ("result0", int),
+            ("result1", str),
         ],
     )
-    json_instruction_0 = agent.state.steps[0].instructions[0]
-    assert isinstance(json_instruction_0, RuntimeJSONInstruction)
-    assert json_instruction_0.action_name == "import"
+
+    assert len(agent.state.steps[0].instructions) == 0
     json_instruction_1 = agent.state.steps[1].instructions[0]
     assert isinstance(json_instruction_1, RuntimeJSONInstruction)
     assert json_instruction_1.action_name == "another_callable_with_bool_args"
@@ -162,11 +167,12 @@ def test_agent_add_json_instruction_with_bool_args_and_print_as_python_call(
     }
 
     assert agent.state.code() == (
-        "# Step 0\n"
-        "# Import the variables\n"
-        "_ = import()\n"
+        "# Step 0 -- No variables imported\n"
+        "\n"
         "# Step 1\n"
-        "result0: int, result1: str = another_callable_with_bool_args("
+        "result0: int\n"
+        "result1: str\n"
+        "result0, result1 = another_callable_with_bool_args("
         "arg0=True, arg1=False)"
     )
 
@@ -175,11 +181,7 @@ def test_agent_no_instructions(simplest_agent: Agent) -> None:
     agent = simplest_agent
     _ = agent._initialize_run()
     assert agent.state.last_step == RuntimeStateStep(
-        instructions=[
-            RuntimeJSONInstruction(
-                action_name="import", arguments={}, results=[]
-            )
-        ],
+        instructions=[],
         step_number=0,
     )
     agent.last_run.increment_step()
@@ -198,36 +200,39 @@ def test_agent_add_json_instruction_and_get_last_step(
     agent.state.add_json_instruction(
         action_name="simple_callable",
         params={"arg0": "10", "arg1": '"hello"'},
-        rets=[("result0", "int"), ("result1", "str")],
+        rets=[("result0", int), ("result1", str)],
     )
     agent.state.add_json_instruction(
         action_name="more_complex_callable",
         params={"my_arg": "1000", "my_other_arg": '"hello!!"'},
-        rets=[("int_0", "int"), ("str_1", "str")],
+        rets=[("int_0", int), ("str_1", str)],
     )
     assert agent.state.last_step == RuntimeStateStep(
         instructions=[
             RuntimeJSONInstruction(
                 action_name="simple_callable",
                 arguments={"arg0": "10", "arg1": '"hello"'},
-                results=[("result0", "int"), ("result1", "str")],
+                results=[("result0", int), ("result1", str)],
             ),
             RuntimeJSONInstruction(
                 action_name="more_complex_callable",
                 arguments={"my_arg": "1000", "my_other_arg": '"hello!!"'},
-                results=[("int_0", "int"), ("str_1", "str")],
+                results=[("int_0", int), ("str_1", str)],
             ),
         ],
         step_number=1,
     )
     assert agent.state.code() == (
-        "# Step 0\n"
-        "# Import the variables\n"
-        "_ = import()\n"
+        "# Step 0 -- No variables imported\n"
+        "\n"
         "# Step 1\n"
-        "result0: int, result1: str = simple_callable(arg0='10', "
+        "result0: int\n"
+        "result1: str\n"
+        "result0, result1 = simple_callable(arg0='10', "
         "arg1='\"hello\"')\n"
-        "int_0: int, str_1: str = more_complex_callable(my_arg='1000', "
+        "int_0: int\n"
+        "str_1: str\n"
+        "int_0, str_1 = more_complex_callable(my_arg='1000', "
         "my_other_arg='\"hello!!\"')"
     )
 
@@ -260,7 +265,7 @@ def test_agent_add_generic_instruction() -> None:
     json_instruction = RuntimeJSONInstruction(
         action_name="simple_callable",
         arguments={"arg0": "10", "arg1": '"hello"'},
-        results=[("result0", "int"), ("result1", "str")],
+        results=[("result0", int), ("result1", str)],
     )
     agent.state.add_instruction(json_instruction)
     python_instruction = RuntimePythonInstruction("print('hello')")
@@ -270,11 +275,98 @@ def test_agent_add_generic_instruction() -> None:
         step_number=1,
     )
     assert agent.state.code() == (
-        "# Step 0\n"
-        "# Import the variables\n"
-        "_ = import()\n"
+        "# Step 0 -- No variables imported\n"
+        "\n"
         "# Step 1\n"
-        "result0: int, result1: str = simple_callable(arg0='10', "
+        "result0: int\n"
+        "result1: str\n"
+        "result0, result1 = simple_callable(arg0='10', "
+        "arg1='\"hello\"')\n"
+        "print('hello')"
+    )
+
+
+def test_agent_add_instruction_with_imports() -> None:
+    agent = StrictlyTypedAgent(
+        task="task",
+        actions=[action(simple_callable)],
+        starting_variables={
+            "df": pd.DataFrame({"a": [1, 2, 3], "b": [4, 5, 6]}),
+            "value": 10,
+        },
+    )
+    _ = agent._initialize_run()
+    agent.last_run.increment_step()
+    json_instruction = RuntimeJSONInstruction(
+        action_name="simple_callable",
+        arguments={"arg0": "10", "arg1": '"hello"'},
+        results=[("result0", int), ("result1", str)],
+    )
+    agent.state.add_instruction(json_instruction)
+    json_instruction2 = RuntimeJSONInstruction(
+        action_name="simple_callable_one_result",
+        arguments={"arg0": "10", "arg1": '"hello"'},
+        results=[("result2", int)],
+    )
+    agent.state.add_instruction(json_instruction2)
+    python_instruction = RuntimePythonInstruction("print('hello')")
+    agent.state.add_instruction(python_instruction)
+    assert agent.state.last_step == RuntimeStateStep(
+        instructions=[json_instruction, json_instruction2, python_instruction],
+        step_number=1,
+    )
+    assert agent.state.code() == (
+        "from pandas.core.frame import DataFrame\n"
+        "# Step 0\n"
+        "df: DataFrame = import_variable('df')\n"
+        "value: int = import_variable('value')\n"
+        "# Step 1\n"
+        "result0: int\n"
+        "result1: str\n"
+        "result0, result1 = simple_callable(arg0='10', "
+        "arg1='\"hello\"')\n"
+        "result2: int = simple_callable_one_result(arg0='10', "
+        "arg1='\"hello\"')\n"
+        "print('hello')"
+    )
+
+
+def test_agent_add_instruction_with_variables_passed_at_runtime() -> None:
+    # NOTE: As you can see, what we get in the code at the end of this
+    # is not the type hint but the actual type. This will be corrected
+    # in the future.
+    agent = StrictlyTypedAgent(
+        task="task",
+        actions=[action(simple_callable)],
+        inputs={"df": pd.DataFrame, "dict_str": OrderedDict[str, str]},
+    )
+    _ = agent._initialize_run(
+        df=pd.DataFrame({"a": [1, 2, 3], "b": [4, 5, 6]}),
+        dict_str=OrderedDict([("a", "1"), ("b", "2")]),
+    )
+    agent.last_run.increment_step()
+    json_instruction = RuntimeJSONInstruction(
+        action_name="simple_callable",
+        arguments={"arg0": "10", "arg1": '"hello"'},
+        results=[("result0", int), ("result1", str)],
+    )
+    agent.state.add_instruction(json_instruction)
+    python_instruction = RuntimePythonInstruction("print('hello')")
+    agent.state.add_instruction(python_instruction)
+    assert agent.state.last_step == RuntimeStateStep(
+        instructions=[json_instruction, python_instruction],
+        step_number=1,
+    )
+    assert agent.state.code() == (
+        "from pandas.core.frame import DataFrame\n"
+        "from collections import OrderedDict\n"
+        "# Step 0\n"
+        "df: DataFrame = import_variable('df')\n"
+        "dict_str: OrderedDict[str, str] = import_variable('dict_str')\n"
+        "# Step 1\n"
+        "result0: int\n"
+        "result1: str\n"
+        "result0, result1 = simple_callable(arg0='10', "
         "arg1='\"hello\"')\n"
         "print('hello')"
     )
