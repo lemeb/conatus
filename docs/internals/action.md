@@ -257,8 +257,8 @@ these raw types to the LLM:
 
 #### Automated LLM-friendly type hint generation ✅
 
-To solve this problem, we have implemented [`generate_typehint_for_llm`
-][conatus.actions.utils.type_hint_handling.generate_typehint_for_llm] to
+To solve this problem, we have implemented [`process_typehint`
+][conatus.actions.utils.type_hint_handling.process_typehint] to
 generate a type hint that is more succinct and that can be passed to the LLM:
 
 ```python
