@@ -15,6 +15,7 @@ from conatus._types import (
     ParamType,
     TypeOfType,
 )
+from conatus.actions.utils.type_hint_handling import process_typehint
 from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.config import (
     ConsolidatedTaskConfig,
@@ -87,7 +88,7 @@ class RuntimeJSONInstruction(RuntimeInstruction):
     instruction = RuntimeJSONInstruction(
         action_name="search_google",
         arguments={"query": "What happens if you eat soap?"},
-        results=[("result", "str")],
+        results=[("result", str)],
     )
     assert instruction.code() == (
         "result: str = search_google(query='What happens if you eat soap?')"
@@ -98,10 +99,14 @@ class RuntimeJSONInstruction(RuntimeInstruction):
     action_name: str
     """The name of the action to perform."""
 
-    arguments: dict[str, JSONType]
-    """The arguments for the action."""
+    arguments: dict[str, JSONType | RuntimeVariable]
+    """The arguments for the action.
 
-    results: list[tuple[str, str]]
+    The arguments can be either a [`JSONType`][conatus.runtime.state.JSONType]
+    or a [`RuntimeVariable`][conatus.runtime.state.RuntimeVariable].
+    """
+
+    results: list[tuple[str, TypeOfType]]
     """The results of the action, in the format (name, type_hint)."""
 
     @override
@@ -111,21 +116,42 @@ class RuntimeJSONInstruction(RuntimeInstruction):
         Returns:
             str: The Python code of the instruction.
         """
-        append = (
-            "# Import the variables\n" if self.action_name == "import" else ""
-        )
-        results_part = (
-            ", ".join(
-                f"{name}: {type_hint}" for name, type_hint in self.results
+        results_part: str
+        type_hint_str: str
+        if not self.results:
+            results_part = "_"
+        elif len(self.results) == 1:
+            type_hint_str = process_typehint(
+                self.results[0][1], return_type="str", allow_qualnames=False
             )
-            if self.results
-            else "_"
-        )
+            results_part = f"{self.results[0][0]}: {type_hint_str}"
+        else:
+            results_part = ""
+            for name, type_hint in self.results:
+                type_hint_str = process_typehint(
+                    type_hint, return_type="str", allow_qualnames=False
+                )
+                results_part += f"{name}: {type_hint_str}\n"
+            results_part = results_part.rstrip("\n")
+            results_part += "\n"
+            results_part += ", ".join(f"{name}" for name, _ in self.results)
+
+        def argument_to_str(
+            name: str, value: JSONType | RuntimeVariable
+        ) -> str:
+            if isinstance(value, RuntimeVariable):
+                return name
+            if isinstance(value, str):
+                return repr(value)
+            return str(value)
+
         arguments_part = ", ".join(
-            f"{name}={value if not isinstance(value, str) else repr(value)}"
+            argument_to_str(name, value)
+            if name == "_"
+            else f"{name}={argument_to_str(name, value)}"
             for name, value in self.arguments.items()
         )
-        return append + f"{results_part} = {self.action_name}({arguments_part})"
+        return f"{results_part} = {self.action_name}({arguments_part})"
 
 
 class RuntimePythonInstruction(RuntimeInstruction):
@@ -713,17 +739,14 @@ class RuntimeState:
         Returns:
             RuntimeStateStep: The first step.
         """
-        instructions: list[RuntimeInstruction] = []
-        instructions.append(
+        instructions: list[RuntimeInstruction] = [
             RuntimeJSONInstruction(
-                action_name="import",
-                arguments={},
-                results=[
-                    (type(var.value).__name__, var.name)
-                    for var in variables.values()
-                ],
+                action_name="import_variable",
+                arguments={"_": variable.name},
+                results=[(variable.name, variable.type_hint)],
             )
-        )
+            for variable in variables.values()
+        ]
         return RuntimeStateStep(instructions=instructions, step_number=0)
 
     @staticmethod
@@ -825,8 +848,8 @@ class RuntimeState:
     def add_json_instruction(
         self,
         action_name: str,
-        params: dict[str, JSONType],
-        rets: list[tuple[str, str]],
+        params: dict[str, JSONType | RuntimeVariable],
+        rets: list[tuple[str, TypeOfType]],
     ) -> None:
         """Add a JSON instruction to the state.
 
@@ -840,9 +863,12 @@ class RuntimeState:
         Args:
             action_name: The name of the action to execute.
             params: The paramters to pass to the action, as represented in
-                the JSON passed by the AI model.
-            rets: The return variables of the action, as a list of tuples of
-                the form `(name, type_hint)`.
+                the JSON passed by the AI model. If the AI model passes a
+                variable, you should ensure that it is passed as a
+                [`RuntimeVariable`][conatus.runtime.state.RuntimeVariable].
+            rets: The return variables of the action, as a list of tuples. The
+                first element of the tuple is the name of the return variable,
+                and the second element is the type hint of the return variable.
         """
         self.add_instruction(
             RuntimeJSONInstruction(

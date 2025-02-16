@@ -276,7 +276,9 @@ class Runtime(ArbitraryBaseModel):
         is_reference_call: list[str] = []
         # This is the dictionary used for the Python pretty-printing of the
         # instructions.
-        params_for_instruction: dict[str, JSONType] = params.copy()
+        params_for_instruction: dict[str, JSONType | RuntimeVariable] = cast(
+            "dict[str, JSONType | RuntimeVariable]", params.copy()
+        )
         # This is the dictionary used for the actual execution of the action.
         resolved_params: dict[str, ParamType] = cast(
             "dict[str, ParamType]", params.copy()
@@ -289,7 +291,9 @@ class Runtime(ArbitraryBaseModel):
                 if is_reference:
                     is_reference_call.append(param_name)
                     val = self.state.variables[resolved_value].value
-                    params_for_instruction[param_name] = resolved_value
+                    params_for_instruction[param_name] = self.state.variables[
+                        resolved_value
+                    ]
                     resolved_params[param_name] = val
                 else:
                     params_for_instruction[param_name] = f'"{param_value}"'
@@ -321,11 +325,11 @@ class Runtime(ArbitraryBaseModel):
             results_as_list = results
         else:
             results_as_list = [results]
-        results_for_instruction: list[tuple[str, str]] = []
+        results_for_instruction: list[tuple[str, TypeOfType]] = []
         results_variable_names: list[str] = []
         for result in results_as_list:
             var = self.state.add_result(result)
-            results_for_instruction.append((var.name, str(var.type_hint)))
+            results_for_instruction.append((var.name, var.type_hint))
             results_variable_names.append(var.name)
         self.state.add_json_instruction(
             action_name, params_for_instruction, results_for_instruction
