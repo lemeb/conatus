@@ -364,6 +364,7 @@ class RuntimeState:
             "input_types", "output_types", "starting_variables"
         ],
         max_var_repr_len: int | None,
+        expected_input_types: OrderedDict[str, TypeOfType] | None = None,
     ) -> tuple[
         OrderedDict[str, TypeOfType] | OrderedDict[str, RuntimeVariable],
         Counter[str],
@@ -375,18 +376,39 @@ class RuntimeState:
             in_or_outputs: A list of types or parameters.
             kind_of_in_outputs: The kind of inputs/outputs.
             max_var_repr_len: Maximum length for a variable's repr.
+            expected_input_types: The expected input types, as a list of
+                variable names and their types. If
+                kind_of_in_outputs is "starting_variables", we will use this
+                list to compare the types of the starting variables with the
+                expected input types.
 
         Returns:
             (OrderedDict): Normalized values with generated keys.
             (Counter): A counter of variable types.
             (ExpectedTaskInputType): The string "list".
+
+        Raises:
+            ValueError: If `kind_of_in_outputs` is "starting_variables" and
+                `expected_input_types` is provided; and the zip of the
+                starting variables and the expected input types do not match.
         """
         normalized_values: (
             OrderedDict[str, TypeOfType] | OrderedDict[str, RuntimeVariable]
         ) = OrderedDict()
         vars_fallback_counter: Counter[str] = Counter()
 
-        for var in in_or_outputs:
+        if (
+            kind_of_in_outputs == "starting_variables"
+            and expected_input_types is not None
+            and len(in_or_outputs) != len(expected_input_types)
+        ):
+            msg = (
+                "Starting variables and expected input types do not match."
+                "Expected input types: {expected_input_types}"
+                "Starting variables: {in_or_outputs}"
+            )
+            raise ValueError(msg)
+        for i, var in enumerate(in_or_outputs):
             v_type = RuntimeState._get_variable_type(var, kind_of_in_outputs)
             v_name = f"{v_type}_{vars_fallback_counter[v_type]}"
             if kind_of_in_outputs == "output_types":
@@ -394,11 +416,21 @@ class RuntimeState:
             vars_fallback_counter[v_type] += 1
 
             if kind_of_in_outputs == "starting_variables":
+                optional_type_hint = (
+                    {
+                        "type_hint": expected_input_types[
+                            list(expected_input_types.keys())[i]
+                        ]
+                    }
+                    if expected_input_types is not None
+                    else {}
+                )
                 normalized_values[v_name] = RuntimeVariable(
                     name=v_name,
                     value=cast("ParamType", var),
                     imported=True,
                     max_var_repr_len=max_var_repr_len,
+                    **optional_type_hint,
                 )
             else:
                 normalized_values[v_name] = var  # type: ignore[assignment]
@@ -411,6 +443,7 @@ class RuntimeState:
             "input_types", "output_types", "starting_variables"
         ],
         max_var_repr_len: int | None,
+        expected_input_types: OrderedDict[str, TypeOfType] | None = None,
     ) -> tuple[
         OrderedDict[str, TypeOfType] | OrderedDict[str, RuntimeVariable],
         Counter[str],
@@ -422,26 +455,54 @@ class RuntimeState:
             inputs: A dictionary of types or parameters.
             kind_of_in_outputs: The kind of inputs/outputs.
             max_var_repr_len: Maximum length for a variable's repr.
+            expected_input_types: The expected input types, as a dictionary of
+                variable names and their types. If
+                kind_of_in_outputs is "starting_variables", we will use this
+                dictionary to compare the types of the starting variables with
+                the expected input types.
 
         Returns:
             (OrderedDict): Normalized values with keys preserved.
             (Counter): A counter of variable types.
             (ExpectedTaskInputType): The string "dict".
+
+        Raises:
+            ValueError: If `kind_of_in_outputs` is "starting_variables" and
+                `expected_input_types` is provided; and the keys of the
+                dictionary do not match the keys of the expected input types.
         """
         normalized_values: (
             OrderedDict[str, TypeOfType] | OrderedDict[str, RuntimeVariable]
         ) = OrderedDict()
         vars_fallback_counter: Counter[str] = Counter()
 
+        if (
+            kind_of_in_outputs == "starting_variables"
+            and expected_input_types is not None
+            and set(inputs.keys()) != set(expected_input_types.keys())
+        ):
+            msg = (
+                "Starting variables and expected input types do not match."
+                f"Starting variables: {inputs.keys()}"
+                f"Expected input types: {expected_input_types.keys()}"
+            )
+            raise ValueError(msg)
+
         for key, var in inputs.items():
             v_name = key
             check_name_is_not_reserved(v_name, kind="variable")
             if kind_of_in_outputs == "starting_variables":
+                optional_type_hint = (
+                    {"type_hint": expected_input_types[v_name]}
+                    if expected_input_types is not None
+                    else {}
+                )
                 normalized_values[v_name] = RuntimeVariable(
                     name=v_name,
                     value=var,
                     imported=True,
                     max_var_repr_len=max_var_repr_len,
+                    **optional_type_hint,
                 )
             else:
                 normalized_values[v_name] = var  # type: ignore[assignment]
@@ -457,6 +518,7 @@ class RuntimeState:
             "input_types", "output_types", "starting_variables"
         ],
         max_var_repr_len: int | None,
+        expected_input_types: OrderedDict[str, TypeOfType] | None = None,
     ) -> tuple[
         OrderedDict[str, TypeOfType] | OrderedDict[str, RuntimeVariable],
         Counter[str],
@@ -468,6 +530,11 @@ class RuntimeState:
             in_or_output: A single type or parameter.
             kind_of_in_outputs: The kind of input/output.
             max_var_repr_len: Maximum length for a variable's repr.
+            expected_input_types: The expected input types, as a dictionary of
+                variable names and their types. If
+                kind_of_in_outputs is "starting_variables", we will use this
+                dictionary to compare the types of the starting variables with
+                the expected input types.
 
         Returns:
             (OrderedDict): Normalized values.
@@ -475,7 +542,10 @@ class RuntimeState:
             (ExpectedTaskInputType): The string "singleton".
         """
         normalized_values, counter, _ = RuntimeState._process_list(
-            [in_or_output], kind_of_in_outputs, max_var_repr_len
+            [in_or_output],
+            kind_of_in_outputs,
+            max_var_repr_len,
+            expected_input_types,
         )
         return normalized_values, counter, "singleton"
 
@@ -488,6 +558,7 @@ class RuntimeState:
         | None,
         kind_of_in_outputs: Literal["input_types"],
         max_var_repr_len: int | None = None,
+        expected_input_types: None = None,
     ) -> tuple[
         OrderedDict[str, TypeOfType], Counter[str], ExpectedTaskInputType
     ]: ...
@@ -501,6 +572,7 @@ class RuntimeState:
         | None,
         kind_of_in_outputs: Literal["output_types"],
         max_var_repr_len: int | None = None,
+        expected_input_types: None = None,
     ) -> tuple[
         OrderedDict[str, TypeOfType], Counter[str], ExpectedTaskInputType
     ]: ...
@@ -511,6 +583,7 @@ class RuntimeState:
         in_or_outputs: list[ParamType] | dict[str, ParamType] | None,
         kind_of_in_outputs: Literal["starting_variables"],
         max_var_repr_len: int | None = None,
+        expected_input_types: OrderedDict[str, TypeOfType] | None = None,
     ) -> tuple[
         OrderedDict[str, RuntimeVariable], Counter[str], ExpectedTaskInputType
     ]: ...
@@ -527,6 +600,7 @@ class RuntimeState:
             "input_types", "output_types", "starting_variables"
         ],
         max_var_repr_len: int | None = None,
+        expected_input_types: OrderedDict[str, TypeOfType] | None = None,
     ) -> tuple[
         OrderedDict[str, RuntimeVariable] | OrderedDict[str, TypeOfType],
         Counter[str],
@@ -552,7 +626,9 @@ class RuntimeState:
             ][collections.OrderedDict] of [`RuntimeVariable`
             ][conatus.runtime.state.RuntimeVariable]s. That dict either keeps
             the keys of the input dictionary, or generates new keys based on
-            the type of the variables.
+            the type of the variables. Optionally, we can pass an
+            `expected_input_types` dictionary to compare the types of the
+            starting variables with the expected input types.
 
         Args:
             in_or_outputs: The input types, output types, or starting variables.
@@ -567,6 +643,11 @@ class RuntimeState:
                 ][conatus._types.TypeOfType].
             kind_of_in_outputs: The kind of `in_or_outputs`. This should be one
                 of "input_types", "output_types", or "starting_variables".
+            expected_input_types: The expected input types, as an ordered
+                dictionary of variable names and their types. If
+                kind_of_in_outputs is "starting_variables", we will use this
+                dictionary to compare the types of the starting variables with
+                the expected input types.
             max_var_repr_len: The maximum length of the string
                 representation of a variable.
 
@@ -595,6 +676,7 @@ class RuntimeState:
                     ),
                     kind_of_in_outputs=kind_of_in_outputs,
                     max_var_repr_len=max_var_repr_len,
+                    expected_input_types=expected_input_types,
                 )
 
             # If the starting variables are a dictionary, we use the keys as
@@ -606,6 +688,7 @@ class RuntimeState:
                     ),
                     kind_of_in_outputs=kind_of_in_outputs,
                     max_var_repr_len=max_var_repr_len,
+                    expected_input_types=expected_input_types,
                 )
 
             # If the starting variables are a single type or parameter, we
@@ -615,6 +698,7 @@ class RuntimeState:
                     in_or_output=in_or_outputs,
                     kind_of_in_outputs=kind_of_in_outputs,
                     max_var_repr_len=max_var_repr_len,
+                    expected_input_types=expected_input_types,
                 )
 
     @staticmethod
@@ -651,6 +735,7 @@ class RuntimeState:
         *,
         max_var_repr_len: int | None = None,
         vars_fallback_counter: Counter[str] | None = None,
+        expected_input_types: OrderedDict[str, TypeOfType] | None = None,
     ) -> tuple[OrderedDict[str, RuntimeVariable], Counter[str]]:
         """Initialize and normalize the starting variables.
 
@@ -669,6 +754,10 @@ class RuntimeState:
                 representation of a variable.
             vars_fallback_counter: The counter of the number of variables of
                 each type.
+            expected_input_types: The expected input types, as a dictionary of
+                variable names and their types. If provided, we will use this
+                dictionary to compare the types of the starting variables with
+                the expected input types.
 
         Returns:
             (OrderedDict[str, RuntimeVariable]): The variables.
@@ -694,6 +783,7 @@ class RuntimeState:
                     in_or_outputs=starting_variables,
                     kind_of_in_outputs="starting_variables",
                     max_var_repr_len=max_var_repr_len,
+                    expected_input_types=expected_input_types,
                 )
             )
         return variables, vars_fallback_counter
@@ -812,15 +902,22 @@ class RuntimeState:
         | None,
         *,
         config: ConsolidatedTaskConfig,
+        expected_input_types: OrderedDict[str, TypeOfType] | None = None,
     ) -> None:
         """Initialize the RuntimeState.
 
         Args:
             starting_variables: The starting variables.
             config: The configuration of the run.
+            expected_input_types: The expected input types, as a dictionary of
+                variable names and their types. If provided, we will use this
+                dictionary to compare the types of the starting variables with
+                the expected input types.
         """
         variables, vars_fallback_counter = self.normalize_starting_variables(
-            starting_variables, max_var_repr_len=config.max_var_repr_len
+            starting_variables,
+            max_var_repr_len=config.max_var_repr_len,
+            expected_input_types=expected_input_types,
         )
         first_step = self.get_first_step(variables)
         self.variables = variables

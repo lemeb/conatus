@@ -11,7 +11,7 @@ from pydantic import (
 )
 from pydantic._internal._model_construction import ModelMetaclass
 
-from conatus._types import ParamType
+from conatus._types import ParamType, TypeOfType
 from conatus.actions.action import Action
 from conatus.runtime.state import RuntimeState
 from conatus.runtime.variable import RuntimeVariable
@@ -364,6 +364,7 @@ class Runtime(ArbitraryBaseModel):
         | None = None,
         actions: list[Action],
         config: ConsolidatedTaskConfig,
+        expected_input_types: OrderedDict[str, TypeOfType] | None = None,
     ) -> None:
         """Initialize the Runtime.
 
@@ -375,11 +376,16 @@ class Runtime(ArbitraryBaseModel):
                 variables.
             actions: The actions.
             config: The configuration of the run.
+            expected_input_types: The expected input types, as a dictionary of
+                variable names and their types. If provided, we will use this
+                dictionary to compare the types of the starting variables with
+                the expected input types.
         """
         actions_dict = {action.name: action for action in actions}
         state = state or RuntimeState(
             starting_variables=starting_variables,
             config=config,
+            expected_input_types=expected_input_types,
         )
         parameter_validation_model = self.create_parameter_validation_model(
             actions_dict

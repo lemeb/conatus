@@ -238,6 +238,7 @@ class BaseAgentRun(ABC):
             starting_variables=starting_variables,
             actions=self.task.actions,
             config=config,
+            expected_input_types=self.task.inputs,
         )
         self.ai_interfaces = (
             ai_interfaces
