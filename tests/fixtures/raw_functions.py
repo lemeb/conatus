@@ -1899,7 +1899,7 @@ validation_process_tree = OrderedDict(
         ),
         returns=ReturnInfo(
             type_hint=list["Tree"],  # Forward reference in quotes
-            type_hint_for_llm="list of Tree",
+            type_hint_for_llm="'list of Tree'",
             description="Processed nodes",
         ),
     ),
