@@ -260,7 +260,14 @@ class RuntimeStateStep:
         Returns:
             str: The code of the instructions.
         """
-        append = f"# Step {self.step_number}\n"
+        if self.step_number == 0:
+            append = (
+                "# Step 0\n"
+                if len(self.instructions) > 0
+                else "# Step 0 -- No variables imported\n"
+            )
+        else:
+            append = f"# Step {self.step_number}\n"
         return append + "\n".join(
             instruction.code() for instruction in self.instructions
         )
