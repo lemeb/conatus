@@ -20,7 +20,10 @@ from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.config import (
     ConsolidatedTaskConfig,
 )
-from conatus.utils.common_processing import check_name_is_not_reserved
+from conatus.utils.common_processing import (
+    check_name_is_not_reserved,
+    generate_import_statement,
+)
 from conatus.utils.common_types import JSONType
 
 if sys.version_info >= (3, 11):
@@ -76,6 +79,18 @@ class RuntimeInstruction(ABC):
     @abstractmethod
     def code(self) -> str:
         """Get the code of the instruction."""
+
+    @abstractmethod
+    def import_statements(self) -> list[tuple[str, str]]:
+        """Get the import statements for the instruction.
+
+        The import statements are returned as a list of tuples, where the
+        first element is the module name and the second element is the name of
+        the object.
+
+        Returns:
+            list[tuple[str, str]]: The import statements for the instruction.
+        """
 
 
 @dataclass
@@ -153,6 +168,30 @@ class RuntimeJSONInstruction(RuntimeInstruction):
         )
         return f"{results_part} = {self.action_name}({arguments_part})"
 
+    @override
+    def import_statements(self) -> list[tuple[str, str]]:
+        """Get the import statements for the instruction.
+
+        Returns:
+            list[tuple[str, str]]: The import statements for the instruction.
+        """
+        all_types: set[type] = set()
+        for _, type_hint in self.results:
+            type_hint_set: set[type | str] = process_typehint(
+                type_hint, return_type="set"
+            )
+            for type_or_str in type_hint_set:
+                if isinstance(type_or_str, type):
+                    all_types.add(type_or_str)
+        import_statements_type_hints: list[tuple[str, str] | None] = [
+            generate_import_statement(type_hint) for type_hint in all_types
+        ]
+        return [
+            import_statement
+            for import_statement in import_statements_type_hints
+            if import_statement is not None
+        ]
+
 
 class RuntimePythonInstruction(RuntimeInstruction):
     """An instruction for the agent that is a Python code snippet.
@@ -179,6 +218,17 @@ class RuntimePythonInstruction(RuntimeInstruction):
             str: The instruction as Python code.
         """
         return self.snippet
+
+    @override
+    def import_statements(self) -> list[tuple[str, str]]:
+        """Get the import statements for the instruction.
+
+        Returns:
+            list[tuple[str, str]]: The import statements for the instruction.
+        """
+        # NOTE: For now, we don't have a way to extract import statements from
+        # a Python snippet. This might be added in the future.
+        return []
 
     def __init__(self, snippet: str) -> None:
         """Initialize the instruction."""
@@ -214,6 +264,17 @@ class RuntimeStateStep:
         return append + "\n".join(
             instruction.code() for instruction in self.instructions
         )
+
+    def import_statements(self) -> list[tuple[str, str]]:
+        """Get the import statements for the instructions.
+
+        Returns:
+            list[tuple[str, str]]: The import statements for the instructions.
+        """
+        all_imports: list[tuple[str, str]] = []
+        for instruction in self.instructions:
+            all_imports.extend(instruction.import_statements())
+        return all_imports
 
 
 @dataclass
@@ -296,13 +357,34 @@ class RuntimeState:
     steps: OrderedDict[int, RuntimeStateStep]
     """The steps of the agent."""
 
+    def import_statements_as_code(self) -> str:
+        """Get the import statements as a Python call.
+
+        Returns:
+            str: The import statements as a Python call.
+        """
+        all_imports: dict[str, set[str]] = {}
+        for step in self.steps.values():
+            for module, name in step.import_statements():
+                if module not in all_imports:
+                    all_imports[module] = set()
+                all_imports[module].add(name)
+        return "\n".join(
+            f"from {module} import {', '.join(names)}"
+            for module, names in all_imports.items()
+        )
+
     def code(self) -> str:
         """Print the steps as a Python call.
 
         Returns:
             str: The steps as a Python call.
         """
-        return "\n".join(step.code() for step in self.steps.values())
+        imports_code = self.import_statements_as_code()
+        imports_code_str = imports_code + "\n" if imports_code else ""
+        return imports_code_str + "\n".join(
+            step.code() for step in self.steps.values()
+        )
 
     @staticmethod
     def update_vars_fallback_counter(
