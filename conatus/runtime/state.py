@@ -472,6 +472,7 @@ class RuntimeState:
 
     @staticmethod
     def _process_list(
+        *,
         in_or_outputs: list[TypeOfType] | list[ParamType],
         kind_of_in_outputs: Literal[
             "input_types", "output_types", "starting_variables"
@@ -559,6 +560,7 @@ class RuntimeState:
 
     @staticmethod
     def _process_dict(
+        *,
         inputs: dict[str, TypeOfType] | dict[str, ParamType],
         kind_of_in_outputs: Literal[
             "input_types", "output_types", "starting_variables"
@@ -634,6 +636,7 @@ class RuntimeState:
 
     @staticmethod
     def _process_singleton(
+        *,
         in_or_output: TypeOfType | ParamType,
         kind_of_in_outputs: Literal[
             "input_types", "output_types", "starting_variables"
@@ -663,10 +666,10 @@ class RuntimeState:
             (ExpectedTaskInputType): The string "singleton".
         """
         normalized_values, counter, _ = RuntimeState._process_list(
-            [in_or_output],
-            kind_of_in_outputs,
-            max_var_repr_len,
-            expected_input_types,
+            in_or_outputs=[in_or_output],
+            kind_of_in_outputs=kind_of_in_outputs,
+            max_var_repr_len=max_var_repr_len,
+            expected_input_types=expected_input_types,
         )
         return normalized_values, counter, "singleton"
 
@@ -678,6 +681,7 @@ class RuntimeState:
         | TypeOfType
         | None,
         kind_of_in_outputs: Literal["input_types"],
+        *,
         max_var_repr_len: int | None = None,
         expected_input_types: None = None,
     ) -> tuple[
@@ -692,6 +696,7 @@ class RuntimeState:
         | TypeOfType
         | None,
         kind_of_in_outputs: Literal["output_types"],
+        *,
         max_var_repr_len: int | None = None,
         expected_input_types: None = None,
     ) -> tuple[
@@ -703,6 +708,7 @@ class RuntimeState:
     def process_unstructured_inputs_or_outputs(
         in_or_outputs: list[ParamType] | dict[str, ParamType] | None,
         kind_of_in_outputs: Literal["starting_variables"],
+        *,
         max_var_repr_len: int | None = None,
         expected_input_types: OrderedDict[str, TypeOfType] | None = None,
     ) -> tuple[
@@ -720,6 +726,7 @@ class RuntimeState:
         kind_of_in_outputs: Literal[
             "input_types", "output_types", "starting_variables"
         ],
+        *,
         max_var_repr_len: int | None = None,
         expected_input_types: OrderedDict[str, TypeOfType] | None = None,
     ) -> tuple[
