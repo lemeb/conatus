@@ -1,5 +1,6 @@
 """Common processing functions across all modules."""
 
+import re
 from typing import Literal, overload
 
 from conatus.utils.reserved_names import (
@@ -90,3 +91,48 @@ def generate_import_statement(
     if skip_if_builtin and module == "builtins":
         return None
     return (module, qualname)
+
+
+def extract_code_blocks(markdown_text: str) -> list[tuple[str, str]]:
+    r"""Extracts all fenced code blocks from a Markdown-formatted LLM response.
+
+    # Example
+
+    ```python
+    from conatus.utils.common_processing import extract_code_blocks
+
+    # NOTE: This works with a triple-quoted string; we use single-quote
+    # strings because of limitations of the documentation docstring parser.
+    markdown_text = (
+        "```python\n"
+        "print(\"Hello, world!\")\n"
+        "```\n"
+        "```\n"
+        "x = 1\n"
+        "```\n"
+    )
+    code_blocks = extract_code_blocks(markdown_text)
+    assert code_blocks == [
+        ("python", 'print("Hello, world!")'),
+        ("", 'x = 1'),
+    ]
+    ```
+
+    Args:
+        markdown_text (str): The Markdown content.
+
+    Returns:
+        A list of tuples where each tuple contains:
+            (1) The language (empty string if unspecified)
+            (2) The code block content
+    """
+    code_blocks: list[tuple[str, str]] = []
+
+    # Regex for fenced code blocks
+    fenced_pattern = re.compile(r"```(\w*)\n(.*?)```", re.DOTALL)
+
+    for match in fenced_pattern.finditer(markdown_text):
+        language, code = match.groups()
+        code_blocks.append((language, code.strip()))
+
+    return code_blocks
