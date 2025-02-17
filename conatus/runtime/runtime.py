@@ -418,7 +418,7 @@ class Runtime(ArbitraryBaseModel):
         variables_checkpoint = set(variables.keys())
 
         try:
-            exec(snippet, locals=variables)  # noqa: S102
+            exec(snippet, globals(), variables)  # noqa: S102
         except Exception as e:  # noqa: BLE001
             logger.warning("Error executing code: %s", e, exc_info=True)
             exception_info = (
