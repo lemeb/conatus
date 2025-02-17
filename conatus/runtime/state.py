@@ -522,19 +522,27 @@ class RuntimeState:
             )
             raise ValueError(msg)
         for i, var in enumerate(in_or_outputs):
-            v_type = RuntimeState._get_variable_type(var, kind_of_in_outputs)
-            v_name = f"{v_type}_{vars_fallback_counter[v_type]}"
-            if kind_of_in_outputs == "output_types":
-                v_name = "output_" + v_name
-            vars_fallback_counter[v_type] += 1
+            # First, let's see if we have a name for this variable. If we do,
+            # we can skip the fallback mechanism.
+            v_name = (
+                list(expected_input_types.keys())[i]
+                if expected_input_types is not None
+                else None
+            )
+
+            # Otherwise, we need to use the fallback mechanism.
+            if v_name is None:
+                v_type = RuntimeState._get_variable_type(
+                    var, kind_of_in_outputs
+                )
+                v_name = f"{v_type}_{vars_fallback_counter[v_type]}"
+                if kind_of_in_outputs == "output_types":
+                    v_name = "output_" + v_name
+                vars_fallback_counter[v_type] += 1
 
             if kind_of_in_outputs == "starting_variables":
                 optional_type_hint = (
-                    {
-                        "type_hint": expected_input_types[
-                            list(expected_input_types.keys())[i]
-                        ]
-                    }
+                    {"type_hint": expected_input_types[v_name]}
                     if expected_input_types is not None
                     else {}
                 )
