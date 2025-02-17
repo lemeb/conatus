@@ -246,7 +246,7 @@ class RuntimeStateStep:
     executed in a single step.
     """
 
-    instructions: list[RuntimeInstruction]
+    instructions: list[RuntimeJSONInstruction | RuntimePythonInstruction]
     """The instructions for the step."""
 
     step_number: int
@@ -295,9 +295,18 @@ class RuntimeState:
     2. Every step that has been executed. Each step is a
        [`RuntimeStateStep`][conatus.runtime.state.RuntimeStateStep] object,
        which contains a list of
-       [`RuntimeInstruction`][conatus.runtime.state.RuntimeInstruction] objects.
-       Note that instructions and steps are two different things, since we can
-       execute multiple instructions in a single step.
+       [`RuntimeInstruction`][conatus.runtime.instruction.RuntimeInstruction]
+       objects. [^1] Note that instructions and steps are two different things,
+       since we can execute multiple instructions in a single step.
+
+    [^1]: Technically, the type hint is a list of either
+    [`RuntimeJSONInstruction`
+    ][conatus.runtime.instruction.RuntimeJSONInstruction] or
+    [`RuntimePythonInstruction`
+    ][conatus.runtime.instruction.RuntimePythonInstruction], because some of the
+    attributes shared by both of these subclasses (e.g. `stdout_output`) have
+    default values and cannot be expressed in the [`RuntimeInstruction`
+    ][conatus.runtime.instruction.RuntimeInstruction] superclass.
 
     !!! note "[`Action`][conatus.actions.Action]s are not stored in the state"
 
@@ -841,7 +850,9 @@ class RuntimeState:
         Returns:
             RuntimeStateStep: The first step.
         """
-        instructions: list[RuntimeInstruction] = [
+        instructions: list[
+            RuntimeJSONInstruction | RuntimePythonInstruction
+        ] = [
             RuntimeJSONInstruction(
                 action_name="import_variable",
                 arguments={"_": variable.name},
@@ -997,7 +1008,9 @@ class RuntimeState:
         """
         self.add_instruction(RuntimePythonInstruction(snippet))
 
-    def add_instruction(self, instruction: RuntimeInstruction) -> None:
+    def add_instruction(
+        self, instruction: RuntimeJSONInstruction | RuntimePythonInstruction
+    ) -> None:
         """Add an instruction to the state.
 
         You can use this method if you have your instruction already in the
