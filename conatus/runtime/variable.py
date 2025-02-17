@@ -50,7 +50,8 @@ class RuntimeVariable(ArbitraryBaseModel):
 
     This wrapper offers the following niceties:
 
-    1. Automatic type-hinting of the variable.
+    1. Automatic type-hinting of the variable. (Note that you can pass a
+       `type_hint` to the constructor to override the type hint.)
     2. The variable can be updated over time through the [`update`
        method][conatus.runtime.variable.RuntimeVariable.update]. (Note that you
        need to specify the step number, as it is not tracked automatically.)
@@ -77,6 +78,7 @@ class RuntimeVariable(ArbitraryBaseModel):
     allows you to update the value of the variable at a given step.
 
     If you are not sure about whether the variable has actually been updated,
+    you can use the `skip_if_equal` argument.
 
     # Examples
 
