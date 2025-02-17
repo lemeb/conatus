@@ -4,6 +4,7 @@ import sys
 from abc import ABC, abstractmethod
 from dataclasses import (
     dataclass,
+    field,
 )
 
 from conatus._types import (
@@ -99,6 +100,18 @@ class RuntimeJSONInstruction(RuntimeInstruction):
     results: list[tuple[str, TypeOfType]]
     """The results of the action, in the format (name, type_hint)."""
 
+    stdout_output: str | None = None
+    """The output of the code snippet to stdout, if any."""
+
+    stderr_output: str | None = None
+    """The output of the code snippet to stderr, if any."""
+
+    modified_variables: list[str] = field(default_factory=list)
+    """The variables that were modified by the code snippet."""
+
+    execution_successful: bool = False
+    """Whether the execution of the instruction was successful."""
+
     @override
     def code(self) -> str:
         """Get the Python code of the instruction.
@@ -181,6 +194,18 @@ class RuntimePythonInstruction(RuntimeInstruction):
 
     snippet: str
     """The Python code of the instruction."""
+
+    stdout_output: str | None = None
+    """The output of the code snippet to stdout, if any."""
+
+    stderr_output: str | None = None
+    """The output of the code snippet to stderr, if any."""
+
+    modified_variables: list[str] = field(default_factory=list)
+    """The variables that were modified by the code snippet."""
+
+    execution_successful: bool = False
+    """Whether the execution of the instruction was successful."""
 
     @override
     def code(self) -> str:

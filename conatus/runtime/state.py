@@ -673,6 +673,9 @@ class RuntimeState:
                 action_name="import_variable",
                 arguments={"_": variable.name},
                 results=[(variable.name, variable.type_hint)],
+                stdout_output=None,
+                stderr_output=None,
+                modified_variables=[variable.name],
             )
             for variable in variables.values()
         ]
@@ -783,6 +786,10 @@ class RuntimeState:
         action_name: str,
         params: dict[str, JSONType | RuntimeVariable],
         rets: list[tuple[str, TypeOfType]],
+        *,
+        stdout_output: str | None = None,
+        stderr_output: str | None = None,
+        modified_variables: list[str] | None = None,
     ) -> None:
         """Add a JSON instruction to the state.
 
@@ -802,10 +809,18 @@ class RuntimeState:
             rets: The return variables of the action, as a list of tuples. The
                 first element of the tuple is the name of the return variable,
                 and the second element is the type hint of the return variable.
+            stdout_output: The output of the action to stdout, if any.
+            stderr_output: The output of the action to stderr, if any.
+            modified_variables: The variables that were modified by the action.
         """
         self.add_instruction(
             RuntimeJSONInstruction(
-                action_name=action_name, arguments=params, results=rets
+                action_name=action_name,
+                arguments=params,
+                results=rets,
+                stdout_output=stdout_output,
+                stderr_output=stderr_output,
+                modified_variables=modified_variables or [],
             )
         )
 
