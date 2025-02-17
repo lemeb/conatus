@@ -15,7 +15,7 @@ from conatus._types import ParamType, TypeOfType
 from conatus.actions.action import Action
 from conatus.runtime.state import RuntimeState
 from conatus.runtime.variable import RuntimeVariable
-from conatus.tasks.config import ConsolidatedTaskConfig
+from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
 from conatus.utils.common_types import (
     ArbitraryBaseModel,
     JSONType,
@@ -375,7 +375,7 @@ class Runtime(ArbitraryBaseModel):
         | OrderedDict[str, RuntimeVariable]
         | None = None,
         actions: list[Action],
-        config: ConsolidatedTaskConfig,
+        config: ConsolidatedTaskConfig | TaskConfig,
         expected_input_types: OrderedDict[str, TypeOfType] | None = None,
     ) -> None:
         """Initialize the Runtime.
@@ -387,13 +387,17 @@ class Runtime(ArbitraryBaseModel):
                 state is not provided, the state will be created from these
                 variables.
             actions: The actions.
-            config: The configuration of the run.
+            config: The configuration of the run. If the user provides a
+                [`TaskConfig`][conatus.tasks.config.TaskConfig], we will
+                consolidate it with the default values.
             expected_input_types: The expected input types, as a dictionary of
                 variable names and their types. If provided, we will use this
                 dictionary to compare the types of the starting variables with
                 the expected input types.
         """
         actions_dict = {action.name: action for action in actions}
+        if not isinstance(config, ConsolidatedTaskConfig):
+            config = ConsolidatedTaskConfig(user_provided_config=config)
         state = state or RuntimeState(
             starting_variables=starting_variables,
             config=config,

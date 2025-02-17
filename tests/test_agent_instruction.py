@@ -10,11 +10,13 @@ import pytest
 from conatus.actions.decorators import action
 from conatus.agents import Agent
 from conatus.agents.default import StrictlyTypedAgent
+from conatus.runtime.runtime import Runtime
 from conatus.runtime.state import (
     RuntimeJSONInstruction,
     RuntimePythonInstruction,
     RuntimeStateStep,
 )
+from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
 
 os.environ["OPENAI_API_KEY"] = "fake"
 
@@ -369,4 +371,12 @@ def test_agent_add_instruction_with_variables_passed_at_runtime() -> None:
         "result0, result1 = simple_callable(arg0='10', "
         "arg1='\"hello\"')\n"
         "print('hello')"
+    )
+
+
+def test_runtime_can_be_instantiated_with_task_config() -> None:
+    task_config = TaskConfig({"preferred_model": "openai:gpt-4o"})
+    runtime = Runtime(config=task_config, actions=[])
+    assert runtime.config == ConsolidatedTaskConfig(
+        user_provided_config=task_config
     )
