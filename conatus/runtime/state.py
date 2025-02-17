@@ -151,19 +151,17 @@ class RuntimeJSONInstruction(RuntimeInstruction):
             results_part += "\n"
             results_part += ", ".join(f"{name}" for name, _ in self.results)
 
-        def argument_to_str(
-            name: str, value: JSONType | RuntimeVariable
-        ) -> str:
-            if isinstance(value, RuntimeVariable):
-                return name
-            if isinstance(value, str):
-                return repr(value)
-            return str(value)
+        def argument_to_str(argument: JSONType | RuntimeVariable) -> str:
+            if isinstance(argument, RuntimeVariable):
+                return argument.name
+            if isinstance(argument, str):
+                return repr(argument)
+            return str(argument)
 
         arguments_part = ", ".join(
-            argument_to_str(name, value)
+            argument_to_str(value)
             if name == "_"
-            else f"{name}={argument_to_str(name, value)}"
+            else f"{name}={argument_to_str(value)}"
             for name, value in self.arguments.items()
         )
         return f"{results_part} = {self.action_name}({arguments_part})"
