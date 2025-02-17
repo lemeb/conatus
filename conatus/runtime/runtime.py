@@ -230,9 +230,17 @@ class Runtime(ArbitraryBaseModel):
     ) -> tuple[bool, str]:
         """Resolve a variable reference to its value.
 
+        Note that this is little more complex than simply checking if the
+        string is a reference to a variable, since we need to make sure that
+        the reference is compatible with the parameter of the action.
+
+        In other words, even if there is a variable with the `str_or_ref`
+        name in the runtime, it will not be returned if it is not compatible
+        with the parameter of the action.
+
         Args:
             str_or_ref: The string or reference to resolve.
-            action_name: The name of the action.
+            action_name: The name of the action
             param_name: The name of the parameter.
 
         Returns:
