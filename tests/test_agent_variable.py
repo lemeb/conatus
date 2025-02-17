@@ -57,6 +57,83 @@ def test_normalize_inputs() -> None:
     assert input_types == "singleton"
 
 
+def test_process_starting_variables() -> None:
+    cleaned_vars, counter, input_types = (
+        RuntimeState.process_unstructured_inputs_or_outputs(
+            in_or_outputs={"var1": 2},
+            kind_of_in_outputs="starting_variables",
+        )
+    )
+    assert cleaned_vars == OrderedDict(
+        {"var1": RuntimeVariable("var1", 2, imported=True)}
+    )
+    assert counter == Counter()
+    assert input_types == "dict"
+
+
+def test_process_starting_variables_with_expected_input_types() -> None:
+    cleaned_vars, counter, input_types = (
+        RuntimeState.process_unstructured_inputs_or_outputs(
+            in_or_outputs={"var1": 2},
+            kind_of_in_outputs="starting_variables",
+            expected_input_types=OrderedDict({"var1": int | str}),
+        )
+    )
+    assert cleaned_vars == OrderedDict(
+        {"var1": RuntimeVariable("var1", 2, imported=True, type_hint=int | str)}
+    )
+    assert counter == Counter()
+    assert input_types == "dict"
+
+
+def test_process_starting_variables_with_wrong_expected_input_types() -> None:
+    with pytest.raises(
+        ValueError,
+        match=("Starting variables and expected input types do not match"),
+    ):
+        _ = RuntimeState.process_unstructured_inputs_or_outputs(
+            in_or_outputs={"var1": 2},
+            kind_of_in_outputs="starting_variables",
+            expected_input_types=OrderedDict({"var1": int | str, "var2": int}),
+        )
+
+
+def test_process_starting_variables_with_expected_input_types_list() -> None:
+    cleaned_vars, counter, input_types = (
+        RuntimeState.process_unstructured_inputs_or_outputs(
+            in_or_outputs=[2, 3],
+            kind_of_in_outputs="starting_variables",
+            expected_input_types=OrderedDict({"var1": int | str, "var2": int}),
+        )
+    )
+    assert cleaned_vars == OrderedDict(
+        {
+            "var1": RuntimeVariable(
+                "var1", 2, imported=True, type_hint=int | str
+            ),
+            "var2": RuntimeVariable("var2", 3, imported=True, type_hint=int),
+        }
+    )
+    assert counter == Counter()
+    assert input_types == "list"
+
+
+def test_process_starting_variables_with_wrong_expected_input_types_list() -> (
+    None
+):
+    with pytest.raises(
+        ValueError,
+        match=("Starting variables and expected input types do not match"),
+    ):
+        _ = RuntimeState.process_unstructured_inputs_or_outputs(
+            in_or_outputs=[2, 3],
+            kind_of_in_outputs="starting_variables",
+            expected_input_types=OrderedDict(
+                {"var1": int | str, "var2": int, "var3": int}
+            ),
+        )
+
+
 def test_normalize_outputs() -> None:
     outputs = {"output_name": list[tuple[str, int]]}
     cleaned_vars, counter, input_types = (

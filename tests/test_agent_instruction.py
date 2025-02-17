@@ -16,6 +16,7 @@ from conatus.runtime.state import (
     RuntimePythonInstruction,
     RuntimeStateStep,
 )
+from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
 
 os.environ["OPENAI_API_KEY"] = "fake"
@@ -308,7 +309,7 @@ def test_agent_add_instruction_with_imports() -> None:
     json_instruction2 = RuntimeJSONInstruction(
         action_name="simple_callable_one_result",
         arguments={"arg0": "10", "arg1": '"hello"'},
-        results=[("result2", int)],
+        results=[("result2", pd.DataFrame)],
     )
     agent.state.add_instruction(json_instruction2)
     python_instruction = RuntimePythonInstruction("print('hello')")
@@ -327,7 +328,7 @@ def test_agent_add_instruction_with_imports() -> None:
         "result1: str\n"
         "result0, result1 = simple_callable(arg0='10', "
         "arg1='\"hello\"')\n"
-        "result2: int = simple_callable_one_result(arg0='10', "
+        "result2: DataFrame = simple_callable_one_result(arg0='10', "
         "arg1='\"hello\"')\n"
         "print('hello')"
     )
@@ -372,6 +373,51 @@ def test_agent_add_instruction_with_variables_passed_at_runtime() -> None:
         "arg1='\"hello\"')\n"
         "print('hello')"
     )
+
+
+def test_json_instruction_no_args_no_returns_code() -> None:
+    json_instruction = RuntimeJSONInstruction(
+        action_name="new_callable", arguments={}, results=[]
+    )
+    assert json_instruction.code() == "_ = new_callable()"
+
+
+def test_json_instruction_with_runtimevariable_arg() -> None:
+    json_instruction = RuntimeJSONInstruction(
+        action_name="new_callable",
+        arguments={"arg0": RuntimeVariable("variable0", 10)},
+        results=[],
+    )
+    assert json_instruction.code() == "_ = new_callable(arg0=variable0)"
+
+
+def test_json_instruction_import_statement() -> None:
+    json_instruction = RuntimeJSONInstruction(
+        action_name="new_callable",
+        arguments={"arg0": RuntimeVariable("variable0", 10)},
+        results=[("new_var", pd.DataFrame)],
+    )
+    assert json_instruction.import_statements() == [
+        ("pandas.core.frame", "DataFrame"),
+    ]
+
+
+def test_json_instruction_import_statement_builtin() -> None:
+    json_instruction = RuntimeJSONInstruction(
+        action_name="new_callable",
+        arguments={"arg0": RuntimeVariable("variable0", 10)},
+        results=[("new_var", int)],
+    )
+    assert json_instruction.import_statements() == []
+
+
+def test_json_instruction_with_forwardref_import_statement() -> None:
+    json_instruction = RuntimeJSONInstruction(
+        action_name="new_callable",
+        arguments={"arg0": RuntimeVariable("variable0", 10)},
+        results=[("new_var", "type_forward_ref")],
+    )
+    assert json_instruction.import_statements() == []
 
 
 def test_runtime_can_be_instantiated_with_task_config() -> None:
