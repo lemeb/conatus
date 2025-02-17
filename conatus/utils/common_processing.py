@@ -94,29 +94,7 @@ def generate_import_statement(
 
 
 def extract_code_blocks(markdown_text: str) -> list[tuple[str, str]]:
-    r"""Extracts all fenced code blocks from a Markdown-formatted LLM response.
-
-    # Example
-
-    ```python
-    from conatus.utils.common_processing import extract_code_blocks
-
-    # NOTE: This works with a triple-quoted string; we use single-quote
-    # strings because of limitations of the documentation docstring parser.
-    markdown_text = (
-        "```python\n"
-        "print(\"Hello, world!\")\n"
-        "```\n"
-        "```\n"
-        "x = 1\n"
-        "```\n"
-    )
-    code_blocks = extract_code_blocks(markdown_text)
-    assert code_blocks == [
-        ("python", 'print("Hello, world!")'),
-        ("", 'x = 1'),
-    ]
-    ```
+    """Extracts all fenced code blocks from a Markdown-formatted LLM response.
 
     Args:
         markdown_text (str): The Markdown content.
