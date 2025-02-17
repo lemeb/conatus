@@ -378,12 +378,6 @@ class Runtime(ArbitraryBaseModel):
 
         Returns:
             The names of the variables that are the results of the action.
-
-        Raises:
-            AvailableActionNotFoundError: If the action is not found in the
-                available actions.
-            TypeError: If the action returns a list of results, but the function
-                does not return an iterable.
         """
         instruction_params, action_params = self.process_json_response_params(
             action_name, params
