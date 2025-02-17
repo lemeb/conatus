@@ -1026,6 +1026,17 @@ class RuntimeState:
             )
         return self.steps[self.step_count]
 
+    def dump_variables(self) -> dict[str, ParamType]:
+        """Dump the variables.
+
+        This is useful to define a `locals` dictionary for the
+        [`exec`][exec] function.
+
+        Returns:
+            A dictionary of variable names and their values.
+        """
+        return {var.name: var.value for var in self.variables.values()}
+
     def __init__(
         self,
         starting_variables: list[ParamType]
