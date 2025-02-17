@@ -517,8 +517,8 @@ class RuntimeState:
         ):
             msg = (
                 "Starting variables and expected input types do not match."
-                "Expected input types: {expected_input_types}"
-                "Starting variables: {in_or_outputs}"
+                f"Expected input types: {expected_input_types}"
+                f"Starting variables: {in_or_outputs}"
             )
             raise ValueError(msg)
         for i, var in enumerate(in_or_outputs):
