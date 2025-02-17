@@ -89,11 +89,11 @@ from conatus._types import ParamType
 from conatus.agents.ai_interface import AIInterface
 from conatus.agents.task import AgentTask
 from conatus.io.file import FileWriter
-from conatus.runtime.runtime import Runtime
-from conatus.runtime.state import (
+from conatus.runtime.instruction import (
     RuntimeJSONInstruction,
     RuntimePythonInstruction,
 )
+from conatus.runtime.runtime import Runtime
 from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.utils.errors import NoRunResultFoundError

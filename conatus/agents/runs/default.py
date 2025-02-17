@@ -20,8 +20,8 @@ from conatus.models.messages import (
     AssistantAIMessage,
     CompletionUsage,
 )
+from conatus.runtime.instruction import RuntimeJSONInstruction
 from conatus.runtime.runtime import Runtime
-from conatus.runtime.state import RuntimeJSONInstruction
 from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.utils.logger import logger

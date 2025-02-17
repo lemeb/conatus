@@ -273,8 +273,8 @@ class Runtime(ArbitraryBaseModel):
         This function processes the parameters of a JSON response and returns
         two dictionaries: one with the parameters that will be used to create
         a [`RuntimeJSONInstruction`
-        ][conatus.runtime.state.RuntimeJSONInstruction], and the other with
-        the parameters that will be used to execute the action.
+        ][conatus.runtime.instruction.RuntimeJSONInstruction], and the other
+        with the parameters that will be used to execute the action.
 
         Args:
             action_name: The name of the action.
@@ -283,7 +283,7 @@ class Runtime(ArbitraryBaseModel):
         Returns:
             (dict[str, JSONType | RuntimeVariable]): The parameters that
                 will be used to create a [`RuntimeJSONInstruction`
-                ][conatus.runtime.state.RuntimeJSONInstruction].
+                ][conatus.runtime.instruction.RuntimeJSONInstruction].
             (dict[str, ParamType]): The parameters that will be used to execute
                 the action.
         """

@@ -1,7 +1,6 @@
 """Module for RuntimeState."""
 
 import sys
-from abc import ABC, abstractmethod
 from collections import Counter, OrderedDict
 from dataclasses import dataclass
 from typing import (
@@ -15,21 +14,23 @@ from conatus._types import (
     ParamType,
     TypeOfType,
 )
-from conatus.actions.utils.type_hint_handling import process_typehint
+from conatus.runtime.instruction import (
+    RuntimeJSONInstruction,
+    RuntimePythonInstruction,
+)
 from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.config import (
     ConsolidatedTaskConfig,
 )
 from conatus.utils.common_processing import (
     check_name_is_not_reserved,
-    generate_import_statement,
 )
 from conatus.utils.common_types import JSONType
 
 if sys.version_info >= (3, 11):
-    from typing import override
+    pass
 else:  # pragma: no cover
-    from typing_extensions import override  # pyright: ignore[reportUnreachable]
+    pass  # pyright: ignore[reportUnreachable]
 
 
 def is_castable_to_int(value: str) -> int | Literal[False]:
@@ -46,191 +47,6 @@ def is_castable_to_int(value: str) -> int | Literal[False]:
     except (ValueError, TypeError):
         return False
     return val
-
-
-class RuntimeInstruction(ABC):
-    """Instruction for the [`Runtime`][conatus.runtime.runtime.Runtime].
-
-    There are two types of instructions that are executable by the [`Runtime`
-    ][conatus.runtime.runtime.Runtime]:
-
-    * [`RuntimeJSONInstruction`][conatus.runtime.state.RuntimeJSONInstruction],
-    which are structured instructions that are sent through the function
-    calling capabilities of an AI model.
-    * [`RuntimePythonInstruction`
-      ][conatus.runtime.state.RuntimePythonInstruction],
-      which is essentially a piece of Python code.
-
-    Each of these classes has a `code` method, which returns the code of the
-    instruction. This will be essentially for replaying the run.
-
-    !!! note "No execution capabilities"
-
-        This class, and its subclasses, do not have any execution capabilities.
-        The actual execution is done by the [`Runtime`
-        ][conatus.runtime.runtime.Runtime] class. Treat this class as a piece
-        of code.
-
-        We're doing this in large part to avoid circular imports. See the
-        documentation of [`RuntimeState`][conatus.runtime.state.RuntimeState]
-        for more information.
-    """
-
-    @abstractmethod
-    def code(self) -> str:
-        """Get the code of the instruction."""
-
-    @abstractmethod
-    def import_statements(self) -> list[tuple[str, str]]:
-        """Get the import statements for the instruction.
-
-        The import statements are returned as a list of tuples, where the
-        first element is the module name and the second element is the name of
-        the object.
-
-        Returns:
-            list[tuple[str, str]]: The import statements for the instruction.
-        """
-
-
-@dataclass
-class RuntimeJSONInstruction(RuntimeInstruction):
-    """An instruction for the agent that is a JSON call.
-
-    ```python
-    from conatus.runtime.state import RuntimeJSONInstruction
-
-    instruction = RuntimeJSONInstruction(
-        action_name="search_google",
-        arguments={"query": "What happens if you eat soap?"},
-        results=[("result", str)],
-    )
-    assert instruction.code() == (
-        "result: str = search_google(query='What happens if you eat soap?')"
-    )
-    ```
-    """
-
-    action_name: str
-    """The name of the action to perform."""
-
-    arguments: dict[str, JSONType | RuntimeVariable]
-    """The arguments for the action.
-
-    The arguments can be either a [`JSONType`][conatus.runtime.state.JSONType]
-    or a [`RuntimeVariable`][conatus.runtime.state.RuntimeVariable].
-    """
-
-    results: list[tuple[str, TypeOfType]]
-    """The results of the action, in the format (name, type_hint)."""
-
-    @override
-    def code(self) -> str:
-        """Get the Python code of the instruction.
-
-        Returns:
-            str: The Python code of the instruction.
-        """
-        results_part: str
-        type_hint_str: str
-        if not self.results:
-            results_part = "_"
-        elif len(self.results) == 1:
-            type_hint_str = process_typehint(
-                self.results[0][1], return_type="str", allow_qualnames=False
-            )
-            results_part = f"{self.results[0][0]}: {type_hint_str}"
-        else:
-            results_part = ""
-            for name, type_hint in self.results:
-                type_hint_str = process_typehint(
-                    type_hint, return_type="str", allow_qualnames=False
-                )
-                results_part += f"{name}: {type_hint_str}\n"
-            results_part = results_part.rstrip("\n")
-            results_part += "\n"
-            results_part += ", ".join(f"{name}" for name, _ in self.results)
-
-        def argument_to_str(argument: JSONType | RuntimeVariable) -> str:
-            if isinstance(argument, RuntimeVariable):
-                return argument.name
-            if isinstance(argument, str):
-                return repr(argument)
-            return str(argument)
-
-        arguments_part = ", ".join(
-            argument_to_str(value)
-            if name == "_"
-            else f"{name}={argument_to_str(value)}"
-            for name, value in self.arguments.items()
-        )
-        return f"{results_part} = {self.action_name}({arguments_part})"
-
-    @override
-    def import_statements(self) -> list[tuple[str, str]]:
-        """Get the import statements for the instruction.
-
-        Returns:
-            list[tuple[str, str]]: The import statements for the instruction.
-        """
-        all_types: set[type] = set()
-        for _, type_hint in self.results:
-            type_hint_set: set[type | str] = process_typehint(
-                type_hint, return_type="set"
-            )
-            for type_or_str in type_hint_set:
-                if isinstance(type_or_str, type):
-                    all_types.add(type_or_str)
-        import_statements_type_hints: list[tuple[str, str] | None] = [
-            generate_import_statement(type_hint) for type_hint in all_types
-        ]
-        return [
-            import_statement
-            for import_statement in import_statements_type_hints
-            if import_statement is not None
-        ]
-
-
-class RuntimePythonInstruction(RuntimeInstruction):
-    """An instruction for the agent that is a Python code snippet.
-
-    ```python
-    from conatus.runtime.state import RuntimePythonInstruction
-
-    code_snippet = "result = 10093/100"
-    instruction = RuntimePythonInstruction(code_snippet)
-    assert instruction.code() == code_snippet
-    ```
-    """
-
-    snippet: str
-    """The Python code of the instruction."""
-
-    @override
-    def code(self) -> str:
-        """Get the Python code of the instruction.
-
-        It's just the snippet.
-
-        Returns:
-            str: The instruction as Python code.
-        """
-        return self.snippet
-
-    @override
-    def import_statements(self) -> list[tuple[str, str]]:
-        """Get the import statements for the instruction.
-
-        Returns:
-            list[tuple[str, str]]: The import statements for the instruction.
-        """
-        # NOTE: For now, we don't have a way to extract import statements from
-        # a Python snippet. This might be added in the future.
-        return []
-
-    def __init__(self, snippet: str) -> None:
-        """Initialize the instruction."""
-        self.snippet = snippet
 
 
 @dataclass

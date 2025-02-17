@@ -10,12 +10,12 @@ import pytest
 from conatus.actions.decorators import action
 from conatus.agents import Agent
 from conatus.agents.default import StrictlyTypedAgent
-from conatus.runtime.runtime import Runtime
-from conatus.runtime.state import (
+from conatus.runtime.instruction import (
     RuntimeJSONInstruction,
     RuntimePythonInstruction,
-    RuntimeStateStep,
 )
+from conatus.runtime.runtime import Runtime
+from conatus.runtime.state import RuntimeStateStep
 from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
 
