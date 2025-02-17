@@ -925,6 +925,10 @@ class RuntimeState:
         """
         return self.variables[var_name].repr_at_step(step)
 
+    # TODO(lemeb): Add a `type_hint` parameter that enables the user to specify
+    # the type hint of the result. This can be used to ensure that the type
+    # hint specified in the action is passed to the code properly.
+    # CTUS-64
     def add_result(self, result: ParamType) -> RuntimeVariable:
         """Add a result to the state.
 
