@@ -14,6 +14,8 @@ from typing import (
     overload,
 )
 
+from conatus.utils.common_processing import extract_code_blocks
+
 if sys.version_info >= (3, 12):
     from typing import override
 else:  # pragma: no cover
@@ -1035,6 +1037,25 @@ class AIResponse:
                 ),
             )
             for tool_call_content_part in tool_call_content_parts
+        ]
+
+    @property
+    def code_snippets(self) -> list[str]:
+        """Get all the code snippets from the assistant message.
+
+        We filter out the code snippets that are not Python (we do assume
+        that if the language is not specified, it is Python).
+
+        Returns:
+            The code snippets.
+        """
+        code_snippets = extract_code_blocks(
+            markdown_text=self.message_received.all_text or ""
+        )
+        return [
+            code
+            for language, code in code_snippets
+            if language in {"python", "py", "python3", "py3", ""}
         ]
 
     def new_conversation_history(
