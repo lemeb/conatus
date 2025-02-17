@@ -1,5 +1,6 @@
 """Runtime for the agent."""
 
+import traceback
 from collections import OrderedDict
 from collections.abc import Iterable
 from typing import TYPE_CHECKING, cast
@@ -22,6 +23,7 @@ from conatus.utils.common_types import (
     cfg_all_types,
 )
 from conatus.utils.errors import AvailableActionNotFoundError
+from conatus.utils.logger import logger
 
 if TYPE_CHECKING:
     from pydantic.fields import FieldInfo
@@ -260,12 +262,114 @@ class Runtime(ArbitraryBaseModel):
             return True, candidate_reference
         return False, str_or_ref
 
-    def process_one_llm_response(
+    def process_json_response_params(
+        self, action_name: str, params: dict[str, JSONType]
+    ) -> tuple[
+        dict[str, JSONType | RuntimeVariable],
+        dict[str, ParamType],
+    ]:
+        """Process the parameters of a JSON response.
+
+        This function processes the parameters of a JSON response and returns
+        two dictionaries: one with the parameters that will be used to create
+        a [`RuntimeJSONInstruction`
+        ][conatus.runtime.state.RuntimeJSONInstruction], and the other with
+        the parameters that will be used to execute the action.
+
+        Args:
+            action_name: The name of the action.
+            params: The parameters of the action.
+
+        Returns:
+            (dict[str, JSONType | RuntimeVariable]): The parameters that
+                will be used to create a [`RuntimeJSONInstruction`
+                ][conatus.runtime.state.RuntimeJSONInstruction].
+            (dict[str, ParamType]): The parameters that will be used to execute
+                the action.
+        """
+        instruction_params: dict[str, JSONType | RuntimeVariable] = cast(
+            "dict[str, JSONType | RuntimeVariable]", params.copy()
+        )
+
+        action_params: dict[str, ParamType] = cast(
+            "dict[str, ParamType]", params.copy()
+        )
+
+        for param_name, param_value in params.items():
+            # Check whether the parameter is a reference to a variable.
+            # If so, we swap the reference with the variable's value.
+            if isinstance(param_value, str):
+                param_is_variable_reference, var_name = self.resolve_var_or_ref(
+                    str_or_ref=param_value,
+                    action_name=action_name,
+                    param_name=param_name,
+                )
+                if param_is_variable_reference:
+                    variable = self.state.variables[var_name]
+                    instruction_params[param_name] = variable
+                    action_params[param_name] = variable.value
+
+            elif param_value is None:
+                del instruction_params[param_name]
+
+        return instruction_params, action_params
+
+    def execute_action(
+        self, action_name: str, params: dict[str, ParamType]
+    ) -> Iterable[ParamType]:
+        """Execute an action.
+
+        This function executes an action and returns the results.
+
+        Args:
+            action_name: The name of the action.
+            params: The parameters of the action.
+
+        Returns:
+            The results of the action.
+
+        Raises:
+            AvailableActionNotFoundError: If the action is not found in the
+                available actions.
+            TypeError: If the action returns a list of results, but the function
+                does not return an iterable.
+        """
+        # TODO(lemeb): Implement the logic of returning the results to an
+        # existing variable.
+        # CTUS-49
+        try:
+            action = self.available_actions_dict[action_name]
+        except KeyError:
+            msg = f"Action {action_name} not found in available actions."
+            raise AvailableActionNotFoundError(msg) from None
+        results = action(**params)
+        returns = action._function_info.returns  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
+
+        # If we know we expect a tuple of results, we can safely assume that
+        # the action returns a list of results.
+        if isinstance(returns, list):
+            if not isinstance(results, Iterable):  # pragma: no cover
+                msg = (
+                    f"Action {action_name} should return a list of results, "
+                    f"as indicated by {returns}, but it does not, since "
+                    f"it returns {results}."
+                    "This is a bug in the action implementation."
+                    "Please report it."
+                )
+                raise TypeError(msg)
+            results_as_list = results
+        else:
+            results_as_list = [results]
+
+        return results_as_list
+
+    def process_one_json_response(
         self, action_name: str, params: dict[str, JSONType]
     ) -> list[str]:
-        """Process one LLM response.
+        """Process one JSON response coming from the LLM.
 
-        This function processes one LLM response and returns the names of the
+        This function processes one JSON response coming from the LLM,
+        executes the action, updates the state, and returns the names of the
         variables that are the results of the action.
 
         Args:
@@ -281,90 +385,126 @@ class Runtime(ArbitraryBaseModel):
             TypeError: If the action returns a list of results, but the function
                 does not return an iterable.
         """
-        is_reference_call: list[str] = []
-        # This is the dictionary used for the Python pretty-printing of the
-        # instructions.
-        params_for_instruction: dict[str, JSONType | RuntimeVariable] = cast(
-            "dict[str, JSONType | RuntimeVariable]", params.copy()
+        instruction_params, action_params = self.process_json_response_params(
+            action_name, params
         )
-        # This is the dictionary used for the actual execution of the action.
-        resolved_params: dict[str, ParamType] = cast(
-            "dict[str, ParamType]", params.copy()
-        )
-        for param_name, param_value in params.items():
-            if isinstance(param_value, str):
-                is_reference, resolved_value = self.resolve_var_or_ref(
-                    param_value, action_name, param_name
-                )
-                if is_reference:
-                    is_reference_call.append(param_name)
-                    val = self.state.variables[resolved_value].value
-                    params_for_instruction[param_name] = self.state.variables[
-                        resolved_value
-                    ]
-                    resolved_params[param_name] = val
-                else:
-                    params_for_instruction[param_name] = f'"{param_value}"'
-            elif param_value is None:
-                del params_for_instruction[param_name]
-        try:
-            action = self.available_actions_dict[action_name]
-        except KeyError:
-            msg = f"Action {action_name} not found in available actions."
-            raise AvailableActionNotFoundError(msg) from None
 
-        # TODO(lemeb): Implement the logic of returning the results to an
-        # existing variable.
-        # CTUS-49
-        results = action(**resolved_params)
-        rets = action._function_info.returns  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
-        # If we know we expect a tuple of results, we can safely assume that
-        # the action returns a list of results.
-        if isinstance(rets, list):
-            if not isinstance(results, Iterable):  # pragma: no cover
-                msg = (
-                    f"Action {action_name} should return a list of results, "
-                    f"as indicated by {rets}, but it does not, since "
-                    f"it returns {results}."
-                    "This is a bug in the action implementation."
-                    "Please report it."
-                )
-                raise TypeError(msg)
-            results_as_list = results
-        else:
-            results_as_list = [results]
-        results_for_instruction: list[tuple[str, TypeOfType]] = []
+        results = self.execute_action(action_name, action_params)
+
+        instruction_results: list[tuple[str, TypeOfType]] = []
         results_variable_names: list[str] = []
-        for result in results_as_list:
+        for result in results:
             var = self.state.add_result(result)
-            results_for_instruction.append((var.name, var.type_hint))
             results_variable_names.append(var.name)
+            instruction_results.append((var.name, var.type_hint))
+
         self.state.add_json_instruction(
-            action_name, params_for_instruction, results_for_instruction
+            action_name=action_name,
+            params=instruction_params,
+            rets=instruction_results,
         )
         return results_variable_names
 
-    def process_llm_responses(
-        self, llm_responses: list[tuple[str, dict[str, JSONType]]]
-    ) -> None:
-        """Process the LLM responses."""
-        variables_to_process: list[str] = []
-        for action_name, params in llm_responses:
-            results_variable_names = self.process_one_llm_response(
-                action_name, params
+    def process_one_code_response(self, snippet: str) -> tuple[bool, str]:
+        """Process one code response coming from the LLM.
+
+        This function processes one code response coming from the LLM,
+        executes the code, updates the state, and returns the names of the
+        variables that are the results of the code.
+
+        Args:
+            snippet: The code to execute.
+
+        Returns:
+            (bool): Whether the code successfully executed.
+            (str): The exception info if the code did not execute, or an empty
+                string otherwise.
+        """
+        variables = self.state.dump_variables()
+        variables_checkpoint = set(variables.keys())
+
+        try:
+            exec(snippet, locals=variables)  # noqa: S102
+        except Exception as e:  # noqa: BLE001
+            logger.warning("Error executing code: %s", e, exc_info=True)
+            exception_info = (
+                "The code snippet you provided raised the following error:\n"
+                f"Snippet: {snippet}\n"
+                f"Error: {e}\n"
+                f"Traceback: {traceback.format_exc()}"
             )
-            variables_to_process.extend(results_variable_names)
-        self.compatible_variables_matrix = (
-            self.compute_compatible_variables_matrix(
-                self.state.variables,
-                self.parameter_validation_model,
-                from_existing=self.compatible_variables_matrix,
+            return False, exception_info
+
+        # Update the variables in the state:
+        # - If the variable is new, we add it to the state.
+        # - If the variable is not new, we update it in the state.
+        # - We skip the update if the variable is the same as the one in the
+        #   state (as determined by `repr`)
+        for var_name, var_value in variables.items():
+            if var_name not in variables_checkpoint:
+                self.state.variables[var_name] = RuntimeVariable(
+                    name=var_name,
+                    value=var_value,
+                )
+            else:
+                self.state.variables[var_name].update(
+                    value=var_value,
+                    step=self.state.step_count,
+                    skip_if_equal=True,
+                )
+        self.state.add_python_instruction(snippet=snippet)
+        return True, ""
+
+    # TODO(lemeb): Add code example to this function.
+    # CTUS-65
+    def process_llm_response(
+        self,
+        code_snippets: list[str],
+        tool_calls: list[tuple[str, dict[str, JSONType]]],
+    ) -> tuple[bool, str]:
+        """Process the LLM response.
+
+        We expect two lists of LLM responses: one with the code snippets,
+        and one with the tool calls. We execute the code snippets first, and
+        then the tool calls.
+
+        If all the code snippets and the tool calls execute successfully,
+        we return `True` and an empty string. Otherwise, we return `False` and
+        the exception info.
+
+        Args:
+            code_snippets: The code snippets to execute.
+            tool_calls: The tool calls to execute.
+
+        Returns:
+            (bool): Whether the code snippets and the tool calls executed
+                successfully.
+            (str): The exception info if the code snippets and the tool calls
+                did not execute successfully, or an empty string otherwise.
+        """
+        for snippet in code_snippets:
+            success, exc_info = self.process_one_code_response(snippet)
+            if not success:
+                return False, exc_info
+        for action_name, params in tool_calls:
+            success, exc_info = self.process_one_json_response(
+                action_name=action_name,
+                params=params,
             )
-        )
-        self.action_availability = ActionAvailability(
-            actions_dict=self.actions_dict,
-            compatible_variables_matrix=self.compatible_variables_matrix,
-        )
+            if not success:
+                return False, exc_info
+            self.compatible_variables_matrix = (
+                self.compute_compatible_variables_matrix(
+                    variables=self.state.variables,
+                    model=self.parameter_validation_model,
+                    from_existing=self.compatible_variables_matrix,
+                )
+            )
+            self.action_availability = ActionAvailability(
+                actions_dict=self.actions_dict,
+                compatible_variables_matrix=self.compatible_variables_matrix,
+            )
+        return True, ""
 
     def __init__(
         self,
