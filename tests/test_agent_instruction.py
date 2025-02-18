@@ -3,6 +3,7 @@
 
 import os
 from collections import OrderedDict
+from typing import TYPE_CHECKING
 
 import pandas as pd
 import pytest
@@ -19,6 +20,8 @@ from conatus.runtime.state import RuntimeStateStep
 from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
 
+if TYPE_CHECKING:
+    from conatus.utils.common_types import JSONType
 os.environ["OPENAI_API_KEY"] = "fake"
 
 
@@ -425,4 +428,70 @@ def test_runtime_can_be_instantiated_with_task_config() -> None:
     runtime = Runtime(config=task_config, actions=[])
     assert runtime.config == ConsolidatedTaskConfig(
         user_provided_config=task_config
+    )
+
+
+@action
+def multiply_all_values_by_2(df: pd.DataFrame) -> pd.DataFrame:
+    """Multiply all values in the DataFrame by 2.
+
+    Args:
+        df: The DataFrame to multiply.
+
+    Returns:
+        The DataFrame with all values multiplied by 2.
+    """
+    return df * 2
+
+
+@action
+def two_as_string_or_int(*, i_want_string: bool = True) -> str | int:
+    """Return 2 as a string or an int.
+
+    Args:
+        i_want_string: Whether to return "2" if i_want_string else 2
+
+    Returns:
+        "2" if i_want_string else 2
+    """
+    return "2" if i_want_string else 2
+
+
+def test_runtime_code_is_correct_even_with_failed_instructions() -> None:
+    runtime: Runtime = Runtime(
+        actions=[multiply_all_values_by_2, two_as_string_or_int],
+        config=ConsolidatedTaskConfig(TaskConfig()),
+        expected_input_types=OrderedDict({"df": pd.DataFrame}),
+        starting_variables={"df": pd.DataFrame({"a": [1, 2, 3]})},
+    )
+    raw_llm_instruction: dict[str, dict[str, JSONType]] = {
+        "multiply_all_values_by_2": {"df": "<<var:df>>"},
+        "two_as_string_or_int": {"i_want_string": True},
+    }
+    runtime.state.step_count += 1
+    for action_name, arguments in raw_llm_instruction.items():
+        success = runtime.run_json_instruction(action_name, arguments)
+        assert success
+    runtime.state.step_count += 1
+    success = runtime.run_code_instruction("assert False")
+    assert not success
+
+    assert runtime.state.code() == (
+        "from pandas.core.frame import DataFrame\n"
+        "# Step 0\n"
+        "df: DataFrame = import_variable('df')\n"
+        "# Step 1\n"
+        "dataframe_0: DataFrame = multiply_all_values_by_2(df=df)\n"
+        "str_0: str = two_as_string_or_int(i_want_string=True)"
+    )
+    assert runtime.state.code(include_failed=True) == (
+        "from pandas.core.frame import DataFrame\n"
+        "# Step 0\n"
+        "df: DataFrame = import_variable('df')\n"
+        "# Step 1\n"
+        "dataframe_0: DataFrame = multiply_all_values_by_2(df=df)\n"
+        "str_0: str = two_as_string_or_int(i_want_string=True)\n"
+        "# Step 2\n"
+        "# Failed to execute:\n"
+        "# assert False"
     )

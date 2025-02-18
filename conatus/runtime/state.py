@@ -68,11 +68,17 @@ class RuntimeStateStep:
     step_number: int
     """The step number."""
 
-    def code(self) -> str:
+    def code(self, *, include_failed: bool = False) -> str | None:
         """Get the code of the instructions.
 
+        Args:
+            include_failed: Whether to include the code of failed instructions.
+
         Returns:
-            str: The code of the instructions.
+            The code of the instructions. If there are no instructions, or if
+            there are no instructions that have been executed, or if
+            `include_failed` is `False` and there are failed instructions,
+            return `None`.
         """
         if self.step_number == 0:
             append = (
@@ -82,9 +88,21 @@ class RuntimeStateStep:
             )
         else:
             append = f"# Step {self.step_number}\n"
-        return append + "\n".join(
-            instruction.code() for instruction in self.instructions
-        )
+
+        instructions_code_lines: list[str] = []
+        for instruction in self.instructions:
+            if instruction.execution_successful:
+                instructions_code_lines.append(instruction.code())
+            elif include_failed:
+                instructions_code_lines.append("# Failed to execute:")
+                instructions_code_lines.extend(
+                    f"# {line_of_code}"
+                    for line_of_code in instruction.code().split("\n")
+                )
+
+        if instructions_code_lines or self.step_number == 0:
+            return append + "\n".join(instructions_code_lines)
+        return None
 
     def import_statements(self) -> list[tuple[str, str]]:
         """Get the import statements for the instructions.
@@ -204,17 +222,23 @@ class RuntimeState:
             for module, names in all_imports.items()
         )
 
-    def code(self) -> str:
+    def code(self, *, include_failed: bool = False) -> str:
         """Print the steps as a Python call.
+
+        Args:
+            include_failed: Whether to include the code of failed instructions.
 
         Returns:
             str: The steps as a Python call.
         """
         imports_code = self.import_statements_as_code()
         imports_code_str = imports_code + "\n" if imports_code else ""
-        return imports_code_str + "\n".join(
-            step.code() for step in self.steps.values()
-        )
+        lines_of_code: list[str] = []
+        for step in self.steps.values():
+            code = step.code(include_failed=include_failed)
+            if code is not None:
+                lines_of_code.append(code)
+        return imports_code_str + "\n".join(lines_of_code)
 
     @staticmethod
     def update_vars_fallback_counter(
