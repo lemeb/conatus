@@ -520,3 +520,70 @@ def test_runtime_code_is_correct_even_with_failed_instructions() -> None:
         "# Failed to execute:\n"
         "# assert False"
     )
+
+
+def test_runtime_state_add_json_instruction_eq_add_instruction() -> None:
+    runtime = Runtime(actions=[], config=TaskConfig())
+    runtime.state.add_instruction(
+        RuntimeJSONInstruction(
+            action_name="simple_callable", arguments={}, returns=[]
+        )
+    )
+    runtime.state.add_json_instruction(
+        action_name="simple_callable", arguments={}, returns=[]
+    )
+    assert (
+        runtime.state.steps[0].instructions[0]
+        == runtime.state.steps[0].instructions[1]
+    )
+
+
+def test_runtime_state_add_python_instruction_eq_add_instruction() -> None:
+    runtime = Runtime(actions=[], config=TaskConfig())
+    runtime.state.add_instruction(RuntimePythonInstruction("print('hello')"))
+    runtime.state.add_python_instruction("print('hello')")
+    assert (
+        runtime.state.steps[0].instructions[0]
+        == runtime.state.steps[0].instructions[1]
+    )
+
+
+@action
+def echo(text: str) -> str:
+    """Echo the text.
+
+    Args:
+        text: The text to echo.
+
+    Returns:
+        The text.
+    """
+    return text
+
+
+def test_runtime_wrong_var_or_ref_in_json_instruction() -> None:
+    runtime = Runtime(actions=[echo], config=TaskConfig())
+    instruction = RuntimeJSONInstruction(
+        action_name="echo",
+        arguments={"text": "<<var:df>>"},
+        returns=[],
+    )
+    runtime.state.step_count += 1
+    runtime.state.add_instruction(instruction)
+    success = runtime.run_json_instruction("echo", {"text": "<<var:df>>"})
+    assert success
+
+    new_var = (
+        "str_0",
+        RuntimeVariable(
+            name="str_0",
+            type_hint=str,
+            value="<<var:df>>",
+            imported=False,
+            initial_step=1,
+        ),
+    )
+    assert runtime.state.variables == OrderedDict([new_var])
+    assert runtime.state.variables["str_0"].value_repr_history == [
+        (1, "'<<var:df>>'")
+    ]
