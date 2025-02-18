@@ -19,6 +19,7 @@ from conatus.runtime.runtime import Runtime
 from conatus.runtime.state import RuntimeStateStep
 from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
+from conatus.utils.errors import AvailableActionNotFoundError
 
 if TYPE_CHECKING:
     from conatus.utils.common_types import JSONType
@@ -549,16 +550,17 @@ def test_runtime_state_add_python_instruction_eq_add_instruction() -> None:
 
 
 @action
-def echo(text: str) -> str:
+def echo(text: str) -> tuple[bool, str]:
     """Echo the text.
 
     Args:
         text: The text to echo.
 
     Returns:
-        The text.
+        (bool): Whether the text was echoed.
+        (str): The text.
     """
-    return text
+    return True, text
 
 
 def test_runtime_wrong_var_or_ref_in_json_instruction() -> None:
@@ -573,7 +575,7 @@ def test_runtime_wrong_var_or_ref_in_json_instruction() -> None:
     success = runtime.run_json_instruction("echo", {"text": "<<var:df>>"})
     assert success
 
-    new_var = (
+    str_var = (
         "str_0",
         RuntimeVariable(
             name="str_0",
@@ -583,7 +585,197 @@ def test_runtime_wrong_var_or_ref_in_json_instruction() -> None:
             initial_step=1,
         ),
     )
-    assert runtime.state.variables == OrderedDict([new_var])
+    bool_var = (
+        "bool_0",
+        RuntimeVariable(
+            name="bool_0",
+            type_hint=bool,
+            value=True,
+            imported=False,
+            initial_step=1,
+        ),
+    )
+    assert runtime.state.variables == OrderedDict([bool_var, str_var])
     assert runtime.state.variables["str_0"].value_repr_history == [
         (1, "'<<var:df>>'")
     ]
+    assert runtime.state.variables["bool_0"].value_repr_history == [(1, "True")]
+
+
+@action
+def assert_false() -> None:
+    """Assert False.
+
+    Raises:
+        AssertionError: Always.
+    """
+    raise AssertionError
+
+
+def test_runtime_json_instruction_with_assert_false() -> None:
+    runtime = Runtime(actions=[assert_false], config=TaskConfig())
+    instruction = RuntimeJSONInstruction(
+        action_name="assert_false",
+        arguments={},
+        returns=[],
+    )
+    runtime.state.step_count += 1
+    runtime.state.add_instruction(instruction)
+    success = runtime.run_json_instruction("assert_false", {})
+    assert not success
+
+
+@action
+def echo_with_df(df: pd.DataFrame) -> str:
+    """Echo the DataFrame.
+
+    Args:
+        df: The DataFrame to echo.
+
+    Returns:
+        The DataFrame.
+    """
+    return repr(df)
+
+
+def test_runtime_process_json_response_arguments() -> None:
+    df = pd.DataFrame({"a": [1, 2, 3]})
+    runtime = Runtime(
+        actions=[echo_with_df],
+        starting_variables={"df": df},
+        config=TaskConfig(),
+    )
+    instruction_arguments, action_arguments = (
+        runtime.process_json_response_arguments(
+            "echo_with_df",
+            {"df": "<<var:df>>"},
+        )
+    )
+    assert instruction_arguments == {
+        "df": RuntimeVariable("df", df, imported=True)
+    }
+    assert action_arguments == {"df": df}
+
+
+@action
+def echo_with_none_args(text_or_none: str | None, text: str = "hola") -> str:
+    """Echo the text.
+
+    Args:
+        text: The text to echo.
+
+    Returns:
+        The text.
+    """
+    return f"{text} {text_or_none}"
+
+
+def test_runtime_process_json_response_arguments_with_none_args() -> None:
+    # By default, the LLM will pass an argument for every parameter, and so
+    # 'None' is supposed to be a flag that the parameter has no value.
+    # So we make the difference based on the signature of the function.
+    runtime = Runtime(
+        actions=[echo_with_none_args],
+        config=TaskConfig(),
+    )
+    instruction_arguments, action_arguments = (
+        runtime.process_json_response_arguments(
+            "echo_with_none_args",
+            {"text": None, "text_or_none": None},
+        )
+    )
+    assert instruction_arguments == {
+        "text_or_none": None,
+    }
+    assert action_arguments == {
+        "text_or_none": None,
+    }
+
+
+def test_runtime_execute_action_with_wrong_name_parameter() -> None:
+    runtime = Runtime(actions=[], config=TaskConfig())
+    with pytest.raises(
+        AvailableActionNotFoundError,
+        match="Action echo_with_none_args not found in available actions",
+    ):
+        _ = runtime.execute_action(
+            "echo_with_none_args",
+            {"text": None, "text_or_none": None},
+        )
+
+
+def test_runtime_execute_python_code_defining_a_new_variable() -> None:
+    runtime = Runtime(actions=[], config=TaskConfig())
+    success = runtime.run_code_instruction("new_var = 10")
+    assert success
+    assert runtime.state.variables == OrderedDict(
+        [
+            (
+                "new_var",
+                RuntimeVariable("new_var", 10, imported=False, initial_step=0),
+            )
+        ]
+    )
+
+
+def test_runtime_execute_python_code_defining_updating_variable() -> None:
+    runtime = Runtime(actions=[], config=TaskConfig())
+    success = runtime.run_code_instruction("new_var = 10")
+    var = RuntimeVariable("new_var", 10, imported=False, initial_step=0)
+    assert success
+    assert runtime.state.variables == OrderedDict({var.name: var})
+    assert var.value_repr_history == [(0, "10")]
+
+    runtime.state.step_count += 1
+    success = runtime.run_code_instruction("new_var = 20")
+    assert success
+    success = var.update(20, step=runtime.state.step_count)
+    assert success
+    assert runtime.state.variables == OrderedDict({var.name: var})
+    assert var.value_repr_history == [(0, "10"), (1, "20")]
+
+
+def test_runtime_run() -> None:
+    runtime = Runtime(actions=[echo, assert_false], config=TaskConfig())
+    runtime.state.step_count += 1
+    success = runtime.run(
+        code_snippets=["new_var = str(10)"],
+        tool_calls=[
+            (
+                "echo",
+                {"text": "<<var:new_var>>"},
+            ),
+            (
+                "assert_false",
+                {},
+            ),
+        ],
+    )
+    assert not success
+    assert runtime.state.variables == OrderedDict(
+        [
+            (
+                "new_var",
+                RuntimeVariable(
+                    "new_var", "10", imported=False, initial_step=1
+                ),
+            ),
+            (
+                "bool_0",
+                RuntimeVariable(
+                    "bool_0", value=True, imported=False, initial_step=1
+                ),
+            ),
+            (
+                "str_0",
+                RuntimeVariable("str_0", "10", imported=False, initial_step=1),
+            ),
+        ]
+    )
+    assert runtime.compatible_variables_matrix == {
+        "echo$text": {"new_var", "str_0"}
+    }
+    assert runtime.action_availability.always == ["echo", "assert_false"]
+    assert runtime.action_availability.sometimes == []
+    assert runtime.action_availability.now == ["echo", "assert_false"]
+    assert runtime.action_availability.not_now == []
