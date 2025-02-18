@@ -401,6 +401,7 @@ class RuntimeState:
                     value=cast("ParamType", var),
                     imported=True,
                     max_var_repr_len=max_var_repr_len,
+                    initial_step=0,
                     **optional_type_hint,
                 )
             else:
@@ -474,6 +475,7 @@ class RuntimeState:
                     value=var,
                     imported=True,
                     max_var_repr_len=max_var_repr_len,
+                    initial_step=0,
                     **optional_type_hint,
                 )
             else:
@@ -803,6 +805,7 @@ class RuntimeState:
             name=var_name,
             value=result,
             imported=False,
+            initial_step=self.step_count,
         )
         return self.variables[var_name]
 

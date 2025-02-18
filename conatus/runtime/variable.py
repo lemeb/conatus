@@ -152,6 +152,7 @@ class RuntimeVariable(ArbitraryBaseModel):
         value: ParamType,
         type_hint: TypeOfType | None = None,
         *,
+        initial_step: int = 0,
         imported: bool = False,
         max_var_repr_len: int | None = None,
     ) -> None:
@@ -161,7 +162,9 @@ class RuntimeVariable(ArbitraryBaseModel):
             "type_hint": type_hint or type(value),
             "value": value,
             "imported": imported,
-            "value_repr_history": [(0, llm_repr(value, max_var_repr_len))],
+            "value_repr_history": [
+                (initial_step, llm_repr(value, max_var_repr_len))
+            ],
         }
         super().__init__(**data)
 

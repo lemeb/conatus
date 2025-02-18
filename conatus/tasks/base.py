@@ -869,6 +869,7 @@ class BaseTask(ABC, Generic[R, Ps]):
                     type_hint=self.inputs[k],
                     imported=True,
                     max_var_repr_len=self.config.max_var_repr_len,
+                    initial_step=0,
                 )
                 for k, v in dict_of_param_type.items()
             }
@@ -961,6 +962,7 @@ class BaseTask(ABC, Generic[R, Ps]):
                     type_hint=self.inputs[k],
                     imported=True,
                     max_var_repr_len=self.config.max_var_repr_len,
+                    initial_step=0,
                 )
                 for k, v in dict_of_param_type.items()
             }

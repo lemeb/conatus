@@ -497,6 +497,7 @@ class Runtime(ArbitraryBaseModel):
                 self.state.variables[var_name] = RuntimeVariable(
                     name=var_name,
                     value=var_value,
+                    initial_step=self.state.step_count,
                 )
                 modified_variables.append(var_name)
             else:
