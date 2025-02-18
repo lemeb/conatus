@@ -9,7 +9,8 @@ from contextlib import (
     redirect_stdout,
 )
 from io import StringIO
-from typing import TYPE_CHECKING, cast
+from types import NoneType
+from typing import TYPE_CHECKING, cast, get_args
 
 from pydantic import (
     BaseModel,
@@ -273,6 +274,22 @@ class Runtime(ArbitraryBaseModel):
             return True, candidate_reference
         return False, str_or_ref
 
+    def _parameter_accepts_none_value(
+        self, action_name: str, param_name: str
+    ) -> bool:
+        """Check if the parameter accepts a None value.
+
+        Args:
+            action_name: The name of the action.
+            param_name: The name of the parameter.
+
+        Returns:
+            Whether the parameter accepts a None value.
+        """
+        function_info = self.actions_dict[action_name].function_info
+        param = function_info.parameters.get(param_name, None)
+        return (param is not None) and (NoneType in get_args(param.type_hint))
+
     def process_json_response_arguments(
         self, action_name: str, arguments: dict[str, JSONType]
     ) -> tuple[
@@ -320,8 +337,14 @@ class Runtime(ArbitraryBaseModel):
                     instruction_arguments[param_name] = variable
                     action_arguments[param_name] = variable.value
 
-            elif argument_value is None:
+            elif (
+                argument_value is None
+                and not self._parameter_accepts_none_value(
+                    action_name, param_name
+                )
+            ):
                 del instruction_arguments[param_name]
+                del action_arguments[param_name]
 
         return instruction_arguments, action_arguments
 
