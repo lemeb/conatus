@@ -511,6 +511,24 @@ class Runtime(ArbitraryBaseModel):
         instruction.modified_variables = modified_variables
         return execution_successful
 
+    def update_action_availability_and_compatibility_matrix(self) -> None:
+        """Update the action availability and the compatibility matrix.
+
+        This function updates the action availability and the compatibility
+        matrix based on the current state of the variables and the actions.
+        """
+        self.compatible_variables_matrix = (
+            self.compute_compatible_variables_matrix(
+                variables=self.state.variables,
+                model=self.parameter_validation_model,
+                from_existing=self.compatible_variables_matrix,
+            )
+        )
+        self.action_availability = ActionAvailability(
+            actions_dict=self.actions_dict,
+            compatible_variables_matrix=self.compatible_variables_matrix,
+        )
+
     # TODO(lemeb): Add code example to this function.
     # CTUS-65
     def run(
@@ -547,17 +565,7 @@ class Runtime(ArbitraryBaseModel):
             )
             if not success:
                 return False
-            self.compatible_variables_matrix = (
-                self.compute_compatible_variables_matrix(
-                    variables=self.state.variables,
-                    model=self.parameter_validation_model,
-                    from_existing=self.compatible_variables_matrix,
-                )
-            )
-            self.action_availability = ActionAvailability(
-                actions_dict=self.actions_dict,
-                compatible_variables_matrix=self.compatible_variables_matrix,
-            )
+            self.update_action_availability_and_compatibility_matrix()
         return True
 
     def __init__(
