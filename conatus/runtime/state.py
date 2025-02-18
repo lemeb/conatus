@@ -818,6 +818,7 @@ class RuntimeState:
         stdout_output: str | None = None,
         stderr_output: str | None = None,
         modified_variables: list[str] | None = None,
+        execution_successful: bool = False,
     ) -> None:
         """Add a JSON instruction to the state.
 
@@ -843,6 +844,7 @@ class RuntimeState:
             stdout_output: The output of the action to stdout, if any.
             stderr_output: The output of the action to stderr, if any.
             modified_variables: The variables that were modified by the action.
+            execution_successful: Whether the action was executed successfully.
         """
         self.add_instruction(
             RuntimeJSONInstruction(
@@ -852,10 +854,19 @@ class RuntimeState:
                 stdout_output=stdout_output,
                 stderr_output=stderr_output,
                 modified_variables=modified_variables or [],
+                execution_successful=execution_successful,
             )
         )
 
-    def add_python_instruction(self, snippet: str) -> None:
+    def add_python_instruction(
+        self,
+        snippet: str,
+        *,
+        stdout_output: str | None = None,
+        stderr_output: str | None = None,
+        modified_variables: list[str] | None = None,
+        execution_successful: bool = False,
+    ) -> None:
         """Add a Python instruction to the state.
 
         !!! warning "This method does not modify the step number."
@@ -867,8 +878,20 @@ class RuntimeState:
 
         Args:
             snippet: The snippet, as passed by the AI model.
+            stdout_output: The output of the action to stdout, if any.
+            stderr_output: The output of the action to stderr, if any.
+            modified_variables: The variables that were modified by the action.
+            execution_successful: Whether the action was executed successfully.
         """
-        self.add_instruction(RuntimePythonInstruction(snippet))
+        self.add_instruction(
+            RuntimePythonInstruction(
+                snippet,
+                stdout_output=stdout_output,
+                stderr_output=stderr_output,
+                modified_variables=modified_variables or [],
+                execution_successful=execution_successful,
+            )
+        )
 
     def add_instruction(
         self, instruction: RuntimeJSONInstruction | RuntimePythonInstruction
