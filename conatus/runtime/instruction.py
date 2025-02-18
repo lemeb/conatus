@@ -79,7 +79,7 @@ class RuntimeJSONInstruction(RuntimeInstruction):
     instruction = RuntimeJSONInstruction(
         action_name="search_google",
         arguments={"query": "What happens if you eat soap?"},
-        results=[("result", str)],
+        returns=[("result", str)],
     )
     assert instruction.code() == (
         "result: str = search_google(query='What happens if you eat soap?')"
@@ -97,8 +97,8 @@ class RuntimeJSONInstruction(RuntimeInstruction):
     or a [`RuntimeVariable`][conatus.runtime.state.RuntimeVariable].
     """
 
-    results: list[tuple[str, TypeOfType]]
-    """The results of the action, in the format (name, type_hint)."""
+    returns: list[tuple[str, TypeOfType]]
+    """The return variables of the action, in the format (name, type_hint)."""
 
     stdout_output: str | None = None
     """The output of the code snippet to stdout, if any."""
@@ -121,23 +121,23 @@ class RuntimeJSONInstruction(RuntimeInstruction):
         """
         results_part: str
         type_hint_str: str
-        if not self.results:
+        if not self.returns:
             results_part = "_"
-        elif len(self.results) == 1:
+        elif len(self.returns) == 1:
             type_hint_str = process_typehint(
-                self.results[0][1], return_type="str", allow_qualnames=False
+                self.returns[0][1], return_type="str", allow_qualnames=False
             )
-            results_part = f"{self.results[0][0]}: {type_hint_str}"
+            results_part = f"{self.returns[0][0]}: {type_hint_str}"
         else:
             results_part = ""
-            for name, type_hint in self.results:
+            for name, type_hint in self.returns:
                 type_hint_str = process_typehint(
                     type_hint, return_type="str", allow_qualnames=False
                 )
                 results_part += f"{name}: {type_hint_str}\n"
             results_part = results_part.rstrip("\n")
             results_part += "\n"
-            results_part += ", ".join(f"{name}" for name, _ in self.results)
+            results_part += ", ".join(f"{name}" for name, _ in self.returns)
 
         def argument_to_str(argument: JSONType | RuntimeVariable) -> str:
             if isinstance(argument, RuntimeVariable):
@@ -162,7 +162,7 @@ class RuntimeJSONInstruction(RuntimeInstruction):
             list[tuple[str, str]]: The import statements for the instruction.
         """
         all_types: set[type] = set()
-        for _, type_hint in self.results:
+        for _, type_hint in self.returns:
             type_hint_set: set[type | str] = process_typehint(
                 type_hint, return_type="set"
             )

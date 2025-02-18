@@ -35,7 +35,7 @@ def test_agent_instruction_python_call() -> None:
             "arg0": "1",
             "arg1": '"hello"',
         },
-        results=[
+        returns=[
             ("result0", int),
             ("result1", pd.DataFrame),
         ],
@@ -55,7 +55,7 @@ def test_agent_step_python_call() -> None:
             "arg0": "1",
             "arg1": '"hello"',
         },
-        results=[
+        returns=[
             ("result10", int),
             ("result11", pd.DataFrame),
         ],
@@ -66,7 +66,7 @@ def test_agent_step_python_call() -> None:
             "arg0": "1",
             "arg1": "var_name",
         },
-        results=[
+        returns=[
             ("result20", int),
             ("result21", pd.DataFrame),
         ],
@@ -123,11 +123,11 @@ def test_agent_add_json_instruction(simplest_agent: Agent) -> None:
     agent.last_run.increment_step()
     agent.state.add_json_instruction(
         action_name="simple_callable",
-        params={
+        arguments={
             "arg0": "10",
             "arg1": '"hello"',
         },
-        rets=[
+        returns=[
             ("result0", int),
             ("result1", str),
         ],
@@ -150,11 +150,11 @@ def test_agent_add_json_instruction_with_bool_args_and_print_as_python_call(
     agent.last_run.increment_step()
     agent.state.add_json_instruction(
         action_name="another_callable_with_bool_args",
-        params={
+        arguments={
             "arg0": True,
             "arg1": False,
         },
-        rets=[
+        returns=[
             ("result0", int),
             ("result1", str),
         ],
@@ -202,25 +202,25 @@ def test_agent_add_json_instruction_and_get_last_step(
     agent.last_run.increment_step()
     agent.state.add_json_instruction(
         action_name="simple_callable",
-        params={"arg0": "10", "arg1": '"hello"'},
-        rets=[("result0", int), ("result1", str)],
+        arguments={"arg0": "10", "arg1": '"hello"'},
+        returns=[("result0", int), ("result1", str)],
     )
     agent.state.add_json_instruction(
         action_name="more_complex_callable",
-        params={"my_arg": "1000", "my_other_arg": '"hello!!"'},
-        rets=[("int_0", int), ("str_1", str)],
+        arguments={"my_arg": "1000", "my_other_arg": '"hello!!"'},
+        returns=[("int_0", int), ("str_1", str)],
     )
     assert agent.state.last_step == RuntimeStateStep(
         instructions=[
             RuntimeJSONInstruction(
                 action_name="simple_callable",
                 arguments={"arg0": "10", "arg1": '"hello"'},
-                results=[("result0", int), ("result1", str)],
+                returns=[("result0", int), ("result1", str)],
             ),
             RuntimeJSONInstruction(
                 action_name="more_complex_callable",
                 arguments={"my_arg": "1000", "my_other_arg": '"hello!!"'},
-                results=[("int_0", int), ("str_1", str)],
+                returns=[("int_0", int), ("str_1", str)],
             ),
         ],
         step_number=1,
@@ -268,7 +268,7 @@ def test_agent_add_generic_instruction() -> None:
     json_instruction = RuntimeJSONInstruction(
         action_name="simple_callable",
         arguments={"arg0": "10", "arg1": '"hello"'},
-        results=[("result0", int), ("result1", str)],
+        returns=[("result0", int), ("result1", str)],
     )
     agent.state.add_instruction(json_instruction)
     python_instruction = RuntimePythonInstruction("print('hello')")
@@ -303,13 +303,13 @@ def test_agent_add_instruction_with_imports() -> None:
     json_instruction = RuntimeJSONInstruction(
         action_name="simple_callable",
         arguments={"arg0": "10", "arg1": '"hello"'},
-        results=[("result0", int), ("result1", str)],
+        returns=[("result0", int), ("result1", str)],
     )
     agent.state.add_instruction(json_instruction)
     json_instruction2 = RuntimeJSONInstruction(
         action_name="simple_callable_one_result",
         arguments={"arg0": "10", "arg1": '"hello"'},
-        results=[("result2", pd.DataFrame)],
+        returns=[("result2", pd.DataFrame)],
     )
     agent.state.add_instruction(json_instruction2)
     python_instruction = RuntimePythonInstruction("print('hello')")
@@ -351,7 +351,7 @@ def test_agent_add_instruction_with_variables_passed_at_runtime() -> None:
     json_instruction = RuntimeJSONInstruction(
         action_name="simple_callable",
         arguments={"arg0": "10", "arg1": '"hello"'},
-        results=[("result0", int), ("result1", str)],
+        returns=[("result0", int), ("result1", str)],
     )
     agent.state.add_instruction(json_instruction)
     python_instruction = RuntimePythonInstruction("print('hello')")
@@ -377,7 +377,7 @@ def test_agent_add_instruction_with_variables_passed_at_runtime() -> None:
 
 def test_json_instruction_no_args_no_returns_code() -> None:
     json_instruction = RuntimeJSONInstruction(
-        action_name="new_callable", arguments={}, results=[]
+        action_name="new_callable", arguments={}, returns=[]
     )
     assert json_instruction.code() == "_ = new_callable()"
 
@@ -386,7 +386,7 @@ def test_json_instruction_with_runtimevariable_arg() -> None:
     json_instruction = RuntimeJSONInstruction(
         action_name="new_callable",
         arguments={"arg0": RuntimeVariable("variable0", 10)},
-        results=[],
+        returns=[],
     )
     assert json_instruction.code() == "_ = new_callable(arg0=variable0)"
 
@@ -395,7 +395,7 @@ def test_json_instruction_import_statement() -> None:
     json_instruction = RuntimeJSONInstruction(
         action_name="new_callable",
         arguments={"arg0": RuntimeVariable("variable0", 10)},
-        results=[("new_var", pd.DataFrame)],
+        returns=[("new_var", pd.DataFrame)],
     )
     assert json_instruction.import_statements() == [
         ("pandas.core.frame", "DataFrame"),
@@ -406,7 +406,7 @@ def test_json_instruction_import_statement_builtin() -> None:
     json_instruction = RuntimeJSONInstruction(
         action_name="new_callable",
         arguments={"arg0": RuntimeVariable("variable0", 10)},
-        results=[("new_var", int)],
+        returns=[("new_var", int)],
     )
     assert json_instruction.import_statements() == []
 
@@ -415,7 +415,7 @@ def test_json_instruction_with_forwardref_import_statement() -> None:
     json_instruction = RuntimeJSONInstruction(
         action_name="new_callable",
         arguments={"arg0": RuntimeVariable("variable0", 10)},
-        results=[("new_var", "type_forward_ref")],
+        returns=[("new_var", "type_forward_ref")],
     )
     assert json_instruction.import_statements() == []
 

@@ -261,7 +261,7 @@ class RuntimeState:
         """Get the variable type string based on the input variable and kind.
 
         Args:
-            var: The input type or parameter.
+            var: The input type or the actual argument.
             kind_of_in_outputs: The kind of input/output.
 
         Returns:
@@ -312,7 +312,7 @@ class RuntimeState:
         """Process a list of inputs or outputs.
 
         Args:
-            in_or_outputs: A list of types or parameters.
+            in_or_outputs: A list of types or actual arguments.
             kind_of_in_outputs: The kind of inputs/outputs.
             max_var_repr_len: Maximum length for a variable's repr.
             expected_input_types: The expected input types, as a list of
@@ -400,7 +400,7 @@ class RuntimeState:
         """Process a dictionary of inputs or outputs.
 
         Args:
-            inputs: A dictionary of types or parameters.
+            inputs: A dictionary of types or actual arguments.
             kind_of_in_outputs: The kind of inputs/outputs.
             max_var_repr_len: Maximum length for a variable's repr.
             expected_input_types: The expected input types, as a dictionary of
@@ -476,7 +476,7 @@ class RuntimeState:
         """Process a singleton input by wrapping it in a list.
 
         Args:
-            in_or_output: A single type or parameter.
+            in_or_output: A single type or actual argument.
             kind_of_in_outputs: The kind of input/output.
             max_var_repr_len: Maximum length for a variable's repr.
             expected_input_types: The expected input types, as a dictionary of
@@ -644,8 +644,8 @@ class RuntimeState:
                     expected_input_types=expected_input_types,
                 )
 
-            # If the starting variables are a single type or parameter, we
-            # wrap it in a list and call the list case.
+            # If the starting variables are a single type or a single value,
+            # we wrap it in a list and call the list case.
             case _:
                 return RuntimeState._process_singleton(
                     in_or_output=in_or_outputs,
@@ -672,7 +672,7 @@ class RuntimeState:
             RuntimeJSONInstruction(
                 action_name="import_variable",
                 arguments={"_": variable.name},
-                results=[(variable.name, variable.type_hint)],
+                returns=[(variable.name, variable.type_hint)],
                 stdout_output=None,
                 stderr_output=None,
                 modified_variables=[variable.name],
@@ -784,8 +784,8 @@ class RuntimeState:
     def add_json_instruction(
         self,
         action_name: str,
-        params: dict[str, JSONType | RuntimeVariable],
-        rets: list[tuple[str, TypeOfType]],
+        arguments: dict[str, JSONType | RuntimeVariable],
+        returns: list[tuple[str, TypeOfType]],
         *,
         stdout_output: str | None = None,
         stderr_output: str | None = None,
@@ -802,13 +802,16 @@ class RuntimeState:
 
         Args:
             action_name: The name of the action to execute.
-            params: The paramters to pass to the action, as represented in
+            arguments: The arguments to pass to the action, as represented in
                 the JSON passed by the AI model. If the AI model passes a
                 variable, you should ensure that it is passed as a
                 [`RuntimeVariable`][conatus.runtime.state.RuntimeVariable].
-            rets: The return variables of the action, as a list of tuples. The
-                first element of the tuple is the name of the return variable,
-                and the second element is the type hint of the return variable.
+            returns: The return variables of the action, as a list of tuples.
+                The first element of the tuple is the name of the return
+                variable, and the second element is the type hint of the
+                return variable. Note that we're not passing the actual
+                return values, but the names of the variables that will hold
+                the return values.
             stdout_output: The output of the action to stdout, if any.
             stderr_output: The output of the action to stderr, if any.
             modified_variables: The variables that were modified by the action.
@@ -816,8 +819,8 @@ class RuntimeState:
         self.add_instruction(
             RuntimeJSONInstruction(
                 action_name=action_name,
-                arguments=params,
-                results=rets,
+                arguments=arguments,
+                returns=returns,
                 stdout_output=stdout_output,
                 stderr_output=stderr_output,
                 modified_variables=modified_variables or [],

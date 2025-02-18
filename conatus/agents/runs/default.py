@@ -150,9 +150,9 @@ class AgentRun(BaseGenericAgentRun[Runtime]):
             # CTUS-62
             if (
                 isinstance(instruction, RuntimeJSONInstruction)
-                and len(instruction.results) > 0
+                and len(instruction.returns) > 0
             ):
-                results_names = [r[0] for r in instruction.results]
+                results_names = [r[0] for r in instruction.returns]
                 results_values = {
                     k: self.runtime.state.variables[k].value
                     for k in results_names

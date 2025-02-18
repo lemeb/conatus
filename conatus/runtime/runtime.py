@@ -241,14 +241,15 @@ class Runtime(ArbitraryBaseModel):
         with the parameter of the action.
 
         Args:
-            str_or_ref: The string or reference to resolve.
-            action_name: The name of the action
+            str_or_ref: The argument to resolve, which is either a string or a
+                reference to a variable.
+            action_name: The name of the action.
             param_name: The name of the parameter.
 
         Returns:
-            (bool): Whether the string is a reference.
-            (str): The name of the variable if it is a reference, or the string
-                itself if it is not.
+            (bool): Whether the argument is a reference to a variable.
+            (str): The name of the variable if it is a reference, or the
+                argument itself if it is not.
         """
         var_ref_split = str_or_ref.split("<<var:")
         compatible_vars_for_this_param = self.compatible_variables_matrix[
@@ -262,60 +263,60 @@ class Runtime(ArbitraryBaseModel):
             return True, candidate_reference
         return False, str_or_ref
 
-    def process_json_response_params(
-        self, action_name: str, params: dict[str, JSONType]
+    def process_json_response_arguments(
+        self, action_name: str, arguments: dict[str, JSONType]
     ) -> tuple[
         dict[str, JSONType | RuntimeVariable],
         dict[str, ParamType],
     ]:
-        """Process the parameters of a JSON response.
+        """Process the arguments of a JSON response.
 
-        This function processes the parameters of a JSON response and returns
-        two dictionaries: one with the parameters that will be used to create
+        This function processes the arguments of a JSON response and returns
+        two dictionaries: one with the arguments that will be used to create
         a [`RuntimeJSONInstruction`
         ][conatus.runtime.instruction.RuntimeJSONInstruction], and the other
-        with the parameters that will be used to execute the action.
+        with the arguments that will be used to execute the action.
 
         Args:
             action_name: The name of the action.
-            params: The parameters of the action.
+            arguments: The arguments of the action.
 
         Returns:
-            (dict[str, JSONType | RuntimeVariable]): The parameters that
+            (dict[str, JSONType | RuntimeVariable]): The arguments that
                 will be used to create a [`RuntimeJSONInstruction`
                 ][conatus.runtime.instruction.RuntimeJSONInstruction].
-            (dict[str, ParamType]): The parameters that will be used to execute
+            (dict[str, ParamType]): The arguments that will be used to execute
                 the action.
         """
-        instruction_params: dict[str, JSONType | RuntimeVariable] = cast(
-            "dict[str, JSONType | RuntimeVariable]", params.copy()
+        instruction_arguments: dict[str, JSONType | RuntimeVariable] = cast(
+            "dict[str, JSONType | RuntimeVariable]", arguments.copy()
         )
 
-        action_params: dict[str, ParamType] = cast(
-            "dict[str, ParamType]", params.copy()
+        action_arguments: dict[str, ParamType] = cast(
+            "dict[str, ParamType]", arguments.copy()
         )
 
-        for param_name, param_value in params.items():
-            # Check whether the parameter is a reference to a variable.
+        for param_name, argument_value in arguments.items():
+            # Check whether the argument is a reference to a variable.
             # If so, we swap the reference with the variable's value.
-            if isinstance(param_value, str):
-                param_is_variable_reference, var_name = self.resolve_var_or_ref(
-                    str_or_ref=param_value,
+            if isinstance(argument_value, str):
+                argument_is_var_reference, var_name = self.resolve_var_or_ref(
+                    str_or_ref=argument_value,
                     action_name=action_name,
                     param_name=param_name,
                 )
-                if param_is_variable_reference:
+                if argument_is_var_reference:
                     variable = self.state.variables[var_name]
-                    instruction_params[param_name] = variable
-                    action_params[param_name] = variable.value
+                    instruction_arguments[param_name] = variable
+                    action_arguments[param_name] = variable.value
 
-            elif param_value is None:
-                del instruction_params[param_name]
+            elif argument_value is None:
+                del instruction_arguments[param_name]
 
-        return instruction_params, action_params
+        return instruction_arguments, action_arguments
 
     def execute_action(
-        self, action_name: str, params: dict[str, ParamType]
+        self, action_name: str, arguments: dict[str, ParamType]
     ) -> Iterable[ParamType]:
         """Execute an action.
 
@@ -323,7 +324,7 @@ class Runtime(ArbitraryBaseModel):
 
         Args:
             action_name: The name of the action.
-            params: The parameters of the action.
+            arguments: The arguments of the action.
 
         Returns:
             The results of the action.
@@ -342,7 +343,7 @@ class Runtime(ArbitraryBaseModel):
         except KeyError:
             msg = f"Action {action_name} not found in available actions."
             raise AvailableActionNotFoundError(msg) from None
-        results = action(**params)
+        results = action(**arguments)
         returns = action._function_info.returns  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
 
         # If we know we expect a tuple of results, we can safely assume that
