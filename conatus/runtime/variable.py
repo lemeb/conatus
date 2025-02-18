@@ -171,11 +171,13 @@ class RuntimeVariable(ArbitraryBaseModel):
         step: int,
         *,
         skip_if_equal: bool = False,
-    ) -> None:
+    ) -> bool:
         """Update the value of the variable.
 
         If you want to ensure that the history is not polluted by duplicates,
         you can use the `skip_if_equal` argument.
+
+        We return a boolean indicating whether the variable was updated.
 
         ```python
         from conatus.runtime.variable import RuntimeVariable
@@ -208,11 +210,15 @@ class RuntimeVariable(ArbitraryBaseModel):
                 new value is equal to the current value. Because the value can
                 be mutable, we compare the representations of the values
                 instead of the values themselves.
+
+        Returns:
+            bool: Whether the variable was updated.
         """
         if skip_if_equal and self.value_repr == llm_repr(value):
-            return
+            return False
         self.value = value
         self.value_repr_history.append((step, llm_repr(value)))
+        return True
 
     @staticmethod
     def _convert_type_str_to_potential_var_name(
