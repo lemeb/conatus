@@ -700,6 +700,7 @@ class RuntimeState:
                 stdout_output=None,
                 stderr_output=None,
                 modified_variables=[variable.name],
+                execution_successful=True,
             )
             for variable in variables.values()
         ]
