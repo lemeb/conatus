@@ -1,8 +1,14 @@
 """Runtime for the agent."""
 
+import sys
 import traceback
 from collections import OrderedDict
 from collections.abc import Iterable
+from contextlib import (
+    redirect_stderr,
+    redirect_stdout,
+)
+from io import StringIO
 from typing import TYPE_CHECKING, cast
 
 from pydantic import (
@@ -14,6 +20,10 @@ from pydantic._internal._model_construction import ModelMetaclass
 
 from conatus._types import ParamType, TypeOfType
 from conatus.actions.action import Action
+from conatus.runtime.instruction import (
+    RuntimeJSONInstruction,
+    RuntimePythonInstruction,
+)
 from conatus.runtime.state import RuntimeState
 from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
@@ -364,46 +374,74 @@ class Runtime(ArbitraryBaseModel):
 
         return results_as_list
 
-    def process_one_json_response(
-        self, action_name: str, params: dict[str, JSONType]
-    ) -> list[str]:
-        """Process one JSON response coming from the LLM.
+    def run_json_instruction(
+        self, action_name: str, arguments: dict[str, JSONType]
+    ) -> bool:
+        """Process one JSON instruction coming from the LLM.
 
-        This function processes one JSON response coming from the LLM,
+        This function processes one JSON instruction coming from the LLM,
         executes the action, updates the state, and returns the names of the
         variables that are the results of the action.
 
         Args:
             action_name: The name of the action.
-            params: The parameters of the action.
+            arguments: The arguments of the action.
 
         Returns:
-            The names of the variables that are the results of the action.
+            Whether the action executed successfully.
         """
-        instruction_params, action_params = self.process_json_response_params(
-            action_name, params
+        instruction_arguments, action_arguments = (
+            self.process_json_response_arguments(action_name, arguments)
         )
 
-        results = self.execute_action(action_name, action_params)
+        instruction = RuntimeJSONInstruction(
+            action_name=action_name,
+            arguments=instruction_arguments,
+            returns=[],
+        )
+        self.state.add_instruction(instruction)
+
+        stdout_capture_device = StringIO()
+        stderr_capture_device = StringIO()
+        with (
+            redirect_stdout(stdout_capture_device),
+            redirect_stderr(stderr_capture_device),
+        ):
+            try:
+                results = self.execute_action(action_name, action_arguments)
+            except Exception as e:  # noqa: BLE001
+                exception_info: str = (
+                    "The action you provided raised the following "
+                    "error:\n"
+                    f"Action: {action_name}\n"
+                    f"Arguments: {action_arguments}\n"
+                    f"Error: {e}\n"
+                    f"Traceback: {traceback.format_exc()}"
+                )
+                _ = stderr_capture_device.write(exception_info)
+                _ = redirect_stdout(sys.stdout)
+                _ = redirect_stderr(sys.stderr)
+                logger.warning("Error executing action: %s", e, exc_info=True)
+                return False
 
         instruction_results: list[tuple[str, TypeOfType]] = []
-        results_variable_names: list[str] = []
+        modified_variables: list[str] = []
         for result in results:
             var = self.state.add_result(result)
-            results_variable_names.append(var.name)
+            modified_variables.append(var.name)
             instruction_results.append((var.name, var.type_hint))
 
-        self.state.add_json_instruction(
-            action_name=action_name,
-            params=instruction_params,
-            rets=instruction_results,
-        )
-        return results_variable_names
+        instruction.stdout_output = stdout_capture_device.getvalue()
+        instruction.stderr_output = stderr_capture_device.getvalue()
+        instruction.execution_successful = True
+        instruction.modified_variables = modified_variables
+        instruction.returns = instruction_results
+        return True
 
-    def process_one_code_response(self, snippet: str) -> tuple[bool, str]:
-        """Process one code response coming from the LLM.
+    def run_code_instruction(self, snippet: str) -> bool:
+        """Process one code instruction coming from the LLM.
 
-        This function processes one code response coming from the LLM,
+        This function processes one code instruction coming from the LLM,
         executes the code, updates the state, and returns the names of the
         variables that are the results of the code.
 
@@ -411,57 +449,79 @@ class Runtime(ArbitraryBaseModel):
             snippet: The code to execute.
 
         Returns:
-            (bool): Whether the code successfully executed.
-            (str): The exception info if the code did not execute, or an empty
-                string otherwise.
+            Whether the code successfully executed.
         """
         variables = self.state.dump_variables()
         variables_checkpoint = set(variables.keys())
 
-        try:
-            exec(snippet, globals(), variables)  # noqa: S102
-        except Exception as e:  # noqa: BLE001
-            logger.warning("Error executing code: %s", e, exc_info=True)
-            exception_info = (
-                "The code snippet you provided raised the following error:\n"
-                f"Snippet: {snippet}\n"
-                f"Error: {e}\n"
-                f"Traceback: {traceback.format_exc()}"
-            )
-            return False, exception_info
+        instruction = RuntimePythonInstruction(snippet)
+        self.state.add_instruction(instruction)
+
+        stdout_capture_device = StringIO()
+        stderr_capture_device = StringIO()
+        execution_successful = True
+        with (
+            redirect_stdout(stdout_capture_device),
+            redirect_stderr(stderr_capture_device),
+        ):
+            try:
+                exec(snippet, globals(), variables)  # noqa: S102
+            except Exception as e:  # noqa: BLE001
+                exception_info: str = (
+                    "The code snippet you provided raised the following "
+                    "error:\n"
+                    f"Snippet: {snippet}\n"
+                    f"Error: {e}\n"
+                    f"Traceback: {traceback.format_exc()}"
+                )
+                _ = stderr_capture_device.write(exception_info)
+                # we restore the original stderr and stdout to print the
+                # logging
+                _ = redirect_stdout(sys.stdout)
+                _ = redirect_stderr(sys.stderr)
+                logger.warning("Error executing code: %s", e, exc_info=True)
+                execution_successful = False
+
+        instruction.stdout_output = stdout_capture_device.getvalue()
+        instruction.stderr_output = stderr_capture_device.getvalue()
+        instruction.execution_successful = execution_successful
 
         # Update the variables in the state:
         # - If the variable is new, we add it to the state.
         # - If the variable is not new, we update it in the state.
         # - We skip the update if the variable is the same as the one in the
         #   state (as determined by `repr`)
+        modified_variables: list[str] = []
         for var_name, var_value in variables.items():
             if var_name not in variables_checkpoint:
                 self.state.variables[var_name] = RuntimeVariable(
                     name=var_name,
                     value=var_value,
                 )
+                modified_variables.append(var_name)
             else:
-                self.state.variables[var_name].update(
+                updated = self.state.variables[var_name].update(
                     value=var_value,
                     step=self.state.step_count,
                     skip_if_equal=True,
                 )
-        self.state.add_python_instruction(snippet=snippet)
-        return True, ""
+                if updated:
+                    modified_variables.append(var_name)
+        instruction.modified_variables = modified_variables
+        return execution_successful
 
     # TODO(lemeb): Add code example to this function.
     # CTUS-65
-    def process_llm_response(
+    def run(
         self,
         code_snippets: list[str],
         tool_calls: list[tuple[str, dict[str, JSONType]]],
-    ) -> tuple[bool, str]:
-        """Process the LLM response.
+    ) -> bool:
+        """Process the code snippets and the tool calls.
 
-        We expect two lists of LLM responses: one with the code snippets,
-        and one with the tool calls. We execute the code snippets first, and
-        then the tool calls.
+        We expect two lists of instructions provided by the LLM: one with
+        the code snippets, and one with the tool calls. We execute the code
+        snippets first, and then the tool calls.
 
         If all the code snippets and the tool calls execute successfully,
         we return `True` and an empty string. Otherwise, we return `False` and
@@ -472,22 +532,20 @@ class Runtime(ArbitraryBaseModel):
             tool_calls: The tool calls to execute.
 
         Returns:
-            (bool): Whether the code snippets and the tool calls executed
+            Whether the code snippets and the tool calls executed
                 successfully.
-            (str): The exception info if the code snippets and the tool calls
-                did not execute successfully, or an empty string otherwise.
         """
         for snippet in code_snippets:
-            success, exc_info = self.process_one_code_response(snippet)
+            success = self.run_code_instruction(snippet)
             if not success:
-                return False, exc_info
-        for action_name, params in tool_calls:
-            success, exc_info = self.process_one_json_response(
+                return False
+        for action_name, arguments in tool_calls:
+            success = self.run_json_instruction(
                 action_name=action_name,
-                params=params,
+                arguments=arguments,
             )
             if not success:
-                return False, exc_info
+                return False
             self.compatible_variables_matrix = (
                 self.compute_compatible_variables_matrix(
                     variables=self.state.variables,
@@ -499,7 +557,7 @@ class Runtime(ArbitraryBaseModel):
                 actions_dict=self.actions_dict,
                 compatible_variables_matrix=self.compatible_variables_matrix,
             )
-        return True, ""
+        return True
 
     def __init__(
         self,

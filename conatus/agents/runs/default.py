@@ -182,7 +182,7 @@ class AgentRun(BaseGenericAgentRun[Runtime]):
             message_received=ai_response.message_received,
             usage=ai_response.usage,
         )
-        _, _ = self.runtime.process_llm_response(
+        _ = self.runtime.run(
             code_snippets=ai_response.code_snippets,
             tool_calls=ai_response.tool_calls,
         )
