@@ -558,6 +558,7 @@ class Runtime(ArbitraryBaseModel):
             success = self.run_code_instruction(snippet)
             if not success:
                 return False
+            self.update_action_availability_and_compatibility_matrix()
         for action_name, arguments in tool_calls:
             success = self.run_json_instruction(
                 action_name=action_name,
