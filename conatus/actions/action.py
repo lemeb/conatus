@@ -747,6 +747,11 @@ class Action(
     of the conversation.
     """
 
+    @property
+    def function_info(self) -> FunctionInfo:
+        """The function info of the action."""
+        return self._function_info
+
     # TODO(lemeb): We might be able to ditch this decorator of either:
     # * Say that `def run()` is the only way to define an action function
     # * Do `@Action.entrypoint` instead
