@@ -447,18 +447,21 @@ def generate_pydantic_json_schema_model(
 ) -> ModelMetaclass:
     """Generate the Pydantic model representing the function's JSON schema.
 
-    Unlike the action's `input_model`, which is used to validate the inputs
-    and outputs of the action function, the `json_schema_model` is used to
-    display the JSON schema of the action function in the LLM. The main
-    difference here is arguments whose types are not JSON serializable are
-    converted to string references; the role of the LLM is to choose
+    Unlike the action's [`input_model`
+    ][conatus.actions.action.Action.input_model],
+    which is used to validate the inputs and outputs of the action function,
+    the [`json_schema_model`][conatus.actions.action.Action.json_schema_model]
+    is used to display the JSON schema of the action function in the LLM.
+    The main difference here is arguments whose types are not JSON serializable
+    are converted to string references; the role of the LLM is to choose
     among the runtime variables that are compatible with the argument in
     question.
 
-    This function is called when the `Action` is being created. It is also
-    called after each LLM step, to update the JSON schema model with the
-    latest compatible variables. The variables need to be passed to this
-    function; otherwise, the `enum`s will be filled with test values.
+    This function is called when the [`Action`][conatus.actions.action.Action]
+    is being created. It is also called after each LLM step, to update the
+    JSON schema model with the latest compatible variables. The variables
+    need to be passed to this function; otherwise, the [`enum`s][pydantic.Enum]
+    will be filled with test values.
 
     Args:
         function_info: The schema of the function.
