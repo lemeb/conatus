@@ -290,15 +290,15 @@ class Runtime(ArbitraryBaseModel):
         param = function_info.parameters.get(param_name, None)
         return (param is not None) and (NoneType in get_args(param.type_hint))
 
-    def process_json_response_arguments(
+    def process_json_instruction_arguments(
         self, action_name: str, arguments: dict[str, JSONType]
     ) -> tuple[
         dict[str, JSONType | RuntimeVariable],
         dict[str, ParamType],
     ]:
-        """Process the arguments of a JSON response.
+        """Process the arguments of a JSON instruction.
 
-        This function processes the arguments of a JSON response and returns
+        This function processes the arguments of a JSON instruction and returns
         two dictionaries: one with the arguments that will be used to create
         a [`RuntimeJSONInstruction`
         ][conatus.runtime.instruction.RuntimeJSONInstruction], and the other
@@ -414,7 +414,7 @@ class Runtime(ArbitraryBaseModel):
             Whether the action executed successfully.
         """
         instruction_arguments, action_arguments = (
-            self.process_json_response_arguments(action_name, arguments)
+            self.process_json_instruction_arguments(action_name, arguments)
         )
 
         instruction = RuntimeJSONInstruction(

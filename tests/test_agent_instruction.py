@@ -638,7 +638,7 @@ def echo_with_df(df: pd.DataFrame) -> str:
     return repr(df)
 
 
-def test_runtime_process_json_response_arguments() -> None:
+def test_runtime_process_json_instruction_arguments() -> None:
     df = pd.DataFrame({"a": [1, 2, 3]})
     runtime = Runtime(
         actions=[echo_with_df],
@@ -646,7 +646,7 @@ def test_runtime_process_json_response_arguments() -> None:
         config=TaskConfig(),
     )
     instruction_arguments, action_arguments = (
-        runtime.process_json_response_arguments(
+        runtime.process_json_instruction_arguments(
             "echo_with_df",
             {"df": "<<var:df>>"},
         )
@@ -670,7 +670,7 @@ def echo_with_none_args(text_or_none: str | None, text: str = "hola") -> str:
     return f"{text} {text_or_none}"
 
 
-def test_runtime_process_json_response_arguments_with_none_args() -> None:
+def test_runtime_process_json_instruction_arguments_with_none_args() -> None:
     # By default, the LLM will pass an argument for every parameter, and so
     # 'None' is supposed to be a flag that the parameter has no value.
     # So we make the difference based on the signature of the function.
@@ -679,7 +679,7 @@ def test_runtime_process_json_response_arguments_with_none_args() -> None:
         config=TaskConfig(),
     )
     instruction_arguments, action_arguments = (
-        runtime.process_json_response_arguments(
+        runtime.process_json_instruction_arguments(
             "echo_with_none_args",
             {"text": None, "text_or_none": None},
         )
