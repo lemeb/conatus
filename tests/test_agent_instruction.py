@@ -779,3 +779,71 @@ def test_runtime_run() -> None:
     assert runtime.action_availability.sometimes == []
     assert runtime.action_availability.now == ["echo", "assert_false"]
     assert runtime.action_availability.not_now == []
+
+
+def test_runtime_run_with_bad_code_snippet() -> None:
+    runtime = Runtime(actions=[echo, assert_false], config=TaskConfig())
+    runtime.state.step_count += 1
+    success = runtime.run(
+        code_snippets=["assert False"],
+        tool_calls=[],
+    )
+    assert not success
+
+
+def test_runtime_run_with_good_instructions() -> None:
+    runtime = Runtime(actions=[echo, assert_false], config=TaskConfig())
+    runtime.state.step_count += 1
+    success = runtime.run(
+        code_snippets=["new_var = str(10)"],
+        tool_calls=[
+            (
+                "echo",
+                {"text": "<<var:new_var>>"},
+            ),
+        ],
+    )
+    assert success
+    runtime.state.step_count += 1
+    success = runtime.run_json_instruction(
+        "echo",
+        {"text": "<<var:str_0>>"},
+    )
+    assert success
+    assert runtime.state.variables == OrderedDict(
+        [
+            (
+                "new_var",
+                RuntimeVariable(
+                    "new_var", "10", imported=False, initial_step=1
+                ),
+            ),
+            (
+                "bool_0",
+                RuntimeVariable(
+                    "bool_0", value=True, imported=False, initial_step=1
+                ),
+            ),
+            (
+                "str_0",
+                RuntimeVariable("str_0", "10", imported=False, initial_step=1),
+            ),
+            (
+                "bool_1",
+                RuntimeVariable(
+                    "bool_1", value=True, imported=False, initial_step=2
+                ),
+            ),
+            (
+                "str_1",
+                RuntimeVariable("str_1", "10", imported=False, initial_step=2),
+            ),
+        ]
+    )
+    assert runtime.compatible_variables_matrix == {
+        "echo$text": {"new_var", "str_0"}
+    }
+    assert runtime.action_availability.always == ["echo", "assert_false"]
+    assert runtime.action_availability.sometimes == []
+    assert runtime.action_availability.now == ["echo", "assert_false"]
+    assert runtime.action_availability.not_now == []
