@@ -158,8 +158,9 @@ nav:
       - Printing AI responses: api/models/printing.md
   - Runtime:
     - Runtime: api/runtime/runtime.md
-    - Variables: api/runtime/variable.md
+    - Instruction: api/runtime/instruction.md
     - State: api/runtime/state.md
+    - Variables: api/runtime/variable.md
   - Internal utilities:
     - Common types: api/internal/common_types.md
     - Types: api/internal/types.md
