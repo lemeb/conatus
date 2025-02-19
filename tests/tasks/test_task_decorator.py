@@ -23,7 +23,7 @@ def test_a_tad_more_complex_task() -> None:
     assert complex_task.description == "complex_task"
     assert complex_task.inputs == OrderedDict({"a": int, "b": str})
     assert complex_task.outputs == OrderedDict(
-        {"output_tuple_0": tuple[int, str]}
+        {"output_int_0": int, "output_str_0": str}
     )
 
 

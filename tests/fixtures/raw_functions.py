@@ -2255,7 +2255,9 @@ def process_coordinates(
         scale: Scaling factors for each dimension
 
     Returns:
-        tuple[float, float, float]: Scaled coordinates
+        (float): Scaled x coordinate
+        (float): Scaled y coordinate
+        (float): Scaled z coordinate
     """
     return (points[0] * scale[0], points[1] * scale[1], points[2] * scale[2])
 
@@ -2304,8 +2306,18 @@ validation_process_coordinates = OrderedDict(
         returns=[
             ReturnInfoFromDocstring(
                 name="",
-                raw_type_hint=None,
-                description="tuple[float, float, float]: Scaled coordinates",
+                raw_type_hint="float",
+                description="Scaled x coordinate",
+            ),
+            ReturnInfoFromDocstring(
+                name="",
+                raw_type_hint="float",
+                description="Scaled y coordinate",
+            ),
+            ReturnInfoFromDocstring(
+                name="",
+                raw_type_hint="float",
+                description="Scaled z coordinate",
             ),
         ],
     ),
@@ -2334,11 +2346,23 @@ validation_process_coordinates = OrderedDict(
                 json_serializable_subtype=tuple[float, float, float],
             ),
         ),
-        returns=ReturnInfo(
-            type_hint=tuple[float, float, float],
-            type_hint_for_llm="tuple[float, float, float]",
-            description="tuple[float, float, float]: Scaled coordinates",
-        ),
+        returns=[
+            ReturnInfo(
+                type_hint=float,
+                type_hint_for_llm="float",
+                description="Scaled x coordinate",
+            ),
+            ReturnInfo(
+                type_hint=float,
+                type_hint_for_llm="float",
+                description="Scaled y coordinate",
+            ),
+            ReturnInfo(
+                type_hint=float,
+                type_hint_for_llm="float",
+                description="Scaled z coordinate",
+            ),
+        ],
     ),
 )
 
@@ -2578,11 +2602,16 @@ validation_function_with_tuple_return = OrderedDict(
         fn_name="function_with_tuple_return",
         description="Function with tuple return.",
         parameters=OrderedDict(),
-        returns=ReturnInfo(
-            type_hint=tuple[int, str],
-            type_hint_for_llm="tuple[int, str]",
-            description="Tuple with integer and string",
-        ),
+        returns=[
+            ReturnInfo(
+                type_hint=int,
+                type_hint_for_llm="int",
+                description=None,
+            ),
+            ReturnInfo(
+                type_hint=str, type_hint_for_llm="str", description=None
+            ),
+        ],
     ),
 )
 
@@ -2715,11 +2744,16 @@ validation_function_with_fake_tuple_return = OrderedDict(
                 json_serializable_subtype=tuple[int, str],
             ),
         ),
-        returns=ReturnInfo(
-            type_hint=tuple[int, str],
-            type_hint_for_llm="tuple[int, str]",
-            description="An integer A string A boolean",
-        ),
+        returns=[
+            ReturnInfo(
+                type_hint=int,
+                type_hint_for_llm="int",
+                description=None,
+            ),
+            ReturnInfo(
+                type_hint=str, type_hint_for_llm="str", description=None
+            ),
+        ],
     ),
 )
 

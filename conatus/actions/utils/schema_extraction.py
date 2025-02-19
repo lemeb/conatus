@@ -247,6 +247,48 @@ def _reconcile_one_return(
     )
 
 
+def check_docstring_signature_tuple_compatibility(
+    return_sig: ReturnInfoFromSignature,
+    return_doc: list[ReturnInfoFromDocstring],
+) -> bool:
+    """Check that a signature and a docstring have same return (tuple) values.
+
+    If the signature of a function indicates that a tuple is returned (which
+    means multiple values), we check that the docstring also indicates that
+    a tuple is returned, and that the number of values is the same.
+
+    In other words:
+
+    ```python
+    def fn() -> tuple[str, str]: ...
+    ```
+
+    should correspond to a docstring like this:
+
+    ```
+    Returns:
+        (str): First value
+        (str): Second value
+    ```
+
+    If that's the case, we can blend the information contained in both the
+    signature and the docstring. Otherwise we can't.
+
+    Args:
+        return_sig: The signature of the function.
+        return_doc: The docstring of the function.
+
+    Returns:
+        Whether the signature and the docstring are compatible.
+    """
+    if get_origin(return_sig.raw_type_hint) not in {tuple, tuple}:
+        return False
+    if len(return_doc) <= 1:
+        return False
+
+    return len(get_args(return_sig.raw_type_hint)) == len(return_doc)
+
+
 def reconcile_return(
     return_sig: ReturnInfoFromSignature,
     return_doc: list[ReturnInfoFromDocstring],
@@ -265,48 +307,62 @@ def reconcile_return(
         The reconciled return value.
     """
     logger.debug("Starting to reconcile return value...")
-    if len(return_doc) > 1:
+    is_tuple_in_signature: bool = get_origin(return_sig.raw_type_hint) in {
+        tuple,
+        tuple,
+    }
+    is_tuple_in_docstring = len(return_doc) > 1
+    signature_docstring_compatible = (
+        check_docstring_signature_tuple_compatibility(return_sig, return_doc)
+    )
+    implied_sig_str = str(return_sig.raw_type_hint)
+    implied_doc_str = ", ".join(
+        [str(return_info.raw_type_hint) for return_info in return_doc]
+    )
+
+    if is_tuple_in_signature:
         logger.debug(
             "More than one return detected."
             " Let's see if the docstring mentions a Union..."
         )
-        is_tuple = get_origin(return_sig.raw_type_hint) in {tuple, tuple}
-        same_length = len(get_args(return_sig.raw_type_hint)) == len(return_doc)
-        implied_sig_str = str(return_sig.raw_type_hint)
-        implied_doc_str = ", ".join(
-            [str(return_info.raw_type_hint) for return_info in return_doc]
-        )
-        if not is_tuple or not same_length:
-            logger.warning(
-                "Inconsistent return values: %s in signature, %s in docstring",
-                implied_sig_str,
-                implied_doc_str,
-            )
-            logger.warning(
-                "We are only relying on the signature "
-                "and will concatenate the description in the docstring"
-            )
-            # Flatten the return info to a list of 1
-            return_doc = _flatten_return_info_docstring(return_doc)
-        else:
+        if signature_docstring_compatible:
             logger.debug(
                 "Consistent return values between the signature"
                 "and the docstring: %s vs %s",
                 implied_sig_str,
                 implied_doc_str,
             )
-            j = len(return_doc)
-            return_infos: list[ReturnInfo] = [
-                _reconcile_one_return(
-                    return_sig,
-                    return_doc[i],
-                    override_type_hint_for_llm=override_type_hint_for_llm,
-                    just_one_return=False,
-                    i=i,
+        else:
+            return_doc = [
+                ReturnInfoFromDocstring(
+                    name=None, raw_type_hint=Any, description=None
                 )
-                for i in range(j)
+                for _ in range(len(get_args(return_sig.raw_type_hint)))
             ]
-            return return_infos
+        j: int = len(return_doc)
+        return_infos: list[ReturnInfo] = [
+            _reconcile_one_return(
+                return_sig,
+                return_doc[i],
+                override_type_hint_for_llm=override_type_hint_for_llm,
+                just_one_return=False,
+                i=i,
+            )
+            for i in range(j)
+        ]
+        return return_infos
+
+    if is_tuple_in_docstring and not signature_docstring_compatible:
+        logger.warning(
+            "Inconsistent return values: %s in signature, %s in docstring",
+            implied_sig_str,
+            implied_doc_str,
+        )
+        logger.warning(
+            "We are only relying on the signature "
+            "and will concatenate the description in the docstring"
+        )
+        return_doc = _flatten_return_info_docstring(return_doc)
     return _reconcile_one_return(
         return_sig,
         return_doc[0]
