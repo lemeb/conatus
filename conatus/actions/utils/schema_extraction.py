@@ -8,6 +8,7 @@ from types import NoneType, UnionType
 from typing import (
     TYPE_CHECKING,
     Any,
+    Optional,  # pyright: ignore[reportDeprecated]
     Union,  # pyright: ignore[reportDeprecated]
     cast,
     get_args,
@@ -500,6 +501,7 @@ def get_enhanced_annotation(
 def generate_pydantic_json_schema_model(
     function_info: FunctionInfo,
     compatible_variables: dict[str, list[str]] | None = None,
+    all_variables: list[str] | None = None,
 ) -> ModelMetaclass:
     """Generate the Pydantic model representing the function's JSON schema.
 
@@ -523,6 +525,7 @@ def generate_pydantic_json_schema_model(
         function_info: The schema of the function.
         compatible_variables: The variables that are compatible with the
             function's arguments; of the format `{arg_name: [var_name]}`.
+        all_variables: The names of all the available variables. Will be
 
     Returns:
         The Pydantic model representing the function's JSON schema.
@@ -533,6 +536,8 @@ def generate_pydantic_json_schema_model(
             argument.
     """
     to_pass_to_create_model: dict[str, tuple[type | UnionType, FieldInfo]] = {}
+
+    # Parameters
     for name, param in function_info.parameters.items():
         desc: str = param.description or NO_DESC
         if param.kind == ParamKind.VAR_POSITIONAL:
@@ -606,6 +611,42 @@ def generate_pydantic_json_schema_model(
                 Field(default_value, description=desc),
             ),
         )
+
+    # Return variables (if any exist!)
+    if all_variables is None:
+        all_variables = ["test_var0"]
+    if len(all_variables) > 0:
+        n_of_returns = (
+            len(function_info.returns)
+            if isinstance(function_info.returns, list)
+            else 1
+        )
+        all_variables_for_enum = [(var, var) for var in all_variables]
+        if n_of_returns == 1:
+            enum_name = "possible_return_assignment"
+            var_ref_type = Enum(enum_name, all_variables_for_enum)
+            description_return = (
+                "If you want this action to assign the return value to a "
+                "variable, "
+                "pass the name of the variable in this `return` parameter. "
+                "If you pass a null value, we will create a new variable "
+                "automatically."
+            )
+        else:
+            var_ref_type = tuple[*(str | None,) * n_of_returns]
+            description_return = (
+                "For each of the values, you can optionally assign it to a "
+                "variable by passing its name in the list of arguments. "
+                "If you pass a null value, we will create a new variable "
+                "automatically. "
+                "For reference, the available variables are:"
+                ", ".join(all_variables)
+            )
+        to_pass_to_create_model["return"] = (
+            cast("type | UnionType", Optional[var_ref_type]),  # pyright: ignore[reportDeprecated, reportInvalidCast] # noqa: UP007
+            cast("FieldInfo", Field(..., description=description_return)),
+        )
+
     return cast(
         "ModelMetaclass",
         create_model(  # type: ignore[call-overload] # pyright: ignore[reportCallIssue]
