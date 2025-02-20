@@ -408,6 +408,49 @@ class Runtime(ArbitraryBaseModel):
 
         return results_as_list
 
+    @staticmethod
+    def get_return_variable_names(
+        instruction_arguments: dict[str, JSONType | RuntimeVariable],
+        results: Collection[ParamType],
+    ) -> list[str | None]:
+        """Get the names of the variables to store the results in.
+
+        LLMs can sometimes return a "return" parameter in the JSON instruction,
+        which indicates that we should store the results of the action in a
+        specific variable.
+
+        This function checks if the return variable values can be used. If that
+        is the case, then the results will be stored in the variables with
+        the names provided in `instruction_arguments["return"]`. (If we
+        encounter a [`None`][None] value, we will simply create a new variable
+        to hold the result of the [`Action`][conatus.actions.action.Action].)
+
+        If that is the case, we return the names of the variables to store the
+        results in. Otherwise, we return list of [`None`][None] values of the
+        size of the number of results.
+
+        Args:
+            instruction_arguments: The instruction arguments.
+            results: The results from the execution of the [`Action`
+                ][conatus.actions.action.Action]
+
+        Returns:
+            A list of variable names to store the results in, with values being
+                either [`str`][str] (if the return variable values can be used)
+                or [`None`][None] (if we cannot use the return variable values,
+                and need to create new variables).
+        """
+        return_arguments = instruction_arguments.get("return", -1)
+        if return_arguments == -1:
+            return [None] * len(results)
+        if not isinstance(return_arguments, list):
+            return_arguments = [return_arguments]  # type: ignore[list-item]
+        if len(results) == 0 or (len(return_arguments) != len(results)):
+            return [None] * len(results)
+        return [
+            arg for arg in return_arguments if isinstance(arg, (str | None))
+        ]
+
     def run_json_instruction(
         self, action_name: str, arguments: dict[str, JSONType]
     ) -> bool:
@@ -460,8 +503,14 @@ class Runtime(ArbitraryBaseModel):
 
         instruction_results: list[tuple[str, TypeOfType]] = []
         modified_variables: list[str] = []
-        for result in results:
-            var = self.state.add_result(result)
+
+        return_variable_names = self.get_return_variable_names(
+            instruction_arguments, results
+        )
+        for i, result in enumerate(results):
+            var = self.state.add_result(
+                result, variable_name=return_variable_names[i]
+            )
             modified_variables.append(var.name)
             instruction_results.append((var.name, var.type_hint))
 
