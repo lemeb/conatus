@@ -3,7 +3,7 @@
 import sys
 import traceback
 from collections import OrderedDict
-from collections.abc import Iterable
+from collections.abc import Collection
 from contextlib import (
     redirect_stderr,
     redirect_stdout,
@@ -350,7 +350,7 @@ class Runtime(ArbitraryBaseModel):
 
     def execute_action(
         self, action_name: str, arguments: dict[str, ParamType]
-    ) -> Iterable[ParamType]:
+    ) -> Collection[ParamType]:
         """Execute an action.
 
         This function executes an action and returns the results.
@@ -382,7 +382,7 @@ class Runtime(ArbitraryBaseModel):
         # If we know we expect a tuple of results, we can safely assume that
         # the action returns a list of results.
         if isinstance(returns, list):
-            if not isinstance(results, Iterable):  # pragma: no cover
+            if not isinstance(results, Collection):  # pragma: no cover
                 msg = (
                     f"Action {action_name} should return a list of results, "
                     f"as indicated by {returns}, but it does not, since "
