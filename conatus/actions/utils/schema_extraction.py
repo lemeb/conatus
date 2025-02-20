@@ -610,8 +610,9 @@ def build_return_schema(
                 "For each of the values, you can optionally assign it to a "
                 "variable by passing its name in the list of arguments. "
                 "If you pass a null value, we will create a new variable "
-                "automatically. For reference, the available variables are: "
+                "automatically. For reference, the available variables are: ["
                 + ", ".join(all_variables)
+                + "]"
             )
         return {
             "return": (
