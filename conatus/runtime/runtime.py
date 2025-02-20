@@ -304,6 +304,14 @@ class Runtime(ArbitraryBaseModel):
         ][conatus.runtime.instruction.RuntimeJSONInstruction], and the other
         with the arguments that will be used to execute the action.
 
+        If the JSON instruction contains a "return" parameter, we will
+        remove them from the arguments passed to the action (since, in Python,
+        we can't have 'return' as a parameter anyway). But we will keep them
+        for the instruction arguments, since it might indicate that we need
+        to store the return value (or return values, if the [`Action`
+        ][conatus.actions.action.Action] returns a [tuple][tuple]) in a specific
+        variable.
+
         Args:
             action_name: The name of the action.
             arguments: The arguments of the action.
@@ -344,6 +352,9 @@ class Runtime(ArbitraryBaseModel):
                 )
             ):
                 del instruction_arguments[param_name]
+                del action_arguments[param_name]
+
+            if param_name == "return":
                 del action_arguments[param_name]
 
         return instruction_arguments, action_arguments
