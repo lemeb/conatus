@@ -1,4 +1,6 @@
 """Utilities to extract schema information from a function."""
+# pyright: reportInvalidCast=false
+# ruff: noqa: UP007
 
 from collections import OrderedDict
 from collections.abc import Callable
@@ -604,7 +606,7 @@ def generate_pydantic_json_schema_model(
                 # TODO(lemeb): Use `Union[*annotation_lst]` once we drop
                 # Python 3.10 support.
                 # CTUS-54
-                cast("object", Union[tuple(annotation_lst)]),  # noqa: UP007 # pyright: ignore[reportDeprecated]
+                cast("object", Union[tuple(annotation_lst)]),  # pyright: ignore[reportDeprecated]
             ),
             cast(
                 "FieldInfo",
@@ -622,9 +624,11 @@ def generate_pydantic_json_schema_model(
             else 1
         )
         all_variables_for_enum = [(var, var) for var in all_variables]
+        var_ref_type: type | tuple[type, ...]
         if n_of_returns == 1:
-            enum_name = "possible_return_assignment"
-            var_ref_type = Enum(enum_name, all_variables_for_enum)
+            var_ref_type = Enum(  # type: ignore[misc, no-redef]
+                "possible_return_assignment", all_variables_for_enum
+            )
             description_return = (
                 "If you want this action to assign the return value to a "
                 "variable, "
@@ -633,7 +637,7 @@ def generate_pydantic_json_schema_model(
                 "automatically."
             )
         else:
-            var_ref_type = tuple[*(str | None,) * n_of_returns]
+            var_ref_type = tuple[*(str | None,) * n_of_returns]  # type: ignore[misc, assignment]
             description_return = (
                 "For each of the values, you can optionally assign it to a "
                 "variable by passing its name in the list of arguments. "
@@ -643,7 +647,7 @@ def generate_pydantic_json_schema_model(
                 ", ".join(all_variables)
             )
         to_pass_to_create_model["return"] = (
-            cast("type | UnionType", Optional[var_ref_type]),  # pyright: ignore[reportDeprecated, reportInvalidCast] # noqa: UP007
+            cast("type | UnionType", Optional[var_ref_type]),  # pyright: ignore[reportDeprecated]
             cast("FieldInfo", Field(..., description=description_return)),
         )
 
