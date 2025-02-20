@@ -6,11 +6,9 @@ from collections import OrderedDict
 from collections.abc import Callable
 from enum import Enum
 from inspect import Signature, signature
-from types import NoneType, UnionType
+from types import NoneType
 from typing import (
-    TYPE_CHECKING,
     Any,
-    Optional,  # pyright: ignore[reportDeprecated]
     Union,  # pyright: ignore[reportDeprecated]
     cast,
     get_args,
@@ -19,6 +17,7 @@ from typing import (
 
 from pydantic import Field, create_model
 from pydantic._internal._model_construction import ModelMetaclass
+from pydantic.fields import FieldInfo
 
 from conatus._types import FunctionType, ParamType, TypeOfType
 from conatus.actions.utils.docstring import info_from_docstring
@@ -49,9 +48,6 @@ from conatus.utils.errors import (
     NoCompatibleVariablesFoundForNonJSONSerializableError,
 )
 from conatus.utils.logger import logger
-
-if TYPE_CHECKING:
-    from pydantic.fields import FieldInfo
 
 
 def info_from_signature(
@@ -500,6 +496,131 @@ def get_enhanced_annotation(
     return cast("type", annotation)
 
 
+def build_parameter_schema(
+    name: str,
+    param: ParamInfo,
+    compatible_variables: dict[str, list[str]] | None,
+) -> tuple[type, FieldInfo]:
+    """Build the schema for a single parameter.
+
+    Args:
+        name: The name of the parameter.
+        param: The parameter information.
+        compatible_variables: Mapping of parameter names to variable names.
+
+    Returns:
+        A tuple of the type annotation and field info for the parameter.
+
+    Raises:
+        NoCompatibleVariablesFoundForNonJSONSerializableError: If no
+            compatible variables are found for a non-JSON serializable
+            argument.
+    """
+    desc: str = param.description or NO_DESC
+    if param.kind == ParamKind.VAR_POSITIONAL:
+        th_llm = f"list[{param.type_hint_for_llm}]"
+    elif param.kind == ParamKind.VAR_KEYWORD:
+        th_llm = f"dict[str, {param.type_hint_for_llm}]"
+    else:
+        th_llm = param.type_hint_for_llm
+    desc = f"(type: {th_llm}) {desc}"
+    default_value = param.default_value
+
+    annotation_lst: list[Enum | TypeOfType] = []
+
+    # Allow variables to be passed by value if available.
+    if param.is_json_serializable:
+        annotation = param.json_serializable_subtype
+        json_ser_enhanced_annotation = get_enhanced_annotation(
+            annotation, param.kind
+        )
+        annotation_lst.append(json_ser_enhanced_annotation)
+
+    # Allow variables to be passed by reference if available.
+    if compatible_variables is None or (
+        name in compatible_variables and len(compatible_variables[name]) > 0
+    ):
+        variables = (
+            ["test_var0"]
+            if compatible_variables is None
+            else compatible_variables[name]
+        )
+        formatted_variables = [(var, f"<<var:{var}>>") for var in variables]
+        enum_name = f"{name}_possible_variables"
+        var_enum = Enum(enum_name, formatted_variables)  # type: ignore[misc]
+        var_enum.__doc__ = (
+            f" You can pass '{name}' by reference with a formatted "
+            f"reference '<<var:{name}>>' to a variable compatible with type "
+            f"'{param.type_hint_for_llm}' among {variables}"
+        )
+        annotation_lst.append(var_enum)
+
+    if len(annotation_lst) == 0:
+        msg = (
+            f"Parameter {name} is not JSON serializable, and no compatible "
+            "variables were found. If you are calling this function directly, "
+            "it means you need to flesh out your compatible variables for this "
+            "parameter. If you are calling this function indirectly, please "
+            "report this bug."
+        )
+        raise NoCompatibleVariablesFoundForNonJSONSerializableError(msg)
+
+    return (
+        cast("type", cast("object", Union[tuple(annotation_lst)])),  # pyright: ignore[reportDeprecated]
+        cast("FieldInfo", Field(default_value, description=desc)),
+    )
+
+
+def build_return_schema(
+    function_info: FunctionInfo, all_variables: list[str] | None
+) -> dict[str, tuple[type, FieldInfo]]:
+    """Build the return schema for the JSON model.
+
+    Args:
+        function_info: The function information.
+        all_variables: A list of all available variable names.
+
+    Returns:
+        A dictionary with the key "return" mapping to a tuple containing the
+            type annotation and field info for the return value.
+    """
+    if all_variables is None:
+        all_variables = ["test_var0"]
+    if len(all_variables) > 0:
+        n_of_returns = (
+            len(function_info.returns)
+            if isinstance(function_info.returns, list)
+            else 1
+        )
+        all_variables_for_enum = [(var, var) for var in all_variables]
+        if n_of_returns == 1:
+            var_ref_type = Enum(  # type: ignore[misc]
+                "possible_return_assignment", all_variables_for_enum
+            )
+            description_return = (
+                "If you want this action to assign the return value to a "
+                "variable, pass the name of the variable in this `return` "
+                "parameter. If you pass a null value, we will create a new "
+                "variable automatically."
+            )
+        else:
+            var_ref_type = tuple[*(str | None,) * n_of_returns]  # type: ignore[misc, assignment]
+            description_return = (
+                "For each of the values, you can optionally assign it to a "
+                "variable by passing its name in the list of arguments. "
+                "If you pass a null value, we will create a new variable "
+                "automatically. For reference, the available variables are: "
+                + ", ".join(all_variables)
+            )
+        return {
+            "return": (
+                cast("type", var_ref_type),
+                cast("FieldInfo", Field(..., description=description_return)),
+            )
+        }
+    return {}
+
+
 def generate_pydantic_json_schema_model(
     function_info: FunctionInfo,
     compatible_variables: dict[str, list[str]] | None = None,
@@ -531,125 +652,16 @@ def generate_pydantic_json_schema_model(
 
     Returns:
         The Pydantic model representing the function's JSON schema.
-
-    Raises:
-        NoCompatibleVariablesFoundForNonJSONSerializableError: If no
-            compatible variables are found for a non-JSON serializable
-            argument.
     """
-    to_pass_to_create_model: dict[str, tuple[type | UnionType, FieldInfo]] = {}
+    to_pass_to_create_model: dict[str, tuple[type, FieldInfo]] = {}
 
-    # Parameters
     for name, param in function_info.parameters.items():
-        desc: str = param.description or NO_DESC
-        if param.kind == ParamKind.VAR_POSITIONAL:
-            th_llm = f"list[{param.type_hint_for_llm}]"
-        elif param.kind == ParamKind.VAR_KEYWORD:
-            th_llm = f"dict[str, {param.type_hint_for_llm}]"
-        else:
-            th_llm = param.type_hint_for_llm
-        desc = f"(type: {th_llm}) {desc}"
-        default_value = param.default_value
-
-        annotation_lst: list[Enum | TypeOfType] = []
-
-        # Allow for variables to be passed by values if available
-        if param.is_json_serializable:
-            annotation = param.json_serializable_subtype
-            json_ser_enhanced_annotation = get_enhanced_annotation(
-                annotation,
-                param.kind,
-            )
-            annotation_lst.append(json_ser_enhanced_annotation)
-
-        # Allow for variables to be passed by reference if available
-        # If we generate the model for testing, or at action creation,
-        # we don't have the compatible variables yet and replace them with
-        # a test variable.
-        if compatible_variables is None or (
-            (name in compatible_variables)
-            and (len(compatible_variables[name]) > 0)
-        ):
-            variables = (
-                ["test_var0"]
-                if (compatible_variables is None)
-                else compatible_variables[name]
-            )
-            formatted_variables = [(var, f"<<var:{var}>>") for var in variables]
-            enum_name = f"{name}_possible_variables"
-            # TODO(lemeb): Use `StrEnum` once we drop Python 3.10 support.
-            # CTUS-55
-            var_enum = Enum(enum_name, formatted_variables)  # type: ignore[misc]
-            var_enum.__doc__ = (
-                f" You can pass '{name}' by reference"
-                r" with a formatted reference '<<var:{name}>>'"
-                f" to a variable compatible with type "
-                f"'{param.type_hint_for_llm}' among {variables}"
-            )
-            annotation_lst.append(var_enum)
-
-        if len(annotation_lst) == 0:
-            msg = (
-                f"Parameter {name} is not JSON serializable,"
-                " and no compatible variables were found."
-                " If you are calling this function directly, it means"
-                " you need to flesh out your compatible variables"
-                " for this parameter."
-                " If you are calling this function indirectly,"
-                " please report this bug."
-            )
-            raise NoCompatibleVariablesFoundForNonJSONSerializableError(msg)
-
-        to_pass_to_create_model[name] = (
-            cast(
-                "type | UnionType",
-                # TODO(lemeb): Use `Union[*annotation_lst]` once we drop
-                # Python 3.10 support.
-                # CTUS-54
-                cast("object", Union[tuple(annotation_lst)]),  # pyright: ignore[reportDeprecated]
-            ),
-            cast(
-                "FieldInfo",
-                Field(default_value, description=desc),
-            ),
+        to_pass_to_create_model[name] = build_parameter_schema(
+            name, param, compatible_variables
         )
 
-    # Return variables (if any exist!)
-    if all_variables is None:
-        all_variables = ["test_var0"]
-    if len(all_variables) > 0:
-        n_of_returns = (
-            len(function_info.returns)
-            if isinstance(function_info.returns, list)
-            else 1
-        )
-        all_variables_for_enum = [(var, var) for var in all_variables]
-        var_ref_type: type | tuple[type, ...]
-        if n_of_returns == 1:
-            var_ref_type = Enum(  # type: ignore[misc, no-redef]
-                "possible_return_assignment", all_variables_for_enum
-            )
-            description_return = (
-                "If you want this action to assign the return value to a "
-                "variable, "
-                "pass the name of the variable in this `return` parameter. "
-                "If you pass a null value, we will create a new variable "
-                "automatically."
-            )
-        else:
-            var_ref_type = tuple[*(str | None,) * n_of_returns]  # type: ignore[misc, assignment]
-            description_return = (
-                "For each of the values, you can optionally assign it to a "
-                "variable by passing its name in the list of arguments. "
-                "If you pass a null value, we will create a new variable "
-                "automatically. "
-                "For reference, the available variables are:"
-                ", ".join(all_variables)
-            )
-        to_pass_to_create_model["return"] = (
-            cast("type | UnionType", Optional[var_ref_type]),  # pyright: ignore[reportDeprecated]
-            cast("FieldInfo", Field(..., description=description_return)),
-        )
+    return_schema = build_return_schema(function_info, all_variables)
+    to_pass_to_create_model.update(return_schema)
 
     return cast(
         "ModelMetaclass",
