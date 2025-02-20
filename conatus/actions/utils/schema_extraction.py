@@ -550,7 +550,7 @@ def build_parameter_schema(
         var_enum = Enum(enum_name, formatted_variables)  # type: ignore[misc]
         var_enum.__doc__ = (
             f" You can pass '{name}' by reference with a formatted "
-            f"reference '<<var:{name}>>' to a variable compatible with type "
+            "reference '<<var:{name}>>' to a variable compatible with type "
             f"'{param.type_hint_for_llm}' among {variables}"
         )
         annotation_lst.append(var_enum)
