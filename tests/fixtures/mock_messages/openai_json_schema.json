@@ -1,394 +1,565 @@
 [
-    {
-       "function":{
-          "name":"html_find_all",
-          "description":"Find all HTML elements that match the given criteria.\n\nNote that all the attributes arguments are optional. By default,\nwe will match the exact value of the attribute. If you want to match\na regex pattern, you need to pass the attribute name in the\n`treat_as_regex` argument.\n\nIf you want to treat a value as a regex pattern, don't forget to add\n'^' and '$' at the beginning and end of the value.",
-          "parameters":{
-             "properties":{
-                "html":{
-                   "description":"(type: conatus.actions.preloaded.html_helpers.HTML) The HTML object.",
-                   "$ref":"#/$defs/html_possible_variables"
-                },
-                "class_":{
-                   "title":"Class",
-                   "description":"(type: str | None) The class of the elements to find.",
-                   "anyOf":[
-                      {
-                         "type":"string"
-                      },
-                      {
-                         "$ref":"#/$defs/class__possible_variables"
-                      },
-                      {
-                         "type":"null"
-                      }
-                   ]
-                },
-                "href":{
-                   "title":"Href",
-                   "description":"(type: str | None) The href of the elements to find.",
-                   "anyOf":[
-                      {
-                         "type":"string"
-                      },
-                      {
-                         "$ref":"#/$defs/href_possible_variables"
-                      },
-                      {
-                         "type":"null"
-                      }
-                   ]
-                },
-                "id":{
-                   "title":"Id",
-                   "description":"(type: str | None) The id of the elements to fin",
-                   "anyOf":[
-                      {
-                         "type":"string"
-                      },
-                      {
-                         "$ref":"#/$defs/id_possible_variables"
-                      },
-                      {
-                         "type":"null"
-                      }
-                   ]
-                },
-                "tag":{
-                   "title":"Tag",
-                   "description":"(type: str | None) The tag (or name) of the elements to find.",
-                   "anyOf":[
-                      {
-                         "type":"string"
-                      },
-                      {
-                         "$ref":"#/$defs/tag_possible_variables"
-                      },
-                      {
-                         "type":"null"
-                      }
-                   ]
-                },
-                "attrs_pairs":{
-                   "title":"Attrs Pairs",
-                   "description":"(type: list[str] | None) The attributes to find. These are pairs of attribute\nname and value.",
-                   "anyOf":[
-                      {
-                         "items":{
-                            "type":"string"
-                         },
-                         "type":"array"
-                      },
-                      {
-                         "$ref":"#/$defs/attrs_pairs_possible_variables"
-                      },
-                      {
-                         "type":"null"
-                      }
-                   ]
-                },
-                "treat_as_regex":{
-                   "title":"Treat As Regex",
-                   "description":"(type: list[str] | None) The attributes to treat as regex patterns.",
-                   "anyOf":[
-                      {
-                         "items":{
-                            "type":"string"
-                         },
-                         "type":"array"
-                      },
-                      {
-                         "$ref":"#/$defs/treat_as_regex_possible_variables"
-                      },
-                      {
-                         "type":"null"
-                      }
-                   ]
-                }
-             },
-             "required":[
-                "html"
-             ],
-             "type":"object",
-             "$defs":{
-                "attrs_pairs_possible_variables":{
-                   "title":"attrs_pairs_possible_variables",
-                   "description":"You can pass 'attrs_pairs' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'list[str] | None' among ['test_var0']",
-                   "enum":[
-                      "<<var:test_var0>>"
-                   ],
-                   "type":"string"
-                },
-                "class__possible_variables":{
-                   "title":"class__possible_variables",
-                   "description":"You can pass 'class_' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'str | None' among ['test_var0']",
-                   "enum":[
-                      "<<var:test_var0>>"
-                   ],
-                   "type":"string"
-                },
-                "href_possible_variables":{
-                   "title":"href_possible_variables",
-                   "description":"You can pass 'href' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'str | None' among ['test_var0']",
-                   "enum":[
-                      "<<var:test_var0>>"
-                   ],
-                   "type":"string"
-                },
-                "html_possible_variables":{
-                   "title":"html_possible_variables",
-                   "description":"You can pass 'html' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'conatus.actions.preloaded.html_helpers.HTML' among ['test_var0']",
-                   "enum":[
-                      "<<var:test_var0>>"
-                   ],
-                   "type":"string"
-                },
-                "id_possible_variables":{
-                   "title":"id_possible_variables",
-                   "description":"You can pass 'id' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'str | None' among ['test_var0']",
-                   "enum":[
-                      "<<var:test_var0>>"
-                   ],
-                   "type":"string"
-                },
-                "tag_possible_variables":{
-                   "title":"tag_possible_variables",
-                   "description":"You can pass 'tag' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'str | None' among ['test_var0']",
-                   "enum":[
-                      "<<var:test_var0>>"
-                   ],
-                   "type":"string"
-                },
-                "treat_as_regex_possible_variables":{
-                   "title":"treat_as_regex_possible_variables",
-                   "description":"You can pass 'treat_as_regex' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'list[str] | None' among ['test_var0']",
-                   "enum":[
-                      "<<var:test_var0>>"
-                   ],
-                   "type":"string"
-                }
-             }
-          },
-          "strict":false
+   {
+       "function": {
+           "description": "Find all HTML elements that match the given criteria.\n\nNote that all the attributes arguments are optional. By default,\nwe will match the exact value of the attribute. If you want to match\na regex pattern, you need to pass the attribute name in the\n`treat_as_regex` argument.\n\nIf you want to treat a value as a regex pattern, don't forget to add\n'^' and '$' at the beginning and end of the value.",
+           "name": "html_find_all",
+           "parameters": {
+               "$defs": {
+                   "attrs_pairs_possible_variables": {
+                       "description": "You can pass 'attrs_pairs' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'list[str] | None' among ['test_var0']",
+                       "enum": [
+                           "<<var:test_var0>>"
+                       ],
+                       "title": "attrs_pairs_possible_variables",
+                       "type": "string"
+                   },
+                   "class__possible_variables": {
+                       "description": "You can pass 'class_' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'str | None' among ['test_var0']",
+                       "enum": [
+                           "<<var:test_var0>>"
+                       ],
+                       "title": "class__possible_variables",
+                       "type": "string"
+                   },
+                   "href_possible_variables": {
+                       "description": "You can pass 'href' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'str | None' among ['test_var0']",
+                       "enum": [
+                           "<<var:test_var0>>"
+                       ],
+                       "title": "href_possible_variables",
+                       "type": "string"
+                   },
+                   "html_possible_variables": {
+                       "description": "You can pass 'html' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'conatus.actions.preloaded.html_helpers.HTML' among ['test_var0']",
+                       "enum": [
+                           "<<var:test_var0>>"
+                       ],
+                       "title": "html_possible_variables",
+                       "type": "string"
+                   },
+                   "id_possible_variables": {
+                       "description": "You can pass 'id' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'str | None' among ['test_var0']",
+                       "enum": [
+                           "<<var:test_var0>>"
+                       ],
+                       "title": "id_possible_variables",
+                       "type": "string"
+                   },
+                   "possible_return_assignment": {
+                       "enum": [
+                           "test_var0"
+                       ],
+                       "title": "possible_return_assignment",
+                       "type": "string"
+                   },
+                   "tag_possible_variables": {
+                       "description": "You can pass 'tag' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'str | None' among ['test_var0']",
+                       "enum": [
+                           "<<var:test_var0>>"
+                       ],
+                       "title": "tag_possible_variables",
+                       "type": "string"
+                   },
+                   "treat_as_regex_possible_variables": {
+                       "description": "You can pass 'treat_as_regex' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'list[str] | None' among ['test_var0']",
+                       "enum": [
+                           "<<var:test_var0>>"
+                       ],
+                       "title": "treat_as_regex_possible_variables",
+                       "type": "string"
+                   }
+               },
+               "properties": {
+                   "attrs_pairs": {
+                       "anyOf": [
+                           {
+                               "items": {
+                                   "type": "string"
+                               },
+                               "type": "array"
+                           },
+                           {
+                               "$ref": "#/$defs/attrs_pairs_possible_variables"
+                           },
+                           {
+                               "type": "null"
+                           }
+                       ],
+                       "description": "(type: list[str] | None) The attributes to find. These are pairs of attribute\nname and value.",
+                       "title": "Attrs Pairs"
+                   },
+                   "class_": {
+                       "anyOf": [
+                           {
+                               "type": "string"
+                           },
+                           {
+                               "$ref": "#/$defs/class__possible_variables"
+                           },
+                           {
+                               "type": "null"
+                           }
+                       ],
+                       "description": "(type: str | None) The class of the elements to find.",
+                       "title": "Class"
+                   },
+                   "href": {
+                       "anyOf": [
+                           {
+                               "type": "string"
+                           },
+                           {
+                               "$ref": "#/$defs/href_possible_variables"
+                           },
+                           {
+                               "type": "null"
+                           }
+                       ],
+                       "description": "(type: str | None) The href of the elements to find.",
+                       "title": "Href"
+                   },
+                   "html": {
+                       "$ref": "#/$defs/html_possible_variables",
+                       "description": "(type: conatus.actions.preloaded.html_helpers.HTML) The HTML object."
+                   },
+                   "id": {
+                       "anyOf": [
+                           {
+                               "type": "string"
+                           },
+                           {
+                               "$ref": "#/$defs/id_possible_variables"
+                           },
+                           {
+                               "type": "null"
+                           }
+                       ],
+                       "description": "(type: str | None) The id of the elements to fin",
+                       "title": "Id"
+                   },
+                   "return": {
+                       "anyOf": [
+                           {
+                               "$ref": "#/$defs/possible_return_assignment"
+                           },
+                           {
+                               "type": "null"
+                           }
+                       ],
+                       "description": "If you want this action to assign the return value to a variable, pass the name of the variable in this `return` parameter. If you pass a null value, we will create a new variable automatically."
+                   },
+                   "tag": {
+                       "anyOf": [
+                           {
+                               "type": "string"
+                           },
+                           {
+                               "$ref": "#/$defs/tag_possible_variables"
+                           },
+                           {
+                               "type": "null"
+                           }
+                       ],
+                       "description": "(type: str | None) The tag (or name) of the elements to find.",
+                       "title": "Tag"
+                   },
+                   "treat_as_regex": {
+                       "anyOf": [
+                           {
+                               "items": {
+                                   "type": "string"
+                               },
+                               "type": "array"
+                           },
+                           {
+                               "$ref": "#/$defs/treat_as_regex_possible_variables"
+                           },
+                           {
+                               "type": "null"
+                           }
+                       ],
+                       "description": "(type: list[str] | None) The attributes to treat as regex patterns.",
+                       "title": "Treat As Regex"
+                   }
+               },
+               "required": [
+                   "html",
+                   "return"
+               ],
+               "type": "object"
+           },
+           "strict": false
        },
-       "type":"function"
-    },
-    {
-       "function":{
-          "name":"get_attributes_from_list",
-          "description":"Get the attributes from the list of elements.",
-          "parameters":{
-             "properties":{
-                "elements":{
-                   "description":"(type: conatus.actions.preloaded.html_helpers.HTMLElements) The list of elements.",
-                   "$ref":"#/$defs/elements_possible_variables"
-                },
-                "attr":{
-                   "title":"Attr",
-                   "description":"(type: Literal['href', 'id', 'tag', 'class']) The attribute to get from the elements, among the following:\n\"href\", \"id\", \"tag\", \"class\". for \"name\", use \"tag\" instead.",
-                   "anyOf":[
-                      {
-                         "enum":[
-                            "href",
-                            "id",
-                            "tag",
-                            "class"
-                         ],
-                         "type":"string"
-                      },
-                      {
-                         "$ref":"#/$defs/attr_possible_variables"
-                      }
-                   ]
-                }
-             },
-             "required":[
-                "elements",
-                "attr"
-             ],
-             "type":"object",
-             "$defs":{
-                "attr_possible_variables":{
-                   "title":"attr_possible_variables",
-                   "description":"You can pass 'attr' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'Literal['href', 'id', 'tag', 'class']' among ['test_var0']",
-                   "enum":[
-                      "<<var:test_var0>>"
-                   ],
-                   "type":"string"
-                },
-                "elements_possible_variables":{
-                   "title":"elements_possible_variables",
-                   "description":"You can pass 'elements' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'conatus.actions.preloaded.html_helpers.HTMLElements' among ['test_var0']",
-                   "enum":[
-                      "<<var:test_var0>>"
-                   ],
-                   "type":"string"
-                }
-             }
-          },
-          "strict":false
+       "type": "function"
+   },
+   {
+       "function": {
+           "description": "Get the attributes from the list of elements.",
+           "name": "get_attributes_from_list",
+           "parameters": {
+               "$defs": {
+                   "attr_possible_variables": {
+                       "description": "You can pass 'attr' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'Literal['href', 'id', 'tag', 'class']' among ['test_var0']",
+                       "enum": [
+                           "<<var:test_var0>>"
+                       ],
+                       "title": "attr_possible_variables",
+                       "type": "string"
+                   },
+                   "elements_possible_variables": {
+                       "description": "You can pass 'elements' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'conatus.actions.preloaded.html_helpers.HTMLElements' among ['test_var0']",
+                       "enum": [
+                           "<<var:test_var0>>"
+                       ],
+                       "title": "elements_possible_variables",
+                       "type": "string"
+                   },
+                   "possible_return_assignment": {
+                       "enum": [
+                           "test_var0"
+                       ],
+                       "title": "possible_return_assignment",
+                       "type": "string"
+                   }
+               },
+               "properties": {
+                   "attr": {
+                       "anyOf": [
+                           {
+                               "enum": [
+                                   "href",
+                                   "id",
+                                   "tag",
+                                   "class"
+                               ],
+                               "type": "string"
+                           },
+                           {
+                               "$ref": "#/$defs/attr_possible_variables"
+                           }
+                       ],
+                       "description": "(type: Literal['href', 'id', 'tag', 'class']) The attribute to get from the elements, among the following:\n\"href\", \"id\", \"tag\", \"class\". for \"name\", use \"tag\" instead.",
+                       "title": "Attr"
+                   },
+                   "elements": {
+                       "$ref": "#/$defs/elements_possible_variables",
+                       "description": "(type: conatus.actions.preloaded.html_helpers.HTMLElements) The list of elements."
+                   },
+                   "return": {
+                       "anyOf": [
+                           {
+                               "$ref": "#/$defs/possible_return_assignment"
+                           },
+                           {
+                               "type": "null"
+                           }
+                       ],
+                       "description": "If you want this action to assign the return value to a variable, pass the name of the variable in this `return` parameter. If you pass a null value, we will create a new variable automatically."
+                   }
+               },
+               "required": [
+                   "elements",
+                   "attr",
+                   "return"
+               ],
+               "type": "object"
+           },
+           "strict": false
        },
-       "type":"function"
-    },
-    {
-       "function":{
-          "name":"html_view_slice",
-          "description":"Get a slice of the HTMLElements object.\n\nDon't worry about going out of bounds. We'll handle it.\n\nWe enforce a maximum of 100 characters per element, and a maximum\nof 30 elements at a time, with a total of 500 characters.",
-          "parameters":{
-             "properties":{
-                "elements":{
-                   "description":"(type: conatus.actions.preloaded.html_helpers.HTMLElements) The HTMLElements object.",
-                   "$ref":"#/$defs/elements_possible_variables"
-                },
-                "start":{
-                   "title":"Start",
-                   "description":"(type: int) The start index.",
-                   "anyOf":[
-                      {
-                         "type":"integer"
-                      },
-                      {
-                         "$ref":"#/$defs/start_possible_variables"
-                      }
-                   ]
-                },
-                "end":{
-                   "title":"End",
-                   "description":"(type: int) The end index.",
-                   "anyOf":[
-                      {
-                         "type":"integer"
-                      },
-                      {
-                         "$ref":"#/$defs/end_possible_variables"
-                      }
-                   ]
-                }
-             },
-             "required":[
-                "elements",
-                "start",
-                "end"
-             ],
-             "type":"object",
-             "$defs":{
-                "elements_possible_variables":{
-                   "title":"elements_possible_variables",
-                   "description":"You can pass 'elements' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'conatus.actions.preloaded.html_helpers.HTMLElements' among ['test_var0']",
-                   "enum":[
-                      "<<var:test_var0>>"
-                   ],
-                   "type":"string"
-                },
-                "end_possible_variables":{
-                   "title":"end_possible_variables",
-                   "description":"You can pass 'end' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'int' among ['test_var0']",
-                   "enum":[
-                      "<<var:test_var0>>"
-                   ],
-                   "type":"string"
-                },
-                "start_possible_variables":{
-                   "title":"start_possible_variables",
-                   "description":"You can pass 'start' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'int' among ['test_var0']",
-                   "enum":[
-                      "<<var:test_var0>>"
-                   ],
-                   "type":"string"
-                }
-             }
-          },
-          "strict":false
+       "type": "function"
+   },
+   {
+       "function": {
+           "description": "Get a slice of the HTMLElements object.\n\nDon't worry about going out of bounds. We'll handle it.\n\nWe enforce a maximum of 100 characters per element, and a maximum\nof 30 elements at a time, with a total of 500 characters.",
+           "name": "html_view_slice",
+           "parameters": {
+               "$defs": {
+                   "elements_possible_variables": {
+                       "description": "You can pass 'elements' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'conatus.actions.preloaded.html_helpers.HTMLElements' among ['test_var0']",
+                       "enum": [
+                           "<<var:test_var0>>"
+                       ],
+                       "title": "elements_possible_variables",
+                       "type": "string"
+                   },
+                   "end_possible_variables": {
+                       "description": "You can pass 'end' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'int' among ['test_var0']",
+                       "enum": [
+                           "<<var:test_var0>>"
+                       ],
+                       "title": "end_possible_variables",
+                       "type": "string"
+                   },
+                   "possible_return_assignment": {
+                       "enum": [
+                           "test_var0"
+                       ],
+                       "title": "possible_return_assignment",
+                       "type": "string"
+                   },
+                   "start_possible_variables": {
+                       "description": "You can pass 'start' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'int' among ['test_var0']",
+                       "enum": [
+                           "<<var:test_var0>>"
+                       ],
+                       "title": "start_possible_variables",
+                       "type": "string"
+                   }
+               },
+               "properties": {
+                   "elements": {
+                       "$ref": "#/$defs/elements_possible_variables",
+                       "description": "(type: conatus.actions.preloaded.html_helpers.HTMLElements) The HTMLElements object."
+                   },
+                   "end": {
+                       "anyOf": [
+                           {
+                               "type": "integer"
+                           },
+                           {
+                               "$ref": "#/$defs/end_possible_variables"
+                           }
+                       ],
+                       "description": "(type: int) The end index.",
+                       "title": "End"
+                   },
+                   "return": {
+                       "anyOf": [
+                           {
+                               "$ref": "#/$defs/possible_return_assignment"
+                           },
+                           {
+                               "type": "null"
+                           }
+                       ],
+                       "description": "If you want this action to assign the return value to a variable, pass the name of the variable in this `return` parameter. If you pass a null value, we will create a new variable automatically."
+                   },
+                   "start": {
+                       "anyOf": [
+                           {
+                               "type": "integer"
+                           },
+                           {
+                               "$ref": "#/$defs/start_possible_variables"
+                           }
+                       ],
+                       "description": "(type: int) The start index.",
+                       "title": "Start"
+                   }
+               },
+               "required": [
+                   "elements",
+                   "start",
+                   "end",
+                   "return"
+               ],
+               "type": "object"
+           },
+           "strict": false
        },
-       "type":"function"
-    },
-    {
-       "function":{
-          "name":"html_full_view",
-          "description":"Get the full view of the nth element in the result set.\n\n(Actually, we still return only the first 1500 characters of the\nelement.)",
-          "parameters":{
-             "properties":{
-                "elements":{
-                   "description":"(type: conatus.actions.preloaded.html_helpers.HTMLElements) The HTMLElements object.",
-                   "$ref":"#/$defs/elements_possible_variables"
-                },
-                "nth_element":{
-                   "title":"Nth Element",
-                   "description":"(type: int) The index of the element to get the full view of.",
-                   "anyOf":[
-                      {
-                         "type":"integer"
-                      },
-                      {
-                         "$ref":"#/$defs/nth_element_possible_variables"
-                      }
-                   ],
-                   "default":0
-                }
-             },
-             "required":[
-                "elements"
-             ],
-             "type":"object",
-             "$defs":{
-                "elements_possible_variables":{
-                   "title":"elements_possible_variables",
-                   "description":"You can pass 'elements' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'conatus.actions.preloaded.html_helpers.HTMLElements' among ['test_var0']",
-                   "enum":[
-                      "<<var:test_var0>>"
-                   ],
-                   "type":"string"
-                },
-                "nth_element_possible_variables":{
-                   "title":"nth_element_possible_variables",
-                   "description":"You can pass 'nth_element' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'int' among ['test_var0']",
-                   "enum":[
-                      "<<var:test_var0>>"
-                   ],
-                   "type":"string"
-                }
-             }
-          },
-          "strict":false
+       "type": "function"
+   },
+   {
+       "function": {
+           "description": "Get the full view of the nth element in the result set.\n\n(Actually, we still return only the first 1500 characters of the\nelement.)",
+           "name": "html_full_view",
+           "parameters": {
+               "$defs": {
+                   "elements_possible_variables": {
+                       "description": "You can pass 'elements' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'conatus.actions.preloaded.html_helpers.HTMLElements' among ['test_var0']",
+                       "enum": [
+                           "<<var:test_var0>>"
+                       ],
+                       "title": "elements_possible_variables",
+                       "type": "string"
+                   },
+                   "nth_element_possible_variables": {
+                       "description": "You can pass 'nth_element' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'int' among ['test_var0']",
+                       "enum": [
+                           "<<var:test_var0>>"
+                       ],
+                       "title": "nth_element_possible_variables",
+                       "type": "string"
+                   },
+                   "possible_return_assignment": {
+                       "enum": [
+                           "test_var0"
+                       ],
+                       "title": "possible_return_assignment",
+                       "type": "string"
+                   }
+               },
+               "properties": {
+                   "elements": {
+                       "$ref": "#/$defs/elements_possible_variables",
+                       "description": "(type: conatus.actions.preloaded.html_helpers.HTMLElements) The HTMLElements object."
+                   },
+                   "nth_element": {
+                       "anyOf": [
+                           {
+                               "type": "integer"
+                           },
+                           {
+                               "$ref": "#/$defs/nth_element_possible_variables"
+                           }
+                       ],
+                       "default": 0,
+                       "description": "(type: int) The index of the element to get the full view of.",
+                       "title": "Nth Element"
+                   },
+                   "return": {
+                       "anyOf": [
+                           {
+                               "$ref": "#/$defs/possible_return_assignment"
+                           },
+                           {
+                               "type": "null"
+                           }
+                       ],
+                       "description": "If you want this action to assign the return value to a variable, pass the name of the variable in this `return` parameter. If you pass a null value, we will create a new variable automatically."
+                   }
+               },
+               "required": [
+                   "elements",
+                   "return"
+               ],
+               "type": "object"
+           },
+           "strict": false
        },
-       "type":"function"
-    },
-    {
-       "function":{
-          "name":"terminate_",
-          "description":"Terminate the program.",
-          "parameters":{
-             "properties":{
-                "output_str_0":{
-                   "title":"Output Str 0",
-                   "description":"(type: str) <No description>",
-                   "anyOf":[
-                      {
-                         "type":"string"
-                      },
-                      {
-                         "$ref":"#/$defs/output_str_0_possible_variables"
-                      }
-                   ]
-                }
-             },
-             "required":[
-                "output_str_0"
-             ],
-             "type":"object",
-             "$defs":{
-                "output_str_0_possible_variables":{
-                   "title":"output_str_0_possible_variables",
-                   "description":"You can pass 'output_str_0' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'str' among ['test_var0']",
-                   "enum":[
-                      "<<var:test_var0>>"
-                   ],
-                   "type":"string"
-                }
-             }
-          },
-          "strict":false
+       "type": "function"
+   },
+   {
+       "function": {
+           "description": "<No description>",
+           "name": "action_with_multiple_returns",
+           "parameters": {
+               "$defs": {
+                   "x_possible_variables": {
+                       "description": "You can pass 'x' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'int' among ['test_var0']",
+                       "enum": [
+                           "<<var:test_var0>>"
+                       ],
+                       "title": "x_possible_variables",
+                       "type": "string"
+                   }
+               },
+               "properties": {
+                   "return": {
+                       "anyOf": [
+                           {
+                               "items": {},
+                               "maxItems": 2,
+                               "minItems": 2,
+                               "prefixItems": [
+                                   {
+                                       "anyOf": [
+                                           {
+                                               "type": "string"
+                                           },
+                                           {
+                                               "type": "null"
+                                           }
+                                       ]
+                                   },
+                                   {
+                                       "anyOf": [
+                                           {
+                                               "type": "string"
+                                           },
+                                           {
+                                               "type": "null"
+                                           }
+                                       ]
+                                   }
+                               ],
+                               "type": "array"
+                           },
+                           {
+                               "type": "null"
+                           }
+                       ],
+                       "description": "For each of the values, you can optionally assign it to a variable by passing its name in the list of arguments. If you pass a null value, we will create a new variable automatically. For reference, the available variables are: [test_var0]",
+                       "title": "Return"
+                   },
+                   "x": {
+                       "anyOf": [
+                           {
+                               "type": "integer"
+                           },
+                           {
+                               "$ref": "#/$defs/x_possible_variables"
+                           }
+                       ],
+                       "description": "(type: int) <No description>",
+                       "title": "X"
+                   }
+               },
+               "required": [
+                   "x",
+                   "return"
+               ],
+               "type": "object"
+           },
+           "strict": false
        },
-       "type":"function"
-    }
- ]
+       "type": "function"
+   },
+   {
+       "function": {
+           "description": "Terminate the program.",
+           "name": "terminate_",
+           "parameters": {
+               "$defs": {
+                   "output_str_0_possible_variables": {
+                       "description": "You can pass 'output_str_0' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'str' among ['test_var0']",
+                       "enum": [
+                           "<<var:test_var0>>"
+                       ],
+                       "title": "output_str_0_possible_variables",
+                       "type": "string"
+                   },
+                   "possible_return_assignment": {
+                       "enum": [
+                           "test_var0"
+                       ],
+                       "title": "possible_return_assignment",
+                       "type": "string"
+                   }
+               },
+               "properties": {
+                   "output_str_0": {
+                       "anyOf": [
+                           {
+                               "type": "string"
+                           },
+                           {
+                               "$ref": "#/$defs/output_str_0_possible_variables"
+                           }
+                       ],
+                       "description": "(type: str) <No description>",
+                       "title": "Output Str 0"
+                   },
+                   "return": {
+                       "anyOf": [
+                           {
+                               "$ref": "#/$defs/possible_return_assignment"
+                           },
+                           {
+                               "type": "null"
+                           }
+                       ],
+                       "description": "If you want this action to assign the return value to a variable, pass the name of the variable in this `return` parameter. If you pass a null value, we will create a new variable automatically."
+                   }
+               },
+               "required": [
+                   "output_str_0",
+                   "return"
+               ],
+               "type": "object"
+           },
+           "strict": false
+       },
+       "type": "function"
+   }
+]

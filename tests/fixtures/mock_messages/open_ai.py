@@ -26,6 +26,7 @@ from openai.types.completion_usage import (
     PromptTokensDetails,
 )
 
+from conatus.actions import action
 from conatus.actions.preloaded.html_actions import (
     get_attributes_from_list,
     html_find_all,
@@ -52,6 +53,12 @@ from conatus.models.messages import (
 
 if TYPE_CHECKING:
     from conatus.utils.common_types import JSONType
+
+
+@action
+def action_with_multiple_returns(x: int) -> tuple[int, str]:
+    return x, str(x)
+
 
 original_prompt = AIPrompt(
     messages=[
@@ -86,6 +93,12 @@ original_prompt = AIPrompt(
             name="html_full_view",
             json_schema_pydantic_model=(
                 html_full_view._pydantic_models.json_schema
+            ),
+        ),
+        AIToolSpecification(
+            name="action_with_multiple_returns",
+            json_schema_pydantic_model=(
+                action_with_multiple_returns._pydantic_models.json_schema
             ),
         ),
         AIToolSpecification(
