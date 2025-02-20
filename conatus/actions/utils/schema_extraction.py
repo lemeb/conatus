@@ -1,5 +1,5 @@
 """Utilities to extract schema information from a function."""
-# pyright: reportInvalidCast=false
+# pyright: reportInvalidCast=false, reportDeprecated=false
 # ruff: noqa: UP007
 
 from collections import OrderedDict
@@ -9,7 +9,8 @@ from inspect import Signature, signature
 from types import NoneType
 from typing import (
     Any,
-    Union,  # pyright: ignore[reportDeprecated]
+    Optional,
+    Union,
     cast,
     get_args,
     get_origin,
@@ -566,7 +567,7 @@ def build_parameter_schema(
         raise NoCompatibleVariablesFoundForNonJSONSerializableError(msg)
 
     return (
-        cast("type", cast("object", Union[tuple(annotation_lst)])),  # pyright: ignore[reportDeprecated]
+        cast("type", cast("object", Union[tuple(annotation_lst)])),
         cast("FieldInfo", Field(default_value, description=desc)),
     )
 
@@ -614,7 +615,7 @@ def build_return_schema(
             )
         return {
             "return": (
-                cast("type", var_ref_type),
+                cast("type", Optional[var_ref_type]),
                 cast("FieldInfo", Field(..., description=description_return)),
             )
         }
