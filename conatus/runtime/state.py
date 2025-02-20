@@ -786,28 +786,51 @@ class RuntimeState:
     # the type hint of the result. This can be used to ensure that the type
     # hint specified in the action is passed to the code properly.
     # CTUS-64
-    def add_result(self, result: ParamType) -> RuntimeVariable:
+    def add_result(
+        self,
+        result: ParamType,
+        variable_name: str | None = None,
+    ) -> RuntimeVariable:
         """Add a result to the state.
+
+        If you provide a `variable_name` argument:
+
+        * If that variable already exists, we will overwrite its value.
+        * If that variable does not exist, we will create a new variable with
+            that name.
+
+        If you do not provide a `variable_name` argument, we will generate a
+        name for the variable.
 
         Args:
             result: The result to add.
+            variable_name: The name of the variable to store the result in. If
+                not provided, we will generate a name.
 
         Returns:
             RuntimeVariable: The variable that was added.
         """
-        type_hint = type(result).__name__.lower()
-        if type_hint not in self.vars_fallback_counter:
-            self.vars_fallback_counter[type_hint] = 0
-        else:
-            self.vars_fallback_counter[type_hint] += 1
-        var_name = f"{type_hint}_{self.vars_fallback_counter[type_hint]}"
-        self.variables[var_name] = RuntimeVariable(
-            name=var_name,
+        if variable_name is not None and variable_name in self.variables:
+            _ = self.variables[variable_name].update(
+                result, step=self.step_count, skip_if_equal=False
+            )
+            return self.variables[variable_name]
+        if variable_name is None:
+            type_hint = type(result).__name__.lower()
+            if type_hint not in self.vars_fallback_counter:
+                self.vars_fallback_counter[type_hint] = 0
+            else:
+                self.vars_fallback_counter[type_hint] += 1
+            variable_name = (
+                f"{type_hint}_{self.vars_fallback_counter[type_hint]}"
+            )
+        self.variables[variable_name] = RuntimeVariable(
+            name=variable_name,
             value=result,
             imported=False,
             initial_step=self.step_count,
         )
-        return self.variables[var_name]
+        return self.variables[variable_name]
 
     def add_json_instruction(
         self,
