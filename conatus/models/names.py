@@ -3,7 +3,9 @@
 
 from typing import Literal, cast
 
+from conatus._types import SimpleDict
 from conatus.models.base import BaseAIModel
+from conatus.models.config import ModelConfig
 
 ProviderName = Literal["openai"]
 
@@ -36,7 +38,9 @@ unclean_model_names_to_model_name: dict[str, ModelName] = {
 
 
 def get_model_from_provider(
-    provider_name: ProviderName, model_name: ModelName | None = None
+    provider_name: ProviderName,
+    model_name: ModelName | None = None,
+    model_config: ModelConfig | SimpleDict | None = None,
 ) -> BaseAIModel:
     """Get a model from a provider and a name.
 
@@ -51,6 +55,7 @@ def get_model_from_provider(
     Args:
         provider_name: The name of the provider.
         model_name: The name of the model.
+        model_config: The configuration for the model.
 
     Returns:
         The model, with the proper provider class
@@ -62,13 +67,17 @@ def get_model_from_provider(
         from conatus.models.open_ai import OpenAIModel
 
         return OpenAIModel(
-            model_name=model_name.split(":")[1] if model_name else None
+            model_name=model_name.split(":")[1] if model_name else None,
+            config=model_config,
         )
     msg = f"Unknown provider name: {provider_name}"  # pyright: ignore[reportUnreachable]
     raise ValueError(msg)
 
 
-def get_model_from_name(model_name: str) -> BaseAIModel:
+def get_model_from_name(
+    model_name: str,
+    model_config: ModelConfig | SimpleDict | None = None,
+) -> BaseAIModel:
     """Get a model from a name.
 
     !!! warning "Don't call this function often"
@@ -81,6 +90,7 @@ def get_model_from_name(model_name: str) -> BaseAIModel:
 
     Args:
         model_name: The name of the model.
+        model_config: The configuration for the model.
 
     Returns:
         The model, with the proper provider class.
@@ -93,7 +103,9 @@ def get_model_from_name(model_name: str) -> BaseAIModel:
     model_name = cast("ModelName", model_name)
     if model_name.startswith("openai:"):
         return get_model_from_provider(
-            provider_name="openai", model_name=model_name
+            provider_name="openai",
+            model_name=model_name,
+            model_config=model_config,
         )
     msg = f"Unknown model name: {model_name}"
     raise ValueError(msg)
