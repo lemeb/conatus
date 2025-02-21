@@ -2,7 +2,7 @@
 
 import sys
 from collections import Counter, OrderedDict
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass
 from typing import (
     Literal,
@@ -745,7 +745,7 @@ class RuntimeState:
 
     @staticmethod
     def normalize_starting_variables(
-        starting_variables: list[ParamType]
+        starting_variables: Collection[ParamType]
         | Mapping[str, ParamType]
         | OrderedDict[str, RuntimeVariable]
         | None,
@@ -784,7 +784,7 @@ class RuntimeState:
         # counter and return the variables.
         if isinstance(starting_variables, OrderedDict) and all(
             isinstance(var, RuntimeVariable)
-            for var in starting_variables.values()
+            for var in starting_variables.values()  # pyright: ignore[reportUnknownVariableType]
         ):
             starting_variables = cast(
                 "OrderedDict[str, RuntimeVariable]", starting_variables
@@ -1012,7 +1012,7 @@ class RuntimeState:
 
     def __init__(
         self,
-        starting_variables: list[ParamType]
+        starting_variables: Collection[ParamType]
         | Mapping[str, ParamType]
         | OrderedDict[str, RuntimeVariable]
         | None,

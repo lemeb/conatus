@@ -660,12 +660,12 @@ class Runtime(ArbitraryBaseModel):
         self,
         *,
         state: RuntimeState | None = None,
-        starting_variables: list[ParamType]
+        starting_variables: Collection[ParamType]
         | Mapping[str, ParamType]
         | OrderedDict[str, RuntimeVariable]
         | None = None,
-        actions: list[Action],
         config: ConsolidatedTaskConfig | TaskConfig,
+        actions: Collection[Action] = (),
         expected_input_types: OrderedDict[str, TypeOfType]
         | Mapping[str, TypeOfType]
         | None = None,
