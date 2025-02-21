@@ -701,3 +701,18 @@ def test_action_function_inference() -> None:
         ActionTestNoActionFunctionDecorator._action_function
         == ActionTestNoActionFunctionDecorator.action_function_10
     )
+
+
+def test_action_input_model() -> None:
+    class ActionTestInputModel(Action):
+        """Test action class with input model."""
+
+        @Action.function
+        def action_function_11(self, x: int) -> int:
+            """Test action function #11"""
+            return x
+
+    assert (
+        ActionTestInputModel.input_model
+        == ActionTestInputModel._pydantic_models.input_model
+    )
