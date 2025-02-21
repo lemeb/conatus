@@ -411,7 +411,7 @@ def test_json_instruction_no_args_no_returns_code() -> None:
     assert json_instruction.code() == "_ = new_callable()"
 
 
-def test_json_instruction_with_runtimevariable_arg() -> None:
+def test_json_instruction_with_runtime_variable_arg() -> None:
     json_instruction = RuntimeJSONInstruction(
         action_name="new_callable",
         arguments={"arg0": RuntimeVariable("variable0", 10)},
