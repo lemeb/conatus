@@ -992,7 +992,8 @@ def test_extract_code_snippets() -> None:
     code_snippets = response.code_snippets
     assert code_snippets == [
         (
-            "def action_with_multiple_returns(x: int) -> tuple[int, str]:\n"
+            "def another_action_with_multiple_returns(x: int)"
+            " -> tuple[int, str]:\n"
             "    return x, str(x)"
         ),
         ("def no_language_but_its_ok():\n    pass"),

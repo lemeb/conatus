@@ -416,7 +416,7 @@ response_with_code_snippet = """
 Yeah, of course. Here's the code:
 
 ```python
-def action_with_multiple_returns(x: int) -> tuple[int, str]:
+def another_action_with_multiple_returns(x: int) -> tuple[int, str]:
     return x, str(x)
 ```
 
@@ -447,6 +447,15 @@ mock_response_with_code_snippet = AIResponse(
             AssistantAIMessageContentTextPart(
                 text=response_with_code_snippet,
                 type="text",
+            ),
+            AssistantAIMessageContentToolCallPart(
+                tool_call=AIToolCall(
+                    id="call_6TZcb",
+                    name="action_with_multiple_returns",
+                    returned_arguments='{"x": 10}',
+                    type="function",
+                ),
+                type="tool_call",
             ),
         ],
         refusal=None,
