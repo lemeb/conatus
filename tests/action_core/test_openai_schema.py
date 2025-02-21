@@ -63,7 +63,14 @@ def test_openai_schema_strict(fn: Callable[..., object | None]) -> None:
 
 
 def simple_any_fn(x: Any) -> Any:  # pyright: ignore[reportAny, reportExplicitAny] # noqa: ANN401
-    """Simple any function."""
+    """Simple any function.
+
+    Args:
+        x: Any object.
+
+    Returns:
+        The same object.
+    """
     return x  # pyright: ignore[reportAny]
 
 

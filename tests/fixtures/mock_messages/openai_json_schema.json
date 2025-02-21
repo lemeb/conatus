@@ -518,15 +518,8 @@
                        ],
                        "title": "output_str_0_possible_variables",
                        "type": "string"
-                   },
-                   "possible_return_assignment": {
-                       "enum": [
-                           "test_var0"
-                       ],
-                       "title": "possible_return_assignment",
-                       "type": "string"
                    }
-               },
+                },
                "properties": {
                    "output_str_0": {
                        "anyOf": [
@@ -539,22 +532,10 @@
                        ],
                        "description": "(type: str) <No description>",
                        "title": "Output Str 0"
-                   },
-                   "return": {
-                       "anyOf": [
-                           {
-                               "$ref": "#/$defs/possible_return_assignment"
-                           },
-                           {
-                               "type": "null"
-                           }
-                       ],
-                       "description": "If you want this action to assign the return value to a variable, pass the name of the variable in this `return` parameter. If you pass a null value, we will create a new variable automatically."
                    }
                },
                "required": [
-                   "output_str_0",
-                   "return"
+                   "output_str_0"
                ],
                "type": "object"
            },

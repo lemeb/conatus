@@ -709,10 +709,17 @@ def test_action_input_model() -> None:
 
         @Action.function
         def action_function_11(self, x: int) -> int:
-            """Test action function #11"""
+            """Test action function #11
+
+            Returns:
+                The same integer
+            """
+            _ = self
             return x
 
     assert (
-        ActionTestInputModel.input_model
-        == ActionTestInputModel._pydantic_models.input_model
+        ActionTestInputModel(direct_execute=False).input_model
+        == ActionTestInputModel(
+            direct_execute=False
+        )._pydantic_models.input_model
     )
