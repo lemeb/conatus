@@ -37,7 +37,6 @@ from conatus.models.names import get_model_from_name, get_model_from_provider
 from conatus.models.open_ai import (
     DEFAULT_OPENAI_MAX_TOKENS,
     DEFAULT_OPENAI_MODEL_NAME,
-    DEFAULT_OPENAI_STREAM,
     DEFAULT_OPENAI_TEMPERATURE,
     DEFAULT_OPENAI_TIMEOUT,
     OpenAIModel,
@@ -434,7 +433,6 @@ def test_openai_model_to_kwargs_no_args() -> None:
     assert OpenAIModel().config.to_kwargs() == {
         "model_name": DEFAULT_OPENAI_MODEL_NAME,
         "max_tokens": DEFAULT_OPENAI_MAX_TOKENS,
-        "stream": DEFAULT_OPENAI_STREAM,
         "temperature": DEFAULT_OPENAI_TEMPERATURE,
         "use_mock": True,  # Because we're testing
         "timeout": DEFAULT_OPENAI_TIMEOUT,
@@ -495,7 +493,6 @@ def test_to_kwargs() -> None:
         "max_tokens": 4096,
         "model_name": "gpt-4o",
         "stdout_mode": "normal",
-        "stream": False,
         "temperature": NOT_GIVEN,
         "use_mock": False,
         "timeout": NOT_GIVEN,
