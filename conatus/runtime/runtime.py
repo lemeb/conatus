@@ -318,10 +318,13 @@ class Runtime(ArbitraryBaseModel):
             return True, candidate_reference
         return False, str_or_ref
 
-    def _parameter_accepts_none_value(
+    def parameter_accepts_none_value(
         self, action_name: str, param_name: str
     ) -> bool:
         """Check if the parameter accepts a None value.
+
+        We use this, in turn, to check whether we should remove the parameter
+        from the arguments passed to the action.
 
         Args:
             action_name: The name of the action.
@@ -395,7 +398,7 @@ class Runtime(ArbitraryBaseModel):
 
             elif (
                 argument_value is None
-                and not self._parameter_accepts_none_value(
+                and not self.parameter_accepts_none_value(
                     action_name, param_name
                 )
             ):
