@@ -1,16 +1,25 @@
 """Base class for AI interfaces."""
 
 from abc import ABC, abstractmethod
+from pathlib import Path
 
 from conatus._types import SimpleDict
+from conatus.actions.utils.type_hint_handling import process_typehint
 from conatus.models.base import BaseAIModel
 from conatus.models.config import ModelConfig
 from conatus.models.messages import AIPrompt, AIResponse
 from conatus.runtime.state import RuntimeState
+from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.tasks.definition import TaskDefinition
 
-# End of imports
+THIS_FOLDER: Path = Path(__file__).parent
+TASK_DEFINITION_ACTIONS_EXPLANATION = (
+    THIS_FOLDER.parent / "prompts" / "task_def_actions_explanation.txt"
+).read_text()
+TASK_DEFINITION_PROMPT_EXPLANATION = (
+    THIS_FOLDER.parent / "prompts" / "task_def_prompt_explanation.txt"
+).read_text()
 
 
 class BaseAIInterface(ABC):
@@ -104,6 +113,163 @@ class BaseAIInterface(ABC):
             else await self.model.acall(prompt)
         )
         return self.process_ai_response(raw_response)
+
+    # CONVENIENCE METHODS
+    # These are methods that can be used to assemble the prompt.
+
+    def get_docstrings_for_all_actions_xml(self) -> str:
+        """Get the docstrings for the actions in XML format.
+
+        You shlould retrieve something of the like:
+
+        ```plaintext
+        <actions>
+        Here all the actions that can be used to perform the task.
+
+        [... More instructions ...]
+
+        Name: 'print_hello'
+
+        Description
+        -----------
+        Print hello.
+
+        Parameters
+        ----------
+        user_name : str
+            The name of the user to print hello to.
+
+        [... More actions ...]
+        </actions>
+        ```
+
+        Returns:
+            The docstrings for the actions.
+        """
+        docstrings = "\n\n".join(
+            action.get_docstring(include_name=True)
+            for action in self.task_definition.actions.values()
+        )
+        return (
+            "<actions>\n"
+            + TASK_DEFINITION_ACTIONS_EXPLANATION
+            + f"{docstrings}\n</actions>"
+        )
+
+    def get_task_inputs_xml(self) -> str:
+        """Get the task definition inputs in XML format.
+
+        Note that this is not the inputs of the task, but the expected
+        inputs of the task. In other words, we're not displaying the actual
+        inputs of the task, but the inputs that the task expects. The actual
+        inputs should be displayed in the `variables` section.
+
+        You should retrieve something of the like:
+
+        ```plaintext
+        <task_inputs>
+        * 'user_name' of type '<class 'str'>'
+        [... More inputs ...]
+        </task_inputs>
+        ```
+
+        Returns:
+            The task inputs in XML format.
+        """
+        return (
+            "<task_inputs>\n"
+            + "\n".join(
+                f"* '{name}' of type "
+                f"'{process_typehint(type_hint, return_type='str')}'"
+                for name, type_hint in self.task_definition.inputs.items()
+            )
+            + "\n</task_inputs>"
+        )
+
+    def get_task_outputs_xml(self) -> str:
+        """Get the task definition outputs in XML format.
+
+        You should retrieve something of the like:
+
+        ```plaintext
+        <task_outputs>
+        * 'result' of type '<class 'str'>'
+        </task_outputs>
+        ```
+
+        Returns:
+            The outputs for the task.
+        """
+        return (
+            "<task_outputs>\n"
+            + "\n".join(
+                f"* '{name}' of type "
+                f"'{process_typehint(type_hint, return_type='str')}'"
+                for name, type_hint in self.task_definition.outputs.items()
+            )
+            + "\n</task_outputs>"
+        )
+
+    def get_task_description_xml(self) -> str:
+        """Get the task description in XML format.
+
+        Returns:
+            The task description in XML format.
+        """
+        return (
+            "<task_description>\n"
+            + TASK_DEFINITION_PROMPT_EXPLANATION
+            + "\n"
+            + self.task_definition.user_prompt
+            + "\n</task_description>"
+        )
+
+    def get_task_definition_xml(self) -> str:
+        """Get the task definition in XML format.
+
+        Returns:
+            The task definition in XML format.
+        """
+        return (
+            "<task_definition>\n"
+            + self.get_task_description_xml()
+            + "\n"
+            + self.get_task_inputs_xml()
+            + "\n"
+            + self.get_task_outputs_xml()
+            + "\n</task_definition>"
+        )
+
+    @staticmethod
+    def get_one_variable_repr(variable: RuntimeVariable) -> str:
+        """Get the representation of a variable.
+
+        Args:
+            variable: The variable to get the representation of.
+
+        Returns:
+            The representation of the variable.
+        """
+        return (
+            f"* '{variable.name}' of type "
+            f"'{process_typehint(variable.type_hint, return_type='str')}'\n"
+            f"repr: {variable.value_repr}"
+        )
+
+    def get_all_variables_xml(self) -> str:
+        """Get the representation of all variables in XML format.
+
+        Returns:
+            The representation of all variables in XML format.
+        """
+        return (
+            "<variables>\n"
+            + "\n".join(
+                BaseAIInterface.get_one_variable_repr(variable)
+                for variable in self.runtime_state.variables.values()
+            )
+            + "\n</variables>"
+        )
 
 
 # class ExecutionAIInterface(BaseAIInterface):

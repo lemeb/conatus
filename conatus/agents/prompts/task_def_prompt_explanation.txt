@@ -1,0 +1,5 @@
+This is the original task definition, as passed by the user. Treat it as a description of the task, and a source of truth for what the task should be doing.
+
+Note that the user might have defined the task as a function, in which case the description should have the following format: "{function_name} -- {function_docstring}".
+
+Here is the task definition:

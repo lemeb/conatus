@@ -1,0 +1,5 @@
+Here all the actions that can be used to perform the task.
+
+Note that not every action is available at every step. Because this is a
+planning step, we display all the actions that can be used to perform the
+task, regardless of whether they are available at the current step or not.
