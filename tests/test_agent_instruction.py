@@ -831,12 +831,12 @@ def test_runtime_run_with_good_instructions() -> None:
             (
                 "bool_1",
                 RuntimeVariable(
-                    "bool_1", value=True, imported=False, initial_step=2
+                    "bool_1", value=True, imported=False, initial_step=3
                 ),
             ),
             (
                 "str_1",
-                RuntimeVariable("str_1", "10", imported=False, initial_step=2),
+                RuntimeVariable("str_1", "10", imported=False, initial_step=3),
             ),
         ]
     )
