@@ -151,6 +151,7 @@ class RuntimeJSONInstruction(RuntimeInstruction):
             if name == "_"
             else f"{name}={argument_to_str(value)}"
             for name, value in self.arguments.items()
+            if name != "return"
         )
         return f"{results_part} = {self.action_name}({arguments_part})"
 
