@@ -332,6 +332,10 @@ class Runtime(ArbitraryBaseModel):
         )
 
         for param_name, argument_value in arguments.items():
+            if param_name == "return":
+                del action_arguments[param_name]
+                continue
+
             # Check whether the argument is a reference to a variable.
             # If so, we swap the reference with the variable's value.
             if isinstance(argument_value, str):
@@ -352,9 +356,6 @@ class Runtime(ArbitraryBaseModel):
                 )
             ):
                 del instruction_arguments[param_name]
-                del action_arguments[param_name]
-
-            if param_name == "return":
                 del action_arguments[param_name]
 
         return instruction_arguments, action_arguments
