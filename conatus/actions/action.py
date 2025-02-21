@@ -1125,6 +1125,11 @@ class Action(
         """The Pydantic model of the action function."""
         return self._pydantic_models.json_schema
 
+    @property
+    def input_model(self) -> ModelMetaclass:
+        """The Pydantic model to validate the input arguments of the action."""
+        return self._pydantic_models.input_model
+
     def pretty_function_info(self) -> None:  # pragma: no cover
         """Pretty-print the function information."""
         print(self._function_info.pretty_print(colors=True))  # noqa: T201
