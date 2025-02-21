@@ -34,7 +34,7 @@
     "OpenAI",
     "OpenAIAPI",
     "reprs",
-    "acall",
+    "acall"
   ],
   "ignorePaths": [
     "package-lock.json",
@@ -81,6 +81,7 @@
     "globalns",
     "retrievability",
     "chatcmpl",
-    "capsys"
+    "capsys",
+    "getipython"
   ]
 }
