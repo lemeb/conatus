@@ -972,3 +972,31 @@ def test_runtime_process_json_with_assigned_return_variables() -> None:
         "# Step 4\n"
         "str_1: str = echo_with_none_args(text_or_none=None)"
     )
+
+    # Now let's add an instruction with a nonsensical return variable
+    runtime.state.step_count += 1
+    success = runtime.run_json_instruction(
+        "echo_with_none_args",
+        arguments={"text": None, "text_or_none": None, "return": "999999"},
+    )
+    assert success
+    assert runtime.state.variables.keys() == {
+        "new_var",
+        "str_0",
+        "str_1",
+        "str_2",
+    }
+    assert runtime.state.code() == (
+        "# Step 0\n"
+        "new_var = 10\n"
+        "# Step 1\n"
+        "str_0: str = echo_with_none_args(text_or_none=None)\n"
+        "# Step 2\n"
+        "str_0: str = echo_with_none_args(text_or_none=None)\n"
+        "# Step 3\n"
+        "str_0: str = echo_with_none_args(text_or_none=None)\n"
+        "# Step 4\n"
+        "str_1: str = echo_with_none_args(text_or_none=None)\n"
+        "# Step 5\n"
+        "str_2: str = echo_with_none_args(text_or_none=None)"
+    )
