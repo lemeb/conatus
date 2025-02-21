@@ -498,15 +498,15 @@ def get_enhanced_annotation(
 
 
 def build_parameter_schema(
-    name: str,
-    param: ParamInfo,
+    parameter_name: str,
+    parameter_info: ParamInfo,
     compatible_variables: dict[str, list[str]] | None,
 ) -> tuple[type, FieldInfo]:
     """Build the schema for a single parameter.
 
     Args:
-        name: The name of the parameter.
-        param: The parameter information.
+        parameter_name: The name of the parameter.
+        parameter_info: The parameter information.
         compatible_variables: Mapping of parameter names to variable names.
 
     Returns:
@@ -517,52 +517,53 @@ def build_parameter_schema(
             compatible variables are found for a non-JSON serializable
             argument.
     """
-    desc: str = param.description or NO_DESC
-    if param.kind == ParamKind.VAR_POSITIONAL:
-        th_llm = f"list[{param.type_hint_for_llm}]"
-    elif param.kind == ParamKind.VAR_KEYWORD:
-        th_llm = f"dict[str, {param.type_hint_for_llm}]"
+    desc: str = parameter_info.description or NO_DESC
+    if parameter_info.kind == ParamKind.VAR_POSITIONAL:
+        th_llm = f"list[{parameter_info.type_hint_for_llm}]"
+    elif parameter_info.kind == ParamKind.VAR_KEYWORD:
+        th_llm = f"dict[str, {parameter_info.type_hint_for_llm}]"
     else:
-        th_llm = param.type_hint_for_llm
+        th_llm = parameter_info.type_hint_for_llm
     desc = f"(type: {th_llm}) {desc}"
-    default_value = param.default_value
+    default_value = parameter_info.default_value
 
     annotation_lst: list[Enum | TypeOfType] = []
 
     # Allow variables to be passed by value if available.
-    if param.is_json_serializable:
-        annotation = param.json_serializable_subtype
+    if parameter_info.is_json_serializable:
+        annotation = parameter_info.json_serializable_subtype
         json_ser_enhanced_annotation = get_enhanced_annotation(
-            annotation, param.kind
+            annotation, parameter_info.kind
         )
         annotation_lst.append(json_ser_enhanced_annotation)
 
     # Allow variables to be passed by reference if available.
     if compatible_variables is None or (
-        name in compatible_variables and len(compatible_variables[name]) > 0
+        parameter_name in compatible_variables
+        and len(compatible_variables[parameter_name]) > 0
     ):
         variables = (
             ["test_var0"]
             if compatible_variables is None
-            else compatible_variables[name]
+            else compatible_variables[parameter_name]
         )
         formatted_variables = [(var, f"<<var:{var}>>") for var in variables]
-        enum_name = f"{name}_possible_variables"
+        enum_name = f"{parameter_name}_possible_variables"
         var_enum = Enum(enum_name, formatted_variables)  # type: ignore[misc]
         var_enum.__doc__ = (
-            f" You can pass '{name}' by reference with a formatted "
+            f" You can pass '{parameter_name}' by reference with a formatted "
             "reference '<<var:{name}>>' to a variable compatible with type "
-            f"'{param.type_hint_for_llm}' among {variables}"
+            f"'{parameter_info.type_hint_for_llm}' among {variables}"
         )
         annotation_lst.append(var_enum)
 
     if len(annotation_lst) == 0:
         msg = (
-            f"Parameter {name} is not JSON serializable, and no compatible "
-            "variables were found. If you are calling this function directly, "
-            "it means you need to flesh out your compatible variables for this "
-            "parameter. If you are calling this function indirectly, please "
-            "report this bug."
+            f"Parameter {parameter_name} is not JSON serializable, and no "
+            "compatible variables were found. If you are calling this "
+            "function directly, it means you need to flesh out your "
+            "compatible variables for this parameter. If you are calling "
+            "this function indirectly, please report this bug."
         )
         raise NoCompatibleVariablesFoundForNonJSONSerializableError(msg)
 
@@ -656,9 +657,11 @@ def generate_pydantic_json_schema_model(
     """
     to_pass_to_create_model: dict[str, tuple[type, FieldInfo]] = {}
 
-    for name, param in function_info.parameters.items():
-        to_pass_to_create_model[name] = build_parameter_schema(
-            name, param, compatible_variables
+    for parameter_name, parameter_info in function_info.parameters.items():
+        to_pass_to_create_model[parameter_name] = build_parameter_schema(
+            parameter_name=parameter_name,
+            parameter_info=parameter_info,
+            compatible_variables=compatible_variables,
         )
 
     return_schema = build_return_schema(function_info, all_variables)
