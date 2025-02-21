@@ -97,22 +97,55 @@ class ActionAvailability(BaseModel):
 
 
 class Runtime(ArbitraryBaseModel):
-    """Runtime for Agents."""
+    """Runtime for [`Agent`][conatus.agents.default.Agent]s.
+
+    A [`Runtime`][conatus.runtime.runtime.Runtime] is used to:
+
+    * keep track of the state of the agent through its [`state`
+      ][conatus.runtime.runtime.Runtime.state] attribute,
+    * execute actions through its [`run`
+      ][conatus.runtime.runtime.Runtime.run] method,
+    * ensure that instructions are properly validated and executed,
+    * keep track of the variables that are modified by each instruction, and
+      return them to the LLM so that it can use them in subsequent
+      instructions.
+    """
 
     state: RuntimeState
-    """State of the agent."""
+    """State of the runtime.
+
+    For more information, see [`RuntimeState`
+    ][conatus.runtime.state.RuntimeState].
+    """
 
     actions_dict: dict[str, Action]
-    """Actions."""
+    """Actions available to the runtime, as a dictionary.
+
+    If you need to access the actions as a list, use the
+    [`actions`][conatus.runtime.runtime.Runtime.actions] property.
+    """
 
     action_availability: ActionAvailability
-    """Keys relating to the availability of actions."""
+    """Data structure that contains information about the availability of
+    actions.
+
+    For more information, see [`ActionAvailability`
+    ][conatus.runtime.runtime.ActionAvailability].
+    """
 
     parameter_validation_model: ModelMetaclass
-    """Model used to perform type checking of the input parameters."""
+    """Model used to perform type checking of the input parameters.
+
+    For more information, see [`create_parameter_validation_model`
+    ][conatus.runtime.runtime.Runtime.create_parameter_validation_model].
+    """
 
     compatible_variables_matrix: dict[str, set[str]]
-    """Matrix of compatible variables for each parameter."""
+    """Matrix of compatible variables for each parameter.
+
+    For more information, see [`compute_compatible_variables_matrix`
+    ][conatus.runtime.runtime.Runtime.compute_compatible_variables_matrix].
+    """
 
     config: ConsolidatedTaskConfig
     """Configuration for the run.
@@ -226,6 +259,10 @@ class Runtime(ArbitraryBaseModel):
         we need to keep as a monolith here for performance reasons,
         and the individual Pydantic JSON schemas for each action.
 
+        This, in turn, is used to generate the OpenAI JSON schemas for the
+        actions. For more information, see [`get_openai_schemas`
+        ][conatus.agents.ai_interface.AIInterface.get_openai_schemas].
+
         Returns:
             The formatted compatibility matrix.
         """
@@ -266,6 +303,13 @@ class Runtime(ArbitraryBaseModel):
         compatible_vars_for_this_param = self.compatible_variables_matrix[
             f"{action_name}${param_name}"
         ]
+        # The conditions here are:
+        # 1. There is more than one element in `var_ref_split`, which means
+        #    that the string is a reference to a variable.
+        # 2. The first element in `var_ref_split` is the string "<<var:",
+        #    which is the prefix of a variable reference.
+        # 3. The candidate reference is in the list of compatible variables
+        #    for this parameter.
         if (
             len(var_ref_split) > 1
             and (candidate_reference := var_ref_split[1].split(">>")[0])
@@ -367,6 +411,25 @@ class Runtime(ArbitraryBaseModel):
 
         This function executes an action and returns the results.
 
+        # Example
+
+        ```python
+        from conatus import action
+        from conatus.runtime import Runtime
+
+        @action
+        def add_two_numbers(a: int, b: int) -> int:
+            return a + b
+
+        runtime = Runtime(actions=[add_two_numbers])
+        result = runtime.execute_action(
+            action_name="add_two_numbers",
+            arguments={"a": 1, "b": 2},
+        )
+
+        assert result == [3]
+        ```
+
         Args:
             action_name: The name of the action.
             arguments: The arguments of the action.
@@ -461,6 +524,26 @@ class Runtime(ArbitraryBaseModel):
         executes the action, updates the state, and returns the names of the
         variables that are the results of the action.
 
+        # Example
+
+        ```python
+        from conatus import action
+        from conatus.runtime import Runtime
+
+        @action
+        def add_two_numbers(a: int, b: int) -> int:
+            return a + b
+
+        runtime = Runtime(actions=[add_two_numbers])
+        success = runtime.run_json_instruction(
+            action_name="add_two_numbers",
+            arguments={"a": 1, "b": 2},
+        )
+
+        assert success
+        assert runtime.variables["int_0"].value == 3
+        ```
+
         Args:
             action_name: The name of the action.
             arguments: The arguments of the action.
@@ -525,11 +608,23 @@ class Runtime(ArbitraryBaseModel):
         return instruction.execution_successful
 
     def run_code_instruction(self, snippet: str) -> bool:
-        """Process one code instruction coming from the LLM.
+        r"""Process one code instruction coming from the LLM.
 
         This function processes one code instruction coming from the LLM,
         executes the code, updates the state, and returns the names of the
         variables that are the results of the code.
+
+        # Example
+
+        ```python
+        from conatus.runtime import Runtime
+
+        runtime = Runtime()
+        success = runtime.run_code_instruction("print('Hello, world!')")
+
+        assert success
+        assert runtime.state.last_step.stdout == "Hello, world!\n"
+        ```
 
         Args:
             snippet: The code to execute.
@@ -637,6 +732,50 @@ class Runtime(ArbitraryBaseModel):
         we return `True` and an empty string. Otherwise, we return `False` and
         the exception info.
 
+        # Examples
+
+        ## Simple code snippet
+
+        ```python
+        from conatus.runtime import Runtime
+
+        runtime = Runtime()
+        success = runtime.run(code_snippets=["x = 10"])
+
+        assert success
+        assert runtime.variables["x"].value == 10
+        ```
+
+        ## Handling variables
+
+        ```python
+        from conatus import action
+        from conatus.runtime import Runtime
+
+        @action
+        def add_two_numbers(a: int, b: int) -> int:
+            return a + b
+
+        runtime = Runtime(actions=[add_two_numbers])
+        success = runtime.run(
+            code_snippets=["my_number = 10"],
+            tool_calls=[
+                (
+                    "add_two_numbers",
+                    {
+                        "a": "<<var:my_number>>",
+                        "b": 2,
+                        "return": "my_second_number",
+                    },
+                )
+            ],
+        )
+
+        assert success
+        assert runtime.variables["my_number"].value == 10
+        assert runtime.variables["my_second_number"].value == 12
+        ```
+
         Args:
             code_snippets: The code snippets to execute.
             tool_calls: The tool calls to execute.
@@ -732,19 +871,19 @@ class Runtime(ArbitraryBaseModel):
 
     @property
     def variables(self) -> OrderedDict[str, RuntimeVariable]:
-        """Get the variables."""
+        """Get the variables as an [`OrderedDict`][collections.OrderedDict]."""
         return self.state.variables
 
     @property
     def available_actions(self) -> list[Action]:
-        """Get the available actions."""
+        """Get the available actions as a list."""
         return [
             self.actions_dict[name] for name in self.action_availability.now
         ]
 
     @property
     def unavailable_actions(self) -> list[Action]:
-        """Get the unavailable actions."""
+        """Get the unavailable actions as a list."""
         return [
             self.actions_dict[name] for name in self.action_availability.not_now
         ]
@@ -759,5 +898,5 @@ class Runtime(ArbitraryBaseModel):
 
     @property
     def actions(self) -> list[Action]:
-        """Get the actions."""
+        """Get the actions as a list."""
         return list(self.actions_dict.values())

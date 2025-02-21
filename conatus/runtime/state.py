@@ -231,7 +231,11 @@ class RuntimeState:
     """
 
     step_count: int
-    """The current step number."""
+    """The current step number.
+
+    Note that, in general, step 0 is reserved for the initial state of the
+    agent (e.g. importing the initial variables).
+    """
 
     steps: OrderedDict[int, RuntimeStateStep]
     """The steps of the agent."""
