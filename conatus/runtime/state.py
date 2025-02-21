@@ -117,6 +117,32 @@ class RuntimeStateStep:
             all_imports.extend(instruction.import_statements())
         return all_imports
 
+    @property
+    def stdout(self) -> str:
+        """Get the stdout of the instructions.
+
+        Returns:
+            str: The stdout of the instructions.
+        """
+        return "\n".join(
+            instruction.stdout_output
+            for instruction in self.instructions
+            if instruction.stdout_output
+        )
+
+    @property
+    def stderr(self) -> str:
+        """Get the stderr of the instructions.
+
+        Returns:
+            str: The stderr of the instructions.
+        """
+        return "\n".join(
+            instruction.stderr_output
+            for instruction in self.instructions
+            if instruction.stderr_output
+        )
+
 
 @dataclass
 class RuntimeState:
