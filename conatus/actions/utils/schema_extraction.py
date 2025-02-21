@@ -586,8 +586,18 @@ def build_return_schema(
         A dictionary with the key "return" mapping to a tuple containing the
             type annotation and field info for the return value.
     """
+    # Skip if the function has no return value.
+    if (
+        not isinstance(function_info.returns, list)
+        and function_info.returns.type_hint is None
+    ):
+        return {}
+
+    # If no variables are provided, use a default one.
     if all_variables is None:
         all_variables = ["test_var0"]
+
+    # If there are variables, build the return schema.
     if len(all_variables) > 0:
         n_of_returns = (
             len(function_info.returns)
