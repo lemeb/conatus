@@ -116,6 +116,28 @@ class RuntimeJSONInstruction(RuntimeInstruction):
     def code(self) -> str:
         """Get the Python code of the instruction.
 
+        A few rules:
+
+        - If the action has no return value, the code will be:
+
+          ```text
+          _ = fn(arg0=variable_0, arg1="value_1")
+          ```
+
+        - If the action has one return value, the code will be:
+
+          ```text
+          result: type = fn(arg0=variable_0, arg1="value_1")
+          ```
+
+        - If the action has multiple return values, the code will be:
+
+          ```text
+          result1: type1
+          result2: type2
+          result1, result2 = fn(arg0=variable_0, arg1="value_1")
+          ```
+
         Returns:
             str: The Python code of the instruction.
         """

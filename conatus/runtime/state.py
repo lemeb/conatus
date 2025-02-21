@@ -624,6 +624,25 @@ class RuntimeState:
             `expected_input_types` dictionary to compare the types of the
             starting variables with the expected input types.
 
+        # Examples
+
+        ```python
+        from collections import Counter, OrderedDict
+        from conatus.runtime.state import RuntimeState
+
+        cleaned_vars, counter, input_types = (
+            RuntimeState.process_unstructured_inputs_or_outputs(
+                in_or_outputs=[list[str], list[int]],
+                kind_of_in_outputs="input_types",
+            )
+        )
+        assert cleaned_vars == OrderedDict(
+            {"list_0": list[str], "list_1": list[int]}
+        )
+        assert counter == Counter({"list": 1})
+        assert input_types == "list"
+        ```
+
         Args:
             in_or_outputs: The input types, output types, or starting variables.
                 If `kind_of_in_outputs` is "starting_variables", this should
@@ -760,6 +779,8 @@ class RuntimeState:
             (OrderedDict[str, RuntimeVariable]): The variables.
             (Counter[str]): The counter of the number of variables of each type.
         """
+        # If we have a dictionary of RuntimeVariables, we just create the
+        # counter and return the variables.
         if isinstance(starting_variables, OrderedDict) and all(
             isinstance(var, RuntimeVariable)
             for var in starting_variables.values()
@@ -771,6 +792,7 @@ class RuntimeState:
             vars_fallback_counter = RuntimeState.update_vars_fallback_counter(
                 variables, vars_fallback_counter
             )
+        # Otherwise, we need to process the starting variables.
         else:
             starting_variables = cast(
                 "list[ParamType] | dict[str, ParamType]", starting_variables

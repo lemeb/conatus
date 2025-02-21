@@ -536,6 +536,9 @@ class Runtime(ArbitraryBaseModel):
             Whether the code successfully executed.
         """
         variables = self.state.dump_variables()
+
+        # We make a static copy of the variables to be able to compare them
+        # with the variables in the state after the execution of the code.
         variables_checkpoint = set(variables.keys())
 
         instruction = RuntimePythonInstruction(snippet)
