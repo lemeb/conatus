@@ -5,6 +5,7 @@ import os
 import sys
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
+from copy import deepcopy
 from typing import (
     TypeAlias,
 )
@@ -130,6 +131,27 @@ class BaseAIModel(ABC):
             )
         else:
             self.client = client
+
+    def copy_with_new_config(
+        self, config: ModelConfig | SimpleDict | None
+    ) -> Self:
+        """Return a new instance of the model with the given configuration.
+
+        This is useful for quickly creating a new model without having to
+        instantiate a new client.
+
+        Args:
+            config: The configuration for the new model.
+
+        Returns:
+            A new instance of the model with the given configuration.
+        """
+        new_instance = deepcopy(self)
+        new_instance.config = self.reconcile_config(
+            default_config=new_instance.config,
+            user_provided_config=config,
+        )
+        return new_instance
 
     @abstractmethod
     def default_client(
