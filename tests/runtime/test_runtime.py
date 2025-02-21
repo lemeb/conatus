@@ -9,7 +9,14 @@ from conatus.tasks.config import TaskConfig
 
 @action
 def echo(text: str) -> str:
-    """Echo the text."""
+    """Echo the text.
+
+    Args:
+        text: The text to echo.
+
+    Returns:
+        The text.
+    """
     return text
 
 
