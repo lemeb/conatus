@@ -147,14 +147,16 @@ class RuntimeJSONInstruction(RuntimeInstruction):
             results_part = "_"
         elif len(self.returns) == 1:
             type_hint_str = process_typehint(
-                self.returns[0][1], return_type="str", allow_qualnames=False
+                self.returns[0][1],
+                return_type="str",
+                allow_qualified_names=False,
             )
             results_part = f"{self.returns[0][0]}: {type_hint_str}"
         else:
             results_part = ""
             for name, type_hint in self.returns:
                 type_hint_str = process_typehint(
-                    type_hint, return_type="str", allow_qualnames=False
+                    type_hint, return_type="str", allow_qualified_names=False
                 )
                 results_part += f"{name}: {type_hint_str}\n"
             results_part = results_part.rstrip("\n")

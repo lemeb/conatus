@@ -558,7 +558,7 @@ def process_typehint(
     type_hint: TypeOfType,
     return_type: Literal["str"],
     *,
-    allow_qualnames: bool = True,
+    allow_qualified_names: bool = True,
 ) -> str: ...
 
 
@@ -567,7 +567,7 @@ def process_typehint(
     type_hint: TypeOfType,
     return_type: Literal["set"],
     *,
-    allow_qualnames: bool = False,
+    allow_qualified_names: bool = False,
 ) -> set[type | str]: ...
 
 
@@ -576,7 +576,7 @@ def process_typehint(
     type_hint: TypeOfType,
     return_type: Literal["set", "str"] = "str",
     *,
-    allow_qualnames: bool = True,
+    allow_qualified_names: bool = True,
 ) -> str | set[type | str]:
     """Process type hints.
 
@@ -611,8 +611,8 @@ def process_typehint(
         return_type: The expected return type. If "set", return a set of the
             types/literals encountered in the type hint; if "str", return a
             human-readable string.
-        allow_qualnames: In string mode, whether to allow qualnames, e.g.
-            `pandas.core.frame.DataFrame`. If this is False, we make sure
+        allow_qualified_names: In string mode, whether to allow qualified names,
+            e.g. `pandas.core.frame.DataFrame`. If this is False, we make sure
             that only the type name is returned, e.g. `DataFrame`. If you
             use this method to display a type to a LLM, you should set this
             to `True`. If you use this method to retrieve imports, you should
@@ -664,7 +664,7 @@ def process_typehint(
     return _handle_str_and_cleanup(
         type_hint=cast("type | str", type_hint),
         return_type=return_type,
-        allow_qualnames=allow_qualnames,
+        allow_qualified_names=allow_qualified_names,
     )
 
 
@@ -779,7 +779,7 @@ def _handle_str_and_cleanup(
     *,
     type_hint: type | str,
     return_type: Literal["set", "str"],
-    allow_qualnames: bool = True,
+    allow_qualified_names: bool = True,
 ) -> str | set[type | str]:
     # If the type hint is a string, we add quotes around
     # NOTE: This is an issue with forwardRefs, which become quoted. I'm sure
@@ -794,8 +794,10 @@ def _handle_str_and_cleanup(
     # Now we're sure that type_hint is a type
     if return_type == "set":
         return {type_hint}
-    # We conver to string to do the final processing
-    type_hint_str = str(type_hint) if allow_qualnames else type_hint.__name__
+    # We convert to string to do the final processing
+    type_hint_str = (
+        str(type_hint) if allow_qualified_names else type_hint.__name__
+    )
     # If type_hint is a type, return the type object rather than its string.
     # Unpack types belonging to Typing
     if (
