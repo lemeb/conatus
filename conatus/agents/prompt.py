@@ -12,7 +12,7 @@ from openai.types.shared_params import FunctionDefinition
 
 from conatus.actions.action import Action
 
-THIS_FOLDER = Path(__file__).parent
+THIS_FOLDER: Path = Path(__file__).parent
 DEVELOPER_MESSAGE = (
     THIS_FOLDER / "prompts" / "developer_message.txt"
 ).read_text()
