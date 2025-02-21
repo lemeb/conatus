@@ -672,8 +672,8 @@ class Runtime(ArbitraryBaseModel):
         | Mapping[str, ParamType]
         | OrderedDict[str, RuntimeVariable]
         | None = None,
-        config: ConsolidatedTaskConfig | TaskConfig,
         actions: Collection[Action] = (),
+        config: ConsolidatedTaskConfig | TaskConfig | None = None,
         expected_input_types: OrderedDict[str, TypeOfType]
         | Mapping[str, TypeOfType]
         | None = None,
@@ -696,6 +696,7 @@ class Runtime(ArbitraryBaseModel):
                 the expected input types.
         """
         actions_dict = {action.name: action for action in actions}
+        config = config or TaskConfig()
         if not isinstance(config, ConsolidatedTaskConfig):
             config = ConsolidatedTaskConfig(user_provided_config=config)
         state = state or RuntimeState(
