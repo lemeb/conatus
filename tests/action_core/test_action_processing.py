@@ -43,6 +43,7 @@ from tests.fixtures.raw_functions import (
     fn_with_enum_arg,
     function_with_datetime_arg,
     function_with_fake_tuple_return,
+    function_with_no_tuple_return,
     function_with_not_json_serializable_dict,
     function_with_other_tuple_return,
     function_with_tuple_return,
@@ -70,6 +71,7 @@ from tests.fixtures.raw_functions import (
     validation_fn_with_enum_arg,
     validation_function_with_datetime_arg,
     validation_function_with_fake_tuple_return,
+    validation_function_with_no_tuple_return,
     validation_function_with_not_json_serializable_dict,
     validation_function_with_other_tuple_return,
     validation_function_with_tuple_arg,
@@ -126,6 +128,10 @@ test_cases = [
     (
         function_with_fake_tuple_return,
         validation_function_with_fake_tuple_return,
+    ),
+    (
+        function_with_no_tuple_return,
+        validation_function_with_no_tuple_return,
     ),
     (FunctionWithTupleArg.process_data, validation_function_with_tuple_arg),
     (

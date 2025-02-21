@@ -2758,6 +2758,53 @@ validation_function_with_fake_tuple_return = OrderedDict(
 )
 
 
+def function_with_no_tuple_return() -> int:
+    """Function with no tuple return.
+
+    Returns:
+        int: An integer
+        str: A string
+        bool: A boolean
+    """
+    return 0
+
+
+validation_function_with_no_tuple_return = OrderedDict(
+    function_info_from_sig=FunctionInfoFromSignature(
+        parameters=OrderedDict(),
+        returns=ReturnInfoFromSignature(
+            raw_type_hint=int,
+            description=None,
+        ),
+    ),
+    function_info_from_ds=FunctionInfoFromDocstring(
+        description="Function with no tuple return.",
+        parameters=OrderedDict(),
+        returns=[
+            ReturnInfoFromDocstring(
+                name="int", raw_type_hint=None, description="An integer"
+            ),
+            ReturnInfoFromDocstring(
+                name="str", raw_type_hint=None, description="A string"
+            ),
+            ReturnInfoFromDocstring(
+                name="bool", raw_type_hint=None, description="A boolean"
+            ),
+        ],
+    ),
+    function_info=FunctionInfo(
+        fn_name="function_with_no_tuple_return",
+        description="Function with no tuple return.",
+        parameters=OrderedDict(),
+        returns=ReturnInfo(
+            type_hint=int,
+            type_hint_for_llm="int",
+            description="An integer A string A boolean",
+        ),
+    ),
+)
+
+
 class FunctionWithTupleArg(Action):
     strict_mode: bool = False
 
