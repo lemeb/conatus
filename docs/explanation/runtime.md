@@ -1,8 +1,7 @@
 # Runtime: Executing and Tracking LLM Instructions 🪫
 
 The [`Runtime`][conatus.runtime.runtime.Runtime] subsystem is at the heart of
-Conatus. If LLMs are able to give us [instructions
-][conatus.runtime.instruction.RuntimeInstruction] (e.g. code snippets or tool
+Conatus. If LLMs are able to give us instructions (e.g. code snippets or tool
 calls), the [`Runtime`][conatus.runtime.runtime.Runtime] is able to execute
 those instructions, track the state of the execution, store metadata that can be
 passed back to the LLM to allow for better reasoning, and more. At the end of
@@ -11,7 +10,7 @@ the day, it is essential to create Playbooks to replay a [`Task`
 
 ## Overview 👍
 
-At a high level, the [Runtime][conatus.runtime.runtime.Runtime] subsystem
+At a high level, the [`Runtime`][conatus.runtime.runtime.Runtime] subsystem
 consists of several key components:
 
 - **Variables and State:**
@@ -49,10 +48,10 @@ consists of several key components:
   information to AI models to enable better reasoning.
 
 - **Passing by Reference:** Unlike traditional AI agent frameworks that only
-  support JSON-serializable data, Conatus enables AI models to refer to [runtime
-  variables][conatus.runtime.variable.RuntimeVariable] by using the syntax
-  `<<var:{name}>>`. This makes it possible to pass complex objects (like pandas
-  DataFrames or Playwright browsers) directly to actions. [^1]
+  support JSON-serializable data, Conatus enables AI models to refer to
+  [`RuntimeVariable`][conatus.runtime.variable.RuntimeVariable]s by using the
+  syntax `<<var:{name}>>`. This makes it possible to pass complex objects (like
+  pandas DataFrames or Playwright browsers) directly to actions. [^1]
 
 - **Error minimization:** The [`Runtime`][conatus.runtime.runtime.Runtime] pulls
   all the stops to minimize avoidable errors. For example, it makes sure that AI
@@ -60,8 +59,8 @@ consists of several key components:
   given the available variables, and it ensures that passing by reference only
   happens when possible.
 
-- **Replayability:** Every instruction can be converted to Python code, and is
-  the basis of replayable tasks.
+- **Replay-ability:** Every instruction can be converted to Python code, and is
+  the basis of replay-able tasks.
 
 [^1]:
     Obviously, this is only implemented for JSON / tool call instructions, since
@@ -182,8 +181,8 @@ from conatus import action
 from conatus.runtime.runtime import Runtime
 
 @action # (1)!
-def echo_twice(text_to_echo: str) -> str:
-    return f"{text_to_echo} {text_to_echo}"
+def echo_twice(text: str) -> str:
+    return f"{text} {text}"
 
 # We initialize the runtime without starting variables.
 runtime = Runtime(actions=[echo_twice])
@@ -192,8 +191,8 @@ runtime = Runtime(actions=[echo_twice])
 success = runtime.run(
     code_snippets=["bark = 'woof'"], # (2)!
     tool_calls=[
-        ("echo_twice", {"text_to_echo": "meow"}), # (3)!
-        ("echo_twice", {"text_to_echo": "<<var:bark>>", "return": "bark_twice"}), # (4)!
+        ("echo_twice", {"text": "meow"}), # (3)!
+        ("echo_twice", {"text": "<<var:bark>>", "return": "bark_twice"}), # (4)!
     ],
 )
 print([(v.name, v.value) for v in runtime.variables.values()]) # (5)!
@@ -202,8 +201,8 @@ print([(v.name, v.value) for v in runtime.variables.values()]) # (5)!
 print(runtime.state.code()) # (6)!
 # # Step 0
 # bark = 'woof'
-# str_0: str = echo_twice(text_to_echo='meow')
-# bark_twice: str = echo_twice(text_to_echo=bark)
+# str_0: str = echo_twice(text='meow')
+# bark_twice: str = echo_twice(text=bark)
 ```
 
 1. This is an example of an [`Action`][conatus.actions.action.Action].
