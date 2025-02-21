@@ -1,23 +1,15 @@
 ## Introduction
 
-The first (and for now, only) AI model supported by Conatus is OpenAI.
-It implements the [`BaseAIModel`][conatus.models.base.BaseAIModel] interface.
-
-<!-- markdownlint-disable MD046 -->
-
-??? note "Message conversion functions are omitted"
-
-    The [`OpenAIModel`][conatus.models.open_ai.OpenAIModel] class contains
-    a number of private methods related to the conversion of messages from
-    their OpenAI specification to [`AIMessage`
-    ][conatus.models.messages.AIMessage] objects, and vice-versa.
-
-    These methods are not documented on this website, but you can look at
-    the source code if you're curious. This might be of particular interest
-    if you want to implement your own [`BaseAIModel`
-    ][conatus.models.base.BaseAIModel] subclass.
+The [`OpenAIModel`][conatus.models.open_ai.OpenAIModel] class is a wrapper
+around the OpenAI API. It implements the [`BaseAIModel`][conatus.models.base.BaseAIModel]
+interface.
 
 ### Examples
+
+!!! warning "Don't forget the API key!"
+   For the following examples to work, you need to set the `OPENAI_API_KEY`
+    environment variable. Otherwise, you can always pass the API key as an
+    argument to the constructor.
 
 #### Simple call
 
@@ -77,6 +69,20 @@ response = model.simple_call(
 # > The world's oldest newspaper still in circulation is the public
 # > record from the government of Sweden.
 ```
+
+<!-- markdownlint-disable MD046 -->
+
+??? info "Message conversion methods are omitted on this page"
+
+    The [`OpenAIModel`][conatus.models.open_ai.OpenAIModel] class contains
+    a number of private methods related to the conversion of messages from
+    their OpenAI specification to [`AIMessage`
+    ][conatus.models.messages.AIMessage] objects, and vice-versa.
+
+    These methods are not documented on this website, but you can look at
+    the source code if you're curious. This might be of particular interest
+    if you want to implement your own [`BaseAIModel`
+    ][conatus.models.base.BaseAIModel] subclass.
 
 ## Model
 
