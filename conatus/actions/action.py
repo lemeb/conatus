@@ -61,6 +61,7 @@ from conatus.actions.retrievability import (
 from conatus.actions.utils.function_info_types import (
     FunctionInfo,
     FunctionPydanticModels,
+    ReturnInfo,
 )
 from conatus.actions.utils.schema_extraction import (
     extract_function_info,
@@ -1246,6 +1247,74 @@ class Action(
                 changes_as_json=changes_json if changes_json != "{}" else None,
             )
         return None
+
+    def get_docstring(self, *, include_name: bool = True) -> str:
+        """Get the docstring of the action.
+
+        This docstring is meant to be used in the AI interfaces.
+
+        We convert it to Numpy style because we don't have to deal with
+        the indentation of the parameters.
+
+        Args:
+            function_info (FunctionInfo): The function info to convert to a
+                docstring.
+            include_name (bool): Whether to include the name of the action in
+                the docstring. Defaults to True.
+
+        Returns:
+            str: The docstring.
+        """
+        function_info = self.function_info
+        lines: list[str] = []
+
+        if include_name:
+            lines.extend([f"Name: '{self.name}'", ""])
+
+        # Description section
+        lines.extend(
+            ["Description", "-----------", function_info.description or "", ""]
+        )
+
+        # Parameters section
+        lines.extend(["Parameters", "----------"])
+        for param_name, param_info in function_info.parameters.items():
+            # Type hint
+            lines.append(f"{param_name} : {param_info.type_hint_for_llm}")
+            # Description
+            if param_info.description:
+                desc_lines = param_info.description.strip().split("\n")
+                lines.extend(f"    {desc_line}" for desc_line in desc_lines)
+            # Default value
+            dv = param_info.default_value
+            if dv is not None and dv is not Ellipsis:
+                lines.append(f"    Default: {dv}")
+            lines.append("")
+
+        # Returns section
+        if isinstance(function_info.returns, ReturnInfo):
+            lines.extend(
+                [
+                    "Returns",
+                    "-------",
+                    f"{function_info.returns.type_hint_for_llm}",
+                ]
+            )
+            if function_info.returns.description:
+                desc_lines = function_info.returns.description.strip().split(
+                    "\n"
+                )
+                lines.extend(f"    {line}" for line in desc_lines)
+        else:  # list[ReturnInfo]
+            lines.extend(["Returns", "-------"])
+            for i, return_info in enumerate(function_info.returns):
+                lines.append(f"{i} : {return_info.type_hint_for_llm}")
+                if return_info.description:
+                    desc_lines = return_info.description.strip().split("\n")
+                    lines.extend(f"    {line}" for line in desc_lines)
+
+        # Join everything together into a single docstring
+        return "\n".join(lines).rstrip()  # strip trailing whitespace/newlines
 
 
 # NOTE: Despite our best efforts, mypy will *not* recognize the outputs
