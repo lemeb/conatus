@@ -7,7 +7,7 @@ interface.
 ### Examples
 
 !!! warning "Don't forget the API key!"
-   For the following examples to work, you need to set the `OPENAI_API_KEY`
+    For the following examples to work, you need to set the `OPENAI_API_KEY`
     environment variable. Otherwise, you can always pass the API key as an
     argument to the constructor.
 
@@ -72,7 +72,7 @@ response = model.simple_call(
 
 <!-- markdownlint-disable MD046 -->
 
-??? info "Message conversion methods are omitted on this page"
+!!! info "Message conversion methods are omitted on this page"
 
     The [`OpenAIModel`][conatus.models.open_ai.OpenAIModel] class contains
     a number of private methods related to the conversion of messages from
@@ -83,6 +83,9 @@ response = model.simple_call(
     the source code if you're curious. This might be of particular interest
     if you want to implement your own [`BaseAIModel`
     ][conatus.models.base.BaseAIModel] subclass.
+
+    For more information on how to implement your own model, see the
+    [**"How-to: Add a new AI provider"**](../../how_tos/add_ai_provider.md)
 
 ## Model
 
