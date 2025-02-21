@@ -17,7 +17,7 @@ ROOT_DIR := $(shell git rev-parse --show-toplevel)
 
 # Define common tool paths
 UV := uv
-NPX := npx
+NPX := npx --yes
 
 # Define directory patterns for cleaning
 CLEANUP_PATTERNS := __pycache__/ *.pyc *.pyo *.pyd .coverage htmlcov/ .pytest_cache/
