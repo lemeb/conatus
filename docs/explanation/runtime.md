@@ -4,9 +4,9 @@ The [`Runtime`][conatus.runtime.runtime.Runtime] subsystem is at the heart of
 Conatus. If LLMs are able to give us [instructions
 ][conatus.runtime.instruction.RuntimeInstruction] (e.g. code snippets or tool
 calls), the [`Runtime`][conatus.runtime.runtime.Runtime] is able to execute
-those instructions, track the state of the execution, store metadata that can
-be passed back to the LLM to allow for better reasoning, and more. At the end
-of the day, it is essential to create Playbooks to replay a [`Task`
+those instructions, track the state of the execution, store metadata that can be
+passed back to the LLM to allow for better reasoning, and more. At the end of
+the day, it is essential to create Playbooks to replay a [`Task`
 ][conatus.tasks.default.Task] without needing a LLM.
 
 ## Overview 👍
@@ -14,67 +14,69 @@ of the day, it is essential to create Playbooks to replay a [`Task`
 At a high level, the [Runtime][conatus.runtime.runtime.Runtime] subsystem
 consists of several key components:
 
-* **Variables and State:**
-  * [`RuntimeVariable`][conatus.runtime.variable.RuntimeVariable] wraps each
-       value, storing its history (based on its string representation) and type.
-  * [`RuntimeState`][conatus.runtime.state.RuntimeState] holds the current
-       set of variables and the history of execution steps.
-  * [`RuntimeStateStep`][conatus.runtime.state.RuntimeStateStep] represents
-       one step in the execution, which may include several instructions.
+- **Variables and State:**
 
-* **Instructions:** The system records every instruction the LLM provides, using
-two formats:
-  * JSON instructions (tool calls) are captured by [`RuntimeJSONInstruction`
+  - [`RuntimeVariable`][conatus.runtime.variable.RuntimeVariable] wraps each
+    value, storing its history (based on its string representation) and type.
+  - [`RuntimeState`][conatus.runtime.state.RuntimeState] holds the current set
+    of variables and the history of execution steps.
+  - [`RuntimeStateStep`][conatus.runtime.state.RuntimeStateStep] represents one
+    step in the execution, which may include several instructions.
+
+- **Instructions:** The system records every instruction the LLM provides, using
+  two formats:
+
+  - JSON instructions (tool calls) are captured by [`RuntimeJSONInstruction`
     ][conatus.runtime.instruction.RuntimeJSONInstruction]. These instructions
     come with structured arguments and return types.
-  * Code snippets are captured by [`RuntimePythonInstruction`
-    ][conatus.runtime.instruction.RuntimePythonInstruction]. They allow the
-    LLM to express more complex ideas, and to execute arbitrary-ish Python code.
+  - Code snippets are captured by [`RuntimePythonInstruction`
+    ][conatus.runtime.instruction.RuntimePythonInstruction]. They allow the LLM
+    to express more complex ideas, and to execute arbitrary-ish Python code.
 
-* **Actions and Execution:** [`Action`][conatus.actions.action.Action]s
-    are executed by the [`Runtime`][conatus.runtime.runtime.Runtime]. Their
-    input parameters and output types are validated, and only those actions
-    whose required variables are available are exposed to the LLM.
+- **Actions and Execution:** [`Action`][conatus.actions.action.Action]s are
+  executed by the [`Runtime`][conatus.runtime.runtime.Runtime]. Their input
+  parameters and output types are validated, and only those actions whose
+  required variables are available are exposed to the LLM.
 
 ## Why use [`Runtime`][conatus.runtime.runtime.Runtime]? 👍
 
-* **Dual Instruction Types:** LLMs can issue instructions in two formats. We
-   want either to be executed smoothly and consistently.
+- **Dual Instruction Types:** LLMs can issue instructions in two formats. We
+  want either to be executed smoothly and consistently.
 
-* **Metadata capture:** We want to capture all the metadata associated with
-  the execution of an instruction. This includes the stdout/stderr output, the
+- **Metadata capture:** We want to capture all the metadata associated with the
+  execution of an instruction. This includes the stdout/stderr output, the
   variables that were changed, and more. This enables us to communicate that
   information to AI models to enable better reasoning.
 
-* **Passing by Reference:** Unlike traditional AI agent frameworks that only
+- **Passing by Reference:** Unlike traditional AI agent frameworks that only
   support JSON-serializable data, Conatus enables AI models to refer to [runtime
   variables][conatus.runtime.variable.RuntimeVariable] by using the syntax
-  `<<var:{name}>>`. This makes it possible to pass complex objects (like
-  pandas DataFrames or Playwright browsers) directly to actions. [^1]
+  `<<var:{name}>>`. This makes it possible to pass complex objects (like pandas
+  DataFrames or Playwright browsers) directly to actions. [^1]
 
-* **Error minimization:** The [`Runtime`][conatus.runtime.runtime.Runtime]
-  pulls all the stops to minimize avoidable errors. For example, it makes sure
-  that AI models can only execute tool calls on actions that can actually be
-  executed given the available variables, and it ensures that passing by
-  reference only happens when possible.
+- **Error minimization:** The [`Runtime`][conatus.runtime.runtime.Runtime] pulls
+  all the stops to minimize avoidable errors. For example, it makes sure that AI
+  models can only execute tool calls on actions that can actually be executed
+  given the available variables, and it ensures that passing by reference only
+  happens when possible.
 
-* **Replayability:** Every instruction can be converted to Python code, and
-  is the basis of replayable tasks.
+- **Replayability:** Every instruction can be converted to Python code, and is
+  the basis of replayable tasks.
 
-[^1]: Obviously, this is only implemented for JSON / tool call instructions, since
-you can do anything with Python code.
+[^1]:
+    Obviously, this is only implemented for JSON / tool call instructions, since
+    you can do anything with Python code.
 
 ## Initializing the [`Runtime`][conatus.runtime.runtime.Runtime] 👍
 
-You initialize the [`Runtime`][conatus.runtime.runtime.Runtime] with
-starting variables and a set of actions. The [`Runtime`
+You initialize the [`Runtime`][conatus.runtime.runtime.Runtime] with starting
+variables and a set of actions. The [`Runtime`
 ][conatus.runtime.runtime.Runtime] supports multiple input formats for the
 starting variables—singletons, lists, or dictionaries—and automatically
 normalizes them.
 
-=== "Initializing with a dictionary"
-    ```python
-    from conatus.runtime.runtime import Runtime
+=== "Initializing with a dictionary" ```python from conatus.runtime.runtime
+import Runtime
 
     # Define starting variables (can be a dict, list, or singleton)
     starting_vars = {"ten": 10, "ten_as_string": "10"}
@@ -85,9 +87,9 @@ normalizes them.
     print([(v.name, v.value, v.type_hint) for v in runtime.variables.values()])
     # > [('ten', 10, <class 'int'>), ('ten_as_string', '10', <class 'str'>)]
     ```
-=== "Initializing with a list"
-    ```python
-    from conatus.runtime.runtime import Runtime
+
+=== "Initializing with a list" ```python from conatus.runtime.runtime import
+Runtime
 
     # Define starting variables (can be a dict, list, or singleton)
     starting_vars = [9009, "10"]
@@ -104,10 +106,10 @@ You can also pass a [`TaskConfig`][conatus.tasks.config.TaskConfig] to the
 [`Runtime`][conatus.runtime.runtime.Runtime] constructor. For now, this is only
 used to configure the maximum length of the string representation of a variable.
 
-One other thing you can do is pass an `expected_input_types` argument. This
-is a dictionary that maps variable names to their expected types. This is used
-to validate the types of the starting variables, as well as to infer the names
-of the variables if you pass a list or a singleton.
+One other thing you can do is pass an `expected_input_types` argument. This is a
+dictionary that maps variable names to their expected types. This is used to
+validate the types of the starting variables, as well as to infer the names of
+the variables if you pass a list or a singleton.
 
 ```python
 from collections import OrderedDict
@@ -138,24 +140,24 @@ print([(v.name, v.value, v.type_hint) for v in runtime.variables.values()])
 Execution is performed through the [`Runtime.run`
 ][conatus.runtime.runtime.Runtime.run] method. This method takes two lists:
 
-* **Code Snippets:** Executed first via [`RuntimePythonInstruction`
+- **Code Snippets:** Executed first via [`RuntimePythonInstruction`
   ][conatus.runtime.instruction.RuntimePythonInstruction]. All variables in the
   runtime are passed to Python’s exec function, and changes to variables are
   tracked.
 
-* **Tool Calls:** Executed second via [`RuntimeJSONInstruction`
+- **Tool Calls:** Executed second via [`RuntimeJSONInstruction`
   ][conatus.runtime.instruction.RuntimeJSONInstruction]. The runtime uses a
   compatibility matrix to ensure that only actions with available and
   type-compatible variables are exposed.
 
 During execution, the runtime captures:
 
-* **Variable Histories:** Only when a variable’s string representation (as
+- **Variable Histories:** Only when a variable’s string representation (as
   provided by its [`RuntimeVariable.value_repr`
-  ][conatus.runtime.variable.RuntimeVariable.value_repr])
-  changes, a new history entry is recorded.
-* **Standard Output and Error:** Both stdout and stderr are captured and
-  stored within each instruction’s metadata.
+  ][conatus.runtime.variable.RuntimeVariable.value_repr]) changes, a new history
+  entry is recorded.
+- **Standard Output and Error:** Both stdout and stderr are captured and stored
+  within each instruction’s metadata.
 
 Let's see a few examples. Click on the (+) buttons to see comments.
 
@@ -163,15 +165,15 @@ Let's see a few examples. Click on the (+) buttons to see comments.
 
 This examples shows how:
 
-* **You can mix instructions**: You can pass both code snippets and tool calls
-  to the [`Runtime.run`][conatus.runtime.runtime.Runtime.run] method. The
-  code snippets are executed first, then the tool calls.
-* **You can handle variables**:
-  * Variables can be automatically generated if they are not named.
-  * You can use the value of a variable in a tool call by using the syntax
-    `<<var:{name}>>`. This is useful for passing complex objects (like
-    pandas DataFrames or Playwright browsers) directly to actions.
-  * You can set the return value of a tool call by using the `return` keyword.
+- **You can mix instructions**: You can pass both code snippets and tool calls
+  to the [`Runtime.run`][conatus.runtime.runtime.Runtime.run] method. The code
+  snippets are executed first, then the tool calls.
+- **You can handle variables**:
+  - Variables can be automatically generated if they are not named.
+  - You can use the value of a variable in a tool call by using the syntax
+    `<<var:{name}>>`. This is useful for passing complex objects (like pandas
+    DataFrames or Playwright browsers) directly to actions.
+  - You can set the return value of a tool call by using the `return` keyword.
     If we determine that that variable name is valid, we will use it. Otherwise,
     we will automatically generate a name for the variable.
 
@@ -209,12 +211,12 @@ print(runtime.state.code()) # (6)!
 3. By default, the value of a tool call will be stored in a variable with an
    automatically generated name (in this case, `str_0`)
 4. This tool call does two unusual things:
-   * It uses the value of the `bark` variable.
-   * It sets the return value of the tool call to `bark_twice`.
+   - It uses the value of the `bark` variable.
+   - It sets the return value of the tool call to `bark_twice`.
 5. And now we have three variables in the runtime:
-   * `bark` was defined in the code snippet.
-   * `str_0` was automatically generated for the first tool call.
-   * `bark_twice` was set manually by the second tool call.
+   - `bark` was defined in the code snippet.
+   - `str_0` was automatically generated for the first tool call.
+   - `bark_twice` was set manually by the second tool call.
 6. If you want to replay the execution, you can use the `code` method of the
    [`RuntimeState`][conatus.runtime.state.RuntimeState].
 
@@ -222,12 +224,12 @@ print(runtime.state.code()) # (6)!
 
 This example shows how:
 
-* **You can capture the output and error of a tool call:** We capture the
-  output and error of every instruction.
-* **The errors are formatted nicely to make it easier for LLMs to debug:**
-  In the case an error of a tool call / JSON instruction, we format the error
-  with context about the action, its arguments, and the traceback.
-* **We keep the successful instructions and discard the others:** Only the
+- **You can capture the output and error of a tool call:** We capture the output
+  and error of every instruction.
+- **The errors are formatted nicely to make it easier for LLMs to debug:** In
+  the case an error of a tool call / JSON instruction, we format the error with
+  context about the action, its arguments, and the traceback.
+- **We keep the successful instructions and discard the others:** Only the
   successful instructions are kept in the [`RuntimeState`
   ][conatus.runtime.state.RuntimeState]. You can later look at the code of the
   entire execution by using the [`RuntimeState.code`
@@ -271,8 +273,8 @@ print(runtime.state.code(include_failed=True)) # (4)!
 # # assert_false()
 ```
 
-1. We define an [`Action`][conatus.actions.action.Action] that is guaranteed
-   to raise an error.
+1. We define an [`Action`][conatus.actions.action.Action] that is guaranteed to
+   raise an error.
 2. We run a code snippet that prints "hello" (to `stdout`, the default output
    channel), then our tool call, which will print an error to `stderr`, the
    default error channel.
