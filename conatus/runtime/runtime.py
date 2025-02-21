@@ -702,7 +702,11 @@ class Runtime(ArbitraryBaseModel):
         state = state or RuntimeState(
             starting_variables=starting_variables,
             config=config,
-            expected_input_types=expected_input_types,
+            expected_input_types=(
+                OrderedDict(expected_input_types)
+                if expected_input_types is not None
+                else None
+            ),
         )
         parameter_validation_model = self.create_parameter_validation_model(
             actions_dict
