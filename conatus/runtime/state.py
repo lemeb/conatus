@@ -26,6 +26,7 @@ from conatus.utils.common_processing import (
     check_name_is_not_reserved,
 )
 from conatus.utils.common_types import JSONType
+from conatus.utils.logger import logger
 
 if sys.version_info >= (3, 11):
     pass
@@ -815,6 +816,13 @@ class RuntimeState:
                 result, step=self.step_count, skip_if_equal=False
             )
             return self.variables[variable_name]
+        if variable_name is not None and not variable_name.isidentifier():
+            msg = (
+                f"Invalid variable name: '{variable_name}' \n"
+                "We will create a new variable automatically."
+            )
+            logger.warning(msg)
+            variable_name = None
         if variable_name is None:
             type_hint = type(result).__name__.lower()
             if type_hint not in self.vars_fallback_counter:
