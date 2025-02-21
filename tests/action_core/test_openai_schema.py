@@ -1,6 +1,7 @@
 """Testing the conversion of JSONSchema to OpenAI's schema."""
 
 from collections.abc import Callable
+from typing import Any
 
 import pytest
 
@@ -31,6 +32,8 @@ non_strict_functions = [
     "simple_untyped_func",
 ]
 
+
+all_functions_copy = all_functions.copy()  # pyright: ignore[reportUnknownVariableType]
 all_functions_copy = all_functions.copy()  # pyright: ignore[reportUnknownVariableType]
 # Remove the functions that raise superfluous warnings
 all_functions_copy.remove(variadic_generic_function)  # pyright: ignore[reportUnknownMemberType]
@@ -57,6 +60,28 @@ def test_openai_schema_strict(fn: Callable[..., object | None]) -> None:
             strict_mode=True,
         )
         assert type(tool_res) is dict
+
+
+def simple_any_fn(x: Any) -> Any:  # pyright: ignore[reportAny, reportExplicitAny] # noqa: ANN401
+    """Simple any function."""
+    return x  # pyright: ignore[reportAny]
+
+
+def test_openai_schema_strict_for_fn_with_no_defs() -> None:
+    a = action(simple_any_fn)
+    model = generate_pydantic_json_schema_model(
+        a._function_info,  # pyright: ignore[reportPrivateUsage]
+        compatible_variables={},
+        all_variables=[],
+    )
+    assert a.strict_mode is False
+    with pytest.raises(
+        OpenAIStrictCastError, match="Incorrect schema for strict mode"
+    ):
+        _ = generate_openai_json_schema(
+            model,
+            strict_mode=True,
+        )
 
 
 @pytest.mark.parametrize("fn", all_functions_copy)  # pyright: ignore[reportUnknownArgumentType]
