@@ -847,3 +847,128 @@ def test_runtime_run_with_good_instructions() -> None:
     assert runtime.action_availability.sometimes == []
     assert runtime.action_availability.now == ["echo", "assert_false"]
     assert runtime.action_availability.not_now == []
+
+
+def test_runtime_process_json_with_assigned_return_variables() -> None:
+    runtime = Runtime(actions=[echo_with_none_args], config=TaskConfig())
+    success = runtime.run_code_instruction("new_var = 10")
+    assert success
+    assert runtime.state.variables == OrderedDict(
+        [
+            (
+                "new_var",
+                RuntimeVariable("new_var", 10, imported=False, initial_step=0),
+            )
+        ]
+    )
+
+    # Now let's add the instruction to the state with a return variable
+    runtime.state.step_count += 1
+    instruction_arguments, action_arguments = (
+        runtime.process_json_instruction_arguments(
+            "echo_with_none_args",
+            arguments={
+                "text": None,
+                "text_or_none": None,
+                "return": "str_0",
+            },
+        )
+    )
+    assert instruction_arguments == {
+        "text_or_none": None,
+        "return": "str_0",
+    }
+    assert action_arguments == {
+        "text_or_none": None,
+    }
+    success = runtime.run_json_instruction(
+        "echo_with_none_args",
+        arguments={
+            "text": None,
+            "text_or_none": None,
+            "return": "str_0",
+        },
+    )
+    assert success
+    assert runtime.state.variables == OrderedDict(
+        [
+            (
+                "new_var",
+                RuntimeVariable("new_var", 10, imported=False, initial_step=0),
+            ),
+            (
+                "str_0",
+                RuntimeVariable(
+                    "str_0", "hola None", imported=False, initial_step=1
+                ),
+            ),
+        ]
+    )
+    assert runtime.state.code() == (
+        "# Step 0\n"
+        "new_var = 10\n"
+        "# Step 1\n"
+        "str_0: str = echo_with_none_args(text_or_none=None)"
+    )
+
+    # Now let's do the same for an existing variable
+    runtime.state.step_count += 1
+    success = runtime.run_json_instruction(
+        "echo_with_none_args",
+        arguments={
+            "text": None,
+            "text_or_none": None,
+            "return": "str_0",
+        },
+    )
+    assert success
+    assert runtime.state.variables.keys() == {"new_var", "str_0"}
+
+    # Now let's add the instruction to the state with a return variable list
+    runtime.state.step_count += 1
+    success = runtime.run_json_instruction(
+        "echo_with_none_args",
+        arguments={
+            "text": None,
+            "text_or_none": None,
+            "return": ["str_0"],
+        },
+    )
+    assert success
+    assert runtime.state.variables.keys() == {"new_var", "str_0"}
+    assert runtime.state.code() == (
+        "# Step 0\n"
+        "new_var = 10\n"
+        "# Step 1\n"
+        "str_0: str = echo_with_none_args(text_or_none=None)\n"
+        "# Step 2\n"
+        "str_0: str = echo_with_none_args(text_or_none=None)\n"
+        "# Step 3\n"
+        "str_0: str = echo_with_none_args(text_or_none=None)"
+    )
+
+    # Now let's add the instruction to the state with a return variable list
+    # that is incompatible with the action
+    # This should create a new variable automatically
+    runtime.state.step_count += 1
+    success = runtime.run_json_instruction(
+        "echo_with_none_args",
+        arguments={
+            "text": None,
+            "text_or_none": None,
+            "return": ["str_2", "str_30"],
+        },
+    )
+    assert success
+    assert runtime.state.code() == (
+        "# Step 0\n"
+        "new_var = 10\n"
+        "# Step 1\n"
+        "str_0: str = echo_with_none_args(text_or_none=None)\n"
+        "# Step 2\n"
+        "str_0: str = echo_with_none_args(text_or_none=None)\n"
+        "# Step 3\n"
+        "str_0: str = echo_with_none_args(text_or_none=None)\n"
+        "# Step 4\n"
+        "str_1: str = echo_with_none_args(text_or_none=None)"
+    )
