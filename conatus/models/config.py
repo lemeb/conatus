@@ -53,9 +53,6 @@ class ModelConfig:
     max_tokens: OptionalArg[int] = CTUS_NOT_GIVEN
     """The maximum number of tokens to generate."""
 
-    stream: OptionalArg[bool] = CTUS_NOT_GIVEN
-    """Whether to stream the response or not."""
-
     temperature: OptionalArg[float] = CTUS_NOT_GIVEN
     """The temperature for the model."""
 

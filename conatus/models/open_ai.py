@@ -89,9 +89,6 @@ to specify a model name, please do so in the `config` argument.
 DEFAULT_OPENAI_MAX_TOKENS = 4096
 """The default maximum number of tokens."""
 
-DEFAULT_OPENAI_STREAM = False
-"""The default stream value."""
-
 DEFAULT_OPENAI_TEMPERATURE = NOT_GIVEN
 """The default temperature value.
 
@@ -136,9 +133,6 @@ class OpenAIModelConfig(ModelConfig):
 
     max_tokens: int = DEFAULT_OPENAI_MAX_TOKENS
     """The maximum number of tokens to use."""
-
-    stream: bool = DEFAULT_OPENAI_STREAM
-    """Whether to stream the response."""
 
     temperature: float | NotGiven = NOT_GIVEN  # type: ignore[assignment]
     """The temperature to use."""

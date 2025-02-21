@@ -116,6 +116,13 @@ class TaskConfig(TypedDict, total=False):
     is `"openai:gpt-4o"`.
     """
 
+    stream: NotRequired[bool]
+    """Whether to stream the response or not.
+
+    Note that this should be honored by the AI model, but it is not
+    guaranteed.
+    """
+
 
 @dataclass
 class ConsolidatedTaskConfig:
@@ -213,6 +220,12 @@ class ConsolidatedTaskConfig:
 
     For more information, see [`TaskConfig.preferred_model`
     ][conatus.tasks.config.TaskConfig.preferred_model].
+    """
+
+    stream: bool = True
+    """Whether to stream the response or not.
+
+    For more information, see [`TaskConfig.stream`
     """
 
     def __init__(self, user_provided_config: TaskConfig) -> None:
