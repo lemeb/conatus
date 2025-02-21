@@ -481,6 +481,7 @@ class Runtime(ArbitraryBaseModel):
 
         stdout_capture_device = StringIO()
         stderr_capture_device = StringIO()
+        results: Collection[ParamType] = []
         with (
             redirect_stdout(stdout_capture_device),
             redirect_stderr(stderr_capture_device),
@@ -497,10 +498,12 @@ class Runtime(ArbitraryBaseModel):
                     f"Traceback: {traceback.format_exc()}"
                 )
                 _ = stderr_capture_device.write(exception_info)
+                instruction.execution_successful = False
                 _ = redirect_stdout(sys.stdout)
                 _ = redirect_stderr(sys.stderr)
                 logger.warning("Error executing action: %s", e, exc_info=True)
-                return False
+            else:
+                instruction.execution_successful = True
 
         instruction_results: list[tuple[str, TypeOfType]] = []
         modified_variables: list[str] = []
@@ -517,10 +520,9 @@ class Runtime(ArbitraryBaseModel):
 
         instruction.stdout_output = stdout_capture_device.getvalue()
         instruction.stderr_output = stderr_capture_device.getvalue()
-        instruction.execution_successful = True
         instruction.modified_variables = modified_variables
         instruction.returns = instruction_results
-        return True
+        return instruction.execution_successful
 
     def run_code_instruction(self, snippet: str) -> bool:
         """Process one code instruction coming from the LLM.
