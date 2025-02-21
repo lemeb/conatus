@@ -14,7 +14,7 @@ from conatus.models.names import (
     get_model_from_name,
     get_model_from_provider,
 )
-from conatus.runtime.state import RuntimeState
+from conatus.runtime.runtime import Runtime
 from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.tasks.definition import TaskDefinition
@@ -41,7 +41,7 @@ class BaseAIInterface(ABC):
 
     # STATE
 
-    runtime_state: RuntimeState
+    runtime: Runtime
     """The runtime state of the agent."""
 
     task_definition: TaskDefinition
@@ -101,7 +101,7 @@ class BaseAIInterface(ABC):
     def __init__(
         self,
         *,
-        runtime_state: RuntimeState,
+        runtime: Runtime,
         task_definition: TaskDefinition,
         task_config: ConsolidatedTaskConfig,
         model_config: ModelConfig | SimpleDict | None = None,
@@ -110,14 +110,14 @@ class BaseAIInterface(ABC):
 
         Args:
             model_config: The configuration for the model.
-            runtime_state: The runtime state of the agent.
+            runtime: The runtime state of the agent.
             task_definition: The task definition of the agent.
             task_config: The task configuration of the agent.
         """
         self.model = self.retrieve_model(
             task_config=task_config, model_config=model_config
         )
-        self.runtime_state = runtime_state
+        self.runtime = runtime
         self.task_definition = task_definition
         self.task_config = task_config
 
@@ -322,7 +322,7 @@ class BaseAIInterface(ABC):
             "<variables>\n"
             + "\n".join(
                 BaseAIInterface.get_one_variable_repr(variable)
-                for variable in self.runtime_state.variables.values()
+                for variable in self.runtime.variables.values()
             )
             + "\n</variables>"
         )
