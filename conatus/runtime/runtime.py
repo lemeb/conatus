@@ -720,8 +720,8 @@ class Runtime(ArbitraryBaseModel):
     # CTUS-65
     def run(
         self,
-        code_snippets: list[str],
-        tool_calls: list[tuple[str, dict[str, JSONType]]],
+        code_snippets: Collection[str] = (),
+        tool_calls: Collection[tuple[str, dict[str, JSONType]]] = (),
         *,
         do_not_increment_step_count: bool = False,
     ) -> bool:
