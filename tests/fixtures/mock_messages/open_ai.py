@@ -411,6 +411,53 @@ mock_response_with_tool_calls = AIResponse(
     ),
 )
 
+
+response_with_code_snippet = """
+Yeah, of course. Here's the code:
+
+```python
+def action_with_multiple_returns(x: int) -> tuple[int, str]:
+    return x, str(x)
+```
+
+Here's another one:
+
+```
+def no_language_but_its_ok():
+    pass
+```
+
+This is not valid:
+
+```ruby
+def this_should_not_be_included():
+    pass
+```
+"""
+
+mock_response_with_code_snippet = AIResponse(
+    messages_sent=[
+        UserAIMessage(
+            content="What is the sum of 2222 and 3828? Think before speaking.",
+            role="user",
+        )
+    ],
+    message_received=AssistantAIMessage(
+        content=[
+            AssistantAIMessageContentTextPart(
+                text=response_with_code_snippet,
+                type="text",
+            ),
+        ],
+        refusal=None,
+        role="assistant",
+    ),
+    finish_reason="stop",
+    usage=CompletionUsage(
+        prompt_tokens=1479, completion_tokens=167, total_tokens=1646
+    ),
+)
+
 mock_response_with_tool_calls_tool_responses = [
     ToolResponseAIMessage(
         content='{"success": true}',

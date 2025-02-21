@@ -50,6 +50,7 @@ from tests.fixtures.mock_messages.open_ai import (
     converted_openai_prompt_with_system_prompt,
     converted_openai_prompt_with_tool_response,
     mock_response_no_tool_calls_after_processing,
+    mock_response_with_code_snippet,
     mock_response_with_tool_calls,
     mock_response_with_tool_calls_after_processing,
     mock_response_with_tool_calls_tool_responses,
@@ -987,3 +988,15 @@ def test_new_openai_model_with_no_client_at_all() -> None:
     assert model_with_same_client.client is None
     assert model_with_same_client.config.model_name == "o1-preview"
     assert model.config.model_name == "gpt-4o"
+
+
+def test_extract_code_snippets() -> None:
+    response = mock_response_with_code_snippet
+    code_snippets = response.code_snippets
+    assert code_snippets == [
+        (
+            "def action_with_multiple_returns(x: int) -> tuple[int, str]:\n"
+            "    return x, str(x)"
+        ),
+        ("def no_language_but_its_ok():\n    pass"),
+    ]
