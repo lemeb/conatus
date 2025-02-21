@@ -2,6 +2,7 @@
 
 import sys
 from collections import Counter, OrderedDict
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import (
     Literal,
@@ -745,7 +746,7 @@ class RuntimeState:
     @staticmethod
     def normalize_starting_variables(
         starting_variables: list[ParamType]
-        | dict[str, ParamType]
+        | Mapping[str, ParamType]
         | OrderedDict[str, RuntimeVariable]
         | None,
         *,
@@ -1012,7 +1013,7 @@ class RuntimeState:
     def __init__(
         self,
         starting_variables: list[ParamType]
-        | dict[str, ParamType]
+        | Mapping[str, ParamType]
         | OrderedDict[str, RuntimeVariable]
         | None,
         *,

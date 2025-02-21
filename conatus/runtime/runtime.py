@@ -3,7 +3,7 @@
 import sys
 import traceback
 from collections import OrderedDict
-from collections.abc import Collection
+from collections.abc import Collection, Mapping
 from contextlib import (
     redirect_stderr,
     redirect_stdout,
@@ -661,12 +661,14 @@ class Runtime(ArbitraryBaseModel):
         *,
         state: RuntimeState | None = None,
         starting_variables: list[ParamType]
-        | dict[str, ParamType]
+        | Mapping[str, ParamType]
         | OrderedDict[str, RuntimeVariable]
         | None = None,
         actions: list[Action],
         config: ConsolidatedTaskConfig | TaskConfig,
-        expected_input_types: OrderedDict[str, TypeOfType] | None = None,
+        expected_input_types: OrderedDict[str, TypeOfType]
+        | Mapping[str, TypeOfType]
+        | None = None,
     ) -> None:
         """Initialize the Runtime.
 
