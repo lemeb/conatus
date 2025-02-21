@@ -34,8 +34,8 @@ else:  # pragma: no cover
     pass  # pyright: ignore[reportUnreachable]
 
 
-def is_castable_to_int(value: str) -> int | Literal[False]:
-    """Check if a value can be cast to an int.
+def attempt_to_cast_to_int(value: str) -> int | Literal[False]:
+    """Return the int value of a string if possible, False otherwise.
 
     Args:
         value: The value to check.
@@ -271,9 +271,17 @@ class RuntimeState:
         if vars_fallback_counter is None:
             vars_fallback_counter = Counter()
         for v_name in variables:
+            # NOTE: Variables of the form `<type>_<int>` could be created either
+            # by the runtime automatically (if a variable is not given, say)
+            # or manually. What we want is to ensure is that the automatically
+            # created variables have a counter that is at least as high as the
+            # highest value of the manually created variables of the same type.
+            # In other words: if we have a `int_0` variable created by the
+            # runtime, and then a `int_999` variable created manually, we want
+            # to ensure that the counter for `int` is at least 999.
             if (
                 len(sp := v_name.split("_")) > 1
-                and (i := is_castable_to_int(sp[1])) is not False
+                and (i := attempt_to_cast_to_int(sp[1])) is not False
                 and i >= vars_fallback_counter[sp[0]]
             ):
                 vars_fallback_counter[sp[0]] = i
