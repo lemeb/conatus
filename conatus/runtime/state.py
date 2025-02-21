@@ -815,6 +815,13 @@ class RuntimeState:
             _ = self.variables[variable_name].update(
                 result, step=self.step_count, skip_if_equal=False
             )
+            # For good measure, let's update the counter again.
+            # That way, if a user provides a variable of the type "var_0",
+            # we ensure that the counter is up-to-date.
+            self.vars_fallback_counter = self.update_vars_fallback_counter(
+                variables=self.variables,
+                vars_fallback_counter=self.vars_fallback_counter,
+            )
             return self.variables[variable_name]
         if variable_name is not None and not variable_name.isidentifier():
             msg = (
