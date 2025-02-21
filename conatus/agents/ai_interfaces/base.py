@@ -2,12 +2,18 @@
 
 from abc import ABC, abstractmethod
 from pathlib import Path
+from typing import cast
 
 from conatus._types import SimpleDict
 from conatus.actions.utils.type_hint_handling import process_typehint
 from conatus.models.base import BaseAIModel
 from conatus.models.config import ModelConfig
 from conatus.models.messages import AIPrompt, AIResponse
+from conatus.models.names import (
+    ProviderName,
+    get_model_from_name,
+    get_model_from_provider,
+)
 from conatus.runtime.state import RuntimeState
 from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.config import ConsolidatedTaskConfig
@@ -44,6 +50,54 @@ class BaseAIInterface(ABC):
     task_config: ConsolidatedTaskConfig
     """The task configuration of the agent."""
 
+    def retrieve_model(
+        self,
+        task_config: ConsolidatedTaskConfig,
+        model_config: ModelConfig | SimpleDict | None = None,
+    ) -> BaseAIModel:
+        """Retrieve the model for the AI interface.
+
+        By default, an AI interface will define a [`model_cls`
+        ][conatus.agents.ai_interfaces.base.BaseAIInterface.model_cls]
+        attribute, which should serve as the class of the model to use.
+
+        But a user may want to override this in the [`TaskConfig`
+        ][conatus.tasks.config.TaskConfig] object, so that they can
+        specify a different model for the AI interface.
+
+        This method is tasked with retrieving the model, using the
+        following order of precedence:
+
+        - The model class retrieved from `model_config.preferred_model`.
+        - The model class retrieved from `model_config.preferred_provider`.
+        - The model class retrieved from `self.model_cls`.
+
+        It will then instantiate the model with the given configuration.
+
+        Args:
+            task_config: The task configuration of the agent.
+            model_config: The configuration for the model.
+
+        Returns:
+            The model to use for the AI interface.
+        """
+        preferred_model = task_config.user_provided.get("preferred_model")
+        if isinstance(preferred_model, str):
+            return get_model_from_name(preferred_model, model_config)
+        if isinstance(preferred_model, dict):
+            return preferred_model.copy_with_new_config(model_config)
+
+        preferred_provider: str | None = task_config.user_provided.get(
+            "preferred_provider"
+        )
+        if preferred_provider:
+            return get_model_from_provider(
+                provider_name=cast("ProviderName", preferred_provider),
+                model_config=model_config,
+            )
+
+        return self.model_cls(config=model_config)
+
     def __init__(
         self,
         *,
@@ -60,7 +114,9 @@ class BaseAIInterface(ABC):
             task_definition: The task definition of the agent.
             task_config: The task configuration of the agent.
         """
-        self.model = self.model_cls(config=model_config)
+        self.model = self.retrieve_model(
+            task_config=task_config, model_config=model_config
+        )
         self.runtime_state = runtime_state
         self.task_definition = task_definition
         self.task_config = task_config
