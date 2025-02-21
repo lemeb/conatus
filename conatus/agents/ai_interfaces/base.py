@@ -2,8 +2,13 @@
 
 from abc import ABC, abstractmethod
 
+from conatus._types import SimpleDict
 from conatus.models.base import BaseAIModel
+from conatus.models.config import ModelConfig
 from conatus.models.messages import AIPrompt, AIResponse
+from conatus.runtime.state import RuntimeState
+from conatus.tasks.config import ConsolidatedTaskConfig
+from conatus.tasks.definition import TaskDefinition
 
 # End of imports
 
@@ -11,11 +16,45 @@ from conatus.models.messages import AIPrompt, AIResponse
 class BaseAIInterface(ABC):
     """Base class for AI interfaces."""
 
+    # MODEL
+
     model_cls: type[BaseAIModel]
     """The class of the model to use for the AI interface."""
 
     model: BaseAIModel
     """The model to use for the AI interface."""
+
+    # STATE
+
+    runtime_state: RuntimeState
+    """The runtime state of the agent."""
+
+    task_definition: TaskDefinition
+    """The task definition of the agent."""
+
+    task_config: ConsolidatedTaskConfig
+    """The task configuration of the agent."""
+
+    def __init__(
+        self,
+        *,
+        runtime_state: RuntimeState,
+        task_definition: TaskDefinition,
+        task_config: ConsolidatedTaskConfig,
+        model_config: ModelConfig | SimpleDict | None = None,
+    ) -> None:
+        """Initialize the AI interface.
+
+        Args:
+            model_config: The configuration for the model.
+            runtime_state: The runtime state of the agent.
+            task_definition: The task definition of the agent.
+            task_config: The task configuration of the agent.
+        """
+        self.model = self.model_cls(config=model_config)
+        self.runtime_state = runtime_state
+        self.task_definition = task_definition
+        self.task_config = task_config
 
     def make_prompt(self) -> AIPrompt:
         """Make the prompt for the AI interface."""
