@@ -270,8 +270,8 @@ class RuntimeState:
         for v_name in variables:
             if (
                 len(sp := v_name.split("_")) > 1
-                and (i := is_castable_to_int(sp[1]))
-                and i > vars_fallback_counter[sp[0]]
+                and (i := is_castable_to_int(sp[1])) is not False
+                and i >= vars_fallback_counter[sp[0]]
             ):
                 vars_fallback_counter[sp[0]] = i
         return vars_fallback_counter
