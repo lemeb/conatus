@@ -42,7 +42,7 @@ def test_normalize_starting_variables() -> None:
         ]
     )
 
-    assert counter == Counter({"dict": 2})
+    assert counter == Counter({"dict": 1})
 
 
 def test_normalize_inputs() -> None:
@@ -53,7 +53,7 @@ def test_normalize_inputs() -> None:
         )
     )
     assert cleaned_vars == OrderedDict({"list_0": list[str]})
-    assert counter == Counter({"list": 1})
+    assert counter == Counter({"list": 0})
     assert input_types == "singleton"
 
 

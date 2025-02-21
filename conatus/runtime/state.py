@@ -196,8 +196,11 @@ class RuntimeState:
     if the user provides a variable of the form `<type>_<int>`, we update the
     counter so that `<type>` is at least `<int> + 1`. This means that we might
     start a run where the counter has a value for `<type>` that is higher than
-    the number of variables of that type that have been seen so far. This is
-    a little funny-looking, but it's safer that way.
+    the number of variables of that type that have been seen so far.
+
+    Important note: the counter is 0-indexed. So if the counter for `<type>`
+    is 0, it means that there is one variable `<type>_0`. If it is 1, there
+    are two, and so on.
     """
 
     step_count: int
@@ -386,10 +389,13 @@ class RuntimeState:
                 v_type = RuntimeState._get_variable_type(
                     var, kind_of_in_outputs
                 )
+                if v_type not in vars_fallback_counter:
+                    vars_fallback_counter[v_type] = 0
+                else:
+                    vars_fallback_counter[v_type] += 1
                 v_name = f"{v_type}_{vars_fallback_counter[v_type]}"
                 if kind_of_in_outputs == "output_types":
                     v_name = "output_" + v_name
-                vars_fallback_counter[v_type] += 1
 
             if kind_of_in_outputs == "starting_variables":
                 optional_type_hint = (
