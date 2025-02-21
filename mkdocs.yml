@@ -84,6 +84,7 @@ nav:
   - Recipe Auto Write (RAW): a_tour/raw.md
 - Concepts and Deep-Dives:
   - Overview: explanation/overview.md
+  - Runtime: explanation/runtime.md
   - 'ARL: Actions': explanation/action.md
   - Actions: explanation/actions.md
   - Browser: explanation/browser.md
