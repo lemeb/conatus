@@ -187,7 +187,7 @@ class BaseAIInterface(ABC):
     def get_docstrings_for_all_actions_xml(self) -> str:
         """Get the docstrings for the actions in XML format.
 
-        You shlould retrieve something of the like:
+        You should retrieve something of the like:
 
         ```plaintext
         <actions>
