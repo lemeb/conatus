@@ -100,7 +100,6 @@ response = model.simple_call(
 
 ::: conatus.models.open_ai.DEFAULT_OPENAI_MODEL_NAME
 ::: conatus.models.open_ai.DEFAULT_OPENAI_MAX_TOKENS
-::: conatus.models.open_ai.DEFAULT_OPENAI_STREAM
 ::: conatus.models.open_ai.DEFAULT_OPENAI_TEMPERATURE
 ::: conatus.models.open_ai.DEFAULT_OPENAI_TIMEOUT
 ::: conatus.models.open_ai.DEFAULT_OPENAI_USE_MOCK
