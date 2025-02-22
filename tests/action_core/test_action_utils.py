@@ -16,6 +16,7 @@ from typing import (
 import pytest
 from pydantic import BaseModel
 
+from conatus import action
 from conatus.actions.utils.docstring import info_from_docstring
 from conatus.actions.utils.function_info_types import (
     ParamKind,
@@ -575,3 +576,88 @@ def test_process_typehint_set_mode_tuple() -> None:
         str,
         int,
     }
+
+
+print_hello_docstring = """Name: 'print_hello'
+
+Description
+-----------
+Print hello.
+
+Parameters
+----------
+user_name : str
+    The name of the user to print hello to.
+
+Returns
+-------
+str
+    The string "Hello, {user_name}!"."""
+
+print_hello_docstring_no_name = """Description
+-----------
+Print hello.
+
+Parameters
+----------
+user_name : str
+    The name of the user to print hello to.
+
+Returns
+-------
+str
+    The string "Hello, {user_name}!"."""
+
+
+@action
+def print_hello(user_name: str) -> str:
+    """Print hello.
+
+    Args:
+        user_name: The name of the user to print hello to.
+
+    Returns:
+        The string "Hello, {user_name}!".
+    """
+    return f"Hello, {user_name}!"
+
+
+def test_docstring() -> None:
+    assert print_hello.get_docstring(include_name=True) == print_hello_docstring
+    assert (
+        print_hello.get_docstring(include_name=False)
+        == print_hello_docstring_no_name
+    )
+
+
+@action
+def print_hello_no_desc() -> str:
+    return "Hello, world!"
+
+
+print_hello_no_desc_docstring = """Name: 'print_hello_no_desc'
+
+Returns
+-------
+str"""
+
+
+def test_docstring_no_desc() -> None:
+    assert (
+        print_hello_no_desc.get_docstring(include_name=True)
+        == print_hello_no_desc_docstring
+    )
+
+
+@action
+def no_returns() -> None:
+    pass
+
+
+no_returns_docstring = """Returns
+-------
+None"""
+
+
+def test_docstring_no_returns() -> None:
+    assert no_returns.get_docstring(include_name=False) == no_returns_docstring
