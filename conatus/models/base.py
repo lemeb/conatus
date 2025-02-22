@@ -146,12 +146,14 @@ class BaseAIModel(ABC):
         Returns:
             A new instance of the model with the given configuration.
         """
-        new_instance = deepcopy(self)
-        new_instance.config = self.reconcile_config(
-            default_config=new_instance.config,
+        new_instance_config: ModelConfig = self.reconcile_config(
+            default_config=deepcopy(self.config),
             user_provided_config=config,
         )
-        return new_instance
+        return type(self)(
+            config=new_instance_config,
+            client=self.client,
+        )
 
     @abstractmethod
     def default_client(
