@@ -34,7 +34,8 @@
     "OpenAI",
     "OpenAIAPI",
     "reprs",
-    "acall"
+    "acall",
+    "arun"
   ],
   "ignorePaths": [
     "package-lock.json",
