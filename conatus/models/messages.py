@@ -969,6 +969,19 @@ class AIPrompt:
             "\n".join(developer_prompts) if len(developer_prompts) > 0 else None
         )
 
+    @property
+    def all_text(self) -> str:
+        """Get all the text from the AI prompt.
+
+        Returns:
+            The text from the AI prompt.
+        """
+        return "\n".join(
+            message.content
+            for message in self.messages
+            if isinstance(message.content, str)
+        )
+
 
 FinishReasons = Literal[
     "stop",
@@ -1108,6 +1121,15 @@ class AIResponse:
             self.message_received,
             *tool_response_messages,
         ]
+
+    @property
+    def all_text(self) -> str | None:
+        """Get all the text from the assistant message.
+
+        Returns:
+            The text from the assistant message.
+        """
+        return self.message_received.all_text
 
 
 @dataclass
