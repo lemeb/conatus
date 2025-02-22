@@ -4,7 +4,7 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import cast
 
-from conatus._types import SimpleDict
+from conatus._types import ParamType, SimpleDict
 from conatus.actions.utils.type_hint_handling import process_typehint
 from conatus.models.base import BaseAIModel
 from conatus.models.config import ModelConfig
@@ -25,6 +25,12 @@ TASK_DEFINITION_ACTIONS_EXPLANATION = (
 ).read_text()
 TASK_DEFINITION_PROMPT_EXPLANATION = (
     THIS_FOLDER.parent / "prompts" / "task_def_prompt_explanation.txt"
+).read_text()
+STEPS_SO_FAR_EXPLANATION = (
+    THIS_FOLDER.parent / "prompts" / "steps_so_far_explanation.txt"
+).read_text()
+LAST_STEP_EXPLANATION = (
+    THIS_FOLDER.parent / "prompts" / "last_step_explanation.txt"
 ).read_text()
 
 
@@ -105,6 +111,7 @@ class BaseAIInterface(ABC):
         task_definition: TaskDefinition,
         task_config: ConsolidatedTaskConfig,
         model_config: ModelConfig | SimpleDict | None = None,
+        **kwargs: ParamType,
     ) -> None:
         """Initialize the AI interface.
 
@@ -113,7 +120,11 @@ class BaseAIInterface(ABC):
             runtime: The runtime state of the agent.
             task_definition: The task definition of the agent.
             task_config: The task configuration of the agent.
+            kwargs: Additional parameters for the AI interface.
         """
+        # We put kwargs in the function signature to allow subclasses to
+        # define additional parameters as they see fit.
+        _ = kwargs
         self.model = self.retrieve_model(
             task_config=task_config, model_config=model_config
         )
@@ -326,6 +337,58 @@ class BaseAIInterface(ABC):
             )
             + "\n</variables>"
         )
+
+    def get_steps_so_far_xml(self, *, include_failed: bool = False) -> str:
+        """Get the steps so far in XML format.
+
+        Args:
+            include_failed: Whether to include failed steps.
+
+        Returns:
+            The steps so far in XML format.
+        """
+        code = self.runtime.state.code(include_failed=include_failed)
+        return (
+            "<steps_so_far>\n"
+            + STEPS_SO_FAR_EXPLANATION
+            + code
+            + "\n</steps_so_far>"
+        )
+
+    def get_last_step_xml(self) -> str:
+        """Get the last step in XML format.
+
+        Returns:
+            The last step in XML format.
+        """
+        stdout = self.runtime.state.last_step.stdout
+        stdout = (
+            f"stdout: {stdout}" if stdout else "-- nothing printed to stdout --"
+        )
+
+        stderr = self.runtime.state.last_step.stderr
+        stderr = (
+            f"stderr: {stderr}" if stderr else "-- nothing printed to stderr --"
+        )
+        return (
+            "<last_step>\n"
+            + LAST_STEP_EXPLANATION
+            + "\n"
+            + "Code\n-----\n"
+            + (self.runtime.state.last_step.code(include_failed=True) or "")
+            + "\n"
+            + "\nMessages\n-----"
+            + f"\n{stdout}\n{stderr}\n</last_step>"
+        )
+
+    @staticmethod
+    def custom_xml(text: str, tag: str) -> str:
+        """Get the text in XML format.
+
+        Returns:
+            The text in XML format.
+        """
+        return f"<{tag}>\n{text}\n</{tag}>"
 
 
 # class ExecutionAIInterface(BaseAIInterface):

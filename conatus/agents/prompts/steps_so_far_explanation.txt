@@ -1,0 +1,5 @@
+These are the steps that have been executed so far. They are rendered as Python code to make it easier to follow. Nevertheless, do not assume that this is simply the result of Python code snippets; some steps might have been executed through tool calls.
+
+Note: 'import_variable' is a fake function that is here only to import
+variables into the global scope. It is not a real function, and should
+not be called.
