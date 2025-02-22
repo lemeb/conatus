@@ -1257,8 +1257,6 @@ class Action(
         the indentation of the parameters.
 
         Args:
-            function_info (FunctionInfo): The function info to convert to a
-                docstring.
             include_name (bool): Whether to include the name of the action in
                 the docstring. Defaults to True.
 
