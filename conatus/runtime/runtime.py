@@ -636,6 +636,7 @@ class Runtime(ArbitraryBaseModel):
             Whether the code successfully executed.
         """
         variables = self.state.dump_variables()
+        variables = {**variables, **self.actions_dict}
 
         # We make a static copy of the variables to be able to compare them
         # with the variables in the state after the execution of the code.
