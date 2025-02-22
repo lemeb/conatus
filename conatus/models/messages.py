@@ -535,10 +535,15 @@ class IncompleteAssistantAIMessage(Addable):
         if isinstance(left_side_message, tool_call_part) and isinstance(
             right_side_message, tool_call_part
         ):
-            return (
-                left_side_message.tool_call.index
-                == right_side_message.tool_call.index
+            same_id = (
+                left_side_message.tool_call.id
+                == right_side_message.tool_call.id
             )
+            right_is_new_id = (
+                right_side_message.tool_call.id is None
+                and left_side_message.tool_call.id is not None
+            )
+            return same_id or right_is_new_id
         return False
 
     # NOTE: Here's the logic behind this code.
