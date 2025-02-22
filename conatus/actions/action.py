@@ -1248,7 +1248,7 @@ class Action(
             )
         return None
 
-    def get_docstring(self, *, include_name: bool = True) -> str:
+    def get_docstring(self, *, include_name: bool = True) -> str:  # noqa: C901
         """Get the docstring of the action.
 
         This docstring is meant to be used in the AI interfaces.
@@ -1269,27 +1269,29 @@ class Action(
         lines: list[str] = []
 
         if include_name:
-            lines.extend([f"Name: '{self.name}'", ""])
+            lines.extend([f"Name: '{function_info.fn_name}'", ""])
 
         # Description section
-        lines.extend(
-            ["Description", "-----------", function_info.description or "", ""]
-        )
+        if function_info.description:
+            lines.extend(
+                ["Description", "-----------", function_info.description, ""]
+            )
 
         # Parameters section
-        lines.extend(["Parameters", "----------"])
-        for param_name, param_info in function_info.parameters.items():
-            # Type hint
-            lines.append(f"{param_name} : {param_info.type_hint_for_llm}")
-            # Description
-            if param_info.description:
-                desc_lines = param_info.description.strip().split("\n")
-                lines.extend(f"    {desc_line}" for desc_line in desc_lines)
-            # Default value
-            dv = param_info.default_value
-            if dv is not None and dv is not Ellipsis:
-                lines.append(f"    Default: {dv}")
-            lines.append("")
+        if function_info.parameters:
+            lines.extend(["Parameters", "----------"])
+            for param_name, param_info in function_info.parameters.items():
+                # Type hint
+                lines.append(f"{param_name} : {param_info.type_hint_for_llm}")
+                # Description
+                if param_info.description:
+                    desc_lines = param_info.description.strip().split("\n")
+                    lines.extend(f"    {desc_line}" for desc_line in desc_lines)
+                # Default value
+                dv = param_info.default_value
+                if dv is not None and dv is not Ellipsis:
+                    lines.append(f"    Default: {dv}")
+                lines.append("")
 
         # Returns section
         if isinstance(function_info.returns, ReturnInfo):
