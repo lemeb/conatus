@@ -681,6 +681,9 @@ class Runtime(ArbitraryBaseModel):
         #   state (as determined by `repr`)
         modified_variables: list[str] = []
         for var_name, var_value in variables.items():
+            # We don't update the actions in the state.
+            if var_name in self.actions_dict:
+                continue
             if var_name not in variables_checkpoint:
                 self.state.variables[var_name] = RuntimeVariable(
                     name=var_name,
