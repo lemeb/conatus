@@ -569,7 +569,7 @@ def build_parameter_schema(
 
     return (
         cast("type", cast("object", Union[tuple(annotation_lst)])),
-        cast("FieldInfo", Field(default_value, description=desc)),
+        cast("FieldInfo", Field(default_value, description=desc)),  # pyright: ignore[reportAny]
     )
 
 
@@ -628,7 +628,7 @@ def build_return_schema(
         return {
             "return": (
                 cast("type", Optional[var_ref_type]),
-                cast("FieldInfo", Field(..., description=description_return)),
+                cast("FieldInfo", Field(..., description=description_return)),  # pyright: ignore[reportAny]
             )
         }
     return {}
@@ -709,7 +709,7 @@ def generate_pydantic_models(
             cast("type", enhanced_annotation),
             cast(
                 "FieldInfo",
-                Field(param.default_value, description=desc),
+                Field(param.default_value, description=desc),  # pyright: ignore[reportAny]
             ),
         )
 

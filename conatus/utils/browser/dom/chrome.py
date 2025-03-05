@@ -92,7 +92,8 @@ Sometimes, that index is `-1`, which means that the node doesn't have a value.
   representation of a node in the DOM.
 
 """
-# pyright: reportImportCycles=false
+# pyright: reportImportCycles=false, reportAny=false
+# 'reportAny' because Pydantic's unset sentinel default value relies on Any
 
 import json
 import os
@@ -650,8 +651,8 @@ class ChromeDOM(BaseModel):
         Returns:
             ChromeDOM: Chrome DOM of the page.
         """
-        loop = page._loop if isinstance(page, PWPage) else page.pw_page._loop  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
-        return run_async(cls.from_page_async(page), loop=loop)  # pyright: ignore[reportAny]
+        loop = page._loop if isinstance(page, PWPage) else page.pw_page._loop  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
+        return run_async(cls.from_page_async(page), loop=loop)
 
     @classmethod
     async def get_snapshot_async(
@@ -705,7 +706,7 @@ class ChromeDOM(BaseModel):
         Returns:
             dict: Raw Chrome DOM of the page.
         """
-        return run_async(cls.get_snapshot_async(client), loop=client._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        return run_async(cls.get_snapshot_async(client), loop=client._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
 
     @staticmethod
     def from_snapshot(snapshot: dict[str, Any]) -> "ChromeDOM":  # pyright: ignore[reportExplicitAny]
@@ -728,8 +729,8 @@ class ChromeDOM(BaseModel):
             ChromeDOM: Chrome DOM of the page.
         """
         return ChromeDOM(
-            documents=snapshot["documents"],  # pyright: ignore[reportAny]
-            strings=snapshot["strings"],  # pyright: ignore[reportAny]
+            documents=snapshot["documents"],
+            strings=snapshot["strings"],
             snapshot=snapshot,
         )
 
@@ -764,7 +765,7 @@ class ChromeDOM(BaseModel):
             msg = f"File not found: {path}"
             raise FileNotFoundError(msg)
         with path.open() as f:
-            snapshot = json.load(f)  # pyright: ignore[reportAny]
+            snapshot = json.load(f)
             if not isinstance(snapshot, dict):
                 msg = f"Expected a dictionary: {path}"
                 raise TypeError(msg)
