@@ -746,6 +746,41 @@ class BBaseAgent(ABC):
     model_config: ModelConfig | SimpleDict | None = None
     cost: float = 0.0
 
+    def filter_output_variables(
+        self, state: RuntimeState
+    ) -> dict[str, RuntimeVariable]:
+        """Filter the output variables.
+
+        At the end of a run, the state should contain the output variables.
+        This method allows to return a dictionary with only the output
+        variables.
+
+        Args:
+            state: The state of the agent.
+
+        Returns:
+            The filtered output variables.
+
+        Raises:
+            ValueError: If the state does not contain one of the output
+                variables.
+        """
+        candidate_output_variables = {
+            k: v
+            for k, v in state.variables.items()
+            if k in self.definition.outputs
+        }
+        missing_output_variables = set(self.definition.outputs) - set(
+            candidate_output_variables
+        )
+        if missing_output_variables:
+            msg = (
+                "The state does not contain the following output variables: "
+                f"{missing_output_variables}"
+            )
+            raise ValueError(msg)
+        return candidate_output_variables
+
     @abstractmethod
     def run(self, state: RuntimeState, runtime: Runtime) -> CompleteRunData:
         """Run the agent.
