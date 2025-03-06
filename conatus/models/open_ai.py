@@ -120,7 +120,8 @@ class OpenAIModelCallFuncSpec(TypedDict):
     """
 
     temperature: float | NotGiven
-    max_tokens: int
+    max_tokens: int | NotGiven
+    max_completion_tokens: int | NotGiven
     timeout: float | NotGiven | None
 
 
@@ -155,6 +156,32 @@ class OpenAIModelConfig(ModelConfig):
             is not a stream, it will default to `'normal'`.
         - `'silent'`: Do not print anything to the standard output.
     """
+
+    @override
+    def to_kwargs(  # pyright: ignore[reportIncompatibleMethodOverride]
+        self,
+        specification: type[OpenAIModelCallFuncSpec] = OpenAIModelCallFuncSpec,
+        not_given_sentinel: object = NOT_GIVEN,
+    ) -> OpenAIModelCallFuncSpec:
+        """Convert the configuration to a dictionary of keyword arguments.
+
+        Args:
+            specification: The specification to use.
+            not_given_sentinel: The sentinel to use for not given values.
+        """
+        kwargs_to_pass = super().to_kwargs(
+            specification=specification,
+            not_given_sentinel=not_given_sentinel,
+        )
+        if (
+            self.model_name in {"o3-mini", "o1", "o1-mini"}
+            and "max_tokens" in kwargs_to_pass
+        ):
+            kwargs_to_pass["max_completion_tokens"] = kwargs_to_pass[
+                "max_tokens"
+            ]
+            kwargs_to_pass["max_tokens"] = NOT_GIVEN
+        return kwargs_to_pass
 
 
 @dataclass
