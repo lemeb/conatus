@@ -1,4 +1,5 @@
 """Common interface for AI messages."""
+# pyright: reportImportCycles=false
 
 from __future__ import annotations
 
