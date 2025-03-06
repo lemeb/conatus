@@ -124,6 +124,7 @@ from conatus.agents.runs.base import (
     BaseGenericAgentRun,
 )
 from conatus.agents.task import AgentTask
+from conatus.models.messages import AIResponse
 from conatus.models.open_ai import OpenAIModel
 from conatus.recipes.recipe import Recipe
 from conatus.runtime.runtime import Runtime
@@ -735,6 +736,7 @@ class BBaseAgent(ABC):
 
     definition: TaskDefinition
     config: ConsolidatedTaskConfig
+    mock_responses: list[AIResponse] | None = None
     ai_interfaces: dict[str, type[BaseAIInterface]] = field(
         default_factory=lambda: initialize_ai_interfaces_dictionary()
     )
