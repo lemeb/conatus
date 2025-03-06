@@ -109,6 +109,7 @@ from conatus._types import (
     ExpectedTaskInputType,
     ExpectedTaskOutputType,
     ParamType,
+    SimpleDict,
     TypeOfType,
 )
 from conatus.actions.action import Action, ActionBlueprint
@@ -124,6 +125,7 @@ from conatus.agents.runs.base import (
     BaseGenericAgentRun,
 )
 from conatus.agents.task import AgentTask
+from conatus.models.config import ModelConfig
 from conatus.models.messages import AIResponse
 from conatus.models.open_ai import OpenAIModel
 from conatus.recipes.recipe import Recipe
@@ -741,6 +743,7 @@ class BBaseAgent(ABC):
         default_factory=lambda: initialize_ai_interfaces_dictionary()
     )
     previous_runs: list[RunData] = field(default_factory=list)
+    model_config: ModelConfig | SimpleDict | None = None
 
     @abstractmethod
     def run(self, state: RuntimeState, runtime: Runtime) -> CompleteRunData:
