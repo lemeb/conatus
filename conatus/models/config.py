@@ -18,6 +18,9 @@ This is a [`TypedDict`][typing.TypedDict] that matches the arguments
 expected by the provider in the call method.
 """
 
+# TODO(lemeb): Make this more like TaskConfig in terms of hierarchy of values.
+# CTUS-67
+
 
 @dataclass
 class ModelConfig:
