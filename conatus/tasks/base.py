@@ -372,6 +372,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         Returns:
             The result of the task.
         """
+        logger.debug("Running task %s", self.definition.user_prompt)
         extracted_starting_variables = (
             self.extract_starting_variables(*args, **kwargs)
             if not self.definition.inputs_are_predefined
@@ -388,6 +389,7 @@ class BaseTask(ABC, Generic[R, Ps]):
             config=self.config,
         )
         run_data = self._run(state=state, runtime=runtime)
+        logger.info("Cost of the task: %s", run_data.cost)
         self.task_runs.append(run_data)
         return self.convert_to_output_form(run_data.result)
 
