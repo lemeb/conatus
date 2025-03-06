@@ -1,4 +1,5 @@
 """Known model names."""
+# pyright: reportImportCycles=false
 # ruff: noqa: PLC0415 # Fine to import inside a function
 
 from typing import Literal, cast
@@ -11,13 +12,12 @@ ProviderName = Literal["openai"]
 
 ModelName = Literal[
     "openai:gpt-4o",
+    "openai:gpt-4.5-preview",
     "openai:gpt-4o-mini",
     "openai:gpt-4-turbo",
     "openai:gpt-4",
-    "openai:o1-preview",
     "openai:o1-mini",
     "openai:o1",
-    "openai:gpt-3.5-turbo",
     "openai:o3-mini",
 ]
 """Known AI model names."""
@@ -25,15 +25,14 @@ ModelName = Literal[
 unclean_model_names_to_model_name: dict[str, ModelName] = {
     "gpt-4o": "openai:gpt-4o",
     "gpt-4o-mini": "openai:gpt-4o-mini",
+    "gpt-4.5-preview": "openai:gpt-4.5-preview",
     "gpt-4-turbo": "openai:gpt-4-turbo",
     "gpt-4": "openai:gpt-4",
     "gpt4": "openai:gpt-4",
     "gpt4o": "openai:gpt-4o",
-    "o1-preview": "openai:o1-preview",
     "o1-mini": "openai:o1-mini",
     "o1": "openai:o1",
     "o3-mini": "openai:o3-mini",
-    "gpt-3.5-turbo": "openai:gpt-3.5-turbo",
 }
 
 
