@@ -939,3 +939,8 @@ class Runtime:
     def actions(self) -> list["Action"]:
         """Get the actions as a list."""
         return list(self.actions_dict.values())
+
+    @property
+    def is_terminated(self) -> bool:
+        """Whether the run is terminated."""
+        return self.state.termination_sentinel
