@@ -20,7 +20,6 @@ from pydantic import (
 from pydantic._internal._model_construction import ModelMetaclass
 
 from conatus._types import ParamType, TypeOfType
-from conatus.actions.action import Action
 from conatus.runtime.instruction import (
     RuntimeJSONInstruction,
     RuntimePythonInstruction,
@@ -29,7 +28,6 @@ from conatus.runtime.state import RuntimeState
 from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
 from conatus.utils.common_types import (
-    ArbitraryBaseModel,
     JSONType,
     cfg_all_types,
 )
@@ -38,6 +36,8 @@ from conatus.utils.logger import logger
 
 if TYPE_CHECKING:
     from pydantic.fields import FieldInfo
+
+    from conatus.actions.action import Action
 
 
 # NOTE: Maybe worth splitting into a general runtime for the agent and a
@@ -61,7 +61,7 @@ class ActionAvailability(BaseModel):
 
     def __init__(
         self,
-        actions_dict: dict[str, Action],
+        actions_dict: dict[str, "Action"],
         compatible_variables_matrix: dict[str, set[str]],
     ) -> None:
         """Initialize the ActionAvailability.
@@ -96,7 +96,7 @@ class ActionAvailability(BaseModel):
         )
 
 
-class Runtime(ArbitraryBaseModel):
+class Runtime:
     """Runtime for [`Agent`][conatus.agents.default.Agent]s.
 
     A [`Runtime`][conatus.runtime.runtime.Runtime] is used to:
@@ -118,7 +118,7 @@ class Runtime(ArbitraryBaseModel):
     ][conatus.runtime.state.RuntimeState].
     """
 
-    actions_dict: dict[str, Action]
+    actions_dict: dict[str, "Action"]
     """Actions available to the runtime, as a dictionary.
 
     If you need to access the actions as a list, use the
@@ -156,7 +156,7 @@ class Runtime(ArbitraryBaseModel):
 
     @staticmethod
     def create_parameter_validation_model(
-        actions: dict[str, Action],
+        actions: dict[str, "Action"],
     ) -> ModelMetaclass:
         """Create the parameter validation model.
 
@@ -406,6 +406,7 @@ class Runtime(ArbitraryBaseModel):
                 del action_arguments[param_name]
 
         return instruction_arguments, action_arguments
+
 
     def execute_action(
         self, action_name: str, arguments: dict[str, ParamType]
@@ -818,7 +819,7 @@ class Runtime(ArbitraryBaseModel):
         | Mapping[str, ParamType]
         | OrderedDict[str, RuntimeVariable]
         | None = None,
-        actions: Collection[Action] = (),
+        actions: Collection["Action"] = (),
         config: ConsolidatedTaskConfig | TaskConfig | None = None,
         expected_input_types: OrderedDict[str, TypeOfType]
         | Mapping[str, TypeOfType]
@@ -884,21 +885,21 @@ class Runtime(ArbitraryBaseModel):
         return self.state.variables
 
     @property
-    def available_actions(self) -> list[Action]:
+    def available_actions(self) -> list["Action"]:
         """Get the available actions as a list."""
         return [
             self.actions_dict[name] for name in self.action_availability.now
         ]
 
     @property
-    def unavailable_actions(self) -> list[Action]:
+    def unavailable_actions(self) -> list["Action"]:
         """Get the unavailable actions as a list."""
         return [
             self.actions_dict[name] for name in self.action_availability.not_now
         ]
 
     @property
-    def available_actions_dict(self) -> dict[str, Action]:
+    def available_actions_dict(self) -> dict[str, "Action"]:
         """Get the available actions as a dictionary."""
         return {
             name: self.actions_dict[name]
@@ -906,6 +907,6 @@ class Runtime(ArbitraryBaseModel):
         }
 
     @property
-    def actions(self) -> list[Action]:
+    def actions(self) -> list["Action"]:
         """Get the actions as a list."""
         return list(self.actions_dict.values())
