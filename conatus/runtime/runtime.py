@@ -901,17 +901,12 @@ class Runtime:
             actions_dict=actions_dict,
             compatible_variables_matrix=compatible_variables_matrix,
         )
-
-        data = {
-            "state": state,
-            "actions_dict": actions_dict,
-            "action_availability": action_availability,
-            "parameter_validation_model": parameter_validation_model,
-            "compatible_variables_matrix": compatible_variables_matrix,
-            "config": config,
-        }
-
-        super().__init__(**data)
+        self.state = state
+        self.actions_dict = actions_dict
+        self.action_availability = action_availability
+        self.parameter_validation_model = parameter_validation_model
+        self.compatible_variables_matrix = compatible_variables_matrix
+        self.config = config
 
     @property
     def variables(self) -> OrderedDict[str, RuntimeVariable]:
