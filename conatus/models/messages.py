@@ -1160,6 +1160,47 @@ class AIResponse:
 
 
 @dataclass
+class MockAIResponse(AIResponse):
+    """A mock AI response."""
+
+    def __init__(
+        self,
+        text: str | None = None,
+        tool_calls: list[tuple[str, dict[str, JSONType]]] | None = None,
+    ) -> None:
+        """Initialize the mock AI response.
+
+        Args:
+            text: The text of the AI response.
+            tool_calls: The tool calls of the AI response.
+        """
+        content: list[AssistantAIMessageContentPart] = []
+        if text is not None:
+            content.append(AssistantAIMessageContentTextPart(text=text))
+        if tool_calls is not None:
+            content.extend(
+                AssistantAIMessageContentToolCallPart(
+                    tool_call=AIToolCall(
+                        name=tool_call[0],
+                        returned_arguments=cast(
+                            "dict[str, ParamType]", tool_call[1]
+                        ),
+                        id="0",
+                        type="function",
+                    ),
+                )
+                for tool_call in tool_calls
+            )
+        super().__init__(
+            messages_sent=[],
+            message_received=AssistantAIMessage(
+                content=content,
+                refusal=None,
+            ),
+        )
+
+
+@dataclass
 class IncompleteAIResponse(Addable):
     """An incomplete AI response."""
 
