@@ -576,13 +576,28 @@ class Runtime:
         )
         action, is_termination_action = self.retrieve_action(action_name)
 
-        instruction = RuntimeJSONInstruction(
+        if is_termination_action:
+            _ = self.execute_action(action, action_arguments)
+            return_values: list[str] = [
+                RuntimeJSONInstruction.argument_to_str(v)
+                for v in instruction_arguments.values()
+            ]
+            self.state.add_instruction(
+                RuntimePythonInstruction(
+                    f"return {', '.join(return_values)}",
+                    execution_successful=True,
+                    modified_variables=list(instruction_arguments.keys()),
+                )
+            )
+            return True
+
+        json_instruction = RuntimeJSONInstruction(
             action_name=action_name,
             arguments=instruction_arguments,
             returns=[],
         )
-        self.state.add_instruction(instruction)
 
+        self.state.add_instruction(json_instruction)
         stdout_capture_device = StringIO()
         stderr_capture_device = StringIO()
         results: Collection[ParamType] = []
@@ -604,12 +619,12 @@ class Runtime:
                     f"Traceback: {traceback.format_exc()}"
                 )
                 _ = stderr_capture_device.write(exception_info)
-                instruction.execution_successful = False
+                json_instruction.execution_successful = False
                 _ = redirect_stdout(sys.stdout)
                 _ = redirect_stderr(sys.stderr)
                 logger.warning("Error executing action: %s", e, exc_info=True)
             else:
-                instruction.execution_successful = True
+                json_instruction.execution_successful = True
 
         instruction_results: list[tuple[str, TypeOfType]] = []
         modified_variables: list[str] = []
@@ -624,11 +639,11 @@ class Runtime:
             modified_variables.append(var.name)
             instruction_results.append((var.name, var.type_hint))
 
-        instruction.stdout_output = stdout_capture_device.getvalue()
-        instruction.stderr_output = stderr_capture_device.getvalue()
-        instruction.modified_variables = modified_variables
-        instruction.returns = instruction_results
-        return instruction.execution_successful
+        json_instruction.stdout_output = stdout_capture_device.getvalue()
+        json_instruction.stderr_output = stderr_capture_device.getvalue()
+        json_instruction.modified_variables = modified_variables
+        json_instruction.returns = instruction_results
+        return json_instruction.execution_successful
 
     def run_code_instruction(self, snippet: str) -> bool:
         r"""Process one code instruction coming from the LLM.
