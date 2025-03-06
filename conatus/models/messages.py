@@ -657,6 +657,9 @@ class CompletionUsage(Addable):
     useful for accumulating usage during streaming.
     """
 
+    model_name: str | None = None
+    """The model name of the completion usage."""
+
     prompt_tokens: int = 0
     """The prompt tokens of the completion usage."""
 
@@ -716,6 +719,7 @@ class CompletionUsage(Addable):
                     extra_fields[field] = extra_fields.get(field, 0) + value
 
         return type(self)(
+            model_name=self.model_name,
             prompt_tokens=prompt_tokens,
             completion_tokens=completion_tokens,
             total_tokens=total_tokens,
