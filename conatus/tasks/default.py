@@ -5,6 +5,7 @@ import sys
 
 from conatus.agents.base import (
     DefaultAgent,
+    MockAgent,
 )
 from conatus.runtime.runtime import Runtime
 from conatus.runtime.state import RuntimeState
@@ -57,3 +58,11 @@ class StrictlyTypedTask(StrictlyTypedBaseTask[R, Ps]):
             The result of the task.
         """
         return self.agent.run(state=state, runtime=runtime)
+
+
+class MockTask(StrictlyTypedTask[R, Ps]):
+    """A mock [`Task`][conatus.tasks.default.Task] implementation."""
+
+    agent_cls: type[MockAgent] = MockAgent
+
+    agent: MockAgent
