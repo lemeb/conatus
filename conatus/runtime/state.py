@@ -240,6 +240,12 @@ class RuntimeState:
     steps: OrderedDict[int, RuntimeStateStep]
     """The steps of the agent."""
 
+    termination_sentinel: bool = False
+    """Sentinel to indicate that the program should terminate.
+
+    This is used to signal the end of a run.
+    """
+
     def import_statements_as_code(self) -> str:
         """Get the import statements as a Python call.
 
