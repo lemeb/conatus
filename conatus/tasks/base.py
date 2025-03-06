@@ -13,13 +13,15 @@ from typing import (
     overload,
 )
 
-from conatus._types import FunctionType, ParamType, TypeOfType
+from conatus._types import FunctionType, ParamType, SimpleDict, TypeOfType
 from conatus.actions.action import Action, ActionBlueprint
 from conatus.actions.decorators import convert_to_action
 from conatus.actions.preloaded.standard_actions import terminate
 from conatus.actions.starter_packs import ActionStarterPack
 from conatus.actions.utils.schema_extraction import extract_function_info
 from conatus.agents.base import BBaseAgent
+from conatus.models.config import ModelConfig
+from conatus.models.messages import AIResponse
 from conatus.runtime.runtime import Runtime
 from conatus.runtime.state import RuntimeState
 from conatus.runtime.variable import RuntimeVariable
@@ -201,7 +203,9 @@ class BaseTask(ABC, Generic[R, Ps]):
         | dict[str, ParamType]
         | None = None,
         config: TaskConfig | None = None,
+        model_config: ModelConfig | SimpleDict | None = None,
         agent: type[BBaseAgent] | None = None,
+        mock_responses: list[AIResponse] | None = None,
         **kwargs: ParamType,
     ) -> None:
         """Initialize the task.
@@ -248,7 +252,12 @@ class BaseTask(ABC, Generic[R, Ps]):
             config: The task configuration, as a dictionary. Many other
                 values can also be set in the keyword arguments, and will
                 override the values set in the `config` dictionary.
+            model_config: The model configuration, as a dictionary. This will
+                override any model configuration set in the classes that will
+                be used to generate the task.
             agent: The class of the agent to use for the task.
+            mock_responses: The mock responses to use for the task. Useful for
+                testing.
             **kwargs: The keyword arguments to set in the task configuration.
 
         Raises:
@@ -294,6 +303,8 @@ class BaseTask(ABC, Generic[R, Ps]):
         self.agent = self.agent_cls(
             definition=self.definition,
             config=self.config,
+            mock_responses=mock_responses,
+            model_config=model_config,
         )
         self.task_runs = []
 
@@ -980,9 +991,7 @@ class StrictlyTypedBaseTask(BaseTask[R, Ps], ABC):
     def __init__(
         self,
         description: str,
-        actions: Sequence[Action | ActionBlueprint]
-        | ActionStarterPack
-        | None = None,
+        actions: Sequence[RawAction] | ActionStarterPack | None = None,
         *,
         inputs: dict[str, TypeOfType]
         | list[TypeOfType]
@@ -992,6 +1001,14 @@ class StrictlyTypedBaseTask(BaseTask[R, Ps], ABC):
         | list[TypeOfType]
         | type[R]
         | None = None,
+        starting_variables: list[ParamType]
+        | dict[str, ParamType]
+        | None = None,
+        config: TaskConfig | None = None,
+        model_config: ModelConfig | SimpleDict | None = None,
+        agent: type[BBaseAgent] | None = None,
+        mock_responses: list[AIResponse] | None = None,
+        **kwargs: ParamType,
     ) -> None:
         """Initialize the task.
 
@@ -1000,5 +1017,50 @@ class StrictlyTypedBaseTask(BaseTask[R, Ps], ABC):
         purposes: it expects the actions to be instances or class instances
         of the [`Action`][conatus.actions.action.Action] class. It will
         not raise an error if that happens, though.
+
+        Args:
+            description: The description of the task.
+            actions: The actions to perform.
+            inputs: The inputs to the task. Can be a list of type hints, a
+                dictionary of type hints, a single type hint,
+                or None. If you don't provide any inputs, or pass None,
+                you will not be able to pass any variables to the task,
+                or the recipe that you will generate from it.
+                If you want to specify specific variables instead of type
+                hints, you can use the `starting_variables` parameter instead.
+            outputs: The expected output of the task. It should either be a
+                dictionary of format {output_name: output_type}, a list of
+                output types, a single output type, or None. If None,
+                it will be up to the LLM to determine the expected output.
+                If you want the task to return `None`, you need to provide
+                an empty list or dictionary. If you pass a singleton type,
+                it will be considered as the expected output of the task.
+            starting_variables: The variables to start with. Can be a list of
+                variables, or a dictionary of variables, or None. This
+                parameter is mutually exclusive with the `inputs` parameter.
+                We don't allow single values for the starting variables in order
+                to reduce ambiguity (e.g. if you pass a list of two items,
+                should we consider it as a single variable or as two variables?)
+            config: The task configuration, as a dictionary. Many other
+                values can also be set in the keyword arguments, and will
+                override the values set in the `config` dictionary.
+            model_config: The model configuration, as a dictionary. This will
+                override any model configuration set in the classes that will
+                be used to generate the task.
+            agent: The class of the agent to use for the task.
+            mock_responses: The mock responses to use for the task. Useful for
+                testing.
+            **kwargs: The keyword arguments to set in the task configuration.
         """
-        super().__init__(description, actions, inputs=inputs, outputs=outputs)
+        super().__init__(
+            description,
+            actions,
+            inputs=inputs,
+            outputs=outputs,
+            starting_variables=starting_variables,
+            config=config,
+            agent=agent,
+            mock_responses=mock_responses,
+            model_config=model_config,
+            **kwargs,
+        )
