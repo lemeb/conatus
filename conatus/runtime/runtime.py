@@ -574,6 +574,7 @@ class Runtime:
         instruction_arguments, action_arguments = (
             self.process_json_instruction_arguments(action_name, arguments)
         )
+        action, is_termination_action = self.retrieve_action(action_name)
 
         instruction = RuntimeJSONInstruction(
             action_name=action_name,
@@ -590,7 +591,9 @@ class Runtime:
             redirect_stderr(stderr_capture_device),
         ):
             try:
-                results = self.execute_action(action_name, action_arguments)
+                results = self.execute_action(
+                    action=action, arguments=action_arguments
+                )
             except Exception as e:  # noqa: BLE001
                 exception_info: str = (
                     "The action you provided raised the following "
