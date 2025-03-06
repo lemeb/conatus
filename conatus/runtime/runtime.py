@@ -854,6 +854,8 @@ class Runtime(ArbitraryBaseModel):
                 else None
             ),
         )
+        for action in actions:
+            action.add_runtime_state(state)
         parameter_validation_model = self.create_parameter_validation_model(
             actions_dict
         )
