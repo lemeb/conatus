@@ -1,6 +1,6 @@
 """`Action` class."""
 # pyright: reportPrivateUsage=false, reportUninitializedInstanceVariable=false
-# pyright: reportExplicitAny=false
+# pyright: reportExplicitAny=false, reportImportCycles=false
 #
 # GENERAL NOTES:
 #
@@ -71,6 +71,7 @@ from conatus.actions.utils.type_hint_handling import (
     is_json_serializable_value,
 )
 from conatus.actions.utils.validation import validate_params
+from conatus.runtime.state import RuntimeState
 from conatus.utils.common_processing import check_name_is_not_reserved
 from conatus.utils.logger import logger
 
@@ -748,6 +749,9 @@ class Action(
     of the conversation.
     """
 
+    runtime_state: RuntimeState | None
+    """Pointer to the runtime state, if available."""
+
     @property
     def function_info(self) -> FunctionInfo:
         """The function info of the action."""
@@ -1315,6 +1319,16 @@ class Action(
 
         # Join everything together into a single docstring
         return "\n".join(lines).rstrip()  # strip trailing whitespace/newlines
+
+    def add_runtime_state(self, runtime_state: RuntimeState) -> None:
+        """Add a pointer to the runtime state to the action.
+
+        This is useful if you want to use the runtime state in the action.
+
+        Args:
+            runtime_state: The runtime state to add to the action.
+        """
+        self.runtime_state = runtime_state
 
 
 # NOTE: Despite our best efforts, mypy will *not* recognize the outputs
