@@ -407,9 +407,30 @@ class Runtime:
 
         return instruction_arguments, action_arguments
 
+    def retrieve_action(self, action_name: str) -> tuple["Action", bool]:
+        """Retrieve an action and whether it is a termination action.
+
+        Args:
+            action_name: The name of the action.
+
+        Returns:
+            (Action): The action.
+            (bool): Whether the action is a termination action.
+
+        Raises:
+            AvailableActionNotFoundError: If the action is not found in the
+                available actions.
+        """
+        try:
+            action = self.available_actions_dict[action_name]
+        except KeyError:
+            msg = f"Action {action_name} not found in available actions."
+            raise AvailableActionNotFoundError(msg) from None
+        is_termination_action = action.is_termination_action
+        return action, is_termination_action
 
     def execute_action(
-        self, action_name: str, arguments: dict[str, ParamType]
+        self, action: "str | Action", arguments: dict[str, ParamType]
     ) -> Collection[ParamType]:
         """Execute an action.
 
@@ -435,26 +456,21 @@ class Runtime:
         ```
 
         Args:
-            action_name: The name of the action.
+            action: The action, which can be either a string (the name of the
+                action) or an [`Action`][conatus.actions.action.Action]. If
+                it is a string, we will retrieve the action from the
+                available actions.
             arguments: The arguments of the action.
 
         Returns:
             The results of the action.
 
         Raises:
-            AvailableActionNotFoundError: If the action is not found in the
-                available actions.
             TypeError: If the action returns a list of results, but the function
                 does not return an iterable.
         """
-        # TODO(lemeb): Implement the logic of returning the results to an
-        # existing variable.
-        # CTUS-49
-        try:
-            action = self.available_actions_dict[action_name]
-        except KeyError:
-            msg = f"Action {action_name} not found in available actions."
-            raise AvailableActionNotFoundError(msg) from None
+        if isinstance(action, str):
+            action, _ = self.retrieve_action(action)
         results = action(**arguments)
         returns = action._function_info.returns  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
 
@@ -463,7 +479,7 @@ class Runtime:
         if isinstance(returns, list):
             if not isinstance(results, Collection):  # pragma: no cover
                 msg = (
-                    f"Action {action_name} should return a list of results, "
+                    f"Action {action} should return a list of results, "
                     f"as indicated by {returns}, but it does not, since "
                     f"it returns {results}."
                     "This is a bug in the action implementation."
