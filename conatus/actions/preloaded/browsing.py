@@ -56,3 +56,16 @@ def browser_close(browser: SimpleBrowser) -> SimpleBrowser:
         (SimpleBrowser): The browser
     """
     return browser.close()
+
+
+@action
+def browser_get_page_title(browser: SimpleBrowser) -> str:
+    """Get the title of the current page.
+
+    Args:
+        browser: The browser to use.
+
+    Returns:
+        (str): The title of the current page.
+    """
+    return browser.page_title

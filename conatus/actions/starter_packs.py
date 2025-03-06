@@ -8,6 +8,7 @@ from conatus.actions.action import Action, ActionBlueprint
 from conatus.actions.decorators import convert_to_action
 from conatus.actions.preloaded.browsing import (
     browser_close,
+    browser_get_page_title,
     browser_goto,
     browser_start,
     browser_start_visible,
@@ -336,6 +337,7 @@ browsing_actions = ActionStarterPack(
     browser_start,
     browser_goto,
     browser_close,
+    browser_get_page_title,
 )
 """A starter pack of actions for browsing.
 
