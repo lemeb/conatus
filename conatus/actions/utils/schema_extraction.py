@@ -613,7 +613,7 @@ def build_return_schema(
                 "If you want this action to assign the return value to a "
                 "variable, pass the name of the variable in this `return` "
                 "parameter. If you pass a null value, we will create a new "
-                "variable automatically."
+                "variable automatically.\n"
             )
         else:
             var_ref_type = tuple[*(str | None,) * n_of_returns]  # type: ignore[misc, assignment]
@@ -623,8 +623,9 @@ def build_return_schema(
                 "If you pass a null value, we will create a new variable "
                 "automatically. For reference, the available variables are: ["
                 + ", ".join(all_variables)
-                + "]"
+                + "]\n"
             )
+        description_return += "This is OPTIONAL. Only use it if it makes sense."
         return {
             "return": (
                 cast("type", Optional[var_ref_type]),
