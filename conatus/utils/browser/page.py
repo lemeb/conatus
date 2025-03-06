@@ -274,6 +274,24 @@ class Page:
         """
         run_async(self.goto_async(url), loop=self.pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
 
+    async def click_async(self, x: float, y: float) -> None:
+        """Click on an element in an async context.
+
+        Args:
+            x: The x coordinate to click on.
+            y: The y coordinate to click on.
+        """
+        await self.pw_page.mouse.click(x, y)
+
+    def click(self, x: float, y: float) -> None:
+        """Click on an element.
+
+        Args:
+            x: The x coordinate to click on.
+            y: The y coordinate to click on.
+        """
+        run_async(self.click_async(x, y), loop=self.pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+
     async def scroll_async(
         self, direction: ScrollDirection, height: int | None = None
     ) -> None:
