@@ -314,7 +314,9 @@ class OpenAIModel(BaseAIModel):
             if not config.use_mock
             else MockChatCompletion(self._default_mock_msg)
         )
-        ai_response = self._openai_response_to_ai_response(raw_response, prompt)
+        ai_response = self._openai_response_to_ai_response(
+            raw_response, prompt, config.model_name
+        )
         printing_mixin.clean_after_receiving()
         return ai_response
 
@@ -391,7 +393,9 @@ class OpenAIModel(BaseAIModel):
             )
         ai_response = IncompleteAIResponse(messages_sent=prompt.messages)
         async for chunk in response_stream:
-            ai_response += self._openai_chunk_to_ai_response(chunk, prompt)
+            ai_response += self._openai_chunk_to_ai_response(
+                chunk, prompt, config.model_name
+            )
             printing_mixin.write_preview_response(ai_response)
 
         printing_mixin.clean_after_receiving()
@@ -628,13 +632,17 @@ class OpenAIModel(BaseAIModel):
         return mapping[finish_reason] if finish_reason else None
 
     def _openai_response_to_ai_response(
-        self, raw_response: ChatCompletion, prompt: AIPrompt
+        self,
+        raw_response: ChatCompletion,
+        prompt: AIPrompt,
+        model_name: str | None = None,
     ) -> AIResponse:
         """Convert an OpenAI response to an AIResponse.
 
         Args:
             raw_response: The OpenAI response to convert.
             prompt: The prompt that was used to generate the response.
+            model_name: The model name of the response.
 
         Returns:
             The AIResponse.
@@ -649,11 +657,17 @@ class OpenAIModel(BaseAIModel):
             finish_reason=self._openai_finish_reason_to_finish_reason(
                 raw_response.choices[0].finish_reason
             ),
-            usage=self._openai_usage_to_completion_usage(raw_response.usage),
+            usage=self._openai_usage_to_completion_usage(
+                raw_response.usage,
+                model_name=model_name,
+            ),
         )
 
     def _openai_chunk_to_ai_response(
-        self, chunk: ChatCompletionChunk, prompt: AIPrompt
+        self,
+        chunk: ChatCompletionChunk,
+        prompt: AIPrompt,
+        model_name: str | None = None,
     ) -> IncompleteAIResponse:
         return IncompleteAIResponse(
             messages_sent=prompt.messages,
@@ -669,12 +683,16 @@ class OpenAIModel(BaseAIModel):
             )
             if len(chunk.choices) > 0
             else None,
-            usage=self._openai_usage_to_completion_usage(chunk.usage),
+            usage=self._openai_usage_to_completion_usage(
+                chunk.usage,
+                model_name=model_name,
+            ),
         )
 
     @staticmethod
     def _openai_usage_to_completion_usage(
         usage: OpenAICompletionUsage | None,
+        model_name: str | None = None,
     ) -> CompletionUsage:
         """Convert an OpenAI usage to a CompletionUsage.
 
@@ -682,6 +700,7 @@ class OpenAIModel(BaseAIModel):
 
         Args:
             usage: The OpenAI usage to convert to a CompletionUsage.
+            model_name: The model name of the completion usage.
 
         Returns:
             The CompletionUsage.
@@ -703,6 +722,7 @@ class OpenAIModel(BaseAIModel):
             extra_fields["cached_tokens"] = pd.cached_tokens or 0
 
         return CompletionUsage(
+            model_name=model_name,
             prompt_tokens=prompt_tokens,
             completion_tokens=completion_tokens,
             total_tokens=total_tokens,
