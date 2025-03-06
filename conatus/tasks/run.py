@@ -1,22 +1,20 @@
 """Module defining the run of a task."""
 
 from dataclasses import dataclass
-from typing import Annotated, Literal, TypeAlias
+from typing import Annotated, Literal
 
 from pydantic import Discriminator
 
-from conatus._types import ParamType
 from conatus.recipes.recipe import Recipe
-
-AgentResult: TypeAlias = dict[str, ParamType] | tuple[ParamType] | ParamType
+from conatus.runtime.variable import RuntimeVariable
 
 
 @dataclass
 class IncompleteRunData:
     """The data of a run."""
 
-    result: AgentResult | None
-    recipe: Recipe | None
+    result: dict[str, RuntimeVariable] | None = None
+    recipe: Recipe | None = None
     complete: Literal[False] = False
 
 
@@ -24,9 +22,10 @@ class IncompleteRunData:
 class CompleteRunData:
     """The data of a completed run."""
 
-    result: AgentResult
+    result: dict[str, RuntimeVariable]
     recipe: Recipe
     complete: Literal[True] = True
+    cost: float = 0.0
 
 
 RunData = Annotated[
