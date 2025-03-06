@@ -112,6 +112,27 @@ class RuntimeJSONInstruction(RuntimeInstruction):
     execution_successful: bool = False
     """Whether the execution of the instruction was successful."""
 
+    @staticmethod
+    def argument_to_str(argument: JSONType | RuntimeVariable) -> str:
+        """Convert an argument to a string.
+
+        If the argument is a [`RuntimeVariable`
+        ][conatus.runtime.variable.RuntimeVariable], we return the name of the
+        variable.
+
+        If the argument is a string, we return the string itself.
+
+        Otherwise, we return the string representation of the argument.
+
+        Returns:
+            str: The string representation of the argument.
+        """
+        if isinstance(argument, RuntimeVariable):
+            return argument.name
+        if isinstance(argument, str):
+            return repr(argument)
+        return str(argument)
+
     @override
     def code(self) -> str:
         """Get the Python code of the instruction.
@@ -163,17 +184,10 @@ class RuntimeJSONInstruction(RuntimeInstruction):
             results_part += "\n"
             results_part += ", ".join(f"{name}" for name, _ in self.returns)
 
-        def argument_to_str(argument: JSONType | RuntimeVariable) -> str:
-            if isinstance(argument, RuntimeVariable):
-                return argument.name
-            if isinstance(argument, str):
-                return repr(argument)
-            return str(argument)
-
         arguments_part = ", ".join(
-            argument_to_str(value)
+            self.argument_to_str(value)
             if name == "_"
-            else f"{name}={argument_to_str(value)}"
+            else f"{name}={self.argument_to_str(value)}"
             for name, value in self.arguments.items()
             if name != "return"
         )
