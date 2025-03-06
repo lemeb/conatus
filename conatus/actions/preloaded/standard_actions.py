@@ -3,7 +3,7 @@
 from collections import OrderedDict
 
 from conatus._types import ParamType, TypeOfType
-from conatus.actions.action import Action
+from conatus.actions.action import Action, TypedAction
 from conatus.actions.decorators import (
     _privileged_action,  # pyright: ignore[reportPrivateUsage]
     termination_action,
@@ -42,6 +42,26 @@ def terminate_(*args: ParamType, **kwargs: ParamType) -> None:
     _ = args, kwargs
 
 
+class TerminateAction(TypedAction[[tuple[ParamType]], None]):
+    """Terminate the program."""
+
+    _privileged: bool = True
+
+    @Action.function
+    def terminate(self, *args: ParamType, **kwargs: ParamType) -> None:
+        """Terminate the program.
+
+        Args:
+            args: The variables to terminate the program with.
+            kwargs: The keyword arguments to terminate the program with.
+        """
+        _ = args
+        if self.runtime_state is not None:
+            for k, v in kwargs.items():
+                _ = self.runtime_state.add_result(v, variable_name=k)
+            self.runtime_state.termination_sentinel = True
+
+
 def terminate(expected_outputs: OrderedDict[str, TypeOfType]) -> Action:
     """Get an 'terminate' action that expects specific outputs.
 
@@ -58,7 +78,8 @@ def terminate(expected_outputs: OrderedDict[str, TypeOfType]) -> Action:
     Returns:
         (Action): the Action
     """
-    return termination_action(terminate_, expected_outputs)
+    terminate_action_instance = TerminateAction(direct_execute=False)
+    return termination_action(terminate_action_instance, expected_outputs)
 
 
 @_privileged_action
