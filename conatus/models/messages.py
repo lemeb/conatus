@@ -14,6 +14,7 @@ from typing import (
     overload,
 )
 
+from conatus.models.prices import prices_dict
 from conatus.utils.common_processing import extract_code_blocks
 
 if sys.version_info >= (3, 12):
@@ -727,6 +728,19 @@ class CompletionUsage(Addable):
             usage_was_never_given=usage_was_never_given,
         )
 
+    @property
+    def cost(self) -> float:
+        """Get the price of the completion usage."""
+        if self.model_name is None:
+            return -1
+        if self.model_name not in prices_dict:
+            return -1
+        prices = prices_dict[self.model_name]
+        return (
+            prices["prompt_1m"] * self.prompt_tokens / 1_000_000
+            + prices["completion_1m"] * self.completion_tokens / 1_000_000
+        )
+
 
 @dataclass
 class AIToolSpecification:
@@ -1134,6 +1148,15 @@ class AIResponse:
             The text from the assistant message.
         """
         return self.message_received.all_text
+
+    @property
+    def cost(self) -> float:
+        """Get the cost of the AI response.
+
+        Note that if we cannot retrieve the total cost (for whatever reason),
+        we return `-1`.
+        """
+        return self.usage.cost if self.usage else -1
 
 
 @dataclass
