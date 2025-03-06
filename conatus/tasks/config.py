@@ -123,6 +123,16 @@ class TaskConfig(TypedDict, total=False):
     guaranteed.
     """
 
+    max_turns: NotRequired[int]
+    """The maximum number of turns to run.
+
+    This is used to limit the number of turns that the agent can take. If the
+    agent takes more turns than this, it will be stopped.
+
+    If not passed, defaults to [`ConsolidatedTaskConfig.max_turns`
+    ][conatus.tasks.config.ConsolidatedTaskConfig.max_turns], which is 10.
+    """
+
 
 @dataclass
 class ConsolidatedTaskConfig:
@@ -226,6 +236,13 @@ class ConsolidatedTaskConfig:
     """Whether to stream the response or not.
 
     For more information, see [`TaskConfig.stream`
+    """
+
+    max_turns: int = 10
+    """The maximum number of turns to run.
+
+    For more information, see [`TaskConfig.max_turns`
+    ][conatus.tasks.config.TaskConfig.max_turns].
     """
 
     def __init__(self, user_provided_config: TaskConfig) -> None:
