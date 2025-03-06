@@ -792,18 +792,6 @@ class BBaseAgent(ABC):
         """
 
 
-class MockAgent(BBaseAgent):
-    """Mock agent."""
-
-    @override
-    def run(self, state: RuntimeState, runtime: Runtime) -> CompleteRunData:
-        return CompleteRunData(
-            result="1",
-            recipe=Recipe(instructions=[]),
-            complete=True,
-        )
-
-
 @dataclass
 class DefaultAgent(BBaseAgent):
     """Default agent."""
@@ -873,4 +861,37 @@ class DefaultAgent(BBaseAgent):
             ),
             complete=True,
             cost=self.cost,
+        )
+
+
+class MockAgent(BBaseAgent):
+    """Mock agent."""
+
+    @override
+    def run(self, state: RuntimeState, runtime: Runtime) -> CompleteRunData:
+        """Run the agent.
+
+        Args:
+            state: The state of the agent.
+            runtime: The runtime of the agent.
+
+        Returns:
+            The data of the run.
+
+        Raises:
+            ValueError: If the mock responses are not set.
+        """
+        if self.mock_responses is None:
+            msg = "Mock responses are not set"
+            raise ValueError(msg)
+        for mock_response in self.mock_responses:
+            _ = runtime.run(
+                mock_response.code_snippets, mock_response.tool_calls
+            )
+        results = self.filter_output_variables(runtime.state)
+        return CompleteRunData(
+            result=results,
+            recipe=Recipe(
+                steps=list[RuntimeStateStep](runtime.state.steps.values())
+            ),
         )
