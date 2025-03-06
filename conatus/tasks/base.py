@@ -339,6 +339,27 @@ class BaseTask(ABC, Generic[R, Ps]):
     # OVERRIDE-ABLE METHODS
     ############################################################
 
+    def convert_to_output_form(self, results: dict[str, RuntimeVariable]) -> R:
+        """Convert the results to the output form.
+
+        This method can be overridden by the user in the task class.
+
+        Args:
+            results: The results of the task.
+
+        Returns:
+            The results of the task in the output form.
+        """
+        match self.definition.outputs_form:
+            case "singleton":
+                return cast("R", next(iter(results.values())).value)
+            case "list":
+                return cast("R", tuple(v.value for v in results.values()))
+            case "dict":
+                return cast("R", {k: v.value for k, v in results.items()})
+            case "none":
+                return cast("R", None)
+
     def run(self, *args: Ps.args, **kwargs: Ps.kwargs) -> R:
         """Run the task.
 
@@ -368,7 +389,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         )
         run_data = self._run(state=state, runtime=runtime)
         self.task_runs.append(run_data)
-        return cast("R", run_data.result)
+        return self.convert_to_output_form(run_data.result)
 
     def prepare_state_and_runtime(
         self, state: RuntimeState, runtime: Runtime
