@@ -115,11 +115,9 @@ from conatus._types import (
 from conatus.actions.action import Action, ActionBlueprint
 from conatus.actions.decorators import action
 from conatus.actions.preloaded.standard_actions import terminate
-from conatus.agents.ai_interfaces.base import (
-    BaseAIInterface,
-    ExecutionAIInterface,
-    PlanningAIInterface,
-)
+from conatus.agents.ai_interfaces.base import BaseAIInterface
+from conatus.agents.ai_interfaces.execution import ExecutionAIInterface
+from conatus.agents.ai_interfaces.planning import PlanningAIInterface
 from conatus.agents.runs.base import (
     BaseAgentRun,
     BaseGenericAgentRun,
@@ -130,7 +128,7 @@ from conatus.models.messages import AIResponse
 from conatus.models.open_ai import OpenAIModel
 from conatus.recipes.recipe import Recipe
 from conatus.runtime.runtime import Runtime
-from conatus.runtime.state import RuntimeState
+from conatus.runtime.state import RuntimeState, RuntimeStateStep
 from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.config import (
     ConsolidatedTaskConfig,
@@ -827,15 +825,52 @@ class DefaultAgent(BBaseAgent):
         Returns:
             The data of the run.
         """
-        planning_ai_interface = self.ai_interfaces["planning"]()
-        execution_ai_interface = self.ai_interfaces["execution"]()
-
-        planning_ai_interface.run()
-        execution_ai_interface.run()
-        run_data = CompleteRunData(
-            result=1,
-            recipe=Recipe(instructions=[]),
-            complete=True,
+        planning_ai_interface = self.ai_interfaces["planning"](
+            runtime=runtime,
+            task_definition=self.definition,
+            task_config=self.config,
+            model_config={"stdout_mode": "preview", "model_name": "o3-mini"},
         )
-        self.previous_runs.append(run_data)
-        return run_data
+        instructions_ai_response = planning_ai_interface.run()
+        if instructions_ai_response.cost != -1:
+            self.cost += instructions_ai_response.cost
+        i = 0
+        max_turns = self.config.max_turns
+        while (not runtime.is_terminated) and (i < max_turns):
+            execution_ai_interface = self.ai_interfaces["execution"](
+                runtime=runtime,
+                task_definition=self.definition,
+                task_config=self.config,
+                instructions=instructions_ai_response,
+                model_config={
+                    "stdout_mode": "preview",
+                    "model_name": "gpt-4.5-preview",
+                },
+            )
+            execution_ai_response = execution_ai_interface.run()
+            if execution_ai_response.cost != -1:
+                self.cost += execution_ai_response.cost
+            if execution_ai_response.code_snippets:
+                logger.info(
+                    "Code snippets: %s",
+                    execution_ai_response.code_snippets,
+                )
+            if execution_ai_response.tool_calls:
+                logger.info(
+                    "Tool calls: %s",
+                    execution_ai_response.tool_calls,
+                )
+            _ = runtime.run(
+                execution_ai_response.code_snippets,
+                execution_ai_response.tool_calls,
+            )
+            i += 1
+        results = self.filter_output_variables(runtime.state)
+        return CompleteRunData(
+            result=results,
+            recipe=Recipe(
+                steps=list[RuntimeStateStep](runtime.state.steps.values())
+            ),
+            complete=True,
+            cost=self.cost,
+        )
