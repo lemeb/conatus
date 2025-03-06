@@ -744,6 +744,7 @@ class BBaseAgent(ABC):
     )
     previous_runs: list[RunData] = field(default_factory=list)
     model_config: ModelConfig | SimpleDict | None = None
+    cost: float = 0.0
 
     @abstractmethod
     def run(self, state: RuntimeState, runtime: Runtime) -> CompleteRunData:
@@ -770,6 +771,7 @@ class MockAgent(BBaseAgent):
         )
 
 
+@dataclass
 class DefaultAgent(BBaseAgent):
     """Default agent."""
 
@@ -777,6 +779,7 @@ class DefaultAgent(BBaseAgent):
         "planning": PlanningAIInterface,
         "execution": ExecutionAIInterface,
     }
+    cost: float = 0.0
 
     @override
     def run(self, state: RuntimeState, runtime: Runtime) -> CompleteRunData:
