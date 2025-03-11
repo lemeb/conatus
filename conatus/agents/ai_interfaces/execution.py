@@ -8,10 +8,8 @@ from conatus.actions.utils.schema_extraction import (
     generate_pydantic_json_schema_model,
 )
 from conatus.agents.ai_interfaces.base import BaseAIInterface
-from conatus.models.base import BaseAIModel
 from conatus.models.config import ModelConfig
 from conatus.models.messages import AIPrompt, AIResponse, AIToolSpecification
-from conatus.models.open_ai import OpenAIModel
 from conatus.runtime.runtime import Runtime
 from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.tasks.definition import TaskDefinition
@@ -31,8 +29,6 @@ DEVELOPER_MESSAGE = (
 class ExecutionAIInterface(BaseAIInterface):
     """AI interface for execution."""
 
-    model_cls: type[BaseAIModel] = OpenAIModel
-    """The model class to use for the AI interface."""
 
     instructions: str | None
     """The instructions for the AI interface."""

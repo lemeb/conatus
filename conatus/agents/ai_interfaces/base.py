@@ -40,7 +40,10 @@ class BaseAIInterface(ABC):
     # MODEL
 
     model_cls: type[BaseAIModel]
-    """The class of the model to use for the AI interface."""
+    """The class of the model to use for the AI interface.
+
+    This defaults to [`OpenAIModel`][conatus.models.open_ai.OpenAIModel].
+    """
 
     model: BaseAIModel
     """The model to use for the AI interface."""
@@ -102,7 +105,13 @@ class BaseAIInterface(ABC):
                 model_config=model_config,
             )
 
-        return self.model_cls(config=model_config)
+        if getattr(self, "model_cls", None):
+            return self.model_cls(config=model_config)
+
+        # If no model class is provided, we use the default model class.
+        from conatus.models.open_ai import OpenAIModel
+
+        return OpenAIModel(config=model_config)
 
     def __init__(
         self,

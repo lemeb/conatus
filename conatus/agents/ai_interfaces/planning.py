@@ -4,9 +4,7 @@ import sys
 from pathlib import Path
 
 from conatus.agents.ai_interfaces.base import BaseAIInterface
-from conatus.models.base import BaseAIModel
 from conatus.models.messages import AIPrompt, AIResponse
-from conatus.models.open_ai import OpenAIModel
 
 if sys.version_info >= (3, 12):
     from typing import override
@@ -25,8 +23,6 @@ PLANNING_ACTIONS_EXPLANATION = (
 class PlanningAIInterface(BaseAIInterface):
     """AI interface for planning a task."""
 
-    model_cls: type[BaseAIModel] = OpenAIModel
-    """The model class to use for the AI interface."""
 
     @override
     def make_prompt(self) -> AIPrompt:
