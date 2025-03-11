@@ -139,7 +139,12 @@ class OpenAIModelConfig(ModelConfig):
     """The temperature to use."""
 
     use_mock: bool = DEFAULT_OPENAI_USE_MOCK
-    """Whether to use a mock response."""
+    """Whether to use a mock response.
+
+    If so, we will use [`MockChatCompletion`
+    ][conatus.models.mocks.open_ai.MockChatCompletion] objects to mock the
+    response.
+    """
 
     timeout: float | NotGiven | None = NOT_GIVEN
     """The timeout to use."""
