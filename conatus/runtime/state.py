@@ -663,20 +663,66 @@ class RuntimeState:
 
         # Examples
 
+        ## With a list of types
+
+        Note that a singleton type will be converted to a list.
+
+        ```python
+        from collections import Counter, OrderedDict
+        from conatus.runtime.state import RuntimeState
+
+        cleaned_types, counter, input_types = (
+            RuntimeState.process_unstructured_inputs_or_outputs(
+                in_or_outputs=[list[str], list[int]],
+                kind_of_in_outputs="input_types",
+            )
+        )
+        assert cleaned_types == OrderedDict(
+            {"list_0": list[str], "list_1": list[int]}
+        )
+        assert counter == Counter({"list": 1})
+        assert input_types == "list"
+        ```
+
+        ## With a dict of types
+
+        ```python
+        from collections import Counter, OrderedDict
+        from conatus.runtime.state import RuntimeState
+
+        cleaned_types, counter, input_types = (
+            RuntimeState.process_unstructured_inputs_or_outputs(
+                in_or_outputs={"x": list[str], "y": list[int]},
+                kind_of_in_outputs="input_types",
+            )
+        )
+        assert cleaned_types == OrderedDict(
+            {"x": list[str], "y": list[int]}
+        )
+        assert counter == Counter()
+        assert input_types == "dict"
+        ```
+
+        ## With a list of starting variables
+
+        Note that the process is similar to the previous example in the case
+        of a dictionary of starting variables.
+
         ```python
         from collections import Counter, OrderedDict
         from conatus.runtime.state import RuntimeState
 
         cleaned_vars, counter, input_types = (
             RuntimeState.process_unstructured_inputs_or_outputs(
-                in_or_outputs=[list[str], list[int]],
-                kind_of_in_outputs="input_types",
+                in_or_outputs=[1, "hello", True],
+                kind_of_in_outputs="starting_variables",
             )
         )
-        assert cleaned_vars == OrderedDict(
-            {"list_0": list[str], "list_1": list[int]}
-        )
-        assert counter == Counter({"list": 1})
+        assert list(cleaned_vars.keys()) == ["int_0", "str_0", "bool_0"]
+        assert cleaned_vars["int_0"].value == 1
+        assert cleaned_vars["str_0"].value == "hello"
+        assert cleaned_vars["bool_0"].value == True
+        assert counter == Counter({"int": 0, "str": 0, "bool": 0})
         assert input_types == "list"
         ```
 

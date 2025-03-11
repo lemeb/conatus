@@ -208,6 +208,45 @@ class Runtime:
         a parameter, we remove it from the list of compatible variables for
         that parameter.
 
+        # Example
+
+        ```python
+        from typing import OrderedDict
+
+        from conatus import action
+        from conatus.runtime import Runtime
+
+        @action
+        def action0(param0: int, param1: str) -> None:
+            pass
+
+        @action
+        def action1(param0: bool, param1: int) -> None:
+            pass
+
+        ActionParamModel = Runtime.create_parameter_validation_model(
+            actions={"action0": action0, "action1": action1},
+        )
+
+        runtime = Runtime(
+            starting_variables=OrderedDict({
+                "x": 1,
+                "y": "hello",
+                "z": True,
+            }),
+        )
+        matrix = Runtime.compute_compatible_variables_matrix(
+            variables=runtime.variables,
+            model=ActionParamModel,
+        )
+        assert matrix == {
+            "action0$param0": {"x", "z"},
+            "action0$param1": {"y"},
+            "action1$param0": {"x", "z"},
+            "action1$param1": {"x", "z"},
+        }
+        ```
+
         Args:
             variables: The initial variables.
             model: The parameter validation model.
@@ -287,6 +326,41 @@ class Runtime:
         In other words, even if there is a variable with the `str_or_ref`
         name in the runtime, it will not be returned if it is not compatible
         with the parameter of the action.
+
+        # Example
+
+        ```python
+        from conatus import action
+        from conatus.runtime import Runtime
+
+        @action
+        def add_two_numbers(a: int, b: int) -> int:
+            return a + b
+
+        runtime = Runtime(starting_variables={"x": 1})
+
+        # Example 1: The variable 'x' is compatible with the parameter 'a' of
+        # the action 'add_two_numbers'.
+        assert runtime.resolve_var_or_ref(
+            "<<var:x>>",
+            "add_two_numbers",
+            "a",
+        ) == (True, "x")
+
+        # Example 2: No variable named 'y' exists in the runtime.
+        assert runtime.resolve_var_or_ref(
+            "<<var:y>>",
+            "add_two_numbers",
+            "a",
+        ) == (False, "<<var:y>>")
+
+        # Example 3: The string 'other_string' is not a reference to a variable.
+        assert runtime.resolve_var_or_ref(
+            "other_string",
+            "add_two_numbers",
+            "b",
+        ) == (False, "other_string")
+        ```
 
         Args:
             str_or_ref: The argument to resolve, which is either a string or a
@@ -547,6 +621,27 @@ class Runtime:
         If that is the case, we return the names of the variables to store the
         results in. Otherwise, we return list of [`None`][None] values of the
         size of the number of results.
+
+        # Example
+
+        ```python
+        from conatus.runtime import Runtime
+
+        # If the return variable names are provided, we will use them.
+        return_variable_names = Runtime.get_return_variable_names(
+            {"return": ["int_0", "int_1", "int_2"]},
+            [10, 20, 30]
+        )
+        assert return_variable_names == ["int_0", "int_1", "int_2"]
+
+        # If the return variable names are not provided, we will create new
+        # variables for each result.
+        return_variable_names = Runtime.get_return_variable_names(
+            {},
+            [10, 20, 30]
+        )
+        assert return_variable_names == [None, None, None]
+        ```
 
         Args:
             instruction_arguments: The instruction arguments.
