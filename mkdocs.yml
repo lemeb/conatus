@@ -99,6 +99,7 @@ nav:
   - Make a Recipe: how_tos/make_recipes.md
   - Modify a Recipe: how_tos/manual_change.md
   - Add a new AI provider: how_tos/add_ai_provider.md
+  - Create a custom AI interface: how_tos/custom_ai_interface.md
 - Tutorials:
   - Tutorials Home: tutorials/index.md
   - 5-minute intro to Conatus: tutorials/intro.md
@@ -116,9 +117,11 @@ nav:
   - Agent:
     - Agent: api/agents/default.md
     - AgentRun: api/agents/default_run.md
+    - AI Interfaces: api/agents/ai_interfaces.md
     - Agent base classes (for developers):
       - BaseAgent: api/agents/base.md
       - BaseAgentRun: api/agents/base_run.md
+      - BaseAIInterface: api/agents/base_ai_interface.md
     - Agent internals:
       - Agent utils: api/agent_utils.md
   - Action:
