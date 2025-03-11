@@ -32,7 +32,13 @@
 "conatus/utils/browserv1/node_detection.py" = ["PLR0917"]
 # Fine to have weird functions and to import the private `_types` module
 # Fine to use `Optional` because that's what's expected at runtime
-"tests/fixtures/raw_functions.py" = ["FURB118", "PLR0917", "UP044", "PLC2701", "UP045"]
+"tests/fixtures/raw_functions.py" = [
+  "FURB118",
+  "PLR0917",
+  "UP044",
+  "PLC2701",
+  "UP045",
+]
 # Fine to import the module after it's created
 "tests/fixtures/check_griffe_docstrings.py" = ["PLC0415"]
 # Fine to test our private _types file
@@ -58,3 +64,7 @@
 "conatus/models/open_ai.py" = ["TC006"]
 # Fine to use a lambda to show how to initialize a field
 "conatus/agents/base.py" = ["PLW0108"]
+# Fine to import the openai module mid-way
+"conatus/agents/ai_interfaces/base.py" = ["PLC0415"]
+# Fine to do a assert with ""
+"tests/tasks/test_task_decorator.py" = ["PLC1901"]
