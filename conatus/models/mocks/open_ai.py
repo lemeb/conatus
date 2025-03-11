@@ -1,4 +1,4 @@
-"""Mocks for `OpenAIModel`."""
+"""Mocks for [`OpenAIModel`][conatus.models.open_ai.OpenAIModel]."""
 
 import asyncio
 import time
