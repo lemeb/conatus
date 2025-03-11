@@ -123,10 +123,12 @@ clean: ## Remove generated files
 
 .PHONY: spell-check-py spell-check-md
 spell-check-py: check-npx ## Run spell check on Python files
-	@$(NPX) cspell lint "**/*.py" --quiet --exclude "site/**" --exclude "scratch/**"
+	@$(NPX) cspell lint "**/*.py" \
+		--exclude "site/**" --exclude "scratch/**" --exclude "runs/**"
 
 spell-check-md: check-npx ## Run spell check on Markdown files
-	@$(NPX) cspell lint "**/*.md" --quiet --exclude "site/**" --exclude "scratch/**"
+	@$(NPX) cspell lint "**/*.md" \
+		--exclude "site/**" --exclude "scratch/**" --exclude "runs/**"
 
 .PHONY: spell-check
 spell-check: spell-check-py spell-check-md ## Run all spell checks in parallel
@@ -221,7 +223,7 @@ prettier-md: check-npx ## Format markdown files
 	@$(NPX) prettier --write --prose-wrap always --print-width 80 docs/**/*.md ./*.md
 
 markdownlint-md: check-npx ## Lint markdown files
-	@$(NPX) markdownlint-cli2 "**/*.md" "#.venv" "#scratch"
+	@$(NPX) markdownlint-cli2 "**/*.md" "#.venv" "#scratch" "#runs"
 
 .PHONY: md-check
 md-check: prettier-md markdownlint-md ## Check markdown files in parallel
