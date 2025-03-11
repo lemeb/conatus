@@ -337,7 +337,10 @@ class Runtime:
         def add_two_numbers(a: int, b: int) -> int:
             return a + b
 
-        runtime = Runtime(starting_variables={"x": 1})
+        runtime = Runtime(
+            starting_variables={"x": 1},
+            actions=[add_two_numbers],
+        )
 
         # Example 1: The variable 'x' is compatible with the parameter 'a' of
         # the action 'add_two_numbers'.
