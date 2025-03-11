@@ -483,7 +483,7 @@ class Runtime:
 
         runtime = Runtime(actions=[add_two_numbers])
         result = runtime.execute_action(
-            action_name="add_two_numbers",
+            action="add_two_numbers",
             arguments={"a": 1, "b": 2},
         )
 
