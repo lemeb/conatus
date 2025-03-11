@@ -326,6 +326,25 @@ class Runtime:
         We use this, in turn, to check whether we should remove the parameter
         from the arguments passed to the action.
 
+        # Example
+
+        ```python
+        from conatus import action
+        from conatus.runtime import Runtime
+
+        @action
+        def add_two_numbers(a: int, b: int | None = None) -> int:
+            return a + (b or 0)
+
+        runtime = Runtime(actions=[add_two_numbers])
+        assert not runtime.parameter_accepts_none_value(
+            "add_two_numbers", "a"
+        )
+        assert runtime.parameter_accepts_none_value(
+            "add_two_numbers", "b"
+        )
+        ```
+
         Args:
             action_name: The name of the action.
             param_name: The name of the parameter.
@@ -409,6 +428,22 @@ class Runtime:
 
     def retrieve_action(self, action_name: str) -> tuple["Action", bool]:
         """Retrieve an action and whether it is a termination action.
+
+        # Example
+
+        ```python
+        from conatus import action
+        from conatus.runtime import Runtime
+
+        @action
+        def add_two_numbers(a: int, b: int) -> int:
+            return a + b
+
+        runtime = Runtime(actions=[add_two_numbers])
+        action, is_termination = runtime.retrieve_action("add_two_numbers")
+        assert action == add_two_numbers
+        assert not is_termination
+        ```
 
         Args:
             action_name: The name of the action.
