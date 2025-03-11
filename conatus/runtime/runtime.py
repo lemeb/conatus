@@ -864,6 +864,7 @@ class Runtime:
             Whether the code snippets and the tool calls executed
                 successfully.
         """
+        self.state.step_count += 1 if not do_not_increment_step_count else 0
         for snippet in code_snippets:
             success = self.run_code_instruction(snippet)
             if not success:
@@ -877,7 +878,6 @@ class Runtime:
             if not success:
                 return False
             self.update_action_availability_and_compatibility_matrix()
-        self.state.step_count += 1 if not do_not_increment_step_count else 0
         return True
 
     def __init__(
