@@ -74,8 +74,9 @@ variables and a set of actions. The [`Runtime`
 starting variables—singletons, lists, or dictionaries—and automatically
 normalizes them.
 
-=== "Initializing with a dictionary" ```python from conatus.runtime.runtime
-import Runtime
+=== "Initializing with a dictionary"
+    ```python
+    from conatus.runtime.runtime import Runtime
 
     # Define starting variables (can be a dict, list, or singleton)
     starting_vars = {"ten": 10, "ten_as_string": "10"}
@@ -87,8 +88,9 @@ import Runtime
     # > [('ten', 10, <class 'int'>), ('ten_as_string', '10', <class 'str'>)]
     ```
 
-=== "Initializing with a list" ```python from conatus.runtime.runtime import
-Runtime
+=== "Initializing with a list"
+    ```python
+    from conatus.runtime.runtime import Runtime
 
     # Define starting variables (can be a dict, list, or singleton)
     starting_vars = [9009, "10"]
@@ -284,3 +286,43 @@ print(runtime.state.code(include_failed=True)) # (4)!
    [`RuntimeState`][conatus.runtime.state.RuntimeState]. Here, we include the
    failed instructions in the code, so that we can see which ones failed. (This
    is off by default, and we have to pass `include_failed=True` to the method.)
+
+### Example 3: Terminating the runtime 👍
+
+This example shows how to check that the [`Runtime`
+][conatus.runtime.runtime.Runtime] is terminated. This is useful for
+[`BaseAgent`][conatus.agents.base.BaseAgent]s that need to know when to stop
+the execution loop.
+
+```python
+from conatus.actions.preloaded.standard_actions import terminate
+from conatus.runtime.runtime import Runtime
+
+# Creating a termination action that expects a "greeting" variable.
+termination_action = terminate(expected_outputs={"greeting": str})
+runtime = Runtime(actions=[termination_action])
+assert not runtime.is_terminated
+
+code_snippets_iterator = iter([
+    "greeting = 'hello'",
+    "terminate(greeting=greeting)",
+    "greeting = 'goodbye'",
+])
+
+# And now we can execute the code snippets until the runtime is terminated.
+while not runtime.is_terminated:
+    code_snippet = next(code_snippets_iterator)
+    runtime.run(code_snippets=[code_snippet])
+
+# We see that the "greeting" variable was never set to "goodbye", because the
+# termination action was executed.
+assert runtime.variables["greeting"].value == "hello"
+
+print(runtime.state.code())
+# # Step 0 -- No variables imported
+#
+# # Step 1
+# greeting = 'hello'
+# # Step 2
+# terminate(greeting=greeting)
+```
