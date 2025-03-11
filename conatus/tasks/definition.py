@@ -19,6 +19,9 @@ class TaskDefinition:
     inputs and outputs of the task.
     """
 
+    name: str
+    """The name of the task."""
+
     user_prompt: str
     """The user prompt of the task, as passed in the constructor."""
 

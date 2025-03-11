@@ -189,6 +189,7 @@ class BaseTask(ABC, Generic[R, Ps]):
     def __init__(
         self,
         description: str,
+        name: str = "my_task",
         actions: Sequence[RawAction] | ActionStarterPack | None = None,
         *,
         inputs: dict[str, TypeOfType]
@@ -220,6 +221,7 @@ class BaseTask(ABC, Generic[R, Ps]):
 
         write_generics_poem = Task(
             description="Write me a poem about generics",
+            name="write_generics_poem",
             outputs=str
         )
         # Type-checkers will infer 'result' to be of type 'str'
@@ -228,6 +230,7 @@ class BaseTask(ABC, Generic[R, Ps]):
 
         Args:
             description: The description of the task.
+            name: The name of the task.
             actions: The actions to perform.
             inputs: The inputs to the task. Can be a list of type hints, a
                 dictionary of type hints, a single type hint,
@@ -287,6 +290,7 @@ class BaseTask(ABC, Generic[R, Ps]):
             action.name for action in processed_user_provided_actions
         ]
         self.definition = TaskDefinition(
+            name=name,
             user_prompt=description,
             actions=actions_as_dict,
             user_provided_actions_keys=user_provided_actions_keys,
@@ -836,6 +840,7 @@ class BaseTask(ABC, Generic[R, Ps]):
             return cast(
                 "BaseTask[R2, Ps2]",
                 cls(
+                    name=fn.__name__,
                     description=description,
                     actions=actions,
                     inputs=inputs,
@@ -1014,6 +1019,7 @@ class StrictlyTypedBaseTask(BaseTask[R, Ps], ABC):
     def __init__(
         self,
         description: str,
+        name: str = "my_task",
         actions: Sequence[RawAction] | ActionStarterPack | None = None,
         *,
         inputs: dict[str, TypeOfType]
@@ -1043,6 +1049,7 @@ class StrictlyTypedBaseTask(BaseTask[R, Ps], ABC):
 
         Args:
             description: The description of the task.
+            name: The name of the task.
             actions: The actions to perform.
             inputs: The inputs to the task. Can be a list of type hints, a
                 dictionary of type hints, a single type hint,
@@ -1077,7 +1084,8 @@ class StrictlyTypedBaseTask(BaseTask[R, Ps], ABC):
         """
         super().__init__(
             description,
-            actions,
+            name=name,
+            actions=actions,
             inputs=inputs,
             outputs=outputs,
             starting_variables=starting_variables,
