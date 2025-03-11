@@ -4,6 +4,7 @@
 import sys
 
 from conatus.agents.base import (
+    BBaseAgent,
     DefaultAgent,
     MockAgent,
 )
@@ -49,7 +50,7 @@ class Task(BaseTask[R, Ps]):
 class StrictlyTypedTask(StrictlyTypedBaseTask[R, Ps]):
     """A strictly typed [`Task`][conatus.tasks.default.Task] implementation."""
 
-    agent_cls: type[DefaultAgent] = DefaultAgent
+    agent_cls: type[BBaseAgent] = DefaultAgent
 
     agent: DefaultAgent
 
@@ -76,7 +77,7 @@ class StrictlyTypedTask(StrictlyTypedBaseTask[R, Ps]):
         )
 
 
-class MockTask(StrictlyTypedTask[R, Ps]):
+class MockTask(StrictlyTypedBaseTask[R, Ps]):
     """A mock [`Task`][conatus.tasks.default.Task] implementation."""
 
     agent_cls: type[MockAgent] = MockAgent
