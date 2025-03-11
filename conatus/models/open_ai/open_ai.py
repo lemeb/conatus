@@ -7,32 +7,12 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal, cast
 
 from openai import NOT_GIVEN, AsyncOpenAI, NotGiven
-from openai.types import CompletionUsage as OpenAICompletionUsage
 from openai.types.chat import (
-    ChatCompletion,
-    ChatCompletionAssistantMessageParam,
-    ChatCompletionContentPartImageParam,
-    ChatCompletionContentPartParam,
-    ChatCompletionContentPartRefusalParam,
-    ChatCompletionContentPartTextParam,
-    ChatCompletionDeveloperMessageParam,
-    ChatCompletionMessage,
     ChatCompletionMessageParam,
-    ChatCompletionMessageToolCallParam,
-    ChatCompletionSystemMessageParam,
-    ChatCompletionToolMessageParam,
     ChatCompletionToolParam,
-    ChatCompletionUserMessageParam,
 )
-from openai.types.chat.chat_completion_chunk import (
-    ChatCompletionChunk,
-    ChoiceDelta,
-)
-from openai.types.chat.chat_completion_content_part_image_param import ImageURL
-from openai.types.chat.chat_completion_message_tool_call_param import Function
 
 from conatus._types import ParamType, SimpleDict
-from conatus.actions.json_schema import generate_openai_json_schema
 from conatus.models.base import BaseAIModel
 from conatus.models.config import ModelConfig
 from conatus.models.messages import (
@@ -40,25 +20,12 @@ from conatus.models.messages import (
     AIPrompt,
     AIResponse,
     AIToolSpecification,
-    AssistantAIMessage,
-    AssistantAIMessageContentRefusalPart,
-    AssistantAIMessageContentTextPart,
-    CompletionUsage,
-    DeveloperAIMessage,
-    FinishReasons,
     IncompleteAIResponse,
-    IncompleteAIToolCall,
-    IncompleteAssistantAIMessage,
-    IncompleteAssistantAIMessageContentPart,
-    IncompleteAssistantAIMessageContentTextPart,
-    IncompleteAssistantAIMessageContentToolCallPart,
-    SystemAIMessage,
-    ToolResponseAIMessage,
-    UserAIMessage,
-    UserAIMessageContentImagePart,
-    UserAIMessageContentTextPart,
 )
 from conatus.models.mocks.open_ai import MockChatCompletion, mock_stream
+from conatus.models.open_ai.cc_conversion import (
+    OpenAIChatCompletionConverters as OAICCConverters,
+)
 from conatus.models.printing import AIModelPrintingMixin
 from conatus.utils.logger import logger
 from conatus.utils.run_async import run_async
@@ -73,9 +40,6 @@ else:  # pragma: no cover
 
 if TYPE_CHECKING:
     from openai.types import ChatModel
-    from openai.types.chat.chat_completion_assistant_message_param import (
-        ContentArrayOfContentPart,
-    )
 
 
 DEFAULT_OPENAI_MODEL_NAME = "gpt-4o"
@@ -349,7 +313,7 @@ class OpenAIModel(BaseAIModel):
             if not config.use_mock
             else MockChatCompletion(self._default_mock_msg)
         )
-        ai_response = self._openai_response_to_ai_response(
+        ai_response = OAICCConverters.openai_response_to_ai_response(
             raw_response, prompt, config.model_name
         )
         printing_mixin.clean_after_receiving()
@@ -429,7 +393,7 @@ class OpenAIModel(BaseAIModel):
             )
         ai_response = IncompleteAIResponse(messages_sent=prompt.messages)
         async for chunk in response_stream:
-            ai_response += self._openai_chunk_to_ai_response(
+            ai_response += OAICCConverters.openai_chunk_to_ai_response(
                 chunk, prompt, config.model_name
             )
             printing_mixin.write_preview_response(ai_response)
@@ -457,362 +421,10 @@ class OpenAIModel(BaseAIModel):
     def convert_messages_to_ai_model_format(
         self, messages: Iterable[AIMessage]
     ) -> list[ChatCompletionMessageParam]:
-        return self._ai_prompt_messages_to_openai_messages(messages)
+        return OAICCConverters.ai_prompt_messages_to_openai_messages(messages)
 
     @override
     def convert_tools_to_ai_model_format(
         self, tools: Iterable[AIToolSpecification] | None
     ) -> list[ChatCompletionToolParam] | None:
-        return self._ai_prompt_tools_to_openai_tools(tools)
-
-    # HELPER METHODS TO PREPARE MODELS BEFORE SENDING TO OPENAI
-
-    @staticmethod
-    def _assistant_message_to_openai_assistant_message(
-        message: AssistantAIMessage,
-    ) -> ChatCompletionAssistantMessageParam:
-        """Convert an AssistantAIMessage to an OpenAI assistant message.
-
-        Args:
-            message: The AssistantAIMessage to convert.
-
-        Returns:
-            The OpenAI assistant message.
-        """
-        assistant_msg_content: list[ContentArrayOfContentPart] = []
-        tool_calls: list[ChatCompletionMessageToolCallParam] = []
-        for content_part in message.content:
-            match content_part:
-                case AssistantAIMessageContentTextPart():
-                    assistant_msg_content.append(
-                        ChatCompletionContentPartTextParam(
-                            text=content_part.text,
-                            type="text",
-                        )
-                    )
-                # It's so rare to have a refusal that I couldn't even
-                # find a way to test it.
-                case AssistantAIMessageContentRefusalPart():  # pragma: no cover
-                    assistant_msg_content.append(
-                        ChatCompletionContentPartRefusalParam(
-                            refusal=content_part.refusal,
-                            type="refusal",
-                        )
-                    )
-                # content_part -> AssistantAIMessageContentToolCallPart
-                case _:  # pragma: no branch
-                    tool_calls.append(
-                        ChatCompletionMessageToolCallParam(
-                            id=content_part.tool_call.id,
-                            type="function",
-                            function=Function(
-                                name=content_part.tool_call.name,
-                                arguments=content_part.tool_call.arguments_as_str,
-                            ),
-                        )
-                    )
-        assistant_content_to_send = (
-            assistant_msg_content if len(assistant_msg_content) > 0 else None
-        )
-        partial_msg = ChatCompletionAssistantMessageParam(
-            role="assistant",
-            content=assistant_content_to_send,
-        )
-        if len(tool_calls) > 0:
-            partial_msg["tool_calls"] = tool_calls
-        return partial_msg
-
-    @staticmethod
-    def _user_message_to_openai_user_message(
-        message: UserAIMessage,
-    ) -> ChatCompletionUserMessageParam:
-        """Convert a UserAIMessage to an OpenAI user message.
-
-        Args:
-            message: The UserAIMessage to convert.
-
-        Returns:
-            The OpenAI user message.
-        """
-        content_parts: list[ChatCompletionContentPartParam] = []
-        if isinstance(message.content, str):
-            return ChatCompletionUserMessageParam(
-                role="user",
-                content=message.content,
-            )
-        for content_part in message.content:
-            match content_part:
-                case UserAIMessageContentTextPart():
-                    content_parts.append(
-                        ChatCompletionContentPartTextParam(
-                            text=content_part.text,
-                            type="text",
-                        )
-                    )
-                case UserAIMessageContentImagePart():  # pragma: no branch
-                    content_parts.append(
-                        ChatCompletionContentPartImageParam(
-                            image_url=ImageURL(
-                                url=content_part.image_data,
-                                # If detail is None, we specify "auto"
-                                # to let the model decide the best detail level
-                                detail=content_part.detail or "auto",
-                            ),
-                            type="image_url",
-                        )
-                    )
-        return ChatCompletionUserMessageParam(
-            role="user",
-            content=content_parts,
-        )
-
-    def _ai_message_to_openai_message(
-        self, message: AIMessage
-    ) -> ChatCompletionMessageParam:
-        match message:
-            case DeveloperAIMessage():
-                return ChatCompletionDeveloperMessageParam(
-                    role="developer",
-                    content=message.content,
-                )
-            case SystemAIMessage():
-                return ChatCompletionSystemMessageParam(
-                    role="system",
-                    content=message.content,
-                )
-            case ToolResponseAIMessage():
-                return ChatCompletionToolMessageParam(
-                    role="tool",
-                    content=message.content,
-                    # Empty string if no tool call ID
-                    # (In general this shouldn't happen unless you)
-                    # change AI provider mid-session)
-                    tool_call_id=message.tool_call_id or "",
-                )
-            case AssistantAIMessage():
-                return self._assistant_message_to_openai_assistant_message(
-                    message
-                )
-            case UserAIMessage():  # pragma: no branch
-                return self._user_message_to_openai_user_message(message)
-
-    def _ai_prompt_messages_to_openai_messages(
-        self, messages: Iterable[AIMessage]
-    ) -> list[ChatCompletionMessageParam]:
-        """Convert an AI prompt messages to OpenAI messages.
-
-        Args:
-            messages: The AI prompt messages to convert.
-
-        Returns:
-            The OpenAI messages.
-        """
-        openai_messages: list[ChatCompletionMessageParam] = []
-        for message in messages:
-            converted_message_or_messages = self._ai_message_to_openai_message(
-                message
-            )
-            openai_messages.append(converted_message_or_messages)
-        return openai_messages
-
-    @staticmethod
-    def _ai_prompt_tools_to_openai_tools(
-        tools: Iterable[AIToolSpecification] | None,
-    ) -> list[ChatCompletionToolParam] | None:
-        """Convert an AI prompt tools to OpenAI tools.
-
-        This leverages the `generate_openai_json_schema` function to convert the
-        Pydantic model to an OpenAI-compatible JSON schema.
-
-        Args:
-            tools: The tools to convert to OpenAI tools.
-
-        Returns:
-            The OpenAI tools.
-        """
-        if tools is None:
-            return None
-        return [
-            ChatCompletionToolParam(
-                function=generate_openai_json_schema(
-                    json_schema_pydantic_model=tool.json_schema_pydantic_model,
-                ),
-                type="function",
-            )
-            for tool in tools
-        ]
-
-    # HELPER METHODS TO CONVERT OPENAI RESPONSE TO OUR STANDARDIZED AI RESPONSE
-
-    @staticmethod
-    def _openai_finish_reason_to_finish_reason(
-        finish_reason: Literal[
-            "stop", "length", "tool_calls", "content_filter", "function_call"
-        ]
-        | None,
-    ) -> FinishReasons | None:
-        """Convert an OpenAI finish reason to a `FinishReasons`.
-
-        Args:
-            finish_reason: The OpenAI finish reason to convert.
-
-        Returns:
-            The FinishReasons.
-        """
-        mapping: dict[str, FinishReasons] = {
-            "stop": "stop",
-            "length": "length",
-            "tool_calls": "tool_calls",
-            "content_filter": "content_filter",
-            "function_call": "tool_calls",
-        }
-        return mapping[finish_reason] if finish_reason else None
-
-    def _openai_response_to_ai_response(
-        self,
-        raw_response: ChatCompletion,
-        prompt: AIPrompt,
-        model_name: str | None = None,
-    ) -> AIResponse:
-        """Convert an OpenAI response to an AIResponse.
-
-        Args:
-            raw_response: The OpenAI response to convert.
-            prompt: The prompt that was used to generate the response.
-            model_name: The model name of the response.
-
-        Returns:
-            The AIResponse.
-        """
-        return AIResponse(
-            messages_sent=prompt.messages,
-            message_received=(
-                self._openai_assistant_message_to_assistant_ai_message(
-                    raw_response.choices[0].message
-                )
-            ).complete(),
-            finish_reason=self._openai_finish_reason_to_finish_reason(
-                raw_response.choices[0].finish_reason
-            ),
-            usage=self._openai_usage_to_completion_usage(
-                raw_response.usage,
-                model_name=model_name,
-            ),
-        )
-
-    def _openai_chunk_to_ai_response(
-        self,
-        chunk: ChatCompletionChunk,
-        prompt: AIPrompt,
-        model_name: str | None = None,
-    ) -> IncompleteAIResponse:
-        return IncompleteAIResponse(
-            messages_sent=prompt.messages,
-            message_received=(
-                self._openai_assistant_message_to_assistant_ai_message(
-                    chunk.choices[0].delta
-                )
-                if len(chunk.choices) > 0
-                else IncompleteAssistantAIMessage()
-            ),
-            finish_reason=self._openai_finish_reason_to_finish_reason(
-                chunk.choices[0].finish_reason
-            )
-            if len(chunk.choices) > 0
-            else None,
-            usage=self._openai_usage_to_completion_usage(
-                chunk.usage,
-                model_name=model_name,
-            ),
-        )
-
-    @staticmethod
-    def _openai_usage_to_completion_usage(
-        usage: OpenAICompletionUsage | None,
-        model_name: str | None = None,
-    ) -> CompletionUsage:
-        """Convert an OpenAI usage to a CompletionUsage.
-
-        We default to 0 if the usage is None.
-
-        Args:
-            usage: The OpenAI usage to convert to a CompletionUsage.
-            model_name: The model name of the completion usage.
-
-        Returns:
-            The CompletionUsage.
-        """
-        prompt_tokens = usage.prompt_tokens if usage else 0
-        completion_tokens = usage.completion_tokens if usage else 0
-        total_tokens = usage.total_tokens if usage else 0
-        extra_fields: dict[str, int] | None = None
-        if usage and (
-            d := usage.completion_tokens_details
-        ):  # pragma: no branch
-            extra_fields = {
-                "accepted_prediction_tokens": d.accepted_prediction_tokens or 0,
-                "rejected_prediction_tokens": d.rejected_prediction_tokens or 0,
-                "reasoning_tokens": d.reasoning_tokens or 0,
-            }
-        if usage and (pd := usage.prompt_tokens_details):  # pragma: no branch
-            extra_fields = extra_fields or {}
-            extra_fields["cached_tokens"] = pd.cached_tokens or 0
-
-        return CompletionUsage(
-            model_name=model_name,
-            prompt_tokens=prompt_tokens,
-            completion_tokens=completion_tokens,
-            total_tokens=total_tokens,
-            extra_fields=extra_fields,
-        )
-
-    @staticmethod
-    def _openai_assistant_message_to_assistant_ai_message(
-        raw_assistant_message: ChatCompletionMessage | ChoiceDelta,
-    ) -> IncompleteAssistantAIMessage:
-        """Convert an OpenAI assistant message to an AssistantAIMessage.
-
-        Args:
-            raw_assistant_message: The OpenAI assistant message to convert.
-
-        Returns:
-            The AssistantAIMessage.
-        """
-        all_content_parts: list[IncompleteAssistantAIMessageContentPart] = []
-        # Add text content if present
-        if raw_assistant_message.content:
-            all_content_parts.append(
-                IncompleteAssistantAIMessageContentTextPart(
-                    text=raw_assistant_message.content,
-                    type="text",
-                )
-            )
-        if (
-            raw_assistant_message.tool_calls
-            and len(raw_assistant_message.tool_calls) > 0
-        ):
-            all_content_parts.extend(
-                [
-                    IncompleteAssistantAIMessageContentToolCallPart(
-                        tool_call=IncompleteAIToolCall(
-                            id=tool_call.id,
-                            name=(
-                                tool_call.function.name
-                                if tool_call.function
-                                else None
-                            ),
-                            returned_arguments=(
-                                tool_call.function.arguments
-                                if tool_call.function
-                                else None
-                            ),
-                        ),
-                    )
-                    for tool_call in raw_assistant_message.tool_calls
-                ]
-            )
-        return IncompleteAssistantAIMessage(
-            content=all_content_parts,
-            refusal=raw_assistant_message.refusal,
-            role="assistant",
-        )
+        return OAICCConverters.ai_prompt_tools_to_openai_tools(tools)
