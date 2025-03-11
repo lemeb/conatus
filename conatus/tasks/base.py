@@ -20,6 +20,7 @@ from conatus.actions.preloaded.standard_actions import terminate
 from conatus.actions.starter_packs import ActionStarterPack
 from conatus.actions.utils.schema_extraction import extract_function_info
 from conatus.agents.base import BBaseAgent
+from conatus.io.file import FileWriter
 from conatus.models.config import ModelConfig
 from conatus.models.messages import AIResponse
 from conatus.runtime.runtime import Runtime
@@ -318,7 +319,10 @@ class BaseTask(ABC, Generic[R, Ps]):
 
     @abstractmethod
     def _run(
-        self, state: RuntimeState, runtime: Runtime
+        self,
+        state: RuntimeState,
+        runtime: Runtime,
+        run_writer: FileWriter,
     ) -> CompleteRunData:  # pragma: no cover
         """Abstract method to run the task.
 
@@ -328,6 +332,8 @@ class BaseTask(ABC, Generic[R, Ps]):
         Args:
             state: The state of the agent.
             runtime: The runtime of the agent.
+            run_writer: The writer to use for the run. This writer will be used
+                to write down logs related to the run.
 
         Returns:
             The result of the task.
@@ -335,7 +341,9 @@ class BaseTask(ABC, Generic[R, Ps]):
         # NOTE: This is the reference implementation. You still must override
         # this method.
         state, runtime = self.prepare_state_and_runtime(state, runtime)
-        run_data = self.agent.run(state=state, runtime=runtime)
+        run_data = self.agent.run(
+            state=state, runtime=runtime, run_writer=run_writer
+        )
         run_data = self.postprocess_run_data(run_data)
         return run_data  # noqa: RET504
 
@@ -376,6 +384,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         Returns:
             The result of the task.
         """
+        run_writer = FileWriter()
         logger.debug("Running task %s", self.definition.user_prompt)
         extracted_starting_variables = (
             self.extract_starting_variables(*args, **kwargs)
@@ -392,7 +401,9 @@ class BaseTask(ABC, Generic[R, Ps]):
             actions=self.actions,
             config=self.config,
         )
-        run_data = self._run(state=state, runtime=runtime)
+        run_data = self._run(
+            state=state, runtime=runtime, run_writer=run_writer
+        )
         logger.info("Cost of the task: %s", run_data.cost)
         self.task_runs.append(run_data)
         return self.convert_to_output_form(run_data.result)
