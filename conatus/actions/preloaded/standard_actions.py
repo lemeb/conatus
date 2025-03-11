@@ -42,7 +42,7 @@ def terminate_(*args: ParamType, **kwargs: ParamType) -> None:
     _ = args, kwargs
 
 
-class TerminateAction(TypedAction[[tuple[ParamType]], None]):
+class Terminate(TypedAction[[tuple[ParamType]], None]):
     """Terminate the program."""
 
     _privileged: bool = True
@@ -78,7 +78,7 @@ def terminate(expected_outputs: OrderedDict[str, TypeOfType]) -> Action:
     Returns:
         (Action): the Action
     """
-    terminate_action_instance = TerminateAction(direct_execute=False)
+    terminate_action_instance = Terminate(direct_execute=False)
     return termination_action(terminate_action_instance, expected_outputs)
 
 
