@@ -35,7 +35,7 @@ from conatus.models.messages import (
     _merge_str_none_args as merge_str_none,
 )
 from conatus.models.names import get_model_from_name, get_model_from_provider
-from conatus.models.open_ai import (
+from conatus.models.open_ai.open_ai import (
     DEFAULT_OPENAI_MAX_TOKENS,
     OpenAIModel,
     OpenAIModelCallFuncSpec,

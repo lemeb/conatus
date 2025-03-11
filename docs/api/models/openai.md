@@ -89,20 +89,20 @@ response = model.simple_call(
 
 ## Model
 
-::: conatus.models.open_ai.OpenAIModel
+::: conatus.models.open_ai.open_ai.OpenAIModel
 
 ## Configuration class
 
-::: conatus.models.open_ai.OpenAIModelConfig
-::: conatus.models.open_ai.OpenAIModelCallFuncSpec
+::: conatus.models.open_ai.open_ai.OpenAIModelConfig
+::: conatus.models.open_ai.open_ai.OpenAIModelCallFuncSpec
 
 ### Defaults
 
-::: conatus.models.open_ai.DEFAULT_OPENAI_MODEL_NAME
-::: conatus.models.open_ai.DEFAULT_OPENAI_MAX_TOKENS
-::: conatus.models.open_ai.DEFAULT_OPENAI_TEMPERATURE
-::: conatus.models.open_ai.DEFAULT_OPENAI_TIMEOUT
-::: conatus.models.open_ai.DEFAULT_OPENAI_USE_MOCK
+::: conatus.models.open_ai.open_ai.DEFAULT_OPENAI_MODEL_NAME
+::: conatus.models.open_ai.open_ai.DEFAULT_OPENAI_MAX_TOKENS
+::: conatus.models.open_ai.open_ai.DEFAULT_OPENAI_TEMPERATURE
+::: conatus.models.open_ai.open_ai.DEFAULT_OPENAI_TIMEOUT
+::: conatus.models.open_ai.open_ai.DEFAULT_OPENAI_USE_MOCK
 
 ## Mocks
 
