@@ -306,6 +306,16 @@ class BaseAIModel(ABC):
             if isinstance(user_provided_config, ModelConfig)
             else user_provided_config
         )
+        # NOTE: Hack alert! We do this because we haven't converted
+        # `ModelConfig` to a fancy TypedDict that accepts the hierarchy of
+        # values yet. See CTUS-67.
+        model_name = (
+            user_provided_config.model_name
+            if isinstance(user_provided_config, ModelConfig)
+            else user_provided_config.get("model_name")
+        )
+        if isinstance(model_name, str):
+            default_config.model_name = model_name
         for key, value in user_provided_config_as_dict.items():
             setattr(default_config, key, value)
         return default_config
