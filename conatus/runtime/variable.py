@@ -265,10 +265,11 @@ class RuntimeVariable(ArbitraryBaseModel):
         Returns:
             bool: Whether the variable was updated.
         """
-        if skip_if_equal and self.value_repr == llm_repr(value):
+        llm_repr_txt, llm_repr_img = llm_repr(value)
+        if skip_if_equal and self.value_repr == (llm_repr_txt, llm_repr_img):
             return False
         self.value = value
-        self.value_repr_history.append((step, llm_repr(value)))
+        self.value_repr_history.append((step, (llm_repr_txt, llm_repr_img)))
         return True
 
     @staticmethod
