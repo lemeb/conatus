@@ -842,12 +842,7 @@ class BaseTask(ABC, Generic[R, Ps]):
                 param_name: param_info.type_hint
                 for param_name, param_info in function_info.parameters.items()
             }
-            description_part2 = (
-                " -- " + function_info.description
-                if function_info.description
-                else ""
-            )
-            description = f"{fn.__name__}{description_part2}"
+            description = function_info.description or ""
             return cast(
                 "BaseTask[R2, Ps2]",
                 cls(
