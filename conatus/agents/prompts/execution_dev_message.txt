@@ -26,6 +26,8 @@ only in later phases can you use functions like `browser_goto`.
     y = my_function(x=1)
     ```
 Don't forget to enclose these snippets in a code block. Feel free to write comments if you want, but DO NOT INTERFERE WITH '# Step X' COMMENTS. Comments like this should be auto-generated, so don't write them.
+Note that you CANNOT use `terminate` in Python code; you must always use it
+as a tool call.
 
 ## Important notes
 
