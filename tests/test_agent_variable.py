@@ -204,8 +204,8 @@ def test_runtime_variable_update() -> None:
     modified = var.update(1, step=1)
     assert modified
     assert var.value == 1
-    assert var.value_repr == "1"
-    assert var.value_repr_history == [(0, "0"), (1, "1")]
+    assert var.value_repr == ("1", None)
+    assert var.value_repr_history == [(0, ("0", None)), (1, ("1", None))]
 
 
 def test_runtime_variable_update_skip_if_equal() -> None:
@@ -215,28 +215,34 @@ def test_runtime_variable_update_skip_if_equal() -> None:
     modified = var_list.update(raw_list, step=1)
     assert modified
     assert var_list.value == [1]
-    assert var_list.value_repr == "[1]"
-    assert var_list.value_repr_history == [(0, "[]"), (1, "[1]")]
+    assert var_list.value_repr == ("[1]", None)
+    assert var_list.value_repr_history == [
+        (0, ("[]", None)),
+        (1, ("[1]", None)),
+    ]
 
     modified = var_list.update(raw_list, step=2, skip_if_equal=True)
     assert not modified
     assert var_list.value == [1]
-    assert var_list.value_repr == "[1]"
-    assert var_list.value_repr_history == [(0, "[]"), (1, "[1]")]
+    assert var_list.value_repr == ("[1]", None)
+    assert var_list.value_repr_history == [
+        (0, ("[]", None)),
+        (1, ("[1]", None)),
+    ]
 
     raw_list.append(2)
     modified = var_list.update(raw_list, step=3)
     assert modified
     assert var_list.value == [1, 2]
-    assert var_list.value_repr == "[1, 2]"
+    assert var_list.value_repr == ("[1, 2]", None)
     assert var_list.value_repr_history == [
-        (0, "[]"),
-        (1, "[1]"),
-        (3, "[1, 2]"),
+        (0, ("[]", None)),
+        (1, ("[1]", None)),
+        (3, ("[1, 2]", None)),
     ]
 
-    assert var_list.repr_at_step(step=0) == "[]"
-    assert var_list.repr_at_step(step=1) == "[1]"
-    assert var_list.repr_at_step(step=2) == "[1]"
-    assert var_list.repr_at_step(step=3) == "[1, 2]"
-    assert var_list.repr_at_step(step=-1) == "[1, 2]"
+    assert var_list.repr_at_step(step=0) == ("[]", None)
+    assert var_list.repr_at_step(step=1) == ("[1]", None)
+    assert var_list.repr_at_step(step=2) == ("[1]", None)
+    assert var_list.repr_at_step(step=3) == ("[1, 2]", None)
+    assert var_list.repr_at_step(step=-1) == ("[1, 2]", None)

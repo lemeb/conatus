@@ -1,4 +1,5 @@
 """Testing the models."""
+
 # pyright: reportPrivateUsage=false
 
 import os
@@ -36,14 +37,20 @@ from conatus.models.messages import (
 from conatus.models.names import get_model_from_name, get_model_from_provider
 from conatus.models.open_ai import (
     DEFAULT_OPENAI_MAX_TOKENS,
-    DEFAULT_OPENAI_MODEL_NAME,
-    DEFAULT_OPENAI_TEMPERATURE,
-    DEFAULT_OPENAI_TIMEOUT,
     OpenAIModel,
     OpenAIModelCallFuncSpec,
     OpenAIModelConfig,
 )
+from conatus.models.prices import prices_dict
 from conatus.utils.errors import AIModelAPIKeyMissingError
+from tests.fixtures.mock_messages.common import (
+    ai_prompt_xxl,
+    ai_prompt_xxl_all_text,
+    ai_prompt_xxl_to_text,
+    ai_response_xxl,
+    ai_response_xxl_all_text,
+    ai_response_xxl_to_text,
+)
 from tests.fixtures.mock_messages.open_ai import (
     converted_openai_prompt_with_image,
     converted_openai_prompt_with_system_prompt,
@@ -418,6 +425,18 @@ def test_openai_model_with_config() -> None:
     assert second_model.config.model_name == "gpt-4o-mini"
 
 
+def test_openai_swaps_tokens_when_o_model() -> None:
+    """Test the OpenAI model swaps tokens when o_model is given."""
+    model = OpenAIModel(
+        model_name="o1-mini",
+        config={"max_tokens": 100},
+    )
+    assert model.config.model_name == "o1-mini"
+    assert model.config.to_kwargs() == {
+        "max_completion_tokens": 100,
+    }
+
+
 def test_openai_model_reconcile_config() -> None:
     """Test the OpenAI model with config."""
     assert (
@@ -429,25 +448,24 @@ def test_openai_model_reconcile_config() -> None:
 
 
 def test_openai_model_to_kwargs_no_args() -> None:
-    """Test the OpenAI model to_kwargs method with no arguments."""
+    """Test the OpenAI model to_kwargs method with no arguments.
+
+    This should give us the specification.
+    """
     assert OpenAIModel().config.to_kwargs() == {
-        "model_name": DEFAULT_OPENAI_MODEL_NAME,
         "max_tokens": DEFAULT_OPENAI_MAX_TOKENS,
-        "temperature": DEFAULT_OPENAI_TEMPERATURE,
-        "use_mock": True,  # Because we're testing
-        "timeout": DEFAULT_OPENAI_TIMEOUT,
-        "stdout_mode": "normal",
     }
 
 
 def test_openai_model_to_kwargs_with_spec() -> None:
-    """Test the OpenAI model to_kwargs method with a specification."""
+    """Test the OpenAI model to_kwargs method with a specification.
+
+    Should do the same thing.
+    """
     assert OpenAIModel().config.to_kwargs(
         specification=OpenAIModelCallFuncSpec,
     ) == {
         "max_tokens": DEFAULT_OPENAI_MAX_TOKENS,
-        "temperature": NOT_GIVEN,
-        "timeout": NOT_GIVEN,
     }
 
 
@@ -482,7 +500,10 @@ def test_openai_model_call_with_mock() -> None:
         ),
         finish_reason="stop",
         usage=CompletionUsage(
-            prompt_tokens=101, completion_tokens=102, total_tokens=203
+            model_name="gpt-4o",
+            prompt_tokens=101,
+            completion_tokens=102,
+            total_tokens=203,
         ),
     )
 
@@ -491,11 +512,6 @@ def test_to_kwargs() -> None:
     """Test the to_kwargs method."""
     assert OpenAIModelConfig().to_kwargs() == {
         "max_tokens": 4096,
-        "model_name": "gpt-4o",
-        "stdout_mode": "normal",
-        "temperature": NOT_GIVEN,
-        "use_mock": False,
-        "timeout": NOT_GIVEN,
     }
 
 
@@ -508,7 +524,7 @@ def test_to_kwargs_with_spec_and_not_given() -> None:
         timeout: float | NotGiven | None
 
     assert OpenAIModelConfig().to_kwargs(
-        specification=MySpecTD,
+        specification=MySpecTD,  # type: ignore[arg-type] # pyright: ignore[reportArgumentType]
         not_given_sentinel=NOT_GIVEN,
     ) == {
         "max_tokens": 4096,
@@ -529,7 +545,7 @@ def test_to_kwargs_fails_no_typed_dict() -> None:
         match="The specification must be a TypedDict",
     ):
         _ = OpenAIModelConfig().to_kwargs(
-            specification=MySpec,
+            specification=MySpec,  # type: ignore[arg-type] # pyright: ignore[reportArgumentType]
             not_given_sentinel=NOT_GIVEN,
         )
 
@@ -777,7 +793,7 @@ def test_tool_calls_content_parts_property() -> None:
             AssistantAIMessageContentToolCallPart(
                 tool_call=AIToolCall(
                     id="call_sHSt8",
-                    name="terminate_",
+                    name="terminate",
                     returned_arguments=(
                         '{"output_str_0": '
                         '"Test termination with sample '
@@ -873,7 +889,7 @@ def test_tool_calls_property() -> None:
         ),
         ("html_full_view", {"elements": "<<var:test_var0>>", "nth_element": 0}),
         (
-            "terminate_",
+            "terminate",
             {"output_str_0": "Test termination with sample output."},
         ),
     ]
@@ -1008,3 +1024,56 @@ def test_copy_with_config() -> None:
     assert model_with_same_client.config.model_name == "gpt-4o-mini"
     assert model.config.model_name == "gpt-4o"
     assert model.client == model_with_same_client.client
+
+
+def test_ai_prompt_to_text() -> None:
+    assert ai_prompt_xxl.to_text() == ai_prompt_xxl_to_text
+
+
+def test_ai_prompt_all_text() -> None:
+    assert ai_prompt_xxl.all_text == ai_prompt_xxl_all_text
+
+
+def test_ai_response_to_text() -> None:
+    assert ai_response_xxl.to_text() == ai_response_xxl_to_text
+
+
+def test_ai_response_all_text() -> None:
+    assert ai_response_xxl.all_text == ai_response_xxl_all_text
+
+
+def test_ai_response_cost() -> None:
+    assert ai_response_xxl.cost == -1
+
+
+def test_completion_cost() -> None:
+    completion_usage = CompletionUsage(
+        model_name="gpt-4o",
+        prompt_tokens=101,
+        completion_tokens=102,
+        total_tokens=203,
+    )
+    assert completion_usage.cost == (
+        prices_dict["gpt-4o"]["completion_1m"] * 102 / 1_000_000
+        + prices_dict["gpt-4o"]["prompt_1m"] * 101 / 1_000_000
+    )
+
+
+def test_completion_cost_with_model_name_not_in_prices_dict() -> None:
+    completion_usage = CompletionUsage(
+        model_name="gpt-6o-mini",
+        prompt_tokens=101,
+        completion_tokens=102,
+        total_tokens=203,
+    )
+    assert completion_usage.cost == -1
+
+
+def test_completion_cost_with_model_none() -> None:
+    completion_usage = CompletionUsage(
+        model_name=None,
+        prompt_tokens=101,
+        completion_tokens=102,
+        total_tokens=203,
+    )
+    assert completion_usage.cost == -1

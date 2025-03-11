@@ -146,7 +146,7 @@
                                "type": "null"
                            }
                        ],
-                       "description": "If you want this action to assign the return value to a variable, pass the name of the variable in this `return` parameter. If you pass a null value, we will create a new variable automatically."
+                       "description": "If you want this action to assign the return value to a variable, pass the name of the variable in this `return` parameter. If you pass a null value, we will create a new variable automatically.\nThis is OPTIONAL. Only use it if it makes sense."
                    },
                    "tag": {
                        "anyOf": [
@@ -254,7 +254,7 @@
                                "type": "null"
                            }
                        ],
-                       "description": "If you want this action to assign the return value to a variable, pass the name of the variable in this `return` parameter. If you pass a null value, we will create a new variable automatically."
+                       "description": "If you want this action to assign the return value to a variable, pass the name of the variable in this `return` parameter. If you pass a null value, we will create a new variable automatically.\nThis is OPTIONAL. Only use it if it makes sense."
                    }
                },
                "required": [
@@ -332,7 +332,7 @@
                                "type": "null"
                            }
                        ],
-                       "description": "If you want this action to assign the return value to a variable, pass the name of the variable in this `return` parameter. If you pass a null value, we will create a new variable automatically."
+                       "description": "If you want this action to assign the return value to a variable, pass the name of the variable in this `return` parameter. If you pass a null value, we will create a new variable automatically.\nThis is OPTIONAL. Only use it if it makes sense."
                    },
                    "start": {
                        "anyOf": [
@@ -416,7 +416,7 @@
                                "type": "null"
                            }
                        ],
-                       "description": "If you want this action to assign the return value to a variable, pass the name of the variable in this `return` parameter. If you pass a null value, we will create a new variable automatically."
+                       "description": "If you want this action to assign the return value to a variable, pass the name of the variable in this `return` parameter. If you pass a null value, we will create a new variable automatically.\nThis is OPTIONAL. Only use it if it makes sense."
                    }
                },
                "required": [
@@ -479,7 +479,7 @@
                                "type": "null"
                            }
                        ],
-                       "description": "For each of the values, you can optionally assign it to a variable by passing its name in the list of arguments. If you pass a null value, we will create a new variable automatically. For reference, the available variables are: [test_var0]",
+                       "description": "For each of the values, you can optionally assign it to a variable by passing its name in the list of arguments. If you pass a null value, we will create a new variable automatically. For reference, the available variables are: [test_var0]\nThis is OPTIONAL. Only use it if it makes sense.",
                        "title": "Return"
                    },
                    "x": {
@@ -508,7 +508,7 @@
    {
        "function": {
            "description": "Terminate the program.",
-           "name": "terminate_",
+           "name": "terminate",
            "parameters": {
                "$defs": {
                    "output_str_0_possible_variables": {

@@ -25,7 +25,12 @@ from conatus.actions.preloaded.html_helpers import HTML
 from conatus.agents import Agent
 from conatus.agents.default import StrictlyTypedAgent
 from conatus.models.open_ai import OpenAIModel
-from conatus.runtime.variable import LLMReprProvider, RuntimeVariable, llm_repr
+from conatus.runtime.variable import (
+    LLMImageReprProvider,
+    LLMReprProvider,
+    RuntimeVariable,
+    llm_repr,
+)
 from conatus.utils.errors import (
     AIModelAPIKeyMissingError,
     EmptyActionListError,
@@ -322,10 +327,21 @@ class CustomVar(LLMReprProvider):
         return self.value + " (custom repr)"
 
 
+@final
+class CustomImageVar(LLMImageReprProvider):
+    def __init__(self, value: str) -> None:
+        self.value = value
+
+    @override
+    def llm_image_repr(self) -> tuple[str, str]:
+        return (self.value, "image_repr")
+
+
 def test_llm_repr_len_propagate_and_custom_repr(html_document: HTML) -> None:
     """Test max_var_repr_len propagates and LLMReprProvider."""
     big_a = "a" * 1000
     big_b = CustomVar("b" * 20)
+    big_c = CustomImageVar("c" * 20)
     agent = StrictlyTypedAgent(
         task="Get all the links from the page",
         actions=[html_find_all, get_attributes_from_list],
@@ -333,6 +349,7 @@ def test_llm_repr_len_propagate_and_custom_repr(html_document: HTML) -> None:
             "html_doc": html_document,
             "example_str": big_a,
             "custom_var": big_b,
+            "custom_image_var": big_c,
         },
         max_var_repr_len=10,
     )
@@ -365,12 +382,31 @@ def test_llm_repr_len_propagate_and_custom_repr(html_document: HTML) -> None:
                     max_var_repr_len=10,
                 ),
             ),
+            (
+                "custom_image_var",
+                RuntimeVariable(
+                    "custom_image_var",
+                    big_c,
+                    imported=True,
+                    max_var_repr_len=10,
+                ),
+            ),
         ]
     )
     expected_repr_example_str = (
-        repr(big_a)[:10] + "... " + "(truncated after 10 characters)"
+        (repr(big_a)[:10] + "... " + "(truncated after 10 characters)"),
+        None,
     )
-    expected_repr_custom_var = big_b.llm_repr()
+    expected_repr_custom_var = (
+        big_b.llm_repr()[:10] + "... " + "(truncated after 10 characters)",
+        None,
+    )
+    expected_repr_custom_image_var = (
+        big_c.llm_image_repr()[0][:10]
+        + "... "
+        + "(truncated after 10 characters)",
+        big_c.llm_image_repr()[1],
+    )
     _ = agent._initialize_run()
     assert agent.variables == expected_variables
     assert llm_repr(big_a, max_var_repr_len=10) == expected_repr_example_str
@@ -378,6 +414,10 @@ def test_llm_repr_len_propagate_and_custom_repr(html_document: HTML) -> None:
         agent.variables["example_str"].value_repr == expected_repr_example_str
     )
     assert agent.variables["custom_var"].value_repr == expected_repr_custom_var
+    assert (
+        agent.variables["custom_image_var"].value_repr
+        == expected_repr_custom_image_var
+    )
 
 
 def test_detect_user_provided_vars_with_n(html_document: HTML) -> None:
@@ -451,7 +491,7 @@ def test_remove_var_from_compat_matrix(html_document: HTML) -> None:
         "html_find_all$id": set(),
         "html_find_all$tag": set(),
         "html_find_all$treat_as_regex": set(),
-        "terminate_$result": {"html_doc"},
+        "terminate$result": {"html_doc"},
     }
     assert (
         agent.last_run.runtime.compatible_variables_matrix
@@ -616,13 +656,13 @@ def test_agent_custom_model_name() -> None:
         task="Get all the links from the page",
         actions=[add_two_numbers_and_two_as_well],
         starting_variables=None,
-        model="gpt-3.5-turbo",
+        model="gpt-4o",
     )
     _ = agent._initialize_run()
     assert agent.variables == OrderedDict()
     default_model = agent.run_config.preferred_model
     assert default_model is not None
-    assert default_model == "gpt-3.5-turbo"
+    assert default_model == "gpt-4o"
 
 
 def test_agent_custom_model() -> None:

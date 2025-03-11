@@ -114,7 +114,9 @@ def test_agent_add_result(simplest_agent: Agent) -> None:
     assert agent.state.variables["int_0"].name == "int_0"
     assert agent.state.variables["int_0"].type_hint is int
     assert agent.state.variables["int_0"].imported is False
-    assert agent.state.variables["int_0"].value_repr_history == [(0, "10")]
+    assert agent.state.variables["int_0"].value_repr_history == [
+        (0, ("10", None))
+    ]
     second_value = 1000
     _ = agent.state.add_result(second_value)
     assert agent.state.variables.keys() == {"int_0", "int_1"}
@@ -122,7 +124,9 @@ def test_agent_add_result(simplest_agent: Agent) -> None:
     assert agent.state.variables["int_1"].name == "int_1"
     assert agent.state.variables["int_1"].type_hint is int
     assert agent.state.variables["int_1"].imported is False
-    assert agent.state.variables["int_1"].value_repr_history == [(0, "1000")]
+    assert agent.state.variables["int_1"].value_repr_history == [
+        (0, ("1000", None))
+    ]
 
 
 def test_agent_add_json_instruction(simplest_agent: Agent) -> None:
@@ -597,9 +601,11 @@ def test_runtime_wrong_var_or_ref_in_json_instruction() -> None:
     )
     assert runtime.state.variables == OrderedDict([bool_var, str_var])
     assert runtime.state.variables["str_0"].value_repr_history == [
-        (1, "'<<var:df>>'")
+        (1, ("'<<var:df>>'", None))
     ]
-    assert runtime.state.variables["bool_0"].value_repr_history == [(1, "True")]
+    assert runtime.state.variables["bool_0"].value_repr_history == [
+        (1, ("True", None))
+    ]
 
 
 @action
@@ -724,7 +730,7 @@ def test_runtime_execute_python_code_defining_updating_variable() -> None:
     var = RuntimeVariable("new_var", 10, imported=False, initial_step=0)
     assert success
     assert runtime.state.variables == OrderedDict({var.name: var})
-    assert var.value_repr_history == [(0, "10")]
+    assert var.value_repr_history == [(0, ("10", None))]
 
     runtime.state.step_count += 1
     success = runtime.run_code_instruction("new_var = 20")
@@ -732,12 +738,11 @@ def test_runtime_execute_python_code_defining_updating_variable() -> None:
     success = var.update(20, step=runtime.state.step_count)
     assert success
     assert runtime.state.variables == OrderedDict({var.name: var})
-    assert var.value_repr_history == [(0, "10"), (1, "20")]
+    assert var.value_repr_history == [(0, ("10", None)), (1, ("20", None))]
 
 
 def test_runtime_run() -> None:
     runtime = Runtime(actions=[echo, assert_false], config=TaskConfig())
-    runtime.state.step_count += 1
     success = runtime.run(
         code_snippets=["new_var = str(10)"],
         tool_calls=[
@@ -793,7 +798,6 @@ def test_runtime_run_with_bad_code_snippet() -> None:
 
 def test_runtime_run_with_good_instructions() -> None:
     runtime = Runtime(actions=[echo, assert_false], config=TaskConfig())
-    runtime.state.step_count += 1
     success = runtime.run(
         code_snippets=["new_var = str(10)"],
         tool_calls=[
@@ -804,6 +808,8 @@ def test_runtime_run_with_good_instructions() -> None:
         ],
     )
     assert success
+    # We need to increment the step count because we call the
+    # run_json_instruction method directly
     runtime.state.step_count += 1
     success = runtime.run_json_instruction(
         "echo",
@@ -831,12 +837,12 @@ def test_runtime_run_with_good_instructions() -> None:
             (
                 "bool_1",
                 RuntimeVariable(
-                    "bool_1", value=True, imported=False, initial_step=3
+                    "bool_1", value=True, imported=False, initial_step=2
                 ),
             ),
             (
                 "str_1",
-                RuntimeVariable("str_1", "10", imported=False, initial_step=3),
+                RuntimeVariable("str_1", "10", imported=False, initial_step=2),
             ),
         ]
     )

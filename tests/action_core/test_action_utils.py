@@ -661,3 +661,76 @@ None"""
 
 def test_docstring_no_returns() -> None:
     assert no_returns.get_docstring(include_name=False) == no_returns_docstring
+
+
+@action
+def multiple_returns_with_desc() -> tuple[int, str]:
+    """Multiple returns.
+
+    Returns:
+        (int): The integer 1.
+        (str): The string "hello".
+    """
+    return 1, "hello"
+
+
+multiple_returns_with_desc_docstring = """Description
+-----------
+Multiple returns.
+
+Returns
+-------
+0 : int
+    The integer 1.
+1 : str
+    The string "hello"."""
+
+
+@action
+def multiple_returns_no_desc() -> tuple[int, str]:
+    return 1, "hello"
+
+
+multiple_returns_no_desc_docstring = """Returns
+-------
+0 : int
+1 : str"""
+
+
+def test_docstring_multiple_returns() -> None:
+    assert (
+        multiple_returns_with_desc.get_docstring(include_name=False)
+        == multiple_returns_with_desc_docstring
+    )
+
+
+def test_docstring_multiple_returns_no_desc() -> None:
+    assert (
+        multiple_returns_no_desc.get_docstring(include_name=False)
+        == multiple_returns_no_desc_docstring
+    )
+
+
+@action
+def default_values(a: int = 1, b: str = "hello") -> None:
+    _ = a, b
+
+
+default_values_docstring = """Parameters
+----------
+a : int
+    Default: 1
+
+b : str
+    Default: 'hello'
+
+Returns
+-------
+None"""
+
+
+def test_default_values() -> None:
+    assert (
+        default_values.get_docstring(include_name=False)
+        == default_values_docstring
+    )

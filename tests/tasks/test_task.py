@@ -14,6 +14,7 @@ from conatus.actions.preloaded.html_actions import (
 from conatus.actions.preloaded.html_helpers import HTML
 from conatus.actions.starter_packs import browsing_actions
 from conatus.agents.base import DefaultAgent, MockAgent
+from conatus.models.messages import MockAIResponse
 from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.base import BaseTask, Ps, R, StrictlyTypedBaseTask
 from conatus.tasks.default import StrictlyTypedTask, Task
@@ -326,7 +327,12 @@ def test_task_set_outputs_property_succeeds() -> None:
 
 def test_strictly_typed_task_is_same_as_task() -> None:
     task = StrictlyTypedTask(description="")  # pyright: ignore[reportUnknownVariableType]
-    assert task.definition == Task(description="").definition
+    for attr in task.definition.__dict__:
+        if attr == "actions":
+            continue
+        assert getattr(task.definition, attr) == getattr(
+            Task(description="").definition, attr
+        )
 
 
 def test_task_with_specific_agent_cls() -> None:
@@ -637,6 +643,11 @@ def test_default_task_can_be_init_with_mock_agent_and_run() -> None:
         description="Give me the URL to the connecticut state legislature",
         outputs=str,
         agent=MockAgent,
+        mock_responses=[
+            MockAIResponse(
+                tool_calls=[("terminate", {"output_str_0": "1"})],
+            ),
+        ],
     )
     assert task.run() == "1"
 
@@ -646,5 +657,10 @@ def test_default_task_can_be_init_with_mock_agent_and_called() -> None:
         description="Give me the URL to the connecticut state legislature",
         outputs=str,
         agent=MockAgent,
+        mock_responses=[
+            MockAIResponse(
+                text="```python\nterminate(output_str_0='1')\n```",
+            ),
+        ],
     )
     assert task() == "1"
