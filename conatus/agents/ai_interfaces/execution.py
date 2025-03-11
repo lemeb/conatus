@@ -90,8 +90,10 @@ class ExecutionAIInterface(BaseAIInterface):
         for a in available_actions:
             a._pydantic_models.json_schema = (  # pyright: ignore[reportPrivateUsage] # noqa: SLF001
                 generate_pydantic_json_schema_model(
-                    a._function_info,  # pyright: ignore[reportPrivateUsage] # noqa: SLF001
-                    compatible_variables=formatted_compatibility_matrix[a.name],
+                    a.function_info,
+                    compatible_variables=formatted_compatibility_matrix.get(
+                        a.name, {}
+                    ),
                     all_variables=list(self.runtime.variables.keys()),
                 )
             )
