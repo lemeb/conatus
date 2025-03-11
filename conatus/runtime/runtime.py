@@ -892,7 +892,7 @@ class Runtime:
         code_snippets: Collection[str] = (),
         tool_calls: Collection[tuple[str, dict[str, JSONType]]] = (),
         *,
-        do_not_increment_step_count: bool = False,
+        increment_step_count: bool = True,
     ) -> bool:
         """Process the code snippets and the tool calls.
 
@@ -951,15 +951,15 @@ class Runtime:
         Args:
             code_snippets: The code snippets to execute.
             tool_calls: The tool calls to execute.
-            do_not_increment_step_count: Whether to not increment the step
-                count. This is useful when we want to execute a tool call that
-                will be given as an instruction to the LLM.
+            increment_step_count: Whether to increment the step count. This is
+                useful when we want to execute a tool call that will be given
+                as an instruction to the LLM.
 
         Returns:
             Whether the code snippets and the tool calls executed
                 successfully.
         """
-        self.state.step_count += 1 if not do_not_increment_step_count else 0
+        self.state.step_count += 1 if increment_step_count else 0
         for snippet in code_snippets:
             success = self.run_code_instruction(snippet)
             if not success:
