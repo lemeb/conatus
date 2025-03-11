@@ -116,13 +116,27 @@ class RuntimeJSONInstruction(RuntimeInstruction):
     def argument_to_str(argument: JSONType | RuntimeVariable) -> str:
         """Convert an argument to a string.
 
+        This is necessary to print instructions as if it was Python code.
+
         If the argument is a [`RuntimeVariable`
         ][conatus.runtime.variable.RuntimeVariable], we return the name of the
         variable.
 
-        If the argument is a string, we return the string itself.
+        If the argument is a string, we return the string itself, in quotes.
 
         Otherwise, we return the string representation of the argument.
+
+        # Example
+
+        ```python
+        from conatus.runtime.state import RuntimeJSONInstruction
+        from conatus.runtime.variable import RuntimeVariable
+
+        variable = RuntimeVariable(name="variable", value="value")
+        assert RuntimeJSONInstruction.argument_to_str(variable) == "variable"
+        assert RuntimeJSONInstruction.argument_to_str("string") == "'string'"
+        assert RuntimeJSONInstruction.argument_to_str(1) == "1"
+        ```
 
         Returns:
             str: The string representation of the argument.
