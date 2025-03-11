@@ -13,7 +13,7 @@ class ModelPrice(TypedDict):
     """Price for every million completion tokens."""
 
 
-prices_dict: dict[str, ModelPrice] = {
+_prices_dict: dict[str, ModelPrice] = {
     "gpt-4o": {
         "prompt_1m": 2.5,
         "completion_1m": 10,
@@ -47,3 +47,6 @@ prices_dict: dict[str, ModelPrice] = {
         "completion_1m": 4.40,
     },
 }
+
+prices_dict: dict[str, ModelPrice] = _prices_dict
+"""Dictionary of model prices."""
