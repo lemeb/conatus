@@ -580,6 +580,21 @@ class AssistantAIMessage:
             f"{'\n\n'.join(part.to_markdown() for part in self.content)}"
         )
 
+    @classmethod
+    def from_text(cls, text: str) -> Self:
+        """Create an assistant message from a text.
+
+        Args:
+            text: The text to create the assistant message from.
+
+        Returns:
+            The assistant message.
+        """
+        return cls(
+            content=[AssistantAIMessageContentTextPart(text=text)],
+            refusal=None,
+        )
+
 
 @dataclass
 class IncompleteAssistantAIMessage(Addable):
