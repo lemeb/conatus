@@ -183,7 +183,7 @@ class OpenAIModelConfig(ModelConfig):
             kwargs_to_pass["max_completion_tokens"] = kwargs_to_pass[
                 "max_tokens"
             ]
-            _ = kwargs_to_pass.pop("max_tokens")
+            kwargs_to_pass["max_tokens"] = NOT_GIVEN
         return kwargs_to_pass
 
 
