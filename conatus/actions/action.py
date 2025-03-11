@@ -1028,6 +1028,7 @@ class Action(
             "_action_function",
             "_function_info",
             "_pydantic_models",
+            "runtime_state",
         ]
         if self._intercept_setattr and name not in skip_intercept_for:
             if not is_json_serializable_value(value) and isinstance(
@@ -1292,7 +1293,7 @@ class Action(
                 # Default value
                 dv = param_info.default_value
                 if dv is not None and dv is not Ellipsis:
-                    lines.append(f"    Default: {dv}")
+                    lines.append(f"    Default: {dv!r}")
                 lines.append("")
 
         # Returns section
