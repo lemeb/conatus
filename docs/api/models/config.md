@@ -24,3 +24,9 @@ module.
 ::: conatus.models.names.ProviderName
 ::: conatus.models.names.get_model_from_name
 ::: conatus.models.names.get_model_from_provider
+
+
+## Retrieve model prices
+
+::: conatus.models.prices.ModelPrice
+::: conatus.models.prices.prices_dict
