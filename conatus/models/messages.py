@@ -56,7 +56,7 @@ class DeveloperAIMessage:
     role: Literal["developer"] = "developer"
     """The role of the developer message. Always `"developer"`."""
 
-    def to_text(self) -> str:
+    def to_markdown(self) -> str:
         """Get the text of the developer message."""
         return f"## Developer message\n\n{self.content}"
 
@@ -83,7 +83,7 @@ class SystemAIMessage:
     role: Literal["system"] = "system"
     """The role of the system message. Always `"system"`."""
 
-    def to_text(self) -> str:
+    def to_markdown(self) -> str:
         """Get the text of the system message."""
         return f"## System message\n\n{self.content}"
 
@@ -103,7 +103,7 @@ class UserAIMessageContentTextPart:
     type: Literal["text"] = "text"
     """The type of the user message content part. Always `"text"`."""
 
-    def to_text(self) -> str:
+    def to_markdown(self) -> str:
         """Get the text of the user message content part."""
         return f"### User message content part\n\n{self.text}"
 
@@ -141,7 +141,7 @@ class UserAIMessageContentImagePart:
     type: Literal["image"] = "image"
     """The type of the user message content part. Always `"image"`."""
 
-    def to_text(self) -> str:
+    def to_markdown(self) -> str:
         """Get the text of the user message content part."""
         return (
             "### User message image content part\n\n"
@@ -181,10 +181,10 @@ class UserAIMessage:
             return self.content
         return "\n".join(part.all_text for part in self.content)
 
-    def to_text(self) -> str:
+    def to_markdown(self) -> str:
         """Get the text of the user message."""
         return "## User message\n\n" + (
-            f"{'\n\n'.join(part.to_text() for part in self.content)}"
+            f"{'\n\n'.join(part.to_markdown() for part in self.content)}"
             if not isinstance(self.content, str)
             else self.content
         )
@@ -376,7 +376,7 @@ class AssistantAIMessageContentTextPart:
     type: Literal["text"] = "text"
     """The type of the assistant message content part. Always `"text"`."""
 
-    def to_text(self) -> str:
+    def to_markdown(self) -> str:
         """Get the text of the assistant message content part."""
         return f"### Text\n\n{self.text}"
 
@@ -421,7 +421,7 @@ class AssistantAIMessageContentToolCallPart:
     type: Literal["tool_call"] = "tool_call"
     """The type of the assistant message content part. Always `"tool_call"`."""
 
-    def to_text(self) -> str:
+    def to_markdown(self) -> str:
         """Get the text of the tool call."""
         return (
             "### Tool call\n\n"
@@ -472,7 +472,7 @@ class AssistantAIMessageContentRefusalPart:
     type: Literal["refusal"] = "refusal"
     """The type of the assistant message content part. Always `"refusal"`."""
 
-    def to_text(self) -> str:
+    def to_markdown(self) -> str:
         """Get the text of the refusal."""
         return f"### Refusal\n\n{self.refusal}"
 
@@ -573,11 +573,11 @@ class AssistantAIMessage:
             part.all_text for part in self.content if part.all_text is not None
         )
 
-    def to_text(self) -> str:
+    def to_markdown(self) -> str:
         """Get the text of the assistant message."""
         return (
             "## Assistant message\n\n"
-            f"{'\n\n'.join(part.to_text() for part in self.content)}"
+            f"{'\n\n'.join(part.to_markdown() for part in self.content)}"
         )
 
 
@@ -725,7 +725,7 @@ class ToolResponseAIMessage:
     role: Literal["tool"] = "tool"
     """The role of the tool message. Always `"tool"`."""
 
-    def to_text(self) -> str:
+    def to_markdown(self) -> str:
         """Get the text of the tool response message.
 
         Returns:
@@ -1106,11 +1106,11 @@ class AIPrompt:
             if message.all_text is not None
         )
 
-    def to_text(self) -> str:
+    def to_markdown(self) -> str:
         """Get the text of the AI prompt."""
         return (
             "# AI prompt\n\n"
-            f"{'\n\n'.join(message.to_text() for message in self.messages)}"
+            f"{'\n\n'.join(message.to_markdown() for message in self.messages)}"
         )
 
 
@@ -1271,7 +1271,7 @@ class AIResponse:
         """
         return self.usage.cost if self.usage else -1
 
-    def to_text(self) -> str:
+    def to_markdown(self) -> str:
         """Get the text of the AI response.
 
         Returns:
@@ -1279,10 +1279,12 @@ class AIResponse:
         """
         return (
             "# Messages sent\n\n"
-            + "\n\n".join(message.to_text() for message in self.messages_sent)
+            + "\n\n".join(
+                message.to_markdown() for message in self.messages_sent
+            )
             + "\n\n"
             + "# Message received\n\n"
-            + self.message_received.to_text()
+            + self.message_received.to_markdown()
         )
 
 

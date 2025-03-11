@@ -835,7 +835,7 @@ class DefaultAgent(BBaseAgent):
         )
         instructions_ai_response = planning_ai_interface.run()
         run_writer.write(
-            data=instructions_ai_response.to_text(),
+            data=instructions_ai_response.to_markdown(),
             file_name="planning_ai_interaction.txt",
             output_type=OutputType.LOG,
         )
@@ -856,7 +856,7 @@ class DefaultAgent(BBaseAgent):
             )
             execution_ai_response = execution_ai_interface.run()
             run_writer.write(
-                data=execution_ai_response.to_text(),
+                data=execution_ai_response.to_markdown(),
                 file_name=f"execution_ai_interaction_{i}.txt",
                 output_type=OutputType.LOG,
             )

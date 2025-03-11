@@ -46,10 +46,10 @@ from conatus.utils.errors import AIModelAPIKeyMissingError
 from tests.fixtures.mock_messages.common import (
     ai_prompt_xxl,
     ai_prompt_xxl_all_text,
-    ai_prompt_xxl_to_text,
+    ai_prompt_xxl_to_markdown,
     ai_response_xxl,
     ai_response_xxl_all_text,
-    ai_response_xxl_to_text,
+    ai_response_xxl_to_markdown,
 )
 from tests.fixtures.mock_messages.open_ai import (
     converted_openai_prompt_with_image,
@@ -1026,16 +1026,16 @@ def test_copy_with_config() -> None:
     assert model.client == model_with_same_client.client
 
 
-def test_ai_prompt_to_text() -> None:
-    assert ai_prompt_xxl.to_text() == ai_prompt_xxl_to_text
+def test_ai_prompt_to_markdown() -> None:
+    assert ai_prompt_xxl.to_markdown() == ai_prompt_xxl_to_markdown
 
 
 def test_ai_prompt_all_text() -> None:
     assert ai_prompt_xxl.all_text == ai_prompt_xxl_all_text
 
 
-def test_ai_response_to_text() -> None:
-    assert ai_response_xxl.to_text() == ai_response_xxl_to_text
+def test_ai_response_to_markdown() -> None:
+    assert ai_response_xxl.to_markdown() == ai_response_xxl_to_markdown
 
 
 def test_ai_response_all_text() -> None:
