@@ -434,6 +434,7 @@ def test_openai_swaps_tokens_when_o_model() -> None:
     assert model.config.model_name == "o1-mini"
     assert model.config.to_kwargs() == {
         "max_completion_tokens": 100,
+        "max_tokens": NOT_GIVEN,
     }
 
 
