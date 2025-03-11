@@ -3,22 +3,24 @@
 Conatus is designed to be extensible, and one way to extend it is to create a
 custom [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface].
 
-AI interfaces are the classes that handle the interaction between the agent
-and the LLM. Another way to think of them is as a way to add a step to your
-agent. In essence, they are a glorified prompt constructor.
+AI interfaces are the classes that handle the interaction between the agent and
+the LLM. Another way to think of them is as a way to add a step to your agent.
+In essence, they are a glorified prompt constructor.
 
 Pre-loaded AI interfaces include:
 
-* [`PlanningAIInterface`][conatus.agents.ai_interfaces.planning.PlanningAIInterface], which is used to plan the task.
-* [`ExecutionAIInterface`][conatus.agents.ai_interfaces.execution.ExecutionAIInterface], which is used to execute the task.
+- [`PlanningAIInterface`][conatus.agents.ai_interfaces.planning.PlanningAIInterface],
+  which is used to plan the task.
+- [`ExecutionAIInterface`][conatus.agents.ai_interfaces.execution.ExecutionAIInterface],
+  which is used to execute the task.
 
 But you can also create your own AI interfaces. This is useful if you want to
 add a step to your agent that takes in the previous steps and the final answer,
 and decides whether the answer is correct or not.
 
-In this how-to, we'll see how to implement a reflection step in the agent
-that takes in the previous steps and the current state, and decides whether the
-agent should adjust.
+In this how-to, we'll see how to implement a reflection step in the agent that
+takes in the previous steps and the current state, and decides whether the agent
+should adjust.
 
 ## The [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface] class 👍
 
@@ -26,9 +28,10 @@ The [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface] class
 is the abstract base class for all AI interfaces. It defines two methods that
 you need to implement:
 
-* [`run`][conatus.agents.ai_interfaces.base.BaseAIInterface.run]: This method takes
-  no arguments, and returns an [`AIResponse`][conatus.models.messages.AIResponse].
-* [`arun`][conatus.agents.ai_interfaces.base.BaseAIInterface.arun]: This method
+- [`run`][conatus.agents.ai_interfaces.base.BaseAIInterface.run]: This method
+  takes no arguments, and returns an
+  [`AIResponse`][conatus.models.messages.AIResponse].
+- [`arun`][conatus.agents.ai_interfaces.base.BaseAIInterface.arun]: This method
   takes no arguments, and returns an asynchronous [`AIResponse`
   ][conatus.models.messages.AIResponse].
 
@@ -40,21 +43,30 @@ First, the two aforementioned methods heavily rely on the data passed to the
 constructor of the AI interface. This constructor helps expose the following
 attributes:
 
-* [`task_definition`][conatus.agents.ai_interfaces.base.BaseAIInterface.task_definition]: The definition of the task, which is a [`TaskDefinition`][conatus.tasks.definition.TaskDefinition] object.
-* [`task_config`][conatus.agents.ai_interfaces.base.BaseAIInterface.task_config]: The configuration of the task, which is a [`TaskConfig`][conatus.tasks.config.TaskConfig] object.
-* [`model`][conatus.agents.ai_interfaces.base.BaseAIInterface.model]: The model to use for the AI interface, which is a [`BaseAIModel`][conatus.models.base.BaseAIModel] object.
-* [`runtime`][conatus.agents.ai_interfaces.base.BaseAIInterface.runtime]: The runtime of the agent, which is a [`Runtime`][conatus.runtime.runtime.Runtime] object.
+- [`task_definition`][conatus.agents.ai_interfaces.base.BaseAIInterface.task_definition]:
+  The definition of the task, which is a
+  [`TaskDefinition`][conatus.tasks.definition.TaskDefinition] object.
+- [`task_config`][conatus.agents.ai_interfaces.base.BaseAIInterface.task_config]:
+  The configuration of the task, which is a
+  [`TaskConfig`][conatus.tasks.config.TaskConfig] object.
+- [`model`][conatus.agents.ai_interfaces.base.BaseAIInterface.model]: The model
+  to use for the AI interface, which is a
+  [`BaseAIModel`][conatus.models.base.BaseAIModel] object.
+- [`runtime`][conatus.agents.ai_interfaces.base.BaseAIInterface.runtime]: The
+  runtime of the agent, which is a [`Runtime`][conatus.runtime.runtime.Runtime]
+  object.
 
 Together, these attributes allow the AI interface to access the necessary data
 to make the prompt and process the response.
 
 ### The `make_prompt` and `process_ai_response` methods 👍
 
-Second, even though [`run`][conatus.agents.ai_interfaces.base.BaseAIInterface.run] and
+Second, even though
+[`run`][conatus.agents.ai_interfaces.base.BaseAIInterface.run] and
 [`arun`][conatus.agents.ai_interfaces.base.BaseAIInterface.arun] are abstract
-methods, they have a "canonical" implementation that you can use as a
-template to create your own AI interface. This canonical implementation is
-defined as follows:
+methods, they have a "canonical" implementation that you can use as a template
+to create your own AI interface. This canonical implementation is defined as
+follows:
 
 ```python hl_lines="9-19"
 # This code CANNOT be run as is, since it relies on the `make_prompt` and
@@ -81,9 +93,9 @@ class MyAIInterface(BaseAIInterface):
 As you can see, the [`make_prompt`
 ][conatus.agents.ai_interfaces.base.BaseAIInterface.make_prompt] and the
 [`process_ai_response`
-][conatus.agents.ai_interfaces.base.BaseAIInterface.process_ai_response]
-methods are used to make the prompt and process the response, respectively.
-These are not technically abstract methods, but they will raise a
+][conatus.agents.ai_interfaces.base.BaseAIInterface.process_ai_response] methods
+are used to make the prompt and process the response, respectively. These are
+not technically abstract methods, but they will raise a
 [`NotImplementedError`][NotImplementedError] if you don't override them.
 
 ## Preparing the prompt 👍
@@ -112,9 +124,9 @@ done in practice.
 Let's say that you want to add a reflection step to your agent that does the
 following:
 
-* Takes in the previous steps and the current state.
-* Decides whether the agent should continue or not.
-* Adds instructions to the agent on how to adjust its behavior.
+- Takes in the previous steps and the current state.
+- Decides whether the agent should continue or not.
+- Adds instructions to the agent on how to adjust its behavior.
 
 Let's say that we want to communicate this to the LLM. We could have a system
 message that says something like:
@@ -149,8 +161,9 @@ Next, we need to prepare the user prompt. This will take the previous steps and
 the current state, and format them in a way that is easy for the LLM to
 understand.
 
-Thankfully, the [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface]
-class has several methods that help with this.
+Thankfully, the
+[`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface] class has
+several methods that help with this.
 
 For instance, the [`get_steps_so_far_xml`
 ][conatus.agents.ai_interfaces.base.BaseAIInterface.get_steps_so_far_xml] method
@@ -219,16 +232,15 @@ class ReflectionAIInterface(BaseAIInterface):
 As you can see, the [`process_ai_response`
 ][conatus.agents.ai_interfaces.base.BaseAIInterface.process_ai_response] checks
 that the response is a valid JSON object. If it is not, it creates a default
-response with the agent continuing to run. In any case, this guarantees that
-the response is in the correct format. Classes that leverage this new AI
-interface can thus assume that the response is in the correct format.
+response with the agent continuing to run. In any case, this guarantees that the
+response is in the correct format. Classes that leverage this new AI interface
+can thus assume that the response is in the correct format.
 
 ## Putting it all together 👍
 
 Now, we can put it all together to create a new AI interface that takes in the
 previous steps and the current state, and decides whether the agent should
 continue or not.
-
 
 ```python
 import json

@@ -75,6 +75,7 @@ starting variables—singletons, lists, or dictionaries—and automatically
 normalizes them.
 
 === "Initializing with a dictionary"
+
     ```python
     from conatus.runtime.runtime import Runtime
 
@@ -89,6 +90,7 @@ normalizes them.
     ```
 
 === "Initializing with a list"
+
     ```python
     from conatus.runtime.runtime import Runtime
 
@@ -291,8 +293,8 @@ print(runtime.state.code(include_failed=True)) # (4)!
 
 This example shows how to check that the [`Runtime`
 ][conatus.runtime.runtime.Runtime] is terminated. This is useful for
-[`BaseAgent`][conatus.agents.base.BaseAgent]s that need to know when to stop
-the execution loop.
+[`BaseAgent`][conatus.agents.base.BaseAgent]s that need to know when to stop the
+execution loop.
 
 ```python
 from conatus.actions.preloaded.standard_actions import terminate
