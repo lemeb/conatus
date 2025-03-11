@@ -3,8 +3,11 @@
 import sys
 from pathlib import Path
 
-from conatus.agents.ai_interfaces.base import BaseAIInterface
+from conatus.agents.ai_interfaces.base import (
+    BaseAIInterface,
+)
 from conatus.models.messages import AIPrompt, AIResponse
+from conatus.utils.run_async import run_async
 
 if sys.version_info >= (3, 12):
     from typing import override
@@ -48,25 +51,11 @@ class PlanningAIInterface(BaseAIInterface):
         task_definition = self.get_task_definition_xml()
         variables = self.get_all_variables_xml()
         user_prompt = (
-            f"{task_definition}\n\n"
-            f"{variables}\n\n"
-            f"{action_docstrings}\n\n"
+            f"{task_definition}\n\n{variables}\n\n{action_docstrings}\n\n"
         )
         return AIPrompt(
             user_prompt=user_prompt, developer_prompt=developer_prompt
         )
-
-    @override
-    def process_ai_response(self, raw_response: AIResponse) -> AIResponse:
-        """Process the AI response.
-
-        Args:
-            raw_response: The raw response from the AI interface.
-
-        Returns:
-            The processed AI response.
-        """
-        return raw_response
 
     @override
     def run(self) -> AIResponse:
@@ -78,15 +67,7 @@ class PlanningAIInterface(BaseAIInterface):
         Returns:
             The response from the AI interface.
         """
-        # The following is an example implementation, but will not work
-        # because the `run` method is abstract.
-        prompt = self.make_prompt()
-        raw_response = (
-            self.model.call_stream(prompt)
-            if self.task_config.stream
-            else self.model.call(prompt)
-        )
-        return self.process_ai_response(raw_response)
+        return run_async(self.arun())
 
     @override
     async def arun(self) -> AIResponse:
@@ -98,12 +79,9 @@ class PlanningAIInterface(BaseAIInterface):
         Returns:
             The response from the AI interface.
         """
-        # The following is an example implementation, but will not work
-        # because the `arun` method is abstract.
         prompt = self.make_prompt()
-        raw_response = (
+        return (
             await self.model.acall_stream(prompt)
             if self.task_config.stream
             else await self.model.acall(prompt)
         )
-        return self.process_ai_response(raw_response)

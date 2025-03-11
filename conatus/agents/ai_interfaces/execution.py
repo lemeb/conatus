@@ -13,6 +13,7 @@ from conatus.models.messages import AIPrompt, AIResponse, AIToolSpecification
 from conatus.runtime.runtime import Runtime
 from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.tasks.definition import TaskDefinition
+from conatus.utils.run_async import run_async
 
 if sys.version_info >= (3, 12):
     from typing import override
@@ -147,18 +148,6 @@ class ExecutionAIInterface(BaseAIInterface):
         )
 
     @override
-    def process_ai_response(self, raw_response: AIResponse) -> AIResponse:
-        """Process the AI response.
-
-        Args:
-            raw_response: The raw response from the AI interface.
-
-        Returns:
-            The processed response from the AI interface.
-        """
-        return raw_response
-
-    @override
     def run(self) -> AIResponse:
         """Run the AI interface.
 
@@ -168,15 +157,7 @@ class ExecutionAIInterface(BaseAIInterface):
         Returns:
             The response from the AI interface.
         """
-        # The following is an example implementation, but will not work
-        # because the `run` method is abstract.
-        prompt = self.make_prompt()
-        raw_response = (
-            self.model.call_stream(prompt)
-            if self.task_config.stream
-            else self.model.call(prompt)
-        )
-        return self.process_ai_response(raw_response)
+        return run_async(self.arun())
 
     @override
     async def arun(self) -> AIResponse:
@@ -188,12 +169,9 @@ class ExecutionAIInterface(BaseAIInterface):
         Returns:
             The response from the AI interface.
         """
-        # The following is an example implementation, but will not work
-        # because the `arun` method is abstract.
         prompt = self.make_prompt()
-        raw_response = (
+        return (
             await self.model.acall_stream(prompt)
             if self.task_config.stream
             else await self.model.acall(prompt)
         )
-        return self.process_ai_response(raw_response)
