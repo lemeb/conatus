@@ -56,7 +56,7 @@ methods, they have a "canonical" implementation that you can use as a
 template to create your own AI interface. This canonical implementation is
 defined as follows:
 
-```python
+```python hl_lines="9-19"
 # This code CANNOT be run as is, since it relies on the `make_prompt` and
 # `process_ai_response` methods, which are not implemented.
 from conatus.agents.ai_interfaces.base import BaseAIInterface
@@ -159,7 +159,7 @@ understand.
 
 We could do something like this:
 
-```python hl_lines="19-26"
+```python hl_lines="9-16"
 # This CANNOT be run as is.
 from conatus.agents.ai_interfaces.base import BaseAIInterface
 from conatus.models.messages import AIPrompt
