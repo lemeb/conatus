@@ -311,17 +311,34 @@ class BaseAIInterface(ABC):
     def get_one_variable_repr(variable: RuntimeVariable) -> str:
         """Get the representation of a variable.
 
+        We only return the text representation of the variable.
+
         Args:
             variable: The variable to get the representation of.
 
         Returns:
             The representation of the variable.
         """
-        return (
+        repr_txt = (
             f"* '{variable.name}' of type "
             f"'{process_typehint(variable.type_hint, return_type='str')}'\n"
-            f"repr: {variable.value_repr}"
+            f"repr: {variable.value_repr[0]}"
         )
+        if variable.value_repr[1]:
+            repr_txt += "\n (for image representation, see below.)"
+        return repr_txt
+
+    def get_all_variables_img_repr(self) -> list[str]:
+        """Get all the image representations of the variables in base 64.
+
+        Returns:
+            The list of all the image representations in base 64
+        """
+        return [
+            variable.value_repr[1]
+            for variable in self.runtime.variables.values()
+            if variable.value_repr[1]
+        ]
 
     def get_all_variables_xml(self) -> str:
         """Get the representation of all variables in XML format.
