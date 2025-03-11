@@ -158,7 +158,7 @@ class OpenAIModelConfig(ModelConfig):
     """
 
     @override
-    def to_kwargs(  # pyright: ignore[reportIncompatibleMethodOverride]
+    def to_kwargs(  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride]
         self,
         specification: type[OpenAIModelCallFuncSpec] = OpenAIModelCallFuncSpec,
         not_given_sentinel: object = NOT_GIVEN,
@@ -168,6 +168,9 @@ class OpenAIModelConfig(ModelConfig):
         Args:
             specification: The specification to use.
             not_given_sentinel: The sentinel to use for not given values.
+
+        Returns:
+            The dictionary, according to the OpenAI Model function spec.
         """
         kwargs_to_pass = super().to_kwargs(
             specification=specification,
@@ -180,7 +183,7 @@ class OpenAIModelConfig(ModelConfig):
             kwargs_to_pass["max_completion_tokens"] = kwargs_to_pass[
                 "max_tokens"
             ]
-            kwargs_to_pass["max_tokens"] = NOT_GIVEN
+            _ = kwargs_to_pass.pop("max_tokens")
         return kwargs_to_pass
 
 
