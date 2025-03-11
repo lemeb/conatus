@@ -176,8 +176,6 @@ class AIInterface:
         Returns:
             The scratchpad entries from the response.
         """
-        if response.message_received.all_text is None:
-            return []
         return [
             entry.split("</scratchpad_entry>")[0].strip()
             for entry in response.message_received.all_text.split(
