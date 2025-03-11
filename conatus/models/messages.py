@@ -1,5 +1,6 @@
 """Common interface for AI messages."""
 # pyright: reportImportCycles=false
+# ruff: noqa: DOC201
 
 from __future__ import annotations
 
@@ -55,6 +56,15 @@ class DeveloperAIMessage:
     role: Literal["developer"] = "developer"
     """The role of the developer message. Always `"developer"`."""
 
+    def to_text(self) -> str:
+        """Get the text of the developer message."""
+        return f"## Developer message\n\n{self.content}"
+
+    @property
+    def all_text(self) -> str:
+        """Get the text of the developer message."""
+        return self.content
+
 
 @dataclass
 class SystemAIMessage:
@@ -73,6 +83,15 @@ class SystemAIMessage:
     role: Literal["system"] = "system"
     """The role of the system message. Always `"system"`."""
 
+    def to_text(self) -> str:
+        """Get the text of the system message."""
+        return f"## System message\n\n{self.content}"
+
+    @property
+    def all_text(self) -> str:
+        """Get the text of the system message."""
+        return self.content
+
 
 @dataclass
 class UserAIMessageContentTextPart:
@@ -83,6 +102,15 @@ class UserAIMessageContentTextPart:
 
     type: Literal["text"] = "text"
     """The type of the user message content part. Always `"text"`."""
+
+    def to_text(self) -> str:
+        """Get the text of the user message content part."""
+        return f"### User message content part\n\n{self.text}"
+
+    @property
+    def all_text(self) -> str:
+        """Get the text of the user message content part."""
+        return self.text
 
 
 @dataclass
@@ -113,6 +141,19 @@ class UserAIMessageContentImagePart:
     type: Literal["image"] = "image"
     """The type of the user message content part. Always `"image"`."""
 
+    def to_text(self) -> str:
+        """Get the text of the user message content part."""
+        return (
+            "### User message image content part\n\n"
+            "This image is encoded in base64 or is a URL.\n"
+            f"{self.image_data}"
+        )
+
+    @property
+    def all_text(self) -> str:
+        """Get the text of the user message content part."""
+        return self.image_data
+
 
 UserAIMessageContentPart = (
     UserAIMessageContentTextPart | UserAIMessageContentImagePart
@@ -132,6 +173,21 @@ class UserAIMessage:
 
     role: Literal["user"] = "user"
     """The role of the user message. Always `"user"`."""
+
+    @property
+    def all_text(self) -> str:
+        """Get the text of the user message."""
+        if isinstance(self.content, str):
+            return self.content
+        return "\n".join(part.all_text for part in self.content)
+
+    def to_text(self) -> str:
+        """Get the text of the user message."""
+        return "## User message\n\n" + (
+            f"{'\n\n'.join(part.to_text() for part in self.content)}"
+            if not isinstance(self.content, str)
+            else self.content
+        )
 
 
 def _merge_str_none_args(
@@ -320,6 +376,15 @@ class AssistantAIMessageContentTextPart:
     type: Literal["text"] = "text"
     """The type of the assistant message content part. Always `"text"`."""
 
+    def to_text(self) -> str:
+        """Get the text of the assistant message content part."""
+        return f"### Text\n\n{self.text}"
+
+    @property
+    def all_text(self) -> str:
+        """Get the text of the assistant message content part."""
+        return self.text
+
 
 @dataclass
 class IncompleteAssistantAIMessageContentTextPart(Addable):
@@ -355,6 +420,19 @@ class AssistantAIMessageContentToolCallPart:
 
     type: Literal["tool_call"] = "tool_call"
     """The type of the assistant message content part. Always `"tool_call"`."""
+
+    def to_text(self) -> str:
+        """Get the text of the tool call."""
+        return (
+            "### Tool call\n\n"
+            f"Name: {self.tool_call.name}\n"
+            f"Arguments: {self.tool_call.arguments_as_str}"
+        )
+
+    @property
+    def all_text(self) -> None:
+        """Get the text of the tool call."""
+        return None
 
 
 @dataclass
@@ -393,6 +471,15 @@ class AssistantAIMessageContentRefusalPart:
 
     type: Literal["refusal"] = "refusal"
     """The type of the assistant message content part. Always `"refusal"`."""
+
+    def to_text(self) -> str:
+        """Get the text of the refusal."""
+        return f"### Refusal\n\n{self.refusal}"
+
+    @property
+    def all_text(self) -> str:
+        """Get the text of the refusal."""
+        return self.refusal
 
 
 @dataclass
@@ -480,12 +567,17 @@ class AssistantAIMessage:
         ]
 
     @property
-    def all_text(self) -> str | None:
+    def all_text(self) -> str:
         """Get all the text from the assistant message."""
-        return "".join(
-            part.text
-            for part in self.content
-            if isinstance(part, AssistantAIMessageContentTextPart)
+        return "\n".join(
+            part.all_text for part in self.content if part.all_text is not None
+        )
+
+    def to_text(self) -> str:
+        """Get the text of the assistant message."""
+        return (
+            "## Assistant message\n\n"
+            f"{'\n\n'.join(part.to_text() for part in self.content)}"
         )
 
 
@@ -632,6 +724,19 @@ class ToolResponseAIMessage:
 
     role: Literal["tool"] = "tool"
     """The role of the tool message. Always `"tool"`."""
+
+    def to_text(self) -> str:
+        """Get the text of the tool response message.
+
+        Returns:
+            The text of the tool response message.
+        """
+        return f"## Tool response\n\n```json\n{self.content}\n```"
+
+    @property
+    def all_text(self) -> None:
+        """Get the text of the tool response message."""
+        return None
 
 
 AIMessage = (
@@ -996,9 +1101,16 @@ class AIPrompt:
             The text from the AI prompt.
         """
         return "\n".join(
-            message.content
+            message.all_text
             for message in self.messages
-            if isinstance(message.content, str)
+            if message.all_text is not None
+        )
+
+    def to_text(self) -> str:
+        """Get the text of the AI prompt."""
+        return (
+            "# AI prompt\n\n"
+            f"{'\n\n'.join(message.to_text() for message in self.messages)}"
         )
 
 
@@ -1158,6 +1270,20 @@ class AIResponse:
         we return `-1`.
         """
         return self.usage.cost if self.usage else -1
+
+    def to_text(self) -> str:
+        """Get the text of the AI response.
+
+        Returns:
+            The text of the AI response.
+        """
+        return (
+            "# Messages sent\n\n"
+            + "\n\n".join(message.to_text() for message in self.messages_sent)
+            + "\n\n"
+            + "# Message received\n\n"
+            + self.message_received.to_text()
+        )
 
 
 @dataclass
