@@ -78,9 +78,9 @@ class RuntimeStateStep:
 
         Returns:
             The code of the instructions. If there are no instructions, or if
-            there are no instructions that have been executed, or if
-            `include_failed` is `False` and there are failed instructions,
-            return `None`.
+                there are no instructions that have been executed, or if
+                `include_failed` is `False` and there are failed instructions,
+                return `None`.
         """
         if self.step_number == 0:
             append = (
