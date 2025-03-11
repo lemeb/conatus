@@ -27,11 +27,25 @@ DEVELOPER_MESSAGE = (
 
 
 class ExecutionAIInterface(BaseAIInterface):
-    """AI interface for execution."""
+    """AI interface for execution.
 
+    This is the main AI interface for executing a [`Task`
+    ][conatus.tasks.default.Task]. It allows the AI to respond with either
+    code snippets or tool calls, and adds some preamble to help the AI
+    understand the task.
+
+    For more information, look at the `agents/prompts/execution_dev_message.txt`
+    file, which contains the developer message that is added to the prompt.
+    """
 
     instructions: str | None
-    """The instructions for the AI interface."""
+    """The instructions for the AI interface.
+
+    These instructions are optional, and are used to help the AI understand
+    the [`Task`][conatus.tasks.default.Task]. The [`PlanningAIInterface`
+    ][conatus.agents.ai_interfaces.planning.PlanningAIInterface] was designed
+    with this in mind.
+    """
 
     def __init__(
         self,
@@ -59,15 +73,11 @@ class ExecutionAIInterface(BaseAIInterface):
         )
         self.instructions = instructions
 
-    def get_tool_specifications(
-        self,
-    ) -> list[AIToolSpecification]:
+    def get_tool_specifications(self) -> list[AIToolSpecification]:
         """Get the tool specifications for the agent.
 
-        Args:
-            available_actions: The actions available to the agent.
-            formatted_compatibility_matrix: The formatted compatibility matrix
-                for the agent.
+        The tool specifications are extracted from the available actions in
+        the runtime.
 
         Returns:
             A list of tool specifications.
@@ -96,6 +106,15 @@ class ExecutionAIInterface(BaseAIInterface):
     @override
     def make_prompt(self) -> AIPrompt:
         """Make the prompt for the AI interface.
+
+        The prompt is assembled from the following elements:
+
+        * The task definition.
+        * The instructions.
+        * The variables.
+        * The action docstrings.
+        * The steps so far.
+        * The latest step taken.
 
         Returns:
             The prompt for the AI interface.

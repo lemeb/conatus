@@ -21,12 +21,24 @@ PLANNING_ACTIONS_EXPLANATION = (
 
 
 class PlanningAIInterface(BaseAIInterface):
-    """AI interface for planning a task."""
+    """AI interface for planning a task.
 
+    The prompt asks the AI to plan the [`Task`][conatus.tasks.default.Task],
+    and to give some instructions on how to execute it. These instructions can
+    be used by the [`ExecutionAIInterface`
+    ][conatus.agents.ai_interfaces.execution.ExecutionAIInterface] to execute
+    the task.
+    """
 
     @override
     def make_prompt(self) -> AIPrompt:
         """Make the prompt for the AI interface.
+
+        The prompt is assembled from the following elements:
+
+        * The task definition.
+        * The variables.
+        * The action docstrings.
 
         Returns:
             The prompt for the AI interface.
@@ -58,10 +70,10 @@ class PlanningAIInterface(BaseAIInterface):
 
     @override
     def run(self) -> AIResponse:
-        """Run the AI interface.
+        """Run the AI interface and return the response.
 
-        The method is tasked to assemble the prompt, call the model, and
-        return an AI response that can be processed by the agent.
+        For more information, see [`BaseAIInterface.run`
+        ][conatus.agents.ai_interfaces.base.BaseAIInterface.run].
 
         Returns:
             The response from the AI interface.

@@ -77,9 +77,12 @@ class BaseAIInterface(ABC):
         This method is tasked with retrieving the model, using the
         following order of precedence:
 
-        - The model class retrieved from `model_config.preferred_model`.
-        - The model class retrieved from `model_config.preferred_provider`.
-        - The model class retrieved from `self.model_cls`.
+        - The model class retrieved from [`task_config.preferred_model`
+          ][conatus.tasks.config.TaskConfig.preferred_model].
+        - The model class retrieved from [`task_config.preferred_provider`
+          ][conatus.tasks.config.TaskConfig.preferred_provider].
+        - The model class retrieved from [`self.model_cls`
+          ][conatus.agents.ai_interfaces.base.BaseAIInterface.model_cls].
 
         It will then instantiate the model with the given configuration.
 
@@ -125,10 +128,10 @@ class BaseAIInterface(ABC):
         """Initialize the AI interface.
 
         Args:
-            model_config: The configuration for the model.
             runtime: The runtime state of the agent.
             task_definition: The task definition of the agent.
             task_config: The task configuration of the agent.
+            model_config: The configuration for the model.
             kwargs: Additional parameters for the AI interface.
         """
         # We put kwargs in the function signature to allow subclasses to
@@ -142,11 +145,23 @@ class BaseAIInterface(ABC):
         self.task_config = task_config
 
     def make_prompt(self) -> AIPrompt:
-        """Make the prompt for the AI interface."""
+        """Make the prompt for the AI interface.
+
+        This is not an abstract method, because we want to leave the option
+        to not implement this method in subclasses. Nevertheless, if you
+        do implement this method, you should return an [`AIPrompt`
+        ][conatus.models.messages.AIPrompt] object.
+        """
         raise NotImplementedError
 
     def process_ai_response(self, raw_response: AIResponse) -> AIResponse:
-        """Process the AI response."""
+        """Process the AI response.
+
+        This is not an abstract method, because we want to leave the option
+        to not implement this method in subclasses. Nevertheless, if you
+        do implement this method, you should return an [`AIResponse`
+        ][conatus.models.messages.AIResponse] object.
+        """
         _ = self, raw_response
         raise NotImplementedError
 
@@ -289,6 +304,17 @@ class BaseAIInterface(ABC):
     def get_task_description_xml(self) -> str:
         """Get the task description in XML format.
 
+        You should retrieve something of the like:
+
+        ```plaintext
+        <task_description>
+        This is the original task definition, as passed by the user...
+        [... More preamble ...]
+        Here is the task definition:
+        [... Task definition ...]
+        </task_description>
+        ```
+
         Returns:
             The task description in XML format.
         """
@@ -302,6 +328,22 @@ class BaseAIInterface(ABC):
 
     def get_task_definition_xml(self) -> str:
         """Get the task definition in XML format.
+
+        You should retrieve something of the like:
+
+        ```plaintext
+        <task_definition>
+        <task_description>
+        [... Task description ...]
+        </task_description>
+        <task_inputs>
+        [... Task inputs ...]
+        </task_inputs>
+        <task_outputs>
+        [... Task outputs ...]
+        </task_outputs>
+        </task_definition>
+        ```
 
         Returns:
             The task definition in XML format.
@@ -321,6 +363,13 @@ class BaseAIInterface(ABC):
         """Get the representation of a variable.
 
         We only return the text representation of the variable.
+
+        You should retrieve something of the like:
+
+        ```plaintext
+        * 'user_name' of type '<class 'str'>'
+        repr: 'John Doe'
+        ```
 
         Args:
             variable: The variable to get the representation of.
@@ -352,6 +401,16 @@ class BaseAIInterface(ABC):
     def get_all_variables_xml(self) -> str:
         """Get the representation of all variables in XML format.
 
+        You should retrieve something of the like:
+
+        ```plaintext
+        <variables>
+        * 'user_name' of type '<class 'str'>'
+        repr: 'John Doe'
+        [... More variables ...]
+        </variables>
+        ```
+
         Returns:
             The representation of all variables in XML format.
         """
@@ -366,6 +425,17 @@ class BaseAIInterface(ABC):
 
     def get_steps_so_far_xml(self, *, include_failed: bool = False) -> str:
         """Get the steps so far in XML format.
+
+        You should retrieve something of the like:
+
+        ```plaintext
+        <steps_so_far>
+        These are the steps that have been executed so far.
+        [... More preamble ...]
+        Here are the steps so far:
+        [... Steps so far ...]
+        </steps_so_far>
+        ```
 
         Args:
             include_failed: Whether to include failed steps.
@@ -383,6 +453,22 @@ class BaseAIInterface(ABC):
 
     def get_last_step_xml(self) -> str:
         """Get the last step in XML format.
+
+        You should retrieve something of the like:
+
+        ```plaintext
+        <last_step>
+        This is the latest step of the task.
+        [... More preamble ...]
+        Code
+        -----
+        [... Code ...]
+        Messages
+        --------
+        stdout: [... stdout ...]
+        stderr: [... stderr ...]
+        </last_step>
+        ```
 
         Returns:
             The last step in XML format.
@@ -411,15 +497,20 @@ class BaseAIInterface(ABC):
     def custom_xml(text: str, tag: str) -> str:
         """Get the text in XML format.
 
+        If you pass `text="Hello, world!"` and `tag="greeting"`, you should
+        retrieve something of the like:
+
+        ```plaintext
+        <greeting>
+        Hello, world!
+        </greeting>
+        ```
+
+        Args:
+            text: The text to get the XML representation of.
+            tag: The tag to use for the XML representation.
+
         Returns:
             The text in XML format.
         """
         return f"<{tag}>\n{text}\n</{tag}>"
-
-
-# class ExecutionAIInterface(BaseAIInterface):
-#     """AI interface for execution."""
-
-#     @override
-#     def run(self) -> None:
-#         """Run the AI interface."""
