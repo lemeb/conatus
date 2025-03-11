@@ -194,3 +194,9 @@ The following classes can help:
 ::: conatus.models.messages.IncompleteAIToolCall
     options:
         show_root_full_path: false
+
+## Completion usage
+
+::: conatus.models.messages.CompletionUsage
+    options:
+        show_root_full_path: false
