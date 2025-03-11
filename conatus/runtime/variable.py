@@ -247,14 +247,16 @@ class RuntimeVariable(ArbitraryBaseModel):
                 clean_type_str += "_"
         return clean_type_str
 
-    def repr_at_step(self, step: int) -> str:
-        """Get the repr of the value of the variable at a given step.
+    def repr_at_step(self, step: int) -> tuple[str, str | None]:
+        """Get the repr (text, image) of the variable at a given step.
 
         Args:
             step: The step number. Use -1 to get the latest value.
 
         Returns:
-            str: The repr of the value of the variable at the given step.
+            str: The text repr of the value of the variable at the given step.
+            str | None: The image repr of the value of the variable at the
+                given step, if applicable.
 
         Raises:
             InvalidStepNumberError: If the step number is invalid, either

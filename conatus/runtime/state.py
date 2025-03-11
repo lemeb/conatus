@@ -844,15 +844,17 @@ class RuntimeState:
             )
         return variables, vars_fallback_counter
 
-    def repr_at_step(self, var_name: str, step: int) -> str:
-        """Get the repr of the value of the variable at a given step.
+    def repr_at_step(self, var_name: str, step: int) -> tuple[str, str | None]:
+        """Get the repr (text, image) of a variable at a given step.
 
         Args:
             var_name: The name of the variable.
             step: The step number.
 
         Returns:
-            str: The repr of the value of the variable at the given step.
+            str: The text repr of the value of the variable at the given step.
+            str | None: The image repr of the value of the variable at the
+                given step, if applicable.
         """
         return self.variables[var_name].repr_at_step(step)
 
