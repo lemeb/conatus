@@ -123,6 +123,7 @@ from conatus.agents.runs.base import (
     BaseGenericAgentRun,
 )
 from conatus.agents.task import AgentTask
+from conatus.io.file import FileWriter, OutputType
 from conatus.models.config import ModelConfig
 from conatus.models.messages import AIResponse
 from conatus.models.open_ai import OpenAIModel
@@ -730,6 +731,10 @@ def initialize_ai_interfaces_dictionary(
     return default or {}
 
 
+# TODO(lemeb): Add more flexibility to pass a 'FileWriter'
+# CTUS-68
+
+
 @dataclass
 class BBaseAgent(ABC):
     """Abstract agent class."""
@@ -740,6 +745,7 @@ class BBaseAgent(ABC):
     ai_interfaces: dict[str, type[BaseAIInterface]] = field(
         default_factory=lambda: initialize_ai_interfaces_dictionary()
     )
+    file_writer: FileWriter = field(default_factory=FileWriter)
     previous_runs: list[RunData] = field(default_factory=list)
     model_config: ModelConfig | SimpleDict | None = None
     cost: float = 0.0
@@ -780,12 +786,16 @@ class BBaseAgent(ABC):
         return candidate_output_variables
 
     @abstractmethod
-    def run(self, state: RuntimeState, runtime: Runtime) -> CompleteRunData:
+    def run(
+        self, state: RuntimeState, runtime: Runtime, run_writer: FileWriter
+    ) -> CompleteRunData:
         """Run the agent.
 
         Args:
             state: The state of the agent.
             runtime: The runtime of the agent.
+            run_writer: The writer to use for the run. This writer will be used
+                to write down logs related to the run.
 
         Returns:
             The data of the run.
@@ -803,12 +813,16 @@ class DefaultAgent(BBaseAgent):
     cost: float = 0.0
 
     @override
-    def run(self, state: RuntimeState, runtime: Runtime) -> CompleteRunData:
+    def run(
+        self, state: RuntimeState, runtime: Runtime, run_writer: FileWriter
+    ) -> CompleteRunData:
         """Run the agent.
 
         Args:
             state: The state of the agent.
             runtime: The runtime of the agent.
+            run_writer: The writer to use for the run. This writer will be used
+                to write down logs related to the run.
 
         Returns:
             The data of the run.
@@ -820,6 +834,11 @@ class DefaultAgent(BBaseAgent):
             model_config={"stdout_mode": "preview", "model_name": "o3-mini"},
         )
         instructions_ai_response = planning_ai_interface.run()
+        run_writer.write(
+            data=instructions_ai_response.to_text(),
+            file_name="planning_ai_interaction.txt",
+            output_type=OutputType.LOG,
+        )
         if instructions_ai_response.cost != -1:
             self.cost += instructions_ai_response.cost
         i = 0
@@ -829,13 +848,18 @@ class DefaultAgent(BBaseAgent):
                 runtime=runtime,
                 task_definition=self.definition,
                 task_config=self.config,
-                instructions=instructions_ai_response,
+                instructions=instructions_ai_response.message_received.all_text,
                 model_config={
                     "stdout_mode": "preview",
                     "model_name": "gpt-4.5-preview",
                 },
             )
             execution_ai_response = execution_ai_interface.run()
+            run_writer.write(
+                data=execution_ai_response.to_text(),
+                file_name=f"execution_ai_interaction_{i}.txt",
+                output_type=OutputType.LOG,
+            )
             if execution_ai_response.cost != -1:
                 self.cost += execution_ai_response.cost
             if execution_ai_response.code_snippets:
@@ -854,26 +878,40 @@ class DefaultAgent(BBaseAgent):
             )
             i += 1
         results = self.filter_output_variables(runtime.state)
-        return CompleteRunData(
+        complete_run_data = CompleteRunData(
             result=results,
             recipe=Recipe(
-                steps=list[RuntimeStateStep](runtime.state.steps.values())
+                steps=list[RuntimeStateStep](runtime.state.steps.values()),
+                actions=runtime.actions,
             ),
             complete=True,
             cost=self.cost,
         )
+        recipe_code = complete_run_data.recipe.to_code(self.definition)
+        if recipe_code is None:
+            return complete_run_data
+        run_writer.write(
+            data=recipe_code,
+            file_name="recipe.py",
+            output_type=OutputType.OUT,
+        )
+        return complete_run_data
 
 
 class MockAgent(BBaseAgent):
     """Mock agent."""
 
     @override
-    def run(self, state: RuntimeState, runtime: Runtime) -> CompleteRunData:
+    def run(
+        self, state: RuntimeState, runtime: Runtime, run_writer: FileWriter
+    ) -> CompleteRunData:
         """Run the agent.
 
         Args:
             state: The state of the agent.
             runtime: The runtime of the agent.
+            run_writer: The writer to use for the run. This writer will be used
+                to write down logs related to the run.
 
         Returns:
             The data of the run.
@@ -881,6 +919,7 @@ class MockAgent(BBaseAgent):
         Raises:
             ValueError: If the mock responses are not set.
         """
+        _ = run_writer
         if self.mock_responses is None:
             msg = "Mock responses are not set"
             raise ValueError(msg)
