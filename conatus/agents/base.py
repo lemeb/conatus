@@ -851,7 +851,7 @@ class DefaultAgent(BBaseAgent):
                 instructions=instructions_ai_response.message_received.all_text,
                 model_config={
                     "stdout_mode": "preview",
-                    "model_name": "gpt-4.5-preview",
+                    "model_name": "gpt-4o",
                 },
             )
             execution_ai_response = execution_ai_interface.run()
