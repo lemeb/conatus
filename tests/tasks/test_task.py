@@ -160,7 +160,7 @@ def test_task_actions_provided_are_handled() -> None:
             ("get_attributes_from_list", get_attributes_from_list),
         ]
     )
-    assert "terminate_" in task.definition.task_provided_actions
+    assert "terminate" in task.definition.task_provided_actions
 
 
 def test_task_set_inputs_fail() -> None:

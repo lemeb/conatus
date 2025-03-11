@@ -102,7 +102,7 @@ original_prompt = AIPrompt(
             ),
         ),
         AIToolSpecification(
-            name="terminate_",
+            name="terminate",
             json_schema_pydantic_model=terminate(
                 expected_outputs=OrderedDict(
                     output_str_0=str,
@@ -208,7 +208,7 @@ openai_mock_response_with_tool_calls = ChatCompletion(
                                 '{"output_str_0": '
                                 '"This is just a test termination."}'
                             ),
-                            name="terminate_",
+                            name="terminate",
                         ),
                         type="function",
                     ),
@@ -302,7 +302,7 @@ mock_response_with_tool_calls_after_processing = AIResponse(
             AssistantAIMessageContentToolCallPart(
                 tool_call=AIToolCall(
                     id="call_fLmjXLJt6DrN7OTvLH8eRDYe",
-                    name="terminate_",
+                    name="terminate",
                     returned_arguments=(
                         '{"output_str_0": "This is just a test termination."}'
                     ),
@@ -392,7 +392,7 @@ mock_response_with_tool_calls = AIResponse(
             AssistantAIMessageContentToolCallPart(
                 tool_call=AIToolCall(
                     id="call_sHSt8",
-                    name="terminate_",
+                    name="terminate",
                     returned_arguments=(
                         '{"output_str_0": "Test termination with'
                         ' sample output."}'

@@ -94,7 +94,7 @@ def test_agent_handle_no_specified_return(html_document: HTML) -> None:
         starting_variables=[html_document],
     )
     _ = agent._initialize_run()
-    assert agent.actions[-1].name == "terminate_"
+    assert agent.actions[-1].name == "terminate"
     terminate_params = agent.actions[-1]._function_info.parameters
     assert list(terminate_params.keys()) == ["result"]
     assert terminate_params["result"].type_hint == Any
