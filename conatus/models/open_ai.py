@@ -1,7 +1,6 @@
 """OpenAI models."""
 # pyright: reportIncompatibleVariableOverride=false
 
-import asyncio
 import sys
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -62,6 +61,7 @@ from conatus.models.messages import (
 from conatus.models.mocks.open_ai import MockChatCompletion, mock_stream
 from conatus.models.printing import AIModelPrintingMixin
 from conatus.utils.logger import logger
+from conatus.utils.run_async import run_async
 
 if sys.version_info >= (3, 12):
     from typing import TypedDict, override
@@ -302,7 +302,7 @@ class OpenAIModel(BaseAIModel):
         Returns:
             The response from the OpenAI model.
         """
-        return asyncio.run(
+        return run_async(
             self.acall(
                 prompt, config, printing_mixin_cls=printing_mixin_cls, **kwargs
             )
@@ -353,6 +353,7 @@ class OpenAIModel(BaseAIModel):
             raw_response, prompt, config.model_name
         )
         printing_mixin.clean_after_receiving()
+        await self.client.close()
         return ai_response
 
     @override
@@ -378,7 +379,7 @@ class OpenAIModel(BaseAIModel):
         Returns:
             The response from the OpenAI model.
         """
-        return asyncio.run(
+        return run_async(
             self.acall_stream(
                 prompt, config, printing_mixin_cls=printing_mixin_cls, **kwargs
             )
@@ -434,6 +435,7 @@ class OpenAIModel(BaseAIModel):
             printing_mixin.write_preview_response(ai_response)
 
         printing_mixin.clean_after_receiving()
+        await self.client.close()
         return ai_response.complete()
 
     @override
