@@ -132,6 +132,8 @@ class BaseAIModel(ABC):
         else:
             self.client = client
 
+    # TODO(lemeb): Decide on whether to merge this with `with_config`.
+    # CTUS-70
     def copy_with_new_config(
         self, config: ModelConfig | SimpleDict | None
     ) -> Self:
