@@ -66,15 +66,15 @@ from tests.fixtures.mock_messages.open_ai import (
     mock_response_with_tool_calls_after_processing,
     mock_response_with_tool_calls_tool_responses,
     openai_json_schema,
-    openai_mock_response_with_tool_calls,
     openai_mock_response_no_tool_calls_cc,
+    openai_mock_response_with_tool_calls_cc,
     openai_prompt_with_image,
     openai_prompt_with_reasoning,
     openai_prompt_with_refusal,
     openai_prompt_with_system_and_dev_prompt,
     openai_prompt_with_system_prompt,
     openai_prompt_with_tool_response,
-    openai_user_messages,
+    openai_user_messages_cc,
     original_prompt,
     original_prompt_no_tool_calls,
 )
@@ -112,7 +112,7 @@ def test_ai_prompt_messages_are_properly_converted() -> None:
         OAICCConverters.ai_prompt_messages_to_openai_messages(
             original_prompt.messages
         )
-        == openai_user_messages
+        == openai_user_messages_cc
     )
 
 
@@ -129,7 +129,7 @@ def test_openai_response_is_properly_converted() -> None:
     """Test the openai mock response with tool calls."""
     assert (
         OAICCConverters.openai_response_to_ai_response(
-            raw_response=openai_mock_response_with_tool_calls,
+            raw_response=openai_mock_response_with_tool_calls_cc,
             prompt=original_prompt,
         )
         == mock_response_with_tool_calls_after_processing
@@ -219,7 +219,7 @@ def test_conversion_of_tool_call_arguments_to_str() -> None:
     """Test the conversion of tool call arguments."""
     tool_call_mock = AssistantAIMessageContentToolCallPart(
         tool_call=AIToolCall(
-            id="fake_id",
+            call_id="fake_id",
             name="fn_name",
             returned_arguments=(
                 {
@@ -256,7 +256,7 @@ def test_conversion_of_tool_call_arguments_to_dict_when_dict() -> None:
     }
     tool_call_mock = AssistantAIMessageContentToolCallPart(
         tool_call=AIToolCall(
-            id="fake_id",
+            call_id="fake_id",
             name="fn_name",
             returned_arguments=arguments,
             type="function",
@@ -271,7 +271,7 @@ def test_deficient_tool_call_arguments() -> None:
     # The deficient aspect here is that the tool call arguments is a list
     tool_call_mock = AssistantAIMessageContentToolCallPart(
         tool_call=AIToolCall(
-            id="fake_id",
+            call_id="fake_id",
             name="fn_name",
             returned_arguments=("[1, 2, 3]"),
             type="function",
@@ -504,7 +504,7 @@ def test_openai_model_call_with_mock() -> None:
                 AssistantAIMessageContentTextPart(text="hi, how are you?"),
                 AssistantAIMessageContentToolCallPart(
                     tool_call=AIToolCall(
-                        id="mock_tool_call_id",
+                        call_id="mock_tool_call_id",
                         name="mock_function_name",
                         returned_arguments="mock_arguments",
                         type="function",
@@ -765,7 +765,7 @@ def test_tool_calls_content_parts_property() -> None:
         == [
             AssistantAIMessageContentToolCallPart(
                 tool_call=AIToolCall(
-                    id="call_6TZcb",
+                    call_id="call_6TZcb",
                     name="html_find_all",
                     returned_arguments=(
                         '{"html": "<<var:test_var0>>", "class_": null, '
@@ -777,7 +777,7 @@ def test_tool_calls_content_parts_property() -> None:
             ),
             AssistantAIMessageContentToolCallPart(
                 tool_call=AIToolCall(
-                    id="call_qigY",
+                    call_id="call_qigY",
                     name="get_attributes_from_list",
                     returned_arguments=(
                         '{"elements": "<<var:test_var0>>", "attr": "href"}'
@@ -787,7 +787,7 @@ def test_tool_calls_content_parts_property() -> None:
             ),
             AssistantAIMessageContentToolCallPart(
                 tool_call=AIToolCall(
-                    id="call_ZsJ",
+                    call_id="call_ZsJ",
                     name="html_view_slice",
                     returned_arguments=(
                         '{"elements": "<<var:test_var0>>", "start": 0, '
@@ -798,7 +798,7 @@ def test_tool_calls_content_parts_property() -> None:
             ),
             AssistantAIMessageContentToolCallPart(
                 tool_call=AIToolCall(
-                    id="call_Tdy32",
+                    call_id="call_Tdy32",
                     name="html_full_view",
                     returned_arguments=(
                         '{"elements": "<<var:test_var0>>", "nth_element": 0}'
@@ -808,7 +808,7 @@ def test_tool_calls_content_parts_property() -> None:
             ),
             AssistantAIMessageContentToolCallPart(
                 tool_call=AIToolCall(
-                    id="call_sHSt8",
+                    call_id="call_sHSt8",
                     name="terminate",
                     returned_arguments=(
                         '{"output_str_0": '
@@ -832,7 +832,7 @@ def test_all_text_property() -> None:
 def test_add_incomplete_assistant_ai_message() -> None:
     tool_calls_assistant_msg = (
         OAICCConverters.openai_assistant_message_to_assistant_ai_message(
-            openai_mock_response_with_tool_calls.choices[0].message
+            openai_mock_response_with_tool_calls_cc.choices[0].message
         )
     )
     assert tool_calls_assistant_msg + None == tool_calls_assistant_msg
@@ -865,7 +865,7 @@ def test_add_incomplete_assistant_ai_message() -> None:
 def test_add_incomplete_ai_response() -> None:
     tool_calls_assistant_msg = (
         OAICCConverters.openai_assistant_message_to_assistant_ai_message(
-            openai_mock_response_with_tool_calls.choices[0].message
+            openai_mock_response_with_tool_calls_cc.choices[0].message
         )
     )
     response = IncompleteAIResponse(

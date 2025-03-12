@@ -252,8 +252,12 @@ class AIToolCall:
     dictionary or a stringified JSON.
     """
 
-    id: str
-    """The ID of the tool call."""
+    call_id: str
+    """The ID of the tool call, as given by the AI provider.
+
+    This is the ID of the tool call as given by the AI provider. Some providers
+    require that tool responses reference the ID of the tool call.
+    """
 
     name: str
     """The name of the tool called."""
@@ -319,8 +323,12 @@ class AIToolCall:
 class IncompleteAIToolCall(Addable):
     """Incomplete tool call."""
 
-    id: str | None = None
-    """The ID of the tool call."""
+    call_id: str | None = None
+    """The ID of the tool call.
+
+    This is the ID of the tool call as given by the AI provider. Some providers
+    require that tool responses reference the ID of the tool call.
+    """
 
     name: str | None = None
     """The name of the tool call."""
@@ -345,7 +353,7 @@ class IncompleteAIToolCall(Addable):
             return self
         return type(self)(
             index=self.index,
-            id=_merge_str_none_args(self.id, other.id),
+            call_id=_merge_str_none_args(self.call_id, other.call_id),
             name=_merge_str_none_args(self.name, other.name),
             returned_arguments=_merge_str_none_args(
                 self.returned_arguments, other.returned_arguments
@@ -359,7 +367,7 @@ class IncompleteAIToolCall(Addable):
             The complete tool call.
         """
         return AIToolCall(
-            id=self.id or "",
+            call_id=self.call_id or "",
             name=self.name or "",
             returned_arguments=self.returned_arguments or "",
             type=self.type,
@@ -691,12 +699,12 @@ class IncompleteAssistantAIMessage(Addable):
             right_side_message, tool_call_part
         ):
             same_id = (
-                left_side_message.tool_call.id
-                == right_side_message.tool_call.id
+                left_side_message.tool_call.call_id
+                == right_side_message.tool_call.call_id
             )
             right_is_new_id = (
-                right_side_message.tool_call.id is None
-                and left_side_message.tool_call.id is not None
+                right_side_message.tool_call.call_id is None
+                and left_side_message.tool_call.call_id is not None
             )
             return same_id or right_is_new_id
         return False
@@ -1303,7 +1311,7 @@ class AIResponse:
             tool_response_messages.extend(
                 ToolResponseAIMessage(
                     content='{"success": true}',
-                    tool_call_id=part.tool_call.id,
+                    tool_call_id=part.tool_call.call_id,
                 )
                 for part in self.message_received.content
                 if isinstance(part, AssistantAIMessageContentToolCallPart)
@@ -1375,7 +1383,7 @@ class MockAIResponse(AIResponse):
                         returned_arguments=cast(
                             "dict[str, ParamType]", tool_call[1]
                         ),
-                        id="0",
+                        call_id="0",
                         type="function",
                     ),
                 )

@@ -107,7 +107,7 @@ class OpenAIChatCompletionConverters:
                 case _:  # pragma: no branch
                     tool_calls.append(
                         ChatCompletionMessageToolCallParam(
-                            id=content_part.tool_call.id,
+                            id=content_part.tool_call.call_id,
                             type="function",
                             function=Function(
                                 name=content_part.tool_call.name,
@@ -428,7 +428,7 @@ class OpenAIChatCompletionConverters:
                 [
                     IncompleteAssistantAIMessageContentToolCallPart(
                         tool_call=IncompleteAIToolCall(
-                            id=tool_call.id,
+                            call_id=tool_call.id,
                             name=(
                                 tool_call.function.name
                                 if tool_call.function

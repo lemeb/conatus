@@ -121,7 +121,7 @@ with (THIS_FOLDER / "openai_json_schema.json").open("r") as file:
         json.load(file),
     )
 
-openai_user_messages = [
+openai_user_messages_cc = [
     {
         "role": "user",
         "content": (
@@ -140,7 +140,7 @@ original_prompt_no_tool_calls = AIPrompt(
     tools=None,
 )
 
-openai_mock_response_with_tool_calls = ChatCompletion(
+openai_mock_response_with_tool_calls_cc = ChatCompletion(
     id="chatcmpl-An7WrjbvJenb8LUCSZediqfxyztFq",
     choices=[
         Choice(
@@ -254,7 +254,7 @@ mock_response_with_tool_calls_after_processing = AIResponse(
         content=[
             AssistantAIMessageContentToolCallPart(
                 tool_call=AIToolCall(
-                    id="call_fFJrGy23w1drgs1gFwNaCLM9",
+                    call_id="call_fFJrGy23w1drgs1gFwNaCLM9",
                     name="html_find_all",
                     returned_arguments=(
                         '{"html": "<<var:test_var0>>", '
@@ -269,7 +269,7 @@ mock_response_with_tool_calls_after_processing = AIResponse(
             ),
             AssistantAIMessageContentToolCallPart(
                 tool_call=AIToolCall(
-                    id="call_6kQ5OsrTSFub7PIqIdDngGFZ",
+                    call_id="call_6kQ5OsrTSFub7PIqIdDngGFZ",
                     name="get_attributes_from_list",
                     returned_arguments=(
                         '{"elements": "<<var:test_var0>>", "attr": "href"}'
@@ -280,7 +280,7 @@ mock_response_with_tool_calls_after_processing = AIResponse(
             ),
             AssistantAIMessageContentToolCallPart(
                 tool_call=AIToolCall(
-                    id="call_q6RPYidhULetVxxQhNoCtp6g",
+                    call_id="call_q6RPYidhULetVxxQhNoCtp6g",
                     name="html_view_slice",
                     returned_arguments=(
                         '{"elements": "<<var:test_var0>>", '
@@ -292,7 +292,7 @@ mock_response_with_tool_calls_after_processing = AIResponse(
             ),
             AssistantAIMessageContentToolCallPart(
                 tool_call=AIToolCall(
-                    id="call_Yo10hgUxBzgzKJ9XhYoJgsyE",
+                    call_id="call_Yo10hgUxBzgzKJ9XhYoJgsyE",
                     name="html_full_view",
                     returned_arguments=(
                         '{"elements": "<<var:test_var0>>", "nth_element": 2}'
@@ -303,7 +303,7 @@ mock_response_with_tool_calls_after_processing = AIResponse(
             ),
             AssistantAIMessageContentToolCallPart(
                 tool_call=AIToolCall(
-                    id="call_fLmjXLJt6DrN7OTvLH8eRDYe",
+                    call_id="call_fLmjXLJt6DrN7OTvLH8eRDYe",
                     name="terminate",
                     returned_arguments=(
                         '{"output_str_0": "This is just a test termination."}'
@@ -345,7 +345,7 @@ mock_response_with_tool_calls = AIResponse(
             AssistantAIMessageContentTextPart(text="", type="text"),
             AssistantAIMessageContentToolCallPart(
                 tool_call=AIToolCall(
-                    id="call_6TZcb",
+                    call_id="call_6TZcb",
                     name="html_find_all",
                     returned_arguments=(
                         '{"html": "<<var:test_var0>>", '
@@ -359,7 +359,7 @@ mock_response_with_tool_calls = AIResponse(
             ),
             AssistantAIMessageContentToolCallPart(
                 tool_call=AIToolCall(
-                    id="call_qigY",
+                    call_id="call_qigY",
                     name="get_attributes_from_list",
                     returned_arguments=(
                         '{"elements": "<<var:test_var0>>", "attr": "href"}'
@@ -370,7 +370,7 @@ mock_response_with_tool_calls = AIResponse(
             ),
             AssistantAIMessageContentToolCallPart(
                 tool_call=AIToolCall(
-                    id="call_ZsJ",
+                    call_id="call_ZsJ",
                     name="html_view_slice",
                     returned_arguments=(
                         '{"elements": "<<var:test_var0>>", "start": 0, '
@@ -382,7 +382,7 @@ mock_response_with_tool_calls = AIResponse(
             ),
             AssistantAIMessageContentToolCallPart(
                 tool_call=AIToolCall(
-                    id="call_Tdy32",
+                    call_id="call_Tdy32",
                     name="html_full_view",
                     returned_arguments=(
                         '{"elements": "<<var:test_var0>>", "nth_element": 0}'
@@ -393,7 +393,7 @@ mock_response_with_tool_calls = AIResponse(
             ),
             AssistantAIMessageContentToolCallPart(
                 tool_call=AIToolCall(
-                    id="call_sHSt8",
+                    call_id="call_sHSt8",
                     name="terminate",
                     returned_arguments=(
                         '{"output_str_0": "Test termination with'
@@ -452,7 +452,7 @@ mock_response_with_code_snippet = AIResponse(
             ),
             AssistantAIMessageContentToolCallPart(
                 tool_call=AIToolCall(
-                    id="call_6TZcb",
+                    call_id="call_6TZcb",
                     name="action_with_multiple_returns",
                     returned_arguments='{"x": 10}',
                     type="function",
@@ -624,7 +624,7 @@ openai_prompt_with_tool_response = AIPrompt(
                 AssistantAIMessageContentTextPart(text="", type="text"),
                 AssistantAIMessageContentToolCallPart(
                     tool_call=AIToolCall(
-                        id="call_QunpyNoScOi4ua77hmTlRUpW",
+                        call_id="call_QunpyNoScOi4ua77hmTlRUpW",
                         name="sum_of_two_numbers",
                         returned_arguments='{"a":2222,"b":3828}',
                         type="function",
@@ -795,7 +795,7 @@ mock_response_no_tool_calls_after_processing = AIResponse(
 
 # This is a highly simplified mock of the OpenAI response stream.
 # In practice, it's much longer.
-mock_message_stream_chunks = [
+mock_message_stream_chunks_cc = [
     ChatCompletionChunk(
         id="chatcmpl-AnUzv4eD7DR6eDgXjlJ900N9wy7K9",
         choices=[
