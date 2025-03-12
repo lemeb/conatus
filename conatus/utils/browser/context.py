@@ -235,7 +235,7 @@ class BrowserContext:
             config=config,
             async_init=True,
         )
-        await instance._finish_init(browser_instance, config)  # noqa: SLF001
+        await instance._finish_init(browser_instance, config)
         return instance
 
     async def _finish_init(

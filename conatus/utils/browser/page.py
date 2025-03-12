@@ -110,7 +110,7 @@ class Page:
             The `Page` object.
         """
         page = cls(async_init=True)
-        await page._finish_init(bc, config)  # noqa: SLF001
+        await page._finish_init(bc, config)
         return page
 
     @overload

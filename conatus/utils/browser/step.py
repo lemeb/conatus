@@ -97,7 +97,7 @@ class Step:
             The `Step` object.
         """
         step = cls(pw_page, config, last_step_n, async_init=True)
-        await step._finish_init()  # noqa: SLF001
+        await step._finish_init()
         return step
 
     def __init__(

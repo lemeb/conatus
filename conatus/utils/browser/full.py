@@ -220,7 +220,7 @@ class FullBrowser:
         instance = cls(
             headless=headless, writer=writer, config=config, async_init=True
         )
-        await instance._finish_init()  # noqa: SLF001
+        await instance._finish_init()
         return instance
 
     async def _finish_init(
