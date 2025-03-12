@@ -320,6 +320,7 @@ class OpenAIChatCompletionConverters:
                     model_name=model_name,
                 )
             ),
+            uid=raw_response.id,
         )
 
     @staticmethod

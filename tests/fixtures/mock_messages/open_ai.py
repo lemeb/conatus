@@ -328,6 +328,7 @@ mock_response_with_tool_calls_after_processing = AIResponse(
             "cached_tokens": 1408,
         },
     ),
+    uid="chatcmpl-An7WrjbvJenb8LUCSZediqfxyztFq",
 )
 
 mock_response_with_tool_calls = AIResponse(
@@ -791,6 +792,7 @@ mock_response_no_tool_calls_after_processing = AIResponse(
             "cached_tokens": 0,
         },
     ),
+    uid="chatcmpl-An8sQSzPRmQUEOAJWyERlTv0USfzK",
 )
 
 # This is a highly simplified mock of the OpenAI response stream.

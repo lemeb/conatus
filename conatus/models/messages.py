@@ -381,6 +381,12 @@ class AssistantAIMessageContentTextPart:
     text: str
     """The text of the assistant message content part."""
 
+    uid: str | None = None
+    """The ID of the assistant message content part.
+
+    This should be given by the AI provider.
+    """
+
     type: Literal["text"] = "text"
     """The type of the assistant message content part. Always `"text"`."""
 
@@ -401,6 +407,12 @@ class IncompleteAssistantAIMessageContentTextPart(Addable):
     text: str | None = None
     """The text of the assistant message content part."""
 
+    uid: str | None = None
+    """The ID of the assistant message content part.
+
+    This should be given by the AI provider.
+    """
+
     type: Literal["text"] = "text"
     """The type of the assistant message content part. Always `"text"`."""
 
@@ -408,7 +420,10 @@ class IncompleteAssistantAIMessageContentTextPart(Addable):
     def __add__(self, other: Self | None) -> Self:
         if other is None:
             return self
-        return type(self)(text=_merge_str_none_args(self.text, other.text))
+        return type(self)(
+            text=_merge_str_none_args(self.text, other.text),
+            uid=_merge_str_none_args(self.uid, other.uid),
+        )
 
     def complete(self) -> AssistantAIMessageContentTextPart:
         """Convert an incomplete text part to a complete text part.
@@ -416,7 +431,10 @@ class IncompleteAssistantAIMessageContentTextPart(Addable):
         Returns:
             The complete text part.
         """
-        return AssistantAIMessageContentTextPart(text=self.text or "")
+        return AssistantAIMessageContentTextPart(
+            text=self.text or "",
+            uid=self.uid,
+        )
 
 
 @dataclass
@@ -425,6 +443,12 @@ class AssistantAIMessageContentToolCallPart:
 
     tool_call: AIToolCall
     """The tool call of the assistant message content part."""
+
+    uid: str | None = None
+    """The ID of the assistant message content part.
+
+    This should be given by the AI provider.
+    """
 
     type: Literal["tool_call"] = "tool_call"
     """The type of the assistant message content part. Always `"tool_call"`."""
@@ -450,6 +474,12 @@ class IncompleteAssistantAIMessageContentToolCallPart(Addable):
     tool_call: IncompleteAIToolCall
     """The tool call of the assistant message content part."""
 
+    uid: str | None = None
+    """The ID of the assistant message content part.
+
+    This should be given by the AI provider.
+    """
+
     type: Literal["tool_call"] = "tool_call"
     """The type of the assistant message content part. Always `"tool_call"`."""
 
@@ -457,7 +487,10 @@ class IncompleteAssistantAIMessageContentToolCallPart(Addable):
     def __add__(self, other: Self | None) -> Self:
         if other is None:
             return self
-        return type(self)(tool_call=self.tool_call + other.tool_call)
+        return type(self)(
+            tool_call=self.tool_call + other.tool_call,
+            uid=_merge_str_none_args(self.uid, other.uid),
+        )
 
     def complete(self) -> AssistantAIMessageContentToolCallPart:
         """Convert an incomplete tool call to a complete tool call.
@@ -467,6 +500,7 @@ class IncompleteAssistantAIMessageContentToolCallPart(Addable):
         """
         return AssistantAIMessageContentToolCallPart(
             tool_call=self.tool_call.complete(),
+            uid=self.uid,
         )
 
 
@@ -476,6 +510,12 @@ class AssistantAIMessageContentRefusalPart:
 
     refusal: str
     """The refusal of the assistant message content part."""
+
+    uid: str | None = None
+    """The ID of the assistant message content part.
+
+    This should be given by the AI provider.
+    """
 
     type: Literal["refusal"] = "refusal"
     """The type of the assistant message content part. Always `"refusal"`."""
@@ -497,6 +537,12 @@ class IncompleteAssistantAIMessageContentRefusalPart(Addable):
     refusal: str | None
     """The refusal of the assistant message content part."""
 
+    uid: str | None = None
+    """The ID of the assistant message content part.
+
+    This should be given by the AI provider.
+    """
+
     type: Literal["refusal"] = "refusal"
     """The type of the assistant message content part. Always `"refusal"`."""
 
@@ -505,7 +551,8 @@ class IncompleteAssistantAIMessageContentRefusalPart(Addable):
         if other is None:
             return self
         return type(self)(
-            refusal=_merge_str_none_args(self.refusal, other.refusal)
+            refusal=_merge_str_none_args(self.refusal, other.refusal),
+            uid=_merge_str_none_args(self.uid, other.uid),
         )
 
     def complete(self) -> AssistantAIMessageContentRefusalPart:
@@ -514,7 +561,11 @@ class IncompleteAssistantAIMessageContentRefusalPart(Addable):
         Returns:
             The complete refusal.
         """
-        return AssistantAIMessageContentRefusalPart(refusal=self.refusal or "")
+        return AssistantAIMessageContentRefusalPart(
+            refusal=self.refusal or "",
+            uid=self.uid,
+        )
+
 
 @dataclass
 class AssistantAIMessageContentReasoningPart:
@@ -522,6 +573,12 @@ class AssistantAIMessageContentReasoningPart:
 
     reasoning: str
     """The reasoning of the assistant message content part."""
+
+    uid: str | None = None
+    """The ID of the assistant message content part.
+
+    This should be given by the AI provider.
+    """
 
     type: Literal["reasoning"] = "reasoning"
     """The type of the assistant message content part. Always `"reasoning"`."""
@@ -543,6 +600,12 @@ class IncompleteAssistantAIMessageContentReasoningPart(Addable):
     reasoning: str | None
     """The reasoning of the assistant message content part."""
 
+    uid: str | None = None
+    """The ID of the assistant message content part.
+
+    This should be given by the AI provider.
+    """
+
     type: Literal["reasoning"] = "reasoning"
     """The type of the assistant message content part. Always `"reasoning"`."""
 
@@ -552,12 +615,14 @@ class IncompleteAssistantAIMessageContentReasoningPart(Addable):
             return self
         return type(self)(
             reasoning=_merge_str_none_args(self.reasoning, other.reasoning),
+            uid=_merge_str_none_args(self.uid, other.uid),
         )
 
     def complete(self) -> AssistantAIMessageContentReasoningPart:
         """Convert an incomplete reasoning to a complete reasoning."""
         return AssistantAIMessageContentReasoningPart(
             reasoning=self.reasoning or "",
+            uid=self.uid,
         )
 
 
@@ -1232,6 +1297,9 @@ class AIResponse:
 
     usage: CompletionUsage | None = None
     """The usage statistics of the AI response."""
+
+    uid: str | None = None
+    """The unique identifier of the AI response, as given by the AI provider."""
 
     @property
     def tool_calls(self) -> list[tuple[str, dict[str, JSONType]]]:
