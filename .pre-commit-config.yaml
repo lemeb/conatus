@@ -27,7 +27,7 @@ repos:
   - id: no-commit-to-branch # Default: main, master
     stages: [pre-commit, pre-push]
 - repo: https://github.com/astral-sh/ruff-pre-commit
-  rev: v0.7.4
+  rev: v0.9.10
   hooks:
   - id: ruff
     stages: [pre-commit]
