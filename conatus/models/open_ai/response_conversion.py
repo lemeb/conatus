@@ -381,9 +381,12 @@ class OpenAIResponseConverters:
                         )
                     )
         refusal = "\n".join(
-            content_part.refusal
-            for content_part in oai_response.output
-            if isinstance(content_part, ResponseOutputRefusal)
+            processed_content_part.refusal or ""
+            for processed_content_part in all_content_parts
+            if isinstance(
+                processed_content_part,
+                IncompleteAssistantAIMessageContentRefusalPart,
+            )
         )
         return IncompleteAssistantAIMessage(
             content=all_content_parts,
