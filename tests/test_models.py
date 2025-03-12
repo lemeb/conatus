@@ -56,6 +56,7 @@ from tests.fixtures.mock_messages.common import (
 )
 from tests.fixtures.mock_messages.open_ai import (
     converted_openai_prompt_with_image,
+    converted_openai_prompt_with_reasoning,
     converted_openai_prompt_with_system_prompt,
     converted_openai_prompt_with_tool_response,
     mock_response_no_tool_calls_after_processing,
@@ -67,6 +68,7 @@ from tests.fixtures.mock_messages.open_ai import (
     openai_mock_response_no_tool_calls,
     openai_mock_response_with_tool_calls,
     openai_prompt_with_image,
+    openai_prompt_with_reasoning,
     openai_prompt_with_system_and_dev_prompt,
     openai_prompt_with_system_prompt,
     openai_prompt_with_tool_response,
@@ -160,6 +162,16 @@ def test_openai_prompt_with_tool_response_is_properly_converted() -> None:
             openai_prompt_with_tool_response.messages
         )
         == converted_openai_prompt_with_tool_response
+    )
+
+
+def test_openai_prompt_with_reasoning_is_properly_converted() -> None:
+    """Test the openai prompt with reasoning is properly converted."""
+    assert (
+        OAICCConverters.ai_prompt_messages_to_openai_messages(
+            openai_prompt_with_reasoning.messages
+        )
+        == converted_openai_prompt_with_reasoning
     )
 
 

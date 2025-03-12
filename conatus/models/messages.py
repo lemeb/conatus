@@ -508,11 +508,56 @@ class IncompleteAssistantAIMessageContentRefusalPart(Addable):
         """
         return AssistantAIMessageContentRefusalPart(refusal=self.refusal or "")
 
+@dataclass
+class AssistantAIMessageContentReasoningPart:
+    """The content part of an assistant message that contains reasoning."""
+
+    reasoning: str
+    """The reasoning of the assistant message content part."""
+
+    type: Literal["reasoning"] = "reasoning"
+    """The type of the assistant message content part. Always `"reasoning"`."""
+
+    def to_markdown(self) -> str:
+        """Get the text of the reasoning."""
+        return f"### Reasoning\n\n{self.reasoning}"
+
+    @property
+    def all_text(self) -> str:
+        """Get the text of the reasoning."""
+        return self.reasoning
+
+
+@dataclass
+class IncompleteAssistantAIMessageContentReasoningPart(Addable):
+    """The content part of an assistant message that contains reasoning."""
+
+    reasoning: str | None
+    """The reasoning of the assistant message content part."""
+
+    type: Literal["reasoning"] = "reasoning"
+    """The type of the assistant message content part. Always `"reasoning"`."""
+
+    @override
+    def __add__(self, other: Self | None) -> Self:
+        if other is None:
+            return self
+        return type(self)(
+            reasoning=_merge_str_none_args(self.reasoning, other.reasoning),
+        )
+
+    def complete(self) -> AssistantAIMessageContentReasoningPart:
+        """Convert an incomplete reasoning to a complete reasoning."""
+        return AssistantAIMessageContentReasoningPart(
+            reasoning=self.reasoning or "",
+        )
+
 
 AssistantAIMessageContentPart = (
     AssistantAIMessageContentTextPart
     | AssistantAIMessageContentToolCallPart
     | AssistantAIMessageContentRefusalPart
+    | AssistantAIMessageContentReasoningPart
 )
 """The content part of an assistant message.
 
@@ -525,6 +570,7 @@ IncompleteAssistantAIMessageContentPart = (
     IncompleteAssistantAIMessageContentTextPart
     | IncompleteAssistantAIMessageContentToolCallPart
     | IncompleteAssistantAIMessageContentRefusalPart
+    | IncompleteAssistantAIMessageContentReasoningPart
 )
 """The content part of an assistant message when streaming.
 

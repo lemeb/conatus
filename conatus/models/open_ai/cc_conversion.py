@@ -34,6 +34,7 @@ from conatus.models.messages import (
     AIResponse,
     AIToolSpecification,
     AssistantAIMessage,
+    AssistantAIMessageContentReasoningPart,
     AssistantAIMessageContentRefusalPart,
     AssistantAIMessageContentTextPart,
     CompletionUsage,
@@ -93,6 +94,15 @@ class OpenAIChatCompletionConverters:
                         ChatCompletionContentPartRefusalParam(
                             refusal=content_part.refusal,
                             type="refusal",
+                        )
+                    )
+                case AssistantAIMessageContentReasoningPart():
+                    assistant_msg_content.append(
+                        ChatCompletionContentPartTextParam(
+                            text=(
+                                f"<thinking>{content_part.reasoning}</thinking>"
+                            ),
+                            type="text",
                         )
                     )
                 # content_part -> AssistantAIMessageContentToolCallPart

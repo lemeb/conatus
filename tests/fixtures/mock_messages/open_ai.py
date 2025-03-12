@@ -40,6 +40,7 @@ from conatus.models.messages import (
     AIToolCall,
     AIToolSpecification,
     AssistantAIMessage,
+    AssistantAIMessageContentReasoningPart,
     AssistantAIMessageContentTextPart,
     AssistantAIMessageContentToolCallPart,
     CompletionUsage,
@@ -664,6 +665,37 @@ converted_openai_prompt_with_tool_response = [
     },
 ]
 
+openai_prompt_with_reasoning = AIPrompt(
+    messages=[
+        UserAIMessage(content="What is the sum of 2222 and 3828?", role="user"),
+        AssistantAIMessage(
+            content=[
+                AssistantAIMessageContentReasoningPart(
+                    reasoning="Doing math...",
+                    type="reasoning",
+                ),
+                AssistantAIMessageContentTextPart(
+                    text="The sum of 2222 and 3828 is 6050.", type="text"
+                ),
+            ],
+            refusal=None,
+            role="assistant",
+        ),
+    ]
+)
+
+converted_openai_prompt_with_reasoning: list[
+    dict[str, str | list[dict[str, str]]]
+] = [
+    {"role": "user", "content": "What is the sum of 2222 and 3828?"},
+    {
+        "role": "assistant",
+        "content": [
+            {"text": "<thinking>Doing math...</thinking>", "type": "text"},
+            {"text": "The sum of 2222 and 3828 is 6050.", "type": "text"},
+        ],
+    },
+]
 
 openai_mock_response_no_tool_calls = ChatCompletion(
     id="chatcmpl-An8sQSzPRmQUEOAJWyERlTv0USfzK",
