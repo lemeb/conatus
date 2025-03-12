@@ -27,16 +27,11 @@ from openai.types.responses.response_input_image_param import (
 )
 from openai.types.responses.response_input_param import (
     FunctionCallOutput,
-    ReasoningContent,
     ResponseInputItemParam,
     ResponseInputParam,
 )
-from openai.types.responses.response_input_param import Reasoning as InReasoning
 from openai.types.responses.response_input_text_param import (
     ResponseInputTextParam,
-)
-from openai.types.responses.response_output_item import (
-    Reasoning as OutReasoning,
 )
 from openai.types.responses.response_output_message import (
     ResponseOutputMessage,
@@ -51,6 +46,11 @@ from openai.types.responses.response_output_refusal_param import (
 from openai.types.responses.response_output_text import ResponseOutputText
 from openai.types.responses.response_output_text_param import (
     ResponseOutputTextParam,
+)
+from openai.types.responses.response_reasoning_item import ResponseReasoningItem
+from openai.types.responses.response_reasoning_item_param import (
+    ResponseReasoningItemParam,
+    Summary,
 )
 from openai.types.responses.response_usage import ResponseUsage
 
@@ -224,11 +224,11 @@ class OpenAIResponseConverters:
                     )
                 case AssistantAIMessageContentReasoningPart():
                     list_of_inputs.append(
-                        InReasoning(
-                            content=[
-                                ReasoningContent(
+                        ResponseReasoningItemParam(
+                            summary=[
+                                Summary(
                                     text=content_part.reasoning,
-                                    type="reasoning_summary",
+                                    type="summary_text",
                                 )
                             ],
                             id=content_part.uid or "",
@@ -368,13 +368,13 @@ class OpenAIResponseConverters:
                     pass
                 case ResponseComputerToolCall():
                     pass
-                case OutReasoning():
+                case ResponseReasoningItem():
                     all_content_parts.append(
                         IncompleteAssistantAIMessageContentReasoningPart(
                             reasoning=(
                                 "\n".join(
                                     content.text
-                                    for content in content_part.content
+                                    for content in content_part.summary
                                 )
                             ),
                             type="reasoning",
