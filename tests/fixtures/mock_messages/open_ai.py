@@ -130,6 +130,23 @@ openai_user_messages_cc = [
         ),
     }
 ]
+
+openai_user_messages_response = [
+    {
+        "content": [
+            {
+                "text": (
+                    "call of these functions with made-up arguments "
+                    "(this is for testing)"
+                ),
+                "type": "input_text",
+            }
+        ],
+        "role": "user",
+        "type": "message",
+    }
+]
+
 original_prompt_no_tool_calls = AIPrompt(
     messages=[
         UserAIMessage(

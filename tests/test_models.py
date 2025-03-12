@@ -44,6 +44,9 @@ from conatus.models.open_ai.open_ai import (
     OpenAIModelCallFuncSpec,
     OpenAIModelConfig,
 )
+from conatus.models.open_ai.response_conversion import (
+    OpenAIResponseConverters as OAIRConverters,
+)
 from conatus.models.prices import prices_dict
 from conatus.utils.errors import AIModelAPIKeyMissingError
 from tests.fixtures.mock_messages.common import (
@@ -75,6 +78,7 @@ from tests.fixtures.mock_messages.open_ai import (
     openai_prompt_with_system_prompt,
     openai_prompt_with_tool_response,
     openai_user_messages_cc,
+    openai_user_messages_response,
     original_prompt,
     original_prompt_no_tool_calls,
 )
@@ -113,6 +117,15 @@ def test_ai_prompt_messages_are_properly_converted() -> None:
             original_prompt.messages
         )
         == openai_user_messages_cc
+    )
+
+
+def test_ai_prompt_messages_are_properly_converted_response() -> None:
+    assert (
+        OAIRConverters.ai_prompt_messages_to_openai_messages(
+            original_prompt.messages
+        )
+        == openai_user_messages_response
     )
 
 
