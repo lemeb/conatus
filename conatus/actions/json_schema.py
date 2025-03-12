@@ -47,6 +47,7 @@ if the links are broken.
 - [OpenAI Structured Outputs](https://platform.openai.com/docs/guides/structured-outputs)
 - [JSONSchema](https://json-schema.org/overview/what-is-jsonschema)
 """
+# pyright: reportAny=false
 
 from typing import (
     Annotated,
@@ -101,11 +102,11 @@ class StringPydanticJSON(NoExtraBaseModel):
     description: str | None = None
     enum: list[str] | None = None
     default: str | None = None
-    max_length: int | None = Field(None, alias="maxLength")  # pyright: ignore[reportAny]
-    min_length: int | None = Field(None, alias="minLength")  # pyright: ignore[reportAny]
+    max_length: int | None = Field(None, alias="maxLength")
+    min_length: int | None = Field(None, alias="minLength")
     pattern: str | None = None
     format: str | None = None
-    type_: Literal["string"] = Field(alias="type")  # pyright: ignore[reportAny]
+    type_: Literal["string"] = Field(alias="type")
 
 
 class NumberPydanticJSON(NoExtraBaseModel):
@@ -130,9 +131,9 @@ class NumberPydanticJSON(NoExtraBaseModel):
     type_: (
         Literal["number", "integer"]
         | tuple[Literal["number", "integer"], Literal["null"]]
-    ) = Field(alias="type")  # pyright: ignore[reportAny]
-    exclusive_maximum: int | None = Field(None, alias="exclusiveMaximum")  # pyright: ignore[reportAny]
-    exclusive_minimum: int | None = Field(None, alias="exclusiveMinimum")  # pyright: ignore[reportAny]
+    ) = Field(alias="type")
+    exclusive_maximum: int | None = Field(None, alias="exclusiveMaximum")
+    exclusive_minimum: int | None = Field(None, alias="exclusiveMinimum")
     maximum: int | float | None = None
     minimum: int | float | None = None
 
@@ -150,7 +151,7 @@ class BooleanPydanticJSON(NoExtraBaseModel):
     default: bool | None = None
     title: str | None = None
     type_: Literal["boolean"] | tuple[Literal["boolean"], Literal["null"]] = (
-        Field(alias="type")  # pyright: ignore[reportAny]
+        Field(alias="type")
     )
 
 
@@ -167,14 +168,14 @@ class ObjectPydanticJSON(NoExtraBaseModel):
     """
 
     title: str | None = None
-    type_: Literal["object"] = Field(alias="type")  # pyright: ignore[reportAny]
+    type_: Literal["object"] = Field(alias="type")
     description: str | None = None
     properties: dict[str, "PropertyPydanticJSON"] | AnyPydanticJSON | None = (
-        Field(AnyPydanticJSON())  # pyright: ignore[reportAny]
+        Field(AnyPydanticJSON())
     )
     additional_properties: "PropertyPydanticJSON | bool | None" = Field(
         None, alias="additionalProperties"
-    )  # pyright: ignore[reportAny]
+    )
     default: dict[str, ConstJSONSchema] | None = None
     required: list[str] | None = None
 
@@ -196,15 +197,15 @@ class ArrayPydanticJSON(NoExtraBaseModel):
 
     title: str | None = None
     description: str | None = None
-    items: "PropertyPydanticJSON" = Field(AnyPydanticJSON())  # pyright: ignore[reportAny]
-    max_items: int | None = Field(None, alias="maxItems")  # pyright: ignore[reportAny]
-    min_items: int | None = Field(None, alias="minItems")  # pyright: ignore[reportAny]
+    items: "PropertyPydanticJSON" = Field(AnyPydanticJSON())
+    max_items: int | None = Field(None, alias="maxItems")
+    min_items: int | None = Field(None, alias="minItems")
     prefix_items: list["PropertyPydanticJSON"] | None = Field(
         None, alias="prefixItems"
-    )  # pyright: ignore[reportAny]
+    )
     default: list[ConstJSONSchema] | None = None
-    unique_items: bool | None = Field(None, alias="uniqueItems")  # pyright: ignore[reportAny]
-    type_: Literal["array"] = Field(alias="type")  # pyright: ignore[reportAny]
+    unique_items: bool | None = Field(None, alias="uniqueItems")
+    type_: Literal["array"] = Field(alias="type")
 
 
 class NullPydanticJSON(NoExtraBaseModel):
@@ -219,7 +220,7 @@ class NullPydanticJSON(NoExtraBaseModel):
 
     title: str | None = None
     description: str | None = None
-    type_: Literal["null"] = Field("null", alias="type")  # pyright: ignore[reportAny]
+    type_: Literal["null"] = Field("null", alias="type")
     default: None = None
 
 
@@ -248,7 +249,7 @@ class RefPydanticJSON(NoExtraBaseModel):
 
     title: str | None = None
     description: str | None = None
-    ref: str = Field(alias="$ref")  # pyright: ignore[reportAny]
+    ref: str = Field(alias="$ref")
     default: ConstJSONSchema | None = None
 
 
@@ -264,7 +265,7 @@ class AnyOfPydanticJSON(NoExtraBaseModel):
 
     title: str | None = None
     description: str | None = None
-    any_of: list["PropertyPydanticJSON"] = Field(alias="anyOf")  # pyright: ignore[reportAny]
+    any_of: list["PropertyPydanticJSON"] = Field(alias="anyOf")
     default: ConstJSONSchema | None = None
 
 
@@ -340,8 +341,8 @@ class PydanticJSONSchema(NoExtraBaseModel):
     required: list[str] | None = None
     title: str
     description: str | None = None
-    type_: str = Field(alias="type")  # pyright: ignore[reportAny]
-    defs: dict[str, "PropertyPydanticJSON"] | None = Field(None, alias="$defs")  # pyright: ignore[reportAny]
+    type_: str = Field(alias="type")
+    defs: dict[str, "PropertyPydanticJSON"] | None = Field(None, alias="$defs")
 
 
 class OpenAIJSONSchemaParameters(IgnoreExtraBaseModel):
@@ -356,8 +357,8 @@ class OpenAIJSONSchemaParameters(IgnoreExtraBaseModel):
 
     properties: dict[str, PropertyPydanticJSON]
     required: list[str] | None = None
-    type_: str = Field(alias="type")  # pyright: ignore[reportAny]
-    defs: dict[str, "PropertyPydanticJSON"] | None = Field(None, alias="$defs")  # pyright: ignore[reportAny]
+    type_: str = Field(alias="type")
+    defs: dict[str, "PropertyPydanticJSON"] | None = Field(None, alias="$defs")
 
 
 class OpenAIJSONSchema(NoExtraBaseModel):
@@ -393,7 +394,7 @@ class ArrayOpenAIStrictJSON(NoExtraBaseModel):
     items: "PropertyOpenAIStrictJSON"
     type_: Literal["array"] | tuple[Literal["array"], Literal["null"]] = Field(
         alias="type"
-    )  # pyright: ignore[reportAny]
+    )
     # maxItems, minItems, prefixItems, uniqueItems, default is not allowed
     # in OpenAI strict mode
 
@@ -413,7 +414,7 @@ class StringOpenAIStrictJSON(NoExtraBaseModel):
     enum: list[str] | None = None
     type_: Literal["string"] | tuple[Literal["string"], Literal["null"]] = (
         Field(alias="type")
-    )  # pyright: ignore[reportAny]
+    )
     # format, pattern, default are not allowed in OpenAI strict mode
 
 
@@ -431,12 +432,12 @@ class ObjectOpenAIStrictJSON(NoExtraBaseModel):
     title: str | None = None
     type_: Literal["object"] | tuple[Literal["object"], Literal["null"]] = (
         Field(alias="type")
-    )  # pyright: ignore[reportAny]
+    )
     description: str | None = None
     properties: dict[str, "PropertyOpenAIStrictJSON"]
     additional_properties: "PropertyOpenAIStrictJSON | bool | None" = Field(
         None, alias="additionalProperties"
-    )  # pyright: ignore[reportAny]
+    )
     required: list[str] | None = None
     # default is not allowed in OpenAI strict mode
 
@@ -457,7 +458,7 @@ class NumberOpenAIStrictJSON(NoExtraBaseModel):
     type_: (
         Literal["number", "integer"]
         | tuple[Literal["number", "integer"], Literal["null"]]
-    ) = Field(alias="type")  # pyright: ignore[reportAny]
+    ) = Field(alias="type")
     # exclusiveMaximum, exclusiveMinimum, maximum, minimum, default
     # are not allowed in OpenAI strict mode
 
@@ -485,7 +486,7 @@ class RefOpenAIStrictJSON(NoExtraBaseModel):
         ref: The reference of the schema.
     """
 
-    ref: str = Field(alias="$ref")  # pyright: ignore[reportAny]
+    ref: str = Field(alias="$ref")
     # description is not allowed in OpenAI strict mode, sadly
 
 
@@ -500,7 +501,7 @@ class AnyOfOpenAIStrictJSON(NoExtraBaseModel):
 
     title: str | None = None
     description: str | None = None
-    any_of: list["PropertyOpenAIStrictJSON"] = Field(alias="anyOf")  # pyright: ignore[reportAny]
+    any_of: list["PropertyOpenAIStrictJSON"] = Field(alias="anyOf")
     # default is not allowed in OpenAI strict schemas for anyOf
 
 
@@ -525,11 +526,11 @@ class OpenAIJSONStrictSchemaParameters(IgnoreExtraBaseModel):
 
     properties: dict[str, PropertyOpenAIStrictJSON]
     required: list[str] | None = None
-    type_: Literal["object"] = Field("object", alias="type")  # pyright: ignore[reportAny]
+    type_: Literal["object"] = Field("object", alias="type")
     defs: dict[str, "PropertyOpenAIStrictJSON"] | None = Field(
         None, alias="$defs"
-    )  # pyright: ignore[reportAny]
-    additional_properties: Literal[False] = Field(alias="additionalProperties")  # pyright: ignore[reportAny]
+    )
+    additional_properties: Literal[False] = Field(alias="additionalProperties")
 
 
 class OpenAIJSONStrictSchema(NoExtraBaseModel):
@@ -872,7 +873,7 @@ def generate_openai_json_schema(
     """
     # Validation of the Pydantic model before the transformation to a dict
     pyd_jsc = PydanticJSONSchema(
-        **cast("BaseModel", json_schema_pydantic_model).model_json_schema()  # pyright: ignore[reportInvalidCast, reportAny]
+        **cast("BaseModel", json_schema_pydantic_model).model_json_schema()  # pyright: ignore[reportInvalidCast]
     )
     desc = pyd_jsc.description or NO_DESC
     name = pyd_jsc.title.split("JSONSchema")[0]
@@ -881,7 +882,7 @@ def generate_openai_json_schema(
         name=name,
         description=desc,
         parameters=OpenAIJSONSchemaParameters(
-            **pyd_jsc.model_dump(by_alias=True)  # pyright: ignore[reportAny]
+            **pyd_jsc.model_dump(by_alias=True)
         ),
     )
 
