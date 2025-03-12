@@ -757,6 +757,11 @@ class Action(
         """The function info of the action."""
         return self._function_info
 
+    @property
+    def pydantic_models(self) -> FunctionPydanticModels:
+        """The pydantic models of the action."""
+        return self._pydantic_models
+
     # TODO(lemeb): We might be able to ditch this decorator of either:
     # * Say that `def run()` is the only way to define an action function
     # * Do `@Action.entrypoint` instead
