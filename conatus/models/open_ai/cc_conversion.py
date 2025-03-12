@@ -335,6 +335,9 @@ class OpenAIChatCompletionConverters:
             chunk: The OpenAI chunk to convert.
             prompt: The prompt that was used to generate the chunk.
             model_name: The model name of the chunk.
+
+        Returns:
+            The IncompleteAIResponse.
         """
         return IncompleteAIResponse(
             messages_sent=prompt.messages,
