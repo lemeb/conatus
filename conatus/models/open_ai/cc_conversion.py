@@ -87,9 +87,7 @@ class OpenAIChatCompletionConverters:
                             type="text",
                         )
                     )
-                # It's so rare to have a refusal that I couldn't even
-                # find a way to test it.
-                case AssistantAIMessageContentRefusalPart():  # pragma: no cover
+                case AssistantAIMessageContentRefusalPart():
                     assistant_msg_content.append(
                         ChatCompletionContentPartRefusalParam(
                             refusal=content_part.refusal,

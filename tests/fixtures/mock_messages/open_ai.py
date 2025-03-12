@@ -41,6 +41,7 @@ from conatus.models.messages import (
     AIToolSpecification,
     AssistantAIMessage,
     AssistantAIMessageContentReasoningPart,
+    AssistantAIMessageContentRefusalPart,
     AssistantAIMessageContentTextPart,
     AssistantAIMessageContentToolCallPart,
     CompletionUsage,
@@ -697,7 +698,34 @@ converted_openai_prompt_with_reasoning: list[
     },
 ]
 
-openai_mock_response_no_tool_calls = ChatCompletion(
+openai_prompt_with_refusal = AIPrompt(
+    messages=[
+        UserAIMessage(content="What is the sum of 2222 and 3828?", role="user"),
+        AssistantAIMessage(
+            content=[
+                AssistantAIMessageContentRefusalPart(
+                    refusal="I'm sorry, I can't do that.", type="refusal"
+                ),
+            ],
+            refusal=None,
+            role="assistant",
+        ),
+    ]
+)
+
+converted_openai_prompt_with_refusal_cc: list[
+    dict[str, str | list[dict[str, str]]]
+] = [
+    {"role": "user", "content": "What is the sum of 2222 and 3828?"},
+    {
+        "role": "assistant",
+        "content": [
+            {"refusal": "I'm sorry, I can't do that.", "type": "refusal"}
+        ],
+    },
+]
+
+openai_mock_response_no_tool_calls_cc = ChatCompletion(
     id="chatcmpl-An8sQSzPRmQUEOAJWyERlTv0USfzK",
     choices=[
         Choice(

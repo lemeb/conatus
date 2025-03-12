@@ -57,6 +57,7 @@ from tests.fixtures.mock_messages.common import (
 from tests.fixtures.mock_messages.open_ai import (
     converted_openai_prompt_with_image,
     converted_openai_prompt_with_reasoning,
+    converted_openai_prompt_with_refusal_cc,
     converted_openai_prompt_with_system_prompt,
     converted_openai_prompt_with_tool_response,
     mock_response_no_tool_calls_after_processing,
@@ -65,10 +66,11 @@ from tests.fixtures.mock_messages.open_ai import (
     mock_response_with_tool_calls_after_processing,
     mock_response_with_tool_calls_tool_responses,
     openai_json_schema,
-    openai_mock_response_no_tool_calls,
     openai_mock_response_with_tool_calls,
+    openai_mock_response_no_tool_calls_cc,
     openai_prompt_with_image,
     openai_prompt_with_reasoning,
+    openai_prompt_with_refusal,
     openai_prompt_with_system_and_dev_prompt,
     openai_prompt_with_system_prompt,
     openai_prompt_with_tool_response,
@@ -138,7 +140,7 @@ def test_openai_response_is_properly_converted_no_tool_calls() -> None:
     """Test the openai mock response with no tool calls."""
     assert (
         OAICCConverters.openai_response_to_ai_response(
-            raw_response=openai_mock_response_no_tool_calls,
+            raw_response=openai_mock_response_no_tool_calls_cc,
             prompt=original_prompt_no_tool_calls,
         )
         == mock_response_no_tool_calls_after_processing
@@ -172,6 +174,16 @@ def test_openai_prompt_with_reasoning_is_properly_converted() -> None:
             openai_prompt_with_reasoning.messages
         )
         == converted_openai_prompt_with_reasoning
+    )
+
+
+def test_openai_prompt_with_refusal_is_properly_converted() -> None:
+    """Test the openai prompt with refusal is properly converted."""
+    assert (
+        OAICCConverters.ai_prompt_messages_to_openai_messages(
+            openai_prompt_with_refusal.messages
+        )
+        == converted_openai_prompt_with_refusal_cc
     )
 
 
