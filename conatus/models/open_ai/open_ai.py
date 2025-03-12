@@ -166,6 +166,9 @@ class OpenAIModel(BaseAIModel):
     client: AsyncOpenAI
     """The OpenAI client."""
 
+    uses_chat_completion_api: bool
+    """Whether the model uses the chat completion API."""
+
     api_key_env_variable: str = "OPENAI_API_KEY"
     """The environment variable that contains the API key."""
 
@@ -182,6 +185,7 @@ class OpenAIModel(BaseAIModel):
         get_default_client_if_not_given: bool = True,
         api_key: str | None = None,
         model_name: str | None = None,
+        uses_chat_completion_api: bool = False,
     ) -> None:
         """Initialize the OpenAI model.
 
@@ -199,6 +203,8 @@ class OpenAIModel(BaseAIModel):
                 provided, `api_key` will be ignored.
             model_name: The name of the model to use. If not provided, it will
                 be set to the default model name.
+            uses_chat_completion_api: Whether the model uses the chat completion
+                API. If not provided, it will be set to `False`.
         """
         super().__init__(
             config=config,
@@ -207,6 +213,7 @@ class OpenAIModel(BaseAIModel):
             model_name=model_name,
             get_default_client_if_not_given=get_default_client_if_not_given,
         )
+        self.uses_chat_completion_api = uses_chat_completion_api
         logger.info("Initializing OpenAI model: %s", self.config.model_name)
 
     @override

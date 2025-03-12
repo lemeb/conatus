@@ -495,9 +495,10 @@ def test_openai_model_to_kwargs_with_spec_and_not_given() -> None:
 
 def test_openai_model_call_with_mock() -> None:
     """Test the OpenAI model call with mock."""
-    assert OpenAIModel(config=OpenAIModelConfig(use_mock=True)).call(
-        prompt=original_prompt_no_tool_calls
-    ) == AIResponse(
+    assert OpenAIModel(
+        config=OpenAIModelConfig(use_mock=True),
+        uses_chat_completion_api=True,
+    ).call(prompt=original_prompt_no_tool_calls) == AIResponse(
         messages_sent=original_prompt_no_tool_calls.messages,
         message_received=AssistantAIMessage(
             content=[
@@ -570,7 +571,9 @@ def test_to_kwargs_fails_no_typed_dict() -> None:
 def test_openai_model_simple_call_with_mock() -> None:
     """Test the OpenAI model simple call with mock."""
     assert (
-        OpenAIModel(config={"use_mock": True}).simple_call("blah")
+        OpenAIModel(
+            config={"use_mock": True}, uses_chat_completion_api=True
+        ).simple_call("blah")
         == OpenAIModel._default_mock_msg
     )
 
@@ -707,7 +710,10 @@ def test_openai_model_simple_call_with_mock_stream(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     """Test the OpenAI model simple call with mock."""
-    model = OpenAIModel(config={"use_mock": True, "stdout_mode": "preview"})
+    model = OpenAIModel(
+        config={"use_mock": True, "stdout_mode": "preview"},
+        uses_chat_completion_api=True,
+    )
     prompt = AIPrompt(user_prompt="blah")
     _ = model.call_stream(prompt)
     records = capsys.readouterr()
@@ -718,7 +724,10 @@ def test_openai_model_simple_call_with_mock_stream(
 def test_openai_model_simple_call_with_mock_stream_and_no_model_name(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    model = OpenAIModel(config={"use_mock": True, "stdout_mode": "preview"})
+    model = OpenAIModel(
+        config={"use_mock": True, "stdout_mode": "preview"},
+        uses_chat_completion_api=True,
+    )
     model.config.model_name = None  # type: ignore[assignment] # pyright: ignore[reportAttributeAccessIssue]
     prompt = AIPrompt(user_prompt="blah")
     _ = model.call_stream(prompt)
@@ -731,7 +740,10 @@ def test_openai_model_simple_call_with_mock_stream_silent(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     """Test the OpenAI model simple call with mock."""
-    model = OpenAIModel(config={"use_mock": True, "stdout_mode": "silent"})
+    model = OpenAIModel(
+        config={"use_mock": True, "stdout_mode": "silent"},
+        uses_chat_completion_api=True,
+    )
     prompt = AIPrompt(user_prompt="blah")
     _ = model.call_stream(prompt)
     records = capsys.readouterr()
@@ -742,7 +754,10 @@ def test_openai_model_simple_call_with_mock_stream_normal(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     """Test the OpenAI model simple call with mock."""
-    model = OpenAIModel(config={"use_mock": True, "stdout_mode": "normal"})
+    model = OpenAIModel(
+        config={"use_mock": True, "stdout_mode": "normal"},
+        uses_chat_completion_api=True,
+    )
     prompt = AIPrompt(user_prompt="blah")
     _ = model.call_stream(prompt)
     records = capsys.readouterr()
