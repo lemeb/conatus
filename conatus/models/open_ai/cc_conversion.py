@@ -183,7 +183,7 @@ class OpenAIChatCompletionConverters:
             The OpenAI message.
         """
         # Using this alias to avoid going over 80 characters
-        _self = OpenAIChatCompletionConverters
+        self_ = OpenAIChatCompletionConverters
         match message:
             case DeveloperAIMessage():
                 return ChatCompletionDeveloperMessageParam(
@@ -205,11 +205,11 @@ class OpenAIChatCompletionConverters:
                     tool_call_id=message.tool_call_id or "",
                 )
             case AssistantAIMessage():
-                return _self.assistant_message_to_openai_assistant_message(
+                return self_.assistant_message_to_openai_assistant_message(
                     message
                 )
             case UserAIMessage():  # pragma: no branch
-                return _self.user_message_to_openai_user_message(message)
+                return self_.user_message_to_openai_user_message(message)
 
     @staticmethod
     def ai_prompt_messages_to_openai_messages(

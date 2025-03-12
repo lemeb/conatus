@@ -120,7 +120,7 @@ class OpenAIResponseConverters:
         Returns:
             The OpenAI message.
         """
-        _self = OpenAIResponseConverters
+        self_ = OpenAIResponseConverters
         match message:
             case DeveloperAIMessage():
                 return [
@@ -149,11 +149,11 @@ class OpenAIResponseConverters:
                     )
                 ]
             case AssistantAIMessage():
-                return _self.assistant_message_to_openai_message(message)
+                return self_.assistant_message_to_openai_message(message)
             case UserAIMessage():
-                return [_self.user_message_to_openai_message(message)]
+                return [self_.user_message_to_openai_message(message)]
             case ToolResponseAIMessage():
-                return _self.tool_response_message_to_openai_message(message)
+                return self_.tool_response_message_to_openai_message(message)
 
     @staticmethod
     def tool_response_message_to_openai_message(
@@ -340,13 +340,13 @@ class OpenAIResponseConverters:
         Returns:
             The IncompleteAssistantAIMessage.
         """
-        _self = OpenAIResponseConverters
+        self_ = OpenAIResponseConverters
         all_content_parts: list[IncompleteAssistantAIMessageContentPart] = []
         for content_part in oai_response.output:
             match content_part:
                 case ResponseOutputMessage():
                     all_content_parts.extend(
-                        _self.oai_output_msg_to_assistant_ai_msg_parts(
+                        self_.oai_output_msg_to_assistant_ai_msg_parts(
                             content_part
                         )
                     )
@@ -460,20 +460,20 @@ class OpenAIResponseConverters:
         Returns:
             The AIResponse.
         """
-        _self = OpenAIResponseConverters
+        self_ = OpenAIResponseConverters
         message_received = (
-            _self.openai_assistant_message_to_assistant_ai_message(
+            self_.openai_assistant_message_to_assistant_ai_message(
                 raw_response
             ).complete()
         )
-        finish_reason = _self.openai_finish_reason_to_finish_reason(
+        finish_reason = self_.openai_finish_reason_to_finish_reason(
             raw_response, message_received
         )
         return AIResponse(
             messages_sent=prompt.messages,
             message_received=message_received,
             finish_reason=finish_reason,
-            usage=_self.openai_usage_to_completion_usage(
+            usage=self_.openai_usage_to_completion_usage(
                 raw_response.usage, model_name
             ),
             uid=raw_response.id,
