@@ -47,7 +47,7 @@ ai_prompt_xxl = AIPrompt(
                 ),
                 AssistantAIMessageContentToolCallPart(
                     tool_call=AIToolCall(
-                        id="call_QunpyNoScOi4ua77hmTlRUpW",
+                        call_id="call_QunpyNoScOi4ua77hmTlRUpW",
                         name="sum_of_two_numbers",
                         returned_arguments='{"a":2222,"b":3828}',
                         type="function",
