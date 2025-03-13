@@ -436,6 +436,7 @@ def test_openai_model_call_with_mock() -> None:
             prompt_tokens=101,
             completion_tokens=102,
             total_tokens=203,
+            usage_was_never_given=False,
         ),
         uid="mock_id",
     )

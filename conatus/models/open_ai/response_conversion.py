@@ -445,6 +445,7 @@ class OpenAIResponseConverters:
             extra_fields={
                 "reasoning_tokens": reasoning_tokens,
             },
+            usage_was_never_given=raw_usage is None,
         )
 
     @staticmethod

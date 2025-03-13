@@ -395,12 +395,15 @@ class OpenAIChatCompletionConverters:
             extra_fields = extra_fields or {}
             extra_fields["cached_tokens"] = pd.cached_tokens or 0
 
+        usage_was_never_given = usage is None
+
         return CompletionUsage(
             model_name=model_name,
             prompt_tokens=prompt_tokens,
             completion_tokens=completion_tokens,
             total_tokens=total_tokens,
             extra_fields=extra_fields,
+            usage_was_never_given=usage_was_never_given,
         )
 
     @staticmethod

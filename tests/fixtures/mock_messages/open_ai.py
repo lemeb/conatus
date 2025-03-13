@@ -427,7 +427,10 @@ mock_response_with_tool_calls = AIResponse(
     ),
     finish_reason="tool_calls",
     usage=CompletionUsage(
-        prompt_tokens=1479, completion_tokens=167, total_tokens=1646
+        prompt_tokens=1479,
+        completion_tokens=167,
+        total_tokens=1646,
+        usage_was_never_given=False,
     ),
 )
 
@@ -483,7 +486,10 @@ mock_response_with_code_snippet = AIResponse(
     ),
     finish_reason="stop",
     usage=CompletionUsage(
-        prompt_tokens=1479, completion_tokens=167, total_tokens=1646
+        prompt_tokens=1479,
+        completion_tokens=167,
+        total_tokens=1646,
+        usage_was_never_given=False,
     ),
 )
 
@@ -808,6 +814,7 @@ mock_response_no_tool_calls_after_processing = AIResponse(
             "reasoning_tokens": 0,
             "cached_tokens": 0,
         },
+        usage_was_never_given=False,
     ),
     uid="chatcmpl-An8sQSzPRmQUEOAJWyERlTv0USfzK",
 )
