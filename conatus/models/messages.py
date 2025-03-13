@@ -359,10 +359,20 @@ class IncompleteAIToolCall(Addable):
             return self
         return type(self)(
             index=self.index,
-            call_id=_merge_str_none_args(self.call_id, other.call_id),
-            name=_merge_str_none_args(self.name, other.name),
+            call_id=_merge_str_none_args(
+                left=self.call_id,
+                right=other.call_id,
+                concatenate_if_equal=False,
+            ),
+            name=_merge_str_none_args(
+                left=self.name,
+                right=other.name,
+                concatenate_if_equal=True,
+            ),
             returned_arguments=_merge_str_none_args(
-                self.returned_arguments, other.returned_arguments
+                left=self.returned_arguments,
+                right=other.returned_arguments,
+                concatenate_if_equal=True,
             ),
         )
 
@@ -427,8 +437,16 @@ class IncompleteAssistantAIMessageContentTextPart(Addable):
         if other is None:
             return self
         return type(self)(
-            text=_merge_str_none_args(self.text, other.text),
-            uid=_merge_str_none_args(self.uid, other.uid),
+            text=_merge_str_none_args(
+                left=self.text,
+                right=other.text,
+                concatenate_if_equal=True,
+            ),
+            uid=_merge_str_none_args(
+                left=self.uid,
+                right=other.uid,
+                concatenate_if_equal=False,
+            ),
         )
 
     def complete(self) -> AssistantAIMessageContentTextPart:
@@ -495,7 +513,11 @@ class IncompleteAssistantAIMessageContentToolCallPart(Addable):
             return self
         return type(self)(
             tool_call=self.tool_call + other.tool_call,
-            uid=_merge_str_none_args(self.uid, other.uid),
+            uid=_merge_str_none_args(
+                left=self.uid,
+                right=other.uid,
+                concatenate_if_equal=False,
+            ),
         )
 
     def complete(self) -> AssistantAIMessageContentToolCallPart:
@@ -557,8 +579,16 @@ class IncompleteAssistantAIMessageContentRefusalPart(Addable):
         if other is None:
             return self
         return type(self)(
-            refusal=_merge_str_none_args(self.refusal, other.refusal),
-            uid=_merge_str_none_args(self.uid, other.uid),
+            refusal=_merge_str_none_args(
+                left=self.refusal,
+                right=other.refusal,
+                concatenate_if_equal=True,
+            ),
+            uid=_merge_str_none_args(
+                left=self.uid,
+                right=other.uid,
+                concatenate_if_equal=False,
+            ),
         )
 
     def complete(self) -> AssistantAIMessageContentRefusalPart:
@@ -620,8 +650,16 @@ class IncompleteAssistantAIMessageContentReasoningPart(Addable):
         if other is None:
             return self
         return type(self)(
-            reasoning=_merge_str_none_args(self.reasoning, other.reasoning),
-            uid=_merge_str_none_args(self.uid, other.uid),
+            reasoning=_merge_str_none_args(
+                left=self.reasoning,
+                right=other.reasoning,
+                concatenate_if_equal=True,
+            ),
+            uid=_merge_str_none_args(
+                left=self.uid,
+                right=other.uid,
+                concatenate_if_equal=False,
+            ),
         )
 
     def complete(self) -> AssistantAIMessageContentReasoningPart:
