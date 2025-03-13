@@ -567,7 +567,7 @@ openai_prompt_with_system_and_dev_prompt = AIPrompt(
 )
 
 
-converted_openai_prompt_with_image: list[
+converted_openai_prompt_with_image_cc: list[
     dict[str, str | list[dict[str, str | dict[str, str]]]]
 ] = [
     {
@@ -621,7 +621,7 @@ openai_prompt_with_system_prompt = AIPrompt(
     ]
 )
 
-converted_openai_prompt_with_system_prompt: list[
+converted_openai_prompt_with_system_prompt_cc: list[
     dict[str, str | list[dict[str, str]]]
 ] = [
     {
@@ -661,7 +661,7 @@ openai_prompt_with_tool_response = AIPrompt(
     ]
 )
 
-converted_openai_prompt_with_tool_response = [
+converted_openai_prompt_with_tool_response_cc = [
     {"role": "user", "content": "What is the sum of 2222 and 3828?"},
     {
         "role": "assistant",
@@ -703,7 +703,7 @@ openai_prompt_with_reasoning = AIPrompt(
     ]
 )
 
-converted_openai_prompt_with_reasoning: list[
+converted_openai_prompt_with_reasoning_cc: list[
     dict[str, str | list[dict[str, str]]]
 ] = [
     {"role": "user", "content": "What is the sum of 2222 and 3828?"},

@@ -23,9 +23,7 @@ from conatus.models.messages import (
     AssistantAIMessageContentToolCallPart,
     CompletionUsage,
     DeveloperAIMessage,
-    IncompleteAIResponse,
     IncompleteAIToolCall,
-    IncompleteAssistantAIMessage,
     IncompleteAssistantAIMessageContentRefusalPart,
     IncompleteAssistantAIMessageContentTextPart,
     IncompleteAssistantAIMessageContentToolCallPart,
@@ -58,26 +56,12 @@ from tests.fixtures.mock_messages.common import (
     ai_response_xxl_to_markdown,
 )
 from tests.fixtures.mock_messages.open_ai import (
-    converted_openai_prompt_with_image,
-    converted_openai_prompt_with_reasoning,
-    converted_openai_prompt_with_refusal_cc,
-    converted_openai_prompt_with_system_prompt,
-    converted_openai_prompt_with_tool_response,
     mock_response_no_tool_calls_after_processing,
     mock_response_with_code_snippet,
     mock_response_with_tool_calls,
-    mock_response_with_tool_calls_after_processing,
     mock_response_with_tool_calls_tool_responses,
     openai_json_schema,
-    openai_mock_response_no_tool_calls_cc,
-    openai_mock_response_with_tool_calls_cc,
-    openai_prompt_with_image,
-    openai_prompt_with_reasoning,
-    openai_prompt_with_refusal,
     openai_prompt_with_system_and_dev_prompt,
-    openai_prompt_with_system_prompt,
-    openai_prompt_with_tool_response,
-    openai_user_messages_cc,
     openai_user_messages_response,
     original_prompt,
     original_prompt_no_tool_calls,
@@ -110,16 +94,6 @@ def openai_model() -> OpenAIModel:
     return OpenAIModel(client=AsyncOpenAI(api_key="fake"), model_name="gpt-4o")
 
 
-def test_ai_prompt_messages_are_properly_converted() -> None:
-    """Test the AI prompt messages are properly converted."""
-    assert (
-        OAICCConverters.ai_prompt_messages_to_openai_messages(
-            original_prompt.messages
-        )
-        == openai_user_messages_cc
-    )
-
-
 def test_ai_prompt_messages_are_properly_converted_response() -> None:
     assert (
         OAIRConverters.ai_prompt_messages_to_openai_messages(
@@ -136,78 +110,6 @@ def test_ai_tools_are_properly_converted() -> None:
         == openai_json_schema
     )
     assert OAICCConverters.ai_prompt_tools_to_openai_tools(None) is None
-
-
-def test_openai_response_is_properly_converted() -> None:
-    """Test the openai mock response with tool calls."""
-    assert (
-        OAICCConverters.openai_response_to_ai_response(
-            raw_response=openai_mock_response_with_tool_calls_cc,
-            prompt=original_prompt,
-        )
-        == mock_response_with_tool_calls_after_processing
-    )
-
-
-def test_openai_response_is_properly_converted_no_tool_calls() -> None:
-    """Test the openai mock response with no tool calls."""
-    assert (
-        OAICCConverters.openai_response_to_ai_response(
-            raw_response=openai_mock_response_no_tool_calls_cc,
-            prompt=original_prompt_no_tool_calls,
-        )
-        == mock_response_no_tool_calls_after_processing
-    )
-
-
-def test_openai_prompt_with_image_is_properly_converted() -> None:
-    """Test the openai prompt with image is properly converted."""
-    assert (
-        OAICCConverters.ai_prompt_messages_to_openai_messages(
-            openai_prompt_with_image.messages
-        )
-        == converted_openai_prompt_with_image
-    )
-
-
-def test_openai_prompt_with_tool_response_is_properly_converted() -> None:
-    """Test the openai prompt with tool response is properly converted."""
-    assert (
-        OAICCConverters.ai_prompt_messages_to_openai_messages(
-            openai_prompt_with_tool_response.messages
-        )
-        == converted_openai_prompt_with_tool_response
-    )
-
-
-def test_openai_prompt_with_reasoning_is_properly_converted() -> None:
-    """Test the openai prompt with reasoning is properly converted."""
-    assert (
-        OAICCConverters.ai_prompt_messages_to_openai_messages(
-            openai_prompt_with_reasoning.messages
-        )
-        == converted_openai_prompt_with_reasoning
-    )
-
-
-def test_openai_prompt_with_refusal_is_properly_converted() -> None:
-    """Test the openai prompt with refusal is properly converted."""
-    assert (
-        OAICCConverters.ai_prompt_messages_to_openai_messages(
-            openai_prompt_with_refusal.messages
-        )
-        == converted_openai_prompt_with_refusal_cc
-    )
-
-
-def test_openai_prompt_with_system_prompt_is_properly_converted() -> None:
-    """Test the openai prompt with system prompt is properly converted."""
-    assert (
-        OAICCConverters.ai_prompt_messages_to_openai_messages(
-            openai_prompt_with_system_prompt.messages
-        )
-        == converted_openai_prompt_with_system_prompt
-    )
 
 
 def test_conversion_of_tool_call_arguments_to_dict() -> None:
@@ -856,58 +758,6 @@ def test_all_text_property() -> None:
         mock_response_no_tool_calls_after_processing.message_received.all_text
         == "The sum of 2222 and 3828 is 6050."
     )
-
-
-def test_add_incomplete_assistant_ai_message() -> None:
-    tool_calls_assistant_msg = (
-        OAICCConverters.openai_assistant_message_to_assistant_ai_message(
-            openai_mock_response_with_tool_calls_cc.choices[0].message
-        )
-    )
-    assert tool_calls_assistant_msg + None == tool_calls_assistant_msg
-    assert None + tool_calls_assistant_msg == tool_calls_assistant_msg
-    assert tool_calls_assistant_msg.all_text is None
-
-    tool_calls_assistant_msg.content.extend(
-        [
-            IncompleteAssistantAIMessageContentTextPart(text=None),
-        ]
-    )
-    assert tool_calls_assistant_msg.all_text is None
-
-    tool_calls_assistant_msg.content.extend(
-        [
-            IncompleteAssistantAIMessageContentTextPart(text="something"),
-        ]
-    )
-    assert tool_calls_assistant_msg.all_text == "something"
-
-    tool_calls_assistant_msg.content.extend(
-        [
-            IncompleteAssistantAIMessageContentTextPart(text=None),
-            IncompleteAssistantAIMessageContentTextPart(text=" beautiful"),
-        ]
-    )
-    assert tool_calls_assistant_msg.all_text == "something beautiful"
-
-
-def test_add_incomplete_ai_response() -> None:
-    tool_calls_assistant_msg = (
-        OAICCConverters.openai_assistant_message_to_assistant_ai_message(
-            openai_mock_response_with_tool_calls_cc.choices[0].message
-        )
-    )
-    response = IncompleteAIResponse(
-        message_received=tool_calls_assistant_msg,
-    )
-    response2 = IncompleteAIResponse(
-        message_received=IncompleteAssistantAIMessage(),
-    )
-
-    assert response + None == response
-    assert None + response == response
-    assert response + response2 == response
-    assert response2 + response == response
 
 
 def test_tool_calls_property() -> None:
