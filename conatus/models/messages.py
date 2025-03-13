@@ -245,6 +245,77 @@ class Addable(ABC):
 
 
 @dataclass
+class AssistantAIMessageContentTextPart:
+    """The content part of an assistant message that contains text."""
+
+    text: str
+    """The text of the assistant message content part."""
+
+    uid: str | None = None
+    """The ID of the assistant message content part.
+
+    This should be given by the AI provider.
+    """
+
+    type: Literal["text"] = "text"
+    """The type of the assistant message content part. Always `"text"`."""
+
+    def to_markdown(self) -> str:
+        """Get the text of the assistant message content part."""
+        return f"### Text\n\n{self.text}"
+
+    @property
+    def all_text(self) -> str:
+        """Get the text of the assistant message content part."""
+        return self.text
+
+
+@dataclass
+class IncompleteAssistantAIMessageContentTextPart(Addable):
+    """The content part of an assistant message that contains text."""
+
+    text: str | None = None
+    """The text of the assistant message content part."""
+
+    uid: str | None = None
+    """The ID of the assistant message content part.
+
+    This should be given by the AI provider.
+    """
+
+    type: Literal["text"] = "text"
+    """The type of the assistant message content part. Always `"text"`."""
+
+    @override
+    def __add__(self, other: Self | None) -> Self:
+        if other is None:
+            return self
+        return type(self)(
+            text=_merge_str_none_args(
+                left=self.text,
+                right=other.text,
+                concatenate_if_equal=True,
+            ),
+            uid=_merge_str_none_args(
+                left=self.uid,
+                right=other.uid,
+                concatenate_if_equal=False,
+            ),
+        )
+
+    def complete(self) -> AssistantAIMessageContentTextPart:
+        """Convert an incomplete text part to a complete text part.
+
+        Returns:
+            The complete text part.
+        """
+        return AssistantAIMessageContentTextPart(
+            text=self.text or "",
+            uid=self.uid,
+        )
+
+
+@dataclass
 class AIToolCall:
     """Tool call by the AI.
 
@@ -387,77 +458,6 @@ class IncompleteAIToolCall(Addable):
             name=self.name or "",
             returned_arguments=self.returned_arguments or "",
             type=self.type,
-        )
-
-
-@dataclass
-class AssistantAIMessageContentTextPart:
-    """The content part of an assistant message that contains text."""
-
-    text: str
-    """The text of the assistant message content part."""
-
-    uid: str | None = None
-    """The ID of the assistant message content part.
-
-    This should be given by the AI provider.
-    """
-
-    type: Literal["text"] = "text"
-    """The type of the assistant message content part. Always `"text"`."""
-
-    def to_markdown(self) -> str:
-        """Get the text of the assistant message content part."""
-        return f"### Text\n\n{self.text}"
-
-    @property
-    def all_text(self) -> str:
-        """Get the text of the assistant message content part."""
-        return self.text
-
-
-@dataclass
-class IncompleteAssistantAIMessageContentTextPart(Addable):
-    """The content part of an assistant message that contains text."""
-
-    text: str | None = None
-    """The text of the assistant message content part."""
-
-    uid: str | None = None
-    """The ID of the assistant message content part.
-
-    This should be given by the AI provider.
-    """
-
-    type: Literal["text"] = "text"
-    """The type of the assistant message content part. Always `"text"`."""
-
-    @override
-    def __add__(self, other: Self | None) -> Self:
-        if other is None:
-            return self
-        return type(self)(
-            text=_merge_str_none_args(
-                left=self.text,
-                right=other.text,
-                concatenate_if_equal=True,
-            ),
-            uid=_merge_str_none_args(
-                left=self.uid,
-                right=other.uid,
-                concatenate_if_equal=False,
-            ),
-        )
-
-    def complete(self) -> AssistantAIMessageContentTextPart:
-        """Convert an incomplete text part to a complete text part.
-
-        Returns:
-            The complete text part.
-        """
-        return AssistantAIMessageContentTextPart(
-            text=self.text or "",
-            uid=self.uid,
         )
 
 
