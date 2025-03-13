@@ -731,7 +731,7 @@ class OpenAIResponseConverters:
         Returns:
             The FinishReasons.
         """
-        if len(message_received.tool_call_content_parts) > 0:
+        if len(message_received.tool_call_content_parts_local_execution) > 0:
             return "tool_calls"
         if raw_response.incomplete_details is None:
             return "stop"
