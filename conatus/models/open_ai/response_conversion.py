@@ -422,7 +422,7 @@ class OpenAIResponseConverters:
     @staticmethod
     def openai_finish_reason_to_finish_reason(
         raw_response: Response,
-        message_received: AssistantAIMessage,
+        message_received: AssistantAIMessage | IncompleteAssistantAIMessage,
     ) -> FinishReasons:
         """Convert an OpenAI finish reason to a FinishReasons.
 
