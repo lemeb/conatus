@@ -376,9 +376,7 @@ class OpenAIResponseConverters:
                             call_id=oai_output_item.call_id,
                             name=oai_output_item.name,
                             returned_arguments=oai_output_item.arguments,
-                            type="function",
                         ),
-                        type="tool_call",
                         uid=oai_output_item.id,
                     )
                 ]
@@ -405,7 +403,6 @@ class OpenAIResponseConverters:
                                 for content in oai_output_item.summary
                             )
                         ),
-                        type="reasoning",
                         uid=oai_output_item.id,
                     )
                 ]
