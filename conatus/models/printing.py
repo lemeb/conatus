@@ -167,7 +167,7 @@ class AIModelPrintingMixin:
         # We add a little ellipsis if it's not the last tool call
         # because we don't know yet what the arguments of the tool call are
         for i, tool_call_content_part in enumerate(tool_call_content_parts):
-            tool_call = tool_call_content_part.tool_call
+            tool_call = tool_call_content_part.tool_call  # type: ignore[attr-defined]
             tool_calls_str += (
                 f"{tool_call.name}({tool_call.returned_arguments}"
             ) + ("..." if i == len(tool_call_content_parts) - 1 else ")")
