@@ -33,6 +33,7 @@ from openai.types.responses.response_input_param import (
 from openai.types.responses.response_input_text_param import (
     ResponseInputTextParam,
 )
+from openai.types.responses.response_output_item import ResponseOutputItem
 from openai.types.responses.response_output_message import (
     ResponseOutputMessage,
 )
@@ -329,8 +330,64 @@ class OpenAIResponseConverters:
         return content_parts
 
     @staticmethod
+    def openai_response_output_item_to_assistant_ai_msg_parts(
+        oai_output_item: ResponseOutputItem,
+    ) -> list[IncompleteAssistantAIMessageContentPart]:
+        """Convert an OpenAI output item to an incomplete content part.
+
+        Note that we're returning a list, because one OpenAI output item
+        can be converted to multiple content parts (e.g. text and refusal)
+
+        Args:
+            oai_output_item: The OpenAI output item to convert.
+
+        Returns:
+            The IncompleteAssistantAIMessageContentPart list
+        """
+        self_ = OpenAIResponseConverters
+        match oai_output_item:
+            case ResponseOutputMessage():
+                return self_.oai_output_msg_to_assistant_ai_msg_parts(
+                    oai_output_item
+                )
+            case ResponseFileSearchToolCall():
+                pass
+            case ResponseFunctionToolCall():
+                return [
+                    IncompleteAssistantAIMessageContentToolCallPart(
+                        tool_call=IncompleteAIToolCall(
+                            call_id=oai_output_item.call_id,
+                            name=oai_output_item.name,
+                            returned_arguments=oai_output_item.arguments,
+                            type="function",
+                        ),
+                        type="tool_call",
+                        uid=oai_output_item.id,
+                    )
+                ]
+            case ResponseFunctionWebSearch():
+                pass
+            case ResponseComputerToolCall():
+                pass
+            case ResponseReasoningItem():  # pragma: no branch
+                return [
+                    IncompleteAssistantAIMessageContentReasoningPart(
+                        reasoning=(
+                            "\n".join(
+                                content.text
+                                for content in oai_output_item.summary
+                            )
+                        ),
+                        type="reasoning",
+                        uid=oai_output_item.id,
+                    )
+                ]
+
+        return []
+
+    @staticmethod
     def openai_assistant_message_to_assistant_ai_message(
-        oai_response: Response,
+        oai_response: list[ResponseOutputItem],
     ) -> IncompleteAssistantAIMessage:
         """Convert an OpenAI Response to an IncompleteAssistantAIMessage.
 
@@ -342,44 +399,12 @@ class OpenAIResponseConverters:
         """
         self_ = OpenAIResponseConverters
         all_content_parts: list[IncompleteAssistantAIMessageContentPart] = []
-        for content_part in oai_response.output:
-            match content_part:
-                case ResponseOutputMessage():
-                    all_content_parts.extend(
-                        self_.oai_output_msg_to_assistant_ai_msg_parts(
-                            content_part
-                        )
-                    )
-                case ResponseFileSearchToolCall():
-                    pass
-                case ResponseFunctionToolCall():
-                    all_content_parts.append(
-                        IncompleteAssistantAIMessageContentToolCallPart(
-                            tool_call=IncompleteAIToolCall(
-                                call_id=content_part.call_id,
-                                name=content_part.name,
-                                returned_arguments=content_part.arguments,
-                                type="function",
-                            ),
-                            type="tool_call",
-                        )
-                    )
-                case ResponseFunctionWebSearch():
-                    pass
-                case ResponseComputerToolCall():
-                    pass
-                case ResponseReasoningItem():
-                    all_content_parts.append(
-                        IncompleteAssistantAIMessageContentReasoningPart(
-                            reasoning=(
-                                "\n".join(
-                                    content.text
-                                    for content in content_part.summary
-                                )
-                            ),
-                            type="reasoning",
-                        )
-                    )
+        for content_part in oai_response:
+            all_content_parts.extend(
+                self_.openai_response_output_item_to_assistant_ai_msg_parts(
+                    content_part
+                )
+            )
         refusal = "\n".join(
             processed_content_part.refusal or ""
             for processed_content_part in all_content_parts
