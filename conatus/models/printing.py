@@ -10,6 +10,7 @@ from typing import (
 from conatus.models.config import ModelConfig
 from conatus.models.messages import (
     AIPrompt,
+    AIResponse,
     AssistantAIMessageContentToolCallPart,
     IncompleteAIResponse,
     IncompleteAssistantAIMessageContentToolCallPart,
@@ -174,7 +175,7 @@ class AIModelPrintingMixin:
 
     def write_preview_response(
         self,
-        response: IncompleteAIResponse,
+        response: IncompleteAIResponse | AIResponse,
     ) -> None:
         """Write the preview response.
 
@@ -219,6 +220,7 @@ class AIModelPrintingMixin:
             return
 
         max_len = self.terminal_width - 15
+
         # Prepare content
         message_content = (response.message_received.all_text or " ").replace(
             "\n", "\\n"
