@@ -760,16 +760,25 @@ class AssistantAIMessageContentToolCallPart:
 
     def to_markdown(self) -> str:
         """Get the text of the tool call."""
+        if isinstance(self.tool_call, AIToolCall):
+            requires_local_execution = self.tool_call.requires_local_execution
+            name = self.tool_call.name
+            arguments_as_str = self.tool_call.arguments_as_str
+        else:
+            requires_local_execution = True
+            name = '"computer_use"'
+            arguments_as_str = str(asdict(self.tool_call))
+
         return (
             "### Tool call"
             + (
                 " (executed server-side)"
-                if not self.tool_call.requires_local_execution
+                if not requires_local_execution
                 else ""
             )
             + "\n\n"
-            + f"Name: {self.tool_call.name}\n"
-            + f"Arguments: {self.tool_call.arguments_as_str}"
+            + f"Name: {name}\n"
+            + f"Arguments: {arguments_as_str}"
         )
 
     @property
