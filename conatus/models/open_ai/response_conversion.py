@@ -415,7 +415,7 @@ class OpenAIResponseConverters:
         )
         return IncompleteAssistantAIMessage(
             content=all_content_parts,
-            refusal=refusal,
+            refusal=refusal if refusal else None,
             role="assistant",
         )
 
