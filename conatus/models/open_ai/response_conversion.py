@@ -251,7 +251,6 @@ class OpenAIResponseConverters:
                             ],
                             id=content_part.uid or "",
                             type="reasoning",
-                            status="completed",
                         )
                     )
                 # content_part -> AssistantAIMessageContentToolCallPart
