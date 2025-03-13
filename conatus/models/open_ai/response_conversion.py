@@ -1,7 +1,7 @@
 """Conversion functions for OpenAI responses API."""
 
 from collections.abc import Iterable, Sequence
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal, overload
 
 from openai.types.responses.easy_input_message_param import (
     EasyInputMessageParam,
@@ -552,37 +552,71 @@ class OpenAIResponseConverters:
             usage=None,
         )
 
+    @overload
     @staticmethod
     def openai_response_to_ai_response(
         raw_response: Response,
         prompt: AIPrompt,
         model_name: str | None = None,
-    ) -> AIResponse:
+        *,
+        return_incomplete: Literal[True],
+    ) -> IncompleteAIResponse: ...
+
+    @overload
+    @staticmethod
+    def openai_response_to_ai_response(
+        raw_response: Response,
+        prompt: AIPrompt,
+        model_name: str | None = None,
+        *,
+        return_incomplete: Literal[False],
+    ) -> AIResponse: ...
+
+    @staticmethod
+    def openai_response_to_ai_response(
+        raw_response: Response,
+        prompt: AIPrompt,
+        model_name: str | None = None,
+        *,
+        return_incomplete: bool = False,
+    ) -> AIResponse | IncompleteAIResponse:
         """Convert an OpenAI response to an AIResponse.
 
         Args:
             raw_response: The OpenAI response to convert.
             prompt: The prompt to convert.
             model_name: The model name of the response.
+            return_incomplete: Whether to return an
+                [`IncompleteAIResponse`][conatus.models.messages.IncompleteAIResponse]
+                instead of an [`AIResponse`][conatus.models.messages.AIResponse]
 
         Returns:
-            The AIResponse.
+            The AIResponse or IncompleteAIResponse.
         """
         self_ = OpenAIResponseConverters
         message_received = (
             self_.openai_assistant_message_to_assistant_ai_message(
-                raw_response
-            ).complete()
+                raw_response.output
+            )
         )
         finish_reason = self_.openai_finish_reason_to_finish_reason(
             raw_response, message_received
         )
+        usage = self_.openai_usage_to_completion_usage(
+            raw_response.usage, model_name
+        )
+        if return_incomplete:
+            return IncompleteAIResponse(
+                messages_sent=prompt.messages,
+                message_received=message_received,
+                finish_reason=finish_reason,
+                usage=usage,
+                uid=raw_response.id,
+            )
         return AIResponse(
             messages_sent=prompt.messages,
-            message_received=message_received,
+            message_received=message_received.complete(),
             finish_reason=finish_reason,
-            usage=self_.openai_usage_to_completion_usage(
-                raw_response.usage, model_name
-            ),
+            usage=usage,
             uid=raw_response.id,
         )
