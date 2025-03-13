@@ -1738,6 +1738,7 @@ class AIResponse:
         """
         return self._tool_calls(only_local_execution=True)
 
+    @property
     def code_snippets(self) -> list[str]:
         """Get all the code snippets from the assistant message.
 
