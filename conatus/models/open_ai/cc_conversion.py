@@ -37,6 +37,7 @@ from conatus.models.messages import (
     AssistantAIMessageContentReasoningPart,
     AssistantAIMessageContentRefusalPart,
     AssistantAIMessageContentTextPart,
+    AssistantAIMessageContentToolCallPart,
     CompletionUsage,
     DeveloperAIMessage,
     FinishReasons,
@@ -104,7 +105,7 @@ class OpenAIChatCompletionConverters:
                         )
                     )
                 # content_part -> AssistantAIMessageContentToolCallPart
-                case _:  # pragma: no branch
+                case AssistantAIMessageContentToolCallPart():  # pragma: no branch # noqa: E501
                     tool_calls.append(
                         ChatCompletionMessageToolCallParam(
                             id=content_part.tool_call.call_id,
