@@ -53,7 +53,7 @@
 # Fine to use private Pydantic API for typechecking
 "conatus/agents/agent.py" = ["PLC2701"]
 # Fine to use __radd__ and to use private functions
-"tests/test_models.py" = ["PLC2801", "PLC2701"]
+"tests/models/test_models.py" = ["PLC2801", "PLC2701"]
 # Fine to have a wrapper async function
 "conatus/models/mocks/open_ai.py" = ["RUF029"]
 # Fine to not document a dummy function
