@@ -10,8 +10,12 @@ from openai.types.responses.response import Response
 from openai.types.responses.response_computer_tool_call import (
     ResponseComputerToolCall,
 )
+from openai.types.responses.response_created_event import ResponseCreatedEvent
 from openai.types.responses.response_file_search_tool_call import (
     ResponseFileSearchToolCall,
+)
+from openai.types.responses.response_function_call_arguments_delta_event import (  # noqa: E501
+    ResponseFunctionCallArgumentsDeltaEvent,
 )
 from openai.types.responses.response_function_tool_call import (
     ResponseFunctionToolCall,
@@ -21,6 +25,9 @@ from openai.types.responses.response_function_tool_call_param import (
 )
 from openai.types.responses.response_function_web_search import (
     ResponseFunctionWebSearch,
+)
+from openai.types.responses.response_in_progress_event import (
+    ResponseInProgressEvent,
 )
 from openai.types.responses.response_input_image_param import (
     ResponseInputImageParam,
@@ -34,6 +41,9 @@ from openai.types.responses.response_input_text_param import (
     ResponseInputTextParam,
 )
 from openai.types.responses.response_output_item import ResponseOutputItem
+from openai.types.responses.response_output_item_added_event import (
+    ResponseOutputItemAddedEvent,
+)
 from openai.types.responses.response_output_message import (
     ResponseOutputMessage,
 )
@@ -53,6 +63,10 @@ from openai.types.responses.response_reasoning_item_param import (
     ResponseReasoningItemParam,
     Summary,
 )
+from openai.types.responses.response_stream_event import ResponseStreamEvent
+from openai.types.responses.response_text_delta_event import (
+    ResponseTextDeltaEvent,
+)
 from openai.types.responses.response_usage import ResponseUsage
 
 from conatus.models.messages import (
@@ -66,6 +80,7 @@ from conatus.models.messages import (
     CompletionUsage,
     DeveloperAIMessage,
     FinishReasons,
+    IncompleteAIResponse,
     IncompleteAIToolCall,
     IncompleteAssistantAIMessage,
     IncompleteAssistantAIMessageContentPart,
@@ -471,6 +486,70 @@ class OpenAIResponseConverters:
                 "reasoning_tokens": reasoning_tokens,
             },
             usage_was_never_given=raw_usage is None,
+        )
+
+    @staticmethod
+    def openai_chunk_to_ai_response(
+        chunk: ResponseStreamEvent,
+        prompt: AIPrompt,
+        model_name: str | None = None,
+    ) -> IncompleteAIResponse | None:
+        """Convert an OpenAI chunk to an AIResponse.
+
+        Args:
+            chunk: The OpenAI chunk to convert.
+            prompt: The prompt to convert.
+            model_name: The model name of the response.
+
+        Returns:
+            The IncompleteAIResponse or None.
+        """
+        self_ = OpenAIResponseConverters
+        content_part: IncompleteAssistantAIMessageContentPart | None = None
+        match chunk:
+            case ResponseCreatedEvent() | ResponseInProgressEvent():
+                return self_.openai_response_to_ai_response(
+                    chunk.response,
+                    prompt,
+                    model_name,
+                    return_incomplete=True,
+                )
+            case ResponseOutputItemAddedEvent():
+                content_parts = (
+                    self_.openai_response_output_item_to_assistant_ai_msg_parts(
+                        chunk.item
+                    )
+                )
+                if len(content_parts) > 0:
+                    content_part = content_parts[0]
+                else:
+                    content_part = None
+            case ResponseFunctionCallArgumentsDeltaEvent():
+                content_part = IncompleteAssistantAIMessageContentToolCallPart(
+                    tool_call=IncompleteAIToolCall(
+                        call_id=chunk.item_id,
+                        returned_arguments=chunk.delta,
+                        type="function",
+                    ),
+                    type="tool_call",
+                    uid=chunk.item_id,
+                )
+            case ResponseTextDeltaEvent():
+                content_part = IncompleteAssistantAIMessageContentTextPart(
+                    text=chunk.delta,
+                    type="text",
+                    uid=chunk.item_id,
+                )
+            case _:  # pragma: no cover
+                return None
+        return IncompleteAIResponse(
+            messages_sent=prompt.messages,
+            message_received=IncompleteAssistantAIMessage(
+                content=[content_part] if content_part else [],
+                role="assistant",
+            ),
+            finish_reason=None,
+            usage=None,
         )
 
     @staticmethod
