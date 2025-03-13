@@ -617,7 +617,7 @@ class OpenAIModel(BaseAIModel):
         await self.client.close()
         return ai_response.complete()
 
-    @overload
+    @overload  # type: ignore[override]
     def prepare_call_args(
         self,
         prompt: AIPrompt,
