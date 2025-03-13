@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 from openai.types import CompletionUsage as OpenAICompletionUsage
+from openai.types import Reasoning, ResponseFormatText
 from openai.types.chat import (
     ChatCompletion,
     ChatCompletionMessage,
@@ -24,6 +25,26 @@ from openai.types.chat.chat_completion_message_tool_call import (
 from openai.types.completion_usage import (
     CompletionTokensDetails,
     PromptTokensDetails,
+)
+from openai.types.responses.function_tool import FunctionTool
+from openai.types.responses.response import Response
+from openai.types.responses.response_function_tool_call import (
+    ResponseFunctionToolCall,
+)
+from openai.types.responses.response_input_item_param import (
+    ResponseInputItemParam,
+)
+from openai.types.responses.response_output_message import ResponseOutputMessage
+from openai.types.responses.response_output_refusal import ResponseOutputRefusal
+from openai.types.responses.response_output_text import ResponseOutputText
+from openai.types.responses.response_reasoning_item import (
+    ResponseReasoningItem,
+    Summary,
+)
+from openai.types.responses.response_text_config import ResponseTextConfig
+from openai.types.responses.response_usage import (
+    OutputTokensDetails,
+    ResponseUsage,
 )
 
 from conatus.actions import action
@@ -256,7 +277,6 @@ openai_mock_response_with_tool_calls_cc = ChatCompletion(
     ),
 )
 
-
 mock_response_with_tool_calls_after_processing = AIResponse(
     messages_sent=[
         UserAIMessage(
@@ -344,9 +364,201 @@ mock_response_with_tool_calls_after_processing = AIResponse(
             "reasoning_tokens": 0,
             "cached_tokens": 1408,
         },
+        usage_was_never_given=False,
     ),
     uid="chatcmpl-An7WrjbvJenb8LUCSZediqfxyztFq",
 )
+
+
+mock_response_with_tool_calls_response = Response(
+    id="resp_67d223e241c081908bd1dxxxxx16029939443b3a",
+    created_at=1741824994.0,
+    error=None,
+    incomplete_details=None,
+    instructions=None,
+    metadata={},
+    model="o1-2024-12-17",
+    object="response",
+    output=[
+        ResponseReasoningItem(
+            id="rs_67d223e47b5481909889xxxxxx0e16029939443b3a",
+            summary=[
+                Summary(text="Let me use the tool...", type="summary_text")
+            ],
+            type="reasoning",
+            status=None,
+        ),
+        ResponseFunctionToolCall(
+            id="fc_67d223e4de008190b5707d14xxxxxx029939443b3a",
+            arguments='{"location":"Tunis, Tunisia","unit":"c"}',
+            call_id="call_VvTaltb7Oxxxxxpjsw8d",
+            name="get_weather",
+            type="function_call",
+            status="completed",
+        ),
+    ],
+    parallel_tool_calls=True,
+    temperature=1.0,
+    tool_choice="auto",
+    tools=[
+        FunctionTool(
+            name="get_weather",
+            parameters={
+                "type": "object",
+                "properties": {
+                    "location": {
+                        "type": "string",
+                        "description": (
+                            "The city and state e.g. San Francisco, CA"
+                        ),
+                    },
+                    "unit": {"type": "string", "enum": ["c", "f"]},
+                },
+                "additionalProperties": False,
+                "required": ["location", "unit"],
+            },
+            strict=True,
+            type="function",
+            description="Determine weather in my location",
+        )
+    ],
+    top_p=1.0,
+    max_output_tokens=None,
+    previous_response_id=None,
+    reasoning=Reasoning(effort="medium", generate_summary=None),
+    status="completed",
+    text=ResponseTextConfig(format=ResponseFormatText(type="text")),
+    truncation="disabled",
+    usage=ResponseUsage(
+        input_tokens=140,
+        output_tokens=150,
+        output_tokens_details=OutputTokensDetails(reasoning_tokens=128),
+        total_tokens=290,
+    ),
+    user=None,
+)
+
+mock_response_with_tool_calls_after_processing_response = AIResponse(
+    messages_sent=[
+        UserAIMessage(
+            content=(
+                "call of these functions with made-up arguments "
+                "(this is for testing)"
+            ),
+            role="user",
+        )
+    ],
+    message_received=AssistantAIMessage(
+        content=[
+            AssistantAIMessageContentReasoningPart(
+                reasoning="Let me use the tool...",
+                uid="rs_67d223e47b5481909889xxxxxx0e16029939443b3a",
+                type="reasoning",
+            ),
+            AssistantAIMessageContentToolCallPart(
+                tool_call=AIToolCall(
+                    call_id="call_VvTaltb7Oxxxxxpjsw8d",
+                    name="get_weather",
+                    returned_arguments=(
+                        '{"location":"Tunis, Tunisia","unit":"c"}'
+                    ),
+                    type="function",
+                ),
+                uid="fc_67d223e4de008190b5707d14xxxxxx029939443b3a",
+                type="tool_call",
+            ),
+        ],
+        refusal=None,
+        role="assistant",
+    ),
+    finish_reason="tool_calls",
+    usage=CompletionUsage(
+        model_name=None,
+        prompt_tokens=140,
+        completion_tokens=150,
+        total_tokens=290,
+        extra_fields={"reasoning_tokens": 128},
+        usage_was_never_given=False,
+    ),
+    uid="resp_67d223e241c081908bd1dxxxxx16029939443b3a",
+)
+
+mock_response_with_reasoning = Response(
+    id="resp_67d22e7562fxxxxxxxc14b4e06e38826f1b41563",
+    created_at=1741827701.0,
+    error=None,
+    incomplete_details=None,
+    instructions=None,
+    metadata={},
+    model="o1-2024-12-17",
+    object="response",
+    output=[
+        ResponseReasoningItem(
+            id="rs_67d22e777194819087xxxxxe38826f1b41563",
+            summary=[],
+            type="reasoning",
+            status=None,
+        ),
+        ResponseOutputMessage(
+            id="msg_67d22e780bcc8xxxxx6e38826f1b41563",
+            content=[
+                ResponseOutputText(
+                    annotations=[],
+                    text="It s currently around 20°C (cloudy) in Panama today.",
+                    type="output_text",
+                ),
+                ResponseOutputRefusal(
+                    refusal="Never ask!",
+                    type="refusal",
+                ),
+            ],
+            role="assistant",
+            status="completed",
+            type="message",
+        ),
+    ],
+    parallel_tool_calls=True,
+    temperature=1.0,
+    tool_choice="auto",
+    tools=[],
+    top_p=1.0,
+    max_output_tokens=10000,
+    previous_response_id=None,
+    reasoning=Reasoning(effort="medium", generate_summary=None),
+    status="completed",
+    text=ResponseTextConfig(format=ResponseFormatText(type="text")),
+    truncation="disabled",
+    usage=ResponseUsage(
+        input_tokens=181,
+        output_tokens=145,
+        output_tokens_details=OutputTokensDetails(reasoning_tokens=128),
+        total_tokens=326,
+    ),
+    user=None,
+)
+
+converted_ai_message_response = AssistantAIMessage(
+    content=[
+        AssistantAIMessageContentReasoningPart(
+            reasoning="",
+            uid="rs_67d22e777194819087xxxxxe38826f1b41563",
+            type="reasoning",
+        ),
+        AssistantAIMessageContentTextPart(
+            text="It s currently around 20\xb0C (cloudy) in Panama today.",
+            uid="msg_67d22e780bcc8xxxxx6e38826f1b41563",
+            type="text",
+        ),
+        AssistantAIMessageContentRefusalPart(
+            refusal="Never ask!",
+            uid="msg_67d22e780bcc8xxxxx6e38826f1b41563",
+            type="refusal",
+        ),
+    ],
+    refusal="Never ask!",
+    role="assistant",
+)
+
 
 mock_response_with_tool_calls = AIResponse(
     messages_sent=[
@@ -551,6 +763,7 @@ openai_prompt_with_image = AIPrompt(
                         "background."
                     ),
                     type="text",
+                    uid="msg_67d22cce83xxxxx2a5e9",
                 )
             ],
             refusal=None,
@@ -610,6 +823,52 @@ converted_openai_prompt_with_image_cc: list[
         ],
     },
 ]
+
+converted_openai_prompt_with_image_response: list[ResponseInputItemParam] = [
+    {
+        "content": [
+            {
+                "text": "you should try to identify things in an image.",
+                "type": "input_text",
+            }
+        ],
+        "role": "developer",
+        "type": "message",
+    },
+    {
+        "content": [
+            {"text": "what's in this image?", "type": "input_text"},
+            {
+                "image_url": "https://www.economist.com/cdn-cgi/image/width=1424,quality=80,format=auto/content-assets/images/20250104_WBP501.jpg",
+                "type": "input_image",
+                "detail": "high",
+            },
+        ],
+        "role": "user",
+        "type": "message",
+    },
+    {
+        "content": [
+            {
+                "text": (
+                    "The image shows several people dressed in inflatable "
+                    "pink unicorn costumes. They have colorful manes and "
+                    "tails, with horns on their heads, and are walking down "
+                    "a street at night. The scene is lit by streetlights, "
+                    "and there are other people and buildings in the "
+                    "background."
+                ),
+                "type": "output_text",
+                "annotations": [],
+            }
+        ],
+        "role": "assistant",
+        "type": "message",
+        "id": "msg_67d22cce83xxxxx2a5e9",
+        "status": "completed",
+    },
+]
+
 
 openai_prompt_with_system_prompt = AIPrompt(
     messages=[
@@ -690,6 +949,103 @@ converted_openai_prompt_with_tool_response_cc = [
     },
 ]
 
+openai_prompt_with_tool_response_response = AIPrompt(
+    messages=[
+        UserAIMessage(
+            content="what's the weather in Panama today",
+            role="user",
+        ),
+        AssistantAIMessage(
+            content=[
+                AssistantAIMessageContentReasoningPart(
+                    reasoning="Using tool to get weather in Panama",
+                    type="reasoning",
+                    uid="rs_67d22e3369488190xxxxx06e38826f1b41563",
+                ),
+                AssistantAIMessageContentToolCallPart(
+                    tool_call=AIToolCall(
+                        call_id="call_fi3rafBxxxx6XYcALSfcn",
+                        name="get_weather",
+                        returned_arguments='{"location":"Panama","unit":"c"}',
+                    ),
+                    uid="fc_67d22bfe0xxxxxe6bb6c59f2a5e9",
+                ),
+            ],
+            refusal=None,
+            role="assistant",
+        ),
+        ToolResponseAIMessage(
+            content='{"weather": 20, "comment": "cloudy"}',
+            role="tool",
+            tool_call_id="call_fi3rafBxxxx6XYcALSfcn",
+        ),
+        AssistantAIMessage(
+            content=[
+                AssistantAIMessageContentTextPart(
+                    text=(
+                        "The weather in Panama today is cloudy"
+                        " with a temperature of 20°C."
+                    ),
+                    type="text",
+                    uid="msg_67d22cce83xxxxxe61671f09e6bb6c59f2a5e9",
+                ),
+            ],
+            refusal=None,
+        ),
+    ]
+)
+converted_openai_prompt_with_tool_response_response: list[
+    ResponseInputItemParam
+] = [
+    {
+        "role": "user",
+        "content": [
+            {"type": "input_text", "text": "what's the weather in Panama today"}
+        ],
+        "type": "message",
+    },
+    {
+        "type": "reasoning",
+        "summary": [
+            {
+                "type": "summary_text",
+                "text": "Using tool to get weather in Panama",
+            }
+        ],
+        "id": "rs_67d22e3369488190xxxxx06e38826f1b41563",
+    },
+    {
+        "type": "function_call",
+        "call_id": "call_fi3rafBxxxx6XYcALSfcn",
+        "name": "get_weather",
+        "arguments": '{"location":"Panama","unit":"c"}',
+        "id": "fc_67d22bfe0xxxxxe6bb6c59f2a5e9",
+        "status": "completed",
+    },
+    {
+        "type": "function_call_output",
+        "call_id": "call_fi3rafBxxxx6XYcALSfcn",
+        "output": '{"weather": 20, "comment": "cloudy"}',
+        "status": "completed",
+    },
+    {
+        "role": "assistant",
+        "content": [
+            {
+                "annotations": [],
+                "type": "output_text",
+                "text": (
+                    "The weather in Panama today is cloudy"
+                    " with a temperature of 20°C."
+                ),
+            }
+        ],
+        "id": "msg_67d22cce83xxxxxe61671f09e6bb6c59f2a5e9",
+        "status": "completed",
+        "type": "message",
+    },
+]
+
 openai_prompt_with_reasoning = AIPrompt(
     messages=[
         UserAIMessage(content="What is the sum of 2222 and 3828?", role="user"),
@@ -746,6 +1102,28 @@ converted_openai_prompt_with_refusal_cc: list[
         "content": [
             {"refusal": "I'm sorry, I can't do that.", "type": "refusal"}
         ],
+    },
+]
+
+converted_openai_prompt_with_refusal_response = [
+    {
+        "content": [
+            {
+                "text": "What is the sum of 2222 and 3828?",
+                "type": "input_text",
+            }
+        ],
+        "role": "user",
+        "type": "message",
+    },
+    {
+        "content": [
+            {"refusal": "I'm sorry, I can't do that.", "type": "refusal"}
+        ],
+        "role": "assistant",
+        "type": "message",
+        "id": "",
+        "status": "completed",
     },
 ]
 

@@ -42,9 +42,6 @@ from conatus.models.open_ai.open_ai import (
     OpenAIModelCallFuncSpec,
     OpenAIModelConfig,
 )
-from conatus.models.open_ai.response_conversion import (
-    OpenAIResponseConverters as OAIRConverters,
-)
 from conatus.models.prices import prices_dict
 from conatus.utils.errors import AIModelAPIKeyMissingError
 from tests.fixtures.mock_messages.common import (
@@ -62,7 +59,6 @@ from tests.fixtures.mock_messages.open_ai import (
     mock_response_with_tool_calls_tool_responses,
     openai_json_schema,
     openai_prompt_with_system_and_dev_prompt,
-    openai_user_messages_response,
     original_prompt,
     original_prompt_no_tool_calls,
 )
@@ -92,15 +88,6 @@ def openai_model() -> OpenAIModel:
         The OpenAI model.
     """
     return OpenAIModel(client=AsyncOpenAI(api_key="fake"), model_name="gpt-4o")
-
-
-def test_ai_prompt_messages_are_properly_converted_response() -> None:
-    assert (
-        OAIRConverters.ai_prompt_messages_to_openai_messages(
-            original_prompt.messages
-        )
-        == openai_user_messages_response
-    )
 
 
 def test_ai_tools_are_properly_converted() -> None:
@@ -637,12 +624,40 @@ def test_openai_model_simple_call_with_mock_stream(
     assert "\x1b[0A\x1b[0A\x1b[0A" in records.out
 
 
+def test_openai_model_simple_call_with_mock_stream_response_api(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Test the OpenAI model simple call with mock."""
+    model = OpenAIModel(
+        config={"use_mock": True, "stdout_mode": "preview"},
+    )
+    prompt = AIPrompt(user_prompt="blah")
+    _ = model.call_stream(prompt)
+    records = capsys.readouterr()
+    assert "\x1b[90mWaiting for response from gpt-4o...\x1b[0m" in records.out
+    assert "\x1b[0A\x1b[0A\x1b[0A" in records.out
+
+
 def test_openai_model_simple_call_with_mock_stream_and_no_model_name(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     model = OpenAIModel(
         config={"use_mock": True, "stdout_mode": "preview"},
         uses_chat_completion_api=True,
+    )
+    model.config.model_name = None  # type: ignore[assignment] # pyright: ignore[reportAttributeAccessIssue]
+    prompt = AIPrompt(user_prompt="blah")
+    _ = model.call_stream(prompt)
+    records = capsys.readouterr()
+    assert "\x1b[90mWaiting for response from model...\x1b[0m" in records.out
+    assert "\x1b[0A\x1b[0A\x1b[0A" in records.out
+
+
+def test_openai_model_simple_call_with_mock_stream_and_no_model_response_api(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    model = OpenAIModel(
+        config={"use_mock": True, "stdout_mode": "preview"},
     )
     model.config.model_name = None  # type: ignore[assignment] # pyright: ignore[reportAttributeAccessIssue]
     prompt = AIPrompt(user_prompt="blah")
@@ -659,6 +674,18 @@ def test_openai_model_simple_call_with_mock_stream_silent(
     model = OpenAIModel(
         config={"use_mock": True, "stdout_mode": "silent"},
         uses_chat_completion_api=True,
+    )
+    prompt = AIPrompt(user_prompt="blah")
+    _ = model.call_stream(prompt)
+    records = capsys.readouterr()
+    assert not records.out
+
+
+def test_openai_model_simple_call_with_mock_stream_response_api_silent(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    model = OpenAIModel(
+        config={"use_mock": True, "stdout_mode": "silent"},
     )
     prompt = AIPrompt(user_prompt="blah")
     _ = model.call_stream(prompt)
@@ -683,12 +710,27 @@ def test_openai_model_simple_call_with_mock_stream_normal(
     )
 
 
+def test_openai_model_simple_call_with_mock_stream_normal_response_api(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    model = OpenAIModel(
+        config={"use_mock": True, "stdout_mode": "normal"},
+    )
+    prompt = AIPrompt(user_prompt="blah")
+    _ = model.call_stream(prompt)
+    records = capsys.readouterr()
+    assert (
+        "The AI is responding, hang tight... (We have received 1 chunks so far)"
+        in records.out
+    )
+
+
 def test_merge_str_none() -> None:
     """Test the merge_str_none method."""
-    assert merge_str_none("hello", None) == "hello"
-    assert merge_str_none(None, "world") == "world"
-    assert merge_str_none(None, None) is None
-    assert merge_str_none("hello", "world") == "helloworld"
+    assert merge_str_none(left="hello", right=None) == "hello"
+    assert merge_str_none(left=None, right="world") == "world"
+    assert merge_str_none(left=None, right=None) is None
+    assert merge_str_none(left="hello", right="world") == "helloworld"
 
 
 def test_tool_calls_content_parts_property() -> None:
