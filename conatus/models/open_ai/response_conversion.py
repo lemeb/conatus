@@ -63,7 +63,6 @@ from conatus.models.messages import (
     AssistantAIMessageContentReasoningPart,
     AssistantAIMessageContentRefusalPart,
     AssistantAIMessageContentTextPart,
-    AssistantAIMessageContentToolCallPart,
     CompletionUsage,
     DeveloperAIMessage,
     FinishReasons,
@@ -153,7 +152,7 @@ class OpenAIResponseConverters:
                 return self_.assistant_message_to_openai_message(message)
             case UserAIMessage():
                 return [self_.user_message_to_openai_message(message)]
-            case ToolResponseAIMessage():
+            case ToolResponseAIMessage():  # pragma: no branch
                 return self_.tool_response_message_to_openai_message(message)
 
     @staticmethod
@@ -237,7 +236,8 @@ class OpenAIResponseConverters:
                             status="completed",
                         )
                     )
-                case AssistantAIMessageContentToolCallPart():
+                # content_part -> AssistantAIMessageContentToolCallPart
+                case _:  # pragma: no branch
                     list_of_inputs.append(
                         ResponseFunctionToolCallParam(
                             call_id=content_part.tool_call.call_id,
@@ -284,7 +284,7 @@ class OpenAIResponseConverters:
                             detail=content_part.detail or "auto",
                         )
                     )
-                case str():
+                case str():  # pragma: no branch
                     content_list.append(
                         ResponseInputTextParam(
                             text=content_part, type="input_text"
@@ -319,7 +319,7 @@ class OpenAIResponseConverters:
                             uid=oai_output_msg.id,
                         )
                     )
-                case ResponseOutputRefusal():
+                case ResponseOutputRefusal():  # pragma: no branch
                     content_parts.append(
                         IncompleteAssistantAIMessageContentRefusalPart(
                             refusal=content_part.refusal,
