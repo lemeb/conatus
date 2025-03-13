@@ -82,12 +82,25 @@ class AIModelPrintingMixin:
         """Flush the standard output."""
         sys.stdout.flush()  # pyright: ignore[reportUnusedCallResult]
 
-    def print_before_sending(self) -> None:
-        """Print a user-facing message before the AI model call."""
+    def print_before_sending(
+        self,
+        message: str | None = None,
+    ) -> None:
+        """Print a user-facing message before the AI model call.
+
+        Args:
+            message: The message to print. If not provided, the default
+                message will be used.
+        """
+        message = (
+            f"Waiting for response from {self.model_name}..."
+            if message is None
+            else message
+        )
+        optional_newline = "\n" if self.stdout_mode == "preview" else ""
         if self.stdout_mode != "silent":
             self._stdout_write(
-                grey(f"Waiting for response from {self.model_name}...")
-                + ("\r" if self.stdout_mode == "preview" else ""),
+                grey(message) + optional_newline,
                 flush=True,
             )
 
