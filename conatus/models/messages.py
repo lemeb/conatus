@@ -7,7 +7,6 @@ from __future__ import annotations
 import json
 import sys
 from abc import ABC, abstractmethod
-from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import (
     TYPE_CHECKING,
@@ -30,7 +29,7 @@ else:  # pragma: no cover
     from typing_extensions import Self  # pyright: ignore[reportUnreachable]
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import Iterable, Sequence
 
     from pydantic._internal._model_construction import ModelMetaclass
 
@@ -508,6 +507,16 @@ class AssistantAIMessageContentToolCallPart:
         """Get the text of the tool call."""
         return None
 
+    def complete(self) -> AssistantAIMessageContentToolCallPart:
+        """Convert an incomplete tool call to a complete tool call.
+
+        In our case, we don't need to do anything.
+
+        Returns:
+            The complete tool call.
+        """
+        return self
+
 
 @dataclass
 class IncompleteAssistantAIMessageContentToolCallPart(Addable):
@@ -792,9 +801,10 @@ class AssistantAIMessage:
 class IncompleteAssistantAIMessage(Addable):
     """Incomplete assistant message."""
 
-    content: list[IncompleteAssistantAIMessageContentPart] = field(
-        default_factory=list
-    )
+    content: Sequence[
+        IncompleteAssistantAIMessageContentPart
+        | AssistantAIMessageContentToolCallPart
+    ] = field(default_factory=list)
     """The content of the incomplete assistant message."""
 
     refusal: str | None = None
@@ -824,8 +834,10 @@ class IncompleteAssistantAIMessage(Addable):
     # - Otherwise -> False
     @staticmethod
     def _check_if_right_side_message_is_a_continuation(
-        left_side_message: IncompleteAssistantAIMessageContentPart,
-        right_side_message: IncompleteAssistantAIMessageContentPart,
+        left_side_message: IncompleteAssistantAIMessageContentPart
+        | AssistantAIMessageContentToolCallPart,
+        right_side_message: IncompleteAssistantAIMessageContentPart
+        | AssistantAIMessageContentToolCallPart,
     ) -> bool:
         # Doing this to make the code more readable
         text_part = IncompleteAssistantAIMessageContentTextPart

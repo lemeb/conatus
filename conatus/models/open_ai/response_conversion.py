@@ -80,6 +80,7 @@ from conatus.models.messages import (
     AssistantAIMessageContentReasoningPart,
     AssistantAIMessageContentRefusalPart,
     AssistantAIMessageContentTextPart,
+    AssistantAIMessageContentToolCallPart,
     CompletionUsage,
     DeveloperAIMessage,
     FinishReasons,
@@ -349,7 +350,10 @@ class OpenAIResponseConverters:
     @staticmethod
     def openai_response_output_item_to_assistant_ai_msg_parts(
         oai_output_item: ResponseOutputItem,
-    ) -> list[IncompleteAssistantAIMessageContentPart]:
+    ) -> Sequence[
+        IncompleteAssistantAIMessageContentPart
+        | AssistantAIMessageContentToolCallPart
+    ]:
         """Convert an OpenAI output item to an incomplete content part.
 
         Note that we're returning a list, because one OpenAI output item
@@ -422,7 +426,10 @@ class OpenAIResponseConverters:
             The IncompleteAssistantAIMessage.
         """
         self_ = OpenAIResponseConverters
-        all_content_parts: list[IncompleteAssistantAIMessageContentPart] = []
+        all_content_parts: list[
+            IncompleteAssistantAIMessageContentPart
+            | AssistantAIMessageContentToolCallPart
+        ] = []
         for content_part in oai_response:
             all_content_parts.extend(
                 self_.openai_response_output_item_to_assistant_ai_msg_parts(
@@ -514,7 +521,11 @@ class OpenAIResponseConverters:
             The IncompleteAIResponse or None.
         """
         self_ = OpenAIResponseConverters
-        content_part: IncompleteAssistantAIMessageContentPart | None = None
+        content_part: (
+            IncompleteAssistantAIMessageContentPart
+            | AssistantAIMessageContentToolCallPart
+            | None
+        ) = None
         match chunk:
             case ResponseCreatedEvent() | ResponseInProgressEvent():
                 return self_.openai_response_to_ai_response(
