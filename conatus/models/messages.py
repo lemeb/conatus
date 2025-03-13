@@ -7,7 +7,7 @@ from __future__ import annotations
 import json
 import sys
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from typing import (
     TYPE_CHECKING,
     Literal,
@@ -473,10 +473,280 @@ class IncompleteAIToolCall(Addable):
 
 
 @dataclass
+class CUAction:
+    """A computer use action."""
+
+    @property
+    def arguments_as_str(self) -> str:
+        """The arguments of the action as a string."""
+        return str(asdict(self))
+
+    @property
+    def arguments_as_dict(self) -> dict[str, JSONType]:
+        """The arguments of the action as a dictionary."""
+        return asdict(self)
+
+    @property
+    def name(self) -> str:
+        """The name of the action."""
+        return "computer_use"
+
+    @property
+    def requires_local_execution(self) -> bool:
+        """Whether the action requires local execution."""
+        requires_local_execution = getattr(
+            self, "_requires_local_execution", None
+        )
+        if requires_local_execution is None:
+            self.requires_local_execution = True
+        return self._requires_local_execution
+
+    @requires_local_execution.setter
+    def requires_local_execution(self, value: bool) -> None:
+        """Set whether the action requires local execution."""
+        self._requires_local_execution: bool = value  # pyright: ignore[reportUninitializedInstanceVariable]
+
+    @property
+    def call_id(self) -> str:
+        """The call ID of the action."""
+        call_id = getattr(self, "_call_id", None)
+        if call_id is None:
+            self._call_id: str = ""  # pyright: ignore[reportUninitializedInstanceVariable]
+        return self._call_id
+
+    @call_id.setter
+    def call_id(self, value: str) -> None:
+        """Set the call ID of the action."""
+        self._call_id = value
+
+    @property
+    def returned_arguments(self) -> str | None:
+        """The returned arguments of the action."""
+        return self.arguments_as_str
+
+
+@dataclass
+class CULeftMouseDown(CUAction):
+    """A left mouse down action."""
+
+    xy: tuple[int, int] | None = None
+    """The coordinates of the mouse down."""
+
+    type: Literal["left_mouse_down"] = "left_mouse_down"
+    """The type of the action. Always `"left_mouse_down"`."""
+
+
+@dataclass
+class CULeftMouseUp(CUAction):
+    """A left mouse up action."""
+
+    xy: tuple[int, int] | None = None
+    """The coordinates of the mouse up."""
+
+    type: Literal["left_mouse_up"] = "left_mouse_up"
+    """The type of the action. Always `"left_mouse_up"`."""
+
+
+@dataclass
+class CULeftMouseClick(CUAction):
+    """A left mouse click action."""
+
+    xy: tuple[int, int] | None = None
+    """The coordinates of the mouse click."""
+
+    type: Literal["left_mouse_click"] = "left_mouse_click"
+    """The type of the action. Always `"left_mouse_click"`."""
+
+
+@dataclass
+class CULeftMouseDoubleClick(CUAction):
+    """A left mouse double click action."""
+
+    xy: tuple[int, int] | None = None
+    """The coordinates of the mouse double click."""
+
+    type: Literal["left_mouse_double_click"] = "left_mouse_double_click"
+    """The type of the action. Always `"left_mouse_double_click"`."""
+
+
+@dataclass
+class CULeftMouseTripleClick(CUAction):
+    """A left mouse triple click action."""
+
+    xy: tuple[int, int] | None = None
+    """The coordinates of the mouse triple click."""
+
+    type: Literal["left_mouse_triple_click"] = "left_mouse_triple_click"
+    """The type of the action. Always `"left_mouse_triple_click"`."""
+
+
+@dataclass
+class CUMiddleClick(CUAction):
+    """A middle click action."""
+
+    xy: tuple[int, int] | None = None
+    """The coordinates of the middle click."""
+
+    type: Literal["middle_click"] = "middle_click"
+    """The type of the action. Always `"middle_click"`."""
+
+
+@dataclass
+class CURightClick(CUAction):
+    """A right click action."""
+
+    xy: tuple[int, int] | None = None
+    """The coordinates of the right click."""
+
+    type: Literal["right_click"] = "right_click"
+    """The type of the action. Always `"right_click"`."""
+
+
+@dataclass
+class CUBackClick(CUAction):
+    """A back click action."""
+
+    xy: tuple[int, int] | None = None
+    """The coordinates of the back click."""
+
+    type: Literal["back_click"] = "back_click"
+    """The type of the action. Always `"back_click"`."""
+
+
+@dataclass
+class CUForwardClick(CUAction):
+    """A forward click action."""
+
+    xy: tuple[int, int] | None = None
+    """The coordinates of the forward click."""
+
+    type: Literal["forward_click"] = "forward_click"
+    """The type of the action. Always `"forward_click"`."""
+
+
+@dataclass
+class CUDrag(CUAction):
+    """A drag action."""
+
+    xy: list[tuple[int, int]]
+    """The coordinates of the drag."""
+
+    type: Literal["drag"] = "drag"
+    """The type of the action. Always `"drag"`."""
+
+
+@dataclass
+class CUKeypress(CUAction):
+    """A keypress action."""
+
+    keys: list[str]
+    """The keys to press."""
+
+    type: Literal["keypress"] = "keypress"
+    """The type of the action. Always `"keypress"`."""
+
+
+@dataclass
+class CUKeypressHold(CUAction):
+    """A keypress hold action."""
+
+    keys: list[str]
+    """The keys to press."""
+
+    duration: int
+    """The duration of the keypress hold."""
+
+    type: Literal["keypress_hold"] = "keypress_hold"
+    """The type of the action. Always `"keypress_hold"`."""
+
+
+@dataclass
+class CUMove(CUAction):
+    """A mouse move action."""
+
+    xy: tuple[int, int]
+    """The coordinates of the mouse move target."""
+
+    type: Literal["move"] = "move"
+    """The type of the action. Always `"move"`."""
+
+
+@dataclass
+class CUScreenshot(CUAction):
+    """A screenshot action."""
+
+    type: Literal["screenshot"] = "screenshot"
+    """The type of the action. Always `"screenshot"`."""
+
+
+@dataclass
+class CUScroll(CUAction):
+    """A scroll action."""
+
+    start_xy: tuple[int, int] | None = None
+    """The coordinates of the scroll start."""
+
+    distance_xy: tuple[int, int] | None = None
+    """The distance to scroll."""
+
+    magnitude: int | None = None
+    """The magnitude of the scroll."""
+
+    direction: Literal["up", "down", "left", "right"] | None = None
+    """The direction of the scroll."""
+
+    type: Literal["scroll"] = "scroll"
+    """The type of the action. Always `"scroll"`."""
+
+
+@dataclass
+class CUType(CUAction):
+    """A type action."""
+
+    text: str
+    """The text to type."""
+
+    type: Literal["type"] = "type"
+    """The type of the action. Always `"type"`."""
+
+
+@dataclass
+class CUWait(CUAction):
+    """A wait action."""
+
+    duration: float | None = None
+    """The duration of the wait."""
+
+    type: Literal["wait"] = "wait"
+    """The type of the action. Always `"wait"`."""
+
+
+ComputerUseAction = (
+    CULeftMouseDown
+    | CULeftMouseUp
+    | CULeftMouseClick
+    | CULeftMouseDoubleClick
+    | CULeftMouseTripleClick
+    | CUMiddleClick
+    | CURightClick
+    | CUBackClick
+    | CUForwardClick
+    | CUDrag
+    | CUKeypress
+    | CUKeypressHold
+    | CUMove
+    | CUScreenshot
+    | CUScroll
+    | CUType
+    | CUWait
+)
+
+
+@dataclass
 class AssistantAIMessageContentToolCallPart:
     """The content part of an assistant message that contains a tool call."""
 
-    tool_call: AIToolCall
+    tool_call: AIToolCall | ComputerUseAction
     """The tool call of the assistant message content part."""
 
     uid: str | None = None
