@@ -117,6 +117,7 @@ from conatus.models.messages import (
     AIMessage,
     AIPrompt,
     AIResponse,
+    AIToolCall,
     AIToolSpecification,
     AssistantAIMessage,
     AssistantAIMessageContentReasoningPart,
@@ -391,6 +392,7 @@ class OpenAIResponseConverters:
         Returns:
             The OpenAI message.
         """
+        self_ = OpenAIResponseConverters
         list_of_inputs: list[ResponseInputItemParam] = []
         for content_part in message.content:
             match content_part:
@@ -439,17 +441,25 @@ class OpenAIResponseConverters:
                         )
                     )
                 # content_part -> AssistantAIMessageContentToolCallPart
-                case _:  # pragma: no branch
-                    list_of_inputs.append(
-                        ResponseFunctionToolCallParam(
-                            call_id=content_part.tool_call.call_id,
-                            type="function_call",
-                            id=content_part.uid or "",
-                            arguments=content_part.tool_call.arguments_as_str,
-                            name=content_part.tool_call.name,
-                            status="completed",
+                case AssistantAIMessageContentToolCallPart():  # pragma: no branch # noqa: E501
+                    if isinstance(content_part.tool_call, AIToolCall):
+                        list_of_inputs.append(
+                            ResponseFunctionToolCallParam(
+                                call_id=content_part.tool_call.call_id,
+                                type="function_call",
+                                id=content_part.uid or "",
+                                arguments=content_part.tool_call.arguments_as_str,
+                                name=content_part.tool_call.name,
+                                status="completed",
+                            )
                         )
-                    )
+                    else:
+                        oai_computer_tool_call = self_.computer_tool_call_to_openai_computer_tool_call(  # noqa: E501
+                            content_part.tool_call,
+                            content_part.uid,
+                        )
+                        if oai_computer_tool_call is not None:
+                            list_of_inputs.append(oai_computer_tool_call)
         return list_of_inputs
 
     @staticmethod
@@ -646,7 +656,14 @@ class OpenAIResponseConverters:
                     )
                 ]
             case ResponseComputerToolCall():
-                pass
+                return [
+                    AssistantAIMessageContentToolCallPart(
+                        tool_call=self_.openai_computer_tool_call_to_computer_tool_call(
+                            oai_output_item
+                        ),
+                        uid=oai_output_item.id,
+                    )
+                ]
             case ResponseReasoningItem():  # pragma: no branch
                 return [
                     IncompleteAssistantAIMessageContentReasoningPart(
