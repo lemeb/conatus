@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Literal, overload
 from openai.types.responses.easy_input_message_param import (
     EasyInputMessageParam,
 )
+from openai.types.responses.function_tool_param import FunctionToolParam
 from openai.types.responses.response import Response
 from openai.types.responses.response_computer_tool_call import (
     ResponseComputerToolCall,
@@ -69,10 +70,12 @@ from openai.types.responses.response_text_delta_event import (
 )
 from openai.types.responses.response_usage import ResponseUsage
 
+from conatus.actions.json_schema import generate_openai_json_schema
 from conatus.models.messages import (
     AIMessage,
     AIPrompt,
     AIResponse,
+    AIToolSpecification,
     AssistantAIMessage,
     AssistantAIMessageContentReasoningPart,
     AssistantAIMessageContentRefusalPart,
@@ -620,3 +623,33 @@ class OpenAIResponseConverters:
             usage=usage,
             uid=raw_response.id,
         )
+
+    @staticmethod
+    def ai_prompt_tools_to_openai_tools(
+        tools: Iterable[AIToolSpecification] | None,
+    ) -> list[FunctionToolParam] | None:
+        """Convert an AI prompt tools to OpenAI tools.
+
+        Args:
+            tools: The AI prompt tools to convert.
+
+        Returns:
+            The OpenAI tools.
+        """
+        if tools is None:
+            return None
+        function_tools: list[FunctionToolParam] = []
+        for tool in tools:
+            function_def = generate_openai_json_schema(
+                json_schema_pydantic_model=tool.json_schema_pydantic_model
+            )
+            function_tools.append(
+                FunctionToolParam(
+                    name=function_def["name"],
+                    parameters=function_def.get("parameters", {}),
+                    strict=function_def.get("strict", False) or False,
+                    type="function",
+                    description=function_def.get("description", ""),
+                )
+            )
+        return function_tools
