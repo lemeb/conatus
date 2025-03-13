@@ -9,7 +9,49 @@ from openai.types.responses.easy_input_message_param import (
 from openai.types.responses.function_tool_param import FunctionToolParam
 from openai.types.responses.response import Response
 from openai.types.responses.response_computer_tool_call import (
+    ActionClick,
+    ActionDoubleClick,
+    ActionDrag,
+    ActionKeypress,
+    ActionMove,
+    ActionScreenshot,
+    ActionScroll,
+    ActionType,
+    ActionWait,
     ResponseComputerToolCall,
+)
+from openai.types.responses.response_computer_tool_call_param import (
+    Action as ActionParam,
+)
+from openai.types.responses.response_computer_tool_call_param import (
+    ActionClick as ActionClickParam,
+)
+from openai.types.responses.response_computer_tool_call_param import (
+    ActionDoubleClick as ActionDoubleClickParam,
+)
+from openai.types.responses.response_computer_tool_call_param import (
+    ActionDrag as ActionDragParam,
+)
+from openai.types.responses.response_computer_tool_call_param import (
+    ActionKeypress as ActionKeypressParam,
+)
+from openai.types.responses.response_computer_tool_call_param import (
+    ActionMove as ActionMoveParam,
+)
+from openai.types.responses.response_computer_tool_call_param import (
+    ActionScreenshot as ActionScreenshotParam,
+)
+from openai.types.responses.response_computer_tool_call_param import (
+    ActionScroll as ActionScrollParam,
+)
+from openai.types.responses.response_computer_tool_call_param import (
+    ActionType as ActionTypeParam,
+)
+from openai.types.responses.response_computer_tool_call_param import (
+    ActionWait as ActionWaitParam,
+)
+from openai.types.responses.response_computer_tool_call_param import (
+    ResponseComputerToolCallParam,
 )
 from openai.types.responses.response_created_event import ResponseCreatedEvent
 from openai.types.responses.response_file_search_tool_call import (
@@ -82,6 +124,24 @@ from conatus.models.messages import (
     AssistantAIMessageContentTextPart,
     AssistantAIMessageContentToolCallPart,
     CompletionUsage,
+    ComputerUseAction,
+    CUBackClick,
+    CUDrag,
+    CUForwardClick,
+    CUKeypress,
+    CUKeypressHold,
+    CULeftMouseClick,
+    CULeftMouseDoubleClick,
+    CULeftMouseDown,
+    CULeftMouseTripleClick,
+    CULeftMouseUp,
+    CUMiddleClick,
+    CUMove,
+    CURightClick,
+    CUScreenshot,
+    CUScroll,
+    CUType,
+    CUWait,
     DeveloperAIMessage,
     FinishReasons,
     IncompleteAIResponse,
@@ -194,6 +254,130 @@ class OpenAIResponseConverters:
                 status="completed",
             )
         ]
+
+    @staticmethod
+    def computer_tool_call_to_openai_computer_tool_call(  # noqa: C901, PLR0912
+        tool_call: ComputerUseAction,
+        uid: str | None,
+    ) -> ResponseComputerToolCallParam | None:
+        """Convert a ComputerUseAction to an OpenAI computer tool call.
+
+        Note that not all ComputerUseActions can be converted to an OpenAI
+        computer tool call. Most of the time, this will not matter, since
+        we convert the ComputerUseAction to an OpenAI computer tool call
+        and vice versa. But if you want to convert computer use actions from
+        Anthropic to OpenAI, some stuff might be lost in translation.
+
+        Args:
+            tool_call: The ComputerUseAction to convert.
+            uid: The ID of the tool call.
+
+        Returns:
+            The OpenAI computer tool call.
+        """
+        action: ActionParam
+        match tool_call:
+            case CULeftMouseDown():
+                return None
+            case CULeftMouseUp():
+                return None
+            case CULeftMouseTripleClick():
+                return None
+            case CULeftMouseClick():
+                x, y = tool_call.xy or (0, 0)
+                action = ActionClickParam(
+                    button="left",
+                    type="click",
+                    x=x,
+                    y=y,
+                )
+            case CULeftMouseDoubleClick():
+                x, y = tool_call.xy or (0, 0)
+                action = ActionDoubleClickParam(
+                    type="double_click",
+                    x=x,
+                    y=y,
+                )
+            case CURightClick():
+                x, y = tool_call.xy or (0, 0)
+                action = ActionClickParam(
+                    button="right",
+                    type="click",
+                    x=x,
+                    y=y,
+                )
+            case CUMiddleClick():
+                x, y = tool_call.xy or (0, 0)
+                action = ActionClickParam(
+                    button="wheel",
+                    type="click",
+                    x=x,
+                    y=y,
+                )
+            case CUBackClick():
+                x, y = tool_call.xy or (0, 0)
+                action = ActionClickParam(
+                    button="back",
+                    type="click",
+                    x=x,
+                    y=y,
+                )
+            case CUForwardClick():
+                x, y = tool_call.xy or (0, 0)
+                action = ActionClickParam(
+                    button="forward",
+                    type="click",
+                    x=x,
+                    y=y,
+                )
+            case CUDrag():
+                action = ActionDragParam(
+                    path=[{"x": xy[0], "y": xy[1]} for xy in tool_call.xy],
+                    type="drag",
+                )
+            case CUKeypress() | CUKeypressHold():
+                action = ActionKeypressParam(
+                    keys=tool_call.keys,
+                    type="keypress",
+                )
+            case CUMove():
+                action = ActionMoveParam(
+                    x=tool_call.xy[0],
+                    y=tool_call.xy[1],
+                    type="move",
+                )
+            case CUScreenshot():
+                action = ActionScreenshotParam(
+                    type="screenshot",
+                )
+            case CUScroll():
+                start_xy = tool_call.start_xy or (0, 0)
+                distance_xy = tool_call.distance_xy or (0, 0)
+                action = ActionScrollParam(
+                    x=start_xy[0],
+                    y=start_xy[1],
+                    scroll_x=distance_xy[0],
+                    scroll_y=distance_xy[1],
+                    type="scroll",
+                )
+            case CUType():
+                action = ActionTypeParam(
+                    text=tool_call.text,
+                    type="type",
+                )
+            case CUWait():
+                action = ActionWaitParam(
+                    type="wait",
+                )
+
+        return ResponseComputerToolCallParam(
+            id=uid or "",
+            call_id=tool_call.call_id or "",
+            action=action,
+            pending_safety_checks=[],
+            status="completed",
+            type="computer_call",
+        )
 
     @staticmethod
     def assistant_message_to_openai_message(
@@ -346,6 +530,71 @@ class OpenAIResponseConverters:
                         )
                     )
         return content_parts
+
+    @staticmethod
+    def openai_computer_tool_click_to_computer_use_action(
+        action: ActionClick,
+    ) -> ComputerUseAction:
+        """Convert an OpenAI computer tool click to a ComputerUseAction.
+
+        Args:
+            action: The OpenAI computer tool click to convert.
+
+        Returns:
+            The ComputerUseAction.
+        """
+        match action.button:
+            case "left":
+                return CULeftMouseClick(xy=(action.x, action.y))
+            case "right":
+                return CURightClick(xy=(action.x, action.y))
+            case "wheel":
+                return CUMiddleClick(xy=(action.x, action.y))
+            case "back":
+                return CUBackClick(xy=(action.x, action.y))
+            case "forward":
+                return CUForwardClick(xy=(action.x, action.y))
+
+    @staticmethod
+    def openai_computer_tool_call_to_computer_tool_call(  # noqa: PLR0911
+        oai_computer_tool_call: ResponseComputerToolCall,
+    ) -> ComputerUseAction:
+        """Convert an OpenAI computer tool call to a ComputerUseAction.
+
+        Args:
+            oai_computer_tool_call: The OpenAI computer tool call to convert.
+
+        Returns:
+            The ComputerUseAction.
+        """
+        self_ = OpenAIResponseConverters
+        action = oai_computer_tool_call.action
+        match action:
+            case ActionClick():
+                return self_.openai_computer_tool_click_to_computer_use_action(
+                    action
+                )
+            case ActionDoubleClick():
+                return CULeftMouseDoubleClick(xy=(action.x, action.y))
+            case ActionDrag():
+                return CUDrag(
+                    xy=[(segment.x, segment.y) for segment in action.path]
+                )
+            case ActionKeypress():
+                return CUKeypress(keys=action.keys)
+            case ActionMove():
+                return CUMove(xy=(action.x, action.y))
+            case ActionScreenshot():
+                return CUScreenshot()
+            case ActionScroll():
+                return CUScroll(
+                    start_xy=(action.x, action.y),
+                    distance_xy=(action.scroll_x, action.scroll_y),
+                )
+            case ActionType():
+                return CUType(text=action.text)
+            case ActionWait():
+                return CUWait()
 
     @staticmethod
     def openai_response_output_item_to_assistant_ai_msg_parts(
