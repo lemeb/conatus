@@ -167,7 +167,10 @@ class OpenAIModel(BaseAIModel):
     """The OpenAI client."""
 
     uses_chat_completion_api: bool
-    """Whether the model uses the chat completion API."""
+    """Whether the model uses the chat completions API.
+
+    `False` by default, meaning that the model uses the responses API.
+    """
 
     api_key_env_variable: str = "OPENAI_API_KEY"
     """The environment variable that contains the API key."""
@@ -203,8 +206,8 @@ class OpenAIModel(BaseAIModel):
                 provided, `api_key` will be ignored.
             model_name: The name of the model to use. If not provided, it will
                 be set to the default model name.
-            uses_chat_completion_api: Whether the model uses the chat completion
-                API. If not provided, it will be set to `False`.
+            uses_chat_completion_api: Whether the model uses the Chat
+                Completions API. If not provided, it will be set to `False`.
         """
         super().__init__(
             config=config,
