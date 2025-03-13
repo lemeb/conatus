@@ -1530,6 +1530,9 @@ class IncompleteAIResponse(Addable):
     usage: CompletionUsage | None = None
     """The usage statistics of the AI response."""
 
+    uid: str | None = None
+    """The unique identifier of the AI response."""
+
     @override
     def __add__(self, other: Self | None) -> Self:
         """Add an incomplete AI response to another incomplete AI response.
