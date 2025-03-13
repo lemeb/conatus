@@ -4,6 +4,23 @@ The [`OpenAIModel`][conatus.models.open_ai.OpenAIModel] class is a wrapper
 around the OpenAI API. It implements the [`BaseAIModel`][conatus.models.base.BaseAIModel]
 interface.
 
+## Chat Completions API vs Responses API
+
+The OpenAI API has two different ways to interact with the model [^assistant]:
+
+1. The [Chat Completions API](https://platform.openai.com/docs/api-reference/chat/create), introduced in 2022
+2. The [Responses API](https://platform.openai.com/docs/api-reference/responses/create), introduced in 2024
+
+By default, [`OpenAIModel`][conatus.models.open_ai.OpenAIModel] uses the
+Responses API, but we support the Chat Completions API as well. You can
+choose to use the Chat Completions API by setting the
+`uses_chat_completion_api` parameter to `True` when initializing the model.
+
+Note that some features are not supported by the Chat Completions API, such as
+computer use.
+
+[^assistant]: No, the Assistants API does not count 😇.
+
 ### Examples
 
 !!! warning "Don't forget the API key!"
