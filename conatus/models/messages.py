@@ -193,12 +193,16 @@ class UserAIMessage:
 def _merge_str_none_args(
     left: str | None,
     right: str | None,
+    *,
+    concatenate_if_equal: bool = True,
 ) -> str | None:
     """Merge two string or None arguments.
 
     Args:
         left: The left string or None.
         right: The right string or None.
+        concatenate_if_equal: Whether to concatenate the strings if they are
+            equal.
 
     Returns:
         The merged string or None.
@@ -208,6 +212,8 @@ def _merge_str_none_args(
     if left is None:
         return right
     if right is None:
+        return left
+    if not concatenate_if_equal and left == right:
         return left
     return f"{left}{right}"
 
