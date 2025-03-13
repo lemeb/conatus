@@ -383,7 +383,17 @@ class OpenAIResponseConverters:
                     )
                 ]
             case ResponseFunctionWebSearch():
-                pass
+                return [
+                    IncompleteAssistantAIMessageContentToolCallPart(
+                        tool_call=IncompleteAIToolCall(
+                            call_id=None,
+                            name="openai$web_search",
+                            returned_arguments=None,
+                            requires_local_execution=False,
+                        ),
+                        uid=oai_output_item.id,
+                    )
+                ]
             case ResponseComputerToolCall():
                 pass
             case ResponseReasoningItem():  # pragma: no branch
