@@ -357,6 +357,12 @@ class AIToolCall:
     type: Literal["function"] = "function"
     """The type of the tool call. Always `"function"`."""
 
+    requires_local_execution: bool = True
+    """Whether the tool call requires local execution.
+
+    If `False`, the tool calls is meant to be executed on the server side.
+    """
+
     @property
     def arguments_as_dict(
         self,
@@ -424,6 +430,12 @@ class IncompleteAIToolCall(Addable):
     this is the case.
     """
 
+    requires_local_execution: bool = True
+    """Whether the tool call requires local execution.
+
+    If `False`, the tool calls is meant to be executed on the server side.
+    """
+
     @override
     def __add__(self, other: Self | None) -> Self:
         if other is None:
@@ -480,9 +492,15 @@ class AssistantAIMessageContentToolCallPart:
     def to_markdown(self) -> str:
         """Get the text of the tool call."""
         return (
-            "### Tool call\n\n"
-            f"Name: {self.tool_call.name}\n"
-            f"Arguments: {self.tool_call.arguments_as_str}"
+            "### Tool call"
+            + (
+                " (executed server-side)"
+                if not self.tool_call.requires_local_execution
+                else ""
+            )
+            + "\n\n"
+            + f"Name: {self.tool_call.name}\n"
+            + f"Arguments: {self.tool_call.arguments_as_str}"
         )
 
     @property
@@ -730,6 +748,17 @@ class AssistantAIMessage:
         ]
 
     @property
+    def tool_call_content_parts_local_execution(
+        self,
+    ) -> list[AssistantAIMessageContentToolCallPart]:
+        """Get all the tool calls requiring local execution."""
+        return [
+            part
+            for part in self.tool_call_content_parts
+            if part.tool_call.requires_local_execution
+        ]
+
+    @property
     def all_text(self) -> str:
         """Get all the text from the assistant message."""
         return "\n".join(
@@ -883,6 +912,17 @@ class IncompleteAssistantAIMessage(Addable):
             part
             for part in self.content
             if isinstance(part, IncompleteAssistantAIMessageContentToolCallPart)
+        ]
+
+    @property
+    def tool_call_content_parts_local_execution(
+        self,
+    ) -> list[IncompleteAssistantAIMessageContentToolCallPart]:
+        """Get all the tool calls requiring local execution."""
+        return [
+            part
+            for part in self.tool_call_content_parts
+            if part.tool_call.requires_local_execution
         ]
 
 
@@ -1347,19 +1387,25 @@ class AIResponse:
     uid: str | None = None
     """The unique identifier of the AI response, as given by the AI provider."""
 
-    @property
-    def tool_calls(self) -> list[tuple[str, dict[str, JSONType]]]:
+    def _tool_calls(
+        self,
+        *,
+        only_local_execution: bool = False,
+    ) -> list[tuple[str, dict[str, JSONType]]]:
         """Get all the tool calls from the assistant message.
 
-        This is different from the `tool_calls_content_parts` property,
-        which is implemented in some of our subclasses, and which returns all
-        the tool calls in our internal representation. This instead returns
-        each tool call under the format `(tool_name, {arg_name: arg_value})`.
+        Args:
+            only_local_execution: Whether to only include tool calls that
+                require local execution.
 
         Returns:
             The tool calls.
         """
-        tool_call_content_parts = self.message_received.tool_call_content_parts
+        tool_call_content_parts = (
+            self.message_received.tool_call_content_parts
+            if not only_local_execution
+            else self.message_received.tool_call_content_parts_local_execution
+        )
         return [
             (
                 tool_call_content_part.tool_call.name,
@@ -1372,6 +1418,35 @@ class AIResponse:
         ]
 
     @property
+    def tool_calls(self) -> list[tuple[str, dict[str, JSONType]]]:
+        """Get all the tool calls from the assistant message.
+
+        This is different from the `tool_call_content_parts` property,
+        which is implemented in some of our subclasses, and which returns all
+        the tool calls in our internal representation. This instead returns
+        each tool call under the format `(tool_name, {arg_name: arg_value})`.
+
+        Returns:
+            The tool calls.
+        """
+        return self._tool_calls()
+
+    @property
+    def tool_call_content_parts_local_execution(
+        self,
+    ) -> list[tuple[str, dict[str, JSONType]]]:
+        """Get all the tool calls requiring local execution.
+
+        This is different from the `tool_call_content_parts` property, which
+        returns all the tool calls in our internal representation. This instead
+        returns each tool call under the format
+        `(tool_name, {arg_name: arg_value})`.
+
+        Returns:
+            The tool calls.
+        """
+        return self._tool_calls(only_local_execution=True)
+
     def code_snippets(self) -> list[str]:
         """Get all the code snippets from the assistant message.
 
