@@ -790,6 +790,7 @@ class IncompleteAssistantAIMessage(Addable):
     # - Both messages are text parts -> True
     # - Both messages are tool calls:
     #   - The tool calls have the same index -> True
+    #   - The tool calls have the same item id -> True
     #   - Otherwise -> False
     # - Otherwise -> False
     @staticmethod
@@ -807,15 +808,16 @@ class IncompleteAssistantAIMessage(Addable):
         if isinstance(left_side_message, tool_call_part) and isinstance(
             right_side_message, tool_call_part
         ):
-            same_id = (
+            same_call_id = (
                 left_side_message.tool_call.call_id
                 == right_side_message.tool_call.call_id
             )
+            same_uid = left_side_message.uid == right_side_message.uid
             right_is_new_id = (
                 right_side_message.tool_call.call_id is None
                 and left_side_message.tool_call.call_id is not None
             )
-            return same_id or right_is_new_id
+            return same_call_id or same_uid or right_is_new_id
         return False
 
     # NOTE: Here's the logic behind this code.
