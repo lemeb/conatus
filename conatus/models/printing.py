@@ -10,6 +10,7 @@ from typing import (
 from conatus.models.config import ModelConfig
 from conatus.models.messages import (
     AIPrompt,
+    AssistantAIMessageContentToolCallPart,
     IncompleteAIResponse,
     IncompleteAssistantAIMessageContentToolCallPart,
 )
@@ -147,6 +148,7 @@ class AIModelPrintingMixin:
         tool_call_content_parts: list[
             IncompleteAssistantAIMessageContentToolCallPart
         ]
+        | list[AssistantAIMessageContentToolCallPart]
         | None,
     ) -> str:
         """Pretty print the tool calls.
