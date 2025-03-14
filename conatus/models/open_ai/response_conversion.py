@@ -392,9 +392,14 @@ class OpenAIResponseConverters:
                         )
                     )
                 case UserAIMessageContentImagePart():
+                    prepend = (
+                        "data:image/jpeg;base64,"
+                        if content_part.is_base64
+                        else ""
+                    )
                     content_list.append(
                         rt.ResponseInputImageParam(
-                            image_url=content_part.image_data,
+                            image_url=prepend + content_part.image_data,
                             type="input_image",
                             detail=content_part.detail or "auto",
                         )

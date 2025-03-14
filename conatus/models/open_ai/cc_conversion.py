@@ -158,10 +158,15 @@ class OpenAIChatCompletionConverters:
                         )
                     )
                 case UserAIMessageContentImagePart():  # pragma: no branch
+                    prepend = (
+                        "data:image/jpeg;base64,"
+                        if content_part.is_base64
+                        else ""
+                    )
                     content_parts.append(
                         ChatCompletionContentPartImageParam(
                             image_url=ImageURL(
-                                url=content_part.image_data,
+                                url=prepend + content_part.image_data,
                                 # If detail is None, we specify "auto"
                                 # to let the model decide the best detail level
                                 detail=content_part.detail or "auto",
