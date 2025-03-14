@@ -723,3 +723,7 @@ def test_action_input_model() -> None:
             direct_execute=False
         )._pydantic_models.input_model
     )
+
+
+def test_pydantic_models_property() -> None:
+    assert ok_action.pydantic_models == ok_action._pydantic_models
