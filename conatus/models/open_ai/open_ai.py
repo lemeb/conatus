@@ -160,33 +160,45 @@ class OpenAIModelConfig(ModelConfig):
         - `'silent'`: Do not print anything to the standard output.
     """
 
-    @override
-    def to_kwargs(  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride]
-        self,
-        specification: type[OpenAIModelCallFuncSpec] = OpenAIModelCallFuncSpec,
-        not_given_sentinel: object = NOT_GIVEN,
-    ) -> OpenAIModelCallFuncSpec:
-        """Convert the configuration to a dictionary of keyword arguments.
+    @overload
+    def get_kwargs(self, api_used: Literal["cc"]) -> OpenAIModelCCSpec: ...
+
+    @overload
+    def get_kwargs(
+        self, api_used: Literal["response"]
+    ) -> OpenAIModelResponseSpec: ...
+
+    def get_kwargs(
+        self, api_used: Literal["cc", "response"]
+    ) -> OpenAIModelCCSpec | OpenAIModelResponseSpec:
+        """Wrapper around the `to_kwargs` method.
 
         Args:
-            specification: The specification to use.
-            not_given_sentinel: The sentinel to use for not given values.
+            api_used: The API to use.
 
         Returns:
-            The dictionary, according to the OpenAI Model function spec.
+            The keyword arguments.
         """
-        kwargs_to_pass = super().to_kwargs(
-            specification=specification,
-            not_given_sentinel=not_given_sentinel,
-        )
-        if (
-            self.model_name in {"o3-mini", "o1", "o1-mini"}
-            and "max_tokens" in kwargs_to_pass
-        ):
-            kwargs_to_pass["max_completion_tokens"] = kwargs_to_pass[
-                "max_tokens"
-            ]
-            kwargs_to_pass["max_tokens"] = NOT_GIVEN
+        kwargs_to_pass: OpenAIModelCCSpec | OpenAIModelResponseSpec
+        if api_used == "cc":
+            kwargs_to_pass = super().to_kwargs(
+                specification=OpenAIModelCCSpec,
+                not_given_sentinel=NOT_GIVEN,
+            )
+            if (
+                self.model_name in {"o3-mini", "o1", "o1-mini"}
+                and "max_tokens" in kwargs_to_pass
+            ):
+                kwargs_to_pass["max_completion_tokens"] = kwargs_to_pass[
+                    "max_tokens"
+                ]
+                kwargs_to_pass["max_tokens"] = NOT_GIVEN
+        else:
+            kwargs_to_pass = super().to_kwargs(
+                specification=OpenAIModelResponseSpec,
+                not_given_sentinel=NOT_GIVEN,
+            )
+
         return kwargs_to_pass
 
 
@@ -453,10 +465,7 @@ class OpenAIModel(BaseAIModel):
                 messages=messages,
                 model=config.model_name,
                 tools=tools or NOT_GIVEN,
-                **config.to_kwargs(
-                    specification=OpenAIModelCallFuncSpec,
-                    not_given_sentinel=NOT_GIVEN,
-                ),
+                **config.get_kwargs("cc"),
             )
             if not config.use_mock
             else MockChatCompletion(self._default_mock_msg)
@@ -500,6 +509,7 @@ class OpenAIModel(BaseAIModel):
                 model=config.model_name,
                 input=messages,
                 tools=tools or NOT_GIVEN,
+                **config.get_kwargs("response"),
             )
             if not config.use_mock
             else MockResponse(self._default_mock_msg)
@@ -547,10 +557,7 @@ class OpenAIModel(BaseAIModel):
                 or NOT_GIVEN,
                 stream=True,
                 stream_options={"include_usage": True},
-                **config.to_kwargs(
-                    specification=OpenAIModelCallFuncSpec,
-                    not_given_sentinel=NOT_GIVEN,
-                ),
+                **config.get_kwargs("cc"),
             )
         ai_response = IncompleteAIResponse(messages_sent=prompt.messages)
         async for chunk in response_stream:
@@ -596,6 +603,7 @@ class OpenAIModel(BaseAIModel):
                 input=messages,
                 tools=tools or NOT_GIVEN,
                 stream=True,
+                **config.get_kwargs("response"),
             )
         ai_response = IncompleteAIResponse(messages_sent=prompt.messages)
         i = 0
