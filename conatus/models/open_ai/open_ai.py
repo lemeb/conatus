@@ -24,10 +24,9 @@ from conatus.models.inputs_outputs.content_parts import (
     IncompleteAssistantAIMessageContentTextPart,
 )
 from conatus.models.inputs_outputs.messages import (
-    AIMessage,
     IncompleteAssistantAIMessage,
 )
-from conatus.models.inputs_outputs.prompt import AIPrompt, AIToolSpecification
+from conatus.models.inputs_outputs.prompt import AIPrompt
 from conatus.models.inputs_outputs.response import (
     AIResponse,
     IncompleteAIResponse,
@@ -678,8 +677,14 @@ class OpenAIModel(BaseAIModel):
     @override
     def convert_messages_to_ai_model_format(
         self,
-        messages: Iterable[AIMessage],
+        prompt: AIPrompt,
+        config: ModelConfig,
     ) -> list[ChatCompletionMessageParam] | ResponseInputParam:
+        messages = (
+            prompt.messages_without_image_content_parts()
+            if config.model_name in {"o1-mini", "o3-mini"}
+            else prompt.messages
+        )
         if self.uses_chat_completion_api:
             return OAICCConverters.ai_prompt_messages_to_openai_messages(
                 messages
@@ -689,8 +694,9 @@ class OpenAIModel(BaseAIModel):
     @override
     def convert_tools_to_ai_model_format(
         self,
-        tools: Iterable[AIToolSpecification] | None,
+        prompt: AIPrompt,
+        config: ModelConfig,
     ) -> list[ChatCompletionToolParam] | list[FunctionToolParam] | None:
         if self.uses_chat_completion_api:
-            return OAICCConverters.ai_prompt_tools_to_openai_tools(tools)
-        return OAIRConverters.ai_prompt_tools_to_openai_tools(tools)
+            return OAICCConverters.ai_prompt_tools_to_openai_tools(prompt.tools)
+        return OAIRConverters.ai_prompt_tools_to_openai_tools(prompt.tools)
