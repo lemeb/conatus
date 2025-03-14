@@ -15,6 +15,7 @@ from conatus.models.inputs_outputs.content_parts import (
 )
 from conatus.models.inputs_outputs.prompt import AIPrompt
 from conatus.models.inputs_outputs.response import AIResponse
+from conatus.models.names import ProviderName
 from conatus.models.printing import AIModelPrintingMixin
 from conatus.utils.errors import AIModelAPIKeyMissingError
 from conatus.utils.logger import logger
@@ -70,6 +71,9 @@ class BaseAIModel(ABC):
 
     api_key_env_variable: str
     """The environment variable that contains the API key."""
+
+    provider: ProviderName
+    """The provider of the AI model."""
 
     def __init__(
         self,

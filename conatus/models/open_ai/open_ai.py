@@ -37,6 +37,7 @@ from conatus.models.mocks.open_ai import (
     mock_stream_cc,
     mock_stream_response,
 )
+from conatus.models.names import ProviderName
 from conatus.models.open_ai.cc_conversion import (
     OpenAIChatCompletionConverters as OAICCConverters,
 )
@@ -188,6 +189,9 @@ class OpenAIModel(BaseAIModel):
 
     `False` by default, meaning that the model uses the responses API.
     """
+
+    provider: ProviderName = "openai"
+    """The provider name."""
 
     api_key_env_variable: str = "OPENAI_API_KEY"
     """The environment variable that contains the API key."""
