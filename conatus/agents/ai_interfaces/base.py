@@ -2,7 +2,7 @@
 
 from abc import ABC, abstractmethod
 from pathlib import Path
-from typing import Literal, cast, overload
+from typing import TYPE_CHECKING, Literal, cast, overload
 
 from conatus._types import ParamType, SimpleDict
 from conatus.actions.utils.type_hint_handling import process_typehint
@@ -15,8 +15,7 @@ from conatus.models.inputs_outputs.content_parts import (
 )
 from conatus.models.inputs_outputs.prompt import AIPrompt
 from conatus.models.inputs_outputs.response import AIResponse
-from conatus.models.names import (
-    ProviderName,
+from conatus.models.retrieval import (
     get_model_from_name,
     get_model_from_provider,
 )
@@ -24,6 +23,9 @@ from conatus.runtime.runtime import Runtime
 from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.tasks.definition import TaskDefinition
+
+if TYPE_CHECKING:
+    from conatus.models.names import ProviderName
 
 THIS_FOLDER: Path = Path(__file__).parent
 TASK_DEFINITION_ACTIONS_EXPLANATION = (

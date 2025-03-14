@@ -1,0 +1,87 @@
+"""Module to retrieve [`BaseAIModel`][conatus.models.base.BaseAIModel]s."""
+# ruff: noqa: PLC0415 # Fine to import inside a function
+
+from typing import cast
+
+from conatus._types import SimpleDict
+from conatus.models.base import BaseAIModel
+from conatus.models.config import ModelConfig
+from conatus.models.names import (
+    ModelName,
+    ProviderName,
+    unclean_model_names_to_model_name,
+)
+
+
+def get_model_from_provider(
+    provider_name: ProviderName,
+    model_name: ModelName | None = None,
+    model_config: ModelConfig | SimpleDict | None = None,
+) -> BaseAIModel:
+    """Get a model from a provider and a name.
+
+    !!! warning "Don't call this function often"
+
+        This function will make some imports after being called. There's no
+        real way around this, since we don't want to call every optional
+        AI provider library just to get a model name.
+
+        Use this function sparingly.
+
+    Args:
+        provider_name: The name of the provider.
+        model_name: The name of the model.
+        model_config: The configuration for the model.
+
+    Returns:
+        The model, with the proper provider class
+
+    Raises:
+        ValueError: If the provider name is unknown.
+    """
+    if provider_name == "openai":
+        from conatus.models.open_ai import OpenAIModel
+
+        return OpenAIModel(
+            model_name=model_name.split(":")[1] if model_name else None,
+            config=model_config,
+        )
+    msg = f"Unknown provider name: {provider_name}"
+    raise ValueError(msg)
+
+
+def get_model_from_name(
+    model_name: str,
+    model_config: ModelConfig | SimpleDict | None = None,
+) -> BaseAIModel:
+    """Get a model from a name.
+
+    !!! warning "Don't call this function often"
+
+        This function will make some imports after being called. There's no
+        real way around this, since we don't want to call every optional
+        AI provider library just to get a model name.
+
+        Use this function sparingly.
+
+    Args:
+        model_name: The name of the model.
+        model_config: The configuration for the model.
+
+    Returns:
+        The model, with the proper provider class.
+
+    Raises:
+        ValueError: If the model name is unknown.
+    """
+    if model_name in unclean_model_names_to_model_name:
+        model_name = unclean_model_names_to_model_name[model_name]
+    model_name = cast("ModelName", model_name)
+    if model_name.startswith("openai:"):
+        return get_model_from_provider(
+            provider_name="openai",
+            model_name=model_name,
+            model_config=model_config,
+        )
+    msg = f"Unknown model name: {model_name}"
+    raise ValueError(msg)

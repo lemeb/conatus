@@ -8,10 +8,10 @@ We offer a few utilities to make it easier to create an
 [AI model instance][conatus.models.base.BaseAIModel] from a model name
 (as a string):
 
-- [`get_model_from_name`][conatus.models.names.get_model_from_name], which
+- [`get_model_from_name`][conatus.models.retrieval.get_model_from_name], which
   takes a model name and returns an
   [AI model instance][conatus.models.base.BaseAIModel].
-- [`get_model_from_provider`][conatus.models.names.get_model_from_provider],
+- [`get_model_from_provider`][conatus.models.retrieval.get_model_from_provider],
   which takes a provider name and a model name, and returns an
   [AI model instance][conatus.models.base.BaseAIModel].
 
@@ -22,8 +22,8 @@ module.
 
 ::: conatus.models.names.ModelName
 ::: conatus.models.names.ProviderName
-::: conatus.models.names.get_model_from_name
-::: conatus.models.names.get_model_from_provider
+::: conatus.models.retrieval.get_model_from_name
+::: conatus.models.retrieval.get_model_from_provider
 
 
 ## Retrieve model prices
