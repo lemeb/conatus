@@ -30,10 +30,10 @@ you need to implement:
 
 - [`run`][conatus.agents.ai_interfaces.base.BaseAIInterface.run]: This method
   takes no arguments, and returns an
-  [`AIResponse`][conatus.models.messages.AIResponse].
+  [`AIResponse`][conatus.models.inputs_outputs.response.AIResponse].
 - [`arun`][conatus.agents.ai_interfaces.base.BaseAIInterface.arun]: This method
   takes no arguments, and returns an asynchronous [`AIResponse`
-  ][conatus.models.messages.AIResponse].
+  ][conatus.models.inputs_outputs.response.AIResponse].
 
 But this simplicity is somewhat deceptive.
 
@@ -72,7 +72,7 @@ follows:
 # This code CANNOT be run as is, since it relies on the `make_prompt` and
 # `process_ai_response` methods, which are not implemented.
 from conatus.agents.ai_interfaces.base import BaseAIInterface
-from conatus.models.messages import AIResponse
+from conatus.models.inputs_outputs.response import AIResponse
 from conatus.utils.run_async import run_async
 
 class MyAIInterface(BaseAIInterface):
@@ -103,12 +103,12 @@ not technically abstract methods, but they will raise a
 First, you need to prepare the prompt. This is done in the [`make_prompt`
 ][conatus.agents.ai_interfaces.base.BaseAIInterface.make_prompt] method.
 
-This method should return an [`AIPrompt`][conatus.models.messages.AIPrompt]
+This method should return an [`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt]
 object. While the structure of that class might seem daunting at first, it's
 actually quite simple to instantiate:
 
 ```python
-from conatus.models.messages import AIPrompt
+from conatus import AIPrompt
 
 prompt = AIPrompt(
     developer_prompt="This is a developer (or system) prompt.",
@@ -174,8 +174,8 @@ We could do something like this:
 
 ```python hl_lines="9-16"
 # This CANNOT be run as is.
+from conatus import AIPrompt
 from conatus.agents.ai_interfaces.base import BaseAIInterface
-from conatus.models.messages import AIPrompt
 
 class ReflectionAIInterface(BaseAIInterface):
 
@@ -192,7 +192,7 @@ class ReflectionAIInterface(BaseAIInterface):
 ```
 
 Now, `ReflectionAIInterface.make_prompt` will return an [`AIPrompt`
-][conatus.models.messages.AIPrompt] object with the developer and user prompts
+][conatus.models.inputs_outputs.prompt.AIPrompt] object with the developer and user prompts
 prepared. This can be safely passed to the LLM (e.g. [`OpenAIModel`
 ][conatus.models.open_ai.OpenAIModel]'s [`acall`
 ][conatus.models.open_ai.OpenAIModel.acall] or [`acall_stream`
@@ -207,7 +207,7 @@ format we want. Therefore, we need to parse the response in the
 ```python hl_lines="9-22"
 # This CANNOT be run as is.
 from conatus.agents.ai_interfaces.base import BaseAIInterface
-from conatus.models.messages import AIResponse
+from conatus.models.inputs_outputs.response import AIResponse
 
 class ReflectionAIInterface(BaseAIInterface):
 
@@ -246,9 +246,9 @@ continue or not.
 import json
 import random
 
-from conatus import task, action
+from conatus import task, action, AIPrompt
 from conatus.agents.ai_interfaces.base import BaseAIInterface
-from conatus.models.messages import AIPrompt, AIResponse
+from conatus.models.inputs_outputs.response import AIResponse
 from conatus.utils.run_async import run_async
 
 DEVELOPER_PROMPT = """

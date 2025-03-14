@@ -156,10 +156,10 @@ methods, and derive the synchronous versions from the asynchronous ones through
 [`asyncio.run`][asyncio.run].
 
 Note that these functions expect a
-[`AIPrompt`][conatus.models.messages.AIPrompt] instance as input, and return an
-[`AIResponse`][conatus.models.messages.AIResponse] instance. While you're free
+[`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt] instance as input, and return an
+[`AIResponse`][conatus.models.inputs_outputs.response.AIResponse] instance. While you're free
 to implement the logic to convert the
-[`AIPrompt`][conatus.models.messages.AIPrompt] instance to the AI provider's
+[`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt] instance to the AI provider's
 format however you want, we recommend that you use the scaffolding defined
 through the
 [`prepare_call_args`][conatus.models.base.BaseAIModel.prepare_call_args] method
@@ -169,16 +169,16 @@ through the
 
 The [`prepare_call_args`][conatus.models.base.BaseAIModel.prepare_call_args]
 method is a helper method that converts a
-[`AIPrompt`][conatus.models.messages.AIPrompt] instance to the AI provider's
+[`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt] instance to the AI provider's
 format. It does so by calling two other helper methods:
 
 - [`convert_messages_to_ai_model_format`
   ][conatus.models.base.BaseAIModel.convert_messages_to_ai_model_format], which
-  converts the messages in the [`AIPrompt`][conatus.models.messages.AIPrompt]
+  converts the messages in the [`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt]
   instance to the AI provider's format.
 - [`convert_tools_to_ai_model_format`
   ][conatus.models.base.BaseAIModel.convert_tools_to_ai_model_format], which
-  converts the tools in the [`AIPrompt`][conatus.models.messages.AIPrompt]
+  converts the tools in the [`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt]
   instance to the AI provider's format.
 
 It's probably best for you to implement these methods in your subclass. You can
@@ -190,25 +190,23 @@ look at the implementation of
 If you stream the response from the AI provider, and you want to handle the
 incomplete response (e.g. by displaying it to the user), you can do so by
 leveraging the [`IncompleteAIResponse`
-][conatus.models.messages.IncompleteAIResponse] class.
+][conatus.models.inputs_outputs.response.IncompleteAIResponse] class.
 
 This class has a few interesting properties:
 
 1. It can be initialized with the messages sent to the AI provider.
 2. It can be added to another [`IncompleteAIResponse`
-   ][conatus.models.messages.IncompleteAIResponse] instance.
+   ][conatus.models.inputs_outputs.response.IncompleteAIResponse] instance.
 3. When finished, it can be converted to an [`AIResponse`
-   ][conatus.models.messages.AIResponse] instance through its
-   [`complete`][conatus.models.messages.IncompleteAIResponse.complete] method.
+   ][conatus.models.inputs_outputs.response.AIResponse] instance through its
+   [`complete`][conatus.models.inputs_outputs.response.IncompleteAIResponse.complete] method.
 
 This means that you can do the following:
 
 ```python
-from conatus.models.messages import (
-    IncompleteAIResponse,
-    AIPrompt,
-    IncompleteAssistantAIMessage,
-)
+from conatus import AIPrompt
+from conatus.models.inputs_outputs.response import IncompleteAIResponse
+from conatus.models.inputs_outputs.messages import IncompleteAssistantAIMessage
 
 # First, you define a function that takes the chunk of the AI response
 # that you receive from the AI provider, and converts it to an
@@ -256,7 +254,7 @@ be useful to you:
   ][conatus.models.base.AIModelPrintingMixin.write_preview_response], which will
   be called when a new chunk of the response is received. Note that this method
   is called with the [`IncompleteAIResponse`
-  ][conatus.models.messages.IncompleteAIResponse] instance, so you can access
+  ][conatus.models.inputs_outputs.response.IncompleteAIResponse] instance, so you can access
   the current state of the response.
 - [`clean_after_receiving`
   ][conatus.models.base.AIModelPrintingMixin.clean_after_receiving], which will

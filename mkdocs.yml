@@ -159,7 +159,12 @@ nav:
     - Configuration: api/models/config.md
     - Internals (for developers):
       - Base AI Model: api/models/base.md
-      - AI Messages: api/models/messages.md
+      - AI inputs and outputs:
+        - Overview: api/models/aiprompt_airesponse.md
+        - AI messages: api/models/messages.md
+        - Content parts: api/models/content_parts.md
+        - Tool calls: api/models/tool_calls.md
+        - Streaming data structures: api/models/incompletes.md
       - Printing AI responses: api/models/printing.md
   - Runtime:
     - Runtime: api/runtime/runtime.md
