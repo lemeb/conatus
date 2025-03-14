@@ -2,12 +2,17 @@
 
 from abc import ABC, abstractmethod
 from pathlib import Path
-from typing import cast
+from typing import Literal, cast, overload
 
 from conatus._types import ParamType, SimpleDict
 from conatus.actions.utils.type_hint_handling import process_typehint
 from conatus.models.base import BaseAIModel
 from conatus.models.config import ModelConfig
+from conatus.models.inputs_outputs.content_parts import (
+    UserAIMessageContentImagePart,
+    UserAIMessageContentPart,
+    UserAIMessageContentTextPart,
+)
 from conatus.models.inputs_outputs.prompt import AIPrompt
 from conatus.models.inputs_outputs.response import AIResponse
 from conatus.models.names import (
@@ -378,28 +383,25 @@ class BaseAIInterface(ABC):
         Returns:
             The representation of the variable.
         """
-        repr_txt = (
+        return (
             f"* '{variable.name}' of type "
             f"'{process_typehint(variable.type_hint, return_type='str')}'\n"
             f"repr: {variable.value_repr[0]}"
         )
-        if variable.value_repr[1]:
-            repr_txt += "\n (for image representation, see below.)"
-        return repr_txt
 
-    def get_all_variables_img_repr(self) -> list[str]:
-        """Get all the image representations of the variables in base 64.
+    @overload
+    def get_all_variables_xml(
+        self, *, as_content_parts: Literal[False] = False
+    ) -> str: ...
 
-        Returns:
-            The list of all the image representations in base 64
-        """
-        return [
-            variable.value_repr[1]
-            for variable in self.runtime.variables.values()
-            if variable.value_repr[1]
-        ]
+    @overload
+    def get_all_variables_xml(
+        self, *, as_content_parts: Literal[True]
+    ) -> list[UserAIMessageContentPart]: ...
 
-    def get_all_variables_xml(self) -> str:
+    def get_all_variables_xml(
+        self, *, as_content_parts: bool = False
+    ) -> str | list[UserAIMessageContentPart]:
         """Get the representation of all variables in XML format.
 
         You should retrieve something of the like:
@@ -412,17 +414,52 @@ class BaseAIInterface(ABC):
         </variables>
         ```
 
+        Args:
+            as_content_parts: Whether to return the representation of the
+                variables as content parts.
+
         Returns:
             The representation of all variables in XML format.
         """
-        return (
-            "<variables>\n"
-            + "\n".join(
-                BaseAIInterface.get_one_variable_repr(variable)
-                for variable in self.runtime.variables.values()
+        top_tag = "<variables>\n"
+        bottom_tag = "\n</variables>"
+        if not as_content_parts:
+            return (
+                top_tag
+                + "\n".join(
+                    BaseAIInterface.get_one_variable_repr(variable)
+                    for variable in self.runtime.variables.values()
+                )
+                + bottom_tag
             )
-            + "\n</variables>"
-        )
+
+        content_parts: list[UserAIMessageContentPart] = [
+            UserAIMessageContentTextPart(text=top_tag),
+        ]
+        for variable in self.runtime.variables.values():
+            content_parts.append(
+                UserAIMessageContentTextPart(
+                    text=BaseAIInterface.get_one_variable_repr(variable) + "\n"
+                )
+            )
+            if variable.value_repr[1]:
+                content_parts.extend(
+                    [
+                        UserAIMessageContentTextPart(
+                            text="image repr:",
+                            linked_to_image=True,
+                        ),
+                        UserAIMessageContentImagePart(
+                            image_data=variable.value_repr[1],
+                            is_base64=True,
+                        ),
+                        UserAIMessageContentTextPart(
+                            text="\n", linked_to_image=True
+                        ),
+                    ]
+                )
+        content_parts.append(UserAIMessageContentTextPart(text=bottom_tag))
+        return content_parts
 
     def get_steps_so_far_xml(self, *, include_failed: bool = False) -> str:
         """Get the steps so far in XML format.
