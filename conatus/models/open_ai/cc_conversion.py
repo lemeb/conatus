@@ -456,7 +456,7 @@ class OpenAIChatCompletionConverters:
                 ]
             )
         return IncompleteAssistantAIMessage(
-            content=all_content_parts,
+            content=list(all_content_parts),
             refusal=raw_assistant_message.refusal,
             role="assistant",
         )
