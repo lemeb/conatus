@@ -3,114 +3,12 @@
 from collections.abc import Iterable, Sequence
 from typing import TYPE_CHECKING, Literal, overload
 
-from openai.types.responses.easy_input_message_param import (
-    EasyInputMessageParam,
+from openai.types import responses as rt
+from openai.types.responses import response_computer_tool_call as oai_cu_action
+from openai.types.responses import (
+    response_computer_tool_call_param as oai_cuparam,
 )
-from openai.types.responses.function_tool_param import FunctionToolParam
 from openai.types.responses.response import Response
-from openai.types.responses.response_computer_tool_call import (
-    ActionClick,
-    ActionDoubleClick,
-    ActionDrag,
-    ActionKeypress,
-    ActionMove,
-    ActionScreenshot,
-    ActionScroll,
-    ActionType,
-    ActionWait,
-    ResponseComputerToolCall,
-)
-from openai.types.responses.response_computer_tool_call_param import (
-    Action as ActionParam,
-)
-from openai.types.responses.response_computer_tool_call_param import (
-    ActionClick as ActionClickParam,
-)
-from openai.types.responses.response_computer_tool_call_param import (
-    ActionDoubleClick as ActionDoubleClickParam,
-)
-from openai.types.responses.response_computer_tool_call_param import (
-    ActionDrag as ActionDragParam,
-)
-from openai.types.responses.response_computer_tool_call_param import (
-    ActionKeypress as ActionKeypressParam,
-)
-from openai.types.responses.response_computer_tool_call_param import (
-    ActionMove as ActionMoveParam,
-)
-from openai.types.responses.response_computer_tool_call_param import (
-    ActionScreenshot as ActionScreenshotParam,
-)
-from openai.types.responses.response_computer_tool_call_param import (
-    ActionScroll as ActionScrollParam,
-)
-from openai.types.responses.response_computer_tool_call_param import (
-    ActionType as ActionTypeParam,
-)
-from openai.types.responses.response_computer_tool_call_param import (
-    ActionWait as ActionWaitParam,
-)
-from openai.types.responses.response_computer_tool_call_param import (
-    ResponseComputerToolCallParam,
-)
-from openai.types.responses.response_created_event import ResponseCreatedEvent
-from openai.types.responses.response_file_search_tool_call import (
-    ResponseFileSearchToolCall,
-)
-from openai.types.responses.response_function_call_arguments_delta_event import (  # noqa: E501
-    ResponseFunctionCallArgumentsDeltaEvent,
-)
-from openai.types.responses.response_function_tool_call import (
-    ResponseFunctionToolCall,
-)
-from openai.types.responses.response_function_tool_call_param import (
-    ResponseFunctionToolCallParam,
-)
-from openai.types.responses.response_function_web_search import (
-    ResponseFunctionWebSearch,
-)
-from openai.types.responses.response_in_progress_event import (
-    ResponseInProgressEvent,
-)
-from openai.types.responses.response_input_image_param import (
-    ResponseInputImageParam,
-)
-from openai.types.responses.response_input_param import (
-    FunctionCallOutput,
-    ResponseInputItemParam,
-    ResponseInputParam,
-)
-from openai.types.responses.response_input_text_param import (
-    ResponseInputTextParam,
-)
-from openai.types.responses.response_output_item import ResponseOutputItem
-from openai.types.responses.response_output_item_added_event import (
-    ResponseOutputItemAddedEvent,
-)
-from openai.types.responses.response_output_message import (
-    ResponseOutputMessage,
-)
-from openai.types.responses.response_output_message_param import (
-    ResponseOutputMessageParam,
-)
-from openai.types.responses.response_output_refusal import ResponseOutputRefusal
-from openai.types.responses.response_output_refusal_param import (
-    ResponseOutputRefusalParam,
-)
-from openai.types.responses.response_output_text import ResponseOutputText
-from openai.types.responses.response_output_text_param import (
-    ResponseOutputTextParam,
-)
-from openai.types.responses.response_reasoning_item import ResponseReasoningItem
-from openai.types.responses.response_reasoning_item_param import (
-    ResponseReasoningItemParam,
-    Summary,
-)
-from openai.types.responses.response_stream_event import ResponseStreamEvent
-from openai.types.responses.response_text_delta_event import (
-    ResponseTextDeltaEvent,
-)
-from openai.types.responses.response_usage import ResponseUsage
 
 from conatus.actions.json_schema import generate_openai_json_schema
 from conatus.models.inputs_outputs.content_parts import (
@@ -177,7 +75,7 @@ class OpenAIResponseConverters:
     @staticmethod
     def ai_prompt_messages_to_openai_messages(
         messages: Iterable[AIMessage],
-    ) -> ResponseInputParam:
+    ) -> rt.ResponseInputParam:
         """Convert an AI prompt messages to OpenAI messages.
 
         Args:
@@ -186,7 +84,7 @@ class OpenAIResponseConverters:
         Returns:
             The OpenAI messages.
         """
-        list_of_inputs: list[ResponseInputItemParam] = []
+        list_of_inputs: list[rt.ResponseInputItemParam] = []
         for message in messages:
             list_of_inputs.extend(
                 OpenAIResponseConverters.ai_message_to_openai_message(message)
@@ -196,7 +94,7 @@ class OpenAIResponseConverters:
     @staticmethod
     def ai_message_to_openai_message(
         message: AIMessage,
-    ) -> Sequence[ResponseInputItemParam]:
+    ) -> Sequence[rt.ResponseInputItemParam]:
         """Convert an AI message to an OpenAI message.
 
         Args:
@@ -209,9 +107,9 @@ class OpenAIResponseConverters:
         match message:
             case DeveloperAIMessage():
                 return [
-                    EasyInputMessageParam(
+                    rt.EasyInputMessageParam(
                         content=[
-                            ResponseInputTextParam(
+                            rt.ResponseInputTextParam(
                                 text=message.content,
                                 type="input_text",
                             )
@@ -222,9 +120,9 @@ class OpenAIResponseConverters:
                 ]
             case SystemAIMessage():
                 return [
-                    EasyInputMessageParam(
+                    rt.EasyInputMessageParam(
                         content=[
-                            ResponseInputTextParam(
+                            rt.ResponseInputTextParam(
                                 text=message.content,
                                 type="input_text",
                             )
@@ -243,7 +141,7 @@ class OpenAIResponseConverters:
     @staticmethod
     def tool_response_message_to_openai_message(
         message: ToolResponseAIMessage,
-    ) -> list[FunctionCallOutput]:
+    ) -> list[rt.response_input_param.FunctionCallOutput]:
         """Convert a ToolResponseAIMessage to an OpenAI message.
 
         Args:
@@ -253,7 +151,7 @@ class OpenAIResponseConverters:
             The OpenAI message.
         """
         return [
-            FunctionCallOutput(
+            rt.response_input_param.FunctionCallOutput(
                 call_id=message.tool_call_id or "",
                 output=message.content,
                 type="function_call_output",
@@ -265,7 +163,7 @@ class OpenAIResponseConverters:
     def computer_tool_call_to_openai_computer_tool_call(  # noqa: C901, PLR0912
         tool_call: ComputerUseAction,
         uid: str | None,
-    ) -> ResponseComputerToolCallParam | None:
+    ) -> rt.ResponseComputerToolCallParam | None:
         """Convert a ComputerUseAction to an OpenAI computer tool call.
 
         Note that not all ComputerUseActions can be converted to an OpenAI
@@ -281,7 +179,7 @@ class OpenAIResponseConverters:
         Returns:
             The OpenAI computer tool call.
         """
-        action: ActionParam
+        action: oai_cuparam.Action
         match tool_call:
             case CULeftMouseDown():
                 return None
@@ -291,7 +189,7 @@ class OpenAIResponseConverters:
                 return None
             case CULeftMouseClick():
                 x, y = tool_call.xy or (0, 0)
-                action = ActionClickParam(
+                action = oai_cuparam.ActionClick(
                     button="left",
                     type="click",
                     x=x,
@@ -299,14 +197,14 @@ class OpenAIResponseConverters:
                 )
             case CULeftMouseDoubleClick():
                 x, y = tool_call.xy or (0, 0)
-                action = ActionDoubleClickParam(
+                action = oai_cuparam.ActionDoubleClick(
                     type="double_click",
                     x=x,
                     y=y,
                 )
             case CURightClick():
                 x, y = tool_call.xy or (0, 0)
-                action = ActionClickParam(
+                action = oai_cuparam.ActionClick(
                     button="right",
                     type="click",
                     x=x,
@@ -314,7 +212,7 @@ class OpenAIResponseConverters:
                 )
             case CUMiddleClick():
                 x, y = tool_call.xy or (0, 0)
-                action = ActionClickParam(
+                action = oai_cuparam.ActionClick(
                     button="wheel",
                     type="click",
                     x=x,
@@ -322,7 +220,7 @@ class OpenAIResponseConverters:
                 )
             case CUBackClick():
                 x, y = tool_call.xy or (0, 0)
-                action = ActionClickParam(
+                action = oai_cuparam.ActionClick(
                     button="back",
                     type="click",
                     x=x,
@@ -330,36 +228,36 @@ class OpenAIResponseConverters:
                 )
             case CUForwardClick():
                 x, y = tool_call.xy or (0, 0)
-                action = ActionClickParam(
+                action = oai_cuparam.ActionClick(
                     button="forward",
                     type="click",
                     x=x,
                     y=y,
                 )
             case CUDrag():
-                action = ActionDragParam(
+                action = oai_cuparam.ActionDrag(
                     path=[{"x": xy[0], "y": xy[1]} for xy in tool_call.xy],
                     type="drag",
                 )
             case CUKeypress() | CUKeypressHold():
-                action = ActionKeypressParam(
+                action = oai_cuparam.ActionKeypress(
                     keys=tool_call.keys,
                     type="keypress",
                 )
             case CUMove():
-                action = ActionMoveParam(
+                action = oai_cuparam.ActionMove(
                     x=tool_call.xy[0],
                     y=tool_call.xy[1],
                     type="move",
                 )
             case CUScreenshot():
-                action = ActionScreenshotParam(
+                action = oai_cuparam.ActionScreenshot(
                     type="screenshot",
                 )
             case CUScroll():
                 start_xy = tool_call.start_xy or (0, 0)
                 distance_xy = tool_call.distance_xy or (0, 0)
-                action = ActionScrollParam(
+                action = oai_cuparam.ActionScroll(
                     x=start_xy[0],
                     y=start_xy[1],
                     scroll_x=distance_xy[0],
@@ -367,16 +265,16 @@ class OpenAIResponseConverters:
                     type="scroll",
                 )
             case CUType():
-                action = ActionTypeParam(
+                action = oai_cuparam.ActionType(
                     text=tool_call.text,
                     type="type",
                 )
             case CUWait():
-                action = ActionWaitParam(
+                action = oai_cuparam.ActionWait(
                     type="wait",
                 )
 
-        return ResponseComputerToolCallParam(
+        return oai_cuparam.ResponseComputerToolCallParam(
             id=uid or "",
             call_id=tool_call.call_id or "",
             action=action,
@@ -388,7 +286,7 @@ class OpenAIResponseConverters:
     @staticmethod
     def assistant_message_to_openai_message(
         message: AssistantAIMessage,
-    ) -> list[ResponseInputItemParam]:
+    ) -> list[rt.ResponseInputItemParam]:
         """Convert an AssistantAIMessage to an OpenAI message.
 
         Args:
@@ -398,14 +296,14 @@ class OpenAIResponseConverters:
             The OpenAI message.
         """
         self_ = OpenAIResponseConverters
-        list_of_inputs: list[ResponseInputItemParam] = []
+        list_of_inputs: list[rt.ResponseInputItemParam] = []
         for content_part in message.content:
             match content_part:
                 case AssistantAIMessageContentTextPart():
                     list_of_inputs.append(
-                        ResponseOutputMessageParam(
+                        rt.ResponseOutputMessageParam(
                             content=[
-                                ResponseOutputTextParam(
+                                rt.ResponseOutputTextParam(
                                     text=content_part.text,
                                     type="output_text",
                                     annotations=[],
@@ -419,9 +317,9 @@ class OpenAIResponseConverters:
                     )
                 case AssistantAIMessageContentRefusalPart():
                     list_of_inputs.append(
-                        ResponseOutputMessageParam(
+                        rt.ResponseOutputMessageParam(
                             content=[
-                                ResponseOutputRefusalParam(
+                                rt.ResponseOutputRefusalParam(
                                     refusal=content_part.refusal,
                                     type="refusal",
                                 )
@@ -434,9 +332,9 @@ class OpenAIResponseConverters:
                     )
                 case AssistantAIMessageContentReasoningPart():
                     list_of_inputs.append(
-                        ResponseReasoningItemParam(
+                        rt.ResponseReasoningItemParam(
                             summary=[
-                                Summary(
+                                rt.response_reasoning_item_param.Summary(
                                     text=content_part.reasoning,
                                     type="summary_text",
                                 )
@@ -449,7 +347,7 @@ class OpenAIResponseConverters:
                 case AssistantAIMessageContentToolCallPart():  # pragma: no branch # noqa: E501
                     if isinstance(content_part.tool_call, AIToolCall):
                         list_of_inputs.append(
-                            ResponseFunctionToolCallParam(
+                            rt.response_function_tool_call_param.ResponseFunctionToolCallParam(
                                 call_id=content_part.tool_call.call_id,
                                 type="function_call",
                                 id=content_part.uid or "",
@@ -470,7 +368,7 @@ class OpenAIResponseConverters:
     @staticmethod
     def user_message_to_openai_message(
         message: UserAIMessage,
-    ) -> EasyInputMessageParam:
+    ) -> rt.EasyInputMessageParam:
         """Convert a UserAIMessage to an OpenAI message.
 
         Args:
@@ -489,13 +387,13 @@ class OpenAIResponseConverters:
             match content_part:
                 case UserAIMessageContentTextPart():
                     content_list.append(
-                        ResponseInputTextParam(
+                        rt.ResponseInputTextParam(
                             text=content_part.text, type="input_text"
                         )
                     )
                 case UserAIMessageContentImagePart():
                     content_list.append(
-                        ResponseInputImageParam(
+                        rt.ResponseInputImageParam(
                             image_url=content_part.image_data,
                             type="input_image",
                             detail=content_part.detail or "auto",
@@ -503,11 +401,11 @@ class OpenAIResponseConverters:
                     )
                 case str():  # pragma: no branch
                     content_list.append(
-                        ResponseInputTextParam(
+                        rt.ResponseInputTextParam(
                             text=content_part, type="input_text"
                         )
                     )
-        return EasyInputMessageParam(
+        return rt.EasyInputMessageParam(
             content=content_list,
             role="user",
             type="message",
@@ -515,7 +413,7 @@ class OpenAIResponseConverters:
 
     @staticmethod
     def oai_output_msg_to_assistant_ai_msg_parts(
-        oai_output_msg: ResponseOutputMessage,
+        oai_output_msg: rt.ResponseOutputMessage,
     ) -> list[IncompleteAssistantAIMessageContentPart]:
         """Convert an OpenAI msg to an IncompleteAssistantAIMessageContentPart.
 
@@ -528,7 +426,7 @@ class OpenAIResponseConverters:
         content_parts: list[IncompleteAssistantAIMessageContentPart] = []
         for content_part in oai_output_msg.content:
             match content_part:
-                case ResponseOutputText():
+                case rt.ResponseOutputText():
                     content_parts.append(
                         IncompleteAssistantAIMessageContentTextPart(
                             text=content_part.text,
@@ -536,7 +434,7 @@ class OpenAIResponseConverters:
                             uid=oai_output_msg.id,
                         )
                     )
-                case ResponseOutputRefusal():  # pragma: no branch
+                case rt.ResponseOutputRefusal():  # pragma: no branch
                     content_parts.append(
                         IncompleteAssistantAIMessageContentRefusalPart(
                             refusal=content_part.refusal,
@@ -548,7 +446,7 @@ class OpenAIResponseConverters:
 
     @staticmethod
     def openai_computer_tool_click_to_computer_use_action(
-        action: ActionClick,
+        action: oai_cu_action.ActionClick,
     ) -> ComputerUseAction:
         """Convert an OpenAI computer tool click to a ComputerUseAction.
 
@@ -572,7 +470,7 @@ class OpenAIResponseConverters:
 
     @staticmethod
     def openai_computer_tool_call_to_computer_tool_call(  # noqa: PLR0911
-        oai_computer_tool_call: ResponseComputerToolCall,
+        oai_computer_tool_call: rt.ResponseComputerToolCall,
     ) -> ComputerUseAction:
         """Convert an OpenAI computer tool call to a ComputerUseAction.
 
@@ -585,35 +483,35 @@ class OpenAIResponseConverters:
         self_ = OpenAIResponseConverters
         action = oai_computer_tool_call.action
         match action:
-            case ActionClick():
+            case oai_cu_action.ActionClick():
                 return self_.openai_computer_tool_click_to_computer_use_action(
                     action
                 )
-            case ActionDoubleClick():
+            case oai_cu_action.ActionDoubleClick():
                 return CULeftMouseDoubleClick(xy=(action.x, action.y))
-            case ActionDrag():
+            case oai_cu_action.ActionDrag():
                 return CUDrag(
                     xy=[(segment.x, segment.y) for segment in action.path]
                 )
-            case ActionKeypress():
+            case oai_cu_action.ActionKeypress():
                 return CUKeypress(keys=action.keys)
-            case ActionMove():
+            case oai_cu_action.ActionMove():
                 return CUMove(xy=(action.x, action.y))
-            case ActionScreenshot():
+            case oai_cu_action.ActionScreenshot():
                 return CUScreenshot()
-            case ActionScroll():
+            case oai_cu_action.ActionScroll():
                 return CUScroll(
                     start_xy=(action.x, action.y),
                     distance_xy=(action.scroll_x, action.scroll_y),
                 )
-            case ActionType():
+            case oai_cu_action.ActionType():
                 return CUType(text=action.text)
-            case ActionWait():
+            case oai_cu_action.ActionWait():
                 return CUWait()
 
     @staticmethod
     def openai_response_output_item_to_assistant_ai_msg_parts(
-        oai_output_item: ResponseOutputItem,
+        oai_output_item: rt.ResponseOutputItem,
     ) -> Sequence[
         IncompleteAssistantAIMessageContentPart
         | AssistantAIMessageContentToolCallPart
@@ -631,13 +529,13 @@ class OpenAIResponseConverters:
         """
         self_ = OpenAIResponseConverters
         match oai_output_item:
-            case ResponseOutputMessage():
+            case rt.ResponseOutputMessage():
                 return self_.oai_output_msg_to_assistant_ai_msg_parts(
                     oai_output_item
                 )
-            case ResponseFileSearchToolCall():
+            case rt.ResponseFileSearchToolCall():
                 pass
-            case ResponseFunctionToolCall():
+            case rt.ResponseFunctionToolCall():
                 return [
                     IncompleteAssistantAIMessageContentToolCallPart(
                         tool_call=IncompleteAIToolCall(
@@ -648,7 +546,7 @@ class OpenAIResponseConverters:
                         uid=oai_output_item.id,
                     )
                 ]
-            case ResponseFunctionWebSearch():
+            case rt.ResponseFunctionWebSearch():
                 return [
                     IncompleteAssistantAIMessageContentToolCallPart(
                         tool_call=IncompleteAIToolCall(
@@ -660,7 +558,7 @@ class OpenAIResponseConverters:
                         uid=oai_output_item.id,
                     )
                 ]
-            case ResponseComputerToolCall():
+            case rt.ResponseComputerToolCall():
                 return [
                     AssistantAIMessageContentToolCallPart(
                         tool_call=self_.openai_computer_tool_call_to_computer_tool_call(
@@ -669,7 +567,7 @@ class OpenAIResponseConverters:
                         uid=oai_output_item.id,
                     )
                 ]
-            case ResponseReasoningItem():  # pragma: no branch
+            case rt.ResponseReasoningItem():  # pragma: no branch
                 return [
                     IncompleteAssistantAIMessageContentReasoningPart(
                         reasoning=(
@@ -686,7 +584,7 @@ class OpenAIResponseConverters:
 
     @staticmethod
     def openai_assistant_message_to_assistant_ai_message(
-        oai_response: list[ResponseOutputItem],
+        oai_response: list[rt.ResponseOutputItem],
     ) -> IncompleteAssistantAIMessage:
         """Convert an OpenAI Response to an IncompleteAssistantAIMessage.
 
@@ -746,7 +644,7 @@ class OpenAIResponseConverters:
 
     @staticmethod
     def openai_usage_to_completion_usage(
-        raw_usage: ResponseUsage | None,
+        raw_usage: rt.ResponseUsage | None,
         model_name: str | None = None,
     ) -> CompletionUsage:
         """Convert an OpenAI usage to a CompletionUsage.
@@ -777,7 +675,7 @@ class OpenAIResponseConverters:
 
     @staticmethod
     def openai_chunk_to_ai_response(
-        chunk: ResponseStreamEvent,
+        chunk: rt.ResponseStreamEvent,
         prompt: AIPrompt,
         model_name: str | None = None,
     ) -> IncompleteAIResponse | None:
@@ -798,14 +696,14 @@ class OpenAIResponseConverters:
             | None
         ) = None
         match chunk:
-            case ResponseCreatedEvent() | ResponseInProgressEvent():
+            case rt.ResponseCreatedEvent() | rt.ResponseInProgressEvent():
                 return self_.openai_response_to_ai_response(
                     chunk.response,
                     prompt,
                     model_name,
                     return_incomplete=True,
                 )
-            case ResponseOutputItemAddedEvent():
+            case rt.ResponseOutputItemAddedEvent():
                 content_parts = (
                     self_.openai_response_output_item_to_assistant_ai_msg_parts(
                         chunk.item
@@ -815,7 +713,7 @@ class OpenAIResponseConverters:
                     content_part = content_parts[0]
                 else:
                     content_part = None
-            case ResponseFunctionCallArgumentsDeltaEvent():
+            case rt.ResponseFunctionCallArgumentsDeltaEvent():
                 content_part = IncompleteAssistantAIMessageContentToolCallPart(
                     tool_call=IncompleteAIToolCall(
                         call_id=chunk.item_id,
@@ -825,7 +723,7 @@ class OpenAIResponseConverters:
                     type="tool_call",
                     uid=chunk.item_id,
                 )
-            case ResponseTextDeltaEvent():
+            case rt.ResponseTextDeltaEvent():
                 content_part = IncompleteAssistantAIMessageContentTextPart(
                     text=chunk.delta,
                     type="text",
@@ -878,8 +776,9 @@ class OpenAIResponseConverters:
             prompt: The prompt to convert.
             model_name: The model name of the response.
             return_incomplete: Whether to return an
-                [`IncompleteAIResponse`][conatus.models.messages.IncompleteAIResponse]
-                instead of an [`AIResponse`][conatus.models.messages.AIResponse]
+                [`IncompleteAIResponse`][conatus.models.inputs_outputs.response.IncompleteAIResponse]
+                instead of an [`AIResponse`
+                ][conatus.models.inputs_outputs.response.AIResponse]
 
         Returns:
             The AIResponse or IncompleteAIResponse.
@@ -915,7 +814,7 @@ class OpenAIResponseConverters:
     @staticmethod
     def ai_prompt_tools_to_openai_tools(
         tools: Iterable[AIToolSpecification] | None,
-    ) -> list[FunctionToolParam] | None:
+    ) -> list[rt.FunctionToolParam] | None:
         """Convert an AI prompt tools to OpenAI tools.
 
         Args:
@@ -926,13 +825,13 @@ class OpenAIResponseConverters:
         """
         if tools is None:
             return None
-        function_tools: list[FunctionToolParam] = []
+        function_tools: list[rt.FunctionToolParam] = []
         for tool in tools:
             function_def = generate_openai_json_schema(
                 json_schema_pydantic_model=tool.json_schema_pydantic_model
             )
             function_tools.append(
-                FunctionToolParam(
+                rt.FunctionToolParam(
                     name=function_def["name"],
                     parameters=function_def.get("parameters", {}),
                     strict=function_def.get("strict", False) or False,
