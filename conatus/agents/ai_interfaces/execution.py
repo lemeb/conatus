@@ -30,8 +30,23 @@ else:  # pragma: no cover
 
 
 THIS_FOLDER: Path = Path(__file__).parent
+CONTEXT_MESSAGE = (
+    THIS_FOLDER.parent
+    / "prompts"
+    / "developer_messages"
+    / "general_context.txt"
+).read_text()
 DEVELOPER_MESSAGE = (
-    THIS_FOLDER.parent / "prompts" / "execution_dev_message.txt"
+    THIS_FOLDER.parent
+    / "prompts"
+    / "developer_messages"
+    / "execution_dev_message.txt"
+).read_text()
+CU_DEVELOPER_MESSAGE = (
+    THIS_FOLDER.parent
+    / "prompts"
+    / "developer_messages"
+    / "execution_cu_dev_message.txt"
 ).read_text()
 
 
@@ -130,7 +145,7 @@ class ExecutionAIInterface(BaseAIInterface):
         Returns:
             The prompt for the AI interface.
         """
-        developer_prompt = DEVELOPER_MESSAGE
+        developer_prompt = CONTEXT_MESSAGE + "\n\n" + DEVELOPER_MESSAGE
         action_docstrings = self.get_docstrings_for_all_actions_xml()
         task_definition = self.get_task_definition_xml()
         steps_so_far = self.get_steps_so_far_xml()

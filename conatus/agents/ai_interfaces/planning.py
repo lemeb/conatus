@@ -16,8 +16,17 @@ else:  # pragma: no cover
     from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 THIS_FOLDER: Path = Path(__file__).parent
+CONTEXT_MESSAGE = (
+    THIS_FOLDER.parent
+    / "prompts"
+    / "developer_messages"
+    / "general_context.txt"
+).read_text()
 DEVELOPER_MESSAGE = (
-    THIS_FOLDER.parent / "prompts" / "planning_dev_message.txt"
+    THIS_FOLDER.parent
+    / "prompts"
+    / "developer_messages"
+    / "planning_dev_message.txt"
 ).read_text()
 PLANNING_ACTIONS_EXPLANATION = (
     THIS_FOLDER.parent / "prompts" / "task_def_actions_explanation.txt"
@@ -47,7 +56,7 @@ class PlanningAIInterface(BaseAIInterface):
         Returns:
             The prompt for the AI interface.
         """
-        developer_prompt = DEVELOPER_MESSAGE
+        developer_prompt = CONTEXT_MESSAGE + "\n\n" + DEVELOPER_MESSAGE
         action_docstrings = self.get_docstrings_for_all_actions_xml()
         task_definition = self.get_task_definition_xml()
         variables = self.get_all_variables_xml()
