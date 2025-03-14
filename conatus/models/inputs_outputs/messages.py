@@ -28,7 +28,7 @@ else:  # pragma: no cover
     from typing_extensions import Self  # pyright: ignore[reportUnreachable]
 
 
-@dataclass
+@dataclass(frozen=True)
 class DeveloperAIMessage:
     """Developer message.
 
@@ -57,7 +57,7 @@ class DeveloperAIMessage:
         return self.content
 
 
-@dataclass
+@dataclass(frozen=True)
 class SystemAIMessage:
     """System message.
 
@@ -86,7 +86,7 @@ class SystemAIMessage:
         return self.content
 
 
-@dataclass
+@dataclass(frozen=True)
 class UserAIMessage:
     """User message.
 
@@ -116,8 +116,16 @@ class UserAIMessage:
             else self.content
         )
 
+    @override
+    def __hash__(self) -> int:
+        """Hash a user message."""
+        h = 0
+        for part in self.content:
+            h ^= hash(part)
+        return h
 
-@dataclass
+
+@dataclass(frozen=True)
 class AssistantAIMessage:
     """Assistant message.
 
@@ -196,8 +204,23 @@ class AssistantAIMessage:
             refusal=None,
         )
 
+    @override
+    def __hash__(self) -> int:
+        """Hash an assistant message.
 
-@dataclass
+        We hash the content and the refusal.
+
+        Returns:
+            The hash of the assistant message.
+        """
+        h = 0
+        for part in self.content:
+            h ^= hash(part)
+        h ^= hash(self.refusal)
+        return h
+
+
+@dataclass(frozen=True)
 class IncompleteAssistantAIMessage(Incomplete[AssistantAIMessage]):
     """Incomplete assistant message.
 
@@ -373,7 +396,7 @@ class IncompleteAssistantAIMessage(Incomplete[AssistantAIMessage]):
         ]
 
 
-@dataclass
+@dataclass(frozen=True)
 class ToolResponseAIMessage:
     """Tool response message.
 

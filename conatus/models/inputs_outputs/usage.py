@@ -17,12 +17,13 @@ else:  # pragma: no cover
     from typing_extensions import Self  # pyright: ignore[reportUnreachable]
 
 
-@dataclass
+@dataclass(frozen=True)
 class CompletionUsage(Addable):
     """Completion usage statistics.
 
-    Note that you can add `CompletionUsage` instances together, which is
-    useful for accumulating usage during streaming.
+    Note that you can add [`CompletionUsage`
+    ][conatus.models.inputs_outputs.usage.CompletionUsage] instances together,
+    which is useful for accumulating usage during streaming.
 
     Attributes:
         model_name: The model name of the completion usage.
@@ -100,3 +101,22 @@ class CompletionUsage(Addable):
             prices["prompt_1m"] * self.prompt_tokens / 1_000_000
             + prices["completion_1m"] * self.completion_tokens / 1_000_000
         )
+
+    @override
+    def __hash__(self) -> int:
+        """Hash a completion usage.
+
+        Returns:
+            The hash of the completion usage.
+        """
+        h = 0
+        h ^= hash(self.model_name)
+        h ^= hash(self.prompt_tokens)
+        h ^= hash(self.completion_tokens)
+        h ^= hash(self.total_tokens)
+        if self.extra_fields is not None:
+            for field, value in self.extra_fields.items():
+                h ^= hash(field)
+                h ^= hash(value)
+        h ^= hash(self.usage_was_never_given)
+        return h

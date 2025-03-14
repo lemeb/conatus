@@ -23,7 +23,7 @@ else:  # pragma: no cover
     from typing_extensions import Self  # pyright: ignore[reportUnreachable]
 
 
-@dataclass
+@dataclass(frozen=True)
 class UserAIMessageContentTextPart:
     """The content part of a user message that contains text.
 
@@ -51,7 +51,7 @@ class UserAIMessageContentTextPart:
         return self.text
 
 
-@dataclass
+@dataclass(frozen=True)
 class UserAIMessageContentImagePart:
     """The content part of a user message that contains an image.
 
@@ -94,7 +94,7 @@ AI APIs allow a message to consist of multiple parts, such as text and images.
 """
 
 
-@dataclass
+@dataclass(frozen=True)
 class AssistantAIMessageContentTextPart:
     """The content part of an assistant message that contains text.
 
@@ -119,7 +119,7 @@ class AssistantAIMessageContentTextPart:
         return self.text
 
 
-@dataclass
+@dataclass(frozen=True)
 class IncompleteAssistantAIMessageContentTextPart(
     Incomplete[AssistantAIMessageContentTextPart]
 ):
@@ -166,7 +166,7 @@ class IncompleteAssistantAIMessageContentTextPart(
         )
 
 
-@dataclass
+@dataclass(frozen=True)
 class AssistantAIMessageContentToolCallPart:
     """The content part of an assistant message that contains a tool call.
 
@@ -221,7 +221,7 @@ class AssistantAIMessageContentToolCallPart:
         return self
 
 
-@dataclass
+@dataclass(frozen=True)
 class IncompleteAssistantAIMessageContentToolCallPart(
     Incomplete[AssistantAIMessageContentToolCallPart]
 ):
@@ -265,7 +265,7 @@ class IncompleteAssistantAIMessageContentToolCallPart(
         )
 
 
-@dataclass
+@dataclass(frozen=True)
 class AssistantAIMessageContentRefusalPart:
     """The content part of an assistant message that contains a refusal.
 
@@ -291,7 +291,7 @@ class AssistantAIMessageContentRefusalPart:
         return self.refusal
 
 
-@dataclass
+@dataclass(frozen=True)
 class IncompleteAssistantAIMessageContentRefusalPart(
     Incomplete[AssistantAIMessageContentRefusalPart]
 ):
@@ -339,7 +339,7 @@ class IncompleteAssistantAIMessageContentRefusalPart(
         )
 
 
-@dataclass
+@dataclass(frozen=True)
 class AssistantAIMessageContentReasoningPart:
     """The content part of an assistant message that contains reasoning.
 
@@ -365,7 +365,7 @@ class AssistantAIMessageContentReasoningPart:
         return self.reasoning
 
 
-@dataclass
+@dataclass(frozen=True)
 class IncompleteAssistantAIMessageContentReasoningPart(
     Incomplete[AssistantAIMessageContentReasoningPart]
 ):

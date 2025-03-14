@@ -273,6 +273,18 @@ class AIResponse:
             + self.message_received.to_markdown()
         )
 
+    @override
+    def __hash__(self) -> int:
+        return hash(
+            (
+                self.prompt,
+                self.message_received,
+                self.finish_reason,
+                self.usage,
+                self.uid,
+            )
+        )
+
 
 @dataclass
 class MockAIResponse(AIResponse):

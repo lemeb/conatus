@@ -8,6 +8,7 @@ from typing import (
     TYPE_CHECKING,
     cast,
     overload,
+    override,
 )
 
 from conatus.models.inputs_outputs.content_parts import (
@@ -39,7 +40,7 @@ if TYPE_CHECKING:
     from conatus.actions.action import Action
 
 
-@dataclass
+@dataclass(frozen=True)
 class AIToolSpecification:
     """Tool specification to be passed to the AI."""
 
@@ -358,3 +359,19 @@ class AIPrompt:
                         UserAIMessage(content=content_parts, role=message.role)
                     )
         return messages
+
+    @override
+    def __eq__(self, value: object, /) -> bool:
+        if not isinstance(value, AIPrompt):
+            return False
+        return self.messages == value.messages and self.tools == value.tools
+
+    @override
+    def __hash__(self) -> int:
+        h = 0
+        for message in self.messages:
+            h ^= hash(message)
+        if self.tools is not None:
+            for tools in self.tools:
+                h ^= hash(tools.name)
+        return h

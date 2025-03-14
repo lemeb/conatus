@@ -118,6 +118,17 @@ class AIToolCall:
             return json.dumps(self.returned_arguments)
         return self.returned_arguments
 
+    @override
+    def __hash__(self) -> int:
+        """Hash the tool call.
+
+        Here, we use the arguments as a string.
+
+        Returns:
+            The hash of the tool call.
+        """
+        return hash((self.call_id, self.name, self.arguments_as_str))
+
 
 @dataclass
 class IncompleteAIToolCall(Incomplete[AIToolCall]):
@@ -410,6 +421,15 @@ class CUDrag(CUAction):
     xy: list[tuple[int, int]]
     type: Literal["drag"] = "drag"
 
+    @override
+    def __hash__(self) -> int:
+        """Hash the drag action.
+
+        Returns:
+            The hash of the drag action.
+        """
+        return hash(tuple(self.xy))
+
 
 @dataclass
 class CUKeypress(CUAction):
@@ -422,6 +442,15 @@ class CUKeypress(CUAction):
 
     keys: list[str]
     type: Literal["keypress"] = "keypress"
+
+    @override
+    def __hash__(self) -> int:
+        """Hash the keypress action.
+
+        Returns:
+            The hash of the keypress action.
+        """
+        return hash(tuple(self.keys))
 
 
 @dataclass
@@ -437,6 +466,15 @@ class CUKeypressHold(CUAction):
     keys: list[str]
     duration: int
     type: Literal["keypress_hold"] = "keypress_hold"
+
+    @override
+    def __hash__(self) -> int:
+        """Hash the keypress hold action.
+
+        Returns:
+            The hash of the keypress hold action.
+        """
+        return hash((tuple(self.keys), self.duration))
 
 
 @dataclass
