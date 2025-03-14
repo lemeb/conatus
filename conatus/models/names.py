@@ -2,9 +2,12 @@
 
 from typing import Literal
 
-# hi
+ProviderName = Literal["openai", "other"]
+"""Known AI provider names.
 
-ProviderName = Literal["openai"]
+This is used to determine which AI provider to use, and should be used by
+other classes to customize their behavior based on the provider.
+"""
 
 ModelName = Literal[
     "openai:gpt-4o",
