@@ -9,6 +9,13 @@ from conatus.actions.utils.schema_extraction import (
 )
 from conatus.agents.ai_interfaces.base import BaseAIInterface
 from conatus.models.config import ModelConfig
+from conatus.models.inputs_outputs.content_parts import (
+    UserAIMessageContentTextPart,
+)
+from conatus.models.inputs_outputs.messages import (
+    DeveloperAIMessage,
+    UserAIMessage,
+)
 from conatus.models.inputs_outputs.prompt import AIPrompt, AIToolSpecification
 from conatus.models.inputs_outputs.response import AIResponse
 from conatus.runtime.runtime import Runtime
@@ -115,7 +122,7 @@ class ExecutionAIInterface(BaseAIInterface):
 
         * The task definition.
         * The instructions.
-        * The variables.
+        * The variables, with their image representations if they have one.
         * The action docstrings.
         * The steps so far.
         * The latest step taken.
@@ -126,7 +133,6 @@ class ExecutionAIInterface(BaseAIInterface):
         developer_prompt = DEVELOPER_MESSAGE
         action_docstrings = self.get_docstrings_for_all_actions_xml()
         task_definition = self.get_task_definition_xml()
-        variables = self.get_all_variables_xml()
         steps_so_far = self.get_steps_so_far_xml()
         last_step = self.get_last_step_xml()
         instructions_str = (
@@ -134,17 +140,22 @@ class ExecutionAIInterface(BaseAIInterface):
             if self.instructions
             else ""
         )
-        user_prompt = (
-            f"{task_definition}\n\n"
-            f"{instructions_str}\n\n"
-            f"{variables}\n\n"
-            f"{action_docstrings}\n\n"
-            f"{steps_so_far}\n\n"
-            f"{last_step}\n\n"
+        user_prompt_part0 = f"{task_definition}\n\n{instructions_str}\n\n"
+        variables = self.get_all_variables_xml(as_content_parts=True)
+        user_prompt_part1 = (
+            f"{action_docstrings}\n\n{steps_so_far}\n\n{last_step}\n\n"
         )
         return AIPrompt(
-            user_prompt=user_prompt,
-            developer_prompt=developer_prompt,
+            messages=[
+                DeveloperAIMessage(content=developer_prompt),
+                UserAIMessage(
+                    content=[
+                        UserAIMessageContentTextPart(text=user_prompt_part0),
+                        *variables,
+                        UserAIMessageContentTextPart(text=user_prompt_part1),
+                    ]
+                ),
+            ],
             tools=self.get_tool_specifications(),
         )
 
