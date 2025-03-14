@@ -329,5 +329,9 @@ class RuntimeVariable(ArbitraryBaseModel):
 
     @property
     def value_repr(self) -> tuple[str, str | None]:
-        """Get the repr of the value of the variable."""
+        """Get the repr of the value of the variable.
+
+        The first element of the tuple is the text repr, and the second is
+        the image repr.
+        """
         return self.value_repr_history[-1][1]
