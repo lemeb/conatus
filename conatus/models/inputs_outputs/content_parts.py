@@ -1,4 +1,5 @@
 """This module contains the classes for the content parts of the AI messages."""
+# ruff: noqa: DOC201
 
 import sys
 from dataclasses import asdict, dataclass
