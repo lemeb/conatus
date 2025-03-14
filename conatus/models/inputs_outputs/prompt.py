@@ -10,6 +10,10 @@ from typing import (
     overload,
 )
 
+from conatus.models.inputs_outputs.content_parts import (
+    UserAIMessageContentImagePart,
+    UserAIMessageContentPart,
+)
 from conatus.models.inputs_outputs.messages import (
     AIMessage,
     DeveloperAIMessage,
@@ -302,3 +306,34 @@ class AIPrompt:
             "# AI prompt\n\n"
             f"{'\n\n'.join(message.to_markdown() for message in self.messages)}"
         )
+
+    def messages_without_image_content_parts(self) -> list[AIMessage]:
+        """Remove the image content parts from the messages.
+
+        Returns:
+            The list of messages without image content parts.
+        """
+        messages: list[AIMessage] = []
+        for message in self.messages:
+            # We only care about situations where the message is a user message
+            # with content parts.
+            if not isinstance(message, UserAIMessage) or isinstance(
+                message.content, str
+            ):
+                messages.append(message)
+            else:
+                # We skip the image content parts or text parts that are linked
+                # to an image.
+                content_parts: list[UserAIMessageContentPart] = [
+                    content_part
+                    for content_part in message.content
+                    if not (
+                        isinstance(content_part, UserAIMessageContentImagePart)
+                        or content_part.linked_to_image
+                    )
+                ]
+                if len(content_parts) > 0:
+                    messages.append(
+                        UserAIMessage(content=content_parts, role=message.role)
+                    )
+        return messages
