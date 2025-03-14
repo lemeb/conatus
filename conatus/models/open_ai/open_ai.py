@@ -88,7 +88,7 @@ DEFAULT_OPENAI_USE_MOCK = False
 """The default use mock value."""
 
 
-class OpenAIModelCCSpec(TypedDict):
+class OpenAIModelCCSpec(TypedDict, total=False):
     """The arguments expected by the OpenAI Chat Completions API.
 
     This is distinct from [`OpenAIModelConfig`
@@ -107,7 +107,7 @@ class OpenAIModelCCSpec(TypedDict):
     timeout: float | NotGiven | None
 
 
-class OpenAIModelResponseSpec(TypedDict):
+class OpenAIModelResponseSpec(TypedDict, total=False):
     """The arguments expected by the OpenAI Responses API.
 
     This is distinct from [`OpenAIModelConfig`
