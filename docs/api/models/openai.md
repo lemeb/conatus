@@ -109,8 +109,22 @@ response = model.simple_call(
 
 ## Configuration class
 
+There are three relevant classes for the configuration of the OpenAI model:
+
+- [`OpenAIModelConfig`][conatus.models.open_ai.open_ai.OpenAIModelConfig], which
+  handles all the configuration values for the OpenAI model.
+- [`OpenAIModelCCSpec`][conatus.models.open_ai.open_ai.OpenAIModelCCSpec], which
+  handles the configuration values that are specific to the Chat Completions
+  API. Note here that this is a [`TypedDict`][typing.TypedDict], because
+  we need to pass them as keyword arguments to the OpenAI API.
+- [`OpenAIModelResponseSpec`][conatus.models.open_ai.open_ai.OpenAIModelResponseSpec],
+  which handles the configuration values that are specific to the Responses
+  API. Note here that this is a [`TypedDict`][typing.TypedDict], because
+  we need to pass them as keyword arguments to the OpenAI API.
+
 ::: conatus.models.open_ai.open_ai.OpenAIModelConfig
 ::: conatus.models.open_ai.open_ai.OpenAIModelCCSpec
+::: conatus.models.open_ai.open_ai.OpenAIModelResponseSpec
 
 ### Defaults
 

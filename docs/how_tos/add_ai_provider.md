@@ -114,7 +114,9 @@ To accomplish task (1), you can provide a specification to the `to_kwargs`
 method. This specification is a [`TypedDict` ][typing.TypedDict] that describes
 the arguments that are allowed in the API call. You can find the OpenAI
 specification in the [`OpenAIModelCCSpec`
-][conatus.models.open_ai.OpenAIModelCCSpec] type.
+][conatus.models.open_ai.OpenAIModelCCSpec] type (for chat completions) and the
+[`OpenAIModelResponseSpec`][conatus.models.open_ai.OpenAIModelResponseSpec]
+type (for the Responses API).
 
 To accomplish task (2), you will need to provide the "not given" sentinel that
 you're using in your [`ModelConfig`][conatus.models.base.ModelConfig]
