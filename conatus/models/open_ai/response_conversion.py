@@ -737,7 +737,7 @@ class OpenAIResponseConverters:
             case _:  # pragma: no cover
                 return None
         return IncompleteAIResponse(
-            messages_sent=prompt.messages,
+            prompt=prompt,
             message_received=IncompleteAssistantAIMessage(
                 content=[content_part] if content_part else [],
                 role="assistant",
@@ -802,14 +802,14 @@ class OpenAIResponseConverters:
         )
         if return_incomplete:
             return IncompleteAIResponse(
-                messages_sent=prompt.messages,
+                prompt=prompt,
                 message_received=message_received,
                 finish_reason=finish_reason,
                 usage=usage,
                 uid=raw_response.id,
             )
         return AIResponse(
-            messages_sent=prompt.messages,
+            prompt=prompt,
             message_received=message_received.complete(),
             finish_reason=finish_reason,
             usage=usage,

@@ -281,15 +281,7 @@ openai_mock_response_with_tool_calls_cc = ChatCompletion(
 )
 
 mock_response_with_tool_calls_after_processing = AIResponse(
-    messages_sent=[
-        UserAIMessage(
-            content=(
-                "call of these functions with made-up arguments "
-                "(this is for testing)"
-            ),
-            role="user",
-        )
-    ],
+    prompt=original_prompt,
     message_received=AssistantAIMessage(
         content=[
             AssistantAIMessageContentToolCallPart(
@@ -442,15 +434,7 @@ mock_response_with_tool_calls_response = Response(
 )
 
 mock_response_with_tool_calls_after_processing_response = AIResponse(
-    messages_sent=[
-        UserAIMessage(
-            content=(
-                "call of these functions with made-up arguments "
-                "(this is for testing)"
-            ),
-            role="user",
-        )
-    ],
+    prompt=original_prompt,
     message_received=AssistantAIMessage(
         content=[
             AssistantAIMessageContentReasoningPart(
@@ -564,15 +548,7 @@ converted_ai_message_response = AssistantAIMessage(
 
 
 mock_response_with_tool_calls = AIResponse(
-    messages_sent=[
-        UserAIMessage(
-            content=(
-                "call of these functions with made-up"
-                " arguments (this is for testing)"
-            ),
-            role="user",
-        )
-    ],
+    prompt=original_prompt,
     message_received=AssistantAIMessage(
         content=[
             AssistantAIMessageContentTextPart(text="", type="text"),
@@ -674,12 +650,16 @@ def this_should_not_be_included():
 """
 
 mock_response_with_code_snippet = AIResponse(
-    messages_sent=[
-        UserAIMessage(
-            content="What is the sum of 2222 and 3828? Think before speaking.",
-            role="user",
-        )
-    ],
+    prompt=AIPrompt(
+        messages=[
+            UserAIMessage(
+                content=(
+                    "What is the sum of 2222 and 3828? Think before speaking."
+                ),
+                role="user",
+            )
+        ],
+    ),
     message_received=AssistantAIMessage(
         content=[
             AssistantAIMessageContentTextPart(
@@ -1169,12 +1149,16 @@ openai_mock_response_no_tool_calls_cc = ChatCompletion(
 )
 
 mock_response_no_tool_calls_after_processing = AIResponse(
-    messages_sent=[
-        UserAIMessage(
-            content="What is the sum of 2222 and 3828? Think before speaking.",
-            role="user",
-        )
-    ],
+    prompt=AIPrompt(
+        messages=[
+            UserAIMessage(
+                content=(
+                    "What is the sum of 2222 and 3828? Think before speaking."
+                ),
+                role="user",
+            )
+        ],
+    ),
     message_received=AssistantAIMessage(
         content=[
             AssistantAIMessageContentTextPart(

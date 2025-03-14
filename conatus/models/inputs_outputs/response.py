@@ -24,6 +24,7 @@ from conatus.models.inputs_outputs.messages import (
     IncompleteAssistantAIMessage,
     ToolResponseAIMessage,
 )
+from conatus.models.inputs_outputs.prompt import AIPrompt
 from conatus.models.inputs_outputs.tool_calls import (
     AIToolCall,
 )
@@ -70,15 +71,15 @@ class AIResponse:
     ][conatus.models.inputs_outputs.response.AIResponse.new_conversation_history]
     method, which adds the [`message_received`
     ][conatus.models.inputs_outputs.response.AIResponse.message_received] to the
-    [`messages_sent`][conatus.models.inputs_outputs.response.AIResponse.messages_sent]
-    field.
+    [`messages_sent`
+    ][conatus.models.inputs_outputs.response.AIResponse.messages_sent] field.
     """
 
-    messages_sent: Iterable[AIMessage]
-    """The messages sent to the AI.
+    prompt: AIPrompt
+    """The prompt that was used to create the response.
 
-    This is the same as the [`messages`
-    ][conatus.models.inputs_outputs.prompt.AIPrompt.messages] field in the
+    This is the same as the [`prompt`
+    ][conatus.models.inputs_outputs.prompt.AIPrompt.prompt] field in the
     [`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt] that was
     used to create the response. This is purely a convenience property.
     """
@@ -99,6 +100,17 @@ class AIResponse:
 
     uid: str | None = None
     """The unique identifier of the AI response, as given by the AI provider."""
+
+    @property
+    def messages_sent(self) -> list[AIMessage]:
+        """The messages sent to the AI.
+
+        This is the same as the [`messages`
+        ][conatus.models.inputs_outputs.prompt.AIPrompt.messages] field in the
+        [`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt] that was
+        used to create the response. This is purely a convenience property.
+        """
+        return list(self.prompt.messages)
 
     def _tool_calls(
         self,
@@ -295,7 +307,10 @@ class MockAIResponse(AIResponse):
                 for tool_call in tool_calls
             )
         super().__init__(
-            messages_sent=[],
+            prompt=AIPrompt(
+                messages=[],
+                tools=None,
+            ),
             message_received=AssistantAIMessage(
                 content=content,
                 refusal=None,
@@ -314,20 +329,31 @@ class IncompleteAIResponse(Incomplete[AIResponse]):
     ][conatus.models.inputs_outputs.response.AIResponse].
 
     Attributes:
-        messages_sent: The messages sent to the AI.
+        prompt: The prompt that was used to create the response.
         message_received: The message received from the AI.
         finish_reason: The reason the model stopped generating tokens.
         usage: The usage statistics of the AI response.
         uid: The unique identifier of the AI response.
     """
 
-    messages_sent: Iterable[AIMessage] = field(default_factory=list)
+    prompt: AIPrompt = field(default_factory=AIPrompt)
     message_received: IncompleteAssistantAIMessage = field(
         default_factory=IncompleteAssistantAIMessage,
     )
     finish_reason: FinishReasons | None = None
     usage: CompletionUsage | None = None
     uid: str | None = None
+
+    @property
+    def messages_sent(self) -> list[AIMessage]:
+        """The messages sent to the AI.
+
+        This is the same as the [`messages`
+        ][conatus.models.inputs_outputs.prompt.AIPrompt.messages] field in the
+        [`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt] that was
+        used to create the response. This is purely a convenience property.
+        """
+        return list(self.prompt.messages)
 
     @override
     def __add__(self, other: Self | None) -> Self:
@@ -342,7 +368,7 @@ class IncompleteAIResponse(Incomplete[AIResponse]):
         if other is None:
             return self
         return type(self)(
-            messages_sent=self.messages_sent,
+            prompt=self.prompt,
             message_received=self.message_received + other.message_received,
             finish_reason=self.finish_reason or other.finish_reason,
             usage=(
@@ -362,7 +388,7 @@ class IncompleteAIResponse(Incomplete[AIResponse]):
             The complete AI response.
         """
         return AIResponse(
-            messages_sent=self.messages_sent,
+            prompt=self.prompt,
             message_received=self.message_received.complete(),
             finish_reason=self.finish_reason,
             usage=self.usage,

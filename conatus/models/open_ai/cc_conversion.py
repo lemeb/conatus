@@ -312,7 +312,7 @@ class OpenAIChatCompletionConverters:
             The AIResponse.
         """
         return AIResponse(
-            messages_sent=prompt.messages,
+            prompt=prompt,
             message_received=(
                 OpenAIChatCompletionConverters.openai_assistant_message_to_assistant_ai_message(
                     raw_response.choices[0].message
@@ -349,7 +349,7 @@ class OpenAIChatCompletionConverters:
             The IncompleteAIResponse.
         """
         return IncompleteAIResponse(
-            messages_sent=prompt.messages,
+            prompt=prompt,
             message_received=(
                 OpenAIChatCompletionConverters.openai_assistant_message_to_assistant_ai_message(
                     chunk.choices[0].delta

@@ -125,7 +125,7 @@ Arguments: {"a":2222,"b":3828}
 
 
 ai_response_xxl = AIResponse(
-    messages_sent=ai_prompt_xxl.messages,
+    prompt=ai_prompt_xxl,
     message_received=AssistantAIMessage(
         content=[
             AssistantAIMessageContentTextPart(text="Of course!", type="text"),

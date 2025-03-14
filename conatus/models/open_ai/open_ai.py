@@ -559,7 +559,7 @@ class OpenAIModel(BaseAIModel):
                 stream_options={"include_usage": True},
                 **config.get_kwargs("cc"),
             )
-        ai_response = IncompleteAIResponse(messages_sent=prompt.messages)
+        ai_response = IncompleteAIResponse(prompt=prompt)
         async for chunk in response_stream:
             ai_response += OAICCConverters.openai_chunk_to_ai_response(
                 chunk, prompt, config.model_name
@@ -605,7 +605,7 @@ class OpenAIModel(BaseAIModel):
                 stream=True,
                 **config.get_kwargs("response"),
             )
-        ai_response = IncompleteAIResponse(messages_sent=prompt.messages)
+        ai_response = IncompleteAIResponse(prompt=prompt)
         i = 0
         async for chunk in response_stream:
             i += 1
@@ -630,7 +630,7 @@ class OpenAIModel(BaseAIModel):
                 else:
                     printing_mixin.write_preview_response(
                         IncompleteAIResponse(
-                            messages_sent=prompt.messages,
+                            prompt=prompt,
                             message_received=IncompleteAssistantAIMessage(
                                 content=[
                                     IncompleteAssistantAIMessageContentTextPart(
