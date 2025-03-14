@@ -42,9 +42,8 @@ response = model.simple_call(q)
 #### Call with actions
 
 ```python
-from conatus import action
+from conatus import action, AIPrompt
 from conatus.models import OpenAIModel
-from conatus.models.messages import AIPrompt
 
 @action
 def multiply_two_numbers(a: int, b: int) -> int:
@@ -94,7 +93,7 @@ response = model.simple_call(
     The [`OpenAIModel`][conatus.models.open_ai.OpenAIModel] class contains
     a number of private methods related to the conversion of messages from
     their OpenAI specification to [`AIMessage`
-    ][conatus.models.messages.AIMessage] objects, and vice-versa.
+    ][conatus.models.inputs_outputs.messages.AIMessage] objects, and vice-versa.
 
     These methods are not documented on this website, but you can look at
     the source code if you're curious. This might be of particular interest

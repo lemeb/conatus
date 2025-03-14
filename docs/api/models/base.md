@@ -149,7 +149,7 @@ call function of the AI model. These are:
     asynchronous streaming calls
 
 All of these functions need to return an [`AIResponse`
-][conatus.models.messages.AIResponse] object.
+][conatus.models.inputs_outputs.response.AIResponse] object.
 
 The [`simple_call`][conatus.models.base.BaseAIModel.simple_call] method is
 a convenience method for the [`call`][conatus.models.base.BaseAIModel.call]
