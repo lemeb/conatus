@@ -303,7 +303,26 @@ class AIPrompt:
         )
 
     def to_markdown(self) -> str:
-        """Get the text of the AI prompt."""
+        """Get the text of the AI prompt.
+
+        The expected output is a markdown formatted string, with the
+        following structure:
+
+        ```txt
+        # AI prompt
+
+        ## Developer message
+        <text>
+        ...
+
+        ## User message
+        <text>
+        ...
+        ```
+
+        Returns:
+            The text of the AI prompt.
+        """
         return (
             "# AI prompt\n\n"
             f"{'\n\n'.join(message.to_markdown() for message in self.messages)}"
