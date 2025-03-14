@@ -8,7 +8,8 @@ from conatus._types import ParamType, SimpleDict
 from conatus.actions.utils.type_hint_handling import process_typehint
 from conatus.models.base import BaseAIModel
 from conatus.models.config import ModelConfig
-from conatus.models.messages import AIPrompt, AIResponse
+from conatus.models.inputs_outputs.prompt import AIPrompt
+from conatus.models.inputs_outputs.response import AIResponse
 from conatus.models.names import (
     ProviderName,
     get_model_from_name,
@@ -150,7 +151,7 @@ class BaseAIInterface(ABC):
         This is not an abstract method, because we want to leave the option
         to not implement this method in subclasses. Nevertheless, if you
         do implement this method, you should return an [`AIPrompt`
-        ][conatus.models.messages.AIPrompt] object.
+        ][conatus.models.inputs_outputs.prompt.AIPrompt] object.
         """
         raise NotImplementedError
 
@@ -160,7 +161,7 @@ class BaseAIInterface(ABC):
         This is not an abstract method, because we want to leave the option
         to not implement this method in subclasses. Nevertheless, if you
         do implement this method, you should return an [`AIResponse`
-        ][conatus.models.messages.AIResponse] object.
+        ][conatus.models.inputs_outputs.response.AIResponse] object.
         """
         _ = self, raw_response
         raise NotImplementedError

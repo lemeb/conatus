@@ -6,7 +6,8 @@ from pathlib import Path
 from conatus.agents.ai_interfaces.base import (
     BaseAIInterface,
 )
-from conatus.models.messages import AIPrompt, AIResponse
+from conatus.models.inputs_outputs.prompt import AIPrompt
+from conatus.models.inputs_outputs.response import AIResponse
 from conatus.utils.run_async import run_async
 
 if sys.version_info >= (3, 12):

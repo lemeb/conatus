@@ -14,7 +14,8 @@ from conatus.actions.utils.schema_extraction import (
 )
 from conatus.agents.task import AgentTask
 from conatus.models.base import BaseAIModel
-from conatus.models.messages import AIPrompt, AIResponse
+from conatus.models.inputs_outputs.prompt import AIPrompt
+from conatus.models.inputs_outputs.response import AIResponse
 from conatus.models.names import get_model_from_name
 from conatus.runtime.state import RuntimeState
 from conatus.utils.common_types import (

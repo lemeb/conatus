@@ -9,7 +9,8 @@ from conatus.actions.utils.schema_extraction import (
 )
 from conatus.agents.ai_interfaces.base import BaseAIInterface
 from conatus.models.config import ModelConfig
-from conatus.models.messages import AIPrompt, AIResponse, AIToolSpecification
+from conatus.models.inputs_outputs.prompt import AIPrompt, AIToolSpecification
+from conatus.models.inputs_outputs.response import AIResponse
 from conatus.runtime.runtime import Runtime
 from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.tasks.definition import TaskDefinition

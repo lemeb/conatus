@@ -125,7 +125,7 @@ from conatus.agents.runs.base import (
 from conatus.agents.task import AgentTask
 from conatus.io.file import FileWriter, OutputType
 from conatus.models.config import ModelConfig
-from conatus.models.messages import AIResponse
+from conatus.models.inputs_outputs.response import AIResponse
 from conatus.models.open_ai import OpenAIModel
 from conatus.recipes.recipe import Recipe
 from conatus.runtime.runtime import Runtime

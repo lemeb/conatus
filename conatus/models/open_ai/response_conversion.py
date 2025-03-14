@@ -113,18 +113,36 @@ from openai.types.responses.response_text_delta_event import (
 from openai.types.responses.response_usage import ResponseUsage
 
 from conatus.actions.json_schema import generate_openai_json_schema
-from conatus.models.messages import (
-    AIMessage,
-    AIPrompt,
-    AIResponse,
-    AIToolCall,
-    AIToolSpecification,
-    AssistantAIMessage,
+from conatus.models.inputs_outputs.content_parts import (
     AssistantAIMessageContentReasoningPart,
     AssistantAIMessageContentRefusalPart,
     AssistantAIMessageContentTextPart,
     AssistantAIMessageContentToolCallPart,
-    CompletionUsage,
+    IncompleteAssistantAIMessageContentPart,
+    IncompleteAssistantAIMessageContentReasoningPart,
+    IncompleteAssistantAIMessageContentRefusalPart,
+    IncompleteAssistantAIMessageContentTextPart,
+    IncompleteAssistantAIMessageContentToolCallPart,
+    UserAIMessageContentImagePart,
+    UserAIMessageContentTextPart,
+)
+from conatus.models.inputs_outputs.messages import (
+    AIMessage,
+    AssistantAIMessage,
+    DeveloperAIMessage,
+    IncompleteAssistantAIMessage,
+    SystemAIMessage,
+    ToolResponseAIMessage,
+    UserAIMessage,
+)
+from conatus.models.inputs_outputs.prompt import AIPrompt, AIToolSpecification
+from conatus.models.inputs_outputs.response import (
+    AIResponse,
+    FinishReasons,
+    IncompleteAIResponse,
+)
+from conatus.models.inputs_outputs.tool_calls import (
+    AIToolCall,
     ComputerUseAction,
     CUBackClick,
     CUDrag,
@@ -143,22 +161,9 @@ from conatus.models.messages import (
     CUScroll,
     CUType,
     CUWait,
-    DeveloperAIMessage,
-    FinishReasons,
-    IncompleteAIResponse,
     IncompleteAIToolCall,
-    IncompleteAssistantAIMessage,
-    IncompleteAssistantAIMessageContentPart,
-    IncompleteAssistantAIMessageContentReasoningPart,
-    IncompleteAssistantAIMessageContentRefusalPart,
-    IncompleteAssistantAIMessageContentTextPart,
-    IncompleteAssistantAIMessageContentToolCallPart,
-    SystemAIMessage,
-    ToolResponseAIMessage,
-    UserAIMessage,
-    UserAIMessageContentImagePart,
-    UserAIMessageContentTextPart,
 )
+from conatus.models.inputs_outputs.usage import CompletionUsage
 
 if TYPE_CHECKING:
     from openai.types.responses.response_input_message_content_list_param import (  # noqa: E501

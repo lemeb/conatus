@@ -8,12 +8,14 @@ from typing import (
 )
 
 from conatus.models.config import ModelConfig
-from conatus.models.messages import (
-    AIPrompt,
-    AIResponse,
+from conatus.models.inputs_outputs.content_parts import (
     AssistantAIMessageContentToolCallPart,
-    IncompleteAIResponse,
     IncompleteAssistantAIMessageContentToolCallPart,
+)
+from conatus.models.inputs_outputs.prompt import AIPrompt
+from conatus.models.inputs_outputs.response import (
+    AIResponse,
+    IncompleteAIResponse,
 )
 from conatus.utils.printshop import grey
 

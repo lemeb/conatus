@@ -12,11 +12,13 @@ from conatus.actions.starter_packs import (
 )
 from conatus.agents import Agent
 from conatus.agents.runs import AgentRun
+from conatus.models.inputs_outputs.prompt import AIPrompt
 from conatus.tasks.decorator import task
 from conatus.tasks.default import Task
 from conatus.utils.browser import Browser
 
 __all__ = [
+    "AIPrompt",
     "Action",
     "Agent",
     "AgentRun",

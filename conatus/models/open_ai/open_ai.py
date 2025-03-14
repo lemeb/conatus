@@ -20,14 +20,17 @@ from openai.types.responses.response_input_param import ResponseInputParam
 from conatus._types import ParamType, SimpleDict
 from conatus.models.base import BaseAIModel
 from conatus.models.config import ModelConfig
-from conatus.models.messages import (
-    AIMessage,
-    AIPrompt,
-    AIResponse,
-    AIToolSpecification,
-    IncompleteAIResponse,
-    IncompleteAssistantAIMessage,
+from conatus.models.inputs_outputs.content_parts import (
     IncompleteAssistantAIMessageContentTextPart,
+)
+from conatus.models.inputs_outputs.messages import (
+    AIMessage,
+    IncompleteAssistantAIMessage,
+)
+from conatus.models.inputs_outputs.prompt import AIPrompt, AIToolSpecification
+from conatus.models.inputs_outputs.response import (
+    AIResponse,
+    IncompleteAIResponse,
 )
 from conatus.models.mocks.open_ai import (
     MockChatCompletion,
@@ -272,8 +275,8 @@ class OpenAIModel(BaseAIModel):
         """Call the OpenAI model using the standardized prompt and response.
 
         ```python
+        from conatus import AIPrompt
         from conatus.models.open_ai import OpenAIModel
-        from conatus.models.messages import AIPrompt
 
         model = OpenAIModel()
         prompt = AIPrompt("Hello, how are you?")

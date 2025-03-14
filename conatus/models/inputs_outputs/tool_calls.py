@@ -1,0 +1,534 @@
+"""Data classes for tool calls."""
+
+from __future__ import annotations
+
+import json
+import sys
+from dataclasses import asdict, dataclass
+from typing import (
+    TYPE_CHECKING,
+    Literal,
+    cast,
+)
+
+from conatus.models.inputs_outputs.common import Incomplete, merge_str_none_args
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:  # pragma: no cover
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
+
+if sys.version_info >= (3, 11):
+    from typing import Self
+else:  # pragma: no cover
+    from typing_extensions import Self  # pyright: ignore[reportUnreachable]
+
+if TYPE_CHECKING:
+    from conatus._types import ParamType
+    from conatus.utils.common_types import JSONType
+
+
+@dataclass
+class AIToolCall:
+    """Tool call by the AI.
+
+    This is contained in the [`AssistantAIMessage`
+    ][conatus.models.inputs_outputs.messages.AssistantAIMessage].
+
+    This is the tool call data returned by the AI provider. What's raw about it
+    is the `arguments` field, which is a stringified JSON.
+
+    We also provide properties to convert the `returned_arguments` field to a
+    dictionary or a stringified JSON.
+
+    For more information on its incomplete counterpart, see
+    [`IncompleteAIToolCall`
+    ][conatus.models.inputs_outputs.tool_calls.IncompleteAIToolCall].
+    """
+
+    call_id: str
+    """The ID of the tool call, as given by the AI provider.
+
+    This is the ID of the tool call as given by the AI provider. Some providers
+    require that tool responses reference the ID of the tool call.
+    """
+
+    name: str
+    """The name of the tool called."""
+
+    returned_arguments: dict[str, ParamType] | str
+    """The arguments of the tool call, as returned by the AI.
+
+    We do not apply any pre-processing to the arguments, so they can be either
+    a dictionary or a stringified JSON.
+
+    The [`arguments_as_dict`
+    ][conatus.models.inputs_outputs.tool_calls.AIToolCall.arguments_as_dict]
+    property converts the stringified JSON to a dictionary if necessary.
+
+    The [`arguments_as_str`
+    ][conatus.models.inputs_outputs.tool_calls.AIToolCall.arguments_as_str]
+    property returns the stringified JSON.
+    """
+
+    type: Literal["function"] = "function"
+    """The type of the tool call. Always `"function"`."""
+
+    requires_local_execution: bool = True
+    """Whether the tool call requires local execution.
+
+    If `False`, the tool calls is meant to be executed on the server side.
+    """
+
+    @property
+    def arguments_as_dict(
+        self,
+    ) -> dict[str, ParamType]:
+        """The arguments of the tool call as a dictionary.
+
+        Returns:
+            The arguments of the tool call as a dictionary.
+
+        Raises:
+            TypeError: If the returned arguments are not a dictionary.
+        """
+        if isinstance(self.returned_arguments, str):
+            processed = json.loads(  # pyright: ignore[reportAny]
+                self.returned_arguments
+            )
+            if not isinstance(processed, dict):
+                msg = (
+                    "The returned arguments are not a dictionary. "
+                    "This is likely a bug in the AI provider."
+                )
+                raise TypeError(msg)
+            return cast("dict[str, ParamType]", processed)
+        return self.returned_arguments
+
+    @property
+    def arguments_as_str(self) -> str:
+        """The arguments of the tool call as a string.
+
+        Converts the dictionary to a stringified JSON if necessary.
+
+        Returns:
+            The arguments of the tool call as a string.
+        """
+        if isinstance(self.returned_arguments, dict):
+            return json.dumps(self.returned_arguments)
+        return self.returned_arguments
+
+
+@dataclass
+class IncompleteAIToolCall(Incomplete[AIToolCall]):
+    """Incomplete tool call.
+
+    For more information on its complete counterpart, see
+    [`AIToolCall`][conatus.models.inputs_outputs.tool_calls.AIToolCall].
+    """
+
+    call_id: str | None = None
+    """The ID of the tool call.
+
+    This is the ID of the tool call as given by the AI provider. Some providers
+    require that tool responses reference the ID of the tool call.
+    """
+
+    name: str | None = None
+    """The name of the tool call."""
+
+    returned_arguments: str | None = None
+    """The arguments of the tool call, as returned by the AI."""
+
+    type: Literal["function"] = "function"
+    """The type of the tool call. Always `"function"`."""
+
+    index: int | str | None = None
+    """The index of the tool call.
+
+    We assume that in the case of additions, the index is the same between
+    `self` and `other`. It's the responsibility of the caller to ensure that
+    this is the case.
+    """
+
+    requires_local_execution: bool = True
+    """Whether the tool call requires local execution.
+
+    If `False`, the tool calls is meant to be executed on the server side.
+    """
+
+    @override
+    def __add__(self, other: Self | None) -> Self:
+        if other is None:
+            return self
+        return type(self)(
+            index=self.index,
+            call_id=merge_str_none_args(
+                left=self.call_id,
+                right=other.call_id,
+                concatenate_if_equal=False,
+            ),
+            name=merge_str_none_args(
+                left=self.name,
+                right=other.name,
+                concatenate_if_equal=True,
+            ),
+            returned_arguments=merge_str_none_args(
+                left=self.returned_arguments,
+                right=other.returned_arguments,
+                concatenate_if_equal=True,
+            ),
+        )
+
+    @override
+    def complete(self) -> AIToolCall:
+        """Create an AIToolCall from an incomplete tool call.
+
+        Returns:
+            The complete tool call.
+        """
+        return AIToolCall(
+            call_id=self.call_id or "",
+            name=self.name or "",
+            returned_arguments=self.returned_arguments or "",
+            type=self.type,
+        )
+
+
+@dataclass
+class CUAction:
+    """A computer use action.
+
+    This common class defines a few properties that are common to all the
+    computer use actions:
+
+    * [`arguments_as_str`
+      ][conatus.models.inputs_outputs.tool_calls.CUAction.arguments_as_str]
+      and [`arguments_as_dict`
+      ][conatus.models.inputs_outputs.tool_calls.CUAction.arguments_as_dict]
+      ensure that the classes will be treated by other classes as if they
+      were [`AIToolCall`][conatus.models.inputs_outputs.tool_calls.AIToolCall]
+      instances.
+    * The same is true for the [`name`
+      ][conatus.models.inputs_outputs.tool_calls.CUAction.name],
+      [`requires_local_execution`
+      ][conatus.models.inputs_outputs.tool_calls.CUAction.requires_local_execution]
+      , [`call_id`
+      ][conatus.models.inputs_outputs.tool_calls.CUAction.call_id]
+      and [`returned_arguments`
+      ][conatus.models.inputs_outputs.tool_calls.CUAction.returned_arguments]
+      properties.
+    """
+
+    @property
+    def arguments_as_str(self) -> str:
+        """The arguments of the action as a string."""
+        return str(asdict(self))
+
+    @property
+    def arguments_as_dict(self) -> dict[str, JSONType]:
+        """The arguments of the action as a dictionary."""
+        return asdict(self)
+
+    @property
+    def name(self) -> str:
+        """The name of the action."""
+        return "computer_use"
+
+    @property
+    def requires_local_execution(self) -> bool:
+        """Whether the action requires local execution."""
+        requires_local_execution = getattr(
+            self, "_requires_local_execution", None
+        )
+        if requires_local_execution is None:
+            self.requires_local_execution = True
+        return self._requires_local_execution
+
+    @requires_local_execution.setter
+    def requires_local_execution(self, value: bool) -> None:
+        """Set whether the action requires local execution."""
+        self._requires_local_execution: bool = value  # pyright: ignore[reportUninitializedInstanceVariable]
+
+    @property
+    def call_id(self) -> str:
+        """The call ID of the action."""
+        call_id = getattr(self, "_call_id", None)
+        if call_id is None:
+            self._call_id: str = ""  # pyright: ignore[reportUninitializedInstanceVariable]
+        return self._call_id
+
+    @call_id.setter
+    def call_id(self, value: str) -> None:
+        """Set the call ID of the action."""
+        self._call_id = value
+
+    @property
+    def returned_arguments(self) -> str | None:
+        """The returned arguments of the action."""
+        return self.arguments_as_str
+
+
+@dataclass
+class CULeftMouseDown(CUAction):
+    """A left mouse down action.
+
+    Attributes:
+        xy: The coordinates of the mouse down. <br/>
+            If `None`, the mouse down is at the current mouse position.
+        type: The type of the action. Always `"left_mouse_down"`.
+    """
+
+    xy: tuple[int, int] | None = None
+    type: Literal["left_mouse_down"] = "left_mouse_down"
+
+
+@dataclass
+class CULeftMouseUp(CUAction):
+    """A left mouse up action.
+
+    Attributes:
+        xy: The coordinates of the mouse up. <br/>
+            If `None`, the mouse up is at the current mouse position.
+        type: The type of the action. Always `"left_mouse_up"`.
+    """
+
+    xy: tuple[int, int] | None = None
+    type: Literal["left_mouse_up"] = "left_mouse_up"
+
+
+@dataclass
+class CULeftMouseClick(CUAction):
+    """A left mouse click action.
+
+    Attributes:
+        xy: The coordinates of the mouse click. <br/>
+            If `None`, the mouse click is at the current mouse position.
+        type: The type of the action. Always `"left_mouse_click"`.
+    """
+
+    xy: tuple[int, int] | None = None
+    type: Literal["left_mouse_click"] = "left_mouse_click"
+
+
+@dataclass
+class CULeftMouseDoubleClick(CUAction):
+    """A left mouse double click action.
+
+    Attributes:
+        xy: The coordinates of the mouse double click. <br/>
+            If `None`, the mouse double click is at the current mouse position.
+        type: The type of the action. Always `"left_mouse_double_click"`.
+    """
+
+    xy: tuple[int, int] | None = None
+    type: Literal["left_mouse_double_click"] = "left_mouse_double_click"
+
+
+@dataclass
+class CULeftMouseTripleClick(CUAction):
+    """A left mouse triple click action.
+
+    Attributes:
+        xy: The coordinates of the mouse triple click. <br/>
+            If `None`, the mouse triple click is at the current mouse position.
+        type: The type of the action. Always `"left_mouse_triple_click"`.
+    """
+
+    xy: tuple[int, int] | None = None
+    type: Literal["left_mouse_triple_click"] = "left_mouse_triple_click"
+
+
+@dataclass
+class CUMiddleClick(CUAction):
+    """A middle click action.
+
+    Attributes:
+        xy: The coordinates of the middle click. <br/>
+            If `None`, the middle click is at the current mouse position.
+        type: The type of the action. Always `"middle_click"`.
+    """
+
+    xy: tuple[int, int] | None = None
+    type: Literal["middle_click"] = "middle_click"
+
+
+@dataclass
+class CURightClick(CUAction):
+    """A right click action.
+
+    Attributes:
+        xy: The coordinates of the right click. <br/>
+            If `None`, the right click is at the current mouse position.
+        type: The type of the action. Always `"right_click"`.
+    """
+
+    xy: tuple[int, int] | None = None
+    type: Literal["right_click"] = "right_click"
+
+
+@dataclass
+class CUBackClick(CUAction):
+    """A back click action.
+
+    Attributes:
+        xy: The coordinates of the back click. <br/>
+            If `None`, the back click is at the current mouse position.
+        type: The type of the action. Always `"back_click"`.
+    """
+
+    xy: tuple[int, int] | None = None
+    type: Literal["back_click"] = "back_click"
+
+
+@dataclass
+class CUForwardClick(CUAction):
+    """A forward click action.
+
+    Attributes:
+        xy: The coordinates of the forward click. <br/>
+            If `None`, the forward click is at the current mouse position.
+        type: The type of the action. Always `"forward_click"`.
+    """
+
+    xy: tuple[int, int] | None = None
+    type: Literal["forward_click"] = "forward_click"
+
+
+@dataclass
+class CUDrag(CUAction):
+    """A drag action.
+
+    Attributes:
+        xy: The coordinates of the drag. Some providers will provide only the
+            coordinates of the drag end, and not the drag start. Sometimes they
+            provide a full path of the drag, in which case the list might have
+            more than two elements.
+        type: The type of the action. Always `"drag"`.
+    """
+
+    xy: list[tuple[int, int]]
+    type: Literal["drag"] = "drag"
+
+
+@dataclass
+class CUKeypress(CUAction):
+    """A keypress action.
+
+    Attributes:
+        keys: The keys to press.
+        type: The type of the action. Always `"keypress"`.
+    """
+
+    keys: list[str]
+    type: Literal["keypress"] = "keypress"
+
+
+@dataclass
+class CUKeypressHold(CUAction):
+    """A keypress hold action.
+
+    Attributes:
+        keys: The keys to press.
+        duration: The duration of the keypress hold.
+        type: The type of the action. Always `"keypress_hold"`.
+    """
+
+    keys: list[str]
+    duration: int
+    type: Literal["keypress_hold"] = "keypress_hold"
+
+
+@dataclass
+class CUMove(CUAction):
+    """A mouse move action.
+
+    Attributes:
+        xy: The coordinates of the mouse move target.
+        type: The type of the action. Always `"move"`.
+    """
+
+    xy: tuple[int, int]
+    type: Literal["move"] = "move"
+
+
+@dataclass
+class CUScreenshot(CUAction):
+    """A screenshot action.
+
+    Attributes:
+        type: The type of the action. Always `"screenshot"`.
+    """
+
+    type: Literal["screenshot"] = "screenshot"
+
+
+@dataclass
+class CUScroll(CUAction):
+    """A scroll action.
+
+    Attributes:
+        start_xy: The coordinates of the scroll start. <br/>
+            If `None`, the scroll start is at the current mouse position.
+        distance_xy: The distance to scroll. <br/>
+            If `None`, you should rely on the magnitude.
+        magnitude: The magnitude of the scroll. <br/>
+            If `None`, you should rely on the distance.
+        direction: The direction of the scroll. <br/>
+            If `None`, you should rely on the distance or magnitude.
+    """
+
+    start_xy: tuple[int, int] | None = None
+    distance_xy: tuple[int, int] | None = None
+    magnitude: int | None = None
+    direction: Literal["up", "down", "left", "right"] | None = None
+    type: Literal["scroll"] = "scroll"
+
+
+@dataclass
+class CUType(CUAction):
+    """A type action.
+
+    Attributes:
+        text: The text to type.
+        type: The type of the action. Always `"type"`.
+    """
+
+    text: str
+    type: Literal["type"] = "type"
+
+
+@dataclass
+class CUWait(CUAction):
+    """A wait action.
+
+    Attributes:
+        duration: The duration of the wait. <br/>
+            Not always provided by the AI provider.
+        type: The type of the action. Always `"wait"`.
+    """
+
+    duration: float | None = None
+    type: Literal["wait"] = "wait"
+
+
+ComputerUseAction = (
+    CULeftMouseDown
+    | CULeftMouseUp
+    | CULeftMouseClick
+    | CULeftMouseDoubleClick
+    | CULeftMouseTripleClick
+    | CUMiddleClick
+    | CURightClick
+    | CUBackClick
+    | CUForwardClick
+    | CUDrag
+    | CUKeypress
+    | CUKeypressHold
+    | CUMove
+    | CUScreenshot
+    | CUScroll
+    | CUType
+    | CUWait
+)
+"""Union type for all the computer use actions."""

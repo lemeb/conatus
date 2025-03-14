@@ -14,7 +14,7 @@ from conatus.actions.preloaded.html_actions import (
 from conatus.actions.preloaded.html_helpers import HTML
 from conatus.actions.starter_packs import browsing_actions
 from conatus.agents.base import DefaultAgent, MockAgent
-from conatus.models.messages import MockAIResponse
+from conatus.models.inputs_outputs.response import MockAIResponse
 from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.base import BaseTask, Ps, R, StrictlyTypedBaseTask
 from conatus.tasks.default import StrictlyTypedTask, Task

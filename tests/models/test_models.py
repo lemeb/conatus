@@ -12,26 +12,31 @@ from openai import NOT_GIVEN, AsyncOpenAI
 
 from conatus._types import NotGiven
 from conatus.actions.decorators import action
-from conatus.models.messages import (
-    AIPrompt,
-    AIResponse,
-    AIToolCall,
-    AIToolSpecification,
-    AssistantAIMessage,
+from conatus.models.inputs_outputs.common import (
+    merge_str_none_args as merge_str_none,
+)
+from conatus.models.inputs_outputs.content_parts import (
     AssistantAIMessageContentRefusalPart,
     AssistantAIMessageContentTextPart,
     AssistantAIMessageContentToolCallPart,
-    CompletionUsage,
-    DeveloperAIMessage,
-    IncompleteAIToolCall,
     IncompleteAssistantAIMessageContentRefusalPart,
     IncompleteAssistantAIMessageContentTextPart,
     IncompleteAssistantAIMessageContentToolCallPart,
+)
+from conatus.models.inputs_outputs.messages import (
+    AssistantAIMessage,
+    DeveloperAIMessage,
     UserAIMessage,
 )
-from conatus.models.messages import (
-    _merge_str_none_args as merge_str_none,
+from conatus.models.inputs_outputs.prompt import AIPrompt, AIToolSpecification
+from conatus.models.inputs_outputs.response import (
+    AIResponse,
 )
+from conatus.models.inputs_outputs.tool_calls import (
+    AIToolCall,
+    IncompleteAIToolCall,
+)
+from conatus.models.inputs_outputs.usage import CompletionUsage
 from conatus.models.names import get_model_from_name, get_model_from_provider
 from conatus.models.open_ai.cc_conversion import (
     OpenAIChatCompletionConverters as OAICCConverters,

@@ -1,0 +1,429 @@
+"""This module contains the classes for the content parts of the AI messages."""
+
+import sys
+from dataclasses import asdict, dataclass
+from typing import Literal
+
+from conatus.models.inputs_outputs.common import Incomplete, merge_str_none_args
+from conatus.models.inputs_outputs.tool_calls import (
+    AIToolCall,
+    ComputerUseAction,
+    IncompleteAIToolCall,
+)
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:  # pragma: no cover
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
+
+if sys.version_info >= (3, 11):
+    from typing import Self
+else:  # pragma: no cover
+    from typing_extensions import Self  # pyright: ignore[reportUnreachable]
+
+
+@dataclass
+class UserAIMessageContentTextPart:
+    """The content part of a user message that contains text.
+
+    Attributes:
+        text: The text of the user message content part.
+        type: The type of the user message content part. Always `"text"`.
+    """
+
+    text: str
+    type: Literal["text"] = "text"
+
+    def to_markdown(self) -> str:
+        """Get the text of the user message content part."""
+        return f"### User message content part\n\n{self.text}"
+
+    @property
+    def all_text(self) -> str:
+        """Get the text of the user message content part."""
+        return self.text
+
+
+@dataclass
+class UserAIMessageContentImagePart:
+    """The content part of a user message that contains an image.
+
+    Attributes:
+        image_data: The URL of the image or the base64 encoded image data.
+        is_base64: Whether the image is base64 encoded. <br/> If `True`, the
+            `image_data` field is the base64 encoded image data. <br/> If
+            `False`, the `image_data` field is the URL of the image. <br/>
+            Note that URL retrieval is only supported by OpenAI.
+        detail: The detail level of the image. <br/> Only supported by OpenAI.
+            <br/> Learn more in the [OpenAI Vision guide](https://platform.openai.com/docs/guides/vision#low-or-high-fidelity-image-understanding).
+        type: The type of the user message content part. Always `"image"`.
+    """
+
+    image_data: str
+    is_base64: bool
+    detail: Literal["auto", "low", "high"] | None = "auto"
+    type: Literal["image"] = "image"
+
+    def to_markdown(self) -> str:
+        """Get the text of the user message content part."""
+        return (
+            "### User message image content part\n\n"
+            "This image is encoded in base64 or is a URL.\n"
+            f"{self.image_data}"
+        )
+
+    @property
+    def all_text(self) -> str:
+        """Get the text of the user message content part."""
+        return self.image_data
+
+
+UserAIMessageContentPart = (
+    UserAIMessageContentTextPart | UserAIMessageContentImagePart
+)
+"""The content part of a user message.
+
+AI APIs allow a message to consist of multiple parts, such as text and images.
+"""
+
+
+@dataclass
+class AssistantAIMessageContentTextPart:
+    """The content part of an assistant message that contains text.
+
+    Attributes:
+        text: The text of the assistant message content part.
+        uid: The ID of the assistant message content part. <br/> This should be
+            given by the AI provider.
+        type: The type of the assistant message content part. Always `"text"`.
+    """
+
+    text: str
+    uid: str | None = None
+    type: Literal["text"] = "text"
+
+    def to_markdown(self) -> str:
+        """Get the text of the assistant message content part."""
+        return f"### Text\n\n{self.text}"
+
+    @property
+    def all_text(self) -> str:
+        """Get the text of the assistant message content part."""
+        return self.text
+
+
+@dataclass
+class IncompleteAssistantAIMessageContentTextPart(
+    Incomplete[AssistantAIMessageContentTextPart]
+):
+    """The content part of an assistant message that contains text.
+
+    Attributes:
+        text: The text of the assistant message content part.
+        uid: The ID of the assistant message content part. <br/> This should be
+            given by the AI provider.
+        type: The type of the assistant message content part. Always `"text"`.
+    """
+
+    text: str | None = None
+    uid: str | None = None
+    type: Literal["text"] = "text"
+
+    @override
+    def __add__(self, other: Self | None) -> Self:
+        if other is None:
+            return self
+        return type(self)(
+            text=merge_str_none_args(
+                left=self.text,
+                right=other.text,
+                concatenate_if_equal=True,
+            ),
+            uid=merge_str_none_args(
+                left=self.uid,
+                right=other.uid,
+                concatenate_if_equal=False,
+            ),
+        )
+
+    @override
+    def complete(self) -> AssistantAIMessageContentTextPart:
+        """Convert an incomplete text part to a complete text part.
+
+        Returns:
+            The complete text part.
+        """
+        return AssistantAIMessageContentTextPart(
+            text=self.text or "",
+            uid=self.uid,
+        )
+
+
+@dataclass
+class AssistantAIMessageContentToolCallPart:
+    """The content part of an assistant message that contains a tool call.
+
+    Attributes:
+        tool_call: The tool call of the assistant message content part.
+        uid: The ID of the assistant message content part. <br/> This should be
+            given by the AI provider.
+        type: The type of the assistant message content part. Always
+            `"tool_call"`.
+    """
+
+    tool_call: AIToolCall | ComputerUseAction
+    uid: str | None = None
+    type: Literal["tool_call"] = "tool_call"
+
+    def to_markdown(self) -> str:
+        """Get the text of the tool call."""
+        if isinstance(self.tool_call, AIToolCall):
+            requires_local_execution = self.tool_call.requires_local_execution
+            name = self.tool_call.name
+            arguments_as_str = self.tool_call.arguments_as_str
+        else:
+            requires_local_execution = True
+            name = '"computer_use"'
+            arguments_as_str = str(asdict(self.tool_call))
+
+        return (
+            "### Tool call"
+            + (
+                " (executed server-side)"
+                if not requires_local_execution
+                else ""
+            )
+            + "\n\n"
+            + f"Name: {name}\n"
+            + f"Arguments: {arguments_as_str}"
+        )
+
+    @property
+    def all_text(self) -> None:
+        """Get the text of the tool call."""
+        return None
+
+    def complete(self) -> Self:
+        """Convert an incomplete tool call to a complete tool call.
+
+        In our case, we don't need to do anything.
+
+        Returns:
+            The complete tool call.
+        """
+        return self
+
+
+@dataclass
+class IncompleteAssistantAIMessageContentToolCallPart(
+    Incomplete[AssistantAIMessageContentToolCallPart]
+):
+    """The content part of an assistant message that contains a tool call.
+
+    Attributes:
+        tool_call: The tool call of the assistant message content part.
+        uid: The ID of the assistant message content part. <br/> This should be
+            given by the AI provider.
+        type: The type of the assistant message content part. Always
+            `"tool_call"`.
+    """
+
+    tool_call: IncompleteAIToolCall
+    uid: str | None = None
+    type: Literal["tool_call"] = "tool_call"
+
+    @override
+    def __add__(self, other: Self | None) -> Self:
+        if other is None:
+            return self
+        return type(self)(
+            tool_call=self.tool_call + other.tool_call,
+            uid=merge_str_none_args(
+                left=self.uid,
+                right=other.uid,
+                concatenate_if_equal=False,
+            ),
+        )
+
+    @override
+    def complete(self) -> AssistantAIMessageContentToolCallPart:
+        """Convert an incomplete tool call to a complete tool call.
+
+        Returns:
+            The complete tool call.
+        """
+        return AssistantAIMessageContentToolCallPart(
+            tool_call=self.tool_call.complete(),
+            uid=self.uid,
+        )
+
+
+@dataclass
+class AssistantAIMessageContentRefusalPart:
+    """The content part of an assistant message that contains a refusal.
+
+    Attributes:
+        refusal: The refusal of the assistant message content part.
+        uid: The ID of the assistant message content part. <br/> This should be
+            given by the AI provider.
+        type: The type of the assistant message content part. Always
+            `"refusal"`.
+    """
+
+    refusal: str
+    uid: str | None = None
+    type: Literal["refusal"] = "refusal"
+
+    def to_markdown(self) -> str:
+        """Get the text of the refusal."""
+        return f"### Refusal\n\n{self.refusal}"
+
+    @property
+    def all_text(self) -> str:
+        """Get the text of the refusal."""
+        return self.refusal
+
+
+@dataclass
+class IncompleteAssistantAIMessageContentRefusalPart(
+    Incomplete[AssistantAIMessageContentRefusalPart]
+):
+    """The content part of an assistant message that contains a refusal.
+
+    Attributes:
+        refusal: The refusal of the assistant message content part.
+        uid: The ID of the assistant message content part. <br/> This should be
+            given by the AI provider.
+        type: The type of the assistant message content part. Always
+            `"refusal"`.
+    """
+
+    refusal: str | None
+    uid: str | None = None
+    type: Literal["refusal"] = "refusal"
+
+    @override
+    def __add__(self, other: Self | None) -> Self:
+        if other is None:
+            return self
+        return type(self)(
+            refusal=merge_str_none_args(
+                left=self.refusal,
+                right=other.refusal,
+                concatenate_if_equal=True,
+            ),
+            uid=merge_str_none_args(
+                left=self.uid,
+                right=other.uid,
+                concatenate_if_equal=False,
+            ),
+        )
+
+    @override
+    def complete(self) -> AssistantAIMessageContentRefusalPart:
+        """Convert an incomplete refusal to a complete refusal.
+
+        Returns:
+            The complete refusal.
+        """
+        return AssistantAIMessageContentRefusalPart(
+            refusal=self.refusal or "",
+            uid=self.uid,
+        )
+
+
+@dataclass
+class AssistantAIMessageContentReasoningPart:
+    """The content part of an assistant message that contains reasoning.
+
+    Attributes:
+        reasoning: The reasoning of the assistant message content part.
+        uid: The ID of the assistant message content part. <br/> This should be
+            given by the AI provider.
+        type: The type of the assistant message content part. Always
+            `"reasoning"`.
+    """
+
+    reasoning: str
+    uid: str | None = None
+    type: Literal["reasoning"] = "reasoning"
+
+    def to_markdown(self) -> str:
+        """Get the text of the reasoning."""
+        return f"### Reasoning\n\n{self.reasoning}"
+
+    @property
+    def all_text(self) -> str:
+        """Get the text of the reasoning."""
+        return self.reasoning
+
+
+@dataclass
+class IncompleteAssistantAIMessageContentReasoningPart(
+    Incomplete[AssistantAIMessageContentReasoningPart]
+):
+    """The content part of an assistant message that contains reasoning.
+
+    Attributes:
+        reasoning: The reasoning of the assistant message content part.
+        uid: The ID of the assistant message content part. <br/> This should be
+            given by the AI provider.
+        type: The type of the assistant message content part. Always
+            `"reasoning"`.
+    """
+
+    reasoning: str | None
+    uid: str | None = None
+    type: Literal["reasoning"] = "reasoning"
+
+    @override
+    def __add__(self, other: Self | None) -> Self:
+        if other is None:
+            return self
+        return type(self)(
+            reasoning=merge_str_none_args(
+                left=self.reasoning,
+                right=other.reasoning,
+                concatenate_if_equal=True,
+            ),
+            uid=merge_str_none_args(
+                left=self.uid,
+                right=other.uid,
+                concatenate_if_equal=False,
+            ),
+        )
+
+    @override
+    def complete(self) -> AssistantAIMessageContentReasoningPart:
+        """Convert an incomplete reasoning to a complete reasoning."""
+        return AssistantAIMessageContentReasoningPart(
+            reasoning=self.reasoning or "",
+            uid=self.uid,
+        )
+
+
+AssistantAIMessageContentPart = (
+    AssistantAIMessageContentTextPart
+    | AssistantAIMessageContentToolCallPart
+    | AssistantAIMessageContentRefusalPart
+    | AssistantAIMessageContentReasoningPart
+)
+"""The content part of an assistant message.
+
+While some AI providers might do it differently, we split up the content
+of an assistant message into text and tool calls (and potentially other
+content parts down the road).
+"""
+
+IncompleteAssistantAIMessageContentPart = (
+    IncompleteAssistantAIMessageContentTextPart
+    | IncompleteAssistantAIMessageContentToolCallPart
+    | IncompleteAssistantAIMessageContentRefusalPart
+    | IncompleteAssistantAIMessageContentReasoningPart
+)
+"""The content part of an assistant message when streaming.
+
+This is the same as [`AssistantAIMessageContentPart`
+][conatus.models.inputs_outputs.content_parts.AssistantAIMessageContentPart],
+but with laxer requirements.
+"""

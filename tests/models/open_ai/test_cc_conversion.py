@@ -1,10 +1,10 @@
 """Tests for the OpenAI chat completion conversion."""
 
-from conatus.models.messages import (
-    IncompleteAIResponse,
-    IncompleteAssistantAIMessage,
+from conatus.models.inputs_outputs.content_parts import (
     IncompleteAssistantAIMessageContentTextPart,
 )
+from conatus.models.inputs_outputs.messages import IncompleteAssistantAIMessage
+from conatus.models.inputs_outputs.response import IncompleteAIResponse
 from conatus.models.open_ai.cc_conversion import (
     OpenAIChatCompletionConverters as OAICCConverters,
 )

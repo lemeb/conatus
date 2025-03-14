@@ -55,24 +55,27 @@ from conatus.actions.preloaded.html_actions import (
     html_view_slice,
 )
 from conatus.actions.preloaded.standard_actions import terminate
-from conatus.models.messages import (
-    AIPrompt,
-    AIResponse,
-    AIToolCall,
-    AIToolSpecification,
-    AssistantAIMessage,
+from conatus.models.inputs_outputs.content_parts import (
     AssistantAIMessageContentReasoningPart,
     AssistantAIMessageContentRefusalPart,
     AssistantAIMessageContentTextPart,
     AssistantAIMessageContentToolCallPart,
-    CompletionUsage,
+    UserAIMessageContentImagePart,
+    UserAIMessageContentTextPart,
+)
+from conatus.models.inputs_outputs.messages import (
+    AssistantAIMessage,
     DeveloperAIMessage,
     SystemAIMessage,
     ToolResponseAIMessage,
     UserAIMessage,
-    UserAIMessageContentImagePart,
-    UserAIMessageContentTextPart,
 )
+from conatus.models.inputs_outputs.prompt import AIPrompt, AIToolSpecification
+from conatus.models.inputs_outputs.response import (
+    AIResponse,
+)
+from conatus.models.inputs_outputs.tool_calls import AIToolCall
+from conatus.models.inputs_outputs.usage import CompletionUsage
 
 if TYPE_CHECKING:
     from conatus.utils.common_types import JSONType

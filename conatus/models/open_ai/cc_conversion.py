@@ -28,31 +28,34 @@ from openai.types.chat.chat_completion_content_part_image_param import ImageURL
 from openai.types.chat.chat_completion_message_tool_call_param import Function
 
 from conatus.actions.json_schema import generate_openai_json_schema
-from conatus.models.messages import (
-    AIMessage,
-    AIPrompt,
-    AIResponse,
-    AIToolSpecification,
-    AssistantAIMessage,
+from conatus.models.inputs_outputs.content_parts import (
     AssistantAIMessageContentReasoningPart,
     AssistantAIMessageContentRefusalPart,
     AssistantAIMessageContentTextPart,
     AssistantAIMessageContentToolCallPart,
-    CompletionUsage,
-    DeveloperAIMessage,
-    FinishReasons,
-    IncompleteAIResponse,
-    IncompleteAIToolCall,
-    IncompleteAssistantAIMessage,
     IncompleteAssistantAIMessageContentPart,
     IncompleteAssistantAIMessageContentTextPart,
     IncompleteAssistantAIMessageContentToolCallPart,
-    SystemAIMessage,
-    ToolResponseAIMessage,
-    UserAIMessage,
     UserAIMessageContentImagePart,
     UserAIMessageContentTextPart,
 )
+from conatus.models.inputs_outputs.messages import (
+    AIMessage,
+    AssistantAIMessage,
+    DeveloperAIMessage,
+    IncompleteAssistantAIMessage,
+    SystemAIMessage,
+    ToolResponseAIMessage,
+    UserAIMessage,
+)
+from conatus.models.inputs_outputs.prompt import AIPrompt, AIToolSpecification
+from conatus.models.inputs_outputs.response import (
+    AIResponse,
+    FinishReasons,
+    IncompleteAIResponse,
+)
+from conatus.models.inputs_outputs.tool_calls import IncompleteAIToolCall
+from conatus.models.inputs_outputs.usage import CompletionUsage
 
 if TYPE_CHECKING:
     from openai.types.chat.chat_completion_assistant_message_param import (

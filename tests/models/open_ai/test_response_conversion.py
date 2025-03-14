@@ -2,7 +2,11 @@
 
 from openai.types.responses.response import IncompleteDetails
 
-from conatus.models.messages import AIPrompt, SystemAIMessage, UserAIMessage
+from conatus.models.inputs_outputs.messages import (
+    SystemAIMessage,
+    UserAIMessage,
+)
+from conatus.models.inputs_outputs.prompt import AIPrompt
 from conatus.models.open_ai.response_conversion import (
     OpenAIResponseConverters as OAIRConverters,
 )

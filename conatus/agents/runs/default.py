@@ -13,13 +13,13 @@ from conatus.agents.runs.base import (
 )
 from conatus.agents.task import AgentTask
 from conatus.io.file import FileWriter
-from conatus.models.messages import (
+from conatus.models.inputs_outputs.messages import (
     AIMessage,
-    AIPrompt,
-    AIResponse,
     AssistantAIMessage,
-    CompletionUsage,
 )
+from conatus.models.inputs_outputs.prompt import AIPrompt
+from conatus.models.inputs_outputs.response import AIResponse
+from conatus.models.inputs_outputs.usage import CompletionUsage
 from conatus.runtime.instruction import RuntimeJSONInstruction
 from conatus.runtime.runtime import Runtime
 from conatus.runtime.variable import RuntimeVariable

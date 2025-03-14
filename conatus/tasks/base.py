@@ -22,7 +22,7 @@ from conatus.actions.utils.schema_extraction import extract_function_info
 from conatus.agents.base import BBaseAgent
 from conatus.io.file import FileWriter
 from conatus.models.config import ModelConfig
-from conatus.models.messages import AIResponse
+from conatus.models.inputs_outputs.response import AIResponse
 from conatus.runtime.runtime import Runtime
 from conatus.runtime.state import RuntimeState
 from conatus.runtime.variable import RuntimeVariable

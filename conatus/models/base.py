@@ -6,19 +6,16 @@ import sys
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
 from copy import deepcopy
-from typing import (
-    TypeAlias,
-)
+from typing import TypeAlias
 
 from conatus._types import ParamType, SimpleDict
 from conatus.models.config import ModelConfig
-from conatus.models.messages import (
-    AIMessage,
-    AIPrompt,
-    AIResponse,
-    AIToolSpecification,
+from conatus.models.inputs_outputs.content_parts import (
     AssistantAIMessageContentTextPart,
 )
+from conatus.models.inputs_outputs.messages import AIMessage
+from conatus.models.inputs_outputs.prompt import AIPrompt, AIToolSpecification
+from conatus.models.inputs_outputs.response import AIResponse
 from conatus.models.printing import AIModelPrintingMixin
 from conatus.utils.errors import AIModelAPIKeyMissingError
 from conatus.utils.logger import logger
@@ -186,16 +183,18 @@ class BaseAIModel(ABC):
     ) -> AIResponse:
         """Standardized call to the AI model.
 
-        The input is a [`AIPrompt`][conatus.models.messages.AIPrompt] object,
-        and the output is a [`AIResponse`][conatus.models.messages.AIResponse]
-        object. We use these standardized inputs and outputs to make it easier
-        to swap between AI models.
+        The input is a [`AIPrompt`
+        ][conatus.models.inputs_outputs.prompt.AIPrompt] object,
+        and the output is a [`AIResponse`
+        ][conatus.models.inputs_outputs.response.AIResponse] object. We use
+        these standardized inputs and outputs to make it easier to swap
+        between AI models.
 
         If you want to implement this method, you should read carefully the
-        [`AIPrompt`][conatus.models.messages.AIPrompt] and
-        [`AIResponse`][conatus.models.messages.AIResponse] classes, because
-        you will have to create the mapping between the custom data structures
-        of the AI provider to the standardized data structures.
+        [`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt] and
+        [`AIResponse`][conatus.models.inputs_outputs.response.AIResponse]
+        classes, because you will have to create the mapping between the custom
+        data structures of the AI provider to the standardized data structures.
 
         Args:
             prompt: The prompt to send to the AI model.
