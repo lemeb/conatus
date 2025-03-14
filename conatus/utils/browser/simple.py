@@ -113,6 +113,13 @@ class SimpleBrowser:
         """The latest screenshot."""
         return self.step.artifacts.screenshot
 
+    def llm_image_repr(self) -> tuple[str, str]:
+        """The latest screenshot as a base64 encoded string."""
+        return (
+            (f"url={self.page_url}, " + f"title='{self.page_title}'"),
+            self.step.artifacts.screenshot_b64,
+        )
+
     # TODO(lemeb): Add more properties to retrieve current step and step
     # artifacts. And then modify the docstrings that aren't up-to-date (like
     # browser.post_processing.draw)
