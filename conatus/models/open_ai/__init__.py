@@ -9,6 +9,7 @@ from .open_ai import (
     OpenAIModel,
     OpenAIModelCCSpec,
     OpenAIModelConfig,
+    OpenAIModelResponseSpec,
 )
 
 __all__ = [
@@ -20,4 +21,5 @@ __all__ = [
     "OpenAIModel",
     "OpenAIModelCCSpec",
     "OpenAIModelConfig",
+    "OpenAIModelResponseSpec",
 ]
