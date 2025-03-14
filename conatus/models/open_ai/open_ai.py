@@ -107,6 +107,22 @@ class OpenAIModelCCSpec(TypedDict):
     timeout: float | NotGiven | None
 
 
+class OpenAIModelResponseSpec(TypedDict):
+    """The arguments expected by the OpenAI Responses API.
+
+    This is distinct from [`OpenAIModelConfig`
+    ][conatus.models.open_ai.OpenAIModelConfig]. These arguments are only
+    the ones that are passed to the OpenAI client during the call method.
+
+    In other words, any other arguments in the [`OpenAIModelConfig`
+    ][conatus.models.open_ai.OpenAIModelConfig], which can be meant for
+    general configuration purposes (such as the API key), are not included
+    here.
+    """
+
+    truncation: Literal["auto", "disabled"] | NotGiven
+
+
 @dataclass
 class OpenAIModelConfig(ModelConfig):
     """The configuration for an OpenAI model, with defaults."""
