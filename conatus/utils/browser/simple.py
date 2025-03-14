@@ -114,7 +114,12 @@ class SimpleBrowser:
         return self.step.artifacts.screenshot
 
     def llm_image_repr(self) -> tuple[str, str]:
-        """The latest screenshot as a base64 encoded string."""
+        """The representation of the current page for the LLM.
+
+        Returns:
+            (str): The text caption.
+            (str): The image data, encoded in base64.
+        """
         return (
             (f"url={self.page_url}, " + f"title='{self.page_title}'"),
             self.step.artifacts.screenshot_b64,
