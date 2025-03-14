@@ -13,8 +13,7 @@ from conatus.models.config import ModelConfig
 from conatus.models.inputs_outputs.content_parts import (
     AssistantAIMessageContentTextPart,
 )
-from conatus.models.inputs_outputs.messages import AIMessage
-from conatus.models.inputs_outputs.prompt import AIPrompt, AIToolSpecification
+from conatus.models.inputs_outputs.prompt import AIPrompt
 from conatus.models.inputs_outputs.response import AIResponse
 from conatus.models.printing import AIModelPrintingMixin
 from conatus.utils.errors import AIModelAPIKeyMissingError
@@ -354,19 +353,22 @@ class BaseAIModel(ABC):
                 self.config.to_kwargs() | user_provided_config
             )
         config = self.reconcile_config(self.config, user_provided_config)
-        messages = self.convert_messages_to_ai_model_format(prompt.messages)
-        tools = self.convert_tools_to_ai_model_format(prompt.tools)
+        messages = self.convert_messages_to_ai_model_format(prompt, config)
+        tools = self.convert_tools_to_ai_model_format(prompt, config)
         return config, messages, tools
 
     def convert_messages_to_ai_model_format(
-        self, messages: Iterable[AIMessage]
+        self, prompt: AIPrompt, config: ModelConfig
     ) -> Iterable[MessageType]:  # pragma: no cover
         """Convert the messages to the AI model format.
 
         This method is meant to be overridden by subclasses.
 
         Args:
-            messages: The messages to convert.
+            prompt: The prompt to convert. We pass the entire prompt in case
+                processing on the prompt is needed (e.g. removing all the
+                image content parts).
+            config: The configuration for the AI model.
 
         Returns:
             The converted messages. (Don't be fooled by the [`MessageType`
@@ -376,14 +378,17 @@ class BaseAIModel(ABC):
         raise NotImplementedError
 
     def convert_tools_to_ai_model_format(
-        self, tools: Iterable[AIToolSpecification] | None
+        self, prompt: AIPrompt, config: ModelConfig
     ) -> Iterable[ToolType] | None:  # pragma: no cover
         """Convert the tools to the AI model format.
 
         This method is meant to be overridden by subclasses.
 
         Args:
-            tools: The tools to convert.
+            prompt: The prompt to convert. We pass the entire prompt in case
+                processing on the tools is needed (e.g. removing certain
+                incompatible tools).
+            config: The configuration for the AI model.
 
         Returns:
             The converted tools. (Don't be fooled by the [`ToolType`
