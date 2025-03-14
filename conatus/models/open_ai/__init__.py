@@ -7,7 +7,7 @@ from .open_ai import (
     DEFAULT_OPENAI_TIMEOUT,
     DEFAULT_OPENAI_USE_MOCK,
     OpenAIModel,
-    OpenAIModelCallFuncSpec,
+    OpenAIModelCCSpec,
     OpenAIModelConfig,
 )
 
@@ -18,6 +18,6 @@ __all__ = [
     "DEFAULT_OPENAI_TIMEOUT",
     "DEFAULT_OPENAI_USE_MOCK",
     "OpenAIModel",
-    "OpenAIModelCallFuncSpec",
+    "OpenAIModelCCSpec",
     "OpenAIModelConfig",
 ]

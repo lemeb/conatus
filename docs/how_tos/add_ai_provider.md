@@ -113,8 +113,8 @@ provider, you will need to ensure:
 To accomplish task (1), you can provide a specification to the `to_kwargs`
 method. This specification is a [`TypedDict` ][typing.TypedDict] that describes
 the arguments that are allowed in the API call. You can find the OpenAI
-specification in the [`OpenAIModelCallFuncSpec`
-][conatus.models.open_ai.OpenAIModelCallFuncSpec] type.
+specification in the [`OpenAIModelCCSpec`
+][conatus.models.open_ai.OpenAIModelCCSpec] type.
 
 To accomplish task (2), you will need to provide the "not given" sentinel that
 you're using in your [`ModelConfig`][conatus.models.base.ModelConfig]

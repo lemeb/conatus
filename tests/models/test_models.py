@@ -44,7 +44,7 @@ from conatus.models.open_ai.cc_conversion import (
 from conatus.models.open_ai.open_ai import (
     DEFAULT_OPENAI_MAX_TOKENS,
     OpenAIModel,
-    OpenAIModelCallFuncSpec,
+    OpenAIModelCCSpec,
     OpenAIModelConfig,
 )
 from conatus.models.prices import prices_dict
@@ -386,7 +386,7 @@ def test_openai_model_to_kwargs_with_spec() -> None:
     Should do the same thing.
     """
     assert OpenAIModel().config.to_kwargs(
-        specification=OpenAIModelCallFuncSpec,
+        specification=OpenAIModelCCSpec,
     ) == {
         "max_tokens": DEFAULT_OPENAI_MAX_TOKENS,
     }
@@ -395,7 +395,7 @@ def test_openai_model_to_kwargs_with_spec() -> None:
 def test_openai_model_to_kwargs_with_spec_and_not_given() -> None:
     """Test to_kwargs method with a specification and a sentinel."""
     assert OpenAIModel().config.to_kwargs(
-        specification=OpenAIModelCallFuncSpec,
+        specification=OpenAIModelCCSpec,
         not_given_sentinel=NOT_GIVEN,
     ) == {"max_tokens": DEFAULT_OPENAI_MAX_TOKENS}
 

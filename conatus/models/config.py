@@ -113,13 +113,13 @@ class ModelConfig:
         # Example
 
         ```python
-        from conatus.models.open_ai import OpenAIModel, OpenAIModelCallFuncSpec
+        from conatus.models.open_ai import OpenAIModel, OpenAIModelCCSpec
         from openai import NOT_GIVEN
 
         model = OpenAIModel()
 
         args_to_pass = model.config.to_kwargs(
-            specification=OpenAIModelCallFuncSpec,
+            specification=OpenAIModelCCSpec,
             not_given_sentinel=NOT_GIVEN,
         )
 

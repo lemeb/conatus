@@ -88,8 +88,8 @@ DEFAULT_OPENAI_USE_MOCK = False
 """The default use mock value."""
 
 
-class OpenAIModelCallFuncSpec(TypedDict):
-    """The arguments expected by the OpenAI client's call method.
+class OpenAIModelCCSpec(TypedDict):
+    """The arguments expected by the OpenAI Chat Completions API.
 
     This is distinct from [`OpenAIModelConfig`
     ][conatus.models.open_ai.OpenAIModelConfig]. These arguments are only

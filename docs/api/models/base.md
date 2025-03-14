@@ -125,8 +125,8 @@ In order to distinguish between the two, you can define a [`TypedDict`
 in the call method, and then use it as the specification in the
 [`to_kwargs`][conatus.models.base.ModelConfig.to_kwargs] method.
 
-One example of this is [`OpenAIModelCallFuncSpec`
-][conatus.models.open_ai.OpenAIModelCallFuncSpec], which ensures that only
+One example of this is [`OpenAIModelCCSpec`
+][conatus.models.open_ai.OpenAIModelCCSpec], which ensures that only
 the arguments expected by the OpenAI API are passed in the call method.
 
 ## Mocks
