@@ -29,10 +29,16 @@ class UserAIMessageContentTextPart:
     Attributes:
         text: The text of the user message content part.
         type: The type of the user message content part. Always `"text"`.
+        linked_to_image: Whether the text content part is linked to an image.
+            This is useful when removing content parts from a message to make
+            it compatible with an AI model that does not support images; that
+            way, you ensure that you don't have dangling text parts that make
+            no sense on their own.
     """
 
     text: str
     type: Literal["text"] = "text"
+    linked_to_image: bool = False
 
     def to_markdown(self) -> str:
         """Get the text of the user message content part."""
