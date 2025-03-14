@@ -104,8 +104,8 @@ class AIPrompt:
         self,
         user_prompt: None = None,
         *,
-        messages: Iterable[AIMessage],
         developer_prompt: None = None,
+        messages: Iterable[AIMessage],
         tools: Iterable[AIToolSpecification] | None = None,
         actions: None = None,
     ) -> None: ...
@@ -115,8 +115,8 @@ class AIPrompt:
         self,
         user_prompt: str,
         *,
-        messages: None = None,
         developer_prompt: str | None = None,
+        messages: None = None,
         tools: Iterable[AIToolSpecification] | None = None,
         actions: None = None,
     ) -> None: ...
@@ -126,8 +126,8 @@ class AIPrompt:
         self,
         user_prompt: str,
         *,
-        messages: None = None,
         developer_prompt: str | None = None,
+        messages: None = None,
         tools: None = None,
         actions: Iterable[Action] | None = None,
     ) -> None: ...
@@ -139,8 +139,8 @@ class AIPrompt:
         self,
         user_prompt: str | None = None,
         *,
-        messages: Iterable[AIMessage] | None = None,
         developer_prompt: str | None = None,
+        messages: Iterable[AIMessage] | None = None,
         tools: Iterable[AIToolSpecification] | None = None,
         actions: Iterable[Action] | None = None,
     ) -> None:
@@ -151,8 +151,8 @@ class AIPrompt:
         1. Explicitly pass `messages` and `tools`. This is the "canonical"
             way to initialize the AI prompt, since it mirrors the attributes
             of this class.
-        2. Pass a string message, and optionally either a list of [`Action`
-            ][conatus.actions.Action] instances, or a list of
+        2. Pass a string to `user_prompt`, and optionally either a list of
+            [`Action`][conatus.actions.Action] instances, or a list of
             [`AIToolSpecification`
             ][conatus.models.inputs_outputs.prompt.AIToolSpecification]
             instances. (The former will be converted to the latter.) A
@@ -217,9 +217,11 @@ class AIPrompt:
         ```
 
         Args:
-            user_prompt: The user prompt.
+            user_prompt: The user prompt. Note that if you also pass a list of
+                `messages`, a [`ValueError`][ValueError] will be raised.
+            developer_prompt: The developer (or system) prompt. Note that it
+                will be ignored if `messages` is also passed.
             messages: The messages.
-            developer_prompt: The developer prompt.
             tools: The tools.
             actions: The actions.
 
