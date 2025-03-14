@@ -1,4 +1,5 @@
 """This module contains the classes for the messages of the AI models."""
+# ruff: noqa: DOC201
 
 import sys
 from collections.abc import Iterable
@@ -90,7 +91,10 @@ class UserAIMessage:
     """User message.
 
     Attributes:
-        content: The content of the user message.
+        content: The content of the user message. Can be a string or an
+            iterable of [`UserAIMessageContentPart`
+            ][conatus.models.inputs_outputs.content_parts.UserAIMessageContentPart]
+            instances.
         role: The role of the user message. Always `"user"`.
     """
 
