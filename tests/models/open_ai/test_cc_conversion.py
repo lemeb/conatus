@@ -4,6 +4,7 @@ from conatus.models.inputs_outputs.content_parts import (
     IncompleteAssistantAIMessageContentTextPart,
 )
 from conatus.models.inputs_outputs.messages import IncompleteAssistantAIMessage
+from conatus.models.inputs_outputs.prompt import AIPrompt
 from conatus.models.inputs_outputs.response import IncompleteAIResponse
 from conatus.models.open_ai.cc_conversion import (
     OpenAIChatCompletionConverters as OAICCConverters,
@@ -121,6 +122,8 @@ def test_add_incomplete_ai_response_cc() -> None:
     assert None + response == response
     assert response + response2 == response
     assert response2 + response == response
+
+    assert response.messages_sent == AIPrompt().messages
 
 
 def test_openai_prompt_with_image_is_properly_converted() -> None:
