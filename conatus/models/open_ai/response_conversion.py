@@ -439,6 +439,13 @@ class OpenAIResponseConverters:
 
         Returns:
             The IncompleteAssistantAIMessageContentPart.
+
+        Raises:
+            AccidentalComputerCallError: If OpenAI returns a computer call
+                in a `ResponseOutputMessage` object. This is a bug in
+                OpenAI's API, and they will fix it at some point. Note that
+                we're catching this error in other methods, so end users
+                shouldn't see this error.
         """
         content_parts: list[IncompleteAssistantAIMessageContentPart] = []
         # NOTE: OpenAI is being nasty here and returning objects they shouldn't
