@@ -88,12 +88,18 @@ def test_cudrag_hash_consistency(variable: RuntimeVariable) -> None:
     """
     points1: list[tuple[int, int]] = [(0, 0), (10, 10), (20, 20)]
     instance1 = CUDrag(
-        xy=points1, environment="browser", environment_variable=variable
+        xy=points1,
+        environment="browser",
+        environment_variable=variable,
+        call_id=None,
     )
     # Duplicate list with new list objects but same tuples
     points2: list[tuple[int, int]] = [(0, 0), (10, 10), (20, 20)]
     instance2 = CUDrag(
-        xy=points2, environment="browser", environment_variable=variable
+        xy=points2,
+        environment="browser",
+        environment_variable=variable,
+        call_id=None,
     )
     assert hash(instance1) == hash(instance2)
 
@@ -104,12 +110,18 @@ def test_cukeypress_hash_consistency(variable: RuntimeVariable) -> None:
     """
     keys1: list[str] = ["ctrl", "v"]
     instance1 = CUKeypress(
-        keys=keys1, environment="browser", environment_variable=variable
+        keys=keys1,
+        environment="browser",
+        environment_variable=variable,
+        call_id=None,
     )
     # Duplicate key list
     keys2: list[str] = ["ctrl", "v"]
     instance2 = CUKeypress(
-        keys=keys2, environment="browser", environment_variable=variable
+        keys=keys2,
+        environment="browser",
+        environment_variable=variable,
+        call_id=None,
     )
     assert hash(instance1) == hash(instance2)
 
@@ -125,6 +137,7 @@ def test_cukeypresshold_hash_consistency(variable: RuntimeVariable) -> None:
         duration=duration,
         environment="browser",
         environment_variable=variable,
+        call_id=None,
     )
     # Duplicate keys list with same duration
     keys2: list[str] = ["shift", "z"]
@@ -133,6 +146,7 @@ def test_cukeypresshold_hash_consistency(variable: RuntimeVariable) -> None:
         duration=duration,
         environment="browser",
         environment_variable=variable,
+        call_id=None,
     )
     assert hash(instance1) == hash(instance2)
 
