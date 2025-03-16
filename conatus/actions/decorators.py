@@ -100,6 +100,7 @@ def action(  # noqa: C901
     desc: str | None = None,
     override_type_hint_for_llm: bool = False,
     suppress_strict_mode_warning: bool = False,
+    hide_if_computer_use_mode: bool = False,
 ) -> (
     TypedAction[P, R]
     | Callable[[Callable[P, R], bool], TypedAction[P, R]]
@@ -234,6 +235,10 @@ def action(  # noqa: C901
             will be ignored and replaced by a more LLM-friendly version.
         suppress_strict_mode_warning: If True, the warning about strict mode
             will be suppressed.
+        hide_if_computer_use_mode: If `True`, the action will be hidden from
+            the AI if it uses computer use mode. For more information, see
+            [`Action.hide_if_computer_use_mode`
+            ][conatus.actions.action.Action.hide_if_computer_use_mode].
 
     Returns:
         If `func` is not provided, a function that takes a function and
@@ -263,6 +268,7 @@ def action(  # noqa: C901
             origin_module=func.__module__,
             origin_qualname=func.__qualname__,
         )
+        instance.hide_if_computer_use_mode = hide_if_computer_use_mode
         instance._function_info = extract_function_info(
             func,
             is_action_function=False,

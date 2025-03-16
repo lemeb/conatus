@@ -412,6 +412,9 @@ class ActionBlueprint(type):
         )
         pyd_models = generate_pydantic_models(function_info)
         namespace["_pydantic_models"] = pyd_models
+        namespace["hide_if_computer_use_mode"] = namespace.get(
+            "hide_if_computer_use_mode", False
+        )
         if namespace.get("strict_mode") is None:
             try:
                 _ = generate_openai_json_schema(
@@ -739,6 +742,13 @@ class Action(
     """Whether to use strict mode when passing the action to the API.
 
     Mostly relevant for OpenAI.
+    """
+
+    hide_if_computer_use_mode: bool = False
+    """Hide this action if the AI uses computer use mode.
+
+    This is meant so not as to confuse the AI by offering actions that
+    conflict with the native capabilities of the computer use mode.
     """
 
     is_termination_action: bool = False
