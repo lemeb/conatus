@@ -28,7 +28,12 @@ from PIL import Image
 from conatus.io.file import FileWriter
 from conatus.utils.browser.config import BrowserConfig, BrowserConfigDict
 from conatus.utils.browser.full import FullBrowser
-from conatus.utils.browser.page import Page
+from conatus.utils.browser.page import (
+    ExtendedMouseButton,
+    MouseButton,
+    Page,
+    ScrollDirection,
+)
 from conatus.utils.browser.step import Step
 from conatus.utils.run_async import run_async
 
@@ -88,6 +93,307 @@ class SimpleBrowser:
         self.b.close()
         return self
 
+    def mouse_move(
+        self,
+        x: float,
+        y: float,
+        *,
+        wait_for_load: bool = True,
+    ) -> Self:
+        """Move the mouse to a given position.
+
+        Args:
+            x: The x coordinate to move the mouse to.
+            y: The y coordinate to move the mouse to.
+            wait_for_load: Whether to wait for the page to load. Defaults to
+                `True`. Put `False` if you want to don't consider the mouse
+                move as part of a new [`Step`][conatus.utils.browser.step.Step].
+
+        Returns:
+            The current instance.
+        """
+        run_async(
+            self.page.mouse_move_async(x, y, wait_for_load=wait_for_load),
+            loop=self.b.pw._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        )
+        return self
+
+    def click(
+        self,
+        x: float,
+        y: float,
+        button: ExtendedMouseButton = "left",
+        click_count: int = 1,
+        *,
+        wait_for_load: bool = True,
+    ) -> Self:
+        """Click on an element at a given position.
+
+        Can also be used to go back or forward in the browser history, by
+        providing `button` as `"back"` or `"forward"`. `x` and `y` will be
+        used to move the mouse.
+
+        Args:
+            x: The x coordinate of the element to click.
+            y: The y coordinate of the element to click.
+            button: The button to click on. Defaults to `"left"`.
+            click_count: The number of clicks to perform. Defaults to `1`.
+            wait_for_load: Whether to wait for the page to load. Defaults to
+                `True`. Put `False` if you want to don't consider the mouse
+                click as part of a new step.
+
+        Returns:
+            The current instance.
+        """
+        run_async(
+            self.page.click_async(
+                x, y, button, click_count, wait_for_load=wait_for_load
+            ),
+            loop=self.b.pw._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        )
+        return self
+
+    def mousedown(
+        self,
+        x: float | None = None,
+        y: float | None = None,
+        button: MouseButton = "left",
+        *,
+        wait_for_load: bool = True,
+    ) -> Self:
+        """Mouse down on an element at a given position.
+
+        Args:
+            x: The x coordinate of the element to click.
+            y: The y coordinate of the element to click.
+            button: The button to click on. Defaults to `"left"`.
+            wait_for_load: Whether to wait for the page to load. Defaults to
+                `True`. Put `False` if you want to don't consider the mouse
+                down or up event as part of a new step.
+
+        Returns:
+            The current instance.
+        """
+        run_async(
+            self.page.mouse_down_up_async(
+                "down", x, y, button, wait_for_load=wait_for_load
+            ),
+            loop=self.b.pw._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        )
+        return self
+
+    def mouseup(
+        self,
+        x: float | None = None,
+        y: float | None = None,
+        button: MouseButton = "left",
+        *,
+        wait_for_load: bool = True,
+    ) -> Self:
+        """Mouse up on an element at a given position.
+
+        Args:
+            x: The x coordinate of the element to click.
+            y: The y coordinate of the element to click.
+            button: The button to click on. Defaults to `"left"`.
+            wait_for_load: Whether to wait for the page to load. Defaults to
+                `True`. Put `False` if you want to don't consider the mouse
+                down or up event as part of a new step.
+
+        Returns:
+            The current instance.
+        """
+        run_async(
+            self.page.mouse_down_up_async(
+                "up", x, y, button, wait_for_load=wait_for_load
+            ),
+            loop=self.b.pw._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        )
+        return self
+
+    def back(
+        self,
+        *,
+        wait_for_load: bool = True,
+    ) -> Self:
+        """Go back in the browser history.
+
+        Args:
+            wait_for_load: Whether to wait for the page to load. Defaults to
+                `True`. Put `False` if you want to don't consider the back
+                action as part of a new step.
+
+        Returns:
+            The current instance.
+        """
+        run_async(
+            self.page.back_forward_async("back", wait_for_load=wait_for_load),
+            loop=self.b.pw._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        )
+        return self
+
+    def forward(
+        self,
+        *,
+        wait_for_load: bool = True,
+    ) -> Self:
+        """Go forward in the browser history.
+
+        Args:
+            wait_for_load: Whether to wait for the page to load. Defaults to
+                `True`. Put `False` if you want to don't consider the forward
+                action as part of a new step.
+
+        Returns:
+            The current instance.
+        """
+        run_async(
+            self.page.back_forward_async(
+                "forward", wait_for_load=wait_for_load
+            ),
+            loop=self.b.pw._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        )
+        return self
+
+    def drag(
+        self,
+        path: list[tuple[float, float]],
+        *,
+        wait_for_load: bool = True,
+    ) -> Self:
+        """Drag the mouse.
+
+        Args:
+            path: The path to drag the mouse to.
+            wait_for_load: Whether to wait for the page to load. Defaults to
+                `True`. Put `False` if you want to don't consider the drag
+                action as part of a new step.
+
+        Returns:
+            The current instance.
+        """
+        run_async(
+            self.page.drag_async(path, wait_for_load=wait_for_load),
+            loop=self.b.pw._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        )
+        return self
+
+    def scroll(
+        self,
+        direction: ScrollDirection,
+        magnitude_px: int | None = None,
+        magnitude_relative: float | None = None,
+        *,
+        wait_for_load: bool = True,
+    ) -> Self:
+        """Scroll the page.
+
+        Args:
+            direction: The direction to scroll.
+            magnitude_px: The magnitude to scroll. If `None`, scroll the
+                entire page. If the number is positive, scroll down or right.
+                If the number is negative, scroll up or left.
+            magnitude_relative: The magnitude to scroll relative to the
+                current viewport size. If `None`, scroll the entire page. If
+                the number is positive, scroll down or right. If the number is
+                negative, scroll up or left.
+            wait_for_load: Whether to wait for the page to load. Defaults to
+                `True`.
+
+        Returns:
+            The current instance.
+        """
+        run_async(
+            self.page.scroll_async(
+                direction,
+                magnitude_px,
+                magnitude_relative,
+                wait_for_load=wait_for_load,
+            ),
+            loop=self.b.pw._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        )
+        return self
+
+    def scroll_precise(
+        self,
+        delta_x: float,
+        delta_y: float,
+        start_x: float | None = None,
+        start_y: float | None = None,
+        *,
+        wait_for_load: bool = True,
+    ) -> Self:
+        """Scroll the page precisely.
+
+        Args:
+            delta_x: The x coordinate of the scroll distance.
+            delta_y: The y coordinate of the scroll distance.
+            start_x: The x coordinate to start scrolling from.
+            start_y: The y coordinate to start scrolling from.
+            wait_for_load: Whether to wait for the page to load. Defaults to
+                `True`.
+
+        Returns:
+            The current instance.
+        """
+        run_async(
+            self.page.scroll_precise_async(
+                delta_x, delta_y, start_x, start_y, wait_for_load=wait_for_load
+            ),
+            loop=self.b.pw._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        )
+        return self
+
+    def keypress(
+        self,
+        keys: list[str],
+        duration: float = 0,
+        *,
+        wait_for_load: bool = True,
+    ) -> Self:
+        """Press keys into the page.
+
+        Args:
+            keys: The keys to press.
+            duration: The duration to hold the key.
+            wait_for_load: Whether to wait for the page to load. Defaults to
+                `True`. Put `False` if you want to don't consider the keypress
+                action as part of a new step.
+
+        Returns:
+            The current instance.
+        """
+        run_async(
+            self.page.keypress_async(
+                keys, duration, wait_for_load=wait_for_load
+            ),
+            loop=self.b.pw._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        )
+        return self
+
+    def type(
+        self,
+        text: str,
+        *,
+        wait_for_load: bool = True,
+    ) -> Self:
+        """Type text into the page.
+
+        Args:
+            text: The text to type.
+            wait_for_load: Whether to wait for the page to load. Defaults to
+                `True`. Put `False` if you want to don't consider the type
+                action as part of a new step.
+
+        Returns:
+            The current instance.
+        """
+        run_async(
+            self.page.type_async(text, wait_for_load=wait_for_load),
+            loop=self.b.pw._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        )
+        return self
+
     @property
     def page(self) -> Page:
         """The current page."""
@@ -121,7 +427,7 @@ class SimpleBrowser:
             (str): The image data, encoded in base64.
         """
         return (
-            (f"url={self.page_url}, " + f"title='{self.page_title}'"),
+            (f"SimpleBrowser(url={self.page_url}, title='{self.page_title}')"),
             self.step.artifacts.screenshot_b64,
         )
 
@@ -150,6 +456,10 @@ class SimpleBrowser:
         if viewport_size is None:
             return None
         return viewport_size["height"]
+
+    def current_mouse_position(self) -> tuple[float, float]:
+        """The current mouse position."""
+        return self.page.mouse_position or (0, 0)
 
     # TODO(lemeb): Add more properties to retrieve current step and step
     # artifacts. And then modify the docstrings that aren't up-to-date (like

@@ -40,6 +40,7 @@ import time
 from typing import Any, Literal, TypeAlias, overload
 
 from PIL import Image
+from playwright._impl._errors import TimeoutError as PWTimeoutError
 from playwright.async_api import BrowserContext as PWBrowserContext
 from playwright.async_api import CDPSession
 from playwright.async_api import Page as PWPage
@@ -50,6 +51,13 @@ from conatus.utils.run_async import run_async
 
 logger = logging.getLogger("conatus")
 
+MouseButton: TypeAlias = Literal["left", "right", "middle"]
+"""Type for mouse buttons."""
+
+ExtendedMouseButton: TypeAlias = Literal[
+    "left", "right", "middle", "back", "forward"
+]
+"""Type for mouse buttons, with `back` and `forward`."""
 
 # TODO(lemeb): Maybe worth it to move `artifacts` to `BrowserContext`?
 # CTUS-10
@@ -287,33 +295,242 @@ class Page:
         """
         run_async(self.goto_async(url), loop=self.pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
 
-    async def click_async(self, x: float, y: float) -> None:
+    async def mouse_move_async(
+        self,
+        x: float,
+        y: float,
+        *,
+        wait_for_load: bool = True,
+    ) -> None:
+        """Move the mouse to a position in an async context.
+
+        Args:
+            x: The x coordinate to move the mouse to.
+            y: The y coordinate to move the mouse to.
+            wait_for_load: Whether to wait for the page to load. Defaults to
+                `True`. Put `False` if you want to don't consider the mouse
+                move as part of a new step.
+        """
+        await self.pw_page.mouse.move(x, y)
+        self.mouse_position = (x, y)
+        if wait_for_load:
+            await self.wait_for_load_async()
+            self.last_step = await Step.init_async(self.pw_page, self.config)
+
+    async def mouse_down_up_async(
+        self,
+        event: Literal["down", "up"],
+        x: float | None = None,
+        y: float | None = None,
+        button: MouseButton = "left",
+        *,
+        wait_for_load: bool = True,
+    ) -> None:
+        """Mouse down or up on an element in an async context.
+
+        Args:
+            event: The event to perform. Can be `"down"` or `"up"`.
+            x: The x coordinate to click on.
+            y: The y coordinate to click on.
+            button: The button to click on.
+            wait_for_load: Whether to wait for the page to load. Defaults to
+                `True`. Put `False` if you want to don't consider the mouse
+                down or up event as part of a new step.
+        """
+        if (x is None and y is not None) or (x is not None and y is None):
+            msg = "Either `x` or `y` must be provided, but not both."
+            logger.error(msg)
+            raise ValueError(msg)
+        if x is not None and y is not None:
+            await self.mouse_move_async(x, y, wait_for_load=False)
+        if event == "down":
+            await self.pw_page.mouse.down(button=button)
+        elif event == "up":
+            await self.pw_page.mouse.up(button=button)
+        if wait_for_load:
+            await self.wait_for_load_async()
+            self.last_step = await Step.init_async(self.pw_page, self.config)
+
+    def mouse_down_up(
+        self,
+        event: Literal["down", "up"],
+        x: float | None = None,
+        y: float | None = None,
+        button: MouseButton = "left",
+        *,
+        wait_for_load: bool = True,
+    ) -> None:
+        """Mouse down or up on an element.
+
+        Args:
+            event: The event to perform. Can be `"down"` or `"up"`.
+            x: The x coordinate to click on.
+            y: The y coordinate to click on.
+            button: The button to click on.
+            wait_for_load: Whether to wait for the page to load. Defaults to
+                `True`. Put `False` if you want to don't consider the mouse
+                down or up event as part of a new step.
+        """
+        run_async(
+            self.mouse_down_up_async(
+                event, x, y, button, wait_for_load=wait_for_load
+            ),
+            loop=self.pw_page._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        )
+
+    async def click_async(
+        self,
+        x: float,
+        y: float,
+        button: ExtendedMouseButton = "left",
+        click_count: int = 1,
+        *,
+        wait_for_load: bool = True,
+    ) -> None:
         """Click on an element in an async context.
 
         Args:
             x: The x coordinate to click on.
             y: The y coordinate to click on.
+            button: The button to click on.
+            click_count: The number of clicks to perform.
+            wait_for_load: Whether to wait for the page to load. Defaults to
+                `True`. Put `False` if you want to don't consider the mouse
+                click as part of a new step.
         """
-        await self.pw_page.mouse.click(x, y)
+        if button in ("back", "forward"):
+            await self.mouse_move_async(x, y, wait_for_load=False)
+            await self.back_forward_async(button)
+        else:
+            try:
+                async with self.bc.expect_page(timeout=3000) as new_page_info:
+                    await self.pw_page.mouse.click(
+                        x, y, button=button, click_count=click_count
+                    )
+                new_page: PWPage = await new_page_info.value
+                await new_page.wait_for_load_state()
+            except PWTimeoutError:
+                pass
 
-    def click(self, x: float, y: float) -> None:
+            self.mouse_position = (x, y)
+            if wait_for_load:
+                await self.wait_for_load_async()
+                self.last_step = await Step.init_async(
+                    self.pw_page, self.config
+                )
+
+    def click(
+        self,
+        x: float,
+        y: float,
+        button: ExtendedMouseButton = "left",
+        click_count: int = 1,
+        *,
+        wait_for_load: bool = True,
+    ) -> None:
         """Click on an element.
 
         Args:
             x: The x coordinate to click on.
             y: The y coordinate to click on.
+            button: The button to click on.
+            click_count: The number of clicks to perform.
+            wait_for_load: Whether to wait for the page to load. Defaults to
+                `True`. Put `False` if you want to don't consider the mouse
+                click as part of a new step.
         """
-        run_async(self.click_async(x, y), loop=self.pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        run_async(
+            self.click_async(
+                x, y, button, click_count, wait_for_load=wait_for_load
+            ),
+            loop=self.pw_page._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        )
+
+    async def scroll_precise_async(
+        self,
+        delta_x: float,
+        delta_y: float,
+        start_x: float | None = None,
+        start_y: float | None = None,
+        *,
+        wait_for_load: bool = True,
+    ) -> None:
+        """Scroll the page precisely in an async context.
+
+        Args:
+            delta_x: The x coordinate of the scroll distance.
+            delta_y: The y coordinate of the scroll distance.
+            start_x: The x coordinate to start scrolling from.
+            start_y: The y coordinate to start scrolling from.
+            wait_for_load: Whether to wait for the page to load. Defaults to
+                `True`.
+        """
+        if start_x is not None and start_y is not None:
+            await self.mouse_move_async(start_x, start_y, wait_for_load=False)
+        elif start_x is not None or start_y is not None:
+            msg = (
+                "Either `start_x` and `start_y` "
+                "must be provided, but not one of them."
+            )
+            logger.error(msg)
+            raise ValueError(msg)
+        logger.info(
+            f"Scrolling from {self.mouse_position} by {delta_x} {delta_y}"
+        )
+        await self.pw_page.mouse.wheel(delta_x, delta_y)
+        if wait_for_load:
+            await self.wait_for_load_async()
+            self.last_step = await Step.init_async(self.pw_page, self.config)
+
+    def scroll_precise(
+        self,
+        delta_x: float,
+        delta_y: float,
+        start_x: float | None = None,
+        start_y: float | None = None,
+        *,
+        wait_for_load: bool = True,
+    ) -> None:
+        """Scroll the page precisely.
+
+        Args:
+            start_x: The x coordinate to start scrolling from.
+            start_y: The y coordinate to start scrolling from.
+            delta_x: The x coordinate of the scroll distance.
+            delta_y: The y coordinate of the scroll distance.
+            wait_for_load: Whether to wait for the page to load. Defaults to
+                `True`.
+        """
+        run_async(
+            self.scroll_precise_async(
+                delta_x, delta_y, start_x, start_y, wait_for_load=wait_for_load
+            ),
+            loop=self.pw_page._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        )
 
     async def scroll_async(
-        self, direction: ScrollDirection, height: int | None = None
+        self,
+        direction: ScrollDirection,
+        magnitude_px: int | None = None,
+        magnitude_relative: float | None = None,
+        *,
+        wait_for_load: bool = True,
     ) -> None:
         """Scroll the page in an async context.
 
         Args:
             direction (str): The direction to scroll. Can be `up` or `down`;
                 `left` or `right` are not supported yet.
-            height: The height to scroll. Default is the viewport height.
+            magnitude_px: The magnitude to scroll. If `None`, scroll the
+                entire page. If the number is positive, scroll down or right.
+                If the number is negative, scroll up or left.
+            magnitude_relative: The magnitude to scroll relative to the
+                current viewport size. If `None`, scroll the entire page. If
+                the number is positive, scroll down or right. If the number is
+                negative, scroll up or left.
+            wait_for_load: Whether to wait for the page to load. Defaults to
+                `True`. Put `False` if you want to don't consider the scroll
+                as part of a new step.
 
         Raises:
             ValueError: if the viewport size is None (should never happen.)
@@ -325,20 +542,38 @@ class Page:
             msg = "Viewport size is None. Cannot scroll."
             logger.error(msg)
             raise ValueError(msg)
-        height = vp["height"] if height is None else height
+        height: int
+        if magnitude_px is not None:
+            height = magnitude_px
+            if magnitude_relative is not None:
+                msg = (
+                    f"Cannot provide both `magnitude_px` ({magnitude_px}) "
+                    f"and `magnitude_relative` ({magnitude_relative})."
+                )
+                logger.error(msg)
+                raise ValueError(msg)
+        elif magnitude_relative is not None:
+            height = int(vp["height"] * magnitude_relative)
+        else:
+            height = vp["height"]
         if direction == "up":
             await self.pw_page.mouse.wheel(delta_x=0, delta_y=-height)
         elif direction == "down":
             await self.pw_page.mouse.wheel(delta_x=0, delta_y=height)
-        else:
-            msg = f"Invalid direction: {direction}"
-            logger.error(msg)
-            raise ValueError(msg)
-        await self.wait_for_load_async()
-        self.last_step = await Step.init_async(self.pw_page, self.config)
+        elif direction == "left":
+            await self.pw_page.mouse.wheel(delta_x=-height, delta_y=0)
+        elif direction == "right":
+            await self.pw_page.mouse.wheel(delta_x=height, delta_y=0)
+        if wait_for_load:
+            await self.wait_for_load_async()
+            self.last_step = await Step.init_async(self.pw_page, self.config)
 
     def scroll(
-        self, direction: ScrollDirection, height: int | None = None
+        self,
+        direction: ScrollDirection,
+        height: int | None = None,
+        *,
+        wait_for_load: bool = True,
     ) -> None:
         """Scroll the page.
 
@@ -346,8 +581,222 @@ class Page:
             direction (str): The direction to scroll. Can be `up` or `down`;
                 `left` or `right` are not supported yet.
             height: The height to scroll. Default is the viewport height.
+            wait_for_load: Whether to wait for the page to load. Defaults to
+                `True`. Put `False` if you want to don't consider the scroll
+                as part of a new step.
         """
-        run_async(self.scroll_async(direction, height), loop=self.pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        run_async(
+            self.scroll_async(direction, height, wait_for_load=wait_for_load),
+            loop=self.pw_page._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        )
+
+    async def back_forward_async(
+        self,
+        direction: Literal["back", "forward"],
+        *,
+        wait_for_load: bool = True,
+    ) -> None:
+        """Go back or forward in the browser history in an async context.
+
+        Args:
+            direction: The direction to go. Can be `"back"` or `"forward"`.
+            wait_for_load: Whether to wait for the page to load. Defaults to
+                `True`. Put `False` if you want to don't consider the back or
+                forward action as part of a new step.
+        """
+        if direction == "back":
+            maybe_response = await self.pw_page.go_back()
+        elif direction == "forward":
+            maybe_response = await self.pw_page.go_forward()
+        if maybe_response is not None and wait_for_load:
+            await self.wait_for_load_async()
+            self.last_step = await Step.init_async(self.pw_page, self.config)
+        else:
+            logger.warning(
+                "Cannot go back: no previous page."
+                if direction == "back"
+                else "Cannot go forward: no next page."
+            )
+
+    def back_forward(
+        self,
+        direction: Literal["back", "forward"],
+        *,
+        wait_for_load: bool = True,
+    ) -> None:
+        """Go back or forward in the browser history.
+
+        Args:
+            direction: The direction to go. Can be `"back"` or `"forward"`.
+            wait_for_load: Whether to wait for the page to load. Defaults to
+                `True`. Put `False` if you want to don't consider the back or
+                forward action as part of a new step.
+        """
+        run_async(
+            self.back_forward_async(direction, wait_for_load=wait_for_load),
+            loop=self.pw_page._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        )
+
+    async def drag_async(
+        self,
+        path: list[tuple[float, float]],
+        *,
+        wait_for_load: bool = True,
+    ) -> None:
+        """Drag the mouse.
+
+        Args:
+            path: The path to drag the mouse to.
+            wait_for_load: Whether to wait for the page to load. Defaults to
+                `True`. Put `False` if you want to don't consider the drag
+                action as part of a new step.
+        """
+        if len(path) == 0:
+            logger.warning("Drag path is empty. Doing nothing.")
+            return
+        await self.mouse_down_up_async("down", wait_for_load=False)
+        x, y = path[0]
+        for i in range(len(path)):
+            x, y = path[i]
+            await self.mouse_move_async(x, y, wait_for_load=False)
+        await self.mouse_down_up_async("up", x, y, wait_for_load=False)
+        self.mouse_position = (x, y)
+        if wait_for_load:
+            await self.wait_for_load_async()
+            self.last_step = await Step.init_async(self.pw_page, self.config)
+
+    def drag(
+        self,
+        path: list[tuple[float, float]],
+        *,
+        wait_for_load: bool = True,
+    ) -> None:
+        """Drag the mouse.
+
+        Args:
+            path: The path to drag the mouse to.
+            wait_for_load: Whether to wait for the page to load. Defaults to
+                `True`. Put `False` if you want to don't consider the drag
+                action as part of a new step.
+        """
+        run_async(
+            self.drag_async(path, wait_for_load=wait_for_load),
+            loop=self.pw_page._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        )
+
+    async def type_async(
+        self,
+        text: str,
+        *,
+        wait_for_load: bool = True,
+    ) -> None:
+        """Type text into the page in an async context.
+
+        Args:
+            text: The text to type.
+            wait_for_load: Whether to wait for the page to load. Defaults to
+                `True`. Put `False` if you want to don't consider the type
+                action as part of a new step.
+        """
+        await self.pw_page.keyboard.type(text)
+        if wait_for_load:
+            await self.wait_for_load_async()
+            self.last_step = await Step.init_async(self.pw_page, self.config)
+
+    def type(self, text: str) -> None:
+        """Type text into the page.
+
+        Args:
+            text: The text to type.
+        """
+        run_async(
+            self.type_async(text),
+            loop=self.pw_page._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        )
+
+    def _translate_key(self, keys: list[str]) -> str:
+        """Translate a key to a Playwright key.
+
+        Args:
+            keys: The keys to translate.
+
+        Returns:
+            The translated key.
+
+        Raises:
+            ValueError: if the keys are empty.
+            ValueError: if the keys are more than one.
+        """
+        if len(keys) > 1:
+            msg = (
+                "Only one key can be translated at a time. "
+                f"Got {len(keys)} keys: {keys}."
+            )
+            logger.error(msg)
+            raise ValueError(msg)
+        key = keys[0]
+        translations = {
+            "space": " ",
+            "enter": "Enter",
+            "ENTER": "Enter",
+            "backspace": "Backspace",
+            "BACKSPACE": "Backspace",
+            "tab": "Tab",
+            "TAB": "Tab",
+            "shift": "Shift",
+            "SHIFT": "Shift",
+            "ctrl": "Control",
+            "CTRL": "Control",
+        }
+        if key in translations:
+            return translations[key]
+        return key
+
+    async def keypress_async(
+        self,
+        keys: list[str],
+        duration: float = 0,
+        *,
+        wait_for_load: bool = True,
+    ) -> None:
+        """Press keys into the page in an async context.
+
+        Args:
+            keys: The keys to press.
+            duration: The duration to hold the key.
+            wait_for_load: Whether to wait for the page to load. Defaults to
+                `True`. Put `False` if you want to don't consider the keypress
+                action as part of a new step.
+        """
+        if len(keys) == 0:
+            logger.warning("Keypress keys are empty. Doing nothing.")
+            return
+        new_key = self._translate_key(keys)
+        await self.pw_page.keyboard.press(new_key, delay=duration)
+        if wait_for_load:
+            await self.wait_for_load_async()
+            self.last_step = await Step.init_async(self.pw_page, self.config)
+
+    def keypress(
+        self,
+        keys: list[str],
+        duration: float = 0,
+        *,
+        wait_for_load: bool = True,
+    ) -> None:
+        """Press keys into the page.
+
+        Args:
+            keys: The keys to press.
+            duration: The duration to hold the key.
+            wait_for_load: Whether to wait for the page to load. Defaults to
+                `True`. Put `False` if you want to don't consider the keypress
+                action as part of a new step.
+        """
+        run_async(
+            self.keypress_async(keys, duration, wait_for_load=wait_for_load),
+            loop=self.pw_page._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        )
 
     @property
     def last_screenshot(self) -> Image.Image:

@@ -1,6 +1,23 @@
 """Various custom errors."""
 
 
+class PassiveActionCannotReturnError(Exception):
+    """Passive action cannot return error class."""
+
+    def __init__(self, message: str, implied_sig_str: str) -> None:
+        """Initialize the PassiveActionCannotReturnError class.
+
+        Args:
+            message: The error message.
+            implied_sig_str: The string representation of the type hint that
+                caused the error.
+        """
+        message = (
+            f"{message} -- The return value {implied_sig_str} is incorrect."
+        )
+        super().__init__(message)
+
+
 class ActionParamValidationError(Exception):
     """ActionParam validation error class."""
 
