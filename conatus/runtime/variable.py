@@ -1,7 +1,7 @@
 """Variables in the runtime."""
 
 from abc import abstractmethod
-from typing import Protocol, runtime_checkable
+from typing import Protocol, override, runtime_checkable
 
 from conatus._types import ParamType, TypeOfType
 from conatus.utils.common_types import ArbitraryBaseModel
@@ -335,3 +335,26 @@ class RuntimeVariable(ArbitraryBaseModel):
         the image repr.
         """
         return self.value_repr_history[-1][1]
+
+    @override
+    def __repr__(self) -> str:
+        """Get the repr of the variable.
+
+        Here, we hide the image repr for readability.
+
+        Returns:
+            str: The repr of the variable.
+        """
+        repr_value_repr_history = [
+            f"({step}, {repr_txt}, {'<b64img_str>' if repr_img else 'None'})"
+            for step, (repr_txt, repr_img) in self.value_repr_history
+        ]
+        return (
+            "RuntimeVariable("
+            f"name={self.name}, "
+            f"value={self.value_repr[0]}, "
+            f"type_hint={self.type_hint}, "
+            f"imported={self.imported}, "
+            f"value_repr_history={repr_value_repr_history}"
+            ")"
+        )
