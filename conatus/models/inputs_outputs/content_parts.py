@@ -2,7 +2,7 @@
 # ruff: noqa: DOC201
 
 import sys
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from typing import Literal
 
 from conatus.models.inputs_outputs.common import Incomplete, merge_str_none_args
@@ -187,11 +187,10 @@ class AssistantAIMessageContentToolCallPart:
         if isinstance(self.tool_call, AIToolCall):
             requires_local_execution = self.tool_call.requires_local_execution
             name = self.tool_call.name
-            arguments_as_str = self.tool_call.arguments_as_str
         else:
             requires_local_execution = True
             name = '"computer_use"'
-            arguments_as_str = str(asdict(self.tool_call))
+        arguments_as_str = self.tool_call.arguments_as_str
 
         return (
             "### Tool call"
