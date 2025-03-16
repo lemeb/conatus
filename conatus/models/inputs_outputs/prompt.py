@@ -35,6 +35,7 @@ else:  # pragma: no cover
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
+    from pydantic import BaseModel
     from pydantic._internal._model_construction import ModelMetaclass
 
     from conatus.actions.action import Action
@@ -303,6 +304,25 @@ class AIPrompt:
             if message.all_text is not None
         )
 
+    def tools_to_markdown(self) -> str:
+        """Get the tools of the AI prompt in markdown format.
+
+        Returns:
+            The tools of the AI prompt in markdown format.
+        """
+        if self.tools is None:
+            return ""
+        return "\n\n## Tools\n\n" + "\n".join(
+            f"### {tool.name}\n\n```json\n"
+            + str(
+                cast(  # pyright: ignore[reportInvalidCast]
+                    "BaseModel", tool.json_schema_pydantic_model
+                ).model_json_schema()
+            )
+            + "\n```\n\n"
+            for tool in self.tools
+        )
+
     def to_markdown(self) -> str:
         """Get the text of the AI prompt.
 
@@ -327,6 +347,7 @@ class AIPrompt:
         return (
             "# AI prompt\n\n"
             f"{'\n\n'.join(message.to_markdown() for message in self.messages)}"
+            + self.tools_to_markdown()
         )
 
     def messages_without_image_content_parts(self) -> list[AIMessage]:
