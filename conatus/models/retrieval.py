@@ -44,7 +44,7 @@ def get_model_from_provider(
 
         return OpenAIModel(
             model_name=model_name.split(":")[1] if model_name else None,
-            config=model_config,
+            model_config=model_config,
         )
     msg = f"Unknown provider name: {provider_name}"
     raise ValueError(msg)

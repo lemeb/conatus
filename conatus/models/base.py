@@ -4,7 +4,7 @@
 import os
 import sys
 from abc import ABC, abstractmethod
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from copy import deepcopy
 from typing import TypeAlias
 
@@ -59,7 +59,7 @@ readable.
 class BaseAIModel(ABC):
     """Base abstract class for all AI models."""
 
-    config: ModelConfig
+    model_config: ModelConfig
     """The configuration for the AI model."""
 
     client: ClientType
@@ -77,7 +77,7 @@ class BaseAIModel(ABC):
 
     def __init__(
         self,
-        config: ModelConfig | SimpleDict | None = None,
+        model_config: ModelConfig | SimpleDict | None = None,
         client: ClientType = None,
         *,
         get_default_client_if_not_given: bool = True,
@@ -90,9 +90,9 @@ class BaseAIModel(ABC):
         This method can be called by subclasses, but it is not mandatory.
 
         Args:
-            config: The configuration for the AI model. This can be either a
-                [`ModelConfig`][conatus.models.base.ModelConfig] object, or a
-                dictionary.
+            model_config: The configuration for the AI model. This can be
+                either a [`ModelConfig`][conatus.models.base.ModelConfig]
+                object, or a dictionary.
             client: The client to use. If not provided, will be created using
                 default_client().
             get_default_client_if_not_given: Whether to initialize
@@ -109,24 +109,24 @@ class BaseAIModel(ABC):
             **kwargs: Additional keyword arguments passed to default_client()
                 when creating a new client.
         """
-        self.config = self.reconcile_config(
+        self.model_config = self.reconcile_config(
             default_config=self.default_config(),
-            user_provided_config=config,
+            user_provided_config=model_config,
         )
 
         if model_name is not None:
-            self.config.model_name = model_name
+            self.model_config.model_name = model_name
         if api_key is not None:
-            self.config.api_key = api_key
+            self.model_config.api_key = api_key
 
         if os.environ.get("ALWAYS_USE_MOCK", "false").lower() == "true":
-            self.config.use_mock = True
+            self.model_config.use_mock = True
             logger.info("Using mock client for %s", self.__class__.__name__)
 
         if get_default_client_if_not_given:
             self.client = client or self.default_client(
-                config=self.config,
-                api_key=self.config.api_key or self.get_api_key(),
+                model_config=self.model_config,
+                api_key=self.model_config.api_key or self.get_api_key(),
                 **kwargs,
             )
         else:
@@ -135,7 +135,7 @@ class BaseAIModel(ABC):
     # TODO(lemeb): Decide on whether to merge this with `with_config`.
     # CTUS-70
     def copy_with_new_config(
-        self, config: ModelConfig | SimpleDict | None
+        self, model_config: ModelConfig | SimpleDict | None
     ) -> Self:
         """Return a new instance of the model with the given configuration.
 
@@ -143,23 +143,23 @@ class BaseAIModel(ABC):
         instantiate a new client.
 
         Args:
-            config: The configuration for the new model.
+            model_config: The configuration for the new model.
 
         Returns:
             A new instance of the model with the given configuration.
         """
         new_instance_config: ModelConfig = self.reconcile_config(
-            default_config=deepcopy(self.config),
-            user_provided_config=config,
+            default_config=deepcopy(self.model_config),
+            user_provided_config=model_config,
         )
         return type(self)(
-            config=new_instance_config,
+            model_config=new_instance_config,
             client=self.client,
         )
 
     @abstractmethod
     def default_client(
-        self, config: ModelConfig, **kwargs: ParamType
+        self, model_config: ModelConfig, **kwargs: ParamType
     ) -> ParamType:  # pragma: no cover
         """Return the default client for the model.
 
@@ -167,7 +167,7 @@ class BaseAIModel(ABC):
         provide a client.
 
         Args:
-            config: The configuration for the model.
+            model_config: The configuration for the model.
             **kwargs: Additional keyword arguments.
 
         Returns:
@@ -179,7 +179,7 @@ class BaseAIModel(ABC):
     def call(
         self,
         prompt: AIPrompt,
-        config: ModelConfig | SimpleDict | None = None,
+        model_config: ModelConfig | SimpleDict | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
         **kwargs: ParamType,
@@ -201,9 +201,9 @@ class BaseAIModel(ABC):
 
         Args:
             prompt: The prompt to send to the AI model.
-            config: The configuration for the AI model. Passing a dictionary
-                is recommended, so that users don't unintentionally re-establish
-                default values.
+            model_config: The configuration for the AI model. Passing a
+                dictionary is recommended, so that users don't unintentionally
+                re-establish default values.
             printing_mixin_cls: The class to use for printing.
             **kwargs: Additional keyword arguments.
 
@@ -216,7 +216,7 @@ class BaseAIModel(ABC):
     async def acall(
         self,
         prompt: AIPrompt,
-        config: ModelConfig | SimpleDict | None = None,
+        model_config: ModelConfig | SimpleDict | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
         **kwargs: ParamType,
@@ -227,7 +227,7 @@ class BaseAIModel(ABC):
 
         Args:
             prompt: The prompt to send to the AI model.
-            config: The configuration for the AI model.
+            model_config: The configuration for the AI model.
             printing_mixin_cls: The class to use for printing.
             **kwargs: Additional keyword arguments.
 
@@ -240,7 +240,7 @@ class BaseAIModel(ABC):
     def call_stream(
         self,
         prompt: AIPrompt,
-        config: ModelConfig | SimpleDict | None = None,
+        model_config: ModelConfig | SimpleDict | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
         **kwargs: ParamType,
@@ -251,7 +251,7 @@ class BaseAIModel(ABC):
 
         Args:
             prompt: The prompt to send to the AI model.
-            config: The configuration for the AI model.
+            model_config: The configuration for the AI model.
             printing_mixin_cls: The class to use for printing.
             **kwargs: Additional keyword arguments.
 
@@ -264,7 +264,7 @@ class BaseAIModel(ABC):
     async def acall_stream(
         self,
         prompt: AIPrompt,
-        config: ModelConfig | SimpleDict | None = None,
+        model_config: ModelConfig | SimpleDict | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
         **kwargs: ParamType,
@@ -275,7 +275,7 @@ class BaseAIModel(ABC):
 
         Args:
             prompt: The prompt to send to the AI model.
-            config: The configuration for the AI model.
+            model_config: The configuration for the AI model.
             printing_mixin_cls: The class to use for printing.
             **kwargs: Additional keyword arguments.
 
@@ -352,14 +352,18 @@ class BaseAIModel(ABC):
         Returns:
             The configuration, messages, and tools.
         """
-        if isinstance(user_provided_config, dict):
-            user_provided_config = type(self.config).from_dict(
-                self.config.to_kwargs() | user_provided_config
+        if isinstance(user_provided_config, Mapping):
+            user_provided_config = type(self.model_config).from_dict(
+                dict(self.model_config.to_kwargs()) | dict(user_provided_config)
             )
-        config = self.reconcile_config(self.config, user_provided_config)
-        messages = self.convert_messages_to_ai_model_format(prompt, config)
-        tools = self.convert_tools_to_ai_model_format(prompt, config)
-        return config, messages, tools
+        model_config = self.reconcile_config(
+            self.model_config, user_provided_config
+        )
+        messages = self.convert_messages_to_ai_model_format(
+            prompt, model_config
+        )
+        tools = self.convert_tools_to_ai_model_format(prompt, model_config)
+        return model_config, messages, tools
 
     def convert_messages_to_ai_model_format(
         self, prompt: AIPrompt, config: ModelConfig
@@ -484,7 +488,7 @@ class BaseAIModel(ABC):
         Returns:
             A new instance of the model with the given configuration.
         """
-        return self.__class__(config=config, client=self.client)
+        return self.__class__(model_config=config, client=self.client)
 
     def get_api_key(self) -> str:
         """Get the API key for the model.
@@ -513,3 +517,11 @@ class BaseAIModel(ABC):
             raise AIModelAPIKeyMissingError(msg)
 
         return os.environ[self.api_key_env_variable]
+
+    @property
+    def config(self) -> ModelConfig:
+        """The configuration for the model.
+
+        This is a convenience property for the `model_config` attribute.
+        """
+        return self.model_config

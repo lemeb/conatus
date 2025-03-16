@@ -122,7 +122,7 @@ class BaseAIInterface(ABC):
         # If no model class is provided, we use the default model class.
         from conatus.models.open_ai import OpenAIModel
 
-        return OpenAIModel(config=model_config)
+        return OpenAIModel(model_config=model_config)
 
     def __init__(
         self,

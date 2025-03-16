@@ -206,7 +206,7 @@ class OpenAIModelConfig(ModelConfig):
 class OpenAIModel(BaseAIModel):
     """OpenAI model."""
 
-    config: OpenAIModelConfig
+    model_config: OpenAIModelConfig
     """The configuration for the OpenAI model."""
 
     client: AsyncOpenAI
@@ -228,9 +228,9 @@ class OpenAIModel(BaseAIModel):
 
     def __init__(
         self,
-        config: OpenAIModelConfig
+        model_config: OpenAIModelConfig
         | ModelConfig
-        | dict[str, int | bool | str | float]
+        | SimpleDict
         | None = None,
         client: AsyncOpenAI | None = None,
         *,
@@ -242,7 +242,7 @@ class OpenAIModel(BaseAIModel):
         """Initialize the OpenAI model.
 
         Args:
-            config: The configuration for the OpenAI model. This can be a
+            model_config: The configuration for the OpenAI model. This can be a
                 [`OpenAIModelConfig`][conatus.models.open_ai.OpenAIModelConfig]
                 object, a [`ModelConfig`][conatus.models.base.ModelConfig]
                 object, or a dictionary.
@@ -259,32 +259,34 @@ class OpenAIModel(BaseAIModel):
                 Completions API. If not provided, it will be set to `False`.
         """
         super().__init__(
-            config=config,
+            model_config=model_config,
             client=client,
             api_key=api_key,
             model_name=model_name,
             get_default_client_if_not_given=get_default_client_if_not_given,
         )
         self.uses_chat_completion_api = uses_chat_completion_api
-        logger.info("Initializing OpenAI model: %s", self.config.model_name)
+        logger.info(
+            "Initializing OpenAI model: %s", self.model_config.model_name
+        )
 
     @override
     def default_client(
         self,
-        config: ModelConfig,
+        model_config: ModelConfig,
         **kwargs: ParamType,
     ) -> AsyncOpenAI:
         """Return the default client for the OpenAI model.
 
         Args:
-            config: The configuration for the OpenAI model.
+            model_config: The configuration for the OpenAI model.
             **kwargs: Additional arguments to pass to the OpenAI client.
 
         Returns:
             The OpenAI client.
         """
-        api_key = config.api_key or self.get_api_key()
-        return AsyncOpenAI(api_key="fake" if config.use_mock else api_key)
+        api_key = model_config.api_key or self.get_api_key()
+        return AsyncOpenAI(api_key="fake" if model_config.use_mock else api_key)
 
     @override
     def default_config(self) -> OpenAIModelConfig:
@@ -295,9 +297,9 @@ class OpenAIModel(BaseAIModel):
     def call(
         self,
         prompt: AIPrompt,
-        config: OpenAIModelConfig
+        model_config: OpenAIModelConfig
         | ModelConfig
-        | dict[str, int | bool | str | float]
+        | SimpleDict
         | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
@@ -316,9 +318,9 @@ class OpenAIModel(BaseAIModel):
 
         Args:
             prompt: The prompt to send to the OpenAI model.
-            config: The configuration to use for the OpenAI model. Passing a
-                dictionary is recommended, so that users don't unintentionally
-                re-establish default values.
+            model_config: The configuration to use for the OpenAI model.
+                Passing a dictionary is recommended, so that users don't
+                unintentionally re-establish default values.
             printing_mixin_cls: The class to use for printing.
             **kwargs: Additional arguments to pass to the OpenAI model.
 
@@ -327,7 +329,10 @@ class OpenAIModel(BaseAIModel):
         """
         return run_async(
             self.acall(
-                prompt, config, printing_mixin_cls=printing_mixin_cls, **kwargs
+                prompt,
+                model_config,
+                printing_mixin_cls=printing_mixin_cls,
+                **kwargs,
             )
         )
 
@@ -335,9 +340,9 @@ class OpenAIModel(BaseAIModel):
     async def acall(
         self,
         prompt: AIPrompt,
-        config: OpenAIModelConfig
+        model_config: OpenAIModelConfig
         | ModelConfig
-        | dict[str, int | bool | str | float]
+        | SimpleDict
         | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
@@ -350,9 +355,9 @@ class OpenAIModel(BaseAIModel):
 
         Args:
             prompt: The prompt to send to the OpenAI model.
-            config: The configuration to use for the OpenAI model. Passing a
-                dictionary is recommended, so that users don't unintentionally
-                re-establish default values.
+            model_config: The configuration to use for the OpenAI model.
+                Passing a dictionary is recommended, so that users don't
+                unintentionally re-establish default values.
             printing_mixin_cls: The class to use for printing.
             **kwargs: Additional arguments to pass to the OpenAI model.
 
@@ -361,19 +366,19 @@ class OpenAIModel(BaseAIModel):
         """
         if self.uses_chat_completion_api:
             return await self._acall_cc(
-                prompt, config, printing_mixin_cls=printing_mixin_cls
+                prompt, model_config, printing_mixin_cls=printing_mixin_cls
             )
         return await self._acall_response(
-            prompt, config, printing_mixin_cls=printing_mixin_cls
+            prompt, model_config, printing_mixin_cls=printing_mixin_cls
         )
 
     @override
     def call_stream(
         self,
         prompt: AIPrompt,
-        config: OpenAIModelConfig
+        model_config: OpenAIModelConfig
         | ModelConfig
-        | dict[str, int | bool | str | float]
+        | SimpleDict
         | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
@@ -386,7 +391,7 @@ class OpenAIModel(BaseAIModel):
 
         Args:
             prompt: The prompt to send to the OpenAI model.
-            config: The configuration to use for the OpenAI model.
+            model_config: The configuration to use for the OpenAI model.
             printing_mixin_cls: The class to use for printing.
             **kwargs: Additional arguments to pass to the OpenAI model.
 
@@ -395,7 +400,10 @@ class OpenAIModel(BaseAIModel):
         """
         return run_async(
             self.acall_stream(
-                prompt, config, printing_mixin_cls=printing_mixin_cls, **kwargs
+                prompt,
+                model_config,
+                printing_mixin_cls=printing_mixin_cls,
+                **kwargs,
             )
         )
 
@@ -403,9 +411,9 @@ class OpenAIModel(BaseAIModel):
     async def acall_stream(
         self,
         prompt: AIPrompt,
-        config: OpenAIModelConfig
+        model_config: OpenAIModelConfig
         | ModelConfig
-        | dict[str, int | bool | str | float]
+        | SimpleDict
         | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
@@ -418,7 +426,7 @@ class OpenAIModel(BaseAIModel):
 
         Args:
             prompt: The prompt to send to the OpenAI model.
-            config: The configuration to use for the OpenAI model.
+            model_config: The configuration to use for the OpenAI model.
             printing_mixin_cls: The class to use for printing.
             **kwargs: Additional arguments to pass to the OpenAI model.
 
@@ -427,18 +435,21 @@ class OpenAIModel(BaseAIModel):
         """
         if self.uses_chat_completion_api:
             return await self._acall_stream_cc(
-                prompt, config, printing_mixin_cls=printing_mixin_cls
+                prompt, model_config, printing_mixin_cls=printing_mixin_cls
             )
         return await self._acall_stream_response(
-            prompt, config, printing_mixin_cls=printing_mixin_cls, **kwargs
+            prompt,
+            model_config,
+            printing_mixin_cls=printing_mixin_cls,
+            **kwargs,
         )
 
     async def _acall_cc(
         self,
         prompt: AIPrompt,
-        config: OpenAIModelConfig
+        model_config: OpenAIModelConfig
         | ModelConfig
-        | dict[str, int | bool | str | float]
+        | SimpleDict
         | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
@@ -447,31 +458,31 @@ class OpenAIModel(BaseAIModel):
 
         Args:
             prompt: The prompt to send to the OpenAI model.
-            config: The configuration to use for the OpenAI model.
+            model_config: The configuration to use for the OpenAI model.
             printing_mixin_cls: The class to use for printing.
 
         Returns:
             The response from the OpenAI model.
         """
-        config, messages, tools = self.prepare_call_args(
+        model_config, messages, tools = self.prepare_call_args(
             prompt,
-            config,
+            model_config,
             uses_chat_completion_api=True,
         )
-        printing_mixin = printing_mixin_cls(config=config, prompt=prompt)
+        printing_mixin = printing_mixin_cls(config=model_config, prompt=prompt)
         printing_mixin.print_before_sending()
         raw_response = (
             await self.client.chat.completions.create(
                 messages=messages,
-                model=config.model_name,
+                model=model_config.model_name,
                 tools=tools or NOT_GIVEN,
-                **config.get_kwargs("cc"),
+                **model_config.get_kwargs("cc"),
             )
-            if not config.use_mock
+            if not model_config.use_mock
             else MockChatCompletion(self._default_mock_msg)
         )
         ai_response = OAICCConverters.openai_response_to_ai_response(
-            raw_response, prompt, config.model_name
+            raw_response, prompt, model_config.model_name
         )
         printing_mixin.clean_after_receiving()
         await self.client.close()
@@ -480,9 +491,9 @@ class OpenAIModel(BaseAIModel):
     async def _acall_response(
         self,
         prompt: AIPrompt,
-        config: OpenAIModelConfig
+        model_config: OpenAIModelConfig
         | ModelConfig
-        | dict[str, int | bool | str | float]
+        | SimpleDict
         | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
@@ -491,31 +502,36 @@ class OpenAIModel(BaseAIModel):
 
         Args:
             prompt: The prompt to send to the OpenAI model.
-            config: The configuration to use for the OpenAI model.
+            model_config: The configuration to use for the OpenAI model.
             printing_mixin_cls: The class to use for printing.
 
         Returns:
             The response from the OpenAI model.
         """
-        config, messages, tools = self.prepare_call_args(
+        model_config, messages, tools = self.prepare_call_args(
             prompt,
-            config,
+            model_config,
             uses_chat_completion_api=False,
         )
-        printing_mixin = printing_mixin_cls(config=config, prompt=prompt)
+        printing_mixin = printing_mixin_cls(config=model_config, prompt=prompt)
         printing_mixin.print_before_sending()
         raw_response = (
             await self.client.responses.create(
-                model=config.model_name,
+                model=(
+                    model_config.model_name
+                ),
                 input=messages,
                 tools=tools or NOT_GIVEN,
-                **config.get_kwargs("response"),
+                **model_config.get_kwargs("response"),
             )
-            if not config.use_mock
+            if not model_config.use_mock
             else MockResponse(self._default_mock_msg)
         )
         ai_response = OAIRConverters.openai_response_to_ai_response(
-            raw_response, prompt, config.model_name, return_incomplete=False
+            raw_response,
+            prompt,
+            model_config.model_name,
+            return_incomplete=False,
         )
         printing_mixin.clean_after_receiving()
         await self.client.close()
@@ -524,9 +540,9 @@ class OpenAIModel(BaseAIModel):
     async def _acall_stream_cc(
         self,
         prompt: AIPrompt,
-        config: OpenAIModelConfig
+        model_config: OpenAIModelConfig
         | ModelConfig
-        | dict[str, int | bool | str | float]
+        | SimpleDict
         | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
@@ -535,34 +551,34 @@ class OpenAIModel(BaseAIModel):
 
         Args:
             prompt: The prompt to send to the OpenAI model.
-            config: The configuration to use for the OpenAI model.
+            model_config: The configuration to use for the OpenAI model.
             printing_mixin_cls: The class to use for printing.
 
         Returns:
             The response from the OpenAI model.
         """
-        config, messages, tools = self.prepare_call_args(
-            prompt, config, uses_chat_completion_api=True
+        model_config, messages, tools = self.prepare_call_args(
+            prompt, model_config, uses_chat_completion_api=True
         )
-        printing_mixin = printing_mixin_cls(config=config, prompt=prompt)
+        printing_mixin = printing_mixin_cls(config=model_config, prompt=prompt)
         printing_mixin.print_before_sending()
-        if config.use_mock:  # pragma: no branch
+        if model_config.use_mock:  # pragma: no branch
             response_stream = await mock_stream_cc(0.001)
         # We don't cover this since this is an network API call
         else:  # pragma: no cover
             response_stream = await self.client.chat.completions.create(  # type: ignore[call-overload]
                 messages=messages,
-                model=cast("ChatModel | str", config.model_name),
+                model=cast("ChatModel | str", model_config.model_name),
                 tools=cast("Iterable[ChatCompletionToolParam]", tools)
                 or NOT_GIVEN,
                 stream=True,
                 stream_options={"include_usage": True},
-                **config.get_kwargs("cc"),
+                **model_config.get_kwargs("cc"),
             )
         ai_response = IncompleteAIResponse(prompt=prompt)
         async for chunk in response_stream:
             ai_response += OAICCConverters.openai_chunk_to_ai_response(
-                chunk, prompt, config.model_name
+                chunk, prompt, model_config.model_name
             )
             printing_mixin.write_preview_response(ai_response)
 
@@ -573,9 +589,9 @@ class OpenAIModel(BaseAIModel):
     async def _acall_stream_response(
         self,
         prompt: AIPrompt,
-        config: OpenAIModelConfig
+        model_config: OpenAIModelConfig
         | ModelConfig
-        | dict[str, int | bool | str | float]
+        | SimpleDict
         | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
@@ -584,26 +600,26 @@ class OpenAIModel(BaseAIModel):
 
         Args:
             prompt: The prompt to send to the OpenAI model.
-            config: The configuration to use for the OpenAI model.
+            model_config: The configuration to use for the OpenAI model.
             printing_mixin_cls: The class to use for printing.
 
         Returns:
             The response from the OpenAI model.
         """
-        config, messages, tools = self.prepare_call_args(
-            prompt, config, uses_chat_completion_api=False
+        model_config, messages, tools = self.prepare_call_args(
+            prompt, model_config, uses_chat_completion_api=False
         )
-        printing_mixin = printing_mixin_cls(config=config, prompt=prompt)
+        printing_mixin = printing_mixin_cls(config=model_config, prompt=prompt)
         printing_mixin.print_before_sending()
-        if config.use_mock:  # pragma: no branch
+        if model_config.use_mock:  # pragma: no branch
             response_stream = await mock_stream_response(0.001)
         else:  # pragma: no cover
             response_stream = await self.client.responses.create(
-                model=config.model_name,
+                model=model_config.model_name,
                 input=messages,
                 tools=tools or NOT_GIVEN,
                 stream=True,
-                **config.get_kwargs("response"),
+                **model_config.get_kwargs("response"),
             )
         ai_response = IncompleteAIResponse(prompt=prompt)
         i = 0
@@ -613,7 +629,7 @@ class OpenAIModel(BaseAIModel):
                 ai_response = OAIRConverters.openai_response_to_ai_response(
                     chunk.response,
                     prompt,
-                    config.model_name,
+                    model_config.model_name,
                     return_incomplete=True,
                 )
 
@@ -622,7 +638,8 @@ class OpenAIModel(BaseAIModel):
                     OAIRConverters.openai_chunk_to_ai_response(
                         chunk,
                         prompt,
-                        config.model_name,
+                        model_name=model_config.model_name,
+                        cu_config=prompt.computer_use_config,
                     )
                 )
                 if maybe_incomplete_ai_response is not None:

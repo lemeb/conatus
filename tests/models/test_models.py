@@ -44,7 +44,6 @@ from conatus.models.open_ai.cc_conversion import (
 from conatus.models.open_ai.open_ai import (
     DEFAULT_OPENAI_MAX_TOKENS,
     OpenAIModel,
-    OpenAIModelCCSpec,
     OpenAIModelConfig,
 )
 from conatus.models.prices import prices_dict
@@ -354,7 +353,7 @@ def test_openai_swaps_tokens_when_o_model() -> None:
         config={"max_tokens": 100},
     )
     assert model.config.model_name == "o1-mini"
-    assert model.config.to_kwargs() == {
+    assert model.model_config.get_kwargs("cc") == {
         "max_completion_tokens": 100,
         "max_tokens": NOT_GIVEN,
     }
@@ -375,29 +374,36 @@ def test_openai_model_to_kwargs_no_args() -> None:
 
     This should give us the specification.
     """
-    assert OpenAIModel().config.to_kwargs() == {
+    assert OpenAIModel().model_config.get_kwargs("cc") == {
         "max_tokens": DEFAULT_OPENAI_MAX_TOKENS,
     }
 
 
-def test_openai_model_to_kwargs_with_spec() -> None:
+def test_openai_model_get_kwargs_with_spec_cc() -> None:
     """Test the OpenAI model to_kwargs method with a specification.
 
     Should do the same thing.
     """
-    assert OpenAIModel().config.to_kwargs(
-        specification=OpenAIModelCCSpec,
-    ) == {
+    assert OpenAIModel().model_config.get_kwargs("cc") == {
         "max_tokens": DEFAULT_OPENAI_MAX_TOKENS,
+    }
+
+
+def test_openai_model_get_kwargs_with_spec_response() -> None:
+    """Test the OpenAI model to_kwargs method with a specification.
+
+    Should do the same thing.
+    """
+    assert OpenAIModel().model_config.get_kwargs("response") == {
+        "max_output_tokens": DEFAULT_OPENAI_MAX_TOKENS,
     }
 
 
 def test_openai_model_to_kwargs_with_spec_and_not_given() -> None:
     """Test to_kwargs method with a specification and a sentinel."""
-    assert OpenAIModel().config.to_kwargs(
-        specification=OpenAIModelCCSpec,
-        not_given_sentinel=NOT_GIVEN,
-    ) == {"max_tokens": DEFAULT_OPENAI_MAX_TOKENS}
+    assert OpenAIModel().model_config.get_kwargs("cc") == {
+        "max_tokens": DEFAULT_OPENAI_MAX_TOKENS,
+    }
 
 
 def test_openai_model_call_with_mock() -> None:
@@ -983,7 +989,7 @@ def test_extract_code_snippets() -> None:
 def test_copy_with_config() -> None:
     model = OpenAIModel()
     model_with_same_client = model.copy_with_new_config(
-        config=OpenAIModelConfig(model_name="gpt-4o-mini")
+        model_config=OpenAIModelConfig(model_name="gpt-4o-mini")
     )
     assert model_with_same_client.config.model_name == "gpt-4o-mini"
     assert model.config.model_name == "gpt-4o"
