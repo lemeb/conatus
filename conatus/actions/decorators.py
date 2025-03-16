@@ -69,6 +69,7 @@ def action(
     desc: str | None = None,
     override_type_hint_for_llm: bool = False,
     suppress_strict_mode_warning: bool = False,
+    hide_if_computer_use_mode: bool = False,
 ) -> TypedAction[P, R]: ...
 
 
@@ -79,6 +80,7 @@ def action(
     override_type_hint_for_llm: bool = False,
     desc: str | None = None,
     suppress_strict_mode_warning: bool = False,
+    hide_if_computer_use_mode: bool = False,
 ) -> Callable[[Callable[P, R]], TypedAction[P, R]]: ...
 
 
@@ -89,6 +91,7 @@ def action(
     desc: str | None = None,
     override_type_hint_for_llm: bool = False,
     suppress_strict_mode_warning: bool = False,
+    hide_if_computer_use_mode: bool = False,
 ) -> Callable[[Callable[P, R]], Callable[P, R]]: ...
 
 
