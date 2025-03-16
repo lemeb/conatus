@@ -2,6 +2,7 @@
 
 import sys
 from pathlib import Path
+from typing import cast
 
 from conatus._types import SimpleDict
 from conatus.actions.utils.schema_extraction import (
@@ -18,9 +19,12 @@ from conatus.models.inputs_outputs.messages import (
 )
 from conatus.models.inputs_outputs.prompt import AIPrompt, AIToolSpecification
 from conatus.models.inputs_outputs.response import AIResponse
+from conatus.models.inputs_outputs.tool_calls import ComputerUseConfig
 from conatus.runtime.runtime import Runtime
+from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.tasks.definition import TaskDefinition
+from conatus.utils.browser.simple import SimpleBrowser
 from conatus.utils.run_async import run_async
 
 if sys.version_info >= (3, 12):
@@ -156,6 +160,61 @@ class ExecutionAIInterface(BaseAIInterface):
             )
         return tool_specifications
 
+    def filter_computer_use_environment_vars(
+        self,
+    ) -> tuple[RuntimeVariable | None, list[RuntimeVariable]]:
+        """Filter the computer use environments.
+
+        Returns:
+            (RuntimeVariable | None): The variable to use for the computer
+                use environment.
+            (list[RuntimeVariable]): The variables that need to be hidden to
+                the AI.
+        """
+        # TODO(lemeb): Implement a standard interface for CU environments;
+        # right now we're only checking for SimpleBrowser.
+        # CTUS-71
+        var_to_use: RuntimeVariable | None = None
+        vars_to_hide: list[RuntimeVariable] = []
+        for var in reversed(list(self.runtime.variables.values())):
+            if isinstance(var.value, SimpleBrowser):
+                if var_to_use is not None:
+                    vars_to_hide.append(var)
+                else:
+                    var_to_use = var
+        return var_to_use, vars_to_hide
+
+    def make_computer_use_config(self) -> ComputerUseConfig | None:
+        """Make the computer use config for the AI interface.
+
+        Returns:
+            The computer use config for the AI interface.
+
+        Raises:
+            ValueError: If the browser display width and height are not set.
+        """
+        if not self.computer_use_mode:
+            return None
+        var_to_use, vars_to_hide = self.filter_computer_use_environment_vars()
+        if var_to_use is None:
+            return None
+        browser = cast("SimpleBrowser", var_to_use.value)
+        display_width = browser.display_width
+        display_height = browser.display_height
+        if display_width is None or display_height is None:
+            msg = (
+                "The browser display width and height are not set. "
+                "This is likely a bug in the browser."
+            )
+            raise ValueError(msg)
+        return ComputerUseConfig(
+            environment="browser",
+            display_width=display_width,
+            display_height=display_height,
+            environment_variable=var_to_use,
+            variables_to_hide=vars_to_hide,
+        )
+
     @override
     def make_prompt(self) -> AIPrompt:
         """Make the prompt for the AI interface.
@@ -183,7 +242,16 @@ class ExecutionAIInterface(BaseAIInterface):
             else ""
         )
         user_prompt_part0 = f"{task_definition}\n\n{instructions_str}\n\n"
-        variables = self.get_all_variables_xml(as_content_parts=True)
+        computer_use_config = self.make_computer_use_config()
+        exclude_variables = (
+            computer_use_config["variables_to_hide"]
+            if computer_use_config is not None
+            else None
+        )
+        variables = self.get_all_variables_xml(
+            as_content_parts=True,
+            exclude_variables=exclude_variables,
+        )
         user_prompt_part1 = (
             f"{action_docstrings}\n\n{steps_so_far}\n\n{last_step}\n\n"
         )
@@ -199,6 +267,7 @@ class ExecutionAIInterface(BaseAIInterface):
                 ),
             ],
             tools=self.get_tool_specifications(),
+            computer_use_config=computer_use_config,
         )
 
     @override
