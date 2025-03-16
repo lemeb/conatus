@@ -29,12 +29,6 @@ from tests.fixtures.mock_messages.open_ai import (
 def test_aitoolcall_hash_consistency_dict() -> None:
     """Test that two AIToolCall instances assembled with dict args
     produce the same hash.
-
-    Args:
-        None.
-
-    Returns:
-        None.
     """
     call_id: str = "abc"
     name: str = "tool"
@@ -57,12 +51,6 @@ def test_aitoolcall_hash_consistency_dict() -> None:
 def test_aitoolcall_hash_consistency_str() -> None:
     """Test that two AIToolCall instances assembled with JSON string args
     produce the same hash.
-
-    Args:
-        None.
-
-    Returns:
-        None.
     """
     call_id: str = "def"
     name: str = "tool_str"
@@ -86,12 +74,6 @@ def test_aitoolcall_hash_consistency_str() -> None:
 def test_cudrag_hash_consistency() -> None:
     """Test that two CUDrag instances assembled with equivalent lists
     produce the same hash.
-
-    Args:
-        None.
-
-    Returns:
-        None.
     """
     points1: list[tuple[int, int]] = [(0, 0), (10, 10), (20, 20)]
     instance1 = CUDrag(xy=points1)
@@ -104,12 +86,6 @@ def test_cudrag_hash_consistency() -> None:
 def test_cukeypress_hash_consistency() -> None:
     """Test that two CUKeypress instances assembled with equivalent key lists
     produce the same hash.
-
-    Args:
-        None.
-
-    Returns:
-        None.
     """
     keys1: list[str] = ["ctrl", "v"]
     instance1 = CUKeypress(keys=keys1)
@@ -122,12 +98,6 @@ def test_cukeypress_hash_consistency() -> None:
 def test_cukeypresshold_hash_consistency() -> None:
     """Test that two CUKeypressHold instances assembled with equivalent keys
     and duration produce the same hash.
-
-    Args:
-        None.
-
-    Returns:
-        None.
     """
     keys1: list[str] = ["shift", "z"]
     duration: int = 7
@@ -141,12 +111,6 @@ def test_cukeypresshold_hash_consistency() -> None:
 def test_hash_user_ai_message() -> None:
     """Test that two UserAIMessage instances assembled with equivalent content
     produce the same hash.
-
-    Args:
-        None.
-
-    Returns:
-        None.
     """
     content1: list[UserAIMessageContentPart] = [
         UserAIMessageContentTextPart(text="Hello, world!"),
