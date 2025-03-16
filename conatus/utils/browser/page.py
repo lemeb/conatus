@@ -76,6 +76,17 @@ class Page:
     config: BrowserConfig
     """The browser configuration."""
 
+    bc: PWBrowserContext
+    """The browser context."""
+
+    mouse_position: tuple[float, float] | None
+    """The current mouse position.
+
+    !!! warning "Only recorded after actions"
+        This is not updated in real-time. It is only updated when we take an
+        action.
+    """
+
     async def _finish_init(
         self,
         bc: PWBrowserContext,
@@ -93,6 +104,8 @@ class Page:
         )
         self.config = config
         self.last_step = await Step.init_async(self.pw_page, self.config)
+        self.mouse_position = None
+        self.bc = bc
 
     @classmethod
     async def init_async(
