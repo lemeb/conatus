@@ -99,14 +99,17 @@ class Page:
         self,
         bc: PWBrowserContext,
         config: BrowserConfig,
+        pw_page: PWPage | None = None,
     ) -> None:
         """Initialize the page.
 
         Args:
             bc: The browser context.
             config: The browser configuration.
+            pw_page: The Playwright page instance. If provided, we will use
+                this page instance instead of creating a new one.
         """
-        self.pw_page = await bc.new_page()
+        self.pw_page = pw_page or await bc.new_page()
         self.cdp_session = await self.pw_page.context.new_cdp_session(
             self.pw_page
         )
@@ -120,18 +123,21 @@ class Page:
         cls,
         bc: PWBrowserContext,
         config: BrowserConfig,
+        pw_page: PWPage | None = None,
     ) -> "Page":
         """Create a page in async mode.
 
         Args:
             bc: The browser context.
             config: The browser configuration.
+            pw_page: The Playwright page instance. If provided, we will use
+                this page instance instead of creating a new one.
 
         Returns:
             The `Page` object.
         """
         page = cls(async_init=True)
-        await page._finish_init(bc, config)
+        await page._finish_init(bc, config, pw_page)
         return page
 
     @overload
@@ -139,6 +145,7 @@ class Page:
         self,
         bc: PWBrowserContext,
         config: BrowserConfig,
+        pw_page: PWPage | None = None,
         *,
         async_init: Literal[False] = False,
     ) -> None: ...
@@ -148,6 +155,7 @@ class Page:
         self,
         bc: None = None,
         config: None = None,
+        pw_page: None = None,
         *,
         async_init: Literal[True] = True,
     ) -> None: ...
@@ -156,6 +164,7 @@ class Page:
         self,
         bc: PWBrowserContext | None = None,
         config: BrowserConfig | None = None,
+        pw_page: PWPage | None = None,
         *,
         async_init: bool = False,
     ) -> None:
@@ -182,6 +191,8 @@ class Page:
         Args:
             bc: The browser context.
             config: The browser configuration.
+            pw_page: The Playwright page instance. If provided, we will use
+                this page instance instead of creating a new one.
             async_init: Whether this function is called in an async context.
                 Users should not set this parameter. Defaults to False.
 
@@ -190,7 +201,7 @@ class Page:
                 False.
         """
         if not async_init and (bc is not None and config is not None):
-            run_async(self._finish_init(bc, config), loop=bc._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+            run_async(self._finish_init(bc, config, pw_page), loop=bc._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
         elif not async_init and (bc is None or config is None):
             msg = "Either `bc` or `config` must be provided if called "
             msg += "without `async_init`."
