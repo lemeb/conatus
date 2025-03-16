@@ -984,6 +984,13 @@ class BaseTask(ABC, Generic[R, Ps]):
                         "a list of inputs. Please provide the inputs as a list."
                     )
                     raise WrongArgsToAgentRunError(msg)
+                if len(args) != len(self.inputs):
+                    msg = (
+                        "The number of inputs you provided does not match the "
+                        "expected number of inputs. Please provide the correct "
+                        "number of inputs."
+                    )
+                    raise WrongArgsToAgentRunError(msg)
                 dict_of_param_type = OrderedDict(
                     zip(self.inputs, args, strict=True)
                 )
