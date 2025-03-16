@@ -53,7 +53,7 @@ Y = TypeVar("Y", bound="Action")
 
 
 @overload
-def action() -> Callable[[Callable[P, R], bool], TypedAction[P, R]]: ...
+def action() -> Callable[[Callable[P, R]], TypedAction[P, R]]: ...
 
 
 @overload
@@ -79,7 +79,7 @@ def action(
     override_type_hint_for_llm: bool = False,
     desc: str | None = None,
     suppress_strict_mode_warning: bool = False,
-) -> Callable[[Callable[P, R], bool], TypedAction[P, R]]: ...
+) -> Callable[[Callable[P, R]], TypedAction[P, R]]: ...
 
 
 @overload
@@ -103,7 +103,7 @@ def action(  # noqa: C901
     hide_if_computer_use_mode: bool = False,
 ) -> (
     TypedAction[P, R]
-    | Callable[[Callable[P, R], bool], TypedAction[P, R]]
+    | Callable[[Callable[P, R]], TypedAction[P, R]]
     | Callable[[Callable[P, R]], Callable[P, R]]
 ):
     """Decorator to create an `Action` subclass.
