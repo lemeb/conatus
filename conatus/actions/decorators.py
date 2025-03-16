@@ -69,6 +69,7 @@ def action(
     desc: str | None = None,
     override_type_hint_for_llm: bool = False,
     suppress_strict_mode_warning: bool = False,
+    passive: bool = False,
     hide_if_computer_use_mode: bool = False,
 ) -> TypedAction[P, R]: ...
 
@@ -80,6 +81,7 @@ def action(
     override_type_hint_for_llm: bool = False,
     desc: str | None = None,
     suppress_strict_mode_warning: bool = False,
+    passive: bool = False,
     hide_if_computer_use_mode: bool = False,
 ) -> Callable[[Callable[P, R]], TypedAction[P, R]]: ...
 
@@ -91,6 +93,7 @@ def action(
     desc: str | None = None,
     override_type_hint_for_llm: bool = False,
     suppress_strict_mode_warning: bool = False,
+    passive: bool = False,
     hide_if_computer_use_mode: bool = False,
 ) -> Callable[[Callable[P, R]], Callable[P, R]]: ...
 
@@ -103,6 +106,7 @@ def action(  # noqa: C901
     desc: str | None = None,
     override_type_hint_for_llm: bool = False,
     suppress_strict_mode_warning: bool = False,
+    passive: bool = False,
     hide_if_computer_use_mode: bool = False,
 ) -> (
     TypedAction[P, R]
@@ -238,6 +242,12 @@ def action(  # noqa: C901
             will be ignored and replaced by a more LLM-friendly version.
         suppress_strict_mode_warning: If True, the warning about strict mode
             will be suppressed.
+        passive: If `True`, using the action during a run will not add it to
+            the [`Recipe`][conatus.recipe.Recipe]. In other words, it's an
+            action that is useful for the LLM to understand the state of the
+            world, but useless for the runtime to execute. One characteristic
+            of passive actions is that they cannot return anything; the only
+            thing they can do is (optionally) print to the screen.
         hide_if_computer_use_mode: If `True`, the action will be hidden from
             the AI if it uses computer use mode. For more information, see
             [`Action.hide_if_computer_use_mode`
@@ -271,6 +281,7 @@ def action(  # noqa: C901
             origin_module=func.__module__,
             origin_qualname=func.__qualname__,
         )
+        instance.passive = passive
         instance.hide_if_computer_use_mode = hide_if_computer_use_mode
         instance._function_info = extract_function_info(
             func,

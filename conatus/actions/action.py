@@ -412,6 +412,7 @@ class ActionBlueprint(type):
         )
         pyd_models = generate_pydantic_models(function_info)
         namespace["_pydantic_models"] = pyd_models
+        namespace["passive"] = namespace.get("passive", False)
         namespace["hide_if_computer_use_mode"] = namespace.get(
             "hide_if_computer_use_mode", False
         )
@@ -742,6 +743,17 @@ class Action(
     """Whether to use strict mode when passing the action to the API.
 
     Mostly relevant for OpenAI.
+    """
+
+    passive: bool = False
+    """Whether the action is passive.
+
+    If `True`, using the action during a run will not add it to the
+    [`Recipe`][conatus.recipe.Recipe]. In other words, it's an action that is
+    useful for the LLM to understand the state of the world, but useless for
+    the runtime to execute. One characteristic of passive actions is that they
+    cannot return anything; the only thing they can do is (optionally) print
+    to the screen.
     """
 
     hide_if_computer_use_mode: bool = False

@@ -47,6 +47,7 @@ from conatus.actions.utils.type_hint_handling import (
 from conatus.utils.common_types import cfg_all_types
 from conatus.utils.errors import (
     NoCompatibleVariablesFoundForNonJSONSerializableError,
+    PassiveActionCannotReturnError,
 )
 from conatus.utils.logger import logger
 
@@ -294,6 +295,7 @@ def reconcile_return(
     return_doc: list[ReturnInfoFromDocstring],
     *,
     override_type_hint_for_llm: bool,
+    passive: bool = False,
 ) -> ReturnInfo | list[ReturnInfo]:
     """Reconcile the return value extracted from the signature and docstring.
 
@@ -302,9 +304,15 @@ def reconcile_return(
         return_sig: The return value extracted from the signature.
         override_type_hint_for_llm: Whether to override the type hint passed to
             the LLM.
+        passive: Whether the function is passive. For more information, see
+            [`Action.passive`][conatus.actions.action.Action.passive].
 
     Returns:
         The reconciled return value.
+
+    Raises:
+        PassiveActionCannotReturnError: If the function is passive and the
+            return value is not `None` or `Any`.
     """
     logger.debug("Starting to reconcile return value...")
     is_tuple_in_signature: bool = get_origin(return_sig.raw_type_hint) in {
@@ -319,6 +327,14 @@ def reconcile_return(
     implied_doc_str = ", ".join(
         [str(return_info.raw_type_hint) for return_info in return_doc]
     )
+    if passive and implied_sig_str not in {"None", "Any"}:
+        msg = (
+            "Passive actions cannot return anything. "
+            "The return value %s is incorrect"
+            "Please return 'None' or 'Any' instead."
+        )
+        logger.error(msg, implied_sig_str)
+        raise PassiveActionCannotReturnError(msg, implied_sig_str)
 
     if is_tuple_in_signature:
         logger.debug(
@@ -382,6 +398,7 @@ def reconcile_info(
     func: Callable[..., ParamType],
     desc: str | None,
     override_type_hint_for_llm: bool,
+    passive: bool = False,
 ) -> FunctionInfo:
     """Reconcile the information extracted from the signature and docstring.
 
@@ -393,6 +410,9 @@ def reconcile_info(
         func: The function to extract the schema from.
         desc: The description of the function as passed in `Action` or `action`.
         override_type_hint_for_llm: Whether to override the type
+            hint passed to the LLM.
+        passive: Whether the function is passive. For more information, see
+            [`Action.passive`][conatus.actions.action.Action.passive].
 
     Returns:
         The reconciled information, which includes the function's name and
@@ -413,6 +433,7 @@ def reconcile_info(
         func_info_sig.returns,
         func_info_doc.returns,
         override_type_hint_for_llm=override_type_hint_for_llm,
+        passive=passive,
     )
     return FunctionInfo(
         fn_name=fn_name,
@@ -428,6 +449,7 @@ def extract_function_info(
     is_action_function: bool = False,
     override_type_hint_for_llm: bool = False,
     desc: str | None = None,
+    passive: bool = False,
 ) -> FunctionInfo:
     """Extract information from a function.
 
@@ -442,6 +464,8 @@ def extract_function_info(
         override_type_hint_for_llm: Whether to override the type hint passed to
             the LLM.
         desc: The description of the function. Defaults to None.
+        passive: Whether the function is passive. For more information, see
+            [`Action.passive`][conatus.actions.action.Action.passive].
 
     Returns:
         The extracted information, which includes the function's name,
@@ -459,6 +483,7 @@ def extract_function_info(
         func=func,
         desc=desc,
         override_type_hint_for_llm=override_type_hint_for_llm,
+        passive=passive,
     )
 
     # TODO(lemeb): ForwardRefs to avoid circular import don't work.
