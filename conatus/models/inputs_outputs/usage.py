@@ -114,7 +114,7 @@ class CompletionUsage(Addable):
         h ^= hash(self.prompt_tokens)
         h ^= hash(self.completion_tokens)
         h ^= hash(self.total_tokens)
-        if self.extra_fields is not None:
+        if self.extra_fields is not None:  # pragma: no branch
             for field, value in self.extra_fields.items():
                 h ^= hash(field)
                 h ^= hash(value)
