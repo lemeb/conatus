@@ -160,6 +160,11 @@ class OpenAIModelConfig(ModelConfig):
         - `'silent'`: Do not print anything to the standard output.
     """
 
+    computer_use_mode: bool = False
+    """Whether to use computer use mode."""
+
+    truncation: Literal["auto", "disabled"] = "auto"
+    """The truncation to use."""
 
     @overload
     def get_kwargs(self, api_used: Literal["cc"]) -> OpenAIModelCCSpec: ...
@@ -514,12 +519,16 @@ class OpenAIModel(BaseAIModel):
             model_config,
             uses_chat_completion_api=False,
         )
+        if prompt.computer_use_config is not None:
+            model_config.computer_use_mode = True
         printing_mixin = printing_mixin_cls(config=model_config, prompt=prompt)
         printing_mixin.print_before_sending()
         raw_response = (
             await self.client.responses.create(
                 model=(
                     model_config.model_name
+                    if not model_config.computer_use_mode
+                    else "computer-use-preview"
                 ),
                 input=messages,
                 tools=tools or NOT_GIVEN,
@@ -610,6 +619,9 @@ class OpenAIModel(BaseAIModel):
         model_config, messages, tools = self.prepare_call_args(
             prompt, model_config, uses_chat_completion_api=False
         )
+        if prompt.computer_use_config is not None:
+            model_config.computer_use_mode = True
+            model_config.model_name = "computer-use-preview"
         printing_mixin = printing_mixin_cls(config=model_config, prompt=prompt)
         printing_mixin.print_before_sending()
         if model_config.use_mock:  # pragma: no branch
