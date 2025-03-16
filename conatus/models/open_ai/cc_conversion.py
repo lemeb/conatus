@@ -111,7 +111,7 @@ class OpenAIChatCompletionConverters:
                 case AssistantAIMessageContentToolCallPart():  # pragma: no branch # noqa: E501
                     tool_calls.append(
                         ChatCompletionMessageToolCallParam(
-                            id=content_part.tool_call.call_id,
+                            id=content_part.tool_call.call_id or "",
                             type="function",
                             function=Function(
                                 name=content_part.tool_call.name,

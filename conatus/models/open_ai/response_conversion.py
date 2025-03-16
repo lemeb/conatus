@@ -348,7 +348,7 @@ class OpenAIResponseConverters:
                     if isinstance(content_part.tool_call, AIToolCall):
                         list_of_inputs.append(
                             rt.response_function_tool_call_param.ResponseFunctionToolCallParam(
-                                call_id=content_part.tool_call.call_id,
+                                call_id=content_part.tool_call.call_id or "",
                                 type="function_call",
                                 id=content_part.uid or "",
                                 arguments=content_part.tool_call.arguments_as_str,
