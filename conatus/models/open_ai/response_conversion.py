@@ -920,4 +920,13 @@ class OpenAIResponseConverters:
                     description=function_def.get("description", ""),
                 )
             )
+        if prompt.computer_use_config is not None:
+            function_tools.append(
+                rt.ComputerToolParam(
+                    type="computer_use_preview",
+                    environment=prompt.computer_use_config["environment"],
+                    display_width=prompt.computer_use_config["display_width"],
+                    display_height=prompt.computer_use_config["display_height"],
+                )
+            )
         return function_tools
