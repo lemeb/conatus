@@ -82,7 +82,7 @@ if TYPE_CHECKING:
 
 
 @action
-def action_with_multiple_returns(x: int) -> tuple[int, str]:
+def action_with_multiple_returns(x: int) -> tuple[int, str]:  # pragma: no cover
     return x, str(x)
 
 
