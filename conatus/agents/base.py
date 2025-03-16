@@ -137,6 +137,7 @@ from conatus.tasks.config import (
 )
 from conatus.tasks.definition import TaskDefinition
 from conatus.tasks.run import CompleteRunData, RunData
+from conatus.utils.browser.simple import SimpleBrowser
 from conatus.utils.errors import (
     EmptyActionListError,
     WrongArgsToAgentRunError,
@@ -844,6 +845,12 @@ class DefaultAgent(BBaseAgent):
         i = 0
         max_turns = self.config.max_turns
         while (not runtime.is_terminated) and (i < max_turns):
+            if any(
+                v.type_hint == SimpleBrowser for v in runtime.variables.values()
+            ):
+                use_computer_use_mode = True
+            else:
+                use_computer_use_mode = False
             execution_ai_interface = self.ai_interfaces["execution"](
                 runtime=runtime,
                 task_definition=self.definition,
@@ -851,8 +858,9 @@ class DefaultAgent(BBaseAgent):
                 instructions=instructions_ai_response.message_received.all_text,
                 model_config={
                     "stdout_mode": "preview",
-                    "model_name": "gpt-4o",
+                    "truncation": "auto",
                 },
+                computer_use_mode=use_computer_use_mode,
             )
             execution_ai_response = execution_ai_interface.run()
             run_writer.write(
