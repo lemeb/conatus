@@ -1,5 +1,10 @@
 """Module related to AI models."""
 
-from conatus.models.open_ai import OpenAIModel
+try:
+    from conatus.models.open_ai import (
+        OpenAIModel,  # pyright: ignore[reportUnusedImport]
+    )
 
-__all__ = ["OpenAIModel"]
+    __all__ = ["OpenAIModel"]
+except ImportError:  # openai package not installed
+    __all__ = []
