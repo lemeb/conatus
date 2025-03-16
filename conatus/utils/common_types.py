@@ -35,20 +35,85 @@ class FrozenArbitraryBaseModel(BaseModel):
 JSONPrimitives = str | int | float | bool | None
 """JSON primitives type alias."""
 
-JSONLevel1 = JSONPrimitives | dict[str, JSONPrimitives] | list[JSONPrimitives]
+JSONLevel1 = (
+    JSONPrimitives
+    | dict[str, JSONPrimitives]
+    | list[JSONPrimitives]
+    | tuple[JSONPrimitives, ...]
+)
 """JSON level with one level of nesting."""
 
-JSONLevel2 = JSONPrimitives | dict[str, JSONLevel1] | list[JSONLevel1]
-JSONLevel3 = JSONPrimitives | dict[str, JSONLevel2] | list[JSONLevel2]
-JSONLevel4 = JSONPrimitives | dict[str, JSONLevel3] | list[JSONLevel3]
-JSONLevel5 = JSONPrimitives | dict[str, JSONLevel4] | list[JSONLevel4]
-JSONLevel6 = JSONPrimitives | dict[str, JSONLevel5] | list[JSONLevel5]
-JSONLevel7 = JSONPrimitives | dict[str, JSONLevel6] | list[JSONLevel6]
-JSONLevel8 = JSONPrimitives | dict[str, JSONLevel7] | list[JSONLevel7]
-JSONLevel9 = JSONPrimitives | dict[str, JSONLevel8] | list[JSONLevel8]
-JSONLevel10 = JSONPrimitives | dict[str, JSONLevel9] | list[JSONLevel9]
-"""JSON levels with up to 10 levels of nesting."""
+JSONLevel2 = (
+    JSONPrimitives
+    | dict[str, JSONLevel1]
+    | list[JSONLevel1]
+    | tuple[JSONLevel1, ...]
+)
+"""JSON level with two levels of nesting."""
 
+JSONLevel3 = (
+    JSONPrimitives
+    | dict[str, JSONLevel2]
+    | list[JSONLevel2]
+    | tuple[JSONLevel2, ...]
+)
+"""JSON level with three levels of nesting."""
+
+JSONLevel4 = (
+    JSONPrimitives
+    | dict[str, JSONLevel3]
+    | list[JSONLevel3]
+    | tuple[JSONLevel3, ...]
+)
+"""JSON level with four levels of nesting."""
+
+JSONLevel5 = (
+    JSONPrimitives
+    | dict[str, JSONLevel4]
+    | list[JSONLevel4]
+    | tuple[JSONLevel4, ...]
+)
+"""JSON level with five levels of nesting."""
+
+JSONLevel6 = (
+    JSONPrimitives
+    | dict[str, JSONLevel5]
+    | list[JSONLevel5]
+    | tuple[JSONLevel5, ...]
+)
+"""JSON level with six levels of nesting."""
+
+JSONLevel7 = (
+    JSONPrimitives
+    | dict[str, JSONLevel6]
+    | list[JSONLevel6]
+    | tuple[JSONLevel6, ...]
+)
+"""JSON level with seven levels of nesting."""
+
+JSONLevel8 = (
+    JSONPrimitives
+    | dict[str, JSONLevel7]
+    | list[JSONLevel7]
+    | tuple[JSONLevel7, ...]
+)
+"""JSON level with eight levels of nesting."""
+
+JSONLevel9 = (
+    JSONPrimitives
+    | dict[str, JSONLevel8]
+    | list[JSONLevel8]
+    | tuple[JSONLevel8, ...]
+)
+"""JSON level with nine levels of nesting."""
+
+JSONLevel10 = (
+    JSONPrimitives
+    | dict[str, JSONLevel9]
+    | list[JSONLevel9]
+    | tuple[JSONLevel9, ...]
+)
+"""JSON levels with up to 10 levels of nesting."""
 DeepConstJSONSchema = (
     JSONPrimitives | dict[str, JSONLevel10] | list[JSONLevel10]
 )
