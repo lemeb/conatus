@@ -3,6 +3,8 @@
 import json
 from copy import deepcopy
 
+import pytest
+
 from conatus.models.inputs_outputs.content_parts import (
     UserAIMessageContentPart,
     UserAIMessageContentTextPart,
@@ -19,6 +21,7 @@ from conatus.models.inputs_outputs.tool_calls import (
 from conatus.models.open_ai.cc_conversion import (
     OpenAIChatCompletionConverters as OAICCConverters,
 )
+from conatus.runtime.variable import RuntimeVariable
 from tests.fixtures.mock_messages.open_ai import (
     mock_response_with_tool_calls_after_processing,
     openai_mock_response_with_tool_calls_cc,
@@ -71,40 +74,63 @@ def test_aitoolcall_hash_consistency_str() -> None:
     assert hash(instance1) == hash(instance2)
 
 
-def test_cudrag_hash_consistency() -> None:
+@pytest.fixture
+def variable() -> RuntimeVariable:
+    return RuntimeVariable("x", 10)
+
+
+def test_cudrag_hash_consistency(variable: RuntimeVariable) -> None:
     """Test that two CUDrag instances assembled with equivalent lists
     produce the same hash.
     """
     points1: list[tuple[int, int]] = [(0, 0), (10, 10), (20, 20)]
-    instance1 = CUDrag(xy=points1)
+    instance1 = CUDrag(
+        xy=points1, environment="browser", environment_variable=variable
+    )
     # Duplicate list with new list objects but same tuples
     points2: list[tuple[int, int]] = [(0, 0), (10, 10), (20, 20)]
-    instance2 = CUDrag(xy=points2)
+    instance2 = CUDrag(
+        xy=points2, environment="browser", environment_variable=variable
+    )
     assert hash(instance1) == hash(instance2)
 
 
-def test_cukeypress_hash_consistency() -> None:
+def test_cukeypress_hash_consistency(variable: RuntimeVariable) -> None:
     """Test that two CUKeypress instances assembled with equivalent key lists
     produce the same hash.
     """
     keys1: list[str] = ["ctrl", "v"]
-    instance1 = CUKeypress(keys=keys1)
+    instance1 = CUKeypress(
+        keys=keys1, environment="browser", environment_variable=variable
+    )
     # Duplicate key list
     keys2: list[str] = ["ctrl", "v"]
-    instance2 = CUKeypress(keys=keys2)
+    instance2 = CUKeypress(
+        keys=keys2, environment="browser", environment_variable=variable
+    )
     assert hash(instance1) == hash(instance2)
 
 
-def test_cukeypresshold_hash_consistency() -> None:
+def test_cukeypresshold_hash_consistency(variable: RuntimeVariable) -> None:
     """Test that two CUKeypressHold instances assembled with equivalent keys
     and duration produce the same hash.
     """
     keys1: list[str] = ["shift", "z"]
     duration: int = 7
-    instance1 = CUKeypressHold(keys=keys1, duration=duration)
+    instance1 = CUKeypressHold(
+        keys=keys1,
+        duration=duration,
+        environment="browser",
+        environment_variable=variable,
+    )
     # Duplicate keys list with same duration
     keys2: list[str] = ["shift", "z"]
-    instance2 = CUKeypressHold(keys=keys2, duration=duration)
+    instance2 = CUKeypressHold(
+        keys=keys2,
+        duration=duration,
+        environment="browser",
+        environment_variable=variable,
+    )
     assert hash(instance1) == hash(instance2)
 
 
