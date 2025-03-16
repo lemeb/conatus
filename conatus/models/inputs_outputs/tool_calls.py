@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import json
 import sys
-from dataclasses import asdict, dataclass
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
 from typing import (
     TYPE_CHECKING,
     Literal,
@@ -241,7 +242,7 @@ class IncompleteAIToolCall(Incomplete[AIToolCall]):
 
 
 @dataclass
-class CUAction:
+class CUAction(ABC):
     """A computer use action.
 
     This common class defines a few properties that are common to all the
@@ -271,15 +272,32 @@ class CUAction:
     environment_variable: RuntimeVariable
     """The variable to execute the action on."""
 
+    @abstractmethod
+    def safe_asdict(self) -> dict[str, JSONType]:
+        """The arguments of the action as a dictionary.
+
+        We do this in order not to use [`asdict`][dataclasses.asdict] on the
+        action, which might fail if the action contains a field that is not
+        JSON serializable (in our case, the [`environment_variable`
+        ][conatus.models.inputs_outputs.tool_calls.CUAction.environment_variable]
+        field).
+
+        Returns:
+            The arguments of the action as a dictionary.
+        """
+
     @property
     def arguments_as_str(self) -> str:
         """The arguments of the action as a string."""
-        return str(asdict(self))
+        return str(self.safe_asdict())
 
     @property
     def arguments_as_dict(self) -> dict[str, JSONType]:
         """The arguments of the action as a dictionary."""
-        return asdict(self)
+        return self.safe_asdict() | {
+            "environment": self.environment,
+            "return": self.environment_variable.name,
+        }
 
     @property
     def name(self) -> str:
@@ -333,6 +351,11 @@ class CULeftMouseDown(CUAction):
     xy: tuple[int, int] | None = None
     type: Literal["left_mouse_down"] = "left_mouse_down"
 
+    @override
+    def safe_asdict(self) -> dict[str, JSONType]:
+        """The arguments of the action as a dictionary."""
+        return {"xy": self.xy, "type": self.type}
+
 
 @dataclass
 class CULeftMouseUp(CUAction):
@@ -346,6 +369,11 @@ class CULeftMouseUp(CUAction):
 
     xy: tuple[int, int] | None = None
     type: Literal["left_mouse_up"] = "left_mouse_up"
+
+    @override
+    def safe_asdict(self) -> dict[str, JSONType]:
+        """The arguments of the action as a dictionary."""
+        return {"xy": self.xy, "type": self.type}
 
 
 @dataclass
@@ -361,6 +389,11 @@ class CULeftMouseClick(CUAction):
     xy: tuple[int, int] | None = None
     type: Literal["left_mouse_click"] = "left_mouse_click"
 
+    @override
+    def safe_asdict(self) -> dict[str, JSONType]:
+        """The arguments of the action as a dictionary."""
+        return {"xy": self.xy, "type": self.type}
+
 
 @dataclass
 class CULeftMouseDoubleClick(CUAction):
@@ -374,6 +407,11 @@ class CULeftMouseDoubleClick(CUAction):
 
     xy: tuple[int, int] | None = None
     type: Literal["left_mouse_double_click"] = "left_mouse_double_click"
+
+    @override
+    def safe_asdict(self) -> dict[str, JSONType]:
+        """The arguments of the action as a dictionary."""
+        return {"xy": self.xy, "type": self.type}
 
 
 @dataclass
@@ -389,6 +427,11 @@ class CULeftMouseTripleClick(CUAction):
     xy: tuple[int, int] | None = None
     type: Literal["left_mouse_triple_click"] = "left_mouse_triple_click"
 
+    @override
+    def safe_asdict(self) -> dict[str, JSONType]:
+        """The arguments of the action as a dictionary."""
+        return {"xy": self.xy, "type": self.type}
+
 
 @dataclass
 class CUMiddleClick(CUAction):
@@ -402,6 +445,11 @@ class CUMiddleClick(CUAction):
 
     xy: tuple[int, int] | None = None
     type: Literal["middle_click"] = "middle_click"
+
+    @override
+    def safe_asdict(self) -> dict[str, JSONType]:
+        """The arguments of the action as a dictionary."""
+        return {"xy": self.xy, "type": self.type}
 
 
 @dataclass
@@ -417,6 +465,11 @@ class CURightClick(CUAction):
     xy: tuple[int, int] | None = None
     type: Literal["right_click"] = "right_click"
 
+    @override
+    def safe_asdict(self) -> dict[str, JSONType]:
+        """The arguments of the action as a dictionary."""
+        return {"xy": self.xy, "type": self.type}
+
 
 @dataclass
 class CUBackClick(CUAction):
@@ -431,6 +484,11 @@ class CUBackClick(CUAction):
     xy: tuple[int, int] | None = None
     type: Literal["back_click"] = "back_click"
 
+    @override
+    def safe_asdict(self) -> dict[str, JSONType]:
+        """The arguments of the action as a dictionary."""
+        return {"xy": self.xy, "type": self.type}
+
 
 @dataclass
 class CUForwardClick(CUAction):
@@ -444,6 +502,11 @@ class CUForwardClick(CUAction):
 
     xy: tuple[int, int] | None = None
     type: Literal["forward_click"] = "forward_click"
+
+    @override
+    def safe_asdict(self) -> dict[str, JSONType]:
+        """The arguments of the action as a dictionary."""
+        return {"xy": self.xy, "type": self.type}
 
 
 @dataclass
@@ -460,6 +523,11 @@ class CUDrag(CUAction):
 
     xy: list[tuple[int, int]]
     type: Literal["drag"] = "drag"
+
+    @override
+    def safe_asdict(self) -> dict[str, JSONType]:
+        """The arguments of the action as a dictionary."""
+        return {"xy": self.xy, "type": self.type}  # pyright: ignore[reportReturnType]
 
     @override
     def __hash__(self) -> int:
@@ -482,6 +550,11 @@ class CUKeypress(CUAction):
 
     keys: list[str]
     type: Literal["keypress"] = "keypress"
+
+    @override
+    def safe_asdict(self) -> dict[str, JSONType]:
+        """The arguments of the action as a dictionary."""
+        return {"keys": self.keys, "type": self.type}  # pyright: ignore[reportReturnType]
 
     @override
     def __hash__(self) -> int:
@@ -508,6 +581,15 @@ class CUKeypressHold(CUAction):
     type: Literal["keypress_hold"] = "keypress_hold"
 
     @override
+    def safe_asdict(self) -> dict[str, JSONType]:
+        """The arguments of the action as a dictionary."""
+        return {
+            "keys": self.keys,  # pyright: ignore[reportReturnType]
+            "duration": self.duration,
+            "type": self.type,
+        }
+
+    @override
     def __hash__(self) -> int:
         """Hash the keypress hold action.
 
@@ -529,6 +611,11 @@ class CUMove(CUAction):
     xy: tuple[int, int]
     type: Literal["move"] = "move"
 
+    @override
+    def safe_asdict(self) -> dict[str, JSONType]:
+        """The arguments of the action as a dictionary."""
+        return {"xy": self.xy, "type": self.type}
+
 
 @dataclass
 class CUScreenshot(CUAction):
@@ -539,6 +626,11 @@ class CUScreenshot(CUAction):
     """
 
     type: Literal["screenshot"] = "screenshot"
+
+    @override
+    def safe_asdict(self) -> dict[str, JSONType]:
+        """The arguments of the action as a dictionary."""
+        return {"type": self.type}
 
 
 @dataclass
@@ -562,6 +654,17 @@ class CUScroll(CUAction):
     direction: Literal["up", "down", "left", "right"] | None = None
     type: Literal["scroll"] = "scroll"
 
+    @override
+    def safe_asdict(self) -> dict[str, JSONType]:
+        """The arguments of the action as a dictionary."""
+        return {
+            "start_xy": self.start_xy,
+            "distance_xy": self.distance_xy,
+            "magnitude": self.magnitude,
+            "direction": self.direction,
+            "type": self.type,
+        }
+
 
 @dataclass
 class CUType(CUAction):
@@ -574,6 +677,11 @@ class CUType(CUAction):
 
     text: str
     type: Literal["type"] = "type"
+
+    @override
+    def safe_asdict(self) -> dict[str, JSONType]:
+        """The arguments of the action as a dictionary."""
+        return {"text": self.text, "type": self.type}
 
 
 @dataclass
@@ -588,6 +696,11 @@ class CUWait(CUAction):
 
     duration: float | None = None
     type: Literal["wait"] = "wait"
+
+    @override
+    def safe_asdict(self) -> dict[str, JSONType]:
+        """The arguments of the action as a dictionary."""
+        return {"duration": self.duration, "type": self.type}
 
 
 ComputerUseAction = (
