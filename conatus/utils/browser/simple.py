@@ -125,6 +125,32 @@ class SimpleBrowser:
             self.step.artifacts.screenshot_b64,
         )
 
+    @property
+    def display_width(self) -> int | None:
+        """The display width of the browser.
+
+        Returns:
+            The display width of the browser, or `None` if the viewport size
+            is not set.
+        """
+        viewport_size = self.page.pw_page.viewport_size
+        if viewport_size is None:
+            return None
+        return viewport_size["width"]
+
+    @property
+    def display_height(self) -> int | None:
+        """The display height of the browser.
+
+        Returns:
+            The display height of the browser, or `None` if the viewport size
+            is not set.
+        """
+        viewport_size = self.page.pw_page.viewport_size
+        if viewport_size is None:
+            return None
+        return viewport_size["height"]
+
     # TODO(lemeb): Add more properties to retrieve current step and step
     # artifacts. And then modify the docstrings that aren't up-to-date (like
     # browser.post_processing.draw)
