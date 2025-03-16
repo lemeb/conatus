@@ -265,6 +265,12 @@ class CUAction:
       properties.
     """
 
+    environment: ComputerUseEnvironment
+    """The environment in which the action is executed."""
+
+    environment_variable: RuntimeVariable
+    """The variable to execute the action on."""
+
     @property
     def arguments_as_str(self) -> str:
         """The arguments of the action as a string."""
