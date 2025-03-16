@@ -5,17 +5,23 @@ from conatus.utils.browser import SimpleBrowser
 
 
 @action
-def browser_start(*, headless: bool = True) -> SimpleBrowser:
+def browser_start(
+    *, headless: bool = True, url: str | None = None
+) -> SimpleBrowser:
     """Start a browser.
 
     Args:
         headless: Whether to run the browser in headless mode. Defaults to
             `True`.
+        url: The URL to go to.
 
     Returns:
         (SimpleBrowser): The browser.
     """
-    return SimpleBrowser(headless=headless)
+    browser = SimpleBrowser(headless=headless)
+    if url:
+        browser = browser.goto(url)
+    return browser
 
 
 @action
