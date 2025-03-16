@@ -67,6 +67,7 @@ from conatus.models.inputs_outputs.tool_calls import (
 )
 from conatus.models.inputs_outputs.usage import CompletionUsage
 from conatus.runtime.variable import RuntimeVariable
+from conatus.utils.logger import logger
 
 if TYPE_CHECKING:
     from openai.types.responses.response_input_message_content_list_param import (  # noqa: E501
@@ -421,6 +422,12 @@ class OpenAIResponseConverters:
             type="message",
         )
 
+    class AccidentalComputerCallError(Exception):
+        """Raised when OpenAI sends a computer call in `ResponseOutputMessage`.
+
+        This is a bug in OpenAI's API, and they will fix it at some point.
+        """
+
     @staticmethod
     def oai_output_msg_to_assistant_ai_msg_parts(
         oai_output_msg: rt.ResponseOutputMessage,
@@ -434,6 +441,13 @@ class OpenAIResponseConverters:
             The IncompleteAssistantAIMessageContentPart.
         """
         content_parts: list[IncompleteAssistantAIMessageContentPart] = []
+        # NOTE: OpenAI is being nasty here and returning objects they shouldn't
+        # be!
+        if (
+            oai_output_msg.content is None  # pyright: ignore[reportUnnecessaryComparison]
+            and oai_output_msg.type == "computer_call"
+        ):
+            raise OpenAIResponseConverters.AccidentalComputerCallError  # pyright: ignore[reportUnreachable]
         for content_part in oai_output_msg.content:
             match content_part:
                 case rt.ResponseOutputText():
@@ -547,7 +561,7 @@ class OpenAIResponseConverters:
                 return CUWait(**kwargs)
 
     @staticmethod
-    def openai_response_output_item_to_assistant_ai_msg_parts(
+    def openai_response_output_item_to_assistant_ai_msg_parts(  # noqa: PLR0911
         oai_output_item: rt.ResponseOutputItem,
         cu_config: ComputerUseConfig | None = None,
     ) -> Sequence[
@@ -573,9 +587,19 @@ class OpenAIResponseConverters:
         self_ = OpenAIResponseConverters
         match oai_output_item:
             case rt.ResponseOutputMessage():
-                return self_.oai_output_msg_to_assistant_ai_msg_parts(
-                    oai_output_item
-                )
+                try:
+                    return self_.oai_output_msg_to_assistant_ai_msg_parts(
+                        oai_output_item
+                    )
+                except OpenAIResponseConverters.AccidentalComputerCallError:
+                    logger.warning(
+                        "OpenAI returned a computer call in a "
+                        "`ResponseOutputMessage` object. This means that the "
+                        "model is returning an empty `ResponseOutputMessage` "
+                        "object, which is a bug in OpenAI's API. We're "
+                        "ignoring it."
+                    )
+                    return []
             case rt.ResponseFileSearchToolCall():
                 pass
             case rt.ResponseFunctionToolCall():
