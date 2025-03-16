@@ -6,10 +6,12 @@ from copy import deepcopy
 import pytest
 
 from conatus.models.inputs_outputs.content_parts import (
+    IncompleteAssistantAIMessageContentToolCallPart,
     UserAIMessageContentPart,
     UserAIMessageContentTextPart,
 )
 from conatus.models.inputs_outputs.messages import (
+    IncompleteAssistantAIMessage,
     UserAIMessage,
 )
 from conatus.models.inputs_outputs.tool_calls import (
@@ -17,6 +19,7 @@ from conatus.models.inputs_outputs.tool_calls import (
     CUDrag,
     CUKeypress,
     CUKeypressHold,
+    IncompleteAIToolCall,
 )
 from conatus.models.open_ai.cc_conversion import (
     OpenAIChatCompletionConverters as OAICCConverters,
@@ -161,4 +164,202 @@ def test_hash_ai_response() -> None:
     )
     assert hash(response) == hash(
         mock_response_with_tool_calls_after_processing
+    )
+
+
+def test_incomplete_tool_part_addition_obvious_continuation() -> None:
+    """Test the addition of incomplete tool parts.
+
+    This one is when the right-hand side has no uid or call id, so it
+    should be a continuation of the left-hand side.
+    """
+    lhs = IncompleteAssistantAIMessage(
+        content=[
+            IncompleteAssistantAIMessageContentToolCallPart(
+                tool_call=IncompleteAIToolCall(
+                    returned_arguments='{"a": 1, "b": 2, '
+                ),
+                uid="123",
+            )
+        ]
+    )
+    rhs = IncompleteAssistantAIMessage(
+        content=[
+            IncompleteAssistantAIMessageContentToolCallPart(
+                tool_call=IncompleteAIToolCall(
+                    returned_arguments='"c": 3, "d": 4}'
+                ),
+            )
+        ]
+    )
+    assert lhs + rhs == IncompleteAssistantAIMessage(
+        content=[
+            IncompleteAssistantAIMessageContentToolCallPart(
+                tool_call=IncompleteAIToolCall(
+                    returned_arguments='{"a": 1, "b": 2, "c": 3, "d": 4}'
+                ),
+                uid="123",
+            )
+        ]
+    )
+
+
+def test_incomplete_tool_part_addition_obvious_different_messages() -> None:
+    """Test the addition of incomplete tool parts.
+
+    This one is when the left-hand side has no uid or call id, and the
+    right-hand side has a uid, so it should be a new tool call.
+    """
+    lhs = IncompleteAssistantAIMessage(
+        content=[
+            IncompleteAssistantAIMessageContentToolCallPart(
+                tool_call=IncompleteAIToolCall(
+                    returned_arguments='{"a": 1, "b": 2, '
+                ),
+            )
+        ]
+    )
+    rhs = IncompleteAssistantAIMessage(
+        content=[
+            IncompleteAssistantAIMessageContentToolCallPart(
+                tool_call=IncompleteAIToolCall(
+                    call_id="010101", returned_arguments='"c": 3, "d": 4}'
+                ),
+                uid="456",
+            )
+        ]
+    )
+    assert lhs + rhs == IncompleteAssistantAIMessage(
+        content=[
+            IncompleteAssistantAIMessageContentToolCallPart(
+                tool_call=IncompleteAIToolCall(
+                    returned_arguments='{"a": 1, "b": 2, '
+                ),
+            ),
+            IncompleteAssistantAIMessageContentToolCallPart(
+                tool_call=IncompleteAIToolCall(
+                    call_id="010101", returned_arguments='"c": 3, "d": 4}'
+                ),
+                uid="456",
+            ),
+        ]
+    )
+
+
+def test_incomplete_tool_part_addition_two_different_notnone_callids() -> None:
+    """Test the addition of incomplete tool parts.
+
+    This one is when the right-hand side has a different call id than the
+    left-hand side, so it should be a new tool call.
+    """
+    lhs = IncompleteAssistantAIMessage(
+        content=[
+            IncompleteAssistantAIMessageContentToolCallPart(
+                tool_call=IncompleteAIToolCall(
+                    call_id="123", returned_arguments='{"a": 1, "b": 2, '
+                ),
+            )
+        ]
+    )
+    rhs = IncompleteAssistantAIMessage(
+        content=[
+            IncompleteAssistantAIMessageContentToolCallPart(
+                tool_call=IncompleteAIToolCall(
+                    call_id="456", returned_arguments='"c": 3, "d": 4}'
+                ),
+            )
+        ]
+    )
+    assert lhs + rhs == IncompleteAssistantAIMessage(
+        content=[
+            IncompleteAssistantAIMessageContentToolCallPart(
+                tool_call=IncompleteAIToolCall(
+                    call_id="123", returned_arguments='{"a": 1, "b": 2, '
+                ),
+            ),
+            IncompleteAssistantAIMessageContentToolCallPart(
+                tool_call=IncompleteAIToolCall(
+                    call_id="456", returned_arguments='"c": 3, "d": 4}'
+                ),
+            ),
+        ]
+    )
+
+
+def test_incomplete_tool_part_addition_lhs_has_callid_rhs_has_uid() -> None:
+    """Test the addition of incomplete tool parts.
+
+    This one is when the left-hand side has a call id and the right-hand side
+    has a uid, so it should be a new tool call.
+    """
+    lhs = IncompleteAssistantAIMessage(
+        content=[
+            IncompleteAssistantAIMessageContentToolCallPart(
+                tool_call=IncompleteAIToolCall(
+                    call_id="123", returned_arguments='{"a": 1, "b": 2, '
+                ),
+            )
+        ]
+    )
+    rhs = IncompleteAssistantAIMessage(
+        content=[
+            IncompleteAssistantAIMessageContentToolCallPart(
+                tool_call=IncompleteAIToolCall(
+                    returned_arguments='"c": 3, "d": 4}'
+                ),
+                uid="456",
+            ),
+        ]
+    )
+    assert lhs + rhs == IncompleteAssistantAIMessage(
+        content=[
+            IncompleteAssistantAIMessageContentToolCallPart(
+                tool_call=IncompleteAIToolCall(
+                    call_id="123", returned_arguments='{"a": 1, "b": 2, '
+                ),
+            ),
+            IncompleteAssistantAIMessageContentToolCallPart(
+                tool_call=IncompleteAIToolCall(
+                    returned_arguments='"c": 3, "d": 4}'
+                ),
+                uid="456",
+            ),
+        ]
+    )
+
+
+def test_incomplete_tool_part_addition_lhs_has_uid_rhs_has_callid() -> None:
+    """Test the addition of incomplete tool parts.
+
+    This one should be a continuation of the left-hand side.
+    """
+    lhs = IncompleteAssistantAIMessage(
+        content=[
+            IncompleteAssistantAIMessageContentToolCallPart(
+                tool_call=IncompleteAIToolCall(
+                    returned_arguments='{"a": 1, "b": 2, '
+                ),
+                uid="123",
+            )
+        ]
+    )
+    rhs = IncompleteAssistantAIMessage(
+        content=[
+            IncompleteAssistantAIMessageContentToolCallPart(
+                tool_call=IncompleteAIToolCall(
+                    call_id="456", returned_arguments='"c": 3, "d": 4}'
+                ),
+            )
+        ]
+    )
+    assert lhs + rhs == IncompleteAssistantAIMessage(
+        content=[
+            IncompleteAssistantAIMessageContentToolCallPart(
+                tool_call=IncompleteAIToolCall(
+                    call_id="456",
+                    returned_arguments='{"a": 1, "b": 2, "c": 3, "d": 4}',
+                ),
+                uid="123",
+            )
+        ]
     )
