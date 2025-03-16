@@ -137,7 +137,6 @@ from conatus.tasks.config import (
 )
 from conatus.tasks.definition import TaskDefinition
 from conatus.tasks.run import CompleteRunData, RunData
-from conatus.utils.browser.simple import SimpleBrowser
 from conatus.utils.errors import (
     EmptyActionListError,
     WrongArgsToAgentRunError,
@@ -845,9 +844,8 @@ class DefaultAgent(BBaseAgent):
         i = 0
         max_turns = self.config.max_turns
         while (not runtime.is_terminated) and (i < max_turns):
-            if any(
-                v.type_hint == SimpleBrowser for v in runtime.variables.values()
-            ):
+            cu_var, _ = runtime.filter_computer_use_environment_vars()
+            if cu_var:
                 use_computer_use_mode = True
             else:
                 use_computer_use_mode = False
