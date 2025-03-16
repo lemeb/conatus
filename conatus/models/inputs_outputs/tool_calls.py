@@ -8,6 +8,8 @@ from dataclasses import asdict, dataclass
 from typing import (
     TYPE_CHECKING,
     Literal,
+    NotRequired,
+    TypedDict,
     cast,
 )
 
@@ -25,7 +27,39 @@ else:  # pragma: no cover
 
 if TYPE_CHECKING:
     from conatus._types import ParamType
+    from conatus.runtime.variable import RuntimeVariable
     from conatus.utils.common_types import JSONType
+
+ComputerUseEnvironment = Literal["browser"]
+"""Possible environments for the computer use mode.
+
+For now, we only support the browser environment."""
+
+DEFAULT_COMPUTER_USE_ENVIRONMENT: ComputerUseEnvironment = "browser"
+"""The default environment for the computer use mode."""
+
+
+class ComputerUseConfig(TypedDict):
+    """The configuration for the computer use mode."""
+
+    display_width: int
+    """The width of the display in pixels."""
+
+    display_height: int
+    """The height of the display in pixels."""
+
+    environment: ComputerUseEnvironment
+    """The environment to be used for the computer use mode."""
+
+    display_number: NotRequired[int]
+    """The number of the display to use. Only used by Anthropic on X11."""
+
+    environment_variable: RuntimeVariable
+    """The name of the variable to execute the action on."""
+
+    variables_to_hide: list[RuntimeVariable]
+    """The variables to hide from the AI, in case we want to expose only one
+    computer use environment at a time."""
 
 
 @dataclass
