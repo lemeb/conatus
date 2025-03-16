@@ -147,7 +147,10 @@ class OpenAIResponseConverters:
     @staticmethod
     def tool_response_message_to_openai_message(
         message: ToolResponseAIMessage,
-    ) -> list[rt.response_input_param.FunctionCallOutput]:
+    ) -> list[
+        rt.response_input_param.FunctionCallOutput
+        | rt.response_input_param.ComputerCallOutput
+    ]:
         """Convert a ToolResponseAIMessage to an OpenAI message.
 
         Args:
@@ -161,6 +164,16 @@ class OpenAIResponseConverters:
                 call_id=message.tool_call_id or "",
                 output=message.content,
                 type="function_call_output",
+                status="completed",
+            )
+            if not message.for_computer_use
+            else rt.response_input_param.ComputerCallOutput(
+                call_id=message.tool_call_id or "",
+                output=rt.response_input_param.ComputerCallOutputOutput(
+                    type="computer_screenshot",
+                    image_url=f"data:image/jpeg;base64,{message.content}",
+                ),
+                type="computer_call_output",
                 status="completed",
             )
         ]
