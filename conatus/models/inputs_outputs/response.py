@@ -9,7 +9,6 @@ from dataclasses import dataclass, field
 from typing import (
     TYPE_CHECKING,
     Literal,
-    cast,
 )
 
 from conatus.models.inputs_outputs.common import Incomplete
@@ -27,6 +26,7 @@ from conatus.models.inputs_outputs.messages import (
 from conatus.models.inputs_outputs.prompt import AIPrompt
 from conatus.models.inputs_outputs.tool_calls import (
     AIToolCall,
+    ComputerUseAction,
 )
 from conatus.utils.common_processing import extract_code_blocks
 
@@ -43,7 +43,6 @@ else:  # pragma: no cover
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
-    from conatus._types import ParamType
     from conatus.models.inputs_outputs.usage import CompletionUsage
     from conatus.utils.common_types import JSONType
 
@@ -116,7 +115,7 @@ class AIResponse:
         self,
         *,
         only_local_execution: bool = False,
-    ) -> list[tuple[str, dict[str, JSONType]]]:
+    ) -> list[AIToolCall | ComputerUseAction]:
         """Get all the tool calls from the assistant message.
 
         Args:
@@ -132,18 +131,12 @@ class AIResponse:
             else self.message_received.tool_call_content_parts_local_execution
         )
         return [
-            (
-                tool_call_content_part.tool_call.name,
-                cast(
-                    "dict[str, JSONType]",
-                    tool_call_content_part.tool_call.arguments_as_dict,
-                ),
-            )
+            tool_call_content_part.tool_call
             for tool_call_content_part in tool_call_content_parts
         ]
 
     @property
-    def tool_calls(self) -> list[tuple[str, dict[str, JSONType]]]:
+    def tool_calls(self) -> list[AIToolCall | ComputerUseAction]:
         """Get all the tool calls from the assistant message.
 
         This is different from the `tool_call_content_parts` property,
@@ -159,7 +152,7 @@ class AIResponse:
     @property
     def tool_call_content_parts_local_execution(
         self,
-    ) -> list[tuple[str, dict[str, JSONType]]]:
+    ) -> list[AIToolCall | ComputerUseAction]:
         """Get all the tool calls requiring local execution.
 
         This is different from the `tool_call_content_parts` property, which
@@ -306,9 +299,7 @@ class MockAIResponse(AIResponse):
                 AssistantAIMessageContentToolCallPart(
                     tool_call=AIToolCall(
                         name=tool_call[0],
-                        returned_arguments=cast(
-                            "dict[str, ParamType]", tool_call[1]
-                        ),
+                        returned_arguments=tool_call[1],
                         call_id="0",
                         type="function",
                     ),

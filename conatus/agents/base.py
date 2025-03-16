@@ -870,7 +870,10 @@ class DefaultAgent(BBaseAgent):
             if execution_ai_response.tool_calls:
                 logger.info(
                     "Tool calls: %s",
-                    execution_ai_response.tool_calls,
+                    ", ".join(
+                        f"{tool_call.name}: {tool_call.arguments_as_str}"
+                        for tool_call in execution_ai_response.tool_calls
+                    ),
                 )
             _ = runtime.run(
                 execution_ai_response.code_snippets,

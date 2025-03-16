@@ -810,32 +810,53 @@ def test_all_text_property() -> None:
 
 def test_tool_calls_property() -> None:
     assert mock_response_with_tool_calls.tool_calls == [
-        (
-            "html_find_all",
-            {
-                "attrs_pairs": None,
-                "class_": None,
-                "href": None,
-                "html": "<<var:test_var0>>",
-                "id": None,
-                "tag": None,
-                "treat_as_regex": None,
-            },
+        AIToolCall(
+            call_id="call_6TZcb",
+            name="html_find_all",
+            returned_arguments=(
+                '{"html": "<<var:test_var0>>", "class_": null, '
+                '"href": null, "id": null, "tag": null, '
+                '"attrs_pairs": null, "treat_as_regex": null}'
+            ),
+            type="function",
         ),
-        (
-            "get_attributes_from_list",
-            {"attr": "href", "elements": "<<var:test_var0>>"},
+        AIToolCall(
+            call_id="call_qigY",
+            name="get_attributes_from_list",
+            returned_arguments=(
+                '{"elements": "<<var:test_var0>>", "attr": "href"}'
+            ),
+            type="function",
         ),
-        (
-            "html_view_slice",
-            {"elements": "<<var:test_var0>>", "end": 10, "start": 0},
+        AIToolCall(
+            call_id="call_ZsJ",
+            name="html_view_slice",
+            returned_arguments=(
+                '{"elements": "<<var:test_var0>>", "start": 0, "end": 10}'
+            ),
+            type="function",
         ),
-        ("html_full_view", {"elements": "<<var:test_var0>>", "nth_element": 0}),
-        (
-            "terminate",
-            {"output_str_0": "Test termination with sample output."},
+        AIToolCall(
+            call_id="call_Tdy32",
+            name="html_full_view",
+            returned_arguments=(
+                '{"elements": "<<var:test_var0>>", "nth_element": 0}'
+            ),
+            type="function",
+        ),
+        AIToolCall(
+            call_id="call_sHSt8",
+            name="terminate",
+            returned_arguments=(
+                '{"output_str_0": "Test termination with sample ' 'output."}'
+            ),
+            type="function",
         ),
     ]
+    assert (
+        mock_response_with_tool_calls.tool_calls
+        == mock_response_with_tool_calls.tool_call_content_parts_local_execution
+    )
 
 
 def test_models_names() -> None:

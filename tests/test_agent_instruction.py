@@ -11,6 +11,7 @@ import pytest
 from conatus.actions.decorators import action
 from conatus.agents import Agent
 from conatus.agents.default import StrictlyTypedAgent
+from conatus.models.inputs_outputs.tool_calls import AIToolCall
 from conatus.runtime.instruction import (
     RuntimeJSONInstruction,
     RuntimePythonInstruction,
@@ -746,13 +747,15 @@ def test_runtime_run() -> None:
     success = runtime.run(
         code_snippets=["new_var = str(10)"],
         tool_calls=[
-            (
-                "echo",
-                {"text": "<<var:new_var>>"},
+            AIToolCall(
+                call_id="blah",
+                name="echo",
+                returned_arguments={"text": "<<var:new_var>>"},
             ),
-            (
-                "assert_false",
-                {},
+            AIToolCall(
+                call_id="blep",
+                name="assert_false",
+                returned_arguments={},
             ),
         ],
     )
@@ -801,9 +804,10 @@ def test_runtime_run_with_good_instructions() -> None:
     success = runtime.run(
         code_snippets=["new_var = str(10)"],
         tool_calls=[
-            (
-                "echo",
-                {"text": "<<var:new_var>>"},
+            AIToolCall(
+                call_id="blah",
+                name="echo",
+                returned_arguments={"text": "<<var:new_var>>"},
             ),
         ],
     )

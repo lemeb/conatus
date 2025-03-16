@@ -20,6 +20,10 @@ from pydantic import (
 from pydantic._internal._model_construction import ModelMetaclass
 
 from conatus._types import ParamType, TypeOfType
+from conatus.models.inputs_outputs.tool_calls import (
+    AIToolCall,
+    ComputerUseAction,
+)
 from conatus.runtime.instruction import (
     RuntimeJSONInstruction,
     RuntimePythonInstruction,
@@ -893,7 +897,7 @@ class Runtime:
     def run(
         self,
         code_snippets: Collection[str] = (),
-        tool_calls: Collection[tuple[str, dict[str, JSONType]]] = (),
+        tool_calls: Collection[AIToolCall | ComputerUseAction] = (),
         *,
         increment_step_count: bool = True,
     ) -> bool:
@@ -968,10 +972,12 @@ class Runtime:
             if not success:
                 return False
             self.update_action_availability_and_compatibility_matrix()
-        for action_name, arguments in tool_calls:
-            success = self.run_json_instruction(
-                action_name=action_name,
-                arguments=arguments,
+        for tool_call in tool_calls:
+            success = (
+                self.run_json_instruction(
+                    action_name=tool_call.name,
+                    arguments=tool_call.arguments_as_dict,
+                )
             )
             if not success:
                 return False

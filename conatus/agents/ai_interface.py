@@ -16,6 +16,10 @@ from conatus.agents.task import AgentTask
 from conatus.models.base import BaseAIModel
 from conatus.models.inputs_outputs.prompt import AIPrompt
 from conatus.models.inputs_outputs.response import AIResponse
+from conatus.models.inputs_outputs.tool_calls import (
+    AIToolCall,
+    ComputerUseAction,
+)
 from conatus.models.retrieval import get_model_from_name
 from conatus.runtime.state import RuntimeState
 from conatus.utils.common_types import (
@@ -154,7 +158,7 @@ class AIInterface:
     @staticmethod
     def retrieve_tool_calls(
         response: AIResponse,
-    ) -> ToolCalls:
+    ) -> list[AIToolCall | ComputerUseAction]:
         """Retrieve the tool calls from the response.
 
         Args:
