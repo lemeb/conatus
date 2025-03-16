@@ -6,11 +6,14 @@ import pytest
 from dotenv import load_dotenv
 
 from conatus.actions.preloaded.browsing import (
+    BrowserDoNothing,
     browser_close,
     browser_get_page_title,
     browser_goto,
     browser_start,
 )
+from conatus.models.inputs_outputs.tool_calls import AIToolCall
+from conatus.runtime.runtime import Runtime
 from conatus.utils.browser.config import BrowserConfig
 from conatus.utils.browser.context import BrowserContext
 from conatus.utils.browser.full import (
@@ -39,6 +42,102 @@ _ = load_dotenv()
 test_url = "https://example.com/"
 test_url_title = "Example Domain"
 test_url_with_inputs = "https://inputtypes.com/"
+
+
+########################
+# ACTIONS TESTS
+########################
+
+
+@pytest.fixture
+def browser_from_action() -> SimpleBrowser:
+    return browser_start(headless=True)
+
+
+@pytest.fixture
+def runtime_with_browser(browser_from_action: SimpleBrowser) -> Runtime:
+    return Runtime(
+        starting_variables={"browser": browser_from_action},
+        actions=[BrowserDoNothing(direct_execute=False), browser_goto],
+    )
+
+
+def test_browser_no_action(
+    runtime_with_browser: Runtime,
+) -> None:
+    instruction0 = AIToolCall(
+        name="browser_do_nothing",
+        returned_arguments={"browser": "<<var:browser>>"},
+    )
+    assert (
+        len(runtime_with_browser.variables["browser"].value_repr_history) == 1
+    )
+    success = runtime_with_browser.run(
+        code_snippets=[],
+        tool_calls=[instruction0],
+    )
+    assert success
+    assert len(
+        runtime_with_browser.variables["browser"].value_repr_history
+    ) == (1 + 1)
+
+    # Assert that the screenshots are the same (because it's about:blank)
+    assert (
+        runtime_with_browser.variables["browser"].value_repr_history[0][1][1]
+        == runtime_with_browser.variables["browser"].value_repr_history[1][1][1]
+    )
+    instruction1 = AIToolCall(
+        name="browser_goto",
+        returned_arguments={
+            "browser": "<<var:browser>>",
+            "url": test_url,
+            "return": "browser",
+        },
+    )
+    success = runtime_with_browser.run(
+        code_snippets=[],
+        tool_calls=[instruction1],
+    )
+
+    # And now that we go on the web, the screenshot should be different
+    assert success
+    assert (
+        runtime_with_browser.variables["browser"].value_repr_history[1][1][1]
+        != runtime_with_browser.variables["browser"].value_repr_history[2][1][1]
+    )
+
+
+def test_browser_from_action(browser_from_action: SimpleBrowser) -> None:
+    assert isinstance(browser_from_action, SimpleBrowser)
+
+
+def test_browser_from_action_goto(browser_from_action: SimpleBrowser) -> None:
+    _ = browser_goto(browser_from_action, test_url)
+
+
+def test_browser_from_action_close(browser_from_action: SimpleBrowser) -> None:
+    _ = browser_close(browser_from_action)
+
+
+def test_browser_get_page_title(browser_from_action: SimpleBrowser) -> None:
+    browser = browser_goto(browser_from_action, test_url)
+    assert browser_get_page_title(browser) == test_url_title
+
+
+def test_browser_llm_image_representation(
+    browser_from_action: SimpleBrowser,
+) -> None:
+    browser = browser_goto(browser_from_action, test_url)
+    llm_txt_repr, llm_img_repr = browser.llm_image_repr()
+    assert llm_txt_repr == (
+        f"SimpleBrowser(url={test_url}, title='{test_url_title}')"
+    )
+    assert isinstance(llm_img_repr, str)
+
+
+########################
+# END OF ACTIONS TESTS
+########################
 
 
 @pytest.fixture
@@ -335,37 +434,3 @@ def test_playwright_instance_is_shared() -> None:
     pw1 = run_async(get_or_create_playwright_instance())
     pw2 = run_async(get_or_create_playwright_instance())
     assert pw1 is pw2
-
-
-########################
-# ACTIONS TESTS
-########################
-
-
-@pytest.fixture
-def browser_from_action() -> SimpleBrowser:
-    return browser_start(headless=True)
-
-
-def test_browser_from_action(browser_from_action: SimpleBrowser) -> None:
-    assert isinstance(browser_from_action, SimpleBrowser)
-
-
-def test_browser_from_action_goto(browser_from_action: SimpleBrowser) -> None:
-    _ = browser_goto(browser_from_action, test_url)
-
-
-def test_browser_from_action_close(browser_from_action: SimpleBrowser) -> None:
-    _ = browser_close(browser_from_action)
-
-
-def test_browser_get_page_title(browser_from_action: SimpleBrowser) -> None:
-    assert browser_get_page_title(browser_from_action) == test_url_title
-
-
-def test_browser_llm_image_representation(
-    browser_from_action: SimpleBrowser,
-) -> None:
-    llm_txt_repr, llm_img_repr = browser_from_action.llm_image_repr()
-    assert llm_txt_repr == f"url={test_url}, title={test_url_title}"
-    assert isinstance(llm_img_repr, str)
