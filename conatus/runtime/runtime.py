@@ -23,6 +23,24 @@ from conatus._types import ParamType, TypeOfType
 from conatus.models.inputs_outputs.tool_calls import (
     AIToolCall,
     ComputerUseAction,
+    ComputerUseConfig,
+    CUBackClick,
+    CUDrag,
+    CUForwardClick,
+    CUKeypress,
+    CUKeypressHold,
+    CULeftMouseClick,
+    CULeftMouseDoubleClick,
+    CULeftMouseDown,
+    CULeftMouseTripleClick,
+    CULeftMouseUp,
+    CUMiddleClick,
+    CUMove,
+    CURightClick,
+    CUScreenshot,
+    CUScroll,
+    CUType,
+    CUWait,
 )
 from conatus.runtime.instruction import (
     RuntimeJSONInstruction,
@@ -31,6 +49,7 @@ from conatus.runtime.instruction import (
 from conatus.runtime.state import RuntimeState
 from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
+from conatus.utils.browser import SimpleBrowser
 from conatus.utils.common_types import (
     JSONType,
     cfg_all_types,
@@ -42,7 +61,6 @@ if TYPE_CHECKING:
     from pydantic.fields import FieldInfo
 
     from conatus.actions.action import Action
-
 
 # NOTE: Maybe worth splitting into a general runtime for the agent and a
 # sub-runtime that actions get access to?
@@ -782,6 +800,230 @@ class Runtime:
         json_instruction.returns = instruction_results
         return json_instruction.execution_successful
 
+    def run_computer_use_instruction_click(
+        self,
+        tool_call: CULeftMouseClick
+        | CURightClick
+        | CUMiddleClick
+        | CUBackClick
+        | CUForwardClick
+        | CULeftMouseDoubleClick
+        | CULeftMouseTripleClick
+        | CULeftMouseDown
+        | CULeftMouseUp,
+    ) -> bool:
+        """Process one computer use instruction coming from the LLM.
+
+        Similar to [`run_computer_use_instruction`
+        ][conatus.runtime.runtime.Runtime.run_computer_use_instruction],
+        but for click actions.
+
+        Args:
+            tool_call: The computer use instruction.
+
+        Returns:
+            Whether the computer use executed successfully.
+        """
+        env_var: RuntimeVariable = tool_call.environment_variable
+        x, y = self._get_current_mouse_position(tool_call)
+        kwargs: dict[str, JSONType] = {
+            "browser": f"<<var:{env_var.name}>>",
+            "x": x,
+            "y": y,
+            "return": env_var.name,
+        }
+        # Unless proven otherwise, we assume that we will use 'browser_click'.
+        action_name = "browser_click"
+        match tool_call:
+            case CULeftMouseClick():
+                kwargs["button"] = "left"
+            case CURightClick():
+                kwargs["button"] = "right"
+            case CUMiddleClick():
+                kwargs["button"] = "middle"
+            case CUBackClick():
+                kwargs["button"] = "back"
+            case CUForwardClick():
+                kwargs["button"] = "forward"
+            case CULeftMouseDoubleClick():
+                kwargs["button"] = "left"
+                kwargs["click_count"] = 2
+            case CULeftMouseTripleClick():
+                kwargs["button"] = "left"
+                kwargs["click_count"] = 3
+            case CULeftMouseDown():
+                action_name = "browser_mousedown"
+            case CULeftMouseUp():
+                action_name = "browser_mouseup"
+        return self.run_json_instruction(
+            action_name=action_name,
+            arguments=kwargs,
+        )
+
+    def run_scroll_instruction(self, tool_call: CUScroll) -> bool:
+        """Process one scroll instruction coming from the LLM.
+
+        Similar to [`run_computer_use_instruction`
+        ][conatus.runtime.runtime.Runtime.run_computer_use_instruction],
+        but for scroll actions.
+
+        Args:
+            tool_call: The scroll instruction.
+
+        Returns:
+            Whether the scroll executed successfully.
+        """
+        env_var: RuntimeVariable = tool_call.environment_variable
+        b = cast("SimpleBrowser", env_var.value)
+        current_x, current_y = b.current_mouse_position()
+        start_x, start_y = tool_call.start_xy or (current_x, current_y)
+        # If we have a distance, we use it.
+        if tool_call.distance_xy is not None:
+            delta_x, delta_y = tool_call.distance_xy
+            return self.run_json_instruction(
+                action_name="browser_scroll_precise",
+                arguments={
+                    "browser": f"<<var:{env_var.name}>>",
+                    "delta_x": delta_x,
+                    "delta_y": delta_y,
+                    "start_x": start_x,
+                    "start_y": start_y,
+                    "wait_for_load": True,
+                    "return": env_var.name,
+                },
+            )
+        # Otherwise, we use the scroll action.
+        direction = tool_call.direction
+        magnitude = tool_call.magnitude
+        return self.run_json_instruction(
+            action_name="browser_scroll",
+            arguments={
+                "browser": f"<<var:{env_var.name}>>",
+                "direction": direction,
+                "magnitude_relative": magnitude,
+                "wait_for_load": True,
+                "return": env_var.name,
+            },
+        )
+
+    @staticmethod
+    def _get_current_mouse_position(
+        tool_call: CULeftMouseClick
+        | CURightClick
+        | CUMiddleClick
+        | CUBackClick
+        | CUForwardClick
+        | CULeftMouseDoubleClick
+        | CULeftMouseTripleClick
+        | CULeftMouseDown
+        | CULeftMouseUp
+        | CUMove,
+    ) -> tuple[float, float]:
+        """Get the current mouse position.
+
+        We use the environment variable (the browser) to get the current
+        mouse position.
+
+        Args:
+            tool_call: The tool call.
+
+        Returns:
+            The current mouse position.
+        """
+        env_var: RuntimeVariable = tool_call.environment_variable
+        b = cast("SimpleBrowser", env_var.value)
+        current_x, current_y = b.current_mouse_position()
+        x, y = tool_call.xy or (current_x, current_y)
+        return x, y
+
+    def run_computer_use_instruction(  # noqa: PLR0911
+        self, tool_call: ComputerUseAction
+    ) -> bool:
+        """Process one computer use instruction coming from the LLM.
+
+        This function processes one computer use instruction coming from the
+        LLM, executes the computer use, updates the state, and returns the names
+        of the variables that are the results of the computer use.
+
+        Args:
+            tool_call: The computer use instruction.
+
+        Returns:
+            Whether the computer use executed successfully.
+        """
+        _ = self, tool_call
+        env_var: RuntimeVariable = tool_call.environment_variable
+        match tool_call:
+            case CUScreenshot() | CUWait():
+                return self.run_json_instruction(
+                    action_name="browser_do_nothing",
+                    arguments={
+                        "browser": f"<<var:{env_var.name}>>",
+                        "seconds": tool_call.duration
+                        if isinstance(tool_call, CUWait)
+                        else None,
+                    },
+                )
+            case (
+                CULeftMouseClick()
+                | CURightClick()
+                | CUMiddleClick()
+                | CUBackClick()
+                | CUForwardClick()
+                | CULeftMouseDoubleClick()
+                | CULeftMouseTripleClick()
+                | CULeftMouseDown()
+                | CULeftMouseUp()
+            ):
+                return self.run_computer_use_instruction_click(tool_call)
+            case CUMove():
+                x, y = self._get_current_mouse_position(tool_call)
+                return self.run_json_instruction(
+                    action_name="browser_mouse_move",
+                    arguments={
+                        "browser": f"<<var:{env_var.name}>>",
+                        "x": x,
+                        "y": y,
+                        "wait_for_load": True,
+                        "return": env_var.name,
+                    },
+                )
+            case CUDrag():
+                return self.run_json_instruction(
+                    action_name="browser_drag",
+                    arguments={
+                        "browser": f"<<var:{env_var.name}>>",
+                        "path": tool_call.xy,  # type: ignore[dict-item] # pyright: ignore[reportArgumentType]
+                        "wait_for_load": True,
+                        "return": env_var.name,
+                    },
+                )
+            case CUScroll():
+                return self.run_scroll_instruction(tool_call)
+            case CUKeypress() | CUKeypressHold():
+                return self.run_json_instruction(
+                    action_name="browser_keypress",
+                    arguments={
+                        "browser": f"<<var:{env_var.name}>>",
+                        "keys": tool_call.keys,  # type: ignore[dict-item]  # pyright: ignore[reportArgumentType]
+                        "wait_for_load": True,
+                        "duration": tool_call.duration
+                        if isinstance(tool_call, CUKeypressHold)
+                        else 0,
+                        "return": env_var.name,
+                    },
+                )
+            case CUType():
+                return self.run_json_instruction(
+                    action_name="browser_type",
+                    arguments={
+                        "browser": f"<<var:{env_var.name}>>",
+                        "text": tool_call.text,
+                        "wait_for_load": True,
+                        "return": env_var.name,
+                    },
+                )
+
     def run_code_instruction(self, snippet: str) -> bool:
         r"""Process one code instruction coming from the LLM.
 
@@ -978,6 +1220,8 @@ class Runtime:
                     action_name=tool_call.name,
                     arguments=tool_call.arguments_as_dict,
                 )
+                if isinstance(tool_call, AIToolCall)
+                else self.run_computer_use_instruction(tool_call)
             )
             if not success:
                 return False
@@ -1083,3 +1327,56 @@ class Runtime:
     def is_terminated(self) -> bool:
         """Whether the run is terminated."""
         return self.state.termination_sentinel
+
+    def filter_computer_use_environment_vars(
+        self,
+    ) -> tuple[RuntimeVariable | None, list[RuntimeVariable]]:
+        """Filter the computer use environments.
+
+        Returns:
+            (RuntimeVariable | None): The variable to use for the computer
+                use environment.
+            (list[RuntimeVariable]): The variables that need to be hidden to
+                the AI.
+        """
+        # TODO(lemeb): Implement a standard interface for CU environments;
+        # right now we're only checking for SimpleBrowser.
+        # CTUS-71
+        var_to_use: RuntimeVariable | None = None
+        vars_to_hide: list[RuntimeVariable] = []
+        for var in reversed(list(self.variables.values())):
+            if isinstance(var.value, SimpleBrowser):
+                if var_to_use is not None:
+                    vars_to_hide.append(var)
+                else:
+                    var_to_use = var
+        return var_to_use, vars_to_hide
+
+    def make_computer_use_config(self) -> ComputerUseConfig | None:
+        """Make the computer use config for the AI interface.
+
+        Returns:
+            The computer use config for the AI interface.
+
+        Raises:
+            ValueError: If the browser display width and height are not set.
+        """
+        var_to_use, vars_to_hide = self.filter_computer_use_environment_vars()
+        if var_to_use is None:
+            return None
+        browser = cast("SimpleBrowser", var_to_use.value)
+        display_width = browser.display_width
+        display_height = browser.display_height
+        if display_width is None or display_height is None:
+            msg = (
+                "The browser display width and height are not set. "
+                "This is likely a bug in the browser."
+            )
+            raise ValueError(msg)
+        return ComputerUseConfig(
+            environment="browser",
+            display_width=display_width,
+            display_height=display_height,
+            environment_variable=var_to_use,
+            variables_to_hide=vars_to_hide,
+        )
