@@ -375,7 +375,9 @@ def task_with_dict_inputs() -> Task[list[str], [HTML, str]]:
 
 
 @pytest.fixture
-def task_with_predefined_singleton_inputs() -> Task[list[str], [HTML]]:
+def task_with_predefined_singleton_inputs(
+    html_document: HTML,
+) -> Task[list[str], [HTML]]:
     return Task(
         description="",
         outputs=list[str],
@@ -384,7 +386,9 @@ def task_with_predefined_singleton_inputs() -> Task[list[str], [HTML]]:
 
 
 @pytest.fixture
-def task_with_predefined_list_inputs() -> Task[list[str], [HTML, str]]:
+def task_with_predefined_list_inputs(
+    html_document: HTML,
+) -> Task[list[str], [HTML, str]]:
     return Task(
         description="",
         outputs=list[str],
@@ -393,7 +397,9 @@ def task_with_predefined_list_inputs() -> Task[list[str], [HTML, str]]:
 
 
 @pytest.fixture
-def task_with_predefined_dict_inputs() -> Task[list[str], [HTML, str]]:
+def task_with_predefined_dict_inputs(
+    html_document: HTML,
+) -> Task[list[str], [HTML, str]]:
     return Task(
         description="",
         outputs=list[str],
@@ -664,3 +670,68 @@ def test_default_task_can_be_init_with_mock_agent_and_called() -> None:
         ],
     )
     assert task() == "1"
+
+
+def test_predefined_list_inputs_fixture(
+    task_with_predefined_list_inputs: Task[list[str], [HTML, str]],
+    html_document: "HTML",
+) -> None:
+    """Test that predefined list inputs are set correctly."""
+    predefined = task_with_predefined_list_inputs.definition.predefined_inputs
+    assert predefined is not None
+    expected = OrderedDict(
+        [
+            (
+                "html_0",
+                RuntimeVariable(
+                    name="html_0", value=html_document, imported=True
+                ),
+            ),
+            (
+                "str_0",
+                RuntimeVariable(name="str_0", value="hello", imported=True),
+            ),
+        ]
+    )
+    assert predefined == expected
+
+
+def test_predefined_list_inputs_fail_with_extra_args(
+    task_with_predefined_list_inputs: Task[list[str], [HTML, str]],
+    html_document: HTML,
+) -> None:
+    """Test that passing extra inputs to a predefined list task fails."""
+    with pytest.raises(
+        WrongArgsToAgentRunError,
+        match=(
+            "The number of inputs you provided does not match the "
+            "expected number of inputs"
+        ),
+    ):
+        _ = task_with_predefined_list_inputs.extract_starting_variables(
+            html_document, "hello", 2020
+        )
+
+
+def test_predefined_dict_inputs_fixture(
+    task_with_predefined_dict_inputs: Task[list[str], [HTML, str]],
+    html_document: HTML,
+) -> None:
+    """Test that predefined dict inputs are set correctly."""
+    predefined = task_with_predefined_dict_inputs.definition.predefined_inputs
+    assert predefined is not None
+    expected = OrderedDict(
+        [
+            (
+                "html_doc",
+                RuntimeVariable(
+                    name="html_doc", value=html_document, imported=True
+                ),
+            ),
+            (
+                "str_doc",
+                RuntimeVariable(name="str_doc", value="hello", imported=True),
+            ),
+        ]
+    )
+    assert predefined == expected
