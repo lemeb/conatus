@@ -39,6 +39,7 @@ if TYPE_CHECKING:
     from pydantic._internal._model_construction import ModelMetaclass
 
     from conatus.actions.action import Action
+    from conatus.models.inputs_outputs.tool_calls import ComputerUseConfig
 
 
 @dataclass(frozen=True)
@@ -93,13 +94,18 @@ class AIPrompt:
     ][conatus.models.inputs_outputs.prompt.AIPrompt.maybe_developer_prompt]
     property, which concatenates all the developer (or system) messages and
     returns the result.
+
+    Attributes:
+        messages: The messages for the AI prompt.
+        tools: The tools for the AI prompt.
+        computer_use_config: The configuration for the computer use mode. <br/>
+            If this attribute is None, you should assume that the AI prompt
+            does not support the computer use mode.
     """
 
     messages: Iterable[AIMessage]
-    """The messages for the AI prompt."""
-
     tools: Iterable[AIToolSpecification] | None
-    """The tools for the AI prompt."""
+    computer_use_config: ComputerUseConfig | None
 
     @overload
     def __init__(
@@ -110,6 +116,7 @@ class AIPrompt:
         messages: Iterable[AIMessage],
         tools: Iterable[AIToolSpecification] | None = None,
         actions: None = None,
+        computer_use_config: ComputerUseConfig | None = None,
     ) -> None: ...
 
     @overload
@@ -121,6 +128,7 @@ class AIPrompt:
         messages: None = None,
         tools: Iterable[AIToolSpecification] | None = None,
         actions: None = None,
+        computer_use_config: ComputerUseConfig | None = None,
     ) -> None: ...
 
     @overload
@@ -132,6 +140,7 @@ class AIPrompt:
         messages: None = None,
         tools: None = None,
         actions: Iterable[Action] | None = None,
+        computer_use_config: ComputerUseConfig | None = None,
     ) -> None: ...
 
     @overload
@@ -145,6 +154,7 @@ class AIPrompt:
         messages: Iterable[AIMessage] | None = None,
         tools: Iterable[AIToolSpecification] | None = None,
         actions: Iterable[Action] | None = None,
+        computer_use_config: ComputerUseConfig | None = None,
     ) -> None:
         """Initialize the AI prompt.
 
@@ -226,6 +236,7 @@ class AIPrompt:
             messages: The messages.
             tools: The tools.
             actions: The actions.
+            computer_use_config: The configuration for the computer use mode.
 
         Raises:
             ValueError: If both a prompt and a list of messages are passed,
@@ -270,6 +281,7 @@ class AIPrompt:
             ]
         self.messages = messages
         self.tools = tools
+        self.computer_use_config = computer_use_config
 
     @property
     def maybe_developer_prompt(self) -> str | None:
