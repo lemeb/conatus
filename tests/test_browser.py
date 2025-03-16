@@ -7,6 +7,7 @@ from dotenv import load_dotenv
 
 from conatus.actions.preloaded.browsing import (
     browser_close,
+    browser_get_page_title,
     browser_goto,
     browser_start,
 )
@@ -36,6 +37,7 @@ logger = logging.getLogger("conatus")
 _ = load_dotenv()
 
 test_url = "https://example.com/"
+test_url_title = "Example Domain"
 test_url_with_inputs = "https://inputtypes.com/"
 
 
@@ -355,3 +357,15 @@ def test_browser_from_action_goto(browser_from_action: SimpleBrowser) -> None:
 
 def test_browser_from_action_close(browser_from_action: SimpleBrowser) -> None:
     _ = browser_close(browser_from_action)
+
+
+def test_browser_get_page_title(browser_from_action: SimpleBrowser) -> None:
+    assert browser_get_page_title(browser_from_action) == test_url_title
+
+
+def test_browser_llm_image_representation(
+    browser_from_action: SimpleBrowser,
+) -> None:
+    llm_txt_repr, llm_img_repr = browser_from_action.llm_image_repr()
+    assert llm_txt_repr == f"url={test_url}, title={test_url_title}"
+    assert isinstance(llm_img_repr, str)
