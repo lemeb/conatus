@@ -264,10 +264,7 @@ class AIResponse:
             The text of the AI response.
         """
         return (
-            "# Messages sent\n\n"
-            + "\n\n".join(
-                message.to_markdown() for message in self.messages_sent
-            )
+            self.prompt.to_markdown()
             + "\n\n"
             + "# Message received\n\n"
             + self.message_received.to_markdown()
