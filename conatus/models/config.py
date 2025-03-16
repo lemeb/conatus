@@ -73,7 +73,7 @@ class ModelConfig:
     temperature: OptionalArg[float] = CTUS_NOT_GIVEN
     """The temperature for the model."""
 
-    use_computer_use_mode: bool = False
+    computer_use_mode: bool = False
     """Whether to use the computer use mode.
 
     If set to `True`, the model will be configured to use the computer use

@@ -161,9 +161,6 @@ class OpenAIModelConfig(ModelConfig):
         - `'silent'`: Do not print anything to the standard output.
     """
 
-    computer_use_mode: bool = False
-    """Whether to use computer use mode."""
-
     truncation: Literal["auto", "disabled"] = "auto"
     """The truncation to use."""
 
