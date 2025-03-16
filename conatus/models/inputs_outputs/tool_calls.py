@@ -27,7 +27,6 @@ else:  # pragma: no cover
     from typing_extensions import Self  # pyright: ignore[reportUnreachable]
 
 if TYPE_CHECKING:
-    from conatus._types import ParamType
     from conatus.runtime.variable import RuntimeVariable
     from conatus.utils.common_types import JSONType
 
@@ -81,17 +80,10 @@ class AIToolCall:
     ][conatus.models.inputs_outputs.tool_calls.IncompleteAIToolCall].
     """
 
-    call_id: str
-    """The ID of the tool call, as given by the AI provider.
-
-    This is the ID of the tool call as given by the AI provider. Some providers
-    require that tool responses reference the ID of the tool call.
-    """
-
     name: str
     """The name of the tool called."""
 
-    returned_arguments: dict[str, ParamType] | str
+    returned_arguments: dict[str, JSONType] | str
     """The arguments of the tool call, as returned by the AI.
 
     We do not apply any pre-processing to the arguments, so they can be either
@@ -106,6 +98,13 @@ class AIToolCall:
     property returns the stringified JSON.
     """
 
+    call_id: str | None = None
+    """The ID of the tool call, as given by the AI provider.
+
+    This is the ID of the tool call as given by the AI provider. Some providers
+    require that tool responses reference the ID of the tool call.
+    """
+
     type: Literal["function"] = "function"
     """The type of the tool call. Always `"function"`."""
 
@@ -118,7 +117,7 @@ class AIToolCall:
     @property
     def arguments_as_dict(
         self,
-    ) -> dict[str, ParamType]:
+    ) -> dict[str, JSONType]:
         """The arguments of the tool call as a dictionary.
 
         Returns:
@@ -137,7 +136,7 @@ class AIToolCall:
                     "This is likely a bug in the AI provider."
                 )
                 raise TypeError(msg)
-            return cast("dict[str, ParamType]", processed)
+            return cast("dict[str, JSONType]", processed)
         return self.returned_arguments
 
     @property
@@ -255,15 +254,15 @@ class CUAction(ABC):
       ensure that the classes will be treated by other classes as if they
       were [`AIToolCall`][conatus.models.inputs_outputs.tool_calls.AIToolCall]
       instances.
-    * The same is true for the [`name`
-      ][conatus.models.inputs_outputs.tool_calls.CUAction.name],
-      [`requires_local_execution`
-      ][conatus.models.inputs_outputs.tool_calls.CUAction.requires_local_execution]
-      , [`call_id`
-      ][conatus.models.inputs_outputs.tool_calls.CUAction.call_id]
-      and [`returned_arguments`
-      ][conatus.models.inputs_outputs.tool_calls.CUAction.returned_arguments]
-      properties.
+    * Some attributes that are good for processing by the runtime:
+       * [`name`
+         ][conatus.models.inputs_outputs.tool_calls.CUAction.name],
+       * [`requires_local_execution`
+         ][conatus.models.inputs_outputs.tool_calls.CUAction.requires_local_execution],
+       * [`call_id`
+         ][conatus.models.inputs_outputs.tool_calls.CUAction.call_id],
+       * [`returned_arguments`
+         ][conatus.models.inputs_outputs.tool_calls.CUAction.returned_arguments],
     """
 
     environment: ComputerUseEnvironment
@@ -317,14 +316,14 @@ class CUAction(ABC):
     @requires_local_execution.setter
     def requires_local_execution(self, value: bool) -> None:
         """Set whether the action requires local execution."""
-        self._requires_local_execution: bool = value  # pyright: ignore[reportUninitializedInstanceVariable]
+        self._requires_local_execution: bool = value
 
     @property
     def call_id(self) -> str:
         """The call ID of the action."""
         call_id = getattr(self, "_call_id", None)
         if call_id is None:
-            self._call_id: str = ""  # pyright: ignore[reportUninitializedInstanceVariable]
+            self._call_id: str = ""
         return self._call_id
 
     @call_id.setter
