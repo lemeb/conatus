@@ -7,11 +7,21 @@ from conatus._types import FunctionType
 from conatus.actions.action import Action, ActionBlueprint
 from conatus.actions.decorators import convert_to_action
 from conatus.actions.preloaded.browsing import (
+    browser_click,
     browser_close,
+    browser_do_nothing,
+    browser_drag,
     browser_get_page_title,
     browser_goto,
+    browser_keypress,
+    browser_mouse_move,
+    browser_mousedown,
+    browser_mouseup,
+    browser_scroll,
+    browser_scroll_precise,
     browser_start,
     browser_start_visible,
+    browser_type,
 )
 
 if sys.version_info >= (3, 12):
@@ -338,6 +348,16 @@ browsing_actions = ActionStarterPack(
     browser_goto,
     browser_close,
     browser_get_page_title,
+    browser_do_nothing,
+    browser_click,
+    browser_drag,
+    browser_keypress,
+    browser_mouse_move,
+    browser_mousedown,
+    browser_mouseup,
+    browser_scroll,
+    browser_scroll_precise,
+    browser_type,
 )
 """A starter pack of actions for browsing.
 
@@ -351,6 +371,22 @@ This starter pack includes the following actions:
 - [`browser_start`][conatus.actions.preloaded.browsing.browser_start]
 - [`browser_goto`][conatus.actions.preloaded.browsing.browser_goto]
 - [`browser_close`][conatus.actions.preloaded.browsing.browser_close]
+- [`browser_get_page_title`
+    ][conatus.actions.preloaded.browsing.browser_get_page_title]
+- [`browser_do_nothing`][conatus.actions.preloaded.browsing.browser_do_nothing]
+- [`browser_click`][conatus.actions.preloaded.browsing.browser_click]
+- [`browser_drag`][conatus.actions.preloaded.browsing.browser_drag]
+- [`browser_keypress`][conatus.actions.preloaded.browsing.browser_keypress]
+- [`browser_mouse_move`][conatus.actions.preloaded.browsing.browser_mouse_move]
+- [`browser_mousedown`][conatus.actions.preloaded.browsing.browser_mousedown]
+- [`browser_mouseup`][conatus.actions.preloaded.browsing.browser_mouseup]
+- [`browser_scroll`][conatus.actions.preloaded.browsing.browser_scroll]
+- [`browser_scroll_precise`
+    ][conatus.actions.preloaded.browsing.browser_scroll_precise]
+- [`browser_type`][conatus.actions.preloaded.browsing.browser_type]
+
+Note that some of these actions will be hidden from the AI if it uses
+computer use mode.
 """
 
 visible_browsing_actions = (
