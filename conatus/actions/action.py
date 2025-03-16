@@ -1346,6 +1346,33 @@ class Action(
         """
         self.runtime_state = runtime_state
 
+    def force_variable_update(self, variable: ParamType) -> None:
+        """Force a variable update.
+
+        An [`Action`][conatus.actions.action.Action], especially passive
+        ones, can force a variable update.
+
+        This is useful, for instance, if you want to ensure that a browser
+        screenshot is saved at a given step.
+
+        Note that we derefrence the variable object by checking its [`id`][id].
+        If the variable object is present multiple times in the runtime state,
+        it will be updated in all of them.
+
+        Args:
+            variable: The variable to update.
+        """
+        if self.runtime_state is None:
+            return
+        variable_id = id(variable)
+        for var in self.runtime_state.variables.values():
+            if id(var.value) == variable_id:
+                _ = var.update(
+                    value=variable,
+                    step=self.runtime_state.step_count,
+                    skip_if_equal=False,
+                )
+
 
 # NOTE: Despite our best efforts, mypy will *not* recognize the outputs
 # of `TypedAction.__new__()` as being typed correctly. It seems that this is
