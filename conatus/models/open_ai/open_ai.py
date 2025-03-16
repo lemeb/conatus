@@ -120,6 +120,7 @@ class OpenAIModelResponseSpec(TypedDict, total=False):
     here.
     """
 
+    max_output_tokens: int | NotGiven
     truncation: Literal["auto", "disabled"] | NotGiven
 
 
@@ -203,6 +204,9 @@ class OpenAIModelConfig(ModelConfig):
             kwargs_to_pass = super().to_kwargs(
                 specification=OpenAIModelResponseSpec,
                 not_given_sentinel=NOT_GIVEN,
+                argument_mapping={
+                    "max_tokens": "max_output_tokens",
+                },
             )
 
         return kwargs_to_pass

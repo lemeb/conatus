@@ -84,6 +84,7 @@ class ModelConfig:
         self,
         specification: None = None,
         not_given_sentinel: object = CTUS_NOT_GIVEN,
+        argument_mapping: dict[str, str] | None = None,
     ) -> SimpleDict: ...
 
     @overload
@@ -91,12 +92,14 @@ class ModelConfig:
         self,
         specification: type[TDSpec],
         not_given_sentinel: object = CTUS_NOT_GIVEN,
+        argument_mapping: dict[str, str] | None = None,
     ) -> TDSpec: ...
 
     def to_kwargs(
         self,
         specification: type[TDSpec] | None = None,
         not_given_sentinel: object = CTUS_NOT_GIVEN,
+        argument_mapping: dict[str, str] | None = None,
     ) -> SimpleDict | TDSpec:
         """Return the configuration as a dictionary.
 
@@ -111,6 +114,8 @@ class ModelConfig:
         sentinel object, we will not include it in the returned dictionary.
 
         # Example
+
+        ## Using a specification
 
         ```python
         from conatus.models.open_ai import OpenAIModel, OpenAIModelCCSpec
@@ -132,11 +137,31 @@ class ModelConfig:
         #  )
         ```
 
+        ## Using an argument mapping
+
+        ```python
+        from conatus.models.open_ai import OpenAIModel, OpenAIModelResponseSpec
+        from openai import NOT_GIVEN
+
+        model = OpenAIModel()
+
+        args_to_pass = model.config.to_kwargs(
+            specification=OpenAIModelResponseSpec,
+            argument_mapping={"max_tokens": "max_output_tokens"},
+            not_given_sentinel=NOT_GIVEN,
+        )
+
+        assert args_to_pass == {'max_output_tokens': 4096}
+        ```
+
         Args:
             specification: The specification to use. This should be a
                 [`TypedDict`][typing.TypedDict]; if it's not, the method will
                 throw a `TypeError`.
             not_given_sentinel: The sentinel object to use.
+            argument_mapping: A dictionary that maps the keys of the
+                configuration to the keys of the provider. The mapping is
+                of the form `{original_key: new_key, ...}`.
 
         Returns:
             The configuration as a dictionary.
@@ -161,9 +186,17 @@ class ModelConfig:
         # Otherwise, we just return all the keys.
         else:
             keys = list(self.__dict__.keys())
+
+        config_as_dict = dict(self.__dict__.items())
+        if argument_mapping is not None:
+            for k, v in argument_mapping.items():
+                if k in config_as_dict:
+                    config_as_dict[v] = config_as_dict[k]
+                    del config_as_dict[k]
+
         return {
             k: cast("str | int | float | bool", v)
-            for k, v in self.__dict__.items()  # pyright: ignore[reportAny]
+            for k, v in config_as_dict.items()  # pyright: ignore[reportAny]
             if v is not not_given_sentinel and k in keys
         }
 
