@@ -2,7 +2,6 @@
 
 import sys
 from pathlib import Path
-from typing import cast
 
 from conatus._types import SimpleDict
 from conatus.actions.utils.schema_extraction import (
@@ -19,12 +18,9 @@ from conatus.models.inputs_outputs.messages import (
 )
 from conatus.models.inputs_outputs.prompt import AIPrompt, AIToolSpecification
 from conatus.models.inputs_outputs.response import AIResponse
-from conatus.models.inputs_outputs.tool_calls import ComputerUseConfig
 from conatus.runtime.runtime import Runtime
-from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.tasks.definition import TaskDefinition
-from conatus.utils.browser.simple import SimpleBrowser
 from conatus.utils.run_async import run_async
 
 if sys.version_info >= (3, 12):
@@ -108,21 +104,36 @@ class ExecutionAIInterface(BaseAIInterface):
         )
         self.instructions = instructions
 
-    def get_tool_specifications(self) -> list[AIToolSpecification]:
+    def get_tool_specifications(
+        self,
+        *,
+        computer_use_mode: bool | None = None,
+    ) -> list[AIToolSpecification]:
         """Get the tool specifications for the agent.
 
         The tool specifications are extracted from the available actions in
         the runtime.
 
+        Args:
+            computer_use_mode: Whether to include the computer use actions.
+                If `None`, the computer use mode will be determined by the
+                [`computer_use_mode`
+                ][conatus.agents.ai_interfaces.base.BaseAIInterface.computer_use_mode]
+                attribute of the AI interface.
+
         Returns:
             A list of tool specifications.
         """
+        if computer_use_mode is None:
+            computer_use_mode = self.computer_use_mode
         tool_specifications: list[AIToolSpecification] = []
         available_actions = self.runtime.available_actions
         formatted_compatibility_matrix = (
             self.runtime.format_compatibility_matrix_for_json_schema()
         )
         for a in available_actions:
+            if computer_use_mode and a.hide_if_computer_use_mode:
+                continue
             a._pydantic_models.json_schema = (  # pyright: ignore[reportPrivateUsage] # noqa: SLF001
                 generate_pydantic_json_schema_model(
                     a.function_info,
@@ -139,61 +150,6 @@ class ExecutionAIInterface(BaseAIInterface):
                 )
             )
         return tool_specifications
-
-    def filter_computer_use_environment_vars(
-        self,
-    ) -> tuple[RuntimeVariable | None, list[RuntimeVariable]]:
-        """Filter the computer use environments.
-
-        Returns:
-            (RuntimeVariable | None): The variable to use for the computer
-                use environment.
-            (list[RuntimeVariable]): The variables that need to be hidden to
-                the AI.
-        """
-        # TODO(lemeb): Implement a standard interface for CU environments;
-        # right now we're only checking for SimpleBrowser.
-        # CTUS-71
-        var_to_use: RuntimeVariable | None = None
-        vars_to_hide: list[RuntimeVariable] = []
-        for var in reversed(list(self.runtime.variables.values())):
-            if isinstance(var.value, SimpleBrowser):
-                if var_to_use is not None:
-                    vars_to_hide.append(var)
-                else:
-                    var_to_use = var
-        return var_to_use, vars_to_hide
-
-    def make_computer_use_config(self) -> ComputerUseConfig | None:
-        """Make the computer use config for the AI interface.
-
-        Returns:
-            The computer use config for the AI interface.
-
-        Raises:
-            ValueError: If the browser display width and height are not set.
-        """
-        if not self.computer_use_mode:
-            return None
-        var_to_use, vars_to_hide = self.filter_computer_use_environment_vars()
-        if var_to_use is None:
-            return None
-        browser = cast("SimpleBrowser", var_to_use.value)
-        display_width = browser.display_width
-        display_height = browser.display_height
-        if display_width is None or display_height is None:
-            msg = (
-                "The browser display width and height are not set. "
-                "This is likely a bug in the browser."
-            )
-            raise ValueError(msg)
-        return ComputerUseConfig(
-            environment="browser",
-            display_width=display_width,
-            display_height=display_height,
-            environment_variable=var_to_use,
-            variables_to_hide=vars_to_hide,
-        )
 
     @override
     def make_prompt(self) -> AIPrompt:
@@ -222,14 +178,14 @@ class ExecutionAIInterface(BaseAIInterface):
             else ""
         )
         user_prompt_part0 = f"{task_definition}\n\n{instructions_str}\n\n"
-        computer_use_config = self.make_computer_use_config()
+        computer_use_config = self.runtime.make_computer_use_config()
         exclude_variables = (
             computer_use_config["variables_to_hide"]
             if computer_use_config is not None
             else None
         )
         variables = self.get_all_variables_xml(
-            as_content_parts=True,
+            include_images=True,
             exclude_variables=exclude_variables,
         )
         user_prompt_part1 = (
