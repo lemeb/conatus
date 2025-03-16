@@ -393,16 +393,25 @@ class BaseAIInterface(ABC):
 
     @overload
     def get_all_variables_xml(
-        self, *, as_content_parts: Literal[False] = False
+        self,
+        *,
+        as_content_parts: Literal[False] = False,
+        exclude_variables: list[RuntimeVariable] | None = None,
     ) -> str: ...
 
     @overload
     def get_all_variables_xml(
-        self, *, as_content_parts: Literal[True]
+        self,
+        *,
+        as_content_parts: Literal[True],
+        exclude_variables: list[RuntimeVariable] | None = None,
     ) -> list[UserAIMessageContentPart]: ...
 
     def get_all_variables_xml(
-        self, *, as_content_parts: bool = False
+        self,
+        *,
+        as_content_parts: bool = False,
+        exclude_variables: list[RuntimeVariable] | None = None,
     ) -> str | list[UserAIMessageContentPart]:
         """Get the representation of all variables in XML format.
 
@@ -419,18 +428,25 @@ class BaseAIInterface(ABC):
         Args:
             as_content_parts: Whether to return the representation of the
                 variables as content parts.
+            exclude_variables: The variables to exclude from the representation.
 
         Returns:
             The representation of all variables in XML format.
         """
         top_tag = "<variables>\n"
         bottom_tag = "\n</variables>"
+        variables = self.runtime.variables.values()
+        filtered_variables = (
+            (v for v in variables if v not in exclude_variables)
+            if exclude_variables is not None
+            else variables
+        )
         if not as_content_parts:
             return (
                 top_tag
                 + "\n".join(
                     BaseAIInterface.get_one_variable_repr(variable)
-                    for variable in self.runtime.variables.values()
+                    for variable in filtered_variables
                 )
                 + bottom_tag
             )
@@ -438,7 +454,7 @@ class BaseAIInterface(ABC):
         content_parts: list[UserAIMessageContentPart] = [
             UserAIMessageContentTextPart(text=top_tag),
         ]
-        for variable in self.runtime.variables.values():
+        for variable in filtered_variables:
             content_parts.append(
                 UserAIMessageContentTextPart(
                     text=BaseAIInterface.get_one_variable_repr(variable) + "\n"
