@@ -1,7 +1,7 @@
 """Conversion functions for OpenAI responses API."""
 
 from collections.abc import Iterable, Sequence
-from typing import TYPE_CHECKING, Literal, overload
+from typing import TYPE_CHECKING, Literal, TypedDict, overload
 
 from openai.types import responses as rt
 from openai.types.responses import response_computer_tool_call as oai_cu_action
@@ -44,6 +44,8 @@ from conatus.models.inputs_outputs.response import (
 from conatus.models.inputs_outputs.tool_calls import (
     AIToolCall,
     ComputerUseAction,
+    ComputerUseConfig,
+    ComputerUseEnvironment,
     CUBackClick,
     CUDrag,
     CUForwardClick,
@@ -64,6 +66,7 @@ from conatus.models.inputs_outputs.tool_calls import (
     IncompleteAIToolCall,
 )
 from conatus.models.inputs_outputs.usage import CompletionUsage
+from conatus.runtime.variable import RuntimeVariable
 
 if TYPE_CHECKING:
     from openai.types.responses.response_input_message_content_list_param import (  # noqa: E501
@@ -454,71 +457,99 @@ class OpenAIResponseConverters:
     @staticmethod
     def openai_computer_tool_click_to_computer_use_action(
         action: oai_cu_action.ActionClick,
+        cu_config: ComputerUseConfig,
     ) -> ComputerUseAction:
         """Convert an OpenAI computer tool click to a ComputerUseAction.
 
         Args:
             action: The OpenAI computer tool click to convert.
+            cu_config: The environment in which the action is executed.
 
         Returns:
             The ComputerUseAction.
         """
+
+        # Little hack for type hinting
+        class Kwargs(TypedDict):
+            environment_variable: RuntimeVariable
+            environment: ComputerUseEnvironment
+
+        kwargs: Kwargs = {
+            "environment_variable": cu_config["environment_variable"],
+            "environment": cu_config["environment"],
+        }
         match action.button:
             case "left":
-                return CULeftMouseClick(xy=(action.x, action.y))
+                return CULeftMouseClick(xy=(action.x, action.y), **kwargs)
             case "right":
-                return CURightClick(xy=(action.x, action.y))
+                return CURightClick(xy=(action.x, action.y), **kwargs)
             case "wheel":
-                return CUMiddleClick(xy=(action.x, action.y))
+                return CUMiddleClick(xy=(action.x, action.y), **kwargs)
             case "back":
-                return CUBackClick(xy=(action.x, action.y))
+                return CUBackClick(xy=(action.x, action.y), **kwargs)
             case "forward":
-                return CUForwardClick(xy=(action.x, action.y))
+                return CUForwardClick(xy=(action.x, action.y), **kwargs)
 
     @staticmethod
     def openai_computer_tool_call_to_computer_tool_call(  # noqa: PLR0911
         oai_computer_tool_call: rt.ResponseComputerToolCall,
+        cu_config: ComputerUseConfig,
     ) -> ComputerUseAction:
         """Convert an OpenAI computer tool call to a ComputerUseAction.
 
         Args:
             oai_computer_tool_call: The OpenAI computer tool call to convert.
+            cu_config: The environment in which the action is executed.
 
         Returns:
             The ComputerUseAction.
         """
+
+        # Little hack for type hinting
+        class Kwargs(TypedDict):
+            environment_variable: RuntimeVariable
+            environment: ComputerUseEnvironment
+
+        kwargs: Kwargs = {
+            "environment_variable": cu_config["environment_variable"],
+            "environment": cu_config["environment"],
+        }
         self_ = OpenAIResponseConverters
         action = oai_computer_tool_call.action
         match action:
             case oai_cu_action.ActionClick():
                 return self_.openai_computer_tool_click_to_computer_use_action(
-                    action
+                    action,
+                    cu_config,
                 )
             case oai_cu_action.ActionDoubleClick():
-                return CULeftMouseDoubleClick(xy=(action.x, action.y))
+                return CULeftMouseDoubleClick(xy=(action.x, action.y), **kwargs)
             case oai_cu_action.ActionDrag():
                 return CUDrag(
-                    xy=[(segment.x, segment.y) for segment in action.path]
+                    xy=[(segment.x, segment.y) for segment in action.path],
+                    **kwargs,
                 )
             case oai_cu_action.ActionKeypress():
-                return CUKeypress(keys=action.keys)
+                return CUKeypress(keys=action.keys, **kwargs)
             case oai_cu_action.ActionMove():
-                return CUMove(xy=(action.x, action.y))
+                return CUMove(xy=(action.x, action.y), **kwargs)
             case oai_cu_action.ActionScreenshot():
-                return CUScreenshot()
+                return CUScreenshot(**kwargs)
             case oai_cu_action.ActionScroll():
                 return CUScroll(
                     start_xy=(action.x, action.y),
                     distance_xy=(action.scroll_x, action.scroll_y),
+                    **kwargs,
                 )
             case oai_cu_action.ActionType():
-                return CUType(text=action.text)
+                return CUType(text=action.text, **kwargs)
             case oai_cu_action.ActionWait():
-                return CUWait()
+                return CUWait(**kwargs)
 
     @staticmethod
     def openai_response_output_item_to_assistant_ai_msg_parts(
         oai_output_item: rt.ResponseOutputItem,
+        cu_config: ComputerUseConfig | None = None,
     ) -> Sequence[
         IncompleteAssistantAIMessageContentPart
         | AssistantAIMessageContentToolCallPart
@@ -530,9 +561,14 @@ class OpenAIResponseConverters:
 
         Args:
             oai_output_item: The OpenAI output item to convert.
+            cu_config: The environment in which the action is executed.
 
         Returns:
             The IncompleteAssistantAIMessageContentPart list
+
+        Raises:
+            ValueError: If no Computer Use environment is provided, but
+                a computer use output item is nevertheless encountered.
         """
         self_ = OpenAIResponseConverters
         match oai_output_item:
@@ -566,10 +602,16 @@ class OpenAIResponseConverters:
                     )
                 ]
             case rt.ResponseComputerToolCall():
+                if cu_config is None:
+                    msg = (
+                        "Environment is required to execute computer tool calls"
+                    )
+                    raise ValueError(msg)
                 return [
                     AssistantAIMessageContentToolCallPart(
                         tool_call=self_.openai_computer_tool_call_to_computer_tool_call(
-                            oai_output_item
+                            oai_output_item,
+                            cu_config,
                         ),
                         uid=oai_output_item.id,
                     )
@@ -592,11 +634,13 @@ class OpenAIResponseConverters:
     @staticmethod
     def openai_assistant_message_to_assistant_ai_message(
         oai_response: list[rt.ResponseOutputItem],
+        cu_config: ComputerUseConfig | None = None,
     ) -> IncompleteAssistantAIMessage:
         """Convert an OpenAI Response to an IncompleteAssistantAIMessage.
 
         Args:
             oai_response: The OpenAI response to convert.
+            cu_config: The environment in which the action is executed.
 
         Returns:
             The IncompleteAssistantAIMessage.
@@ -609,7 +653,8 @@ class OpenAIResponseConverters:
         for content_part in oai_response:
             all_content_parts.extend(
                 self_.openai_response_output_item_to_assistant_ai_msg_parts(
-                    content_part
+                    content_part,
+                    cu_config,
                 )
             )
         refusal = "\n".join(
@@ -684,7 +729,9 @@ class OpenAIResponseConverters:
     def openai_chunk_to_ai_response(
         chunk: rt.ResponseStreamEvent,
         prompt: AIPrompt,
+        *,
         model_name: str | None = None,
+        cu_config: ComputerUseConfig | None = None,
     ) -> IncompleteAIResponse | None:
         """Convert an OpenAI chunk to an AIResponse.
 
@@ -692,6 +739,7 @@ class OpenAIResponseConverters:
             chunk: The OpenAI chunk to convert.
             prompt: The prompt to convert.
             model_name: The model name of the response.
+            cu_config: The environment in which the action is executed.
 
         Returns:
             The IncompleteAIResponse or None.
@@ -713,7 +761,8 @@ class OpenAIResponseConverters:
             case rt.ResponseOutputItemAddedEvent():
                 content_parts = (
                     self_.openai_response_output_item_to_assistant_ai_msg_parts(
-                        chunk.item
+                        chunk.item,
+                        cu_config,
                     )
                 )
                 if len(content_parts) > 0:
@@ -793,7 +842,8 @@ class OpenAIResponseConverters:
         self_ = OpenAIResponseConverters
         message_received = (
             self_.openai_assistant_message_to_assistant_ai_message(
-                raw_response.output
+                raw_response.output,
+                prompt.computer_use_config,
             )
         )
         finish_reason = self_.openai_finish_reason_to_finish_reason(
