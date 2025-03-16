@@ -18,6 +18,8 @@ functions:
 * `scroll`: Scroll the page.
 """
 
+# ruff: noqa: PLR0904
+
 # TODO(lemeb): Support popups from a root page in `SimpleBrowser`.
 # CTUS-9
 
@@ -122,9 +124,9 @@ class SimpleBrowser:
         self,
         x: float,
         y: float,
+        *,
         button: ExtendedMouseButton = "left",
         click_count: int = 1,
-        *,
         wait_for_load: bool = True,
     ) -> Self:
         """Click on an element at a given position.
@@ -147,7 +149,11 @@ class SimpleBrowser:
         """
         run_async(
             self.page.click_async(
-                x, y, button, click_count, wait_for_load=wait_for_load
+                x,
+                y,
+                button=button,
+                click_count=click_count,
+                wait_for_load=wait_for_load,
             ),
             loop=self.b.pw._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
         )
@@ -176,7 +182,7 @@ class SimpleBrowser:
         """
         run_async(
             self.page.mouse_down_up_async(
-                "down", x, y, button, wait_for_load=wait_for_load
+                "down", x=x, y=y, button=button, wait_for_load=wait_for_load
             ),
             loop=self.b.pw._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
         )
@@ -205,7 +211,7 @@ class SimpleBrowser:
         """
         run_async(
             self.page.mouse_down_up_async(
-                "up", x, y, button, wait_for_load=wait_for_load
+                "up", x=x, y=y, button=button, wait_for_load=wait_for_load
             ),
             loop=self.b.pw._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
         )
@@ -318,9 +324,9 @@ class SimpleBrowser:
         self,
         delta_x: float,
         delta_y: float,
+        *,
         start_x: float | None = None,
         start_y: float | None = None,
-        *,
         wait_for_load: bool = True,
     ) -> Self:
         """Scroll the page precisely.
@@ -338,7 +344,11 @@ class SimpleBrowser:
         """
         run_async(
             self.page.scroll_precise_async(
-                delta_x, delta_y, start_x, start_y, wait_for_load=wait_for_load
+                delta_x,
+                delta_y,
+                start_x=start_x,
+                start_y=start_y,
+                wait_for_load=wait_for_load,
             ),
             loop=self.b.pw._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
         )
@@ -458,7 +468,12 @@ class SimpleBrowser:
         return viewport_size["height"]
 
     def current_mouse_position(self) -> tuple[float, float]:
-        """The current mouse position."""
+        """The current mouse position.
+
+        Returns:
+            (float): The x coordinate of the mouse.
+            (float): The y coordinate of the mouse.
+        """
         return self.page.mouse_position or (0, 0)
 
     # TODO(lemeb): Add more properties to retrieve current step and step

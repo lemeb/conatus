@@ -110,6 +110,7 @@ def browser_click(
     browser: SimpleBrowser,
     x: float,
     y: float,
+    *,
     button: MouseButton = "left",
     click_count: int = 1,
 ) -> SimpleBrowser:
@@ -125,12 +126,13 @@ def browser_click(
     Returns:
         (SimpleBrowser): The browser.
     """
-    return browser.click(x, y, button, click_count)
+    return browser.click(x, y, button=button, click_count=click_count)
 
 
 @action(hide_if_computer_use_mode=True)
 def browser_mousedown(
     browser: SimpleBrowser,
+    *,
     x: float | None = None,
     y: float | None = None,
     button: MouseButton = "left",
@@ -152,6 +154,7 @@ def browser_mousedown(
 @action(hide_if_computer_use_mode=True)
 def browser_mouseup(
     browser: SimpleBrowser,
+    *,
     x: float | None = None,
     y: float | None = None,
     button: MouseButton = "left",
@@ -221,9 +224,9 @@ def browser_drag(
 def browser_scroll(
     browser: SimpleBrowser,
     direction: ScrollDirection,
+    *,
     magnitude_px: int | None = None,
     magnitude_relative: float | None = None,
-    *,
     wait_for_load: bool = True,
 ) -> SimpleBrowser:
     """Scroll the browser.
@@ -275,7 +278,11 @@ def browser_scroll_precise(
         (SimpleBrowser): The browser.
     """
     return browser.scroll_precise(
-        delta_x, delta_y, start_x, start_y, wait_for_load=wait_for_load
+        delta_x,
+        delta_y,
+        start_x=start_x,
+        start_y=start_y,
+        wait_for_load=wait_for_load,
     )
 
 
@@ -283,8 +290,8 @@ def browser_scroll_precise(
 def browser_keypress(
     browser: SimpleBrowser,
     keys: list[str],
-    duration: float = 0,
     *,
+    duration: float = 0,
     wait_for_load: bool = True,
 ) -> SimpleBrowser:
     """Press keys into the page.

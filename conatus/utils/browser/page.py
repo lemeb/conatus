@@ -33,17 +33,18 @@ You can configure some parameters for the page:
     instantiation of the page, not just the page configuration.
 """
 # pyright: reportImportCycles=false, reportUninitializedInstanceVariable=false
+# ruff: noqa: PLR0904
 
 import asyncio
 import logging
 import time
-from typing import Any, Literal, TypeAlias, overload
+from typing import Any, Literal, TypeAlias, cast, overload
 
 from PIL import Image
-from playwright._impl._errors import TimeoutError as PWTimeoutError
 from playwright.async_api import BrowserContext as PWBrowserContext
 from playwright.async_api import CDPSession
 from playwright.async_api import Page as PWPage
+from playwright.async_api import TimeoutError as PWTimeoutError
 
 from conatus.utils.browser.config import BrowserConfig
 from conatus.utils.browser.step import Step
@@ -331,10 +332,10 @@ class Page:
     async def mouse_down_up_async(
         self,
         event: Literal["down", "up"],
+        *,
         x: float | None = None,
         y: float | None = None,
         button: MouseButton = "left",
-        *,
         wait_for_load: bool = True,
     ) -> None:
         """Mouse down or up on an element in an async context.
@@ -347,9 +348,15 @@ class Page:
             wait_for_load: Whether to wait for the page to load. Defaults to
                 `True`. Put `False` if you want to don't consider the mouse
                 down or up event as part of a new step.
+
+        Raises:
+            ValueError: if `x` and `y` are not both provided.
         """
         if (x is None and y is not None) or (x is not None and y is None):
-            msg = "Either `x` or `y` must be provided, but not both."
+            msg = (
+                "Both `x` and `y` must be provided, or neither."
+                f" Instead, got x={x}, y={y}."
+            )
             logger.error(msg)
             raise ValueError(msg)
         if x is not None and y is not None:
@@ -365,10 +372,10 @@ class Page:
     def mouse_down_up(
         self,
         event: Literal["down", "up"],
+        *,
         x: float | None = None,
         y: float | None = None,
         button: MouseButton = "left",
-        *,
         wait_for_load: bool = True,
     ) -> None:
         """Mouse down or up on an element.
@@ -384,7 +391,7 @@ class Page:
         """
         run_async(
             self.mouse_down_up_async(
-                event, x, y, button, wait_for_load=wait_for_load
+                event, x=x, y=y, button=button, wait_for_load=wait_for_load
             ),
             loop=self.pw_page._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
         )
@@ -393,9 +400,9 @@ class Page:
         self,
         x: float,
         y: float,
+        *,
         button: ExtendedMouseButton = "left",
         click_count: int = 1,
-        *,
         wait_for_load: bool = True,
     ) -> None:
         """Click on an element in an async context.
@@ -409,10 +416,12 @@ class Page:
                 `True`. Put `False` if you want to don't consider the mouse
                 click as part of a new step.
         """
-        if button in ("back", "forward"):
+        if button in {"back", "forward"}:
+            button = cast("Literal['back', 'forward']", button)
             await self.mouse_move_async(x, y, wait_for_load=False)
             await self.back_forward_async(button)
         else:
+            button = cast("MouseButton", button)
             try:
                 async with self.bc.expect_page(timeout=3000) as new_page_info:
                     await self.pw_page.mouse.click(
@@ -434,9 +443,9 @@ class Page:
         self,
         x: float,
         y: float,
+        *,
         button: ExtendedMouseButton = "left",
         click_count: int = 1,
-        *,
         wait_for_load: bool = True,
     ) -> None:
         """Click on an element.
@@ -452,7 +461,11 @@ class Page:
         """
         run_async(
             self.click_async(
-                x, y, button, click_count, wait_for_load=wait_for_load
+                x,
+                y,
+                button=button,
+                click_count=click_count,
+                wait_for_load=wait_for_load,
             ),
             loop=self.pw_page._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
         )
@@ -461,9 +474,9 @@ class Page:
         self,
         delta_x: float,
         delta_y: float,
+        *,
         start_x: float | None = None,
         start_y: float | None = None,
-        *,
         wait_for_load: bool = True,
     ) -> None:
         """Scroll the page precisely in an async context.
@@ -475,6 +488,9 @@ class Page:
             start_y: The y coordinate to start scrolling from.
             wait_for_load: Whether to wait for the page to load. Defaults to
                 `True`.
+
+        Raises:
+            ValueError: if `start_x` and `start_y` are not both provided.
         """
         if start_x is not None and start_y is not None:
             await self.mouse_move_async(start_x, start_y, wait_for_load=False)
@@ -497,9 +513,9 @@ class Page:
         self,
         delta_x: float,
         delta_y: float,
+        *,
         start_x: float | None = None,
         start_y: float | None = None,
-        *,
         wait_for_load: bool = True,
     ) -> None:
         """Scroll the page precisely.
@@ -514,7 +530,11 @@ class Page:
         """
         run_async(
             self.scroll_precise_async(
-                delta_x, delta_y, start_x, start_y, wait_for_load=wait_for_load
+                delta_x,
+                delta_y,
+                start_x=start_x,
+                start_y=start_y,
+                wait_for_load=wait_for_load,
             ),
             loop=self.pw_page._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
         )
@@ -670,7 +690,7 @@ class Page:
         for i in range(len(path)):
             x, y = path[i]
             await self.mouse_move_async(x, y, wait_for_load=False)
-        await self.mouse_down_up_async("up", x, y, wait_for_load=False)
+        await self.mouse_down_up_async("up", x=x, y=y, wait_for_load=False)
         self.mouse_position = (x, y)
         if wait_for_load:
             await self.wait_for_load_async()
@@ -725,7 +745,8 @@ class Page:
             loop=self.pw_page._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
         )
 
-    def _translate_key(self, keys: list[str]) -> str:
+    @staticmethod
+    def _translate_key(keys: list[str]) -> str:
         """Translate a key to a Playwright key.
 
         Args:
