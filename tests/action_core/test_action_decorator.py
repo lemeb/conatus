@@ -54,16 +54,16 @@ def test_action_decorator_as_class_with_parentheses() -> None:
         TypeError, match="decorator can only be used on functions"
     ):
 
-        @action()  # pyright: ignore[reportUntypedClassDecorator, reportCallIssue]
-        class _(Action):  # type: ignore[call-arg] # noqa: N801
+        @action()
+        class _(Action):  # noqa: N801
             @Action.function
             def my_fn(self) -> None: ...  # pragma: no branch
 
 
 def test_action_decorator_as_function_with_parentheses() -> None:
     """Test the `action` decorator as a function with parentheses."""
-    empty_action = action()(empty_fn)  # type: ignore[call-arg] # pyright: ignore[reportCallIssue, reportUnknownVariableType]
-    assert type(empty_action) is TypedAction  # pyright: ignore[reportUnknownArgumentType]
+    empty_action = action()(empty_fn)
+    assert type(empty_action) is TypedAction
     assert empty_action() is None
 
 
@@ -88,7 +88,7 @@ def test_bare_action_decorator() -> None:
     assert not_so_empty_fn(value) == value
 
 
-@action()  # type: ignore[call-arg] # pyright: ignore[reportUntypedFunctionDecorator, reportCallIssue]
+@action()
 def even_less_empty_fn(a: int, b: int) -> int:
     return a * 10 + b * 20
 
@@ -149,10 +149,10 @@ def test_action_decorator_on_method() -> None:
 
 def test_action_decorator_on_method_with_parentheses() -> None:
     """Test the `action` decorator on a method with parentheses."""
-    years_since = action()(  # type: ignore[call-arg] # pyright: ignore[reportUnknownVariableType, reportCallIssue]
+    years_since = action()(
         YearsSince(reference_year=1980).calculate_years_since
     )
-    assert type(years_since) is TypedAction  # pyright: ignore[reportUnknownArgumentType]
+    assert type(years_since) is TypedAction
     exp_res = 2021 - 1980
     assert years_since(2021) == exp_res
 
