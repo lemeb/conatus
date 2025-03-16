@@ -395,7 +395,7 @@ class BaseAIInterface(ABC):
     def get_all_variables_xml(
         self,
         *,
-        as_content_parts: Literal[False] = False,
+        include_images: Literal[False] = False,
         exclude_variables: list[RuntimeVariable] | None = None,
     ) -> str: ...
 
@@ -403,14 +403,14 @@ class BaseAIInterface(ABC):
     def get_all_variables_xml(
         self,
         *,
-        as_content_parts: Literal[True],
+        include_images: Literal[True],
         exclude_variables: list[RuntimeVariable] | None = None,
     ) -> list[UserAIMessageContentPart]: ...
 
     def get_all_variables_xml(
         self,
         *,
-        as_content_parts: bool = False,
+        include_images: bool = False,
         exclude_variables: list[RuntimeVariable] | None = None,
     ) -> str | list[UserAIMessageContentPart]:
         """Get the representation of all variables in XML format.
@@ -426,9 +426,13 @@ class BaseAIInterface(ABC):
         ```
 
         Args:
-            as_content_parts: Whether to return the representation of the
-                variables as content parts.
+            include_images: Whether to include images in the representation.
+                This means that the representation will be a list of
+                [`UserAIMessageContentPart`][conatus.models.inputs_outputs.content_parts.UserAIMessageContentPart]
+                objects, each containing a text part and an image part.
             exclude_variables: The variables to exclude from the representation.
+            computer_use_variable: The computer use variable to include in the
+                representation. If set to `True`
 
         Returns:
             The representation of all variables in XML format.
@@ -441,7 +445,7 @@ class BaseAIInterface(ABC):
             if exclude_variables is not None
             else variables
         )
-        if not as_content_parts:
+        if not include_images:
             return (
                 top_tag
                 + "\n".join(
