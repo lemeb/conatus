@@ -12,6 +12,7 @@ from conatus.models.inputs_outputs.content_parts import (
     AssistantAIMessageContentTextPart,
     AssistantAIMessageContentToolCallPart,
     IncompleteAssistantAIMessageContentPart,
+    IncompleteAssistantAIMessageContentReasoningPart,
     IncompleteAssistantAIMessageContentTextPart,
     IncompleteAssistantAIMessageContentToolCallPart,
     UserAIMessageContentPart,
@@ -371,6 +372,15 @@ class IncompleteAssistantAIMessage(Incomplete[AssistantAIMessage]):
                     all_text += ""
                 else:
                     all_text = None
+            elif isinstance(
+                part, IncompleteAssistantAIMessageContentReasoningPart
+            ):
+                if all_text is None and part.reasoning is not None:
+                    all_text = f"<thinking>{part.reasoning}</thinking>\n"
+                elif all_text is not None and part.reasoning is not None:
+                    all_text += f"\n<thinking>: {part.reasoning}</thinking>\n"
+                elif all_text is not None and part.reasoning is None:
+                    all_text += ""
         return all_text
 
     @property
@@ -410,11 +420,14 @@ class ToolResponseAIMessage:
         content: The content of the tool response message.
         tool_call_id: The tool call ID of the tool response message.
         role: The role of the tool response message. Always `"tool"`.
+        for_computer_use: Whether the tool response is for computer use. Some
+            providers demand a different format for computer use mode.
     """
 
     content: str
     tool_call_id: str | None
     role: Literal["tool"] = "tool"
+    for_computer_use: bool = False
 
     def to_markdown(self) -> str:
         """Get the text of the tool response message.
