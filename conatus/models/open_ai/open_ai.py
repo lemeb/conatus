@@ -71,6 +71,9 @@ to specify a model name, please do so in the `config` argument.
 DEFAULT_OPENAI_MAX_TOKENS = 4096
 """The default maximum number of tokens."""
 
+DEFAULT_OPENAI_TRUNCATION = "auto"
+"""The default truncation value."""
+
 DEFAULT_OPENAI_TEMPERATURE = NOT_GIVEN
 """The default temperature value.
 
