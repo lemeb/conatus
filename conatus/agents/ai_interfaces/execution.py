@@ -75,24 +75,6 @@ class ExecutionAIInterface(BaseAIInterface):
     with this in mind.
     """
 
-    computer_use_mode: bool
-    """Whether the AI interface uses computer use actions.
-
-    If this is `True`, the interface will do the following:
-
-    * It will only show the tool calls that are compatible with the computer-use
-      action.
-    * It will use the `computer-use-preview` model.
-    """
-
-    only_keep_one_computer_use_environment: bool
-    """Whether to only keep one computer use environment.
-
-    If this is `True`, the interface will only keep one computer use
-    environment at a time. This means that, if for example, multiple browsers
-    are open, the interface will only use the one that was created last.
-    """
-
     def __init__(
         self,
         *,
@@ -121,12 +103,10 @@ class ExecutionAIInterface(BaseAIInterface):
             task_definition=task_definition,
             task_config=task_config,
             model_config=model_config,
+            computer_use_mode=computer_use_mode,
+            only_keep_one_computer_use_environment=only_keep_one_computer_use_environment,
         )
         self.instructions = instructions
-        self.computer_use_mode = computer_use_mode
-        self.only_keep_one_computer_use_environment = (
-            only_keep_one_computer_use_environment
-        )
 
     def get_tool_specifications(self) -> list[AIToolSpecification]:
         """Get the tool specifications for the agent.

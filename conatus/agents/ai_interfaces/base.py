@@ -67,6 +67,26 @@ class BaseAIInterface(ABC):
     task_config: ConsolidatedTaskConfig
     """The task configuration of the agent."""
 
+    computer_use_mode: bool
+    """Whether the AI interface uses computer use actions.
+
+    If this is `True`, the interface will do the following:
+
+    * It will only show the tool calls that are compatible with the computer-use
+      action.
+    * It will use a computer use model (`openai:computer-use-preview` for now).
+    * It will strive to keep the reasoning traces and pass it back to the
+      conversation.
+    """
+
+    only_keep_one_computer_use_environment: bool
+    """Whether to only keep one computer use environment.
+
+    If this is `True`, the interface will only keep one computer use
+    environment at a time. This means that, if for example, multiple browsers
+    are open, the interface will only use the one that was created last.
+    """
+
     def retrieve_model(
         self,
         task_config: ConsolidatedTaskConfig,
@@ -131,6 +151,8 @@ class BaseAIInterface(ABC):
         task_definition: TaskDefinition,
         task_config: ConsolidatedTaskConfig,
         model_config: ModelConfig | SimpleDict | None = None,
+        computer_use_mode: bool = False,
+        only_keep_one_computer_use_environment: bool = True,
         **kwargs: ParamType,
     ) -> None:
         """Initialize the AI interface.
@@ -140,6 +162,9 @@ class BaseAIInterface(ABC):
             task_definition: The task definition of the agent.
             task_config: The task configuration of the agent.
             model_config: The configuration for the model.
+            computer_use_mode: Whether to use computer use mode.
+            only_keep_one_computer_use_environment: Whether to only keep one
+                computer use environment.
             kwargs: Additional parameters for the AI interface.
         """
         # We put kwargs in the function signature to allow subclasses to
@@ -151,6 +176,10 @@ class BaseAIInterface(ABC):
         self.runtime = runtime
         self.task_definition = task_definition
         self.task_config = task_config
+        self.computer_use_mode = computer_use_mode
+        self.only_keep_one_computer_use_environment = (
+            only_keep_one_computer_use_environment
+        )
 
     def make_prompt(self) -> AIPrompt:
         """Make the prompt for the AI interface.
@@ -216,7 +245,11 @@ class BaseAIInterface(ABC):
     # CONVENIENCE METHODS
     # These are methods that can be used to assemble the prompt.
 
-    def get_docstrings_for_all_actions_xml(self) -> str:
+    def get_docstrings_for_all_actions_xml(
+        self,
+        *,
+        computer_use_mode: bool | None = None,
+    ) -> str:
         """Get the docstrings for the actions in XML format.
 
         You should retrieve something of the like:
@@ -242,12 +275,22 @@ class BaseAIInterface(ABC):
         </actions>
         ```
 
+        Args:
+            computer_use_mode: Whether to include the computer use actions.
+                If `None`, the computer use mode will be determined by the
+                [`computer_use_mode`
+                ][conatus.agents.ai_interfaces.base.BaseAIInterface.computer_use_mode]
+                attribute of the AI interface.
+
         Returns:
             The docstrings for the actions.
         """
+        if computer_use_mode is None:
+            computer_use_mode = self.computer_use_mode
         docstrings = "\n\n".join(
             action.get_docstring(include_name=True)
             for action in self.task_definition.actions.values()
+            if not (action.hide_if_computer_use_mode and computer_use_mode)
         )
         return (
             "<actions>\n"
