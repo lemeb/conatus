@@ -472,12 +472,14 @@ class OpenAIResponseConverters:
     def openai_computer_tool_click_to_computer_use_action(
         action: oai_cu_action.ActionClick,
         cu_config: ComputerUseConfig,
+        call_id: str,
     ) -> ComputerUseAction:
         """Convert an OpenAI computer tool click to a ComputerUseAction.
 
         Args:
             action: The OpenAI computer tool click to convert.
             cu_config: The environment in which the action is executed.
+            call_id: The ID of the tool call.
 
         Returns:
             The ComputerUseAction.
@@ -487,10 +489,12 @@ class OpenAIResponseConverters:
         class Kwargs(TypedDict):
             environment_variable: RuntimeVariable
             environment: ComputerUseEnvironment
+            call_id: str
 
         kwargs: Kwargs = {
             "environment_variable": cu_config["environment_variable"],
             "environment": cu_config["environment"],
+            "call_id": call_id,
         }
         match action.button:
             case "left":
@@ -508,12 +512,14 @@ class OpenAIResponseConverters:
     def openai_computer_tool_call_to_computer_tool_call(  # noqa: PLR0911
         oai_computer_tool_call: rt.ResponseComputerToolCall,
         cu_config: ComputerUseConfig,
+        call_id: str,
     ) -> ComputerUseAction:
         """Convert an OpenAI computer tool call to a ComputerUseAction.
 
         Args:
             oai_computer_tool_call: The OpenAI computer tool call to convert.
             cu_config: The environment in which the action is executed.
+            call_id: The ID of the tool call.
 
         Returns:
             The ComputerUseAction.
@@ -523,10 +529,12 @@ class OpenAIResponseConverters:
         class Kwargs(TypedDict):
             environment_variable: RuntimeVariable
             environment: ComputerUseEnvironment
+            call_id: str
 
         kwargs: Kwargs = {
             "environment_variable": cu_config["environment_variable"],
             "environment": cu_config["environment"],
+            "call_id": call_id,
         }
         self_ = OpenAIResponseConverters
         action = oai_computer_tool_call.action
@@ -535,6 +543,7 @@ class OpenAIResponseConverters:
                 return self_.openai_computer_tool_click_to_computer_use_action(
                     action,
                     cu_config,
+                    call_id,
                 )
             case oai_cu_action.ActionDoubleClick():
                 return CULeftMouseDoubleClick(xy=(action.x, action.y), **kwargs)
@@ -636,6 +645,7 @@ class OpenAIResponseConverters:
                         tool_call=self_.openai_computer_tool_call_to_computer_tool_call(
                             oai_output_item,
                             cu_config,
+                            call_id=oai_output_item.call_id,
                         ),
                         uid=oai_output_item.id,
                     )
