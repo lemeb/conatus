@@ -271,6 +271,9 @@ class CUAction(ABC):
     environment_variable: RuntimeVariable
     """The variable to execute the action on."""
 
+    call_id: str | None
+    """The ID of the tool call."""
+
     @abstractmethod
     def safe_asdict(self) -> dict[str, JSONType]:
         """The arguments of the action as a dictionary.
@@ -317,19 +320,6 @@ class CUAction(ABC):
     def requires_local_execution(self, value: bool) -> None:
         """Set whether the action requires local execution."""
         self._requires_local_execution: bool = value
-
-    @property
-    def call_id(self) -> str:
-        """The call ID of the action."""
-        call_id = getattr(self, "_call_id", None)
-        if call_id is None:
-            self._call_id: str = ""
-        return self._call_id
-
-    @call_id.setter
-    def call_id(self, value: str) -> None:
-        """Set the call ID of the action."""
-        self._call_id = value
 
     @property
     def returned_arguments(self) -> str | None:
