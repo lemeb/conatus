@@ -222,7 +222,7 @@ def chunk_to_incomplete_ai_response(chunk: str) -> IncompleteAIResponse: # (1)!
 # sent to the AI provider.
 
 prompt = AIPrompt("Hello, world!")
-incomplete_response = IncompleteAIResponse(messages_sent=prompt.messages)
+incomplete_response = IncompleteAIResponse(prompt=prompt)
 
 # You can now do something like this:
 
