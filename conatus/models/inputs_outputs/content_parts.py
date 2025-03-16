@@ -76,7 +76,7 @@ class UserAIMessageContentImagePart:
         return (
             "### User message image content part\n\n"
             "This image is encoded in base64 or is a URL.\n"
-            f"{self.image_data}"
+            f"{self.image_data[:100]} (truncated)"
         )
 
     @property
