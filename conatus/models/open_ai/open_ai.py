@@ -11,11 +11,11 @@ from openai.types.chat import (
     ChatCompletionMessageParam,
     ChatCompletionToolParam,
 )
-from openai.types.responses.function_tool_param import FunctionToolParam
 from openai.types.responses.response_completed_event import (
     ResponseCompletedEvent,
 )
 from openai.types.responses.response_input_param import ResponseInputParam
+from openai.types.responses.tool_param import ToolParam
 
 from conatus._types import ParamType, SimpleDict
 from conatus.models.base import BaseAIModel
@@ -159,6 +159,7 @@ class OpenAIModelConfig(ModelConfig):
             is not a stream, it will default to `'normal'`.
         - `'silent'`: Do not print anything to the standard output.
     """
+
 
     @overload
     def get_kwargs(self, api_used: Literal["cc"]) -> OpenAIModelCCSpec: ...
@@ -674,7 +675,7 @@ class OpenAIModel(BaseAIModel):
     ) -> tuple[
         OpenAIModelConfig,
         ResponseInputParam,
-        Iterable[FunctionToolParam] | None,
+        Iterable[ToolParam] | None,
     ]: ...
 
     @overload
@@ -706,7 +707,7 @@ class OpenAIModel(BaseAIModel):
         | tuple[
             OpenAIModelConfig,
             ResponseInputParam,
-            Iterable[FunctionToolParam] | None,
+            Iterable[ToolParam] | None,
         ]
     ):
         if uses_chat_completion_api:
@@ -715,7 +716,7 @@ class OpenAIModel(BaseAIModel):
                 super().prepare_call_args(prompt, user_provided_config),
             )
         return cast(
-            "tuple[OpenAIModelConfig, ResponseInputParam, Iterable[FunctionToolParam] | None]",  # noqa: E501
+            "tuple[OpenAIModelConfig, ResponseInputParam, Iterable[ToolParam] | None]",  # noqa: E501
             super().prepare_call_args(prompt, user_provided_config),
         )
 
@@ -741,7 +742,7 @@ class OpenAIModel(BaseAIModel):
         self,
         prompt: AIPrompt,
         config: ModelConfig,
-    ) -> list[ChatCompletionToolParam] | list[FunctionToolParam] | None:
+    ) -> list[ChatCompletionToolParam] | list[ToolParam] | None:
         if self.uses_chat_completion_api:
             return OAICCConverters.ai_prompt_tools_to_openai_tools(prompt.tools)
         return OAIRConverters.ai_prompt_tools_to_openai_tools(prompt.tools)
