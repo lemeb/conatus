@@ -1,7 +1,7 @@
 """Types used throughout the library."""
 
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from types import FunctionType as PyFunctionType
 from types import GenericAlias, MethodType, UnionType
 from typing import (
@@ -71,13 +71,14 @@ This is a type that can be either a value or the [`NotGiven`
 ][conatus._types.NotGiven] sentinel object.
 """
 
-
 CTUS_NOT_GIVEN = NotGiven()
 """Not given sentinel object, specific to our project."""
 
+PrimitiveType = str | int | float | bool | None
+"""Primitive type."""
 
-SimpleDict = dict[str, str | int | float | bool]
-"""Simple dictionary type."""
+SimpleDict = Mapping[str, PrimitiveType | Mapping[str, PrimitiveType] | None]
+"""Simple dictionary type with max depth of 2."""
 
 
 # TODO(lemeb): Use `type` keyword argument when Python 3.11 is deprecated.
