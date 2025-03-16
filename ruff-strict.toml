@@ -68,3 +68,5 @@
 "conatus/agents/ai_interfaces/base.py" = ["PLC0415"]
 # Fine to do a assert with ""
 "tests/tasks/test_task_decorator.py" = ["PLC1901"]
+# Fine to have plenty of public functions in the runtime
+"conatus/runtime/runtime.py" = ["PLR0904"]
