@@ -37,16 +37,21 @@ from conatus.models.inputs_outputs.tool_calls import (
     IncompleteAIToolCall,
 )
 from conatus.models.inputs_outputs.usage import CompletionUsage
-from conatus.models.names import get_model_from_name, get_model_from_provider
 from conatus.models.open_ai.cc_conversion import (
     OpenAIChatCompletionConverters as OAICCConverters,
 )
 from conatus.models.open_ai.open_ai import (
     DEFAULT_OPENAI_MAX_TOKENS,
+    DEFAULT_OPENAI_TRUNCATION,
     OpenAIModel,
     OpenAIModelConfig,
+    OpenAIModelResponseSpec,
 )
 from conatus.models.prices import prices_dict
+from conatus.models.retrieval import (
+    get_model_from_name,
+    get_model_from_provider,
+)
 from conatus.utils.errors import AIModelAPIKeyMissingError
 from tests.fixtures.mock_messages.common import (
     ai_prompt_xxl,
@@ -74,8 +79,9 @@ else:  # pragma: no cover
         TypedDict,
     )
 
+
 if TYPE_CHECKING:
-    from conatus._types import ParamType
+    from conatus.utils.common_types import JSONType
 
 
 def test_not_given() -> None:
@@ -151,7 +157,7 @@ def test_conversion_of_tool_call_arguments_to_str() -> None:
 
 def test_conversion_of_tool_call_arguments_to_dict_when_dict() -> None:
     """Test the conversion of tool call arguments."""
-    arguments: dict[str, ParamType] = {
+    arguments: dict[str, JSONType] = {
         "html": "<<var:test_var0>>",
         "class_": None,
         "href": None,
@@ -350,7 +356,8 @@ def test_openai_swaps_tokens_when_o_model() -> None:
     """Test the OpenAI model swaps tokens when o_model is given."""
     model = OpenAIModel(
         model_name="o1-mini",
-        config={"max_tokens": 100},
+        model_config={"max_tokens": 100},
+        uses_chat_completion_api=True,
     )
     assert model.config.model_name == "o1-mini"
     assert model.model_config.get_kwargs("cc") == {
@@ -363,7 +370,7 @@ def test_openai_model_reconcile_config() -> None:
     """Test the OpenAI model with config."""
     assert (
         OpenAIModel(
-            config=OpenAIModelConfig(model_name="gpt-4o-mini")
+            model_config=OpenAIModelConfig(model_name="gpt-4o-mini")
         ).config.model_name
         == "gpt-4o-mini"
     )
@@ -396,6 +403,7 @@ def test_openai_model_get_kwargs_with_spec_response() -> None:
     """
     assert OpenAIModel().model_config.get_kwargs("response") == {
         "max_output_tokens": DEFAULT_OPENAI_MAX_TOKENS,
+        "truncation": DEFAULT_OPENAI_TRUNCATION,
     }
 
 
@@ -409,10 +417,10 @@ def test_openai_model_to_kwargs_with_spec_and_not_given() -> None:
 def test_openai_model_call_with_mock() -> None:
     """Test the OpenAI model call with mock."""
     assert OpenAIModel(
-        config=OpenAIModelConfig(use_mock=True),
+        model_config=OpenAIModelConfig(use_mock=True),
         uses_chat_completion_api=True,
     ).call(prompt=original_prompt_no_tool_calls) == AIResponse(
-        messages_sent=original_prompt_no_tool_calls.messages,
+        prompt=original_prompt_no_tool_calls,
         message_received=AssistantAIMessage(
             content=[
                 AssistantAIMessageContentTextPart(text="hi, how are you?"),
@@ -440,10 +448,40 @@ def test_openai_model_call_with_mock() -> None:
     )
 
 
-def test_to_kwargs() -> None:
+def test_get_kwargs() -> None:
     """Test the to_kwargs method."""
-    assert OpenAIModelConfig().to_kwargs() == {
-        "max_tokens": 4096,
+    assert OpenAIModelConfig().get_kwargs("cc") == {
+        "max_tokens": DEFAULT_OPENAI_MAX_TOKENS,
+    }
+
+    assert OpenAIModelConfig().get_kwargs("response") == {
+        "max_output_tokens": DEFAULT_OPENAI_MAX_TOKENS,
+        "truncation": DEFAULT_OPENAI_TRUNCATION,
+    }
+
+
+def test_to_kwargs_with_response_spec() -> None:
+    """Test the to_kwargs method with a response spec."""
+    assert OpenAIModelConfig().to_kwargs(
+        specification=OpenAIModelResponseSpec,
+        not_given_sentinel=NOT_GIVEN,
+    ) == {
+        "truncation": DEFAULT_OPENAI_TRUNCATION,
+    }
+
+
+def test_to_kwargs_with_response_spec_and_argument_mapping() -> None:
+    """Test the to_kwargs method with a response spec."""
+    assert OpenAIModelConfig().to_kwargs(
+        specification=OpenAIModelResponseSpec,
+        not_given_sentinel=NOT_GIVEN,
+        argument_mapping={
+            "max_tokens": "max_output_tokens",
+            "maxxxxx_tokensssss": "max_output_tokens",
+        },
+    ) == {
+        "max_output_tokens": DEFAULT_OPENAI_MAX_TOKENS,
+        "truncation": DEFAULT_OPENAI_TRUNCATION,
     }
 
 
@@ -456,10 +494,10 @@ def test_to_kwargs_with_spec_and_not_given() -> None:
         timeout: float | NotGiven | None
 
     assert OpenAIModelConfig().to_kwargs(
-        specification=MySpecTD,  # type: ignore[arg-type] # pyright: ignore[reportArgumentType]
+        specification=MySpecTD,
         not_given_sentinel=NOT_GIVEN,
     ) == {
-        "max_tokens": 4096,
+        "max_tokens": DEFAULT_OPENAI_MAX_TOKENS,
     }
 
 
@@ -477,7 +515,7 @@ def test_to_kwargs_fails_no_typed_dict() -> None:
         match="The specification must be a TypedDict",
     ):
         _ = OpenAIModelConfig().to_kwargs(
-            specification=MySpec,  # type: ignore[arg-type] # pyright: ignore[reportArgumentType]
+            specification=MySpec,
             not_given_sentinel=NOT_GIVEN,
         )
 
@@ -486,7 +524,7 @@ def test_openai_model_simple_call_with_mock() -> None:
     """Test the OpenAI model simple call with mock."""
     assert (
         OpenAIModel(
-            config={"use_mock": True}, uses_chat_completion_api=True
+            model_config={"use_mock": True}, uses_chat_completion_api=True
         ).simple_call("blah")
         == OpenAIModel._default_mock_msg
     )
@@ -625,7 +663,7 @@ def test_openai_model_simple_call_with_mock_stream(
 ) -> None:
     """Test the OpenAI model simple call with mock."""
     model = OpenAIModel(
-        config={"use_mock": True, "stdout_mode": "preview"},
+        model_config={"use_mock": True, "stdout_mode": "preview"},
         uses_chat_completion_api=True,
     )
     prompt = AIPrompt(user_prompt="blah")
@@ -640,7 +678,7 @@ def test_openai_model_simple_call_with_mock_stream_response_api(
 ) -> None:
     """Test the OpenAI model simple call with mock."""
     model = OpenAIModel(
-        config={"use_mock": True, "stdout_mode": "preview"},
+        model_config={"use_mock": True, "stdout_mode": "preview"},
     )
     prompt = AIPrompt(user_prompt="blah")
     _ = model.call_stream(prompt)
@@ -653,7 +691,7 @@ def test_openai_model_simple_call_with_mock_stream_and_no_model_name(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     model = OpenAIModel(
-        config={"use_mock": True, "stdout_mode": "preview"},
+        model_config={"use_mock": True, "stdout_mode": "preview"},
         uses_chat_completion_api=True,
     )
     model.config.model_name = None  # type: ignore[assignment] # pyright: ignore[reportAttributeAccessIssue]
@@ -668,7 +706,7 @@ def test_openai_model_simple_call_with_mock_stream_and_no_model_response_api(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     model = OpenAIModel(
-        config={"use_mock": True, "stdout_mode": "preview"},
+        model_config={"use_mock": True, "stdout_mode": "preview"},
     )
     model.config.model_name = None  # type: ignore[assignment] # pyright: ignore[reportAttributeAccessIssue]
     prompt = AIPrompt(user_prompt="blah")
@@ -683,7 +721,7 @@ def test_openai_model_simple_call_with_mock_stream_silent(
 ) -> None:
     """Test the OpenAI model simple call with mock."""
     model = OpenAIModel(
-        config={"use_mock": True, "stdout_mode": "silent"},
+        model_config={"use_mock": True, "stdout_mode": "silent"},
         uses_chat_completion_api=True,
     )
     prompt = AIPrompt(user_prompt="blah")
@@ -696,7 +734,7 @@ def test_openai_model_simple_call_with_mock_stream_response_api_silent(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     model = OpenAIModel(
-        config={"use_mock": True, "stdout_mode": "silent"},
+        model_config={"use_mock": True, "stdout_mode": "silent"},
     )
     prompt = AIPrompt(user_prompt="blah")
     _ = model.call_stream(prompt)
@@ -709,7 +747,7 @@ def test_openai_model_simple_call_with_mock_stream_normal(
 ) -> None:
     """Test the OpenAI model simple call with mock."""
     model = OpenAIModel(
-        config={"use_mock": True, "stdout_mode": "normal"},
+        model_config={"use_mock": True, "stdout_mode": "normal"},
         uses_chat_completion_api=True,
     )
     prompt = AIPrompt(user_prompt="blah")
@@ -725,7 +763,7 @@ def test_openai_model_simple_call_with_mock_stream_normal_response_api(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     model = OpenAIModel(
-        config={"use_mock": True, "stdout_mode": "normal"},
+        model_config={"use_mock": True, "stdout_mode": "normal"},
     )
     prompt = AIPrompt(user_prompt="blah")
     _ = model.call_stream(prompt)
@@ -854,7 +892,7 @@ def test_tool_calls_property() -> None:
             call_id="call_sHSt8",
             name="terminate",
             returned_arguments=(
-                '{"output_str_0": "Test termination with sample ' 'output."}'
+                '{"output_str_0": "Test termination with sample output."}'
             ),
             type="function",
         ),
@@ -936,8 +974,8 @@ def test_ai_prompt_with_list_of_actions_and_list_of_tools() -> None:
         _ = AIPrompt("hey", actions=[], tools=[])  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]
 
 
-def test_new_openai_model_with_same_client() -> None:
-    model = OpenAIModel()
+def test_new_openai_model_with_same_client(openai_model: OpenAIModel) -> None:
+    model = openai_model
     model_with_same_client = OpenAIModel(
         client=model.client,
         model_name="o1-preview",
@@ -1014,6 +1052,10 @@ def test_ai_response_all_text() -> None:
 
 def test_ai_response_cost() -> None:
     assert ai_response_xxl.cost == -1
+
+
+def test_ai_response_messages_sent_property() -> None:
+    assert ai_response_xxl.messages_sent == ai_prompt_xxl.messages
 
 
 def test_completion_cost() -> None:

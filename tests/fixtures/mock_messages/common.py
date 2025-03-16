@@ -141,7 +141,7 @@ ai_response_xxl = AIResponse(
 
 ai_response_xxl_all_text = "Of course!" + "\n" + "I'm sorry, I can't do that."
 
-ai_response_xxl_to_markdown = """# Messages sent
+ai_response_xxl_to_markdown = """# AI prompt
 
 ## Developer message
 
