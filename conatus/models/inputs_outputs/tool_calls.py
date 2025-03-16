@@ -352,7 +352,15 @@ class CULeftMouseDown(CUAction):
 
     @override
     def safe_asdict(self) -> dict[str, JSONType]:
-        """The arguments of the action as a dictionary."""
+        """The arguments of the action as a dictionary.
+
+        They can later be added to other; we're just making sure that the
+        arguments that are passed here don't include ones that have issue
+        with [`deepcopy`][copy.deepcopy].
+
+        Returns:
+            A dictionary of the arguments of the action.
+        """
         return {"xy": self.xy, "type": self.type}
 
 
@@ -371,7 +379,15 @@ class CULeftMouseUp(CUAction):
 
     @override
     def safe_asdict(self) -> dict[str, JSONType]:
-        """The arguments of the action as a dictionary."""
+        """The arguments of the action as a dictionary.
+
+        They can later be added to other; we're just making sure that the
+        arguments that are passed here don't include ones that have issue
+        with [`deepcopy`][copy.deepcopy].
+
+        Returns:
+            A dictionary of the arguments of the action.
+        """
         return {"xy": self.xy, "type": self.type}
 
 
@@ -390,7 +406,15 @@ class CULeftMouseClick(CUAction):
 
     @override
     def safe_asdict(self) -> dict[str, JSONType]:
-        """The arguments of the action as a dictionary."""
+        """The arguments of the action as a dictionary.
+
+        They can later be added to other; we're just making sure that the
+        arguments that are passed here don't include ones that have issue
+        with [`deepcopy`][copy.deepcopy].
+
+        Returns:
+            A dictionary of the arguments of the action.
+        """
         return {"xy": self.xy, "type": self.type}
 
 
@@ -409,7 +433,15 @@ class CULeftMouseDoubleClick(CUAction):
 
     @override
     def safe_asdict(self) -> dict[str, JSONType]:
-        """The arguments of the action as a dictionary."""
+        """The arguments of the action as a dictionary.
+
+        They can later be added to other; we're just making sure that the
+        arguments that are passed here don't include ones that have issue
+        with [`deepcopy`][copy.deepcopy].
+
+        Returns:
+            A dictionary of the arguments of the action.
+        """
         return {"xy": self.xy, "type": self.type}
 
 
@@ -428,7 +460,15 @@ class CULeftMouseTripleClick(CUAction):
 
     @override
     def safe_asdict(self) -> dict[str, JSONType]:
-        """The arguments of the action as a dictionary."""
+        """The arguments of the action as a dictionary.
+
+        They can later be added to other; we're just making sure that the
+        arguments that are passed here don't include ones that have issue
+        with [`deepcopy`][copy.deepcopy].
+
+        Returns:
+            A dictionary of the arguments of the action.
+        """
         return {"xy": self.xy, "type": self.type}
 
 
@@ -447,7 +487,15 @@ class CUMiddleClick(CUAction):
 
     @override
     def safe_asdict(self) -> dict[str, JSONType]:
-        """The arguments of the action as a dictionary."""
+        """The arguments of the action as a dictionary.
+
+        They can later be added to other; we're just making sure that the
+        arguments that are passed here don't include ones that have issue
+        with [`deepcopy`][copy.deepcopy].
+
+        Returns:
+            A dictionary of the arguments of the action.
+        """
         return {"xy": self.xy, "type": self.type}
 
 
@@ -466,7 +514,15 @@ class CURightClick(CUAction):
 
     @override
     def safe_asdict(self) -> dict[str, JSONType]:
-        """The arguments of the action as a dictionary."""
+        """The arguments of the action as a dictionary.
+
+        They can later be added to other; we're just making sure that the
+        arguments that are passed here don't include ones that have issue
+        with [`deepcopy`][copy.deepcopy].
+
+        Returns:
+            A dictionary of the arguments of the action.
+        """
         return {"xy": self.xy, "type": self.type}
 
 
@@ -485,7 +541,15 @@ class CUBackClick(CUAction):
 
     @override
     def safe_asdict(self) -> dict[str, JSONType]:
-        """The arguments of the action as a dictionary."""
+        """The arguments of the action as a dictionary.
+
+        They can later be added to other; we're just making sure that the
+        arguments that are passed here don't include ones that have issue
+        with [`deepcopy`][copy.deepcopy].
+
+        Returns:
+            A dictionary of the arguments of the action.
+        """
         return {"xy": self.xy, "type": self.type}
 
 
@@ -504,7 +568,15 @@ class CUForwardClick(CUAction):
 
     @override
     def safe_asdict(self) -> dict[str, JSONType]:
-        """The arguments of the action as a dictionary."""
+        """The arguments of the action as a dictionary.
+
+        They can later be added to other; we're just making sure that the
+        arguments that are passed here don't include ones that have issue
+        with [`deepcopy`][copy.deepcopy].
+
+        Returns:
+            A dictionary of the arguments of the action.
+        """
         return {"xy": self.xy, "type": self.type}
 
 
@@ -525,8 +597,16 @@ class CUDrag(CUAction):
 
     @override
     def safe_asdict(self) -> dict[str, JSONType]:
-        """The arguments of the action as a dictionary."""
-        return {"xy": self.xy, "type": self.type}  # pyright: ignore[reportReturnType]
+        """The arguments of the action as a dictionary.
+
+        They can later be added to other; we're just making sure that the
+        arguments that are passed here don't include ones that have issue
+        with [`deepcopy`][copy.deepcopy].
+
+        Returns:
+            A dictionary of the arguments of the action.
+        """
+        return {"xy": self.xy, "type": self.type}  # type: ignore[dict-item] # pyright: ignore[reportReturnType]
 
     @override
     def __hash__(self) -> int:
@@ -552,8 +632,16 @@ class CUKeypress(CUAction):
 
     @override
     def safe_asdict(self) -> dict[str, JSONType]:
-        """The arguments of the action as a dictionary."""
-        return {"keys": self.keys, "type": self.type}  # pyright: ignore[reportReturnType]
+        """The arguments of the action as a dictionary.
+
+        They can later be added to other; we're just making sure that the
+        arguments that are passed here don't include ones that have issue
+        with [`deepcopy`][copy.deepcopy].
+
+        Returns:
+            A dictionary of the arguments of the action.
+        """
+        return {"keys": self.keys, "type": self.type}  # type: ignore[dict-item] # pyright: ignore[reportReturnType]
 
     @override
     def __hash__(self) -> int:
@@ -581,9 +669,17 @@ class CUKeypressHold(CUAction):
 
     @override
     def safe_asdict(self) -> dict[str, JSONType]:
-        """The arguments of the action as a dictionary."""
+        """The arguments of the action as a dictionary.
+
+        They can later be added to other; we're just making sure that the
+        arguments that are passed here don't include ones that have issue
+        with [`deepcopy`][copy.deepcopy].
+
+        Returns:
+            A dictionary of the arguments of the action.
+        """
         return {
-            "keys": self.keys,  # pyright: ignore[reportReturnType]
+            "keys": self.keys,  # type: ignore[dict-item] # pyright: ignore[reportReturnType]
             "duration": self.duration,
             "type": self.type,
         }
@@ -612,7 +708,15 @@ class CUMove(CUAction):
 
     @override
     def safe_asdict(self) -> dict[str, JSONType]:
-        """The arguments of the action as a dictionary."""
+        """The arguments of the action as a dictionary.
+
+        They can later be added to other; we're just making sure that the
+        arguments that are passed here don't include ones that have issue
+        with [`deepcopy`][copy.deepcopy].
+
+        Returns:
+            A dictionary of the arguments of the action.
+        """
         return {"xy": self.xy, "type": self.type}
 
 
@@ -628,7 +732,15 @@ class CUScreenshot(CUAction):
 
     @override
     def safe_asdict(self) -> dict[str, JSONType]:
-        """The arguments of the action as a dictionary."""
+        """The arguments of the action as a dictionary.
+
+        They can later be added to other; we're just making sure that the
+        arguments that are passed here don't include ones that have issue
+        with [`deepcopy`][copy.deepcopy].
+
+        Returns:
+            A dictionary of the arguments of the action.
+        """
         return {"type": self.type}
 
 
@@ -655,7 +767,15 @@ class CUScroll(CUAction):
 
     @override
     def safe_asdict(self) -> dict[str, JSONType]:
-        """The arguments of the action as a dictionary."""
+        """The arguments of the action as a dictionary.
+
+        They can later be added to other; we're just making sure that the
+        arguments that are passed here don't include ones that have issue
+        with [`deepcopy`][copy.deepcopy].
+
+        Returns:
+            A dictionary of the arguments of the action.
+        """
         return {
             "start_xy": self.start_xy,
             "distance_xy": self.distance_xy,
@@ -679,7 +799,15 @@ class CUType(CUAction):
 
     @override
     def safe_asdict(self) -> dict[str, JSONType]:
-        """The arguments of the action as a dictionary."""
+        """The arguments of the action as a dictionary.
+
+        They can later be added to other; we're just making sure that the
+        arguments that are passed here don't include ones that have issue
+        with [`deepcopy`][copy.deepcopy].
+
+        Returns:
+            A dictionary of the arguments of the action.
+        """
         return {"text": self.text, "type": self.type}
 
 
@@ -698,7 +826,15 @@ class CUWait(CUAction):
 
     @override
     def safe_asdict(self) -> dict[str, JSONType]:
-        """The arguments of the action as a dictionary."""
+        """The arguments of the action as a dictionary.
+
+        They can later be added to other; we're just making sure that the
+        arguments that are passed here don't include ones that have issue
+        with [`deepcopy`][copy.deepcopy].
+
+        Returns:
+            A dictionary of the arguments of the action.
+        """
         return {"duration": self.duration, "type": self.type}
 
 
