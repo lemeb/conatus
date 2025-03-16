@@ -757,4 +757,4 @@ class OpenAIModel(BaseAIModel):
     ) -> list[ChatCompletionToolParam] | list[ToolParam] | None:
         if self.uses_chat_completion_api:
             return OAICCConverters.ai_prompt_tools_to_openai_tools(prompt.tools)
-        return OAIRConverters.ai_prompt_tools_to_openai_tools(prompt.tools)
+        return OAIRConverters.ai_prompt_tools_to_openai_tools(prompt)

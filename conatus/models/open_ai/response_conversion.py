@@ -33,7 +33,9 @@ from conatus.models.inputs_outputs.messages import (
     ToolResponseAIMessage,
     UserAIMessage,
 )
-from conatus.models.inputs_outputs.prompt import AIPrompt, AIToolSpecification
+from conatus.models.inputs_outputs.prompt import (
+    AIPrompt,
+)
 from conatus.models.inputs_outputs.response import (
     AIResponse,
     FinishReasons,
@@ -818,20 +820,20 @@ class OpenAIResponseConverters:
 
     @staticmethod
     def ai_prompt_tools_to_openai_tools(
-        tools: Iterable[AIToolSpecification] | None,
-    ) -> list[rt.FunctionToolParam] | None:
+        prompt: AIPrompt,
+    ) -> list[rt.ToolParam] | None:
         """Convert an AI prompt tools to OpenAI tools.
 
         Args:
-            tools: The AI prompt tools to convert.
+            prompt: The AI prompt to convert.
 
         Returns:
             The OpenAI tools.
         """
-        if tools is None:
+        if prompt.tools is None:
             return None
-        function_tools: list[rt.FunctionToolParam] = []
-        for tool in tools:
+        function_tools: list[rt.ToolParam] = []
+        for tool in prompt.tools:
             function_def = generate_openai_json_schema(
                 json_schema_pydantic_model=tool.json_schema_pydantic_model
             )
