@@ -62,7 +62,7 @@ def test_openai_schema_strict(fn: Callable[..., object | None]) -> None:
         assert type(tool_res) is dict
 
 
-def simple_any_fn(x: Any) -> Any:  # pyright: ignore[reportAny, reportExplicitAny] # noqa: ANN401 # pragma: no cover
+def simple_any_fn(x: Any) -> Any:  # pyright: ignore[reportAny, reportExplicitAny] # noqa: ANN401
     """Simple any function.
 
     Args:
@@ -72,6 +72,11 @@ def simple_any_fn(x: Any) -> Any:  # pyright: ignore[reportAny, reportExplicitAn
         The same object.
     """
     return x  # pyright: ignore[reportAny]
+
+
+def test_simple_any_fn() -> None:
+    a = action(simple_any_fn)
+    assert simple_any_fn(a) == a
 
 
 def test_openai_schema_strict_for_fn_with_no_defs() -> None:

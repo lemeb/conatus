@@ -48,6 +48,12 @@ def ok_action(some_arg: int | None = None) -> int:
     return 1 + (some_arg or 0)
 
 
+def test_ok_action() -> None:
+    """Test the ok_action function."""
+    assert ok_action() == 1
+    assert ok_action(1) == 1 + 1
+
+
 def test_assignment_instruction_action_call() -> None:
     """Test the AssignmentInstruction class with an action call."""
     assignment = AssignmentInstruction(

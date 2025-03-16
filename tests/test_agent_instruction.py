@@ -645,6 +645,11 @@ def echo_with_df(df: pd.DataFrame) -> str:
     return repr(df)
 
 
+def test_echo_with_df() -> None:
+    df = pd.DataFrame({"a": [1, 2, 3]})
+    assert echo_with_df(df) == repr(df)
+
+
 def test_runtime_process_json_instruction_arguments() -> None:
     df = pd.DataFrame({"a": [1, 2, 3]})
     runtime = Runtime(

@@ -20,6 +20,11 @@ def echo(text: str) -> str:
     return text
 
 
+def test_echo_action() -> None:
+    """Test the echo action."""
+    assert echo("Hello, world!") == "Hello, world!"
+
+
 @pytest.fixture
 def sample_runtime() -> Runtime:
     return Runtime(
