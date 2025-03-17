@@ -10,6 +10,7 @@ theme:
   palette:
     scheme: slate
   features:
+    - content.code.copy
     - navigation.tabs
     - navigation.sections
     - content.code.annotate
@@ -114,6 +115,8 @@ nav:
       - BaseTask: api/tasks/base.md
       - TaskDefinition: api/tasks/definition.md
       - TaskConfig: api/tasks/config.md
+  - Recipe:
+    - Recipe: api/recipes/default.md
   - Agent:
     - Agent: api/agents/default.md
     - AgentRun: api/agents/default_run.md

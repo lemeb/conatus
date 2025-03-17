@@ -1,1 +1,18 @@
-::: conatus.actions.preloaded.browsing
+# Browsing actions
+
+::: conatus.actions.preloaded.browsing.browser_start
+::: conatus.actions.preloaded.browsing.browser_start_visible
+::: conatus.actions.preloaded.browsing.browser_goto
+::: conatus.actions.preloaded.browsing.browser_close
+::: conatus.actions.preloaded.browsing.browser_get_page_title
+::: conatus.actions.preloaded.browsing.BrowserDoNothing
+::: conatus.actions.preloaded.browsing.browser_do_nothing
+::: conatus.actions.preloaded.browsing.browser_click
+::: conatus.actions.preloaded.browsing.browser_mousedown
+::: conatus.actions.preloaded.browsing.browser_mouseup
+::: conatus.actions.preloaded.browsing.browser_mouse_move
+::: conatus.actions.preloaded.browsing.browser_drag
+::: conatus.actions.preloaded.browsing.browser_scroll
+::: conatus.actions.preloaded.browsing.browser_scroll_precise
+::: conatus.actions.preloaded.browsing.browser_keypress
+::: conatus.actions.preloaded.browsing.browser_type

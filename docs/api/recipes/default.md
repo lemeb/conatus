@@ -1,0 +1,1 @@
+::: conatus.recipes.recipe.Recipe

@@ -12,10 +12,10 @@ relies on two classes defined here:
 
 * [`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt], which is what the user
   provides to the AI model. The prompt generally consists of:
-  * [`messages`][conatus.models.inputs_outputs.prompt.AIPrompt.messages], which is a list
+  * [`messages`][conatus.models.inputs_outputs.prompt.AIPrompt], which is a list
     of [`AIMessage`][conatus.models.inputs_outputs.messages.AIMessage] objects. (For more
     information, see [AI messages](./messages.md).)
-  * [`tools`][conatus.models.inputs_outputs.prompt.AIPrompt.tools], which is a list
+  * [`tools`][conatus.models.inputs_outputs.prompt.AIPrompt], which is a list
     of [`AIToolSpecification`][conatus.models.inputs_outputs.prompt.AIToolSpecification]
     objects.
 * [`AIResponse`][conatus.models.inputs_outputs.response.AIResponse], which is what the AI
@@ -68,7 +68,7 @@ One category of classes you might want to rely on are the 'incomplete'
 messages. These are messages (mostly counterparts to [`AssistantAIMessage`
 ][conatus.models.inputs_outputs.messages.AssistantAIMessage] and its components) that are not
 yet complete, but can be added to each other seamlessly with the `+` operator.
-(See [AI messages](./messages.md#incomplete-messages) for more information.)
+(See [Incomplete messages](./incompletes.md) for more information.)
 
 ### Visual explanation
 
