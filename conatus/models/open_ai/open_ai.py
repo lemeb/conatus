@@ -1,8 +1,9 @@
 """OpenAI models."""
 # pyright: reportIncompatibleVariableOverride=false
 
+import json
 import sys
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal, cast, overload
 
@@ -316,6 +317,8 @@ class OpenAIModel(BaseAIModel):
         | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
+        prompt_log_callback: Callable[[str], None] | None = None,
+        response_log_callback: Callable[[str], None] | None = None,
         **kwargs: ParamType,
     ) -> AIResponse:
         """Call the OpenAI model using the standardized prompt and response.
@@ -335,6 +338,14 @@ class OpenAIModel(BaseAIModel):
                 Passing a dictionary is recommended, so that users don't
                 unintentionally re-establish default values.
             printing_mixin_cls: The class to use for printing.
+            prompt_log_callback: A callback for debugging purposes. This
+                callback will be called with the prompt information (
+                e.g. the messages, the model name, the tools, etc.) as a JSON
+                string.
+            response_log_callback: A callback for debugging purposes. This
+                callback will be called with the response information (
+                e.g. the response, the model name, the usage, etc.) as a JSON
+                string.
             **kwargs: Additional arguments to pass to the OpenAI model.
 
         Returns:
@@ -345,6 +356,8 @@ class OpenAIModel(BaseAIModel):
                 prompt,
                 model_config,
                 printing_mixin_cls=printing_mixin_cls,
+                prompt_log_callback=prompt_log_callback,
+                response_log_callback=response_log_callback,
                 **kwargs,
             )
         )
@@ -358,6 +371,8 @@ class OpenAIModel(BaseAIModel):
         | SimpleDict
         | None = None,
         *,
+        prompt_log_callback: Callable[[str], None] | None = None,
+        response_log_callback: Callable[[str], None] | None = None,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
         **kwargs: ParamType,
     ) -> AIResponse:
@@ -372,6 +387,15 @@ class OpenAIModel(BaseAIModel):
                 Passing a dictionary is recommended, so that users don't
                 unintentionally re-establish default values.
             printing_mixin_cls: The class to use for printing.
+            prompt_log_callback: A callback for debugging purposes. This
+                callback will be called with the prompt information (
+                e.g. the messages, the model name, the tools, etc.) as a JSON
+                string.
+            response_log_callback: A callback for debugging purposes. This
+                callback will be called with the response information (
+                e.g. the response, the model name, the usage, etc.) as a JSON
+                string.
+            printing_mixin_cls: The class to use for printing.
             **kwargs: Additional arguments to pass to the OpenAI model.
 
         Returns:
@@ -379,10 +403,18 @@ class OpenAIModel(BaseAIModel):
         """
         if self.uses_chat_completion_api:
             return await self._acall_cc(
-                prompt, model_config, printing_mixin_cls=printing_mixin_cls
+                prompt,
+                model_config,
+                printing_mixin_cls=printing_mixin_cls,
+                prompt_log_callback=prompt_log_callback,
+                response_log_callback=response_log_callback,
             )
         return await self._acall_response(
-            prompt, model_config, printing_mixin_cls=printing_mixin_cls
+            prompt,
+            model_config,
+            printing_mixin_cls=printing_mixin_cls,
+            prompt_log_callback=prompt_log_callback,
+            response_log_callback=response_log_callback,
         )
 
     @override
@@ -395,6 +427,8 @@ class OpenAIModel(BaseAIModel):
         | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
+        prompt_log_callback: Callable[[str], None] | None = None,
+        response_log_callback_stream: Callable[[str], None] | None = None,
         **kwargs: ParamType,
     ) -> AIResponse:
         """Call the OpenAI model using the standardized prompt and response.
@@ -406,6 +440,16 @@ class OpenAIModel(BaseAIModel):
             prompt: The prompt to send to the OpenAI model.
             model_config: The configuration to use for the OpenAI model.
             printing_mixin_cls: The class to use for printing.
+            prompt_log_callback: A callback for debugging purposes. This
+                callback will be called with the prompt information (
+                e.g. the messages, the model name, the tools, etc.) as a JSON
+                string.
+            response_log_callback_stream: A callback for debugging purposes.
+                This callback will be called with the response information
+                (e.g. the response, the model name, the usage, etc.) as a
+                JSON string. Note that this callback is called for each chunk
+                of the response, and figures it out on the backend.
+            printing_mixin_cls: The class to use for printing.
             **kwargs: Additional arguments to pass to the OpenAI model.
 
         Returns:
@@ -416,6 +460,8 @@ class OpenAIModel(BaseAIModel):
                 prompt,
                 model_config,
                 printing_mixin_cls=printing_mixin_cls,
+                prompt_log_callback=prompt_log_callback,
+                response_log_callback_stream=response_log_callback_stream,
                 **kwargs,
             )
         )
@@ -430,6 +476,8 @@ class OpenAIModel(BaseAIModel):
         | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
+        prompt_log_callback: Callable[[str], None] | None = None,
+        response_log_callback_stream: Callable[[str], None] | None = None,
         **kwargs: ParamType,
     ) -> AIResponse:
         """Call the OpenAI model using the standardized prompt and response.
@@ -441,6 +489,16 @@ class OpenAIModel(BaseAIModel):
             prompt: The prompt to send to the OpenAI model.
             model_config: The configuration to use for the OpenAI model.
             printing_mixin_cls: The class to use for printing.
+            prompt_log_callback: A callback for debugging purposes. This
+                callback will be called with the prompt information (
+                e.g. the messages, the model name, the tools, etc.) as a JSON
+                string.
+            response_log_callback_stream: A callback for debugging purposes.
+                This callback will be called with the response information
+                (e.g. the response, the model name, the usage, etc.) as a
+                JSON string. Note that this callback is called for each chunk
+                of the response, and figures it out on the backend.
+            printing_mixin_cls: The class to use for printing.
             **kwargs: Additional arguments to pass to the OpenAI model.
 
         Returns:
@@ -448,12 +506,18 @@ class OpenAIModel(BaseAIModel):
         """
         if self.uses_chat_completion_api:
             return await self._acall_stream_cc(
-                prompt, model_config, printing_mixin_cls=printing_mixin_cls
+                prompt,
+                model_config,
+                printing_mixin_cls=printing_mixin_cls,
+                prompt_log_callback=prompt_log_callback,
+                response_log_callback_stream=response_log_callback_stream,
             )
         return await self._acall_stream_response(
             prompt,
             model_config,
             printing_mixin_cls=printing_mixin_cls,
+            prompt_log_callback=prompt_log_callback,
+            response_log_callback_stream=response_log_callback_stream,
             **kwargs,
         )
 
@@ -466,6 +530,8 @@ class OpenAIModel(BaseAIModel):
         | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
+        prompt_log_callback: Callable[[str], None] | None = None,
+        response_log_callback: Callable[[str], None] | None = None,
     ) -> AIResponse:
         """Call the OpenAI model using the Chat Completions API.
 
@@ -473,6 +539,14 @@ class OpenAIModel(BaseAIModel):
             prompt: The prompt to send to the OpenAI model.
             model_config: The configuration to use for the OpenAI model.
             printing_mixin_cls: The class to use for printing.
+            prompt_log_callback: A callback for debugging purposes. This
+                callback will be called with the prompt information (
+                e.g. the messages, the model name, the tools, etc.) as a JSON
+                string.
+            response_log_callback: A callback for debugging purposes. This
+                callback will be called with the response information (
+                e.g. the response, the model name, the usage, etc.) as a JSON
+                string.
 
         Returns:
             The response from the OpenAI model.
@@ -482,23 +556,36 @@ class OpenAIModel(BaseAIModel):
             model_config,
             uses_chat_completion_api=True,
         )
-        printing_mixin = printing_mixin_cls(config=model_config, prompt=prompt)
+        printing_mixin = printing_mixin_cls(config=model_config)
         printing_mixin.print_before_sending()
+        config_kwargs = model_config.get_kwargs("cc")
+        if prompt_log_callback is not None:
+            prompt_log_callback(
+                json.dumps(
+                    {
+                        "messages": messages,
+                        "model_name": model_config.model_name,
+                        "tools": tools,
+                        "config_kwargs": config_kwargs,
+                    }
+                )
+            )
         raw_response = (
             await self.client.chat.completions.create(
                 messages=messages,
                 model=model_config.model_name,
                 tools=tools or NOT_GIVEN,
-                **model_config.get_kwargs("cc"),
+                **config_kwargs,
             )
             if not model_config.use_mock
             else MockChatCompletion(self._default_mock_msg)
         )
+        if response_log_callback is not None:
+            response_log_callback(raw_response.model_dump_json())
         ai_response = OAICCConverters.openai_response_to_ai_response(
             raw_response, prompt, model_config.model_name
         )
         printing_mixin.clean_after_receiving()
-        await self.client.close()
         return ai_response
 
     async def _acall_response(
@@ -510,6 +597,8 @@ class OpenAIModel(BaseAIModel):
         | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
+        prompt_log_callback: Callable[[str], None] | None = None,
+        response_log_callback: Callable[[str], None] | None = None,
     ) -> AIResponse:
         """Call the OpenAI model using the Responses API.
 
@@ -517,6 +606,14 @@ class OpenAIModel(BaseAIModel):
             prompt: The prompt to send to the OpenAI model.
             model_config: The configuration to use for the OpenAI model.
             printing_mixin_cls: The class to use for printing.
+            prompt_log_callback: A callback for debugging purposes. This
+                callback will be called with the prompt information (
+                e.g. the messages, the model name, the tools, etc.) as a JSON
+                string.
+            response_log_callback: A callback for debugging purposes. This
+                callback will be called with the response information (
+                e.g. the response, the model name, the usage, etc.) as a JSON
+                string.
 
         Returns:
             The response from the OpenAI model.
@@ -528,8 +625,20 @@ class OpenAIModel(BaseAIModel):
         )
         if prompt.computer_use_config is not None:
             model_config.computer_use_mode = True
-        printing_mixin = printing_mixin_cls(config=model_config, prompt=prompt)
+        printing_mixin = printing_mixin_cls(config=model_config)
         printing_mixin.print_before_sending()
+        config_kwargs = model_config.get_kwargs("response")
+        if prompt_log_callback is not None:
+            prompt_log_callback(
+                json.dumps(
+                    {
+                        "messages": messages,
+                        "model_name": model_config.model_name,
+                        "tools": tools,
+                        "config_kwargs": config_kwargs,
+                    }
+                )
+            )
         raw_response = (
             await self.client.responses.create(
                 model=(
@@ -539,11 +648,13 @@ class OpenAIModel(BaseAIModel):
                 ),
                 input=messages,
                 tools=tools or NOT_GIVEN,
-                **model_config.get_kwargs("response"),
+                **config_kwargs,
             )
             if not model_config.use_mock
             else MockResponse(self._default_mock_msg)
         )
+        if response_log_callback is not None:
+            response_log_callback(raw_response.model_dump_json())
         ai_response = OAIRConverters.openai_response_to_ai_response(
             raw_response,
             prompt,
@@ -551,7 +662,6 @@ class OpenAIModel(BaseAIModel):
             return_incomplete=False,
         )
         printing_mixin.clean_after_receiving()
-        await self.client.close()
         return ai_response
 
     async def _acall_stream_cc(
@@ -563,6 +673,8 @@ class OpenAIModel(BaseAIModel):
         | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
+        prompt_log_callback: Callable[[str], None] | None = None,
+        response_log_callback_stream: Callable[[str], None] | None = None,
     ) -> AIResponse:
         """Call the ChatCompletion API in stream mode.
 
@@ -570,6 +682,15 @@ class OpenAIModel(BaseAIModel):
             prompt: The prompt to send to the OpenAI model.
             model_config: The configuration to use for the OpenAI model.
             printing_mixin_cls: The class to use for printing.
+            prompt_log_callback: A callback for debugging purposes. This
+                callback will be called with the prompt information (
+                e.g. the messages, the model name, the tools, etc.) as a JSON
+                string.
+            response_log_callback_stream: A callback for debugging purposes.
+                This callback will be called with the response information (
+                e.g. the response, the model name, the usage, etc.) as a JSON
+                string. Note that this callback is called for each chunk
+                of the response, and figures it out on the backend.
 
         Returns:
             The response from the OpenAI model.
@@ -577,12 +698,24 @@ class OpenAIModel(BaseAIModel):
         model_config, messages, tools = self.prepare_call_args(
             prompt, model_config, uses_chat_completion_api=True
         )
-        printing_mixin = printing_mixin_cls(config=model_config, prompt=prompt)
+        printing_mixin = printing_mixin_cls(config=model_config)
         printing_mixin.print_before_sending()
+        config_kwargs = model_config.get_kwargs("cc")
         if model_config.use_mock:  # pragma: no branch
             response_stream = await mock_stream_cc(0.001)
         # We don't cover this since this is an network API call
         else:  # pragma: no cover
+            if prompt_log_callback is not None:
+                prompt_log_callback(
+                    json.dumps(
+                        {
+                            "messages": messages,
+                            "model_name": model_config.model_name,
+                            "tools": tools,
+                            "config_kwargs": config_kwargs,
+                        }
+                    )
+                )
             response_stream = await self.client.chat.completions.create(  # type: ignore[call-overload]
                 messages=messages,
                 model=cast("ChatModel | str", model_config.model_name),
@@ -590,17 +723,18 @@ class OpenAIModel(BaseAIModel):
                 or NOT_GIVEN,
                 stream=True,
                 stream_options={"include_usage": True},
-                **model_config.get_kwargs("cc"),
+                **config_kwargs,
             )
         ai_response = IncompleteAIResponse(prompt=prompt)
         async for chunk in response_stream:
+            if response_log_callback_stream is not None:
+                response_log_callback_stream(chunk.model_dump_json())
             ai_response += OAICCConverters.openai_chunk_to_ai_response(
                 chunk, prompt, model_config.model_name
             )
             printing_mixin.write_preview_response(ai_response)
 
         printing_mixin.clean_after_receiving()
-        await self.client.close()
         return ai_response.complete()
 
     async def _acall_stream_response(
@@ -612,6 +746,8 @@ class OpenAIModel(BaseAIModel):
         | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
+        prompt_log_callback: Callable[[str], None] | None = None,
+        response_log_callback_stream: Callable[[str], None] | None = None,
     ) -> AIResponse:
         """Call the OpenAI model using the Responses API in stream mode.
 
@@ -619,6 +755,15 @@ class OpenAIModel(BaseAIModel):
             prompt: The prompt to send to the OpenAI model.
             model_config: The configuration to use for the OpenAI model.
             printing_mixin_cls: The class to use for printing.
+            prompt_log_callback: A callback for debugging purposes. This
+                callback will be called with the prompt information (
+                e.g. the messages, the model name, the tools, etc.) as a JSON
+                string.
+            response_log_callback_stream: A callback for debugging purposes.
+                This callback will be called with the response information (
+                e.g. the response, the model name, the usage, etc.) as a JSON
+                string. Note that this callback is called for each chunk
+                of the response, and figures it out on the backend.
 
         Returns:
             The response from the OpenAI model.
@@ -629,22 +774,36 @@ class OpenAIModel(BaseAIModel):
         if prompt.computer_use_config is not None:
             model_config.computer_use_mode = True
             model_config.model_name = "computer-use-preview"
-        printing_mixin = printing_mixin_cls(config=model_config, prompt=prompt)
+        printing_mixin = printing_mixin_cls(config=model_config)
         printing_mixin.print_before_sending()
+        config_kwargs = model_config.get_kwargs("response")
         if model_config.use_mock:  # pragma: no branch
             response_stream = await mock_stream_response(0.001)
         else:  # pragma: no cover
+            if prompt_log_callback is not None:
+                prompt_log_callback(
+                    json.dumps(
+                        {
+                            "messages": messages,
+                            "model_name": model_config.model_name,
+                            "tools": tools,
+                            "config_kwargs": config_kwargs,
+                        }
+                    )
+                )
             response_stream = await self.client.responses.create(
                 model=model_config.model_name,
                 input=messages,
                 tools=tools or NOT_GIVEN,
                 stream=True,
-                **model_config.get_kwargs("response"),
+                **config_kwargs,
             )
         ai_response = IncompleteAIResponse(prompt=prompt)
         i = 0
         async for chunk in response_stream:
             i += 1
+            if response_log_callback_stream is not None:
+                response_log_callback_stream(chunk.model_dump_json())
             if isinstance(chunk, ResponseCompletedEvent):
                 ai_response = OAIRConverters.openai_response_to_ai_response(
                     chunk.response,
@@ -681,7 +840,6 @@ class OpenAIModel(BaseAIModel):
             printing_mixin.write_preview_response(ai_response)
 
         printing_mixin.clean_after_receiving()
-        await self.client.close()
         return ai_response.complete()
 
     @overload  # type: ignore[override]

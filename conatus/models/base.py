@@ -4,7 +4,7 @@
 import os
 import sys
 from abc import ABC, abstractmethod
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from copy import deepcopy
 from typing import TypeAlias
 
@@ -186,6 +186,8 @@ class BaseAIModel(ABC):
         model_config: ModelConfig | SimpleDict | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
+        prompt_log_callback: Callable[[str], None] | None = None,
+        response_log_callback_stream: Callable[[str], None] | None = None,
         **kwargs: ParamType,
     ) -> AIResponse:
         """Standardized call to the AI model.
@@ -209,6 +211,15 @@ class BaseAIModel(ABC):
                 dictionary is recommended, so that users don't unintentionally
                 re-establish default values.
             printing_mixin_cls: The class to use for printing.
+            prompt_log_callback: A callback for debugging purposes. This
+                callback will be called with the prompt information (
+                e.g. the messages, the model name, the tools, etc.) as a JSON
+                string.
+            response_log_callback_stream: A callback for debugging purposes.
+                This callback will be called with the response information (
+                e.g. the response, the model name, the usage, etc.) as a JSON
+                string. Note that this callback is called for each chunk of the
+                response, and figures it out on the backend.
             **kwargs: Additional keyword arguments.
 
         Returns:
@@ -223,6 +234,8 @@ class BaseAIModel(ABC):
         model_config: ModelConfig | SimpleDict | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
+        prompt_log_callback: Callable[[str], None] | None = None,
+        response_log_callback: Callable[[str], None] | None = None,
         **kwargs: ParamType,
     ) -> AIResponse:  # pragma: no cover
         """Call the AI model asynchronously.
@@ -233,6 +246,14 @@ class BaseAIModel(ABC):
             prompt: The prompt to send to the AI model.
             model_config: The configuration for the AI model.
             printing_mixin_cls: The class to use for printing.
+            prompt_log_callback: A callback for debugging purposes. This
+                callback will be called with the prompt information (
+                e.g. the messages, the model name, the tools, etc.) as a JSON
+                string.
+            response_log_callback: A callback for debugging purposes.
+                This callback will be called with the response information (
+                e.g. the response, the model name, the usage, etc.) as a JSON
+                string.
             **kwargs: Additional keyword arguments.
 
         Returns:
@@ -247,6 +268,8 @@ class BaseAIModel(ABC):
         model_config: ModelConfig | SimpleDict | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
+        prompt_log_callback: Callable[[str], None] | None = None,
+        response_log_callback_stream: Callable[[str], None] | None = None,
         **kwargs: ParamType,
     ) -> AIResponse:
         """Call the AI model and stream the response.
@@ -257,6 +280,15 @@ class BaseAIModel(ABC):
             prompt: The prompt to send to the AI model.
             model_config: The configuration for the AI model.
             printing_mixin_cls: The class to use for printing.
+            prompt_log_callback: A callback for debugging purposes. This
+                callback will be called with the prompt information (
+                e.g. the messages, the model name, the tools, etc.) as a JSON
+                string.
+            response_log_callback_stream: A callback for debugging purposes.
+                This callback will be called with the response information (
+                e.g. the response, the model name, the usage, etc.) as a JSON
+                string. Note that this callback is called for each chunk of the
+                response, and figures it out on the backend.
             **kwargs: Additional keyword arguments.
 
         Returns:
@@ -271,6 +303,8 @@ class BaseAIModel(ABC):
         model_config: ModelConfig | SimpleDict | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
+        prompt_log_callback: Callable[[str], None] | None = None,
+        response_log_callback_stream: Callable[[str], None] | None = None,
         **kwargs: ParamType,
     ) -> AIResponse:  # pragma: no cover
         """Call the AI model and stream the response.
@@ -281,6 +315,15 @@ class BaseAIModel(ABC):
             prompt: The prompt to send to the AI model.
             model_config: The configuration for the AI model.
             printing_mixin_cls: The class to use for printing.
+            prompt_log_callback: A callback for debugging purposes. This
+                callback will be called with the prompt information (
+                e.g. the messages, the model name, the tools, etc.) as a JSON
+                string.
+            response_log_callback_stream: A callback for debugging purposes.
+                This callback will be called with the response information (
+                e.g. the response, the model name, the usage, etc.) as a JSON
+                string. Note that this callback is called for each chunk of the
+                response, and figures it out on the backend.
             **kwargs: Additional keyword arguments.
 
         Returns:
