@@ -77,8 +77,8 @@ class AIResponse:
     prompt: AIPrompt
     """The prompt that was used to create the response.
 
-    This is the same as the [`prompt`
-    ][conatus.models.inputs_outputs.prompt.AIPrompt.prompt] field in the
+    This is the same as the [`AIPrompt.prompt`
+    ][conatus.models.inputs_outputs.prompt.AIPrompt] field in the
     [`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt] that was
     used to create the response. This is purely a convenience property.
     """
@@ -104,8 +104,8 @@ class AIResponse:
     def messages_sent(self) -> list[AIMessage]:
         """The messages sent to the AI.
 
-        This is the same as the [`messages`
-        ][conatus.models.inputs_outputs.prompt.AIPrompt.messages] field in the
+        This is the same as the [`AIPrompt.messages`
+        ][conatus.models.inputs_outputs.prompt.AIPrompt] field in the
         [`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt] that was
         used to create the response. This is purely a convenience property.
         """
@@ -348,8 +348,8 @@ class IncompleteAIResponse(Incomplete[AIResponse]):
     def messages_sent(self) -> list[AIMessage]:
         """The messages sent to the AI.
 
-        This is the same as the [`messages`
-        ][conatus.models.inputs_outputs.prompt.AIPrompt.messages] field in the
+        This is the same as the [`AIPrompt.messages`
+        ][conatus.models.inputs_outputs.prompt.AIPrompt] field in the
         [`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt] that was
         used to create the response. This is purely a convenience property.
         """

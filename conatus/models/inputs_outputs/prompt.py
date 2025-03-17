@@ -73,13 +73,12 @@ class AIPrompt:
     conditions are met:
 
     * The system / developer prompt needs to be in the [`messages`
-      ][conatus.models.inputs_outputs.prompt.AIPrompt.messages] field, as it
+      ][conatus.models.inputs_outputs.prompt.AIPrompt] field, as it
       will be retrieved from there.
     * Most AI providers require a [`ToolResponseAIMessage`
       ][conatus.models.inputs_outputs.messages.ToolResponseAIMessage] to be
       present after every time the AI calls a tool.
-    * The [`tools`][conatus.models.inputs_outputs.prompt.AIPrompt.tools] field
-      is optional, but if provided, it needs to be a list of
+    * The `tools` field is optional, but if provided, it needs to be a list of
       [`AIToolSpecification`
       ][conatus.models.inputs_outputs.prompt.AIToolSpecification], which
       requires a [`json_schema_pydantic_model`
