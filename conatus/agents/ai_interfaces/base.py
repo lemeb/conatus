@@ -9,12 +9,17 @@ from conatus.actions.utils.schema_extraction import (
     generate_pydantic_json_schema_model,
 )
 from conatus.actions.utils.type_hint_handling import process_typehint
+from conatus.io.file import FileWriter, OutputType
 from conatus.models.base import BaseAIModel
 from conatus.models.config import ModelConfig
 from conatus.models.inputs_outputs.content_parts import (
     UserAIMessageContentImagePart,
     UserAIMessageContentPart,
     UserAIMessageContentTextPart,
+)
+from conatus.models.inputs_outputs.messages import (
+    AIMessage,
+    ToolResponseAIMessage,
 )
 from conatus.models.inputs_outputs.prompt import AIPrompt, AIToolSpecification
 from conatus.models.inputs_outputs.response import AIResponse
@@ -26,6 +31,7 @@ from conatus.runtime.runtime import Runtime
 from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.tasks.definition import TaskDefinition
+from conatus.utils.run_async import run_async
 
 if TYPE_CHECKING:
     from conatus.models.names import ProviderName
@@ -48,7 +54,7 @@ LAST_STEP_EXPLANATION = (
 class BaseAIInterface(ABC):
     """Base class for AI interfaces."""
 
-    # MODEL
+    # AI MODEL
 
     model_cls: type[BaseAIModel]
     """The class of the model to use for the AI interface.
@@ -70,6 +76,8 @@ class BaseAIInterface(ABC):
     task_config: ConsolidatedTaskConfig
     """The task configuration of the agent."""
 
+    # COMPUTER USE MODE
+
     computer_use_mode: bool
     """Whether the AI interface uses computer use actions.
 
@@ -88,6 +96,72 @@ class BaseAIInterface(ABC):
     If this is `True`, the interface will only keep one computer use
     environment at a time. This means that, if for example, multiple browsers
     are open, the interface will only use the one that was created last.
+    """
+
+    # HISTORY HANDLING
+
+    stores_history: bool
+    """Whether the AI interface stores the history of the conversation.
+
+    If this is `True`, the AI interface will store the history of the
+    conversation and append it to the prompt every time [`run`
+    ][conatus.agents.ai_interfaces.base.BaseAIInterface.run] is invoked.
+
+    In other words, the AI Interface is **stateful** if this is `True`.
+    Otherwise, it is **stateless**.
+
+    In this case, the interface of [`run`
+    ][conatus.agents.ai_interfaces.base.BaseAIInterface.run] should accept an
+    argument called `new_messages` that is a list of [`AIMessage`
+    ][conatus.models.inputs_outputs.messages.AIMessage] objects. These should
+    be appended to the history. But if `new_messages` is None, the [`run`
+    ][conatus.agents.ai_interfaces.base.BaseAIInterface.run] method should
+    re-create a new, original prompt.
+
+    If you write a new custom AI interface, and you omit to mention it in
+    the constructor or the class body, it will default to `False`.
+    """
+
+    run_count: int
+    """The number of times the AI interface has been run.
+
+    This generally means the number of times the [`run`
+    ][conatus.agents.ai_interfaces.base.BaseAIInterface.run] method has been
+    called. If the history needs to be re-created, we reset this counter.
+    """
+
+    history: list[AIMessage] | None
+    """Previous messages to prepend to the prompt.
+
+    This is by no means a mandatory attribute, and is only used if the
+    AI interface is stateful. (See [`stores_history`
+    ][conatus.agents.ai_interfaces.base.BaseAIInterface.stores_history].)
+    """
+
+    tool_responses: list[ToolResponseAIMessage] | None
+    """Tool responses to append to the prompt.
+
+    This is by no means a mandatory attribute. In general, we try to design
+    the conversation and the AI interfaces so that the history of the
+    conversation is not needed.
+    """
+
+    # LOGGING
+
+    run_writer: FileWriter
+    """The writer to use for the AI interface."""
+
+    interface_name: str | None
+    """The name of the AI interface.
+
+    This is used to name the log files that are written by the AI interface.
+    """
+
+    writes_debug_logs: bool
+    """Whether the AI interface writes debug logs.
+
+    If this is `True`, the AI interface will write debug logs to the
+    `debug` folder of the run.
     """
 
     def retrieve_model(
@@ -153,9 +227,13 @@ class BaseAIInterface(ABC):
         runtime: Runtime,
         task_definition: TaskDefinition,
         task_config: ConsolidatedTaskConfig,
+        run_writer: FileWriter,
         model_config: ModelConfig | SimpleDict | None = None,
         computer_use_mode: bool = False,
         only_keep_one_computer_use_environment: bool = True,
+        history: list[AIMessage] | None = None,
+        tool_responses: list[ToolResponseAIMessage] | None = None,
+        interface_name: str | None = None,
         **kwargs: ParamType,
     ) -> None:
         """Initialize the AI interface.
@@ -164,10 +242,14 @@ class BaseAIInterface(ABC):
             runtime: The runtime state of the agent.
             task_definition: The task definition of the agent.
             task_config: The task configuration of the agent.
+            run_writer: The writer used to log run information.
             model_config: The configuration for the model.
             computer_use_mode: Whether to use computer use mode.
             only_keep_one_computer_use_environment: Whether to only keep one
                 computer use environment.
+            history: Previous messages to prepend to the prompt.
+            tool_responses: Tool responses to append to the prompt.
+            interface_name: The name of the AI interface.
             kwargs: Additional parameters for the AI interface.
         """
         # We put kwargs in the function signature to allow subclasses to
@@ -183,16 +265,53 @@ class BaseAIInterface(ABC):
         self.only_keep_one_computer_use_environment = (
             only_keep_one_computer_use_environment
         )
+        self.tool_responses = tool_responses
+        self.run_writer = run_writer
+        self.interface_name = interface_name
 
-    def make_prompt(self) -> AIPrompt:
+        # By default, the AI interface does not store the history.
+        self.stores_history = getattr(self, "stores_history", False)
+        self.history = history if self.stores_history else None
+        self.run_count = 0
+
+    @overload
+    def make_prompt(
+        self,
+        *,
+        with_history: Literal[False] = False,
+        new_messages: None = None,
+    ) -> AIPrompt: ...
+
+    @overload
+    def make_prompt(
+        self,
+        *,
+        with_history: Literal[True],
+        new_messages: list[AIMessage],
+    ) -> AIPrompt: ...
+
+    @abstractmethod
+    def make_prompt(
+        self,
+        *,
+        with_history: bool = False,
+        new_messages: list[AIMessage] | None = None,
+    ) -> AIPrompt:
         """Make the prompt for the AI interface.
 
-        This is not an abstract method, because we want to leave the option
-        to not implement this method in subclasses. Nevertheless, if you
-        do implement this method, you should return an [`AIPrompt`
-        ][conatus.models.inputs_outputs.prompt.AIPrompt] object.
+        There are two cases:
+
+        * If `with_history` is `False`, the prompt should not include the
+          history.
+        * If `with_history` is `True`, the prompt should include the history,
+          and `new_messages` should be ignored.
+
+        The `new_messages` argument should only be used if the AI interface
+        is stateless. See [`stores_history`
+        ][conatus.agents.ai_interfaces.base.BaseAIInterface.stores_history]
+        for more information.
         """
-        raise NotImplementedError
+        ...
 
     def process_ai_response(self, raw_response: AIResponse) -> AIResponse:
         """Process the AI response.
@@ -205,28 +324,35 @@ class BaseAIInterface(ABC):
         _ = self, raw_response
         raise NotImplementedError
 
-    @abstractmethod
-    def run(self) -> AIResponse:
+    def run(
+        self,
+        *,
+        new_messages: list[AIMessage] | None = None,
+    ) -> AIResponse:
         """Run the AI interface.
 
         The method is tasked to assemble the prompt, call the model, and
         return an AI response that can be processed by the agent.
 
+        If the AI interface is stateless, the `new_messages` argument
+        should be ignored. See [`stores_history`
+        ][conatus.agents.ai_interfaces.base.BaseAIInterface.stores_history]
+        for more information.
+
+        !!! warning
+            If the AI interface is stateful, the `new_messages` argument
+            determines whether the history should be appended to the prompt
+            or whether the original prompt should be re-created. If you pass
+            `None` by accident, the history will be lost.
+
         Returns:
             The response from the AI interface.
         """
-        # The following is an example implementation, but will not work
-        # because the `run` method is abstract.
-        prompt = self.make_prompt()
-        raw_response = (
-            self.model.call_stream(prompt)
-            if self.task_config.stream
-            else self.model.call(prompt)
-        )
-        return self.process_ai_response(raw_response)
+        return run_async(self.arun(new_messages=new_messages))
 
-    @abstractmethod
-    async def arun(self) -> AIResponse:
+    async def arun(
+        self, new_messages: list[AIMessage] | None = None
+    ) -> AIResponse:
         """Run the AI interface asynchronously.
 
         For more information, see [`BaseAIInterface.run`
@@ -235,15 +361,47 @@ class BaseAIInterface(ABC):
         Returns:
             The response from the AI interface.
         """
-        # The following is an example implementation, but will not work
-        # because the `arun` method is abstract.
-        prompt = self.make_prompt()
-        raw_response = (
+        if new_messages is None:
+            prompt = self.make_prompt()
+            if self.stores_history:
+                self.run_count = -1  # Will be incremented to 0 later
+                self.history = list(prompt.messages)
+        else:
+            prompt = self.make_prompt(
+                with_history=True,
+                new_messages=new_messages,
+            )
+        # We write the prompt to the debug log file, before any AI call.
+        if self.writes_debug_logs:
+            self._write_logs(prompt, OutputType.DEBUG)
+        return (
             await self.model.acall_stream(prompt)
             if self.task_config.stream
             else await self.model.acall(prompt)
         )
-        return self.process_ai_response(raw_response)
+        # You can also use `self.process_ai_response(raw_response)` if you
+        # want to process the AI response.
+
+    def _write_logs(
+        self, prompt: AIPrompt | AIResponse, output_type: OutputType
+    ) -> None:
+        """Write the debug logs for the AI interface.
+
+        AI Interfaces can write two types of logs:
+
+        * `debug`: Debug logs, but only if [`writes_debug_logs`
+          ][conatus.agents.ai_interfaces.base.BaseAIInterface.writes_debug_logs]
+          is `True`. These logs are generally in JSON format, and try to be
+          as close as possible to what was sent to the model.
+        * `log`: Normal logs.
+
+        Args:
+            prompt: The prompt to write the logs for.
+            output_type: The type of logs to write.
+        """
+        _ = output_type
+        if isinstance(prompt, AIPrompt):
+            pass
 
     # CONVENIENCE METHODS
     # These are methods that can be used to assemble the prompt.
@@ -477,8 +635,6 @@ class BaseAIInterface(ABC):
                 [`UserAIMessageContentPart`][conatus.models.inputs_outputs.content_parts.UserAIMessageContentPart]
                 objects, each containing a text part and an image part.
             exclude_variables: The variables to exclude from the representation.
-            computer_use_variable: The computer use variable to include in the
-                representation. If set to `True`
 
         Returns:
             The representation of all variables in XML format.
