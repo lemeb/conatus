@@ -142,7 +142,7 @@ class AssistantAIMessage:
     """
 
     content: list[AssistantAIMessageContentPart]
-    refusal: str | None
+    refusal: str | None = None
     role: Literal["assistant"] = "assistant"
 
     @property
