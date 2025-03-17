@@ -192,7 +192,7 @@ class ModelConfig:
             ]
         # Otherwise, we just return all the keys.
         else:
-            keys = list(self.__dict__.keys())
+            keys = list[str](self.__dict__.keys())
 
         config_as_dict = dict(self.__dict__.items())
         if argument_mapping is not None:
@@ -204,7 +204,7 @@ class ModelConfig:
         return {
             k: cast("str | int | float | bool", v)
             for k, v in config_as_dict.items()  # pyright: ignore[reportAny]
-            if v is not not_given_sentinel and k in keys
+            if v not in {not_given_sentinel, CTUS_NOT_GIVEN} and k in keys
         }
 
     @classmethod
