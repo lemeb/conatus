@@ -243,11 +243,12 @@ def action(  # noqa: C901
         suppress_strict_mode_warning: If True, the warning about strict mode
             will be suppressed.
         passive: If `True`, using the action during a run will not add it to
-            the [`Recipe`][conatus.recipe.Recipe]. In other words, it's an
-            action that is useful for the LLM to understand the state of the
-            world, but useless for the runtime to execute. One characteristic
-            of passive actions is that they cannot return anything; the only
-            thing they can do is (optionally) print to the screen.
+            the [`Recipe`][conatus.recipes.recipe.Recipe]. In other words,
+            it's an action that is useful for the LLM to understand the state
+            of the world, but useless for the runtime to execute. One
+            characteristic of passive actions is that they cannot return
+            anything; the only thing they can do is (optionally) print to
+            the screen.
         hide_if_computer_use_mode: If `True`, the action will be hidden from
             the AI if it uses computer use mode. For more information, see
             [`Action.hide_if_computer_use_mode`
