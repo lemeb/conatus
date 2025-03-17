@@ -5,6 +5,9 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Literal, cast, overload
 
 from conatus._types import ParamType, SimpleDict
+from conatus.actions.utils.schema_extraction import (
+    generate_pydantic_json_schema_model,
+)
 from conatus.actions.utils.type_hint_handling import process_typehint
 from conatus.models.base import BaseAIModel
 from conatus.models.config import ModelConfig
@@ -13,7 +16,7 @@ from conatus.models.inputs_outputs.content_parts import (
     UserAIMessageContentPart,
     UserAIMessageContentTextPart,
 )
-from conatus.models.inputs_outputs.prompt import AIPrompt
+from conatus.models.inputs_outputs.prompt import AIPrompt, AIToolSpecification
 from conatus.models.inputs_outputs.response import AIResponse
 from conatus.models.retrieval import (
     get_model_from_name,
@@ -617,3 +620,54 @@ class BaseAIInterface(ABC):
             The text in XML format.
         """
         return f"<{tag}>\n{text}\n</{tag}>"
+
+    def get_tool_specifications(
+        self,
+        *,
+        computer_use_mode: bool | None = None,
+    ) -> list[AIToolSpecification]:
+        """Get the tool specifications for the agent.
+
+        The tool specifications are extracted from the available actions in
+        the runtime.
+
+        Note that if `computer_use_mode` is `True`, the tool specifications
+        skip actions that conflict with the computer use mode, such as
+        browser actions.
+
+        Args:
+            computer_use_mode: Whether to include the computer use actions.
+                If `None`, the computer use mode will be determined by the
+                [`computer_use_mode`
+                ][conatus.agents.ai_interfaces.base.BaseAIInterface.computer_use_mode]
+                attribute of the AI interface.
+
+        Returns:
+            A list of tool specifications.
+        """
+        if computer_use_mode is None:
+            computer_use_mode = self.computer_use_mode
+        tool_specifications: list[AIToolSpecification] = []
+        available_actions = self.runtime.available_actions
+        formatted_compatibility_matrix = (
+            self.runtime.format_compatibility_matrix_for_json_schema()
+        )
+        for a in available_actions:
+            if computer_use_mode and a.hide_if_computer_use_mode:
+                continue
+            a._pydantic_models.json_schema = (  # pyright: ignore[reportPrivateUsage] # noqa: SLF001
+                generate_pydantic_json_schema_model(
+                    a.function_info,
+                    compatible_variables=formatted_compatibility_matrix.get(
+                        a.name, {}
+                    ),
+                    all_variables=list(self.runtime.variables.keys()),
+                )
+            )
+            tool_specifications.append(
+                AIToolSpecification(
+                    name=a.name,
+                    json_schema_pydantic_model=a.json_schema_pydantic_model,
+                )
+            )
+        return tool_specifications

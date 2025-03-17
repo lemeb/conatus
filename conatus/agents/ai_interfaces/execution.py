@@ -4,24 +4,21 @@ import sys
 from pathlib import Path
 
 from conatus._types import SimpleDict
-from conatus.actions.utils.schema_extraction import (
-    generate_pydantic_json_schema_model,
-)
 from conatus.agents.ai_interfaces.base import BaseAIInterface
 from conatus.models.config import ModelConfig
 from conatus.models.inputs_outputs.content_parts import (
     UserAIMessageContentTextPart,
 )
 from conatus.models.inputs_outputs.messages import (
+    AIMessage,
     DeveloperAIMessage,
+    ToolResponseAIMessage,
     UserAIMessage,
 )
-from conatus.models.inputs_outputs.prompt import AIPrompt, AIToolSpecification
-from conatus.models.inputs_outputs.response import AIResponse
+from conatus.models.inputs_outputs.prompt import AIPrompt
 from conatus.runtime.runtime import Runtime
 from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.tasks.definition import TaskDefinition
-from conatus.utils.run_async import run_async
 
 if sys.version_info >= (3, 12):
     from typing import override
@@ -81,6 +78,8 @@ class ExecutionAIInterface(BaseAIInterface):
         instructions: str | None = None,
         computer_use_mode: bool = False,
         only_keep_one_computer_use_environment: bool = True,
+        tool_responses: list[ToolResponseAIMessage] | None = None,
+        previous_messages: list[AIMessage] | None = None,
     ) -> None:
         """Initialize the AI interface.
 
@@ -93,66 +92,28 @@ class ExecutionAIInterface(BaseAIInterface):
             computer_use_mode: Whether to use computer use mode.
             only_keep_one_computer_use_environment: Whether to only keep one
                 computer use environment.
+            tool_responses: The tool responses to append to the prompt.
+            previous_messages: The previous messages to prepend to the prompt.
         """
         super().__init__(
             runtime=runtime,
             task_definition=task_definition,
             task_config=task_config,
             model_config=model_config,
+            previous_messages=previous_messages,
             computer_use_mode=computer_use_mode,
+            tool_responses=tool_responses,
             only_keep_one_computer_use_environment=only_keep_one_computer_use_environment,
         )
         self.instructions = instructions
 
-    def get_tool_specifications(
+    @override
+    def make_prompt(
         self,
         *,
-        computer_use_mode: bool | None = None,
-    ) -> list[AIToolSpecification]:
-        """Get the tool specifications for the agent.
-
-        The tool specifications are extracted from the available actions in
-        the runtime.
-
-        Args:
-            computer_use_mode: Whether to include the computer use actions.
-                If `None`, the computer use mode will be determined by the
-                [`computer_use_mode`
-                ][conatus.agents.ai_interfaces.base.BaseAIInterface.computer_use_mode]
-                attribute of the AI interface.
-
-        Returns:
-            A list of tool specifications.
-        """
-        if computer_use_mode is None:
-            computer_use_mode = self.computer_use_mode
-        tool_specifications: list[AIToolSpecification] = []
-        available_actions = self.runtime.available_actions
-        formatted_compatibility_matrix = (
-            self.runtime.format_compatibility_matrix_for_json_schema()
-        )
-        for a in available_actions:
-            if computer_use_mode and a.hide_if_computer_use_mode:
-                continue
-            a._pydantic_models.json_schema = (  # pyright: ignore[reportPrivateUsage] # noqa: SLF001
-                generate_pydantic_json_schema_model(
-                    a.function_info,
-                    compatible_variables=formatted_compatibility_matrix.get(
-                        a.name, {}
-                    ),
-                    all_variables=list(self.runtime.variables.keys()),
-                )
-            )
-            tool_specifications.append(
-                AIToolSpecification(
-                    name=a.name,
-                    json_schema_pydantic_model=a.json_schema_pydantic_model,
-                )
-            )
-        return tool_specifications
-
-    @override
-    def make_prompt(self) -> AIPrompt:
+        with_history: bool = False,
+        new_messages: list[AIMessage] | None = None,
+    ) -> AIPrompt:
         """Make the prompt for the AI interface.
 
         The prompt is assembled from the following elements:
@@ -191,9 +152,22 @@ class ExecutionAIInterface(BaseAIInterface):
         user_prompt_part1 = (
             f"{action_docstrings}\n\n{steps_so_far}\n\n{last_step}\n\n"
         )
+        previous_messages = (
+            [
+                UserAIMessage(
+                    "For your reference, here are"
+                    " your previous reasoning traces and actions"
+                ),
+                *self.history,
+            ]
+            if self.history
+            else []
+        )
+        tool_responses = self.tool_responses or []
         return AIPrompt(
             messages=[
                 DeveloperAIMessage(content=developer_prompt),
+                *previous_messages,
                 UserAIMessage(
                     content=[
                         UserAIMessageContentTextPart(text=user_prompt_part0),
@@ -201,36 +175,8 @@ class ExecutionAIInterface(BaseAIInterface):
                         UserAIMessageContentTextPart(text=user_prompt_part1),
                     ]
                 ),
+                *tool_responses,
             ],
             tools=self.get_tool_specifications(),
             computer_use_config=computer_use_config,
-        )
-
-    @override
-    def run(self) -> AIResponse:
-        """Run the AI interface.
-
-        The method is tasked to assemble the prompt, call the model, and
-        return an AI response that can be processed by the agent.
-
-        Returns:
-            The response from the AI interface.
-        """
-        return run_async(self.arun())
-
-    @override
-    async def arun(self) -> AIResponse:
-        """Run the AI interface asynchronously.
-
-        For more information, see [`BaseAIInterface.run`
-        ][conatus.agents.ai_interfaces.base.BaseAIInterface.run].
-
-        Returns:
-            The response from the AI interface.
-        """
-        prompt = self.make_prompt()
-        return (
-            await self.model.acall_stream(prompt)
-            if self.task_config.stream
-            else await self.model.acall(prompt)
         )
