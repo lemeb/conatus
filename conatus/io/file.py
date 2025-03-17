@@ -17,17 +17,36 @@ logger = logging.getLogger("conatus")
 class OutputType(IntEnum):
     """Output type enumeration."""
 
+    DEBUG = 0
     LOG = 1
     OUT = 2
 
 
 class FileWriter(BaseModel):
-    """File writer class."""
+    """File writer class.
+
+    This class is used to write data to files.
+
+    It is used to write data to files in the following folders:
+
+    * `debug`: Debug information.
+    * `log`: Log information.
+    * `out`: Output information.
+
+    Attributes:
+        base_folder: The base folder to log run outputs to.
+        run_folder: The folder to write the outputs of a specific run to.
+        log_folder: The folder to write logs to.
+        out_folder: The folder to write outputs to.
+        debug_folder: The folder to write debug information to.
+        run_id: The ID of the run. Defaults to a Unix UTC timestamp.
+    """
 
     base_folder: Path
     run_folder: Path
     log_folder: Path
     out_folder: Path
+    debug_folder: Path
     run_id: str | None
 
     @staticmethod
@@ -58,6 +77,7 @@ class FileWriter(BaseModel):
         base_folder: Path | str | None = None,
         *,
         run_folder: Path | str | None = None,
+        debug_folder: Path | str | None = None,
         log_folder: Path | str | None = None,
         out_folder: Path | str | None = None,
         run_id: str | None = None,
@@ -69,6 +89,8 @@ class FileWriter(BaseModel):
                 the current working directory / "runs".
             run_folder: The folder to write the outputs of a specific run to.
                 Defaults to {base_folder} / {Unix UTC timestamp}.
+            debug_folder: The folder to write debug information to. Defaults to
+                {base_folder} / "debug".
             log_folder: The folder to write logs to. Defaults to {run_folder} /
                 "log".
             out_folder: The folder to write outputs to. Defaults to {run_folder}
@@ -87,6 +109,11 @@ class FileWriter(BaseModel):
         run_folder = (
             base_folder / run_id if run_folder is None else Path(run_folder)
         )
+        debug_folder = (
+            base_folder / "debug"
+            if debug_folder is None
+            else Path(debug_folder)
+        )
         log_folder = (
             run_folder / "log" if log_folder is None else Path(log_folder)
         )
@@ -95,6 +122,7 @@ class FileWriter(BaseModel):
         )
         super().__init__(
             base_folder=base_folder,
+            debug_folder=debug_folder,
             run_folder=run_folder,
             log_folder=log_folder,
             out_folder=out_folder,
@@ -121,11 +149,12 @@ class FileWriter(BaseModel):
         """
         content = data.read() if isinstance(data, BytesIO | StringIO) else data
         mode = "w" if isinstance(data, str | StringIO) else "wb"
-        folder = (
-            self.log_folder
-            if output_type == OutputType.LOG
-            else self.out_folder
-        )
+        folder_mapping: dict[OutputType, Path] = {
+            OutputType.LOG: self.log_folder,
+            OutputType.OUT: self.out_folder,
+            OutputType.DEBUG: self.debug_folder,
+        }
+        folder = folder_mapping[output_type]
         Path.mkdir(folder, parents=True, exist_ok=True)
         with Path.open(folder / file_name, mode) as file:
             _ = file.write(content)
