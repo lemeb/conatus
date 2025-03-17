@@ -12,7 +12,6 @@ from conatus.models.inputs_outputs.content_parts import (
     AssistantAIMessageContentToolCallPart,
     IncompleteAssistantAIMessageContentToolCallPart,
 )
-from conatus.models.inputs_outputs.prompt import AIPrompt
 from conatus.models.inputs_outputs.response import (
     AIResponse,
     IncompleteAIResponse,
@@ -29,9 +28,6 @@ class AIModelPrintingMixin:
     model_name: str
     """The name of the model."""
 
-    prompt: AIPrompt
-    """The prompt to send to the AI model."""
-
     terminal_width: int
     """The width of the terminal."""
 
@@ -47,20 +43,17 @@ class AIModelPrintingMixin:
     def __init__(
         self,
         config: ModelConfig,
-        prompt: AIPrompt,
     ) -> None:
         """Initialize the printing mixin.
 
         Args:
             config: The configuration for the model.
-            prompt: The prompt to send to the AI model.
         """
         self.stdout_mode = config.stdout_mode
         if isinstance(config.model_name, str):
             self.model_name = config.model_name
         else:
             self.model_name = "model"
-        self.prompt = prompt
         self.terminal_width = shutil.get_terminal_size().columns
         self.lines_to_clear = 1
         self.i = 0
