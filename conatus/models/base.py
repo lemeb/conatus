@@ -159,7 +159,10 @@ class BaseAIModel(ABC):
 
     @abstractmethod
     def default_client(
-        self, model_config: ModelConfig, **kwargs: ParamType
+        self,
+        model_config: ModelConfig,
+        api_key: str | None,
+        **kwargs: ParamType,
     ) -> ParamType:  # pragma: no cover
         """Return the default client for the model.
 
@@ -168,6 +171,7 @@ class BaseAIModel(ABC):
 
         Args:
             model_config: The configuration for the model.
+            api_key: The API key for the model.
             **kwargs: Additional keyword arguments.
 
         Returns:
