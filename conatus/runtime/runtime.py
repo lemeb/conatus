@@ -1,5 +1,6 @@
 """Runtime for the agent."""
 
+import json
 import sys
 import traceback
 from collections import OrderedDict
@@ -20,6 +21,7 @@ from pydantic import (
 from pydantic._internal._model_construction import ModelMetaclass
 
 from conatus._types import ParamType, TypeOfType
+from conatus.models.inputs_outputs.messages import ToolResponseAIMessage
 from conatus.models.inputs_outputs.tool_calls import (
     AIToolCall,
     ComputerUseAction,
@@ -691,8 +693,13 @@ class Runtime:
         ]
 
     def run_json_instruction(
-        self, action_name: str, arguments: dict[str, JSONType]
-    ) -> bool:
+        self,
+        action_name: str,
+        arguments: dict[str, JSONType],
+        tool_call_id: str | None = None,
+        *,
+        for_computer_use: bool = False,
+    ) -> tuple[bool, ToolResponseAIMessage]:
         """Process one JSON instruction coming from the LLM.
 
         This function processes one JSON instruction coming from the LLM,
@@ -722,9 +729,14 @@ class Runtime:
         Args:
             action_name: The name of the action.
             arguments: The arguments of the action.
+            tool_call_id: The ID of the tool call.
+            for_computer_use: Whether the action is being executed for a
+                computer use instruction. Some providers will require a
+                different format for the tool response.
 
         Returns:
-            Whether the action executed successfully.
+            (bool): Whether the action executed successfully.
+            (list[ToolResponseAIMessage]): The tool response messages.
         """
         instruction_arguments, action_arguments = (
             self.process_json_instruction_arguments(action_name, arguments)
@@ -744,7 +756,10 @@ class Runtime:
                     modified_variables=list(instruction_arguments.keys()),
                 )
             )
-            return True
+            return True, ToolResponseAIMessage(
+                tool_call_id=tool_call_id,
+                content='{"success": true}',
+            )
 
         json_instruction = RuntimeJSONInstruction(
             action_name=action_name,
@@ -798,7 +813,33 @@ class Runtime:
         json_instruction.stderr_output = stderr_capture_device.getvalue()
         json_instruction.modified_variables = modified_variables
         json_instruction.returns = instruction_results
-        return json_instruction.execution_successful
+        if for_computer_use:
+            browser_variable, _ = self.filter_computer_use_environment_vars()
+            if browser_variable is None:
+                msg = "Browser not found in the environment variables."
+                raise ValueError(msg)
+            browser = cast("SimpleBrowser", browser_variable.value)
+            content = browser.llm_image_repr()[1]
+        else:
+            content = json.dumps(
+                {
+                    "success": json_instruction.execution_successful,
+                    "stdout": json_instruction.stdout_output,
+                    "stderr": json_instruction.stderr_output,
+                    "modified_variables": [
+                        {
+                            "name": self.variables[var].name,
+                            "value": self.variables[var].value_repr[0],
+                        }
+                        for var in modified_variables
+                    ],
+                }
+            )
+        return json_instruction.execution_successful, ToolResponseAIMessage(
+            tool_call_id=tool_call_id,
+            content=content,
+            for_computer_use=for_computer_use,
+        )
 
     def run_computer_use_instruction_click(
         self,
@@ -811,7 +852,7 @@ class Runtime:
         | CULeftMouseTripleClick
         | CULeftMouseDown
         | CULeftMouseUp,
-    ) -> bool:
+    ) -> tuple[bool, ToolResponseAIMessage]:
         """Process one computer use instruction coming from the LLM.
 
         Similar to [`run_computer_use_instruction`
@@ -822,7 +863,8 @@ class Runtime:
             tool_call: The computer use instruction.
 
         Returns:
-            Whether the computer use executed successfully.
+            (bool): Whether the computer use executed successfully.
+            (ToolResponseAIMessage): The tool response message.
         """
         env_var: RuntimeVariable = tool_call.environment_variable
         x, y = self._get_current_mouse_position(tool_call)
@@ -858,9 +900,13 @@ class Runtime:
         return self.run_json_instruction(
             action_name=action_name,
             arguments=kwargs,
+            tool_call_id=tool_call.call_id,
+            for_computer_use=True,
         )
 
-    def run_scroll_instruction(self, tool_call: CUScroll) -> bool:
+    def run_scroll_instruction(
+        self, tool_call: CUScroll
+    ) -> tuple[bool, ToolResponseAIMessage]:
         """Process one scroll instruction coming from the LLM.
 
         Similar to [`run_computer_use_instruction`
@@ -871,7 +917,8 @@ class Runtime:
             tool_call: The scroll instruction.
 
         Returns:
-            Whether the scroll executed successfully.
+            (bool): Whether the scroll executed successfully.
+            (ToolResponseAIMessage): The tool response message.
         """
         env_var: RuntimeVariable = tool_call.environment_variable
         b = cast("SimpleBrowser", env_var.value)
@@ -891,6 +938,8 @@ class Runtime:
                     "wait_for_load": True,
                     "return": env_var.name,
                 },
+                tool_call_id=tool_call.call_id,
+                for_computer_use=True,
             )
         # Otherwise, we use the scroll action.
         direction = tool_call.direction
@@ -904,6 +953,8 @@ class Runtime:
                 "wait_for_load": True,
                 "return": env_var.name,
             },
+            tool_call_id=tool_call.call_id,
+            for_computer_use=True,
         )
 
     @staticmethod
@@ -938,7 +989,7 @@ class Runtime:
 
     def run_computer_use_instruction(  # noqa: PLR0911
         self, tool_call: ComputerUseAction
-    ) -> bool:
+    ) -> tuple[bool, ToolResponseAIMessage]:
         """Process one computer use instruction coming from the LLM.
 
         This function processes one computer use instruction coming from the
@@ -949,7 +1000,8 @@ class Runtime:
             tool_call: The computer use instruction.
 
         Returns:
-            Whether the computer use executed successfully.
+            (bool): Whether the computer use executed successfully.
+            (list[ToolResponseAIMessage]): The tool response messages.
         """
         _ = self, tool_call
         env_var: RuntimeVariable = tool_call.environment_variable
@@ -963,6 +1015,8 @@ class Runtime:
                         if isinstance(tool_call, CUWait)
                         else None,
                     },
+                    tool_call_id=tool_call.call_id,
+                    for_computer_use=True,
                 )
             case (
                 CULeftMouseClick()
@@ -987,6 +1041,8 @@ class Runtime:
                         "wait_for_load": True,
                         "return": env_var.name,
                     },
+                    tool_call_id=tool_call.call_id,
+                    for_computer_use=True,
                 )
             case CUDrag():
                 return self.run_json_instruction(
@@ -997,6 +1053,8 @@ class Runtime:
                         "wait_for_load": True,
                         "return": env_var.name,
                     },
+                    tool_call_id=tool_call.call_id,
+                    for_computer_use=True,
                 )
             case CUScroll():
                 return self.run_scroll_instruction(tool_call)
@@ -1012,6 +1070,8 @@ class Runtime:
                         else 0,
                         "return": env_var.name,
                     },
+                    tool_call_id=tool_call.call_id,
+                    for_computer_use=True,
                 )
             case CUType():
                 return self.run_json_instruction(
@@ -1022,6 +1082,8 @@ class Runtime:
                         "wait_for_load": True,
                         "return": env_var.name,
                     },
+                    tool_call_id=tool_call.call_id,
+                    for_computer_use=True,
                 )
 
     def run_code_instruction(self, snippet: str) -> bool:
@@ -1191,7 +1253,7 @@ class Runtime:
         tool_calls: Collection[AIToolCall | ComputerUseAction] = (),
         *,
         increment_step_count: bool = True,
-    ) -> bool:
+    ) -> tuple[bool, list[ToolResponseAIMessage]]:
         """Process the code snippets and the tool calls.
 
         We expect two lists of instructions provided by the LLM: one with
@@ -1261,21 +1323,24 @@ class Runtime:
         for snippet in code_snippets:
             success = self.run_code_instruction(snippet)
             if not success:
-                return False
+                return False, []
             self.update_action_availability_and_compatibility_matrix()
+        responses: list[ToolResponseAIMessage] = []
         for tool_call in tool_calls:
-            success = (
+            success, response = (
                 self.run_json_instruction(
                     action_name=tool_call.name,
                     arguments=tool_call.arguments_as_dict,
+                    tool_call_id=tool_call.call_id,
                 )
                 if isinstance(tool_call, AIToolCall)
                 else self.run_computer_use_instruction(tool_call)
             )
+            responses.append(response)
             if not success:
-                return False
+                return False, responses
             self.update_action_availability_and_compatibility_matrix()
-        return True
+        return True, responses
 
     def __init__(
         self,
