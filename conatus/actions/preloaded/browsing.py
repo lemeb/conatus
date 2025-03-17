@@ -103,6 +103,9 @@ class BrowserDoNothing(Action):
 
 
 browser_do_nothing = BrowserDoNothing(direct_execute=False)
+"""Alias for [`BrowserDoNothing`
+][conatus.actions.preloaded.browsing.BrowserDoNothing].
+"""
 
 
 @action(hide_if_computer_use_mode=True)
