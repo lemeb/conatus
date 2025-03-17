@@ -66,12 +66,21 @@ These methods are:
 * [`get_task_definition_xml`][conatus.agents.ai_interfaces.base.BaseAIInterface.get_task_definition_xml]
 * [`get_task_description_xml`][conatus.agents.ai_interfaces.base.BaseAIInterface.get_task_description_xml]
 * [`get_all_variables_xml`][conatus.agents.ai_interfaces.base.BaseAIInterface.get_all_variables_xml]
-* [`get_all_variables_img_repr`][conatus.agents.ai_interfaces.base.BaseAIInterface.get_all_variables_img_repr]
 * [`get_steps_so_far_xml`][conatus.agents.ai_interfaces.base.BaseAIInterface.get_steps_so_far_xml]
 * [`get_last_step_xml`][conatus.agents.ai_interfaces.base.BaseAIInterface.get_last_step_xml]
 
 You can use the [`custom_xml`
 ][conatus.agents.ai_interfaces.base.BaseAIInterface.custom_xml]
 method to generate XML-like prompts for your own needs.
+
+## Other convenience methods
+
+Other convenience methods are:
+
+* [`get_one_variable_repr`][conatus.agents.ai_interfaces.base.BaseAIInterface.get_one_variable_repr]:
+    Get a string representation of a single variable.
+* [`get_tool_specifications`][conatus.agents.ai_interfaces.base.BaseAIInterface.get_tool_specifications]:
+    Get the tool specifications from the [`Runtime`][conatus.runtime.Runtime],
+    with some filtering if `computer_use_mode` is enabled.
 
 ::: conatus.agents.ai_interfaces.base.BaseAIInterface
