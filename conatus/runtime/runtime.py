@@ -1116,17 +1116,31 @@ class Runtime:
         instruction.modified_variables = modified_variables
         return execution_successful
 
-    def update_action_availability_and_compatibility_matrix(self) -> None:
+    def update_action_availability_and_compatibility_matrix(
+        self,
+        *,
+        use_existing_compatible_variables_matrix: bool = True,
+    ) -> None:
         """Update the action availability and the compatibility matrix.
 
         This function updates the action availability and the compatibility
         matrix based on the current state of the variables and the actions.
+
+        Args:
+            use_existing_compatible_variables_matrix: Whether to use the
+                existing compatible variables matrix. If `False`, we will
+                compute a new one. This is useful if you are importing
+                actions, as the compatible variables matrix may be invalid.
         """
         self.compatible_variables_matrix = (
             self.compute_compatible_variables_matrix(
                 variables=self.state.variables,
                 model=self.parameter_validation_model,
-                from_existing=self.compatible_variables_matrix,
+                from_existing=(
+                    self.compatible_variables_matrix
+                    if use_existing_compatible_variables_matrix
+                    else None
+                ),
             )
         )
         self.action_availability = ActionAvailability(
