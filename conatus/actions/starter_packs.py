@@ -384,9 +384,6 @@ This starter pack includes the following actions:
 - [`browser_scroll_precise`
     ][conatus.actions.preloaded.browsing.browser_scroll_precise]
 - [`browser_type`][conatus.actions.preloaded.browsing.browser_type]
-
-Note that some of these actions will be hidden from the AI if it uses
-computer use mode.
 """
 
 visible_browsing_actions = (
