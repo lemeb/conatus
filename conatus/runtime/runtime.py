@@ -1134,8 +1134,43 @@ class Runtime:
             compatible_variables_matrix=self.compatible_variables_matrix,
         )
 
-    # TODO(lemeb): Add code example to this function.
-    # CTUS-65
+    def import_variable(
+        self, variable: ParamType, variable_name: str | None = None
+    ) -> RuntimeVariable:
+        """Add a variable to the state.
+
+        Args:
+            variable: The variable to add.
+            variable_name: The name of the variable. If not provided, we will
+                generate a name for the variable.
+
+        Returns:
+            The variable that was added to the state.
+        """
+        new_var = self.state.add_result(
+            result=variable,
+            variable_name=variable_name,
+            imported=True,
+        )
+        self.update_action_availability_and_compatibility_matrix()
+        return new_var
+
+    def import_actions(self, actions: Collection["Action"]) -> None:
+        """Import actions into the state.
+
+        Args:
+            actions: The actions to import.
+        """
+        self.actions_dict.update({action.name: action for action in actions})
+        for action in actions:
+            action.add_runtime_state(self.state)
+        self.parameter_validation_model = (
+            self.create_parameter_validation_model(self.actions_dict)
+        )
+        self.update_action_availability_and_compatibility_matrix(
+            use_existing_compatible_variables_matrix=False
+        )
+
     def run(
         self,
         code_snippets: Collection[str] = (),
