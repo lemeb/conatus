@@ -12,6 +12,7 @@ from conatus.actions.action import (
     ActionBlueprint,
 )
 from conatus.actions.starter_packs import ActionStarterPack
+from conatus.agents.base import BBaseAgent
 from conatus.tasks.base import BaseTask, Ps, R
 from conatus.tasks.default import Task
 
@@ -67,6 +68,7 @@ def task(
     actions: Sequence[Action | ActionBlueprint]
     | ActionStarterPack
     | None = None,
+    agent_cls: type[BBaseAgent] | None = None,
 ) -> Callable[[Callable[Ps, R]], BaseTask[R, Ps]]: ...
 
 
@@ -82,6 +84,7 @@ def task(
     actions: Sequence[Action | ActionBlueprint]
     | ActionStarterPack
     | None = None,
+    agent_cls: type[BBaseAgent] | None = None,
 ) -> BaseTask[R, Ps]: ...
 
 
@@ -92,6 +95,7 @@ def task(
     actions: Sequence[Action | ActionBlueprint]
     | ActionStarterPack
     | None = None,
+    agent_cls: type[BBaseAgent] | None = None,
 ) -> BaseTask[R, Ps] | Callable[[Callable[Ps, R]], BaseTask[R, Ps]]:
     """Create a [`Task`][conatus.tasks.default.Task] from a function.
 
@@ -102,6 +106,7 @@ def task(
             ][conatus.tasks.base.BaseTask] to use, you can do so here. Doing
             this will be equivalent to calling this class's constructor with
             the same arguments.
+        agent_cls: The class of the agent to use for the task.
 
     Returns:
         The [`BaseTask`][conatus.tasks.base.BaseTask] or a callable that returns
@@ -112,7 +117,7 @@ def task(
     """
 
     def wrapper(fn: Callable[Ps, R]) -> BaseTask[R, Ps]:
-        return using.from_function(fn, actions=actions)
+        return using.from_function(fn, actions=actions, agent_cls=agent_cls)
 
     if fn is None:
         return wrapper

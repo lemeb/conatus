@@ -206,7 +206,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         | None = None,
         config: TaskConfig | None = None,
         model_config: ModelConfig | SimpleDict | None = None,
-        agent: type[BBaseAgent] | None = None,
+        agent_cls: type[BBaseAgent] | None = None,
         mock_responses: list[AIResponse] | None = None,
         **kwargs: ParamType,
     ) -> None:
@@ -259,7 +259,7 @@ class BaseTask(ABC, Generic[R, Ps]):
             model_config: The model configuration, as a dictionary. This will
                 override any model configuration set in the classes that will
                 be used to generate the task.
-            agent: The class of the agent to use for the task.
+            agent_cls: The class of the agent to use for the task.
             mock_responses: The mock responses to use for the task. Useful for
                 testing.
             **kwargs: The keyword arguments to set in the task configuration.
@@ -297,14 +297,15 @@ class BaseTask(ABC, Generic[R, Ps]):
             user_provided_actions_keys=user_provided_actions_keys,
             **processed_inputs_outputs,
         )
-        if isinstance(agent, BBaseAgent):
+        if isinstance(agent_cls, BBaseAgent):
             msg = (
-                "The 'agent' parameter must be a class, not an instance. "
-                "In other words, instead of doing `task(..., agent=MyAgent())`,"
-                " you should do `task(..., agent=MyAgent)`."
+                "The 'agent_cls' parameter must be a class, not an instance. "
+                "In other words, instead of doing "
+                "`task(..., agent_cls=MyAgent())`,"
+                " you should do `task(..., agent_cls=MyAgent)`."
             )
             raise TypeError(msg)
-        self.agent_cls = agent or self.agent_cls
+        self.agent_cls = agent_cls or self.agent_cls
         self.agent = self.agent_cls(
             definition=self.definition,
             config=self.config,
@@ -789,6 +790,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         actions: Sequence[Action | ActionBlueprint]
         | ActionStarterPack
         | None = None,
+        agent_cls: type[BBaseAgent] | None = None,
     ) -> Callable[[Callable[Ps2, R2]], "BaseTask[R2, Ps2]"]: ...
 
     @overload
@@ -805,6 +807,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         actions: Sequence[Action | ActionBlueprint]
         | ActionStarterPack
         | None = None,
+        agent_cls: type[BBaseAgent] | None = None,
     ) -> "BaseTask[R2, Ps2]": ...
 
     @classmethod
@@ -816,12 +819,14 @@ class BaseTask(ABC, Generic[R, Ps]):
         actions: Sequence[Action | ActionBlueprint]
         | ActionStarterPack
         | None = None,
+        agent_cls: type[BBaseAgent] | None = None,
     ) -> "BaseTask[R2, Ps2] | Callable[[Callable[Ps2, R2]], BaseTask[R2, Ps2]]":
         """Create a [`Task`][conatus.tasks.default.Task] from a function.
 
         Args:
             fn: The function to wrap in a task.
             actions: The actions to add to the task.
+            agent_cls: The class of the agent to use for the task.
 
         Returns:
             The [`BaseTask`][conatus.tasks.base.BaseTask] or a callable that
@@ -851,6 +856,7 @@ class BaseTask(ABC, Generic[R, Ps]):
                     actions=actions,
                     inputs=inputs,
                     outputs=outputs,
+                    agent_cls=agent_cls,
                 ),
             )
 
@@ -1048,7 +1054,7 @@ class StrictlyTypedBaseTask(BaseTask[R, Ps], ABC):
         | None = None,
         config: TaskConfig | None = None,
         model_config: ModelConfig | SimpleDict | None = None,
-        agent: type[BBaseAgent] | None = None,
+        agent_cls: type[BBaseAgent] | None = None,
         mock_responses: list[AIResponse] | None = None,
         **kwargs: ParamType,
     ) -> None:
@@ -1090,7 +1096,7 @@ class StrictlyTypedBaseTask(BaseTask[R, Ps], ABC):
             model_config: The model configuration, as a dictionary. This will
                 override any model configuration set in the classes that will
                 be used to generate the task.
-            agent: The class of the agent to use for the task.
+            agent_cls: The class of the agent to use for the task.
             mock_responses: The mock responses to use for the task. Useful for
                 testing.
             **kwargs: The keyword arguments to set in the task configuration.
@@ -1103,7 +1109,7 @@ class StrictlyTypedBaseTask(BaseTask[R, Ps], ABC):
             outputs=outputs,
             starting_variables=starting_variables,
             config=config,
-            agent=agent,
+            agent_cls=agent_cls,
             mock_responses=mock_responses,
             model_config=model_config,
             **kwargs,

@@ -347,7 +347,7 @@ def test_task_agent_cls_not_instance() -> None:
         TypeError,
         match="The 'agent' parameter must be a class, not an instance",
     ):
-        _ = Task(description="", agent=agent)  # type: ignore[arg-type]  # pyright: ignore[reportUnknownVariableType, reportArgumentType]
+        _ = Task(description="", agent_cls=agent)  # type: ignore[arg-type]  # pyright: ignore[reportUnknownVariableType, reportArgumentType]
 
 
 @pytest.fixture
