@@ -350,13 +350,11 @@ class RuntimeState:
         )
 
     @staticmethod
-    def _process_none() -> (
-        tuple[
-            OrderedDict[str, TypeOfType] | OrderedDict[str, RuntimeVariable],
-            Counter[str],
-            ExpectedTaskInputType,
-        ]
-    ):
+    def _process_none() -> tuple[
+        OrderedDict[str, TypeOfType] | OrderedDict[str, RuntimeVariable],
+        Counter[str],
+        ExpectedTaskInputType,
+    ]:
         """Process when the input is None.
 
         Returns:
@@ -912,6 +910,8 @@ class RuntimeState:
         self,
         result: ParamType,
         variable_name: str | None = None,
+        *,
+        imported: bool = False,
     ) -> RuntimeVariable:
         """Add a result to the state.
 
@@ -928,6 +928,7 @@ class RuntimeState:
             result: The result to add.
             variable_name: The name of the variable to store the result in. If
                 not provided, we will generate a name.
+            imported: Whether the variable is imported.
 
         Returns:
             RuntimeVariable: The variable that was added.
@@ -963,7 +964,7 @@ class RuntimeState:
         self.variables[variable_name] = RuntimeVariable(
             name=variable_name,
             value=result,
-            imported=False,
+            imported=imported,
             initial_step=self.step_count,
         )
         return self.variables[variable_name]
