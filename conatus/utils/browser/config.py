@@ -1,8 +1,8 @@
 """Configuration class for the FullBrowser and the classes it calls.
 
-🪫 COMPLETE THE DOC HERE
-
-The way this works
+The way this works is that we have a class that defines the configuration
+for the `FullBrowser` class. We also have a typed dictionary that defines
+the configuration for the `FullBrowser` class.
 
 We have this class to simplify the handling of configuration values.
 We also use Pydantic, so that the user can pass a dictionary of
@@ -38,6 +38,7 @@ for the [`FullBrowser`](../browser/full.md) class.
 # CTUS-22
 
 from pathlib import Path
+from typing import TypedDict
 
 from pydantic import BaseModel
 
@@ -61,6 +62,21 @@ class StepConfig(BaseModel):
     save_screenshot: bool = DEFAULT_SAVE_SCREENSHOT
     save_screenshot_b64: bool = DEFAULT_SAVE_SCREENSHOT_B64
     save_html: bool = DEFAULT_SAVE_HTML
+
+
+class StepConfigTD(TypedDict, total=False):
+    """Typed dictionary for the `StepConfig` class.
+
+    Attributes:
+        save_screenshot: Whether to save a screenshot of the page.
+        save_screenshot_b64: Whether to save a base64 encoded screenshot of the
+            page.
+        save_html: Whether to save the HTML of the page.
+    """
+
+    save_screenshot: bool
+    save_screenshot_b64: bool
+    save_html: bool
 
 
 DEFAULT_HARD_TIMEOUT = 20000
@@ -87,6 +103,24 @@ class PageConfig(BaseModel):
     stability_threshold: float = DEFAULT_STABILITY_THRESHOLD
 
 
+class PageConfigTD(TypedDict, total=False):
+    """Typed dictionary for the `PageConfig` class.
+
+    Attributes:
+        hard_timeout: The hard timeout for the page, as encoded in Playwright.
+        soft_timeout: The soft timeout for the page, which is a looser
+            constraint that we manage.
+        time_delta: The time delta at which we check for page stability.
+        stability_threshold: The threshold for page stability. We consider the
+            page stable if the DOM hasn't changed for this amount of time.
+    """
+
+    hard_timeout: int
+    soft_timeout: int
+    time_delta: float
+    stability_threshold: float
+
+
 DEFAULT_VIEWPORT = (1100, 700)
 DEFAULT_SCALE_F = 1.0
 DEFAULT_DEVICE_TYPE = "Desktop Chrome HiDPI"
@@ -105,24 +139,63 @@ class BrowserContextConfig(BaseModel):
     """The device type."""
 
 
+class BrowserContextConfigTD(TypedDict, total=False):
+    """Typed dictionary for the `BrowserContextConfig` class.
+
+    Attributes:
+        initial_viewport: The initial size of the viewport.
+        device_scale_factor: The device scale factor.
+        device_type: The device type.
+    """
+
+    initial_viewport: tuple[int, int]
+    device_scale_factor: int | float
+    device_type: str
+
+
 DEFAULT_HEADLESS = True
 
 # Types to make it easy for user to get type-checking on the dicts
 # they pass to config
 
-BrowserContextConfigDict = dict[str, tuple[int, int] | int | float | str]
-PageConfigDict = dict[str, int | float]
-StepConfigDict = dict[str, bool]
-FileWriterDict = dict[str, Path | str | None]
 
-BrowserConfigDict = dict[
-    str,
-    BrowserContextConfigDict
-    | PageConfigDict
-    | StepConfigDict
-    | FileWriterDict
-    | bool,
-]
+class FileWriterTD(TypedDict, total=False):
+    """Typed dictionary for the `FileWriter` class.
+
+    Attributes:
+        base_folder: The base folder to log run outputs to.
+        run_folder: The folder to write the outputs of a specific run to.
+        log_folder: The folder to write logs to.
+        out_folder: The folder to write outputs to.
+        debug_folder: The folder to write debug information to.
+        run_id: The ID of the run. Defaults to a Unix UTC timestamp.
+    """
+
+    base_folder: Path | str | None
+    run_folder: Path | str | None
+    log_folder: Path | str | None
+    out_folder: Path | str | None
+    debug_folder: Path | str | None
+    run_id: str | None
+
+
+class BrowserConfigDict(TypedDict, total=False):
+    """Typed dictionary for the `BrowserConfig` class.
+
+    Attributes:
+        headless: Whether to run the browser in headless mode.
+        context: The configuration of `BrowserContext`.
+        page: The configuration of `Page`.
+        step: The configuration of `Step`.
+        writer: The file writer that handles writing logs and outputs.
+        run_id: The ID of the run. Defaults to a Unix UTC timestamp.
+    """
+
+    headless: bool
+    context: BrowserContextConfigTD
+    page: PageConfigTD
+    step: StepConfigTD
+    writer: FileWriterTD
 
 
 class BrowserConfig(BaseModel):
@@ -130,12 +203,10 @@ class BrowserConfig(BaseModel):
 
     Attributes:
         headless: Whether to run the browser in headless mode.
-        context_cfg (BrowserContextConfig): The configuration
-            of `BrowserContext`.
-        page_cfg (PageConfig): The configuration of `Page`.
-        step_cfg (StepConfig): The configuration of `Step`.
-        writer (FileWriter): The file writer that handles writing
-            logs and outputs.
+        context: The configuration of `BrowserContext`.
+        page: The configuration of `Page`.
+        step: The configuration of `Step`.
+        writer: The file writer that handles writing logs and outputs.
     """
 
     headless: bool = DEFAULT_HEADLESS
