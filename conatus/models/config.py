@@ -56,7 +56,9 @@ class ModelConfig:
     max_tokens: OptionalArg[int] = CTUS_NOT_GIVEN
     """The maximum number of tokens to generate."""
 
-    stdout_mode: Literal["normal", "preview", "silent"] = "normal"
+    stdout_mode: OptionalArg[Literal["normal", "preview", "silent"]] = (
+        CTUS_NOT_GIVEN
+    )
     """The mode to use for the standard output.
 
     - `'normal'`: Notify the user that we're waiting for a response, and then
@@ -73,14 +75,14 @@ class ModelConfig:
     temperature: OptionalArg[float] = CTUS_NOT_GIVEN
     """The temperature for the model."""
 
-    computer_use_mode: bool = False
+    computer_use_mode: OptionalArg[bool] = CTUS_NOT_GIVEN
     """Whether to use the computer use mode.
 
     If set to `True`, the model will be configured to use the computer use
     mode.
     """
 
-    use_mock: bool = False
+    use_mock: OptionalArg[bool] = CTUS_NOT_GIVEN
     """Whether to use a mock client or not.
 
     This is useful for testing purposes.
