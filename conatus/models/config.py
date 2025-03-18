@@ -1,6 +1,7 @@
 """Configuration for models."""
 
 import sys
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Literal, TypedDict, TypeVar, cast, overload
 
@@ -58,6 +59,14 @@ class ModelConfig:
     which is an object that is used to represent a missing argument. See the
     [`OpenAIModel`][conatus.models.open_ai.OpenAIModel] implementation for
     an example.
+
+    Another method that might be useful is [`copy_and_apply_values`
+    ][conatus.models.config.ModelConfig.copy_and_apply_values], which returns
+    a new instance of the configuration with the new values applied. Because
+    we use the [`not_given_sentinel`
+    ][conatus.models.config.ModelConfig.not_given_sentinel] object to represent
+    missing arguments, this method can be used to ensure that only arguments
+    that are actually provided are included in the new configuration.
     """
 
     not_given_sentinel: object = CTUS_NOT_GIVEN
@@ -273,3 +282,63 @@ class ModelConfig:
         """
         return cls(**config)
 
+    @classmethod
+    def from_dict_instance_or_none(
+        cls, config: Self | ModelConfigTD | None
+    ) -> Self:
+        """Create a new instance from a dictionary or an instance.
+
+        Args:
+            config: The configuration as a dictionary or an instance.
+
+        Returns:
+            The new instance.
+        """
+        if config is None:
+            return cls()
+        if isinstance(config, Mapping):
+            return cls.from_dict(config)
+        return config
+
+    @overload
+    def apply_config(
+        self,
+        new_config: Self | ModelConfigTD | None,
+        *,
+        inplace: Literal[True],
+    ) -> None: ...
+
+    @overload
+    def apply_config(
+        self,
+        new_config: Self | ModelConfigTD | None,
+        *,
+        inplace: Literal[False] = False,
+    ) -> Self: ...
+
+    def apply_config(
+        self, new_config: Self | ModelConfigTD | None, *, inplace: bool = False
+    ) -> Self | None:
+        """Copy the configuration and apply new values to it.
+
+        This ensures that you can create a hierarchy of configurations.
+
+        Args:
+            new_config: The new configuration.
+            inplace: Whether to update the instance in place, or return a new
+                copy
+
+        Returns:
+            None if the modification happens in place; otherwise, return a new
+                instance with the modified configuration
+        """
+        if new_config is None:
+            return self
+        if isinstance(new_config, Mapping):
+            new_config_as_dict = new_config
+        else:
+            new_config_as_dict = new_config.to_kwargs()
+        if inplace:
+            self.__dict__.update(new_config_as_dict)
+            return None
+        return type(self).from_dict(new_config_as_dict)
