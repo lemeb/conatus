@@ -1,6 +1,8 @@
 """Base class for AI interfaces."""
 
+import json
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, cast, overload
 
@@ -414,6 +416,48 @@ class BaseAIInterface(ABC):
         )
         # You can also use `self.process_ai_response(raw_response)` if you
         # want to process the AI response.
+
+    def generate_prompt_response_callbacks(
+        self,
+        *,
+        response_callback_expects_chunks: bool = False,
+    ) -> tuple[Callable[[str], None], Callable[[str], None]]:
+        """Generate the callbacks for the prompt and response.
+
+        Args:
+            response_callback_expects_chunks: Whether the response callback
+                expects chunks.
+
+        Returns:
+            (Callable[[str], None]): The callback for the prompt.
+            (Callable[[str], None]): The callback for the response. If
+                `response_callback_expects_chunks` is `True`, the callback
+                will receive chunks of the response. Otherwise, it will receive
+                the final response.
+        """
+
+        def prompt_callback(raw_json_prompt: str) -> None:
+            self.run_writer.write(
+                data=json.dumps(json.loads(raw_json_prompt), indent=2),
+                file_name=(
+                    f"{self.interface_name}_{self.get_run_count()}_prompt.json"
+                ),
+                output_type=OutputType.DEBUG,
+            )
+
+        def response_callback(raw_json_response: str) -> None:
+            ext = "jsonl" if response_callback_expects_chunks else "json"
+            self.run_writer.write(
+                data=raw_json_response + "\n",
+                file_name=(
+                    f"{self.interface_name}_"
+                    f"{self.get_run_count()}_response.{ext}"
+                ),
+                output_type=OutputType.DEBUG,
+                append=response_callback_expects_chunks,
+            )
+
+        return prompt_callback, response_callback
 
     def _write_logs(
         self, prompt: AIPrompt | AIResponse, output_type: OutputType
