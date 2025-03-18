@@ -36,7 +36,6 @@ You can configure some parameters for the page:
 # ruff: noqa: PLR0904
 
 import asyncio
-import logging
 import time
 from typing import Any, Literal, TypeAlias, cast, overload
 
@@ -48,9 +47,8 @@ from playwright.async_api import TimeoutError as PWTimeoutError
 
 from conatus.utils.browser.config import BrowserConfig
 from conatus.utils.browser.step import Step
+from conatus.utils.logger import logger
 from conatus.utils.run_async import run_async
-
-logger = logging.getLogger("conatus")
 
 MouseButton: TypeAlias = Literal["left", "right", "middle"]
 """Type for mouse buttons."""
