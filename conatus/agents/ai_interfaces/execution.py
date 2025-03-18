@@ -3,10 +3,9 @@
 import sys
 from pathlib import Path
 
-from conatus._types import SimpleDict
 from conatus.agents.ai_interfaces.base import BaseAIInterface
 from conatus.io.file import FileWriter
-from conatus.models.config import ModelConfig
+from conatus.models.config import ModelConfig, ModelConfigTD
 from conatus.models.inputs_outputs.content_parts import (
     UserAIMessageContentTextPart,
 )
@@ -76,7 +75,7 @@ class ExecutionAIInterface(BaseAIInterface):
         task_definition: TaskDefinition,
         task_config: ConsolidatedTaskConfig,
         run_writer: FileWriter,
-        model_config: ModelConfig | SimpleDict | None = None,
+        model_config: ModelConfig | ModelConfigTD | None = None,
         instructions: str | None = None,
         computer_use_mode: bool = False,
         only_keep_one_computer_use_environment: bool = True,

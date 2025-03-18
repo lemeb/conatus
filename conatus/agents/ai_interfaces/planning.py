@@ -48,6 +48,7 @@ class PlanningAIInterface(BaseAIInterface):
         *,
         with_history: bool = False,
         new_messages: list[AIMessage] | None = None,
+        previous_response_id: str | None = None,
     ) -> AIPrompt:
         """Make the prompt for the AI interface.
 
@@ -56,6 +57,11 @@ class PlanningAIInterface(BaseAIInterface):
         * The task definition.
         * The variables.
         * The action docstrings.
+
+        Args:
+            with_history: Whether to include the history in the prompt.
+            new_messages: The new messages to include in the prompt.
+            previous_response_id: The ID of the previous response.
 
         Returns:
             The prompt for the AI interface.
