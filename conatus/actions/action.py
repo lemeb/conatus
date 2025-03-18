@@ -929,10 +929,12 @@ class Action(
         Raises:
             ActionParamValidationError: If the parameters are not valid.
         """
+        logger.debug("Checking params of action %s", self._name)
         input_args_for_pydantic = self._check_params(
             *args,
             **kwargs,
         )
+        logger.debug("Input args for Pydantic: %s", input_args_for_pydantic)
         try:
             _ = self._pydantic_models.input_model(  # pyright: ignore[reportAny]
                 **input_args_for_pydantic
@@ -944,6 +946,7 @@ class Action(
             msg += f"\n- Input arguments: {input_args_for_pydantic}"
             msg += f"\n- Errors: {e.errors()}"
             raise ActionParamValidationError(msg) from e
+        logger.debug("Pydantic accepted the input arguments, executing...")
         return self._action_function(*args, **kwargs)
 
     @overload
@@ -1441,7 +1444,9 @@ class TypedAction(Action, Generic[Ps, R]):
         Raises:
             ActionParamValidationError: If the parameters are not valid.
         """
+        logger.debug("Checking params of action %s", self._name)
         input_args_for_pydantic = self._check_params(*args, **kwargs)
+        logger.debug("Input args for Pydantic: %s", input_args_for_pydantic)
         try:
             _ = self._pydantic_models.input_model(**input_args_for_pydantic)  # pyright: ignore[reportAny]
         except ValidationError as e:
@@ -1451,6 +1456,7 @@ class TypedAction(Action, Generic[Ps, R]):
             msg += f"\n- Input arguments: {input_args_for_pydantic}"
             msg += f"\n- Errors: {e.errors()}"
             raise ActionParamValidationError(msg) from e
+        logger.debug("Pydantic accepted the input arguments, executing...")
         return self._action_function(*args, **kwargs)
 
     @overload
