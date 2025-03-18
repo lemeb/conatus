@@ -132,6 +132,8 @@ class FileWriter(BaseModel):
         data: str | bytes | BytesIO | StringIO,
         file_name: str,
         output_type: OutputType = OutputType.LOG,
+        *,
+        append: bool = False,
     ) -> None:
         """Write data to a file.
 
@@ -144,9 +146,11 @@ class FileWriter(BaseModel):
             data: The data to write.
             file_name: The name of the file to write to.
             output_type: The type of output. Defaults to `OutputType.LOG`.
+            append: Whether to append to the file. Defaults to `False`.
         """
         content = data.read() if isinstance(data, BytesIO | StringIO) else data
-        mode = "w" if isinstance(data, str | StringIO) else "wb"
+        mode = "a" if append else "w"
+        mode = mode if isinstance(data, str | StringIO) else f"{mode}b"
         folder_mapping: dict[OutputType, Path] = {
             OutputType.LOG: self.log_folder,
             OutputType.OUT: self.out_folder,
