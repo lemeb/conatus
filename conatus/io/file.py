@@ -110,9 +110,7 @@ class FileWriter(BaseModel):
             base_folder / run_id if run_folder is None else Path(run_folder)
         )
         debug_folder = (
-            base_folder / "debug"
-            if debug_folder is None
-            else Path(debug_folder)
+            run_folder / "debug" if debug_folder is None else Path(debug_folder)
         )
         log_folder = (
             run_folder / "log" if log_folder is None else Path(log_folder)
