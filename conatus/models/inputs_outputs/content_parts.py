@@ -73,10 +73,20 @@ class UserAIMessageContentImagePart:
 
     def to_markdown(self) -> str:
         """Get the text of the user message content part."""
+        max_size = 100
+        img_repr = (
+            f"{self.image_data[:max_size]} (truncated)"
+            if self.is_base64 and len(self.image_data) > max_size
+            else self.image_data
+        )
         return (
             "### User message image content part\n\n"
-            "This image is encoded in base64 or is a URL.\n"
-            f"{self.image_data[:100]} (truncated)"
+            + (
+                "This image is a URL."
+                if not self.is_base64
+                else "This image is base64 encoded."
+            )
+            + f"\n{img_repr}"
         )
 
     @property

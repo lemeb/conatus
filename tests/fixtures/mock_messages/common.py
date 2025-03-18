@@ -103,7 +103,7 @@ What is the sum of 2222 and 3828?
 
 ### User message image content part
 
-This image is encoded in base64 or is a URL.
+This image is a URL.
 https://example.com/image.png
 
 ## Assistant message
@@ -163,7 +163,7 @@ What is the sum of 2222 and 3828?
 
 ### User message image content part
 
-This image is encoded in base64 or is a URL.
+This image is a URL.
 https://example.com/image.png
 
 ## Assistant message
