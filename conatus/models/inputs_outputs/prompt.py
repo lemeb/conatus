@@ -100,11 +100,14 @@ class AIPrompt:
         computer_use_config: The configuration for the computer use mode. <br/>
             If this attribute is None, you should assume that the AI prompt
             does not support the computer use mode.
+        previous_response_id: The ID of the last response. Some AI providers
+            like to have this ID in order to link to previous responses.
     """
 
     messages: Iterable[AIMessage]
     tools: Iterable[AIToolSpecification] | None
     computer_use_config: ComputerUseConfig | None
+    previous_response_id: str | None
 
     @overload
     def __init__(
@@ -116,6 +119,7 @@ class AIPrompt:
         tools: Iterable[AIToolSpecification] | None = None,
         actions: None = None,
         computer_use_config: ComputerUseConfig | None = None,
+        previous_response_id: str | None = None,
     ) -> None: ...
 
     @overload
@@ -128,6 +132,7 @@ class AIPrompt:
         tools: Iterable[AIToolSpecification] | None = None,
         actions: None = None,
         computer_use_config: ComputerUseConfig | None = None,
+        previous_response_id: str | None = None,
     ) -> None: ...
 
     @overload
@@ -140,6 +145,7 @@ class AIPrompt:
         tools: None = None,
         actions: Iterable[Action] | None = None,
         computer_use_config: ComputerUseConfig | None = None,
+        previous_response_id: str | None = None,
     ) -> None: ...
 
     @overload
@@ -154,6 +160,7 @@ class AIPrompt:
         tools: Iterable[AIToolSpecification] | None = None,
         actions: Iterable[Action] | None = None,
         computer_use_config: ComputerUseConfig | None = None,
+        previous_response_id: str | None = None,
     ) -> None:
         """Initialize the AI prompt.
 
@@ -236,6 +243,7 @@ class AIPrompt:
             tools: The tools.
             actions: The actions.
             computer_use_config: The configuration for the computer use mode.
+            previous_response_id: The ID of the last response.
 
         Raises:
             ValueError: If both a prompt and a list of messages are passed,
@@ -281,6 +289,7 @@ class AIPrompt:
         self.messages = messages
         self.tools = tools
         self.computer_use_config = computer_use_config
+        self.previous_response_id = previous_response_id
 
     @property
     def maybe_developer_prompt(self) -> str | None:
