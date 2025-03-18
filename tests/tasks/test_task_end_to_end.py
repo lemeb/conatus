@@ -1,0 +1,87 @@
+import os
+from typing import Literal
+
+import pytest
+
+from conatus import action, task
+from conatus.tasks.default import Task
+
+# pyright: reportReturnType=false
+
+
+# This is important since the mock response fixture relies on it.
+# Under the hood, the OpenAI responses will do the following:
+# 1. Call the `get_weather` action with the given location and unit.
+# 2. Call the `translate_to_language` action with the weather message, the
+#    original language, and the country of origin.
+# 3. Return the translated message.
+
+
+FINAL_MSG = "esta soleado en san francisco y 20 C grados..."
+
+
+@action
+def get_weather(location: str, unit: Literal["c", "f"]) -> str:
+    """Get the weather for a given location."""
+    return f"It's sunny in {location} and 20 {unit} degrees"
+
+
+@action
+def translate_to_language(
+    text: str, from_language: str, to_language: str
+) -> str:
+    """Translate a text to a given language.
+
+    Args:
+        text: The text to translate.
+        from_language: The language of the text.
+        to_language: The language to translate the text to.
+
+    Returns:
+        (str): The translated text.
+    """
+    _ = text, from_language, to_language
+    return FINAL_MSG
+
+
+@pytest.fixture
+def give_me_the_weather_task() -> Task[str, [str, str, str]]:
+    """Fixture to wrap around the task.
+
+    Otherwise, we get bugs.
+    """
+
+    @task(actions=[get_weather, translate_to_language])
+    def give_me_the_weather(
+        location: str, language: str, country_of_origin: str
+    ) -> str:
+        """The LLM should try to answer in the right language.
+
+        Args:
+            location: The location to get the weather for.
+            language: The language to answer in.
+            country_of_origin: The country of origin to answer in.
+
+        Returns:
+            (str): The weather for the given location.
+        """
+        _ = location, language, country_of_origin
+
+    return give_me_the_weather
+
+
+def test_task_end_to_end(
+    give_me_the_weather_task: Task[str, [str, str, str]],
+) -> None:
+    os.environ["ALWAYS_USE_MOCK"] = "true"
+    os.environ["OPENAI_API_KEY"] = "sk-proj-1234567890"
+    res = give_me_the_weather_task.run(
+        location="San Francisco", language="Spanish", country_of_origin="USA"
+    )
+    assert res == FINAL_MSG
+    os.environ["ALWAYS_USE_MOCK"] = "false"
+    os.environ["OPENAI_API_KEY"] = ""
+
+
+if __name__ == "__main__":
+    test_task_end_to_end()

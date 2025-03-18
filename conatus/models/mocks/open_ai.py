@@ -452,6 +452,25 @@ def create_mock_response_stream_events() -> list[ResponseStreamEvent]:
     Returns:
         List of mock response stream events.
     """
+    first_tool_call_uid = "fc_67d23xxxsssxxxx4d"
+    first_tool_call_call_id = "call_FcsErxi"
+    first_tool_call_name = "get_weather"
+    first_tool_call_arguments = (
+        '{"location":"<<var:location>>","unit":"c","return":"weather_msg"}'
+    )
+    second_tool_call_uid = "fc_67d23xxxaaaasxxxx4d"
+    second_tool_call_call_id = "call_Fxxxcssssssxi"
+    second_tool_call_name = "translate_to_language"
+    second_tool_call_arguments = (
+        '{"text":"<<var:weather_msg>>",'
+        '"from_language":"en",'
+        '"to_language":"es",'
+        '"return":"translated_msg"}'
+    )
+    third_tool_call_uid = "fc_67d23bbbbbsssxxxx4d"
+    third_tool_call_call_id = "call_FcsErxi"
+    third_tool_call_name = "terminate"
+    third_tool_call_arguments = '{"output_str_0": "<<var:translated_msg>>"}'
     return [
         ResponseCreatedEvent(
             response=Response(
@@ -644,10 +663,10 @@ def create_mock_response_stream_events() -> list[ResponseStreamEvent]:
         ),
         ResponseOutputItemAddedEvent(
             item=ResponseFunctionToolCall(
-                id="fc_67d233e1351c8190a29794d",
-                arguments="",
-                call_id="call_FcsErxi",
-                name="get_weather",
+                id=first_tool_call_uid,
+                arguments=first_tool_call_arguments,
+                call_id=first_tool_call_call_id,
+                name=first_tool_call_name,
                 type="function_call",
                 status="in_progress",
             ),
@@ -655,33 +674,117 @@ def create_mock_response_stream_events() -> list[ResponseStreamEvent]:
             type="response.output_item.added",
         ),
         ResponseFunctionCallArgumentsDeltaEvent(
-            delta='{"location":"Panama City',
-            item_id="fc_67d233e1351c8190a29794d",
+            delta=first_tool_call_arguments[:20],
+            item_id=first_tool_call_uid,
             output_index=2,
             type="response.function_call_arguments.delta",
         ),
         ResponseFunctionCallArgumentsDeltaEvent(
-            delta=', Panama", "unit": "c"}',
-            item_id="fc_67d233e1351c8190a29794d",
+            delta=first_tool_call_arguments[20:],
+            item_id=first_tool_call_uid,
             output_index=2,
             type="response.function_call_arguments.delta",
         ),
         ResponseFunctionCallArgumentsDoneEvent(
-            arguments='{"location":"Panama City, Panama","unit":"c"}',
-            item_id="fc_67d233e1351c8190a29794d",
+            arguments=first_tool_call_arguments,
+            item_id=first_tool_call_uid,
             output_index=2,
             type="response.function_call_arguments.done",
         ),
         ResponseOutputItemDoneEvent(
             item=ResponseFunctionToolCall(
-                id="fc_67d233e1351c8190a29794d",
-                arguments='{"location":"Panama City, Panama","unit":"c"}',
-                call_id="call_FcsErxi",
-                name="get_weather",
+                id=first_tool_call_uid,
+                arguments=first_tool_call_arguments,
+                call_id=first_tool_call_call_id,
+                name=first_tool_call_name,
                 type="function_call",
                 status="completed",
             ),
             output_index=2,
+            type="response.output_item.done",
+        ),
+        ResponseOutputItemAddedEvent(
+            item=ResponseFunctionToolCall(
+                id=second_tool_call_uid,
+                arguments=second_tool_call_arguments,
+                call_id=second_tool_call_call_id,
+                name=second_tool_call_name,
+                type="function_call",
+                status="in_progress",
+            ),
+            output_index=3,
+            type="response.output_item.added",
+        ),
+        ResponseFunctionCallArgumentsDeltaEvent(
+            delta=second_tool_call_arguments[:20],
+            item_id=second_tool_call_uid,
+            output_index=3,
+            type="response.function_call_arguments.delta",
+        ),
+        ResponseFunctionCallArgumentsDeltaEvent(
+            delta=second_tool_call_arguments[20:],
+            item_id=second_tool_call_uid,
+            output_index=3,
+            type="response.function_call_arguments.delta",
+        ),
+        ResponseFunctionCallArgumentsDoneEvent(
+            arguments=second_tool_call_arguments,
+            item_id=second_tool_call_uid,
+            output_index=3,
+            type="response.function_call_arguments.done",
+        ),
+        ResponseOutputItemDoneEvent(
+            item=ResponseFunctionToolCall(
+                id=second_tool_call_uid,
+                arguments=second_tool_call_arguments,
+                call_id=second_tool_call_call_id,
+                name=second_tool_call_name,
+                type="function_call",
+                status="completed",
+            ),
+            output_index=3,
+            type="response.output_item.done",
+        ),
+        ResponseOutputItemAddedEvent(
+            item=ResponseFunctionToolCall(
+                id=third_tool_call_uid,
+                arguments=third_tool_call_arguments,
+                call_id=third_tool_call_call_id,
+                name=third_tool_call_name,
+                type="function_call",
+                status="in_progress",
+            ),
+            output_index=4,
+            type="response.output_item.added",
+        ),
+        ResponseFunctionCallArgumentsDeltaEvent(
+            delta=third_tool_call_arguments[:20],
+            item_id=third_tool_call_uid,
+            output_index=4,
+            type="response.function_call_arguments.delta",
+        ),
+        ResponseFunctionCallArgumentsDeltaEvent(
+            delta=third_tool_call_arguments[20:],
+            item_id=third_tool_call_uid,
+            output_index=4,
+            type="response.function_call_arguments.delta",
+        ),
+        ResponseFunctionCallArgumentsDoneEvent(
+            arguments=third_tool_call_arguments,
+            item_id=third_tool_call_uid,
+            output_index=4,
+            type="response.function_call_arguments.done",
+        ),
+        ResponseOutputItemDoneEvent(
+            item=ResponseFunctionToolCall(
+                id=third_tool_call_uid,
+                arguments=third_tool_call_arguments,
+                call_id=third_tool_call_call_id,
+                name=third_tool_call_name,
+                type="function_call",
+                status="completed",
+            ),
+            output_index=4,
             type="response.output_item.done",
         ),
         ResponseCompletedEvent(
@@ -718,14 +821,26 @@ def create_mock_response_stream_events() -> list[ResponseStreamEvent]:
                         type="message",
                     ),
                     ResponseFunctionToolCall(
-                        id="fc_67d233e1351c8190a29794d",
-                        arguments=(
-                            '{"location":"Panama City, Panama","unit":"c"}'
-                        ),
-                        call_id="call_FcsErxi",
-                        name="get_weather",
+                        id=first_tool_call_uid,
+                        arguments=first_tool_call_arguments,
+                        call_id=first_tool_call_call_id,
+                        name=first_tool_call_name,
                         type="function_call",
                         status="completed",
+                    ),
+                    ResponseFunctionToolCall(
+                        id=second_tool_call_uid,
+                        arguments=second_tool_call_arguments,
+                        call_id=second_tool_call_call_id,
+                        name=second_tool_call_name,
+                        type="function_call",
+                    ),
+                    ResponseFunctionToolCall(
+                        id=third_tool_call_uid,
+                        arguments=third_tool_call_arguments,
+                        call_id=third_tool_call_call_id,
+                        name=third_tool_call_name,
+                        type="function_call",
                     ),
                 ],
                 parallel_tool_calls=True,
