@@ -38,11 +38,10 @@ from typing import (
     overload,
 )
 
-from openai.types.shared_params import FunctionDefinition
 from pydantic import ValidationError
 from pydantic._internal._model_construction import ModelMetaclass
 
-from conatus._types import FunctionType, ParamType
+from conatus._types import FunctionDefinition, FunctionType, ParamType
 from conatus.actions.exceptions import (
     ActionFunctionInferenceFoundMultipleFunctionsError,
     ActionFunctionNotFoundError,

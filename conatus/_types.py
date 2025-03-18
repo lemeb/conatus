@@ -6,7 +6,9 @@ from types import FunctionType as PyFunctionType
 from types import GenericAlias, MethodType, UnionType
 from typing import (
     Literal,
+    Required,
     TypeAlias,
+    TypedDict,
     TypeVar,
 )
 
@@ -97,3 +99,12 @@ Possible values are:
 
 ExpectedTaskOutputType: TypeAlias = ExpectedTaskInputType
 """The type of the expected task output."""
+
+
+class FunctionDefinition(TypedDict, total=False):
+    """A function definition mirroring OpenAI's FunctionDefinition."""
+
+    name: Required[str]
+    description: str
+    parameters: Required[dict[str, ParamType]]
+    strict: bool
