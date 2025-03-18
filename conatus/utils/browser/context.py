@@ -38,6 +38,7 @@ from typing import ClassVar
 
 from playwright.async_api import Browser as PlaywrightBrowser
 from playwright.async_api import BrowserContext as PWBrowserContext
+from playwright.async_api import Page as PWPage
 from playwright.async_api import Playwright
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -247,6 +248,14 @@ class BrowserContext:
         bc = await instance.new_context(**self.device.model_dump())  # pyright: ignore[reportAny]
         self.bc = await self._init_circumvention_measures(bc)
         self.pages = [await Page.init_async(self.bc, config)]
+
+        async def create_new_page_async(pw_page: PWPage) -> None:
+            """Create a new page in an async context."""
+            page = await Page.init_async(self.bc, self.config, pw_page)
+            logger.warning(f"Created new page: {page}")
+            self.pages.append(page)
+
+        self.bc.on("page", create_new_page_async)
 
     def __init__(
         self,
