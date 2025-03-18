@@ -128,6 +128,8 @@ class BaseAIModel(ABC):
         if os.environ.get("ALWAYS_USE_MOCK", "false").lower() == "true":
             self.model_config.use_mock = True
             logger.info("Using mock client for %s", self.__class__.__name__)
+            self.client = None
+            return
 
         if get_default_client_if_not_given:
             self.client = client or self.default_client(

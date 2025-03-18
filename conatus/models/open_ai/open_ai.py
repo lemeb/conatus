@@ -839,7 +839,8 @@ class OpenAIModel(BaseAIModel):
             printing_mixin.write_preview_response(ai_response)
 
         printing_mixin.clean_after_receiving()
-        await self.client.close()
+        if self.client:
+            await self.client.close()
         self.client = self.default_client(self.model_config, self.get_api_key())
         return ai_response.complete()
 
