@@ -421,6 +421,7 @@ class Page:
                 `True`. Put `False` if you want to don't consider the mouse
                 click as part of a new step.
         """
+        logger.debug(f"Clicking at {x}, {y} with {button} button.")
         if button in {"back", "forward"}:
             button = cast("Literal['back', 'forward']", button)
             await self.mouse_move_async(x, y, wait_for_load=False)
@@ -428,6 +429,10 @@ class Page:
         else:
             button = cast("MouseButton", button)
             try:
+                logger.debug(
+                    f"Waiting for a new page for"
+                    f" {self.config.page.new_page_timeout}ms..."
+                )
                 async with self.bc.expect_page(
                     timeout=self.config.page.new_page_timeout * 1000
                 ) as new_page_info:
@@ -436,8 +441,9 @@ class Page:
                     )
                 new_page: PWPage = await new_page_info.value
                 await new_page.wait_for_load_state()
+                logger.debug("New page found, it will be added to the context.")
             except PWTimeoutError:
-                pass
+                logger.debug("No new page found.")
 
             self.mouse_position = (x, y)
             if wait_for_load:
