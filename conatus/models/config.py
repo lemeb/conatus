@@ -224,6 +224,11 @@ class ModelConfig:
                 ][typing.TypedDict].
         """
         keys: list[str]
+        not_given_sentinels = {
+            CTUS_NOT_GIVEN,
+            self.not_given_sentinel,
+            not_given_sentinel,
+        }
         # If a specification exists, we assume it's a TypedDict,
         # and extract the optional and required keys.
         if specification is not None:
@@ -247,11 +252,14 @@ class ModelConfig:
                     config_as_dict[v] = config_as_dict[k]
                     del config_as_dict[k]
 
-        return {
-            k: cast("str | int | float | bool", v)
-            for k, v in config_as_dict.items()  # pyright: ignore[reportAny]
-            if v not in {not_given_sentinel, CTUS_NOT_GIVEN} and k in keys
-        }
+        return cast(
+            "ModelConfigTD | TDSpec",
+            {
+                k: v
+                for k, v in config_as_dict.items()  # pyright: ignore[reportAny]
+                if v not in not_given_sentinels and k in keys
+            },
+        )
 
     @classmethod
     def from_dict(cls, config: ModelConfigTD) -> Self:
