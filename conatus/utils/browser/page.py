@@ -595,6 +595,10 @@ class Page:
             await self.pw_page.mouse.wheel(delta_x=-height, delta_y=0)
         elif direction == "right":
             await self.pw_page.mouse.wheel(delta_x=height, delta_y=0)
+        else:
+            msg = f"Invalid direction: {direction}."
+            logger.error(msg)
+            raise ValueError(msg)
         if wait_for_load:
             await self.wait_for_load_async()
             self.last_step = await Step.init_async(self.pw_page, self.config)
