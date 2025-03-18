@@ -4,15 +4,11 @@
 import os
 import sys
 from abc import ABC, abstractmethod
-from collections.abc import Callable, Iterable, Mapping
-from copy import deepcopy
+from collections.abc import Callable, Iterable
 from typing import TypeAlias
 
-from conatus._types import ParamType, SimpleDict
-from conatus.models.config import ModelConfig
-from conatus.models.inputs_outputs.content_parts import (
-    AssistantAIMessageContentTextPart,
-)
+from conatus._types import CTUS_NOT_GIVEN, ParamType
+from conatus.models.config import ModelConfig, ModelConfigTD
 from conatus.models.inputs_outputs.prompt import AIPrompt
 from conatus.models.inputs_outputs.response import AIResponse
 from conatus.models.names import ProviderName
@@ -62,6 +58,9 @@ class BaseAIModel(ABC):
     model_config: ModelConfig
     """The configuration for the AI model."""
 
+    model_config_cls: type[ModelConfig]
+    """The class of the model configuration."""
+
     client: ClientType
     """The client for the AI model.
 
@@ -75,9 +74,13 @@ class BaseAIModel(ABC):
     provider: ProviderName
     """The provider of the AI model."""
 
+    ############################################################################
+    # INITIALIZATION
+    ############################################################################
+
     def __init__(
         self,
-        model_config: ModelConfig | SimpleDict | None = None,
+        model_config: ModelConfig | ModelConfigTD | None = None,
         client: ClientType = None,
         *,
         get_default_client_if_not_given: bool = True,
@@ -92,7 +95,9 @@ class BaseAIModel(ABC):
         Args:
             model_config: The configuration for the AI model. This can be
                 either a [`ModelConfig`][conatus.models.base.ModelConfig]
-                object, or a dictionary.
+                object, or a dictionary. It will be reconciled with the
+                default configuration, with values from the user-provided
+                config taking precedence.
             client: The client to use. If not provided, will be created using
                 default_client().
             get_default_client_if_not_given: Whether to initialize
@@ -109,16 +114,17 @@ class BaseAIModel(ABC):
             **kwargs: Additional keyword arguments passed to default_client()
                 when creating a new client.
         """
-        self.model_config = self.reconcile_config(
-            default_config=self.default_config(),
-            user_provided_config=model_config,
-        )
+        # In case the subclass does not define a model_config_cls, we use
+        # the default ModelConfig class.
+        if getattr(self, "model_config_cls", None) is None:
+            self.model_config_cls = ModelConfig
+
+        self.model_config = self.default_config().apply_config(model_config)
 
         if model_name is not None:
             self.model_config.model_name = model_name
         if api_key is not None:
             self.model_config.api_key = api_key
-
         if os.environ.get("ALWAYS_USE_MOCK", "false").lower() == "true":
             self.model_config.use_mock = True
             logger.info("Using mock client for %s", self.__class__.__name__)
@@ -132,30 +138,122 @@ class BaseAIModel(ABC):
         else:
             self.client = client
 
-    # TODO(lemeb): Decide on whether to merge this with `with_config`.
-    # CTUS-70
-    def copy_with_new_config(
-        self, model_config: ModelConfig | SimpleDict | None
+    ############################################################################
+    # CONFIGURATION
+    ############################################################################
+
+    def with_config(
+        self,
+        model_config: ModelConfig | ModelConfigTD | None,
+        *,
+        ignore_current_config: bool = False,
+        inplace: bool = False,
     ) -> Self:
         """Return a new instance of the model with the given configuration.
 
         This is useful for quickly creating a new model without having to
         instantiate a new client.
 
+        ```python
+        from conatus.models import OpenAIModel
+        from conatus.models.config import ModelConfig
+
+        model = OpenAIModel()
+
+        model_with_config = model.with_config(ModelConfig(model_name="gpt-4o"))
+
+        # Note that this also works if you pass a dictionary.
+        model_with_config = model.with_config({"model_name": "gpt-4o"})
+
+        assert model_with_config.config.model_name == "gpt-4o"
+        assert model_with_config.client == model.client
+        ```
+
         Args:
             model_config: The configuration for the new model.
+            ignore_current_config: Whether to ignore the current configuration.
+                If `True`, the new configuration will replace the current
+                configuration. If `False`, the new configuration will be merged
+                with the current configuration.
+            inplace: Whether to modify the current instance in place. If `True`,
+                the current instance will be modified in place. If `False`, a
+                new instance will be returned.
 
         Returns:
             A new instance of the model with the given configuration.
         """
-        new_instance_config: ModelConfig = self.reconcile_config(
-            default_config=deepcopy(self.model_config),
-            user_provided_config=model_config,
+        new_config = (
+            self.model_config.apply_config(
+                new_config=model_config,
+                inplace=False,
+            )
+            if not ignore_current_config
+            else type(self.model_config).from_dict_instance_or_none(
+                model_config
+            )
         )
+        if inplace:
+            self.model_config = new_config
+            return self
         return type(self)(
-            model_config=new_instance_config,
+            model_config=new_config,
             client=self.client,
         )
+
+    def default_config(self) -> ModelConfig:  # pragma: no cover
+        """Return the default configuration for the model.
+
+        This method is meant to be overridden by subclasses, but it is not
+        mandatory; this is just a useful function for `__init__`.
+
+        This is also an alternative to hard-coding the configuration in the
+        class definition, which is generally frowned upon because a dictionary
+        is a mutable object.
+        """
+        # We keep 'self' in this method to make sure that subclasses
+        # can use it if needed.
+        _ = self
+        return self.model_config_cls()
+
+    def get_api_key(self) -> str:
+        """Get the API key for the model.
+
+        This function should be implemented to retrieve environment variables.
+
+        Returns:
+            The API key.
+
+        Raises:
+            AIModelAPIKeyMissingError: If the API key is not found in the
+                environment variables.
+            ValueError: If the API key is not set in the class attribute.
+        """
+        if getattr(self, "api_key_env_variable", None) is None:
+            msg = (
+                "You need to set the `api_key_env_variable` class attribute "
+                "in the subclass.\n"
+            )
+            raise ValueError(msg)
+        if self.api_key_env_variable not in os.environ:
+            msg = (
+                f"You need to set the {self.api_key_env_variable} "
+                "environment variable.\n"
+            )
+            raise AIModelAPIKeyMissingError(msg)
+
+        return os.environ[self.api_key_env_variable]
+
+    @property
+    def config(self) -> ModelConfig:
+        """The configuration for the model.
+
+        This is a convenience property for the `model_config` attribute.
+        """
+        return self.model_config
+
+    ############################################################################
+    # ABSTRACT METHODS
+    ############################################################################
 
     @abstractmethod
     def default_client(
@@ -183,7 +281,7 @@ class BaseAIModel(ABC):
     def call(
         self,
         prompt: AIPrompt,
-        model_config: ModelConfig | SimpleDict | None = None,
+        model_config: ModelConfig | ModelConfigTD | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
         prompt_log_callback: Callable[[str], None] | None = None,
@@ -231,7 +329,7 @@ class BaseAIModel(ABC):
     async def acall(
         self,
         prompt: AIPrompt,
-        model_config: ModelConfig | SimpleDict | None = None,
+        model_config: ModelConfig | ModelConfigTD | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
         prompt_log_callback: Callable[[str], None] | None = None,
@@ -265,7 +363,7 @@ class BaseAIModel(ABC):
     def call_stream(
         self,
         prompt: AIPrompt,
-        model_config: ModelConfig | SimpleDict | None = None,
+        model_config: ModelConfig | ModelConfigTD | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
         prompt_log_callback: Callable[[str], None] | None = None,
@@ -300,7 +398,7 @@ class BaseAIModel(ABC):
     async def acall_stream(
         self,
         prompt: AIPrompt,
-        model_config: ModelConfig | SimpleDict | None = None,
+        model_config: ModelConfig | ModelConfigTD | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
         prompt_log_callback: Callable[[str], None] | None = None,
@@ -331,50 +429,21 @@ class BaseAIModel(ABC):
         """
         raise NotImplementedError  # pragma: no cover
 
-    def reconcile_config(
-        self,
-        default_config: ModelConfig,
-        user_provided_config: ModelConfig | SimpleDict | None,
-    ) -> ModelConfig:
-        """Reconcile the default configuration with the provided configuration.
-
-        Args:
-            default_config: The default configuration.
-            user_provided_config: The user-provided configuration, which can
-                be a [`ModelConfig`][conatus.models.base.ModelConfig] object
-                or a dictionary.
-
-        Returns:
-            The reconciled configuration.
-        """
-        # We keep 'self' in this method to make sure that subclasses
-        # can use it if needed.
-        _ = self
-        if user_provided_config is None:
-            return default_config
-        user_provided_config_as_dict = (
-            user_provided_config.to_kwargs()
-            if isinstance(user_provided_config, ModelConfig)
-            else user_provided_config
-        )
-        # NOTE: Hack alert! We do this because we haven't converted
-        # `ModelConfig` to a fancy TypedDict that accepts the hierarchy of
-        # values yet. See CTUS-67.
-        model_name = (
-            user_provided_config.model_name
-            if isinstance(user_provided_config, ModelConfig)
-            else user_provided_config.get("model_name")
-        )
-        if isinstance(model_name, str):
-            default_config.model_name = model_name
-        for key, value in user_provided_config_as_dict.items():
-            setattr(default_config, key, value)
-        return default_config
+    ############################################################################
+    # HELPER METHODS
+    # These methods are meant to be overridden by subclasses.
+    # `prepare_call_args` can be called 'as is', but the other methods
+    # should be overridden.
+    ############################################################################
 
     def prepare_call_args(
         self,
         prompt: AIPrompt,
-        user_provided_config: ModelConfig | SimpleDict | None = None,
+        user_provided_config: ModelConfig | ModelConfigTD | None = None,
+        *,
+        computer_use_mode: bool = False,
+        only_pass_new_messages: bool = False,
+        previous_response_id: str | None = None,
     ) -> tuple[
         ModelConfig,
         Iterable[MessageType],
@@ -395,17 +464,30 @@ class BaseAIModel(ABC):
         Args:
             prompt: The prompt to send to the AI model.
             user_provided_config: The configuration for the AI model.
+            computer_use_mode: Whether to use the computer use mode.
+            only_pass_new_messages: Whether to only pass new messages to the
+                model. This will set the `only_pass_new_messages` attribute
+                of the model config to the value of this argument.
+            previous_response_id: The ID of the last response. This will set the
+                `previous_response_id` attribute of the model config to the
+                value of this argument, if not already set.
 
         Returns:
             The configuration, messages, and tools.
         """
-        if isinstance(user_provided_config, Mapping):
-            user_provided_config = type(self.model_config).from_dict(
-                dict(self.model_config.to_kwargs()) | dict(user_provided_config)
-            )
-        model_config = self.reconcile_config(
-            self.model_config, user_provided_config
+        model_config = self.model_config.apply_config(
+            new_config=user_provided_config,
+            inplace=False,
         )
+        model_config.computer_use_mode = computer_use_mode
+        if only_pass_new_messages:
+            model_config.only_pass_new_messages = True
+            if previous_response_id is not None:
+                model_config.previous_response_id = previous_response_id
+        else:
+            model_config.only_pass_new_messages = False
+            model_config.previous_response_id = CTUS_NOT_GIVEN
+
         messages = self.convert_messages_to_ai_model_format(
             prompt, model_config
         )
@@ -459,7 +541,9 @@ class BaseAIModel(ABC):
     def simple_call(
         self,
         prompt: str,
-        config: ModelConfig | SimpleDict | None = None,
+        model_config: ModelConfig | ModelConfigTD | None = None,
+        *,
+        stream: bool = False,
     ) -> str:
         """Simple call to the AI model.
 
@@ -476,99 +560,25 @@ class BaseAIModel(ABC):
 
         Args:
             prompt: The prompt to send to the AI model.
-            config: The configuration for the AI model. Passing a dictionary
-                is recommended, so that users don't unintentionally re-establish
-                default values.
+            model_config: The configuration for the AI model. Passing a
+                dictionary is recommended, so that users don't unintentionally
+                re-establish default values.
+            stream: Whether to stream the response. If `True`, the response
+                will be streamed to the user. If `False`, the response will
+                be returned as a string.
 
         Returns:
             The response from the AI model.
         """
-        ai_response = self.call(
-            prompt=AIPrompt(prompt),
-            config=config,
+        ai_response = (
+            self.call(
+                prompt=AIPrompt(prompt),
+                model_config=model_config,
+            )
+            if not stream
+            else self.call_stream(
+                prompt=AIPrompt(prompt),
+                model_config=model_config,
+            )
         )
-        response_string = ""
-        for content_part in ai_response.message_received.content:
-            if isinstance(content_part, AssistantAIMessageContentTextPart):
-                response_string += content_part.text
-        return response_string
-
-    def default_config(self) -> ModelConfig:  # pragma: no cover
-        """Return the default configuration for the model.
-
-        This method is meant to be overridden by subclasses, but it is not
-        mandatory; this is just a useful function for `__init__`.
-
-        This is also an alternative to hard-coding the configuration in the
-        class definition, which is generally frowned upon because a dictionary
-        is a mutable object.
-        """
-        # We keep 'self' in this method to make sure that subclasses
-        # can use it if needed.
-        _ = self
-        return ModelConfig()
-
-    def with_config(self, config: ModelConfig) -> Self:
-        """Return a new instance of the model with the given configuration.
-
-        This is useful for quickly creating a new model without having to
-        instantiate a new client.
-
-        ```python
-        from conatus.models import OpenAIModel
-        from conatus.models.config import ModelConfig
-
-        model = OpenAIModel()
-
-        model_with_config = model.with_config(ModelConfig(model_name="gpt-4o"))
-
-        # Note that this also works if you pass a dictionary.
-        model_with_config = model.with_config({"model_name": "gpt-4o"})
-
-        assert model_with_config.config.model_name == "gpt-4o"
-        assert model_with_config.client == model.client
-        ```
-
-        Args:
-            config: The configuration to use for the new model.
-
-        Returns:
-            A new instance of the model with the given configuration.
-        """
-        return self.__class__(model_config=config, client=self.client)
-
-    def get_api_key(self) -> str:
-        """Get the API key for the model.
-
-        This function should be implemented to retrieve environment variables.
-
-        Returns:
-            The API key.
-
-        Raises:
-            AIModelAPIKeyMissingError: If the API key is not found in the
-                environment variables.
-            ValueError: If the API key is not set in the class attribute.
-        """
-        if getattr(self, "api_key_env_variable", None) is None:
-            msg = (
-                "You need to set the `api_key_env_variable` class attribute "
-                "in the subclass.\n"
-            )
-            raise ValueError(msg)
-        if self.api_key_env_variable not in os.environ:
-            msg = (
-                f"You need to set the {self.api_key_env_variable} "
-                "environment variable.\n"
-            )
-            raise AIModelAPIKeyMissingError(msg)
-
-        return os.environ[self.api_key_env_variable]
-
-    @property
-    def config(self) -> ModelConfig:
-        """The configuration for the model.
-
-        This is a convenience property for the `model_config` attribute.
-        """
-        return self.model_config
+        return ai_response.all_text or "<empty response>"
