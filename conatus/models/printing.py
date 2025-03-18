@@ -18,11 +18,13 @@ from conatus.models.inputs_outputs.response import (
 )
 from conatus.utils.printshop import grey
 
+DEFAULT_STDOUT_MODE: Literal["normal"] = "normal"
+
 
 class AIModelPrintingMixin:
     """Mixin for printing messages during the AI model call."""
 
-    stdout_mode: Literal["silent", "preview", "normal"]
+    stdout_mode: Literal["silent", "preview", "normal"] = DEFAULT_STDOUT_MODE
     """The mode for printing the messages."""
 
     model_name: str
@@ -49,7 +51,7 @@ class AIModelPrintingMixin:
         Args:
             config: The configuration for the model.
         """
-        self.stdout_mode = config.stdout_mode
+        self.stdout_mode = config.stdout_mode or self.stdout_mode
         if isinstance(config.model_name, str):
             self.model_name = config.model_name
         else:
