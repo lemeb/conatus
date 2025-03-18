@@ -543,6 +543,15 @@ def termination_action(
         determine_always_available(action._function_info)
     )
     action._pydantic_models = generate_pydantic_models(action._function_info)
+    try:
+        _ = generate_openai_json_schema(
+            action.json_schema_pydantic_model,
+            strict_mode=True,
+        )
+    except OpenAIStrictCastError:
+        action.strict_mode = False
+    else:
+        action.strict_mode = True
     return action
 
 

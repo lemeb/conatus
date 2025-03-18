@@ -46,6 +46,7 @@ class Terminate(TypedAction[[tuple[ParamType]], None]):
     """Terminate the program."""
 
     _privileged: bool = True
+    strict_mode: bool = False
 
     @Action.function
     def terminate(self, *args: ParamType, **kwargs: ParamType) -> None:
