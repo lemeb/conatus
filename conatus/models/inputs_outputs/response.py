@@ -398,4 +398,5 @@ class IncompleteAIResponse(Incomplete[AIResponse]):
             message_received=self.message_received.complete(),
             finish_reason=self.finish_reason,
             usage=self.usage,
+            uid=self.uid,
         )
