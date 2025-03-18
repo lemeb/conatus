@@ -41,6 +41,13 @@ class ModelConfig:
     an example.
     """
 
+    not_given_sentinel: object = CTUS_NOT_GIVEN
+    """The sentinel object to use for missing arguments.
+
+    This is used to represent a missing argument. If we encounter this
+    sentinel object, we will not include it in the returned dictionary.
+    """
+
     api_key: OptionalArg[str] = CTUS_NOT_GIVEN
     """The API key to use, if any.
 
