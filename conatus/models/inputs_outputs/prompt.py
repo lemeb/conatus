@@ -49,6 +49,9 @@ class AIToolSpecification:
     name: str
     """The name of the tool."""
 
+    strict_mode: bool
+    """Whether the tool can be represented through a strict JSON schema mode."""
+
     json_schema_pydantic_model: ModelMetaclass
     """The JSON schema of the tool, which is a Pydantic model."""
 
@@ -283,6 +286,7 @@ class AIPrompt:
                     json_schema_pydantic_model=(
                         action.json_schema_pydantic_model
                     ),
+                    strict_mode=action.strict_mode,
                 )
                 for action in actions
             ]

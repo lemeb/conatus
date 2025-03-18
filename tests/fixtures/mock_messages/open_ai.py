@@ -102,30 +102,35 @@ original_prompt = AIPrompt(
             json_schema_pydantic_model=(
                 html_find_all._pydantic_models.json_schema
             ),
+            strict_mode=html_find_all.strict_mode,
         ),
         AIToolSpecification(
             name="get_attributes_from_list",
             json_schema_pydantic_model=(
                 get_attributes_from_list._pydantic_models.json_schema
             ),
+            strict_mode=get_attributes_from_list.strict_mode,
         ),
         AIToolSpecification(
             name="html_view_slice",
             json_schema_pydantic_model=(
                 html_view_slice._pydantic_models.json_schema
             ),
+            strict_mode=html_view_slice.strict_mode,
         ),
         AIToolSpecification(
             name="html_full_view",
             json_schema_pydantic_model=(
                 html_full_view._pydantic_models.json_schema
             ),
+            strict_mode=html_full_view.strict_mode,
         ),
         AIToolSpecification(
             name="action_with_multiple_returns",
             json_schema_pydantic_model=(
                 action_with_multiple_returns._pydantic_models.json_schema
             ),
+            strict_mode=action_with_multiple_returns.strict_mode,
         ),
         AIToolSpecification(
             name="terminate",
@@ -134,6 +139,7 @@ original_prompt = AIPrompt(
                     output_str_0=str,
                 )
             )._pydantic_models.json_schema,
+            strict_mode=True,
         ),
     ],
 )

@@ -263,6 +263,7 @@ class OpenAIChatCompletionConverters:
             ChatCompletionToolParam(
                 function=generate_openai_json_schema(
                     json_schema_pydantic_model=tool.json_schema_pydantic_model,
+                    strict_mode=tool.strict_mode,
                 ),
                 type="function",
             )

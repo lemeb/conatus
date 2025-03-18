@@ -939,7 +939,8 @@ class OpenAIResponseConverters:
         function_tools: list[rt.ToolParam] = []
         for tool in prompt.tools:
             function_def = generate_openai_json_schema(
-                json_schema_pydantic_model=tool.json_schema_pydantic_model
+                json_schema_pydantic_model=tool.json_schema_pydantic_model,
+                strict_mode=tool.strict_mode,
             )
             function_tools.append(
                 rt.FunctionToolParam(

@@ -942,6 +942,7 @@ class BaseAIInterface(ABC):
                 AIToolSpecification(
                     name=a.name,
                     json_schema_pydantic_model=a.json_schema_pydantic_model,
+                    strict_mode=a.strict_mode,
                 )
             )
         return tool_specifications
