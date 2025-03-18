@@ -89,7 +89,7 @@ class BrowserDoNothing(Action):
 
     @Action.function
     def browser_do_nothing(
-        self, browser: SimpleBrowser, *, seconds: int | None = None
+        self, browser: SimpleBrowser, *, seconds: float | None = None
     ) -> None:
         """Do nothing.
 
