@@ -2,9 +2,9 @@
 
 import sys
 from dataclasses import dataclass
-from typing import Literal, TypeVar, cast, overload
+from typing import Literal, TypedDict, TypeVar, cast, overload
 
-from conatus._types import CTUS_NOT_GIVEN, OptionalArg, SimpleDict
+from conatus._types import CTUS_NOT_GIVEN, OptionalArg
 
 if sys.version_info >= (3, 11):
     from typing import Self
@@ -20,6 +20,25 @@ expected by the provider in the call method.
 
 # TODO(lemeb): Make this more like TaskConfig in terms of hierarchy of values.
 # CTUS-67
+
+
+class ModelConfigTD(TypedDict, total=False):
+    """The specification for [`ModelConfig`][conatus.models.config.ModelConfig].
+
+    This is a [`TypedDict`][typing.TypedDict] that matches the arguments
+    expected by the provider in the call method.
+    """
+
+    api_key: str
+    model_name: str
+    max_tokens: int
+    stdout_mode: Literal["normal", "preview", "silent"]
+    temperature: float
+    computer_use_mode: bool
+    use_mock: bool
+    only_pass_new_messages: bool
+    previous_response_id: str
+    truncation: Literal["auto", "disabled"]
 
 
 @dataclass
@@ -119,7 +138,7 @@ class ModelConfig:
         specification: None = None,
         not_given_sentinel: object = CTUS_NOT_GIVEN,
         argument_mapping: dict[str, str] | None = None,
-    ) -> SimpleDict: ...
+    ) -> ModelConfigTD: ...
 
     @overload
     def to_kwargs(
@@ -134,7 +153,7 @@ class ModelConfig:
         specification: type[TDSpec] | None = None,
         not_given_sentinel: object = CTUS_NOT_GIVEN,
         argument_mapping: dict[str, str] | None = None,
-    ) -> SimpleDict | TDSpec:
+    ) -> ModelConfigTD | TDSpec:
         """Return the configuration as a dictionary.
 
         You can provide a specification, which is a dictionary that
@@ -235,7 +254,7 @@ class ModelConfig:
         }
 
     @classmethod
-    def from_dict(cls, config: SimpleDict) -> Self:
+    def from_dict(cls, config: ModelConfigTD) -> Self:
         """Create a new instance from a dictionary.
 
         Args:
@@ -244,4 +263,5 @@ class ModelConfig:
         Returns:
             The new instance.
         """
-        return cls(**config)  # type: ignore[arg-type] # pyright: ignore[reportArgumentType]
+        return cls(**config)
+
