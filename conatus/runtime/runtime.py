@@ -1329,6 +1329,7 @@ class Runtime:
         ```python
         from conatus import action
         from conatus.runtime import Runtime
+        from conatus.models.inputs_outputs.tool_calls import AIToolCall
 
         @action
         def add_two_numbers(a: int, b: int) -> int:
@@ -1338,9 +1339,9 @@ class Runtime:
         success = runtime.run(
             code_snippets=["my_number = 10"],
             tool_calls=[
-                (
-                    "add_two_numbers",
-                    {
+                AIToolCall(
+                    name="add_two_numbers",
+                    returned_arguments={
                         "a": "<<var:my_number>>",
                         "b": 2,
                         "return": "my_second_number",

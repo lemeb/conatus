@@ -183,6 +183,7 @@ This examples shows how:
 ```python
 from conatus import action
 from conatus.runtime.runtime import Runtime
+from conatus.models.inputs_outputs.tool_calls import AIToolCall
 
 @action # (1)!
 def echo_twice(text: str) -> str:
@@ -195,8 +196,17 @@ runtime = Runtime(actions=[echo_twice])
 success = runtime.run(
     code_snippets=["bark = 'woof'"], # (2)!
     tool_calls=[
-        ("echo_twice", {"text": "meow"}), # (3)!
-        ("echo_twice", {"text": "<<var:bark>>", "return": "bark_twice"}), # (4)!
+        AIToolCall(
+            name="echo_twice",
+            returned_arguments={"text": "meow"}
+        ), # (3)!
+        AIToolCall(
+            name="echo_twice",
+            returned_arguments={
+                "text": "<<var:bark>>",
+                "return": "bark_twice"
+            }
+        ), # (4)!
     ],
 )
 print([(v.name, v.value) for v in runtime.variables.values()]) # (5)!
@@ -242,7 +252,7 @@ This example shows how:
 ```python
 from conatus import action
 from conatus.runtime.runtime import Runtime
-
+from conatus.models.inputs_outputs.tool_calls import AIToolCall
 
 @action # (1)!
 def assert_false() -> None:
@@ -251,7 +261,8 @@ def assert_false() -> None:
 
 runtime = Runtime(actions=[assert_false])
 success = runtime.run(  # (2)!
-    code_snippets=["print('hello')"], tool_calls=[("assert_false", {})]
+    code_snippets=["print('hello')"],
+    tool_calls=[AIToolCall(name="assert_false", returned_arguments={})]
 )
 
 print(runtime.state.last_step.stdout)

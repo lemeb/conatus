@@ -227,6 +227,7 @@ def test_prompt_easy_init() -> None:
             json_schema_pydantic_model=(
                 add_two_numbers._pydantic_models.json_schema
             ),
+            strict_mode=True,
         )
     ]
 
@@ -347,9 +348,13 @@ def test_openai_model_with_config() -> None:
     first_model = OpenAIModel(model_name="gpt-4o", api_key="blah")
     assert first_model.config.model_name == "gpt-4o"
     second_model = first_model.with_config(
-        config=OpenAIModelConfig(model_name="gpt-4o-mini")
+        model_config=OpenAIModelConfig(model_name="gpt-4o-mini")
     )
     assert second_model.config.model_name == "gpt-4o-mini"
+    third_model = second_model.with_config(
+        model_config={"model_name": "computer-use-preview"}
+    )
+    assert third_model.config.model_name == "computer-use-preview"
 
 
 def test_openai_swaps_tokens_when_o_model() -> None:
@@ -988,11 +993,13 @@ def test_new_openai_model_with_same_client(openai_model: OpenAIModel) -> None:
 def test_new_openai_model_with_no_client_passed_and_get_default_anyway() -> (
     None
 ):
+    os.environ["ALWAYS_USE_MOCK"] = "false"
     model = OpenAIModel()
     model_with_same_client = OpenAIModel(
         model_name="o1-preview",
         get_default_client_if_not_given=True,
     )
+    os.environ["ALWAYS_USE_MOCK"] = "true"
     assert model.client is not None
     assert model_with_same_client.client is not None
     assert model_with_same_client.config.model_name == "o1-preview"
@@ -1000,11 +1007,13 @@ def test_new_openai_model_with_no_client_passed_and_get_default_anyway() -> (
 
 
 def test_new_openai_model_with_no_client_at_all() -> None:
+    os.environ["ALWAYS_USE_MOCK"] = "false"
     model = OpenAIModel()
     model_with_same_client = OpenAIModel(
         model_name="o1-preview",
         get_default_client_if_not_given=False,
     )
+    os.environ["ALWAYS_USE_MOCK"] = "true"
     assert model.client is not None
     assert model_with_same_client.client is None
     assert model_with_same_client.config.model_name == "o1-preview"

@@ -8,6 +8,7 @@ from dotenv import load_dotenv
 from conatus.actions.preloaded.browsing import (
     BrowserDoNothing,
     browser_close,
+    browser_do_nothing,
     browser_get_page_title,
     browser_goto,
     browser_start,
@@ -109,6 +110,12 @@ def test_browser_no_action(
 
 def test_browser_from_action(browser_from_action: SimpleBrowser) -> None:
     assert isinstance(browser_from_action, SimpleBrowser)
+
+
+def test_browser_from_action_do_nothing(
+    browser_from_action: SimpleBrowser,
+) -> None:
+    _ = browser_do_nothing(browser_from_action)
 
 
 def test_browser_from_action_goto(browser_from_action: SimpleBrowser) -> None:
@@ -291,7 +298,7 @@ def test_browser_bad_device() -> None:
         _ = SimpleBrowser(
             headless=True,
             # mypy bug here, hence the comment
-            config={"context": {"device_type": "deficient"}},  # type: ignore[dict-item]
+            config={"context": {"device_type": "deficient"}},
         )
 
 

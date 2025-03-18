@@ -12,11 +12,11 @@ from conatus.actions.preloaded.html_actions import (
     html_find_all,
 )
 from conatus.actions.preloaded.html_helpers import HTML
-from conatus.actions.starter_packs import ActionStarterPack, browsing_actions
+from conatus.actions.starter_packs import browsing_actions
 from conatus.agents.base import DefaultAgent, MockAgent
 from conatus.models.inputs_outputs.response import MockAIResponse
 from conatus.runtime.variable import RuntimeVariable
-from conatus.tasks.base import BaseTask, Ps, R, StrictlyTypedBaseTask
+from conatus.tasks.base import BaseTask, Ps, R, RawAction, StrictlyTypedBaseTask
 from conatus.tasks.default import StrictlyTypedTask, Task
 from conatus.utils.errors import EmptyActionListError, WrongArgsToAgentRunError
 from tests.utils import fixtures_folder
@@ -268,7 +268,9 @@ def test_task_with_starting_variables() -> None:
 
 def test_task_with_additional_actions() -> None:
     class BrowserTask(Task[R, Ps]):
-        def additional_actions(self) -> list[ActionStarterPack]:
+        @override
+        def additional_actions(self) -> list[RawAction]:
+            _ = self
             return [browsing_actions]
 
     browser_task = BrowserTask(
@@ -285,7 +287,9 @@ def test_task_with_additional_actions_but_is_callable() -> None:
         pass  # pragma: no cover
 
     class SimpleCallableTask(Task[R, Ps]):
-        def additional_actions(self) -> list[ActionStarterPack]:
+        @override
+        def additional_actions(self) -> list[RawAction]:
+            _ = self
             return [simple_callable]
 
     simple_task = SimpleCallableTask(
@@ -347,7 +351,7 @@ def test_task_agent_cls_not_instance() -> None:
     agent = task_0.agent
     with pytest.raises(
         TypeError,
-        match="The 'agent' parameter must be a class, not an instance",
+        match="The 'agent_cls' parameter must be a class, not an instance",
     ):
         _ = Task(description="", agent_cls=agent)  # type: ignore[arg-type]  # pyright: ignore[reportUnknownVariableType, reportArgumentType]
 
@@ -650,7 +654,7 @@ def test_default_task_can_be_init_with_mock_agent_and_run() -> None:
     task = Task(
         description="Give me the URL to the connecticut state legislature",
         outputs=str,
-        agent=MockAgent,
+        agent_cls=MockAgent,
         mock_responses=[
             MockAIResponse(
                 tool_calls=[("terminate", {"output_str_0": "1"})],
@@ -664,7 +668,7 @@ def test_default_task_can_be_init_with_mock_agent_and_called() -> None:
     task = Task(
         description="Give me the URL to the connecticut state legislature",
         outputs=str,
-        agent=MockAgent,
+        agent_cls=MockAgent,
         mock_responses=[
             MockAIResponse(
                 text="```python\nterminate(output_str_0='1')\n```",

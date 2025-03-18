@@ -60,7 +60,7 @@ response = model.call(prompt)
 
 ### Configuration
 
-You can configure the model using the `config` argument either at
+You can configure the model using the `model_config` argument either at
 initialization or later on:
 
 ```python
@@ -68,19 +68,19 @@ from conatus.models import OpenAIModel
 from conatus.models.open_ai import OpenAIModelConfig
 
 # This works
-model = OpenAIModel(config={"temperature": 0.5})
-assert model.config.temperature == 0.5
+model = OpenAIModel(model_config={"temperature": 0.5})
+assert model.model_config.temperature == 0.5
 
 # This is essentially equivalent
-model = OpenAIModel(config=OpenAIModelConfig(temperature=0.7))
-assert model.config.temperature == 0.7
+model = OpenAIModel(model_config=OpenAIModelConfig(temperature=0.7))
+assert model.model_config.temperature == 0.7
 
 # You can also define the configuration as you call the model
 # We recommend passing a dictionary here, so that users don't unintentionally
 # re-establish default values.
 response = model.simple_call(
     "What is the world's oldest newspaper still in circulation?",
-    config={"temperature": 0.9},
+    model_config={"temperature": 0.9},
 )
 # > The world's oldest newspaper still in circulation is the public
 # > record from the government of Sweden.

@@ -26,7 +26,6 @@ from conatus.utils.browser.config import (
     DEFAULT_SCALE_F,
     BrowserConfig,
     BrowserConfigDict,
-    BrowserContextConfigDict,
 )
 from conatus.utils.browser.context import (
     DEFAULT_USER_AGENT,
@@ -78,6 +77,7 @@ def browser_config_dict_full() -> BrowserCfgFull:
         "writer": {
             "base_folder": Path.cwd(),
             "run_folder": Path.cwd() / run_id,
+            "debug_folder": Path.cwd() / run_id / "debug",
             "log_folder": Path.cwd() / run_id / "log",
             "out_folder": Path.cwd() / run_id / "out",
             "run_id": run_id,
@@ -141,25 +141,16 @@ def test_config_browser_deserialization(
     browser_config_dict: BrowserConfigDict,
 ) -> None:
     cfg = BrowserConfig(browser_config_dict)
-    assert cfg.headless == browser_config_dict["headless"]
-    assert (
-        cfg.context.initial_viewport
-        == cast("BrowserContextConfigDict", browser_config_dict["context"])[
-            "initial_viewport"
-        ]
-    )
-    assert (
-        cfg.context.device_scale_factor
-        == cast("BrowserContextConfigDict", browser_config_dict["context"])[
-            "device_scale_factor"
-        ]
-    )
-    assert (
-        cfg.context.device_type
-        == cast("BrowserContextConfigDict", browser_config_dict["context"])[
-            "device_type"
-        ]
-    )
+    assert cfg.headless == browser_config_dict.get("headless")
+    assert cfg.context.initial_viewport == browser_config_dict.get(
+        "context", {}
+    ).get("initial_viewport")
+    assert cfg.context.device_scale_factor == browser_config_dict.get(
+        "context", {}
+    ).get("device_scale_factor")
+    assert cfg.context.device_type == browser_config_dict.get(
+        "context", {}
+    ).get("device_type")
 
 
 def check_recursively(
