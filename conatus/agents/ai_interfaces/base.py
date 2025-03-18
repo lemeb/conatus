@@ -221,7 +221,7 @@ class BaseAIInterface(ABC):
 
         return OpenAIModel(model_config=model_config)
 
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
         *,
         runtime: Runtime,
@@ -234,6 +234,7 @@ class BaseAIInterface(ABC):
         history: list[AIMessage] | None = None,
         tool_responses: list[ToolResponseAIMessage] | None = None,
         interface_name: str | None = None,
+        stores_history: bool | None = None,
         **kwargs: ParamType,
     ) -> None:
         """Initialize the AI interface.
@@ -250,6 +251,8 @@ class BaseAIInterface(ABC):
             history: Previous messages to prepend to the prompt.
             tool_responses: Tool responses to append to the prompt.
             interface_name: The name of the AI interface.
+            stores_history: Whether to store the history of the conversation.
+                This will override any default in this class or subclasses.
             kwargs: Additional parameters for the AI interface.
         """
         # We put kwargs in the function signature to allow subclasses to
@@ -273,7 +276,11 @@ class BaseAIInterface(ABC):
             or "ai_interface"
         )
         # By default, the AI interface does not store the history.
-        self.stores_history = getattr(self, "stores_history", False)
+        self.stores_history = (
+            stores_history
+            if stores_history is not None
+            else getattr(self, "stores_history", False)
+        )
         self.history = history if self.stores_history else None
         self.run_count = 0
 
