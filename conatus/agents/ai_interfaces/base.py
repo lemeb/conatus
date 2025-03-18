@@ -4,14 +4,14 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, cast, overload
 
-from conatus._types import ParamType, SimpleDict
+from conatus._types import ParamType
 from conatus.actions.utils.schema_extraction import (
     generate_pydantic_json_schema_model,
 )
 from conatus.actions.utils.type_hint_handling import process_typehint
 from conatus.io.file import FileWriter, OutputType
 from conatus.models.base import BaseAIModel
-from conatus.models.config import ModelConfig
+from conatus.models.config import ModelConfig, ModelConfigTD
 from conatus.models.inputs_outputs.content_parts import (
     UserAIMessageContentImagePart,
     UserAIMessageContentPart,
@@ -167,7 +167,7 @@ class BaseAIInterface(ABC):
     def retrieve_model(
         self,
         task_config: ConsolidatedTaskConfig,
-        model_config: ModelConfig | SimpleDict | None = None,
+        model_config: ModelConfig | ModelConfigTD | None = None,
     ) -> BaseAIModel:
         """Retrieve the model for the AI interface.
 
@@ -202,7 +202,7 @@ class BaseAIInterface(ABC):
         if isinstance(preferred_model, str):
             return get_model_from_name(preferred_model, model_config)
         if isinstance(preferred_model, dict):
-            return preferred_model.copy_with_new_config(model_config)
+            return preferred_model.with_config(model_config)
 
         preferred_provider: str | None = task_config.user_provided.get(
             "preferred_provider"
@@ -228,7 +228,7 @@ class BaseAIInterface(ABC):
         task_definition: TaskDefinition,
         task_config: ConsolidatedTaskConfig,
         run_writer: FileWriter,
-        model_config: ModelConfig | SimpleDict | None = None,
+        model_config: ModelConfig | ModelConfigTD | None = None,
         computer_use_mode: bool = False,
         only_keep_one_computer_use_environment: bool = True,
         history: list[AIMessage] | None = None,
@@ -280,6 +280,7 @@ class BaseAIInterface(ABC):
         *,
         with_history: Literal[False] = False,
         new_messages: None = None,
+        previous_response_id: str | None = None,
     ) -> AIPrompt: ...
 
     @overload
@@ -288,6 +289,7 @@ class BaseAIInterface(ABC):
         *,
         with_history: Literal[True],
         new_messages: list[AIMessage],
+        previous_response_id: str | None = None,
     ) -> AIPrompt: ...
 
     @abstractmethod
@@ -296,6 +298,7 @@ class BaseAIInterface(ABC):
         *,
         with_history: bool = False,
         new_messages: list[AIMessage] | None = None,
+        previous_response_id: str | None = None,
     ) -> AIPrompt:
         """Make the prompt for the AI interface.
 
@@ -310,6 +313,9 @@ class BaseAIInterface(ABC):
         is stateless. See [`stores_history`
         ][conatus.agents.ai_interfaces.base.BaseAIInterface.stores_history]
         for more information.
+
+        If `previous_response_id` is provided, you should generally refrain
+        from using history at all, but only focus on the new messages.
         """
         ...
 
@@ -328,6 +334,7 @@ class BaseAIInterface(ABC):
         self,
         *,
         new_messages: list[AIMessage] | None = None,
+        previous_response_id: str | None = None,
     ) -> AIResponse:
         """Run the AI interface.
 
@@ -345,18 +352,33 @@ class BaseAIInterface(ABC):
             or whether the original prompt should be re-created. If you pass
             `None` by accident, the history will be lost.
 
+        Args:
+            new_messages: The new messages to append to the prompt.
+            previous_response_id: The ID of the last response.
+
         Returns:
             The response from the AI interface.
         """
-        return run_async(self.arun(new_messages=new_messages))
+        return run_async(
+            self.arun(
+                new_messages=new_messages,
+                previous_response_id=previous_response_id,
+            )
+        )
 
     async def arun(
-        self, new_messages: list[AIMessage] | None = None
+        self,
+        new_messages: list[AIMessage] | None = None,
+        previous_response_id: str | None = None,
     ) -> AIResponse:
         """Run the AI interface asynchronously.
 
         For more information, see [`BaseAIInterface.run`
         ][conatus.agents.ai_interfaces.base.BaseAIInterface.run].
+
+        Args:
+            new_messages: The new messages to append to the prompt.
+            previous_response_id: The ID of the last response.
 
         Returns:
             The response from the AI interface.
@@ -370,6 +392,7 @@ class BaseAIInterface(ABC):
             prompt = self.make_prompt(
                 with_history=True,
                 new_messages=new_messages,
+                previous_response_id=previous_response_id,
             )
         # We write the prompt to the debug log file, before any AI call.
         if self.writes_debug_logs:

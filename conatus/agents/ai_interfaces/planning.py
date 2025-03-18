@@ -6,9 +6,8 @@ from pathlib import Path
 from conatus.agents.ai_interfaces.base import (
     BaseAIInterface,
 )
+from conatus.models.inputs_outputs.messages import AIMessage
 from conatus.models.inputs_outputs.prompt import AIPrompt
-from conatus.models.inputs_outputs.response import AIResponse
-from conatus.utils.run_async import run_async
 
 if sys.version_info >= (3, 12):
     from typing import override
@@ -44,7 +43,12 @@ class PlanningAIInterface(BaseAIInterface):
     """
 
     @override
-    def make_prompt(self) -> AIPrompt:
+    def make_prompt(
+        self,
+        *,
+        with_history: bool = False,
+        new_messages: list[AIMessage] | None = None,
+    ) -> AIPrompt:
         """Make the prompt for the AI interface.
 
         The prompt is assembled from the following elements:
@@ -65,33 +69,4 @@ class PlanningAIInterface(BaseAIInterface):
         )
         return AIPrompt(
             user_prompt=user_prompt, developer_prompt=developer_prompt
-        )
-
-    @override
-    def run(self) -> AIResponse:
-        """Run the AI interface and return the response.
-
-        For more information, see [`BaseAIInterface.run`
-        ][conatus.agents.ai_interfaces.base.BaseAIInterface.run].
-
-        Returns:
-            The response from the AI interface.
-        """
-        return run_async(self.arun())
-
-    @override
-    async def arun(self) -> AIResponse:
-        """Run the AI interface asynchronously.
-
-        For more information, see [`BaseAIInterface.run`
-        ][conatus.agents.ai_interfaces.base.BaseAIInterface.run].
-
-        Returns:
-            The response from the AI interface.
-        """
-        prompt = self.make_prompt()
-        return (
-            await self.model.acall_stream(prompt)
-            if self.task_config.stream
-            else await self.model.acall(prompt)
         )

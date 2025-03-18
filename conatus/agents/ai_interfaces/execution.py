@@ -5,6 +5,7 @@ from pathlib import Path
 
 from conatus._types import SimpleDict
 from conatus.agents.ai_interfaces.base import BaseAIInterface
+from conatus.io.file import FileWriter
 from conatus.models.config import ModelConfig
 from conatus.models.inputs_outputs.content_parts import (
     UserAIMessageContentTextPart,
@@ -74,6 +75,7 @@ class ExecutionAIInterface(BaseAIInterface):
         runtime: Runtime,
         task_definition: TaskDefinition,
         task_config: ConsolidatedTaskConfig,
+        run_writer: FileWriter,
         model_config: ModelConfig | SimpleDict | None = None,
         instructions: str | None = None,
         computer_use_mode: bool = False,
@@ -84,10 +86,11 @@ class ExecutionAIInterface(BaseAIInterface):
         """Initialize the AI interface.
 
         Args:
-            model_config: The configuration for the model.
             runtime: The runtime of the agent.
             task_definition: The task definition of the agent.
             task_config: The task configuration of the agent.
+            run_writer: The writer used to log run information.
+            model_config: The configuration for the model.
             instructions: The instructions for the AI interface.
             computer_use_mode: Whether to use computer use mode.
             only_keep_one_computer_use_environment: Whether to only keep one
@@ -104,6 +107,7 @@ class ExecutionAIInterface(BaseAIInterface):
             computer_use_mode=computer_use_mode,
             tool_responses=tool_responses,
             only_keep_one_computer_use_environment=only_keep_one_computer_use_environment,
+            run_writer=run_writer,
         )
         self.instructions = instructions
 
@@ -113,6 +117,7 @@ class ExecutionAIInterface(BaseAIInterface):
         *,
         with_history: bool = False,
         new_messages: list[AIMessage] | None = None,
+        previous_response_id: str | None = None,
     ) -> AIPrompt:
         """Make the prompt for the AI interface.
 
