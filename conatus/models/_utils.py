@@ -15,8 +15,14 @@ def recursive_dict(d: BaseModel) -> dict[str, Any]:
     convert the object to a dictionary. However, sometimes this fails (most
     likely because of recursive structures). This function provides a
     workaround.
+
+    Args:
+        d: The Pydantic model to convert.
+
+    Returns:
+        The dictionary representation of the model.
     """
-    new_d = {}
+    new_d: dict[str, Any] = {}
     for k, v in dict(d).items():
         if isinstance(v, list):
             new_d[k] = [
