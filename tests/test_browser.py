@@ -7,11 +7,20 @@ from dotenv import load_dotenv
 
 from conatus.actions.preloaded.browsing import (
     BrowserDoNothing,
+    browser_click,
     browser_close,
     browser_do_nothing,
+    browser_drag,
     browser_get_page_title,
     browser_goto,
+    browser_keypress,
+    browser_mouse_move,
+    browser_mousedown,
+    browser_mouseup,
+    browser_scroll,
+    browser_scroll_precise,
     browser_start,
+    browser_type,
 )
 from conatus.models.inputs_outputs.tool_calls import AIToolCall
 from conatus.runtime.runtime import Runtime
@@ -53,6 +62,27 @@ test_url_with_inputs = "https://inputtypes.com/"
 @pytest.fixture
 def browser_from_action() -> SimpleBrowser:
     return browser_start(headless=True)
+
+
+@pytest.fixture
+def browser_from_action_with_url(
+    browser_from_action: SimpleBrowser,
+) -> SimpleBrowser:
+    return browser_goto(browser_from_action, test_url)
+
+
+@pytest.fixture
+def impatient_browser_from_action() -> SimpleBrowser:
+    return SimpleBrowser(
+        headless=True,
+        config={
+            "page": {
+                "soft_timeout": 0.5,
+                "time_delta": 0.1,
+                "new_page_timeout": 0.2,
+            }
+        },
+    )
 
 
 @pytest.fixture
@@ -115,11 +145,71 @@ def test_browser_from_action(browser_from_action: SimpleBrowser) -> None:
 def test_browser_from_action_do_nothing(
     browser_from_action: SimpleBrowser,
 ) -> None:
-    _ = browser_do_nothing(browser_from_action)
+    _ = browser_do_nothing(browser_from_action, seconds=0.001)
 
 
 def test_browser_from_action_goto(browser_from_action: SimpleBrowser) -> None:
     _ = browser_goto(browser_from_action, test_url)
+
+
+def test_browser_from_action_try_actions(
+    impatient_browser_from_action: SimpleBrowser,
+) -> None:
+    logger.debug("The browser has finished intializing")
+    for button in ("left", "middle", "right"):
+        for click_count in (1, 2, 3):
+            impatient_browser_from_action = browser_click(
+                impatient_browser_from_action,
+                x=100,
+                y=100,
+                button=button,
+                click_count=click_count,
+            )
+        impatient_browser_from_action = browser_mousedown(
+            impatient_browser_from_action,
+            x=100,
+            y=100,
+            button=button,
+        )
+        impatient_browser_from_action = browser_mouseup(
+            impatient_browser_from_action,
+            x=100,
+            y=100,
+            button=button,
+        )
+    impatient_browser_from_action = browser_drag(
+        impatient_browser_from_action,
+        path=[(100, 100), (200, 200), (300, 300)],
+        wait_for_load=False,
+    )
+    impatient_browser_from_action = browser_mouse_move(
+        impatient_browser_from_action,
+        x=100,
+        y=100,
+        wait_for_load=False,
+    )
+    impatient_browser_from_action = browser_keypress(
+        impatient_browser_from_action,
+        keys=["ENTER"],
+        wait_for_load=False,
+    )
+    impatient_browser_from_action = browser_scroll(
+        impatient_browser_from_action,
+        direction="down",
+        magnitude_px=100,
+        wait_for_load=False,
+    )
+    impatient_browser_from_action = browser_scroll_precise(
+        impatient_browser_from_action,
+        delta_x=100,
+        delta_y=100,
+        wait_for_load=False,
+    )
+    impatient_browser_from_action = browser_type(
+        impatient_browser_from_action,
+        text="Hello, World!",
+        wait_for_load=False,
+    )
 
 
 def test_browser_from_action_close(browser_from_action: SimpleBrowser) -> None:
@@ -132,10 +222,9 @@ def test_browser_get_page_title(browser_from_action: SimpleBrowser) -> None:
 
 
 def test_browser_llm_image_representation(
-    browser_from_action: SimpleBrowser,
+    browser_from_action_with_url: SimpleBrowser,
 ) -> None:
-    browser = browser_goto(browser_from_action, test_url)
-    llm_txt_repr, llm_img_repr = browser.llm_image_repr()
+    llm_txt_repr, llm_img_repr = browser_from_action_with_url.llm_image_repr()
     assert llm_txt_repr == (
         f"SimpleBrowser(url={test_url}, title='{test_url_title}')"
     )
