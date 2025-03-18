@@ -1,6 +1,5 @@
 """Module for RuntimeState."""
 
-import sys
 from collections import Counter, OrderedDict
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass
@@ -28,11 +27,6 @@ from conatus.utils.common_processing import (
 )
 from conatus.utils.common_types import JSONType
 from conatus.utils.logger import logger
-
-if sys.version_info >= (3, 11):
-    pass
-else:  # pragma: no cover
-    pass  # pyright: ignore[reportUnreachable]
 
 
 def attempt_to_cast_to_int(value: str) -> int | Literal[False]:

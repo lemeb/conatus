@@ -17,7 +17,7 @@ from conatus.utils.common_processing import (
 )
 from conatus.utils.common_types import JSONType
 
-if sys.version_info >= (3, 11):
+if sys.version_info >= (3, 12):
     from typing import override
 else:  # pragma: no cover
     from typing_extensions import override  # pyright: ignore[reportUnreachable]

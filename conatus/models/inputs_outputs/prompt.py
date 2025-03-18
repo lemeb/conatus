@@ -8,7 +8,6 @@ from typing import (
     TYPE_CHECKING,
     cast,
     overload,
-    override,
 )
 
 from conatus.models.inputs_outputs.content_parts import (
@@ -23,14 +22,9 @@ from conatus.models.inputs_outputs.messages import (
 )
 
 if sys.version_info >= (3, 12):
-    pass
+    from typing import override
 else:  # pragma: no cover
-    pass  # pyright: ignore[reportUnreachable]
-
-if sys.version_info >= (3, 11):
-    pass
-else:  # pragma: no cover
-    pass  # pyright: ignore[reportUnreachable]
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -368,11 +362,10 @@ class AIPrompt:
         Returns:
             The text of the AI prompt.
         """
-        return (
-            "# AI prompt\n\n"
-            f"{'\n\n'.join(message.to_markdown() for message in self.messages)}"
-            + self.tools_to_markdown()
+        messages = "\n\n".join(
+            message.to_markdown() for message in self.messages
         )
+        return "# AI prompt\n\n" + messages + self.tools_to_markdown()
 
     def messages_without_image_content_parts(self) -> list[AIMessage]:
         """Remove the image content parts from the messages.

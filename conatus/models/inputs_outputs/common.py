@@ -1,7 +1,16 @@
 """Common utilities for the inputs and outputs of the AI models."""
 
+import sys
 from abc import ABC, abstractmethod
-from typing import Generic, Self, TypeVar
+from typing import Generic, TypeVar
+
+if sys.version_info >= (3, 11):
+    from typing import Self
+
+else:  # pragma: no cover
+    from typing_extensions import (  # pyright: ignore[reportUnreachable]
+        Self,
+    )
 
 
 def merge_str_none_args(

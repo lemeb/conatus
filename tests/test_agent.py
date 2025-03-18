@@ -7,11 +7,6 @@ import sys
 from collections import OrderedDict
 from typing import Any, final
 
-if sys.version_info >= (3, 12):
-    from typing import override
-else:  # pragma: no cover
-    from typing_extensions import override  # pyright: ignore[reportUnreachable]
-
 import pandas as pd
 import pytest
 
@@ -41,6 +36,11 @@ from conatus.utils.errors import (
 from tests.fixtures.raw_functions import ActionTest3
 
 from .utils import fixtures_folder
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:  # pragma: no cover
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 
 @pytest.fixture

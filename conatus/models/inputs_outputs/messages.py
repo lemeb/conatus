@@ -112,7 +112,7 @@ class UserAIMessage:
     def to_markdown(self) -> str:
         """Get the text of the user message."""
         return "## User message\n\n" + (
-            f"{'\n\n'.join(part.to_markdown() for part in self.content)}"
+            "\n\n".join(part.to_markdown() for part in self.content)
             if not isinstance(self.content, str)
             else self.content
         )
@@ -176,9 +176,8 @@ class AssistantAIMessage:
 
     def to_markdown(self) -> str:
         """Get the text of the assistant message."""
-        return (
-            "## Assistant message\n\n"
-            f"{'\n\n'.join(part.to_markdown() for part in self.content)}"
+        return "## Assistant message\n\n" + "\n\n".join(
+            part.to_markdown() for part in self.content
         )
 
     @classmethod
@@ -376,9 +375,11 @@ class IncompleteAssistantAIMessage(Incomplete[AssistantAIMessage]):
                 part, IncompleteAssistantAIMessageContentReasoningPart
             ):
                 if all_text is None and part.reasoning is not None:
-                    all_text = f"<thinking>{part.reasoning}</thinking>\n"
+                    all_text = "<thinking>" + part.reasoning + "</thinking>\n"
                 elif all_text is not None and part.reasoning is not None:
-                    all_text += f"\n<thinking>: {part.reasoning}</thinking>\n"
+                    all_text += (
+                        "\n<thinking>: " + part.reasoning + "</thinking>\n"
+                    )
                 elif all_text is not None and part.reasoning is None:
                     all_text += ""
         return all_text
@@ -435,7 +436,7 @@ class ToolResponseAIMessage:
         Returns:
             The text of the tool response message.
         """
-        return f"## Tool response\n\n```json\n{self.content}\n```"
+        return "## Tool response\n\n```json\n" + self.content + "\n```"
 
     @property
     def all_text(self) -> None:

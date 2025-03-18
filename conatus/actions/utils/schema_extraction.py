@@ -1,6 +1,8 @@
 """Utilities to extract schema information from a function."""
 # pyright: reportInvalidCast=false, reportDeprecated=false
-# ruff: noqa: UP007
+# We remove all of these Ruff errors because we have to dabble with older
+# types for compatibility purposes (Optional, Tuple, Union, etc.)
+# ruff: noqa: UP007, UP035, UP006
 
 from collections import OrderedDict
 from collections.abc import Callable
@@ -10,6 +12,7 @@ from types import NoneType
 from typing import (
     Any,
     Optional,
+    Tuple,
     Union,
     cast,
     get_args,
@@ -641,7 +644,7 @@ def build_return_schema(
                 "variable automatically.\n"
             )
         else:
-            var_ref_type = tuple[*(str | None,) * n_of_returns]  # type: ignore[misc, assignment]
+            var_ref_type = Tuple[(str | None,) * n_of_returns]
             description_return = (
                 "For each of the values, you can optionally assign it to a "
                 "variable by passing its name in the list of arguments. "

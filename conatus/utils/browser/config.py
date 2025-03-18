@@ -37,12 +37,19 @@ for the [`FullBrowser`](../browser/full.md) class.
 # TODO(lemeb): Redo config so that it is uniform.
 # CTUS-22
 
+import sys
 from pathlib import Path
-from typing import TypedDict
 
 from pydantic import BaseModel
 
 from conatus.io.file import FileWriter
+
+if sys.version_info >= (3, 12):
+    from typing import TypedDict
+else:  # pragma: no cover
+    from typing_extensions import (  # pyright: ignore[reportUnreachable]
+        TypedDict,
+    )
 
 DEFAULT_SAVE_SCREENSHOT = False
 DEFAULT_SAVE_SCREENSHOT_B64 = False

@@ -6,19 +6,25 @@ from types import FunctionType as PyFunctionType
 from types import GenericAlias, MethodType, UnionType
 from typing import (
     Literal,
-    Required,
     TypeAlias,
-    TypedDict,
     TypeVar,
 )
 
 if sys.version_info >= (3, 12):
-    from typing import TypeAliasType, override
+    from typing import TypeAliasType, TypedDict, override
 else:  # pragma: no cover
     from typing_extensions import (  # pyright: ignore[reportUnreachable]
         TypeAliasType,
+        TypedDict,
         override,
     )
+
+
+if sys.version_info >= (3, 11):
+    from typing import Required
+
+else:  # pragma: no cover
+    from typing_extensions import Required  # pyright: ignore[reportUnreachable]
 
 
 TypeOfType = (

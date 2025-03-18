@@ -9,22 +9,26 @@ from dataclasses import dataclass
 from typing import (
     TYPE_CHECKING,
     Literal,
-    NotRequired,
-    TypedDict,
     cast,
 )
 
 from conatus.models.inputs_outputs.common import Incomplete, merge_str_none_args
 
 if sys.version_info >= (3, 12):
-    from typing import override
+    from typing import TypedDict, override
 else:  # pragma: no cover
-    from typing_extensions import override  # pyright: ignore[reportUnreachable]
+    from typing_extensions import (  # pyright: ignore[reportUnreachable]
+        TypedDict,
+        override,
+    )
 
 if sys.version_info >= (3, 11):
-    from typing import Self
+    from typing import NotRequired, Self
 else:  # pragma: no cover
-    from typing_extensions import Self  # pyright: ignore[reportUnreachable]
+    from typing_extensions import (  # pyright: ignore[reportUnreachable]
+        NotRequired,
+        Self,
+    )
 
 if TYPE_CHECKING:
     from conatus.runtime.variable import RuntimeVariable

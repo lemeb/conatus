@@ -3,9 +3,16 @@
 import sys
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Literal, TypedDict, TypeVar, cast, overload
+from typing import Literal, TypeVar, cast, overload
 
 from conatus._types import CTUS_NOT_GIVEN, OptionalArg
+
+if sys.version_info >= (3, 12):
+    from typing import TypedDict
+else:  # pragma: no cover
+    from typing_extensions import (  # pyright: ignore[reportUnreachable]
+        TypedDict,
+    )
 
 if sys.version_info >= (3, 11):
     from typing import Self
