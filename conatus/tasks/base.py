@@ -175,15 +175,6 @@ class BaseTask(ABC, Generic[R, Ps]):
     actions in the constructor.
     """
 
-    additional_actions: frozenset[
-        Action | ActionBlueprint | ActionStarterPack | FunctionType
-    ] = frozenset()
-    """Additional actions to add to the task.
-
-    Keep empty by default, unless you want to provide some pre-defined
-    actions to the user.
-    """
-
     running: bool = False
     """Whether the task is currently running."""
 
@@ -442,6 +433,16 @@ class BaseTask(ABC, Generic[R, Ps]):
         _ = self
         return run_data
 
+    def additional_actions(self) -> list[RawAction] | ActionStarterPack:
+        """The additional actions to add to the task.
+
+        This method can be overridden by the user in the task class.
+
+        Returns:
+            The additional actions to add to the task.
+        """
+        return []
+
     ############################################################
     # CONVENIENCE METHODS
     ############################################################
@@ -619,11 +620,21 @@ class BaseTask(ABC, Generic[R, Ps]):
         """
         # Adding the actions defined in the task
         task_defined_actions: list[Action] = []
-        for action in [*self.additional_actions, *extra_actions]:
+        raw_additional_actions = self.additional_actions()
+        additional_actions = (
+            raw_additional_actions.actions
+            if isinstance(raw_additional_actions, ActionStarterPack)
+            else raw_additional_actions
+        )
+        # Note that we can still have action starter packs in this list,
+        # so we have to be careful...
+        for action in [*additional_actions, *extra_actions]:
             if isinstance(action, ActionStarterPack):
                 task_defined_actions.extend(action.actions)
             else:
-                task_defined_actions.append(convert_to_action(action))
+                task_defined_actions.append(
+                    convert_to_action(raw_action=action)
+                )
 
         # Adding the termination action (which is dependent on the outputs)
         termination_action = terminate(expected_outputs)
