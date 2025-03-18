@@ -872,7 +872,7 @@ class OpenAIModel(BaseAIModel):
         uses_chat_completion_api: Literal[True],
         computer_use_mode: Literal[False] = False,
         only_pass_new_messages: Literal[False] = False,
-        previous_response_id: Literal[None] = None,
+        previous_response_id: None = None,
     ) -> tuple[
         OpenAIModelConfig,
         Iterable[ChatCompletionMessageParam],
@@ -943,9 +943,10 @@ class OpenAIModel(BaseAIModel):
                 previous_response_id=previous_response_id,
             ),
         )
-        if computer_use_mode and response_model_config.model_name not in {
-            "computer-use-preview"
-        }:
+        if (
+            computer_use_mode
+            and response_model_config.model_name != "computer-use-preview"
+        ):
             logger.warning(
                 "The model name %s is not supported for computer use mode. "
                 "Using computer-use-preview instead.",
