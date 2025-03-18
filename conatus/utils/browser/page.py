@@ -239,12 +239,15 @@ class Page:
     async def wait_for_load_async(
         self,
     ) -> None:
-        """Waits for the page to load in an async context."""
+        """Waits for the page to load in an async context.
+
+        Note that everything in this function is expressed in seconds.
+        """
         dom: dict[str, Any] = {}  # pyright: ignore[reportExplicitAny]
         dt = self.config.page.time_delta
         stable_time: float = 0.0
-        iterations = int(self.config.page.soft_timeout // dt / 1000)
-        timeout_sec = self.config.page.soft_timeout / 1000
+        iterations = int(self.config.page.soft_timeout // dt)
+        timeout_sec = self.config.page.soft_timeout
         logger.info("Waiting for page to load...")
         logger.debug(
             f"Hard timeout: {self.config.page.hard_timeout}s; "
@@ -295,7 +298,9 @@ class Page:
         Args:
             url: The URL to go to.
         """
-        _ = await self.pw_page.goto(url, timeout=self.config.page.hard_timeout)
+        _ = await self.pw_page.goto(
+            url, timeout=self.config.page.hard_timeout * 1000
+        )
         await self.wait_for_load_async()
         self.last_step = await Step.init_async(self.pw_page, self.config)
 
@@ -423,7 +428,9 @@ class Page:
         else:
             button = cast("MouseButton", button)
             try:
-                async with self.bc.expect_page(timeout=3000) as new_page_info:
+                async with self.bc.expect_page(
+                    timeout=self.config.page.new_page_timeout * 1000
+                ) as new_page_info:
                     await self.pw_page.mouse.click(
                         x, y, button=button, click_count=click_count
                     )

@@ -88,10 +88,11 @@ def browser_config_dict_full() -> BrowserCfgFull:
             "device_type": "Desktop Chrome HiDPI",
         },
         "page": {
-            "hard_timeout": 20000,
-            "soft_timeout": 10000,
+            "hard_timeout": 20.0,
+            "soft_timeout": 10.0,
             "time_delta": 0.5,
             "stability_threshold": 0.99,
+            "new_page_timeout": 1.0,
         },
         "step": {
             "save_screenshot": True,

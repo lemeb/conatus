@@ -260,11 +260,11 @@ def test_browser_bad_scroll(full_browser_current_page: Page) -> None:
 
 impatient_browser = SimpleBrowser(
     headless=True,
-    config={"page": {"soft_timeout": 400, "time_delta": 0.1}},
+    config={"page": {"soft_timeout": 0.4, "time_delta": 0.1}},
 )
 very_impatient_browser = SimpleBrowser(
     headless=True,
-    config={"page": {"hard_timeout": 150, "time_delta": 0.01}},
+    config={"page": {"hard_timeout": 0.15, "time_delta": 0.01}},
 )
 
 

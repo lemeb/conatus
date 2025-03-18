@@ -86,10 +86,38 @@ class StepConfigTD(TypedDict, total=False):
     save_html: bool
 
 
-DEFAULT_HARD_TIMEOUT = 20000
-DEFAULT_SOFT_TIMEOUT = 10000
+DEFAULT_HARD_TIMEOUT = 20
+"""The hard timeout for the page, as encoded in Playwright.
+
+If the page takes longer than this time to load, we throw an error.
+Defaults to 20 seconds.
+"""
+DEFAULT_SOFT_TIMEOUT = 10
+"""The soft timeout for the page, which is a looser constraint that we manage.
+
+If the page takes longer than this time to load, we treat it as if it has
+finished loading. Defaults to 10 seconds.
+"""
+DEFAULT_NEW_PAGE_TIMEOUT = 1
+"""The timeout for a new page.
+
+This is the time we wait expecting a new page to load. After that time, new
+pages that are launched (say, by clicking a link) will not be waited for.
+Defaults to 1 second.
+"""
 DEFAULT_TIME_DELTA = 0.5
+"""The time delta at which we check for page stability.
+
+This is basically the interval at which we check if the page is loaded. We
+can't do that every millisecond, because we need to run some expensive-ish
+DOM operations. Defaults to 0.5 seconds.
+"""
 DEFAULT_STABILITY_THRESHOLD = 0.99
+"""The threshold for page stability.
+
+We consider the page stable if the DOM hasn't changed by this amount of time.
+Defaults to 0.99 seconds.
+"""
 
 
 class PageConfig(BaseModel):
@@ -97,15 +125,27 @@ class PageConfig(BaseModel):
 
     Attributes:
         hard_timeout: The hard timeout for the page, as encoded in Playwright.
+            If the page takes longer than this time to load, we throw an error.
+            Encoded in **seconds**.
         soft_timeout: The soft timeout for the page, which is a looser
-            constraint that we manage.
-        time_delta: The time delta at which we check for page stability.
+            constraint that we manage. If the page takes longer than this time
+            to load, we treat it as if it has finished loading. Encoded in
+            **seconds**.
+        new_page_timeout: The timeout for a new page. This is the time we wait
+            expecting a new page to load. After that time, new pages that are
+            launched (say, by clicking a link) will not be waited for. Encoded
+            in **seconds**.
+        time_delta: The time delta at which we check for page stability. This
+            is basically the interval at which we check if the page is loaded.
+            We can't do that every millisecond, because we need to run some
+            expensive-ish DOM operations. Encoded in **seconds**.
         stability_threshold: The threshold for page stability. We consider the
             page stable if the DOM hasn't changed for this amount of time.
     """
 
-    hard_timeout: int = DEFAULT_HARD_TIMEOUT
-    soft_timeout: int = DEFAULT_SOFT_TIMEOUT
+    hard_timeout: float = DEFAULT_HARD_TIMEOUT
+    soft_timeout: float = DEFAULT_SOFT_TIMEOUT
+    new_page_timeout: float = DEFAULT_NEW_PAGE_TIMEOUT
     time_delta: float = DEFAULT_TIME_DELTA
     stability_threshold: float = DEFAULT_STABILITY_THRESHOLD
 
@@ -115,15 +155,27 @@ class PageConfigTD(TypedDict, total=False):
 
     Attributes:
         hard_timeout: The hard timeout for the page, as encoded in Playwright.
+            If the page takes longer than this time to load, we throw an error.
+            Encoded in **seconds**.
         soft_timeout: The soft timeout for the page, which is a looser
-            constraint that we manage.
-        time_delta: The time delta at which we check for page stability.
+            constraint that we manage. If the page takes longer than this time
+            to load, we treat it as if it has finished loading. Encoded in
+            **seconds**.
+        new_page_timeout: The timeout for a new page. This is the time we wait
+            expecting a new page to load. After that time, new pages that are
+            launched (say, by clicking a link) will not be waited for. Encoded
+            in **seconds**.
+        time_delta: The time delta at which we check for page stability. This
+            is basically the interval at which we check if the page is loaded.
+            We can't do that every millisecond, because we need to run some
+            expensive-ish DOM operations. Encoded in **seconds**.
         stability_threshold: The threshold for page stability. We consider the
             page stable if the DOM hasn't changed for this amount of time.
     """
 
-    hard_timeout: int
-    soft_timeout: int
+    hard_timeout: float
+    soft_timeout: float
+    new_page_timeout: float
     time_delta: float
     stability_threshold: float
 
