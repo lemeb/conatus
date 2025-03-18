@@ -88,6 +88,24 @@ class ModelConfig:
     This is useful for testing purposes.
     """
 
+    only_pass_new_messages: OptionalArg[bool] = CTUS_NOT_GIVEN
+    """Whether to only pass new messages to the model.
+
+    If set to `True`, the model will only pass new messages to the model,
+    and not the entire history. This is useful for "stateful" APIs, where
+    the history is not needed.
+    """
+
+    previous_response_id: OptionalArg[str] = CTUS_NOT_GIVEN
+    """The ID of the previous response.
+
+    This is useful for "stateful" APIs, where the history is not needed.
+    This should only be used if `only_pass_new_messages` is `True`.
+    """
+
+    truncation: OptionalArg[Literal["auto", "disabled"]] = CTUS_NOT_GIVEN
+    """The truncation to use."""
+
     @overload
     def to_kwargs(
         self,
