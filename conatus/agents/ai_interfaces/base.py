@@ -33,6 +33,7 @@ from conatus.runtime.runtime import Runtime
 from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.tasks.definition import TaskDefinition
+from conatus.utils.logger import logger
 from conatus.utils.run_async import run_async
 
 if TYPE_CHECKING:
@@ -406,14 +407,54 @@ class BaseAIInterface(ABC):
                 new_messages=new_messages,
                 previous_response_id=previous_response_id,
             )
-        # We write the prompt to the debug log file, before any AI call.
-        if self.writes_debug_logs:
-            self._write_logs(prompt, OutputType.DEBUG)
-        return (
-            await self.model.acall_stream(prompt)
-            if self.task_config.stream
-            else await self.model.acall(prompt)
+            self.history = (
+                list(prompt.messages)
+                if self.history is None
+                else [*self.history, *new_messages]
+            )
+        prompt_callback, response_callback = (
+            self.generate_prompt_response_callbacks(
+                response_callback_expects_chunks=self.task_config.stream
+            )
         )
+        raw_response = (
+            await self.model.acall_stream(
+                prompt,
+                prompt_log_callback=prompt_callback,
+                response_log_callback_stream=response_callback,
+            )
+            if self.task_config.stream
+            else await self.model.acall(
+                prompt,
+                prompt_log_callback=prompt_callback,
+                response_log_callback=response_callback,
+            )
+        )
+        if self.stores_history:
+            self.history = self.history or list(prompt.messages)
+            self.history.append(raw_response.message_received)
+
+        if raw_response.message_received.all_text:
+            logger.info(
+                "Message received: %s",
+                raw_response.message_received.all_text,
+            )
+        if raw_response.code_snippets:
+            logger.info(
+                "Code snippets: %s",
+                raw_response.code_snippets,
+            )
+        if raw_response.tool_calls:
+            logger.info(
+                "Tool calls: %s",
+                ", ".join(
+                    f"{tool_call.name}: {tool_call.arguments_as_str}"
+                    for tool_call in raw_response.tool_calls
+                ),
+            )
+
+        self.run_count += 1
+        return raw_response
         # You can also use `self.process_ai_response(raw_response)` if you
         # want to process the AI response.
 
@@ -904,3 +945,11 @@ class BaseAIInterface(ABC):
                 )
             )
         return tool_specifications
+
+    def get_run_count(self) -> int:
+        """Get the run count.
+
+        Returns:
+            The run count.
+        """
+        return self.run_count
