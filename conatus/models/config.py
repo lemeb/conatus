@@ -213,7 +213,7 @@ class ModelConfig:
             not_given_sentinel=NOT_GIVEN,
         )
 
-        assert args_to_pass == {'max_output_tokens': 4096}
+        assert args_to_pass == {'max_output_tokens': 4096, 'truncation': 'auto'}
         ```
 
         Args:
@@ -341,4 +341,5 @@ class ModelConfig:
         if inplace:
             self.__dict__.update(new_config_as_dict)
             return None
+        new_config_as_dict = self.to_kwargs() | new_config_as_dict
         return type(self).from_dict(new_config_as_dict)
