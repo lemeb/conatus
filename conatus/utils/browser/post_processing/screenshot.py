@@ -16,6 +16,8 @@ from conatus.utils.run_async import run_async
 if typing.TYPE_CHECKING:
     from conatus.utils.browser.page import Page
 
+DEFAULT_SCREENSHOT_RESOLUTION = 1024
+
 
 async def get_img_screenshot_async(pw_page: PWPage) -> Image.Image:
     """Take a screenshot of the page from a Playwright page object.
@@ -46,7 +48,9 @@ def get_img_screenshot(pw_page: PWPage) -> Image.Image:
     return run_async(get_img_screenshot_async(pw_page), loop=pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
 
 
-def get_base64_screenshot(img: Image.Image, img_res: int = 500) -> str:
+def get_base64_screenshot(
+    img: Image.Image, img_res: int = DEFAULT_SCREENSHOT_RESOLUTION
+) -> str:
     """Convert the screenshot to base64.
 
     Note the use of `img_res` to resize the image. The equation is `img_res` x
@@ -56,7 +60,7 @@ def get_base64_screenshot(img: Image.Image, img_res: int = 500) -> str:
     Args:
         img (PIL.Image.Image): Screenshot of the page.
         img_res (int): Resolution of the image. The image will be resized to
-            `img_res` x `img_res * H / W`. Defaults to 500.
+            `img_res` x `img_res * H / W`. Defaults to 1024.
 
     Returns:
         str: Base64 encoded screenshot of the page.
@@ -64,12 +68,12 @@ def get_base64_screenshot(img: Image.Image, img_res: int = 500) -> str:
     width, height = img.size
     img = img.resize((img_res, int(img_res * height / width)))
     buffer = BytesIO()
-    img.save(buffer, format="PNG")
+    img.save(buffer, format="JPEG", quality=50)
     return base64.b64encode(buffer.getvalue()).decode("utf-8")
 
 
 async def get_screenshots_async(
-    page: "PWPage | Page",
+    page: "PWPage | Page", img_res: int = DEFAULT_SCREENSHOT_RESOLUTION
 ) -> tuple[Image.Image, str]:
     """Get two screenshots (Img + b64) of the (Conatus or Playwright) page.
 
@@ -78,24 +82,30 @@ async def get_screenshots_async(
 
     Args:
         page: Page object (either Playwright or Conatus)
+        img_res (int): Resolution of the image. The image will be resized to
+            `img_res` x `img_res * H / W`. Defaults to 1024.
 
     Returns:
         tuple[Image.Image, str]: The screenshot and base64 encoded screenshot.
     """
     pw_page = page if isinstance(page, PWPage) else page.pw_page
     s_shot = await get_img_screenshot_async(pw_page)
-    s_shot_b64 = get_base64_screenshot(s_shot, 1024)
+    s_shot_b64 = get_base64_screenshot(s_shot, img_res=img_res)
     return s_shot, s_shot_b64
 
 
-def get_screenshots(page: "PWPage | Page") -> tuple[Image.Image, str]:
+def get_screenshots(
+    page: "PWPage | Page", img_res: int = DEFAULT_SCREENSHOT_RESOLUTION
+) -> tuple[Image.Image, str]:
     """Get two screenshots (Img + b64) of the (Conatus or Playwright) page.
 
     Args:
         page: Page object (either Playwright or Conatus)
+        img_res (int): Resolution of the image. The image will be resized to
+            `img_res` x `img_res * H / W`. Defaults to 1024.
 
     Returns:
         tuple[Image.Image, str]: The screenshot and base64 encoded screenshot.
     """
     loop = page._loop if isinstance(page, PWPage) else page.pw_page._loop  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
-    return run_async(get_screenshots_async(page), loop=loop)  # pyright: ignore[reportAny]
+    return run_async(get_screenshots_async(page, img_res), loop=loop)  # pyright: ignore[reportAny]
