@@ -412,6 +412,7 @@ class ActionBlueprint(type):
         pyd_models = generate_pydantic_models(function_info)
         namespace["_pydantic_models"] = pyd_models
         namespace["passive"] = namespace.get("passive", False)
+        namespace["runtime_state"] = namespace.get("runtime_state")
         namespace["hide_if_computer_use_mode"] = namespace.get(
             "hide_if_computer_use_mode", False
         )

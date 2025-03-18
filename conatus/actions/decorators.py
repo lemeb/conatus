@@ -283,6 +283,7 @@ def action(  # noqa: C901
             origin_qualname=func.__qualname__,
         )
         instance.passive = passive
+        instance.runtime_state = None
         instance.hide_if_computer_use_mode = hide_if_computer_use_mode
         instance._function_info = extract_function_info(
             func,
