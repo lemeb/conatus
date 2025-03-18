@@ -6,5 +6,5 @@ try:
     )
 
     __all__ = ["OpenAIModel"]
-except ImportError:  # openai package not installed
+except ImportError:  # pragma: no cover
     __all__ = []
