@@ -250,18 +250,24 @@ class AIResponse:
         """
         return self.usage.cost if self.usage else -1
 
-    def to_markdown(self) -> str:
+    def to_markdown(
+        self,
+        *,
+        include_prompt: bool = True,
+    ) -> str:
         """Get the text of the AI response.
+
+        Args:
+            include_prompt: Whether to include the prompt in the output.
 
         Returns:
             The text of the AI response.
         """
-        return (
-            self.prompt.to_markdown()
-            + "\n\n"
-            + "# Message received\n\n"
-            + self.message_received.to_markdown()
+        prompt_text = (
+            self.prompt.to_markdown() + "\n\n" + "# Message received\n\n"
         )
+        response_text = self.message_received.to_markdown()
+        return prompt_text + response_text if include_prompt else response_text
 
     @override
     def __hash__(self) -> int:
