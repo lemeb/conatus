@@ -138,6 +138,11 @@ class, so you will need to implement it in your subclass.
     If you don't need a client, you can just return `None` from the
     [`default_client`][conatus.models.base.BaseAIModel.default_client] method.
 
+You should also set the [`api_key_env_variable`
+][conatus.models.base.BaseAIModel.api_key_env_variable] attribute, so that the
+model can retrieve the API key from the environment variables. If you don't set
+this, and the user does not provide an API key, we will raise an error.
+
 ## Calling the AI provider 👍
 
 You will need to implement wrappers around the AI provider's SDK.
@@ -167,7 +172,7 @@ through the
 [`prepare_call_args`][conatus.models.base.BaseAIModel.prepare_call_args] method
 (see immediately below).
 
-## Converting the prompt to the AI provider's format 👍
+### Converting the prompt to the AI provider's format 👍
 
 The [`prepare_call_args`][conatus.models.base.BaseAIModel.prepare_call_args]
 method is a helper method that converts a
@@ -187,7 +192,387 @@ It's probably best for you to implement these methods in your subclass. You can
 look at the implementation of
 [`OpenAIModel`][conatus.models.open_ai.OpenAIModel] for inspiration.
 
-## Handling incomplete AI responses 👍
+### Logging 👍
+
+You will note that the [`BaseAIModel`][conatus.models.base.BaseAIModel]'s methods
+relating to calling has two callback arguments: `prompt_log_callback` and
+`response_log_callback`.
+
+These callbacks are useful for debugging purposes. Because we want to be able
+to inspect what was actually sent to the AI provider and what was received, and
+because a lot of errors happen just before or just after the API call, you should
+implement these callbacks in your code as close to the API call as possible. Once
+again, [`OpenAIModel`][conatus.models.open_ai.OpenAIModel] is a good example to
+follow.
+
+How does it look in practice? The idea is another class (say, [`BaseAIInterface`
+][conatus.agents.ai_interfaces.base.BaseAIInterface]) has an object to write logs
+to a file system. That interface will define a method with all the settings
+properly configured. What you just need to do is to call that method with the
+JSON representation of the prompt and the response.
+
+### Printing to the terminal 👍
+
+The [`AIModelPrintingMixin`][conatus.models.printing.AIModelPrintingMixin] class
+is a mixin that handles the printing to the terminal. It is used by the
+[`BaseAIModel`][conatus.models.base.BaseAIModel] class to print the prompt and the
+response. This is mostly useful when streaming responses (see [below](#bonus-handling-incomplete-ai-responses-streaming)).
+
+There are two methods that are useful to you:
+
+- [`print_before_sending`
+  ][conatus.models.base.AIModelPrintingMixin.print_before_sending], which will
+  print the first message to the user (e.g. "Waiting for response from
+  OpenAI...").
+- [`clean_after_receiving`
+  ][conatus.models.base.AIModelPrintingMixin.clean_after_receiving], which will
+  be called when the response is complete, and cleans up the terminal.
+
+## Putting everything together 👍
+
+Conceptually, putting the pieces together looks like this:
+
+!!! note "Highly simplified, but working"
+
+      This is a highly simplified example, but it can be run as is. (We test it
+      in our CI/CD.)
+
+
+```python
+import asyncio
+import json
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any, Literal, TypedDict
+
+from conatus import AIPrompt
+from conatus._types import ParamType, SimpleDict
+from conatus.models.base import BaseAIModel
+from conatus.models.config import ModelConfig
+from conatus.models.inputs_outputs.messages import AssistantAIMessage
+from conatus.models.inputs_outputs.response import AIResponse
+from conatus.models.printing import AIModelPrintingMixin
+
+################################################################################
+# LOGGING FUNCTIONS
+# This is a dummy implementation, don't worry about them, since if they are
+# passed, it will be by another class.
+################################################################################
+
+def write_logs(prompt_as_json: str) -> None:
+   json_obj = json.loads(prompt_as_json)
+   print(json.dumps(json_obj, indent=2))
+
+################################################################################
+# AI PROVIDER CALLS
+# This is a dummy implementation.
+# Note that the provider, here, expects the following arguments:
+# - `messages`: The messages to send to the AI provider.
+# - `model`: The model to use.
+# - `thinking_effort`: The thinking effort to use.
+# - `max_output_tokens`: The maximum number of tokens to generate.
+################################################################################
+
+async def ai_provider_chat_completions_create(
+   messages: list[dict[str, Any]],
+   model: str,
+   thinking_effort: Literal["low", "medium", "high"] = "low",
+   max_output_tokens: int = 1000
+) -> dict[str, Any]:
+   return {
+      "output": [
+         {"type": "message", "role": "assistant", "content": "Hi friend!"}
+      ],
+      "usage": {"prompt_tokens": 10, "output_tokens": 10, "total_tokens": 20}
+   }
+
+################################################################################
+# OUR CLASSES
+# * `MyClient` is the client for the AI provider's client.
+# * `MyAIModelConfig` is the configuration for the AI model.
+# * `MyAIModelFuncSpec` is the specification for the
+#    `ai_provider_chat_completions_create` function.
+# * `MyAIModel` is the AI model that you will use.
+################################################################################
+
+class MyClient:
+   api_key: str
+
+class MyNotGiven:
+   pass
+
+MY_NOT_GIVEN = MyNotGiven()
+
+@dataclass  # (1)!
+class MyAIModelConfig(ModelConfig): # (2)!
+   """Additional configuration for the AI model."""
+
+   model_name: str = "default_ai_model"
+   thinking_effort: Literal["low", "medium", "high"] | MyNotGiven = MY_NOT_GIVEN
+
+class MyAIModelFuncSpec(TypedDict, total=False):
+   """The arguments expected by the `chat_completions.create` function."""
+
+   model: str | MyNotGiven
+   thinking_effort: Literal["low", "medium", "high"] | MyNotGiven
+   max_output_tokens: int | MyNotGiven
+
+
+class MyAIModel(BaseAIModel):
+
+   api_key_env_variable: str = "MY_AI_MODEL_API_KEY" # (3)!
+   """The environment variable that contains the API key."""
+
+   provider: str = "my_ai_model"
+   """The provider of the AI model."""
+
+   #############################################################################
+   # DUMMY FUNCTIONS
+   # You can fill them if you want, but here's a minimal implementation that
+   # should work for most cases.
+   #############################################################################
+
+   async def default_client(
+      self,
+      model_config: ModelConfig,
+      api_key: str | None,
+      **kwargs: ParamType,
+   ) -> MyClient:
+      # Note that you can retrieve the API key from the model config.
+      return MyClient(api_key=model_config.api_key)
+
+   def default_config(self) -> MyAIModelConfig:
+      return MyAIModelConfig()
+
+   async def acall_stream(
+      self,
+      prompt: AIPrompt,
+      model_config: ModelConfig | SimpleDict | None = None,
+      *,
+      printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
+      prompt_log_callback: Callable[[str], None] | None = None,
+      response_log_callback_stream: Callable[[str], None] | None = None,
+      **kwargs: ParamType,
+   ) -> AIResponse:
+      raise NotImplementedError
+
+   def call_stream(
+      self,
+      prompt: AIPrompt,
+      model_config: ModelConfig | SimpleDict | None = None,
+      *,
+      printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
+      prompt_log_callback: Callable[[str], None] | None = None,
+      response_log_callback_stream: Callable[[str], None] | None = None,
+      **kwargs: ParamType,
+   ) -> AIResponse:
+      asyncio.run(
+         self.acall_stream(
+            prompt=prompt,
+            model_config=model_config,
+            printing_mixin_cls=printing_mixin_cls,
+            prompt_log_callback=prompt_log_callback,
+            response_log_callback_stream=response_log_callback_stream,
+            **kwargs,
+         )
+      )
+
+   def call(
+      self,
+      prompt: AIPrompt,
+      model_config: ModelConfig | SimpleDict | None = None,
+      *,
+      printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
+      prompt_log_callback: Callable[[str], None] | None = None,
+      response_log_callback: Callable[[str], None] | None = None,
+      **kwargs: ParamType,
+   ) -> AIResponse:
+      return asyncio.run(
+         self.acall(
+            prompt=prompt,
+            model_config=model_config,
+            printing_mixin_cls=printing_mixin_cls,
+            prompt_log_callback=prompt_log_callback,
+            response_log_callback=response_log_callback,
+            **kwargs,
+         )
+      )
+
+   #############################################################################
+   # CONVERSION FUNCTIONS
+   # These functions do not need to be called by the `call` method. They are
+   # called by the `prepare_call_args` method.
+   #############################################################################
+
+   def convert_messages_to_ai_model_format(
+      self, prompt: AIPrompt, config: ModelConfig
+   ) -> list[dict[str, Any]]:
+      return [
+         {"type": "message", "role": "user", "content": message.all_text}
+         for message in prompt.messages
+      ]
+
+   def convert_tools_to_ai_model_format(
+      self, prompt: AIPrompt, config: ModelConfig
+   ) -> list[dict[str, Any]] | None:
+      return [{"type": "tool", "name": "my_tool", "description": "My tool"}]
+
+   def provider_response_to_ai_response(
+      self,
+      response: dict[str, Any],
+      prompt: AIPrompt,
+      model_name: str,
+      return_incomplete: bool = False,
+   ) -> AIResponse:
+      return AIResponse(
+         prompt=prompt,
+         message_received=AssistantAIMessage(
+            content=response["output"][0]["content"]
+         )
+      )
+
+
+   #############################################################################
+   # CALL METHODS
+   #############################################################################
+
+   async def acall(
+      self,
+      prompt: AIPrompt,
+      model_config: ModelConfig | SimpleDict | None = None,
+      *,
+      printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
+      prompt_log_callback: Callable[[str], None] | None = None,
+      response_log_callback: Callable[[str], None] | None = None,
+      **kwargs: ParamType,
+   ) -> AIResponse:
+
+      # Step 1: Convert the prompt and tools to the AI provider's format
+      # You only need to implement the conversion functions, and the
+      # `prepare_call_args` method will take care of the rest.
+      model_cfg, messages, tools = self.prepare_call_args(prompt, model_config)
+
+      # Step 2: Configure the printing mixin
+      printing_mixin = printing_mixin_cls(config=model_cfg)
+      printing_mixin.print_before_sending()
+
+      # Step 3: Convert the model config to the AI provider's format
+      kwargs = model_cfg.to_kwargs( # (4)!
+         specification=MyAIModelFuncSpec,
+         not_given_sentinel=MY_NOT_GIVEN,
+         argument_mapping={
+            "max_tokens": "max_output_tokens", "model_name": "model"
+         }
+      )
+
+      # Step 4: Log the prompt
+      if prompt_log_callback is not None:
+         prompt_json = json.dumps({
+            "messages": messages, "tools": tools, "kwargs": kwargs
+         })
+         prompt_log_callback(prompt_json) # (5)!
+
+      # Step 5: Call the AI provider
+      response = await ai_provider_chat_completions_create(
+         messages,
+         **kwargs
+      )
+
+      # Step 6: Log the response
+      if response_log_callback is not None:
+         response_json = json.dumps(response)
+         response_log_callback(response_json) # (6)!
+
+      # Step 7: Clean up the terminal
+      printing_mixin.clean_after_receiving()
+
+      # Step 8: Convert the response to an AIResponse instance
+      return self.provider_response_to_ai_response(
+         response, prompt, model_cfg.model_name
+      )
+
+
+################################################################################
+# MAIN
+################################################################################
+
+prompt = AIPrompt("Hello, world!")
+model = MyAIModel(api_key="my_api_key")
+ai_response = model.call(
+   prompt,
+   prompt_log_callback=write_logs,
+   response_log_callback=write_logs
+)
+```
+
+1. It is very important to use the `@dataclass` decorator, otherwise the
+   attributes that you define will not be properly initialized.
+2. Note that by subclassing [`ModelConfig`][conatus.models.base.ModelConfig],
+   you get the following attributes:
+   - [`api_key`][conatus.models.base.ModelConfig.api_key], which is the API key
+     for the AI provider.
+   - [`model_name`][conatus.models.base.ModelConfig.model_name], which is the
+     name of the model to use.
+   - [`max_tokens`][conatus.models.base.ModelConfig.max_tokens], which is the
+     maximum number of tokens to generate.
+   - [`temperature`][conatus.models.base.ModelConfig.temperature], which is the
+     temperature for the model.
+   - [`computer_use_mode`][conatus.models.base.ModelConfig.computer_use_mode],
+     which is whether to use the computer use mode.
+   - [`use_mock`][conatus.models.base.ModelConfig.use_mock], which is whether
+     to use a mock client.
+   - [`stdout_mode`][conatus.models.base.ModelConfig.stdout_mode], which is the
+     mode to use for when using the [`AIModelPrintingMixin`
+     ][conatus.models.printing.AIModelPrintingMixin].
+3. For now, we require all subclasses to define a [`api_key_env_variable`
+   ][conatus.models.base.BaseAIModel.api_key_env_variable] attribute, so that
+   we can retrieve it in case the user does not provide an API key.
+4. This is where you can pass the spec of the AI provider's API, as well as
+   the argument mapping. Here, this argument mapping means that, because your
+   AI provider expects a `max_output_tokens` argument, and the `max_tokens`
+   argument is already taken by the `ModelConfig` class, we will map the
+   `max_tokens` argument to the `max_output_tokens` argument.
+5. This should print this <br>
+```json
+{
+  "messages": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": "Hello, world!"
+    }
+  ],
+  "tools": [
+    {
+      "type": "tool",
+      "name": "my_tool",
+      "description": "My tool"
+    }
+  ],
+  "kwargs": {
+    "model": "default_ai_model"
+  }
+}
+```
+6. This should print this <br>
+```json
+{
+  "output": [
+    {
+      "type": "message",
+      "role": "assistant",
+      "content": "Hi friend!"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 10,
+    "output_tokens": 10,
+    "total_tokens": 20
+  }
+}
+```
+
+## Bonus: Handling incomplete AI responses / Streaming 👍
 
 If you stream the response from the AI provider, and you want to handle the
 incomplete response (e.g. by displaying it to the user), you can do so by
