@@ -3,9 +3,8 @@
 
 from typing import cast
 
-from conatus._types import SimpleDict
 from conatus.models.base import BaseAIModel
-from conatus.models.config import ModelConfig
+from conatus.models.config import ModelConfig, ModelConfigTD
 from conatus.models.names import (
     ModelName,
     ProviderName,
@@ -16,7 +15,7 @@ from conatus.models.names import (
 def get_model_from_provider(
     provider_name: ProviderName,
     model_name: ModelName | None = None,
-    model_config: ModelConfig | SimpleDict | None = None,
+    model_config: ModelConfig | ModelConfigTD | None = None,
 ) -> BaseAIModel:
     """Get a model from a provider and a name.
 
@@ -52,7 +51,7 @@ def get_model_from_provider(
 
 def get_model_from_name(
     model_name: str,
-    model_config: ModelConfig | SimpleDict | None = None,
+    model_config: ModelConfig | ModelConfigTD | None = None,
 ) -> BaseAIModel:
     """Get a model from a name.
 
