@@ -692,6 +692,79 @@ class Runtime:
             arg for arg in return_arguments if isinstance(arg, (str | None))
         ]
 
+    def _run_json_termination_action(
+        self,
+        *,
+        action: "Action",
+        action_arguments: dict[str, ParamType],
+        instruction_arguments: dict[str, JSONType | RuntimeVariable],
+        tool_call_id: str | None,
+    ) -> tuple[bool, ToolResponseAIMessage]:
+        _ = self.execute_action(action, action_arguments)
+        return_values: list[str] = [
+            RuntimeJSONInstruction.argument_to_str(v)
+            for v in instruction_arguments.values()
+        ]
+        self.state.add_instruction(
+            RuntimePythonInstruction(
+                f"return {', '.join(return_values)}",
+                execution_successful=True,
+                modified_variables=list(instruction_arguments.keys()),
+            )
+        )
+        return True, ToolResponseAIMessage(
+            tool_call_id=tool_call_id,
+            content='{"success": true}',
+        )
+
+    def _generate_tool_response_content(
+        self,
+        *,
+        json_instruction: RuntimeJSONInstruction,
+        modified_variables: list[str],
+        for_computer_use: bool,
+    ) -> str:
+        """Generate the content of the tool response.
+
+        If the instruction is for computer use, we will generate a tool
+        response that contains the browser's image representation. Otherwise,
+        we will generate a tool response that contains the JSON instruction
+        results.
+
+        Args:
+            json_instruction: The JSON instruction.
+            modified_variables: The modified variables.
+            for_computer_use: Whether the instruction is for computer use.
+
+        Returns:
+            The content of the tool response.
+
+        Raises:
+            ValueError: If the browser is not found in the environment
+                variables.
+        """
+        if for_computer_use:
+            browser_variable, _ = self.filter_computer_use_environment_vars()
+            if browser_variable is None:
+                msg = "Browser not found in the environment variables."
+                raise ValueError(msg)
+            browser = cast("SimpleBrowser", browser_variable.value)
+            return browser.llm_image_repr()[1]
+        return json.dumps(
+            {
+                "success": json_instruction.execution_successful,
+                "stdout": json_instruction.stdout_output,
+                "stderr": json_instruction.stderr_output,
+                "modified_variables": [
+                    {
+                        "name": self.variables[var].name,
+                        "value": self.variables[var].value_repr[0],
+                    }
+                    for var in modified_variables
+                ],
+            }
+        )
+
     def run_json_instruction(
         self,
         action_name: str,
@@ -744,21 +817,11 @@ class Runtime:
         action, is_termination_action = self.retrieve_action(action_name)
 
         if is_termination_action:
-            _ = self.execute_action(action, action_arguments)
-            return_values: list[str] = [
-                RuntimeJSONInstruction.argument_to_str(v)
-                for v in instruction_arguments.values()
-            ]
-            self.state.add_instruction(
-                RuntimePythonInstruction(
-                    f"return {', '.join(return_values)}",
-                    execution_successful=True,
-                    modified_variables=list(instruction_arguments.keys()),
-                )
-            )
-            return True, ToolResponseAIMessage(
+            return self._run_json_termination_action(
+                action=action,
+                action_arguments=action_arguments,
+                instruction_arguments=instruction_arguments,
                 tool_call_id=tool_call_id,
-                content='{"success": true}',
             )
 
         json_instruction = RuntimeJSONInstruction(
@@ -813,31 +876,14 @@ class Runtime:
         json_instruction.stderr_output = stderr_capture_device.getvalue()
         json_instruction.modified_variables = modified_variables
         json_instruction.returns = instruction_results
-        if for_computer_use:
-            browser_variable, _ = self.filter_computer_use_environment_vars()
-            if browser_variable is None:
-                msg = "Browser not found in the environment variables."
-                raise ValueError(msg)
-            browser = cast("SimpleBrowser", browser_variable.value)
-            content = browser.llm_image_repr()[1]
-        else:
-            content = json.dumps(
-                {
-                    "success": json_instruction.execution_successful,
-                    "stdout": json_instruction.stdout_output,
-                    "stderr": json_instruction.stderr_output,
-                    "modified_variables": [
-                        {
-                            "name": self.variables[var].name,
-                            "value": self.variables[var].value_repr[0],
-                        }
-                        for var in modified_variables
-                    ],
-                }
-            )
+
         return json_instruction.execution_successful, ToolResponseAIMessage(
             tool_call_id=tool_call_id,
-            content=content,
+            content=self._generate_tool_response_content(
+                json_instruction=json_instruction,
+                modified_variables=modified_variables,
+                for_computer_use=for_computer_use,
+            ),
             for_computer_use=for_computer_use,
         )
 
