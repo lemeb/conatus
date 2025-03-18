@@ -5,19 +5,60 @@ full.md#conatus.utils.browser.full.FullBrowser) class, but provides a
 simpler interface for developers. In particular, this browser makes a few
 assumptions:
 
-* There's only one Playwright context in the browser.
-* There's only one page open at any given time. We will support popups from a
-  root page at a later date.
+* There's only one Playwright context in the browser. In other words, there's
+  only one browser window.
+* There's only one page open at any given time. If a new page is opened, it
+  will replace the current page.
 
 This class is meant to be used for simple browsing tasks, and exposes basic
 functions:
 
-* `start`: Start the browser.
-* `stop`: Stop the browser.
-* `goto`: Go to a URL.
-* `scroll`: Scroll the page.
-"""
+* [`close`][conatus.utils.browser.simple.SimpleBrowser.close]:
+    Close the browser.
+* [`goto`][conatus.utils.browser.simple.SimpleBrowser.goto]: Go to a URL.
+* [`scroll`][conatus.utils.browser.simple.SimpleBrowser.scroll]:
+    Scroll the page with a given direction, magnitude, or both.
+* [`scroll_precise`][conatus.utils.browser.simple.SimpleBrowser.scroll_precise]:
+    Scroll the page precisely, meaning by giving two coordinates indicating
+    the distance to scroll.
+* [`click`][conatus.utils.browser.simple.SimpleBrowser.click]:
+    Click on an element.
+* [`mousedown`][conatus.utils.browser.simple.SimpleBrowser.mousedown]:
+    Mouse down on an element.
+* [`mouseup`][conatus.utils.browser.simple.SimpleBrowser.mouseup]:
+    Mouse up on an element.
+* [`back`][conatus.utils.browser.simple.SimpleBrowser.back]:
+    Go back in the browser history.
+* [`forward`][conatus.utils.browser.simple.SimpleBrowser.forward]:
+    Go forward in the browser history.
+* [`drag`][conatus.utils.browser.simple.SimpleBrowser.drag]:
+    Drag the mouse.
+* [`keypress`][conatus.utils.browser.simple.SimpleBrowser.keypress]:
+    Press keys into the page.
+* [`type`][conatus.utils.browser.simple.SimpleBrowser.type]:
+    Type text into the page.
 
+A few useful properties are also available:
+
+* [`page_title`][conatus.utils.browser.simple.SimpleBrowser.page_title]:
+    The title of the current page.
+* [`page_url`][conatus.utils.browser.simple.SimpleBrowser.page_url]:
+    The URL of the current page.
+* [`last_screenshot`
+    ][conatus.utils.browser.simple.SimpleBrowser.last_screenshot]:
+    The latest screenshot (in PIL format).
+* [`last_screenshot_b64`
+    ][conatus.utils.browser.simple.SimpleBrowser.last_screenshot_b64]:
+    The latest screenshot, encoded in base64.
+* [`display_width`][conatus.utils.browser.simple.SimpleBrowser.display_width]:
+    The display width of the browser.
+* [`display_height`][conatus.utils.browser.simple.SimpleBrowser.display_height]:
+    The display height of the browser.
+* [`current_mouse_position`
+    ][conatus.utils.browser.simple.SimpleBrowser.current_mouse_position]:
+    The current mouse position.
+
+"""
 # ruff: noqa: PLR0904
 
 # TODO(lemeb): Support popups from a root page in `SimpleBrowser`.
@@ -46,7 +87,11 @@ else:  # pragma: no cover
 
 
 class SimpleBrowser:
-    """Simple browser class."""
+    """Simple browser class.
+
+    Attributes:
+        b: The full browser instance underneath the simple browser.
+    """
 
     b: FullBrowser
 
@@ -54,7 +99,6 @@ class SimpleBrowser:
         self,
         *,
         config: BrowserConfigDict | None = None,
-        # I promise we'll be a good steward of this mutable dict.
         headless: bool = True,
         writer: FileWriter | None = None,
     ) -> None:
