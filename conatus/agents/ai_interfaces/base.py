@@ -430,6 +430,13 @@ class BaseAIInterface(ABC):
                 response_log_callback=response_callback,
             )
         )
+        self.run_writer.write(
+            data=raw_response.to_markdown(),
+            file_name=(
+                f"{self.interface_name}_{self.get_run_count()}_interaction.md"
+            ),
+            output_type=OutputType.LOG,
+        )
         if self.stores_history:
             self.history = self.history or list(prompt.messages)
             self.history.append(raw_response.message_received)
@@ -499,27 +506,6 @@ class BaseAIInterface(ABC):
             )
 
         return prompt_callback, response_callback
-
-    def _write_logs(
-        self, prompt: AIPrompt | AIResponse, output_type: OutputType
-    ) -> None:
-        """Write the debug logs for the AI interface.
-
-        AI Interfaces can write two types of logs:
-
-        * `debug`: Debug logs, but only if [`writes_debug_logs`
-          ][conatus.agents.ai_interfaces.base.BaseAIInterface.writes_debug_logs]
-          is `True`. These logs are generally in JSON format, and try to be
-          as close as possible to what was sent to the model.
-        * `log`: Normal logs.
-
-        Args:
-            prompt: The prompt to write the logs for.
-            output_type: The type of logs to write.
-        """
-        _ = output_type
-        if isinstance(prompt, AIPrompt):
-            pass
 
     # CONVENIENCE METHODS
     # These are methods that can be used to assemble the prompt.
