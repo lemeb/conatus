@@ -151,7 +151,7 @@ class BaseAIInterface(ABC):
     run_writer: FileWriter
     """The writer to use for the AI interface."""
 
-    interface_name: str | None
+    interface_name: str
     """The name of the AI interface.
 
     This is used to name the log files that are written by the AI interface.
@@ -267,8 +267,11 @@ class BaseAIInterface(ABC):
         )
         self.tool_responses = tool_responses
         self.run_writer = run_writer
-        self.interface_name = interface_name
-
+        self.interface_name = (
+            interface_name
+            or getattr(self, "interface_name", None)
+            or "ai_interface"
+        )
         # By default, the AI interface does not store the history.
         self.stores_history = getattr(self, "stores_history", False)
         self.history = history if self.stores_history else None
