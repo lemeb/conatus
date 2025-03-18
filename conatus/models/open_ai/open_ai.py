@@ -7,7 +7,8 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal, cast, overload
 
-from openai import NOT_GIVEN, AsyncOpenAI, NotGiven
+from openai import NOT_GIVEN as OAI_NOT_GIVEN
+from openai import AsyncOpenAI, NotGiven
 from openai.types.chat import (
     ChatCompletionMessageParam,
     ChatCompletionToolParam,
@@ -75,14 +76,14 @@ DEFAULT_OPENAI_MAX_TOKENS = 4096
 DEFAULT_OPENAI_TRUNCATION = "auto"
 """The default truncation value."""
 
-DEFAULT_OPENAI_TEMPERATURE = NOT_GIVEN
+DEFAULT_OPENAI_TEMPERATURE = OAI_NOT_GIVEN
 """The default temperature value.
 
 By default, we do not set a temperature value, and let the API figure out the
 right temperature.
 """
 
-DEFAULT_OPENAI_TIMEOUT = NOT_GIVEN
+DEFAULT_OPENAI_TIMEOUT = OAI_NOT_GIVEN
 """The default timeout value.
 
 By default, we do not set a timeout value, and defer to the API's default.
@@ -132,13 +133,16 @@ class OpenAIModelResponseSpec(TypedDict, total=False):
 class OpenAIModelConfig(ModelConfig):
     """The configuration for an OpenAI model, with defaults."""
 
+    not_given_sentinel: object = OAI_NOT_GIVEN
+    """The sentinel value for not given."""
+
     model_name: str = DEFAULT_OPENAI_MODEL_NAME
     """The name of the model to use."""
 
     max_tokens: int = DEFAULT_OPENAI_MAX_TOKENS
     """The maximum number of tokens to use."""
 
-    temperature: float | NotGiven = NOT_GIVEN  # type: ignore[assignment]
+    temperature: float | NotGiven = OAI_NOT_GIVEN  # type: ignore[assignment]
     """The temperature to use."""
 
     use_mock: bool = DEFAULT_OPENAI_USE_MOCK
@@ -149,7 +153,7 @@ class OpenAIModelConfig(ModelConfig):
     response.
     """
 
-    timeout: float | NotGiven | None = NOT_GIVEN
+    timeout: float | NotGiven | None = OAI_NOT_GIVEN
     """The timeout to use."""
 
     stdout_mode: Literal["normal", "preview", "silent"] = "normal"
@@ -191,7 +195,7 @@ class OpenAIModelConfig(ModelConfig):
         if api_used == "cc":
             kwargs_to_pass = super().to_kwargs(
                 specification=OpenAIModelCCSpec,
-                not_given_sentinel=NOT_GIVEN,
+                not_given_sentinel=OAI_NOT_GIVEN,
             )
             if (
                 self.model_name in {"o3-mini", "o1", "o1-mini"}
@@ -200,11 +204,11 @@ class OpenAIModelConfig(ModelConfig):
                 kwargs_to_pass["max_completion_tokens"] = kwargs_to_pass[
                     "max_tokens"
                 ]
-                kwargs_to_pass["max_tokens"] = NOT_GIVEN
+                kwargs_to_pass["max_tokens"] = OAI_NOT_GIVEN
         else:
             kwargs_to_pass = super().to_kwargs(
                 specification=OpenAIModelResponseSpec,
-                not_given_sentinel=NOT_GIVEN,
+                not_given_sentinel=OAI_NOT_GIVEN,
                 argument_mapping={
                     "max_tokens": "max_output_tokens",
                 },
@@ -574,7 +578,7 @@ class OpenAIModel(BaseAIModel):
             await self.client.chat.completions.create(
                 messages=messages,
                 model=model_config.model_name,
-                tools=tools or NOT_GIVEN,
+                tools=tools or OAI_NOT_GIVEN,
                 **config_kwargs,
             )
             if not model_config.use_mock
@@ -647,7 +651,7 @@ class OpenAIModel(BaseAIModel):
                     else "computer-use-preview"
                 ),
                 input=messages,
-                tools=tools or NOT_GIVEN,
+                tools=tools or OAI_NOT_GIVEN,
                 **config_kwargs,
             )
             if not model_config.use_mock
@@ -720,7 +724,7 @@ class OpenAIModel(BaseAIModel):
                 messages=messages,
                 model=cast("ChatModel | str", model_config.model_name),
                 tools=cast("Iterable[ChatCompletionToolParam]", tools)
-                or NOT_GIVEN,
+                or OAI_NOT_GIVEN,
                 stream=True,
                 stream_options={"include_usage": True},
                 **config_kwargs,
@@ -794,7 +798,7 @@ class OpenAIModel(BaseAIModel):
             response_stream = await self.client.responses.create(
                 model=model_config.model_name,
                 input=messages,
-                tools=tools or NOT_GIVEN,
+                tools=tools or OAI_NOT_GIVEN,
                 stream=True,
                 **config_kwargs,
             )
