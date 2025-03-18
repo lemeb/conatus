@@ -130,6 +130,11 @@ class ExecutionAIInterface(BaseAIInterface):
         * The steps so far.
         * The latest step taken.
 
+        Args:
+            with_history: Whether to use the history of the conversation.
+            new_messages: The new messages to append to the prompt.
+            previous_response_id: The ID of the last response.
+
         Returns:
             The prompt for the AI interface.
         """
