@@ -396,7 +396,7 @@ class BaseAIInterface(ABC):
         if new_messages is None:
             prompt = self.make_prompt()
             if self.stores_history:
-                self.run_count = -1  # Will be incremented to 0 later
+                self.run_count = 0
                 self.history = list(prompt.messages)
         else:
             prompt = self.make_prompt(
