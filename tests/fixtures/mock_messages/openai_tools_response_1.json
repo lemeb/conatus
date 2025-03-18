@@ -1,0 +1,91 @@
+[
+    {
+       "name":"browser_start",
+       "parameters":{
+          "properties":{
+             "headless":{
+                "title":"Headless",
+                "description":"(type: bool) Whether to run the browser in headless mode. Defaults to\n`True`. -- Default: True",
+                "anyOf":[
+                   {
+                      "type":"boolean"
+                   },
+                   {
+                      "$ref":"#/$defs/headless_possible_variables"
+                   },
+                   {
+                      "type":"null"
+                   }
+                ]
+             },
+             "url":{
+                "title":"Url",
+                "description":"(type: str | None) The URL to go to.",
+                "anyOf":[
+                   {
+                      "type":"string"
+                   },
+                   {
+                      "$ref":"#/$defs/url_possible_variables"
+                   },
+                   {
+                      "type":"null"
+                   }
+                ]
+             },
+             "return":{
+                "description":"If you want this action to assign the return value to a variable, pass the name of the variable in this `return` parameter. If you pass a null value, we will create a new variable automatically.\nThis is OPTIONAL. Only use it if it makes sense.",
+                "anyOf":[
+                   {
+                      "$ref":"#/$defs/possible_return_assignment"
+                   },
+                   {
+                      "type":"null"
+                   }
+                ]
+             }
+          },
+          "required":[
+             "headless",
+             "url",
+             "return"
+          ],
+          "type":"object",
+          "$defs":{
+             "headless_possible_variables":{
+                "title":"headless_possible_variables",
+                "description":"You can pass 'headless' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'bool' among ['test_var0']",
+                "enum":[
+                   "<<var:test_var0>>"
+                ],
+                "type":"string"
+             },
+             "possible_return_assignment":{
+                "title":"possible_return_assignment",
+                "enum":[
+                   "test_var0"
+                ],
+                "type":"string"
+             },
+             "url_possible_variables":{
+                "title":"url_possible_variables",
+                "description":"You can pass 'url' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'str | None' among ['test_var0']",
+                "enum":[
+                   "<<var:test_var0>>"
+                ],
+                "type":"string"
+             }
+          },
+          "additionalProperties":false
+       },
+       "strict":true,
+       "type":"function",
+       "description":"Start a browser."
+    },
+    {
+       "display_height": 1080,
+       "display_width": 1920,
+       "environment": "browser",
+       "type": "computer_use_preview"
+    }
+ ]
