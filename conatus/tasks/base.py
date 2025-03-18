@@ -441,6 +441,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         Returns:
             The additional actions to add to the task.
         """
+        _ = self
         return []
 
     ############################################################
