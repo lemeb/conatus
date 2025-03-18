@@ -1026,7 +1026,7 @@ def test_extract_code_snippets() -> None:
 
 def test_copy_with_config() -> None:
     model = OpenAIModel()
-    model_with_same_client = model.copy_with_new_config(
+    model_with_same_client = model.with_config(
         model_config=OpenAIModelConfig(model_name="gpt-4o-mini")
     )
     assert model_with_same_client.config.model_name == "gpt-4o-mini"

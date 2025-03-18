@@ -11,6 +11,7 @@ import pytest
 from conatus.actions.decorators import action
 from conatus.agents import Agent
 from conatus.agents.default import StrictlyTypedAgent
+from conatus.models.inputs_outputs.messages import ToolResponseAIMessage
 from conatus.models.inputs_outputs.tool_calls import AIToolCall
 from conatus.runtime.instruction import (
     RuntimeJSONInstruction,
@@ -501,8 +502,11 @@ def test_runtime_code_is_correct_even_with_failed_instructions() -> None:
     }
     runtime.state.step_count += 1
     for action_name, arguments in raw_llm_instruction.items():
-        success = runtime.run_json_instruction(action_name, arguments)
+        success, response = runtime.run_json_instruction(action_name, arguments)
         assert success
+        assert response.role == "tool"
+        assert response.tool_call_id is None
+        assert response.for_computer_use is False
     runtime.state.step_count += 1
     success = runtime.run_code_instruction("assert False")
     assert not success
@@ -577,7 +581,7 @@ def test_runtime_wrong_var_or_ref_in_json_instruction() -> None:
     )
     runtime.state.step_count += 1
     runtime.state.add_instruction(instruction)
-    success = runtime.run_json_instruction("echo", {"text": "<<var:df>>"})
+    success, _ = runtime.run_json_instruction("echo", {"text": "<<var:df>>"})
     assert success
 
     str_var = (
@@ -628,8 +632,12 @@ def test_runtime_json_instruction_with_assert_false() -> None:
     )
     runtime.state.step_count += 1
     runtime.state.add_instruction(instruction)
-    success = runtime.run_json_instruction("assert_false", {})
+    success, response = runtime.run_json_instruction("assert_false", {})
     assert not success
+    assert (
+        '"stderr": "The action you provided raised the following error'
+        in response.content
+    )
 
 
 @action
@@ -820,9 +828,19 @@ def test_runtime_run_with_good_instructions() -> None:
     # We need to increment the step count because we call the
     # run_json_instruction method directly
     runtime.state.step_count += 1
-    success = runtime.run_json_instruction(
+    success, response = runtime.run_json_instruction(
         "echo",
         {"text": "<<var:str_0>>"},
+    )
+    assert response == ToolResponseAIMessage(
+        content=(
+            '{"success": true, "stdout": "", "stderr": "",'
+            ' "modified_variables": [{"name": "bool_1", "value": "True"}, '
+            '{"name": "str_1", "value": "\'10\'"}]}'
+        ),
+        tool_call_id=None,
+        role="tool",
+        for_computer_use=False,
     )
     assert success
     assert runtime.state.variables == OrderedDict(
@@ -896,13 +914,23 @@ def test_runtime_process_json_with_assigned_return_variables() -> None:
     assert action_arguments == {
         "text_or_none": None,
     }
-    success = runtime.run_json_instruction(
+    success, response = runtime.run_json_instruction(
         "echo_with_none_args",
         arguments={
             "text": None,
             "text_or_none": None,
             "return": "str_0",
         },
+    )
+    assert response == ToolResponseAIMessage(
+        content=(
+            '{"success": true, "stdout": "", "stderr": "",'
+            ' "modified_variables": [{"name": "str_0", "value": '
+            "\"'hola None'\"}]}"
+        ),
+        tool_call_id=None,
+        role="tool",
+        for_computer_use=False,
     )
     assert success
     assert runtime.state.variables == OrderedDict(
@@ -928,7 +956,7 @@ def test_runtime_process_json_with_assigned_return_variables() -> None:
 
     # Now let's do the same for an existing variable
     runtime.state.step_count += 1
-    success = runtime.run_json_instruction(
+    success, response = runtime.run_json_instruction(
         "echo_with_none_args",
         arguments={
             "text": None,
@@ -936,18 +964,34 @@ def test_runtime_process_json_with_assigned_return_variables() -> None:
             "return": "str_0",
         },
     )
+    assert response == ToolResponseAIMessage(
+        content='{"success": true, "stdout": "", '
+        '"stderr": "", "modified_variables": [{"name": "str_0",'
+        ' "value": "\'hola None\'"}]}',
+        tool_call_id=None,
+        role="tool",
+        for_computer_use=False,
+    )
     assert success
     assert runtime.state.variables.keys() == {"new_var", "str_0"}
 
     # Now let's add the instruction to the state with a return variable list
     runtime.state.step_count += 1
-    success = runtime.run_json_instruction(
+    success, response = runtime.run_json_instruction(
         "echo_with_none_args",
         arguments={
             "text": None,
             "text_or_none": None,
             "return": ["str_0"],
         },
+    )
+    assert response == ToolResponseAIMessage(
+        content='{"success": true, "stdout": "", '
+        '"stderr": "", "modified_variables": [{"name": "str_0", '
+        '"value": "\'hola None\'"}]}',
+        tool_call_id=None,
+        role="tool",
+        for_computer_use=False,
     )
     assert success
     assert runtime.state.variables.keys() == {"new_var", "str_0"}
@@ -966,7 +1010,7 @@ def test_runtime_process_json_with_assigned_return_variables() -> None:
     # that is incompatible with the action
     # This should create a new variable automatically
     runtime.state.step_count += 1
-    success = runtime.run_json_instruction(
+    success, response = runtime.run_json_instruction(
         "echo_with_none_args",
         arguments={
             "text": None,
@@ -990,7 +1034,7 @@ def test_runtime_process_json_with_assigned_return_variables() -> None:
 
     # Now let's add an instruction with a nonsensical return variable
     runtime.state.step_count += 1
-    success = runtime.run_json_instruction(
+    success, response = runtime.run_json_instruction(
         "echo_with_none_args",
         arguments={"text": None, "text_or_none": None, "return": "999999"},
     )

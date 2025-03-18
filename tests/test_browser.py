@@ -72,7 +72,7 @@ def test_browser_no_action(
     assert (
         len(runtime_with_browser.variables["browser"].value_repr_history) == 1
     )
-    success, responses = runtime_with_browser.run(
+    success, _ = runtime_with_browser.run(
         code_snippets=[],
         tool_calls=[instruction0],
     )
@@ -94,7 +94,7 @@ def test_browser_no_action(
             "return": "browser",
         },
     )
-    success, responses = runtime_with_browser.run(
+    success, _ = runtime_with_browser.run(
         code_snippets=[],
         tool_calls=[instruction1],
     )

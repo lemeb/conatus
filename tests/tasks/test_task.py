@@ -12,7 +12,7 @@ from conatus.actions.preloaded.html_actions import (
     html_find_all,
 )
 from conatus.actions.preloaded.html_helpers import HTML
-from conatus.actions.starter_packs import browsing_actions
+from conatus.actions.starter_packs import ActionStarterPack, browsing_actions
 from conatus.agents.base import DefaultAgent, MockAgent
 from conatus.models.inputs_outputs.response import MockAIResponse
 from conatus.runtime.variable import RuntimeVariable
@@ -268,7 +268,8 @@ def test_task_with_starting_variables() -> None:
 
 def test_task_with_additional_actions() -> None:
     class BrowserTask(Task[R, Ps]):
-        additional_actions = [browsing_actions]  # type: ignore[assignment] # pyright: ignore[reportAssignmentType, reportUnannotatedClassAttribute] # noqa: RUF012
+        def additional_actions(self) -> list[ActionStarterPack]:
+            return [browsing_actions]
 
     browser_task = BrowserTask(
         description="Get all the links from the page",
@@ -284,7 +285,8 @@ def test_task_with_additional_actions_but_is_callable() -> None:
         pass  # pragma: no cover
 
     class SimpleCallableTask(Task[R, Ps]):
-        additional_actions = [simple_callable]  # type: ignore[assignment] # pyright: ignore[reportAssignmentType, reportUnannotatedClassAttribute] # noqa: RUF012
+        def additional_actions(self) -> list[ActionStarterPack]:
+            return [simple_callable]
 
     simple_task = SimpleCallableTask(
         description="Don't do anything",
