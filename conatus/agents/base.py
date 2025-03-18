@@ -98,6 +98,7 @@ from collections import OrderedDict
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import (
+    TYPE_CHECKING,
     ClassVar,
     Generic,
     TypeAlias,
@@ -125,7 +126,9 @@ from conatus.agents.runs.base import (
 from conatus.agents.task import AgentTask
 from conatus.io.file import FileWriter, OutputType
 from conatus.models.config import ModelConfig
+from conatus.models.inputs_outputs.messages import ToolResponseAIMessage
 from conatus.models.inputs_outputs.response import AIResponse
+from conatus.models.inputs_outputs.tool_calls import ComputerUseAction
 from conatus.models.open_ai import OpenAIModel
 from conatus.recipes.recipe import Recipe
 from conatus.runtime.runtime import Runtime
@@ -148,6 +151,9 @@ if sys.version_info >= (3, 12):
 else:  # pragma: no cover
     from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
+if TYPE_CHECKING:
+    from conatus.models.inputs_outputs.messages import AIMessage
+    from conatus.utils.browser.simple import SimpleBrowser
 
 # TODO(lemeb): Use `type` keyword argument when Python 3.11 is deprecated.
 # CTUS-53
@@ -832,6 +838,7 @@ class DefaultAgent(BBaseAgent):
             task_definition=self.definition,
             task_config=self.config,
             model_config={"stdout_mode": "preview", "model_name": "o3-mini"},
+            run_writer=run_writer,
         )
         instructions_ai_response = planning_ai_interface.run()
         run_writer.write(
@@ -843,12 +850,14 @@ class DefaultAgent(BBaseAgent):
             self.cost += instructions_ai_response.cost
         i = 0
         max_turns = self.config.max_turns
+        previous_messages: list[AIMessage] = []
         while (not runtime.is_terminated) and (i < max_turns):
             cu_var, _ = runtime.filter_computer_use_environment_vars()
             if cu_var:
                 use_computer_use_mode = True
             else:
                 use_computer_use_mode = False
+                previous_messages = []
             execution_ai_interface = self.ai_interfaces["execution"](
                 runtime=runtime,
                 task_definition=self.definition,
@@ -859,6 +868,8 @@ class DefaultAgent(BBaseAgent):
                     "truncation": "auto",
                 },
                 computer_use_mode=use_computer_use_mode,
+                previous_messages=previous_messages,
+                run_writer=run_writer,
             )
             execution_ai_response = execution_ai_interface.run()
             run_writer.write(
@@ -868,6 +879,11 @@ class DefaultAgent(BBaseAgent):
             )
             if execution_ai_response.cost != -1:
                 self.cost += execution_ai_response.cost
+            if execution_ai_response.message_received.all_text:
+                logger.info(
+                    "Message received: %s",
+                    execution_ai_response.message_received.all_text,
+                )
             if execution_ai_response.code_snippets:
                 logger.info(
                     "Code snippets: %s",
@@ -881,10 +897,24 @@ class DefaultAgent(BBaseAgent):
                         for tool_call in execution_ai_response.tool_calls
                     ),
                 )
-            _ = runtime.run(
+            _, _ = runtime.run(
                 execution_ai_response.code_snippets,
                 execution_ai_response.tool_calls,
             )
+            # Convo history handling
+            if use_computer_use_mode and cu_var:
+                browser = cast("SimpleBrowser", cu_var.value)
+                previous_messages.append(execution_ai_response.message_received)
+                previous_messages.extend(
+                    ToolResponseAIMessage(
+                        content=browser.llm_image_repr()[1],
+                        tool_call_id=tool_call.call_id,
+                        for_computer_use=True,
+                    )
+                    for tool_call in execution_ai_response.tool_calls
+                    if isinstance(tool_call, ComputerUseAction)
+                )
+
             i += 1
         results = self.filter_output_variables(runtime.state)
         complete_run_data = CompleteRunData(
@@ -933,7 +963,7 @@ class MockAgent(BBaseAgent):
             msg = "Mock responses are not set"
             raise ValueError(msg)
         for mock_response in self.mock_responses:
-            _ = runtime.run(
+            _, _ = runtime.run(
                 mock_response.code_snippets, mock_response.tool_calls
             )
         results = self.filter_output_variables(runtime.state)
