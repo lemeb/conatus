@@ -36,8 +36,8 @@ from conatus._types import ParamType, TypeOfType
 from conatus.actions.action import Action, ActionBlueprint
 from conatus.agents.base import BaseGenericAgent
 from conatus.agents.runs import AgentRun
+from conatus.models.base import BaseAIModel
 from conatus.models.inputs_outputs.prompt import AIPrompt
-from conatus.models.open_ai import OpenAIModel
 from conatus.runtime.state import RuntimeState
 from conatus.runtime.variable import RuntimeVariable
 
@@ -77,7 +77,7 @@ class Agent(BaseGenericAgent[AgentRun]):
         | TypeOfType
         | None = None,
         max_var_repr_len: int | None = None,
-        model: str | OpenAIModel | None = None,
+        model: str | BaseAIModel | None = None,
         starting_variables: list[ParamType]
         | dict[str, ParamType]
         | None = None,
@@ -338,7 +338,7 @@ class StrictlyTypedAgent(Agent):
         | TypeOfType
         | None = None,
         max_var_repr_len: int | None = None,
-        model: str | OpenAIModel | None = None,
+        model: str | BaseAIModel | None = None,
         starting_variables: list[ParamType]
         | dict[str, ParamType]
         | None = None,

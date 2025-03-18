@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from conatus.models.open_ai import OpenAIModel
+from conatus.models.base import BaseAIModel
 
 DEFAULT_MAX_VAR_REPR_LEN = 300
 """The default maximum length of the string representation of a variable."""
@@ -15,7 +15,7 @@ class RunConfig:
     max_var_repr_len: int | None = DEFAULT_MAX_VAR_REPR_LEN
     """The maximum length of the string representation of a variable."""
 
-    maybe_default_model: OpenAIModel | None = None
+    maybe_default_model: BaseAIModel | None = None
     """The default model to use for the agent run, if any.
 
     This attribute should be `None` most of the time. We only fill it when the

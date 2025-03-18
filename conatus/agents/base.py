@@ -125,11 +125,11 @@ from conatus.agents.runs.base import (
 )
 from conatus.agents.task import AgentTask
 from conatus.io.file import FileWriter, OutputType
+from conatus.models.base import BaseAIModel
 from conatus.models.config import ModelConfig
 from conatus.models.inputs_outputs.messages import ToolResponseAIMessage
 from conatus.models.inputs_outputs.response import AIResponse
 from conatus.models.inputs_outputs.tool_calls import ComputerUseAction
-from conatus.models.open_ai import OpenAIModel
 from conatus.recipes.recipe import Recipe
 from conatus.runtime.runtime import Runtime
 from conatus.runtime.state import RuntimeState, RuntimeStateStep
@@ -259,7 +259,7 @@ class BaseAgent(ABC):
         | TypeOfType
         | None = None,
         max_var_repr_len: int | None = None,
-        model: str | OpenAIModel | None = None,
+        model: str | BaseAIModel | None = None,
         starting_variables: list[ParamType]
         | dict[str, ParamType]
         | None = None,
