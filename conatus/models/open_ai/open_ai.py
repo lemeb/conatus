@@ -18,16 +18,12 @@ from openai.types.responses.response_completed_event import (
 )
 from openai.types.responses.response_input_param import ResponseInputParam
 from openai.types.responses.tool_param import ToolParam
+from pydantic_core import PydanticSerializationError
 
-from conatus._types import ParamType, SimpleDict
+from conatus._types import ParamType
+from conatus.models._utils import recursive_dict
 from conatus.models.base import BaseAIModel
-from conatus.models.config import ModelConfig
-from conatus.models.inputs_outputs.content_parts import (
-    IncompleteAssistantAIMessageContentTextPart,
-)
-from conatus.models.inputs_outputs.messages import (
-    IncompleteAssistantAIMessage,
-)
+from conatus.models.config import ModelConfig, ModelConfigTD
 from conatus.models.inputs_outputs.prompt import AIPrompt
 from conatus.models.inputs_outputs.response import (
     AIResponse,
@@ -123,10 +119,19 @@ class OpenAIModelResponseSpec(TypedDict, total=False):
     ][conatus.models.open_ai.OpenAIModelConfig], which can be meant for
     general configuration purposes (such as the API key), are not included
     here.
+
+    Attributes:
+        previous_response_id: The ID of the previous response. The Responses
+            API allows you to use the ID of a previous response to generate a
+            new response. This is useful for things like follow-ups and
+            continuations.
+        max_output_tokens: The maximum number of tokens to use.
+        truncation: The truncation setting to use.
     """
 
     max_output_tokens: int | NotGiven
     truncation: Literal["auto", "disabled"] | NotGiven
+    previous_response_id: str | NotGiven
 
 
 @dataclass
@@ -245,7 +250,7 @@ class OpenAIModel(BaseAIModel):
         self,
         model_config: OpenAIModelConfig
         | ModelConfig
-        | SimpleDict
+        | ModelConfigTD
         | None = None,
         client: AsyncOpenAI | None = None,
         *,
@@ -312,12 +317,12 @@ class OpenAIModel(BaseAIModel):
         return OpenAIModelConfig()
 
     @override
-    def call(
+    def call(  # type: ignore[override]
         self,
         prompt: AIPrompt,
         model_config: OpenAIModelConfig
         | ModelConfig
-        | SimpleDict
+        | ModelConfigTD
         | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
@@ -372,7 +377,7 @@ class OpenAIModel(BaseAIModel):
         prompt: AIPrompt,
         model_config: OpenAIModelConfig
         | ModelConfig
-        | SimpleDict
+        | ModelConfigTD
         | None = None,
         *,
         prompt_log_callback: Callable[[str], None] | None = None,
@@ -427,7 +432,7 @@ class OpenAIModel(BaseAIModel):
         prompt: AIPrompt,
         model_config: OpenAIModelConfig
         | ModelConfig
-        | SimpleDict
+        | ModelConfigTD
         | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
@@ -476,7 +481,7 @@ class OpenAIModel(BaseAIModel):
         prompt: AIPrompt,
         model_config: OpenAIModelConfig
         | ModelConfig
-        | SimpleDict
+        | ModelConfigTD
         | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
@@ -530,7 +535,7 @@ class OpenAIModel(BaseAIModel):
         prompt: AIPrompt,
         model_config: OpenAIModelConfig
         | ModelConfig
-        | SimpleDict
+        | ModelConfigTD
         | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
@@ -597,7 +602,7 @@ class OpenAIModel(BaseAIModel):
         prompt: AIPrompt,
         model_config: OpenAIModelConfig
         | ModelConfig
-        | SimpleDict
+        | ModelConfigTD
         | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
@@ -626,9 +631,10 @@ class OpenAIModel(BaseAIModel):
             prompt,
             model_config,
             uses_chat_completion_api=False,
+            computer_use_mode=prompt.computer_use_config is not None,
+            only_pass_new_messages=prompt.previous_response_id is not None,
+            previous_response_id=prompt.previous_response_id,
         )
-        if prompt.computer_use_config is not None:
-            model_config.computer_use_mode = True
         printing_mixin = printing_mixin_cls(config=model_config)
         printing_mixin.print_before_sending()
         config_kwargs = model_config.get_kwargs("response")
@@ -645,11 +651,7 @@ class OpenAIModel(BaseAIModel):
             )
         raw_response = (
             await self.client.responses.create(
-                model=(
-                    model_config.model_name
-                    if not model_config.computer_use_mode
-                    else "computer-use-preview"
-                ),
+                model=model_config.model_name,
                 input=messages,
                 tools=tools or OAI_NOT_GIVEN,
                 **config_kwargs,
@@ -673,7 +675,7 @@ class OpenAIModel(BaseAIModel):
         prompt: AIPrompt,
         model_config: OpenAIModelConfig
         | ModelConfig
-        | SimpleDict
+        | ModelConfigTD
         | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
@@ -732,7 +734,11 @@ class OpenAIModel(BaseAIModel):
         ai_response = IncompleteAIResponse(prompt=prompt)
         async for chunk in response_stream:
             if response_log_callback_stream is not None:
-                response_log_callback_stream(chunk.model_dump_json())
+                try:
+                    response_as_json = chunk.model_dump_json()
+                    response_log_callback_stream(response_as_json)
+                except PydanticSerializationError:
+                    response_as_json = str(recursive_dict(chunk))
             ai_response += OAICCConverters.openai_chunk_to_ai_response(
                 chunk, prompt, model_config.model_name
             )
@@ -746,7 +752,7 @@ class OpenAIModel(BaseAIModel):
         prompt: AIPrompt,
         model_config: OpenAIModelConfig
         | ModelConfig
-        | SimpleDict
+        | ModelConfigTD
         | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
@@ -773,11 +779,13 @@ class OpenAIModel(BaseAIModel):
             The response from the OpenAI model.
         """
         model_config, messages, tools = self.prepare_call_args(
-            prompt, model_config, uses_chat_completion_api=False
+            prompt,
+            model_config,
+            uses_chat_completion_api=False,
+            computer_use_mode=prompt.computer_use_config is not None,
+            only_pass_new_messages=prompt.previous_response_id is not None,
+            previous_response_id=prompt.previous_response_id,
         )
-        if prompt.computer_use_config is not None:
-            model_config.computer_use_mode = True
-            model_config.model_name = "computer-use-preview"
         printing_mixin = printing_mixin_cls(config=model_config)
         printing_mixin.print_before_sending()
         config_kwargs = model_config.get_kwargs("response")
@@ -803,11 +811,12 @@ class OpenAIModel(BaseAIModel):
                 **config_kwargs,
             )
         ai_response = IncompleteAIResponse(prompt=prompt)
-        i = 0
         async for chunk in response_stream:
-            i += 1
             if response_log_callback_stream is not None:
-                response_log_callback_stream(chunk.model_dump_json())
+                try:
+                    response_log_callback_stream(chunk.model_dump_json())
+                except PydanticSerializationError:
+                    response_log_callback_stream(str(recursive_dict(chunk)))
             if isinstance(chunk, ResponseCompletedEvent):
                 ai_response = OAIRConverters.openai_response_to_ai_response(
                     chunk.response,
@@ -827,45 +836,42 @@ class OpenAIModel(BaseAIModel):
                 )
                 if maybe_incomplete_ai_response is not None:
                     ai_response += maybe_incomplete_ai_response
-                else:
-                    printing_mixin.write_preview_response(
-                        IncompleteAIResponse(
-                            prompt=prompt,
-                            message_received=IncompleteAssistantAIMessage(
-                                content=[
-                                    IncompleteAssistantAIMessageContentTextPart(
-                                        text=str(i)
-                                    )
-                                ],
-                                role="assistant",
-                            ),
-                        )
-                    )
             printing_mixin.write_preview_response(ai_response)
 
         printing_mixin.clean_after_receiving()
+        await self.client.close()
+        self.client = self.default_client(self.model_config, self.get_api_key())
         return ai_response.complete()
 
     @overload  # type: ignore[override]
     def prepare_call_args(
         self,
         prompt: AIPrompt,
-        user_provided_config: ModelConfig | SimpleDict | None = None,
+        user_provided_config: ModelConfig | ModelConfigTD | None = None,
         *,
         uses_chat_completion_api: Literal[False],
+        computer_use_mode: bool = False,
+        only_pass_new_messages: bool = False,
+        previous_response_id: str | None = None,
     ) -> tuple[
         OpenAIModelConfig,
         ResponseInputParam,
         Iterable[ToolParam] | None,
     ]: ...
 
+    # Chat completion API does not support:
+    # * Computer use mode
+    # * Stateful capabilities
     @overload
     def prepare_call_args(
         self,
         prompt: AIPrompt,
-        user_provided_config: ModelConfig | SimpleDict | None = None,
+        user_provided_config: ModelConfig | ModelConfigTD | None = None,
         *,
         uses_chat_completion_api: Literal[True],
+        computer_use_mode: Literal[False] = False,
+        only_pass_new_messages: Literal[False] = False,
+        previous_response_id: Literal[None] = None,
     ) -> tuple[
         OpenAIModelConfig,
         Iterable[ChatCompletionMessageParam],
@@ -876,9 +882,12 @@ class OpenAIModel(BaseAIModel):
     def prepare_call_args(
         self,
         prompt: AIPrompt,
-        user_provided_config: ModelConfig | SimpleDict | None = None,
+        user_provided_config: ModelConfig | ModelConfigTD | None = None,
         *,
         uses_chat_completion_api: bool = False,
+        computer_use_mode: bool = False,
+        only_pass_new_messages: bool = False,
+        previous_response_id: str | None = None,
     ) -> (
         tuple[
             OpenAIModelConfig,
@@ -892,14 +901,57 @@ class OpenAIModel(BaseAIModel):
         ]
     ):
         if uses_chat_completion_api:
-            return cast(
-                "tuple[OpenAIModelConfig, Iterable[ChatCompletionMessageParam], Iterable[ChatCompletionToolParam] | None]",  # noqa: E501
-                super().prepare_call_args(prompt, user_provided_config),
-            )
-        return cast(
+            msg: str
+            if computer_use_mode:
+                msg = (
+                    "OpenAI's chat completions API does not support computer "
+                    "use mode. Please use OpenAI's Responses API instead."
+                )
+            elif only_pass_new_messages:
+                msg = (
+                    "OpenAI's chat completions API does not support only "
+                    "passing new messages. Please use OpenAI's Responses API "
+                    "instead."
+                )
+            elif previous_response_id is not None:
+                msg = (
+                    "OpenAI's chat completions API does not support stateful "
+                    "capabilities. Please use OpenAI's Responses API instead."
+                )
+            else:
+                return cast(
+                    "tuple[OpenAIModelConfig, Iterable[ChatCompletionMessageParam], Iterable[ChatCompletionToolParam] | None]",  # noqa: E501
+                    super().prepare_call_args(
+                        prompt,
+                        user_provided_config,
+                        computer_use_mode=computer_use_mode,
+                        only_pass_new_messages=only_pass_new_messages,
+                        previous_response_id=previous_response_id,
+                    ),
+                )
+            logger.error(msg)
+            raise ValueError(msg)
+
+        response_model_config, response_messages, response_tools = cast(
             "tuple[OpenAIModelConfig, ResponseInputParam, Iterable[ToolParam] | None]",  # noqa: E501
-            super().prepare_call_args(prompt, user_provided_config),
+            super().prepare_call_args(
+                prompt,
+                user_provided_config,
+                computer_use_mode=computer_use_mode,
+                only_pass_new_messages=only_pass_new_messages,
+                previous_response_id=previous_response_id,
+            ),
         )
+        if computer_use_mode and response_model_config.model_name not in {
+            "computer-use-preview"
+        }:
+            logger.warning(
+                "The model name %s is not supported for computer use mode. "
+                "Using computer-use-preview instead.",
+                response_model_config.model_name,
+            )
+            response_model_config.model_name = "computer-use-preview"
+        return response_model_config, response_messages, response_tools
 
     @override
     def convert_messages_to_ai_model_format(
