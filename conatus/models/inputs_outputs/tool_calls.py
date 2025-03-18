@@ -237,6 +237,7 @@ class IncompleteAIToolCall(Incomplete[AIToolCall]):
             name=self.name or "",
             returned_arguments=self.returned_arguments or "",
             type=self.type,
+            requires_local_execution=self.requires_local_execution,
         )
 
 
