@@ -473,6 +473,11 @@ class SimpleBrowser:
         """The latest screenshot."""
         return self.step.artifacts.screenshot
 
+    @property
+    def last_screenshot_b64(self) -> str:
+        """The latest screenshot, encoded in base64."""
+        return self.step.artifacts.screenshot_b64
+
     def llm_image_repr(self) -> tuple[str, str]:
         """The representation of the current page for the LLM.
 
