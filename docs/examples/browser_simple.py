@@ -6,7 +6,7 @@ from conatus.utils.browser import Browser
 
 browser = Browser(
     headless=False,
-    config={"context": {"initial_viewport": (550, 700)}},  # type: ignore[dict-item]
+    config={"context": {"initial_viewport": (550, 700)}},
 )
 _ = browser.goto("https://news.ycombinator.com")
 time.sleep(5)
