@@ -597,7 +597,7 @@ def build_parameter_schema(
 
     return (
         cast("type", cast("object", Union[tuple(annotation_lst)])),
-        cast("FieldInfo", Field(default_value, description=desc)),  # pyright: ignore[reportAny]
+        cast("FieldInfo", Field(default_value, description=desc)),
     )
 
 
@@ -644,7 +644,7 @@ def build_return_schema(
                 "variable automatically.\n"
             )
         else:
-            var_ref_type = Tuple[(str | None,) * n_of_returns]
+            var_ref_type = Tuple[(str | None,) * n_of_returns]  # type: ignore[misc, assignment]
             description_return = (
                 "For each of the values, you can optionally assign it to a "
                 "variable by passing its name in the list of arguments. "
@@ -657,7 +657,7 @@ def build_return_schema(
         return {
             "return": (
                 cast("type", Optional[var_ref_type]),
-                cast("FieldInfo", Field(..., description=description_return)),  # pyright: ignore[reportAny]
+                cast("FieldInfo", Field(..., description=description_return)),
             )
         }
     return {}
@@ -738,7 +738,7 @@ def generate_pydantic_models(
             cast("type", enhanced_annotation),
             cast(
                 "FieldInfo",
-                Field(param.default_value, description=desc),  # pyright: ignore[reportAny]
+                Field(param.default_value, description=desc),
             ),
         )
 

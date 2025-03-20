@@ -128,7 +128,7 @@ class ArgForPrint(ArbitraryBaseModel):
     default_value: ParamType | None = None
     is_required: bool | None = None
     is_json_serializable: bool | None = None
-    json_serializable_subtype: TypeOfType = Field(default_factory=lambda: ...)  # pyright: ignore[reportAny]
+    json_serializable_subtype: TypeOfType = Field(default_factory=lambda: ...)
 
     # Flags
     from_signature: bool = False
