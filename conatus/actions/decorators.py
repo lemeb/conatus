@@ -71,6 +71,7 @@ def action(
     suppress_strict_mode_warning: bool = False,
     passive: bool = False,
     hide_if_computer_use_mode: bool = False,
+    force_update_on: str | list[str] | None = None,
 ) -> TypedAction[P, R]: ...
 
 
@@ -83,6 +84,7 @@ def action(
     suppress_strict_mode_warning: bool = False,
     passive: bool = False,
     hide_if_computer_use_mode: bool = False,
+    force_update_on: str | list[str] | None = None,
 ) -> Callable[[Callable[P, R]], TypedAction[P, R]]: ...
 
 
@@ -95,6 +97,7 @@ def action(
     suppress_strict_mode_warning: bool = False,
     passive: bool = False,
     hide_if_computer_use_mode: bool = False,
+    force_update_on: str | list[str] | None = None,
 ) -> Callable[[Callable[P, R]], Callable[P, R]]: ...
 
 
@@ -108,6 +111,7 @@ def action(  # noqa: C901
     suppress_strict_mode_warning: bool = False,
     passive: bool = False,
     hide_if_computer_use_mode: bool = False,
+    force_update_on: str | list[str] | None = None,
 ) -> (
     TypedAction[P, R]
     | Callable[[Callable[P, R]], TypedAction[P, R]]
@@ -253,6 +257,11 @@ def action(  # noqa: C901
             the AI if it uses computer use mode. For more information, see
             [`Action.hide_if_computer_use_mode`
             ][conatus.actions.action.Action.hide_if_computer_use_mode].
+        force_update_on: Name(s) of the input variable(s) that will be
+            checked for changes. For instance, if you have an action that
+            modifies a browser, but the browser is not expliclitly returned
+            by the action, the [`Runtime`][conatus.runtime.runtime.Runtime]
+            will account for the fact that the browser has been modified.
 
     Returns:
         If `func` is not provided, a function that takes a function and
@@ -290,6 +299,13 @@ def action(  # noqa: C901
             is_action_function=False,
             override_type_hint_for_llm=override_type_hint_for_llm,
             desc=desc,
+        )
+        instance.force_update_on = (
+            [force_update_on]
+            if isinstance(force_update_on, str)
+            else force_update_on
+            if force_update_on is not None
+            else []
         )
 
         instance._privileged = _privileged

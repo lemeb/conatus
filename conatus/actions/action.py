@@ -416,6 +416,15 @@ class ActionBlueprint(type):
         namespace["hide_if_computer_use_mode"] = namespace.get(
             "hide_if_computer_use_mode", False
         )
+        force_update_on = namespace.get("force_update_on")
+        namespace["force_update_on"] = (
+            [force_update_on]
+            if isinstance(force_update_on, str)
+            else force_update_on
+            if force_update_on is not None
+            else []
+        )
+
         if namespace.get("strict_mode") is None:
             try:
                 _ = generate_openai_json_schema(
@@ -774,6 +783,9 @@ class Action(
     runtime_state: RuntimeState | None
     """Pointer to the runtime state, if available."""
 
+    force_update_on: list[str]
+    """Names of the input variables that will be checked for changes."""
+
     @property
     def function_info(self) -> FunctionInfo:
         """The function info of the action."""
@@ -909,6 +921,57 @@ class Action(
         ]
         return validate_params(params, args, kwargs)
 
+    def _pydantic_check_before_execution(
+        self, *args: ParamType, **kwargs: ParamType
+    ) -> dict[str, ParamType | list[ParamType] | dict[str, ParamType]]:
+        """Check the parameters of the action function before execution.
+
+        This method is used to check the parameters of the action function
+        before execution.
+
+        Args:
+            *args: Positional arguments passed to the action function.
+            **kwargs: Keyword arguments passed to the action function.
+        """
+        logger.debug("Checking params of action %s", self._name)
+        input_args_for_pydantic = self._check_params(
+            *args,
+            **kwargs,
+        )
+        logger.debug("Input args for Pydantic: %s", input_args_for_pydantic)
+        try:
+            _ = self._pydantic_models.input_model(  # pyright: ignore[reportAny]
+                **input_args_for_pydantic
+            )
+        except ValidationError as e:
+            msg = "Pydantic rejected the input arguments."
+            msg += " The arguments are correctly passed, but the values"
+            msg += " are not compatible with the expected types."
+            msg += f"\n- Input arguments: {input_args_for_pydantic}"
+            msg += f"\n- Errors: {e.errors()}"
+            raise ActionParamValidationError(msg) from e
+        logger.debug("Pydantic accepted the input arguments, executing...")
+        return input_args_for_pydantic
+
+    def _maybe_force_variable_update(
+        self,
+        **parsed_kwargs: ParamType | list[ParamType] | dict[str, ParamType],
+    ) -> None:
+        """Maybe force a variable update.
+
+        Args:
+            parsed_kwargs: The keyword arguments passed to the action
+                function, meaning that positional arguments should be
+                mapped to their name.
+        """
+        for var_name in self.force_update_on:
+            logger.debug("Force updating variable '%s'", var_name)
+            if var_name in parsed_kwargs:
+                self.force_variable_update(parsed_kwargs[var_name])
+                logger.debug("Variable '%s' updated", var_name)
+            else:
+                logger.debug("Variable '%s' not found in kwargs", var_name)
+
     def _execute(
         self,
         *args: ParamType,
@@ -929,25 +992,10 @@ class Action(
         Raises:
             ActionParamValidationError: If the parameters are not valid.
         """
-        logger.debug("Checking params of action %s", self._name)
-        input_args_for_pydantic = self._check_params(
-            *args,
-            **kwargs,
-        )
-        logger.debug("Input args for Pydantic: %s", input_args_for_pydantic)
-        try:
-            _ = self._pydantic_models.input_model(  # pyright: ignore[reportAny]
-                **input_args_for_pydantic
-            )
-        except ValidationError as e:
-            msg = "Pydantic rejected the input arguments."
-            msg += " The arguments are correctly passed, but the values"
-            msg += " are not compatible with the expected types."
-            msg += f"\n- Input arguments: {input_args_for_pydantic}"
-            msg += f"\n- Errors: {e.errors()}"
-            raise ActionParamValidationError(msg) from e
-        logger.debug("Pydantic accepted the input arguments, executing...")
-        return self._action_function(*args, **kwargs)
+        parsed_kwargs = self._pydantic_check_before_execution(*args, **kwargs)
+        result = self._action_function(*args, **kwargs)
+        self._maybe_force_variable_update(**parsed_kwargs)
+        return result
 
     @overload
     def __new__(
@@ -1382,11 +1430,17 @@ class Action(
         variable_id = id(variable)
         for var in self.runtime_state.variables.values():
             if id(var.value) == variable_id:
+                logger.debug(
+                    "Updating variable %s with value %s",
+                    var.name,
+                    variable,
+                )
                 _ = var.update(
                     value=variable,
                     step=self.runtime_state.step_count,
                     skip_if_equal=False,
                 )
+                self.runtime_state.pending_variable_updates.append(var.name)
 
 
 # NOTE: Despite our best efforts, mypy will *not* recognize the outputs
@@ -1444,20 +1498,10 @@ class TypedAction(Action, Generic[Ps, R]):
         Raises:
             ActionParamValidationError: If the parameters are not valid.
         """
-        logger.debug("Checking params of action %s", self._name)
-        input_args_for_pydantic = self._check_params(*args, **kwargs)
-        logger.debug("Input args for Pydantic: %s", input_args_for_pydantic)
-        try:
-            _ = self._pydantic_models.input_model(**input_args_for_pydantic)  # pyright: ignore[reportAny]
-        except ValidationError as e:
-            msg = "Pydantic rejected the input arguments."
-            msg += " The arguments are correctly passed, but the values"
-            msg += " are not compatible with the expected types."
-            msg += f"\n- Input arguments: {input_args_for_pydantic}"
-            msg += f"\n- Errors: {e.errors()}"
-            raise ActionParamValidationError(msg) from e
-        logger.debug("Pydantic accepted the input arguments, executing...")
-        return self._action_function(*args, **kwargs)
+        parsed_kwargs = self._pydantic_check_before_execution(*args, **kwargs)
+        result = self._action_function(*args, **kwargs)
+        self._maybe_force_variable_update(**parsed_kwargs)
+        return result
 
     @overload
     def __new__(
