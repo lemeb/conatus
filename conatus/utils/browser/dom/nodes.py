@@ -249,7 +249,9 @@ class DOMNode(BaseModel):
         """Check if the node (or one of its children) is on screen.
 
         Args:
-            screen_bounds: Bounds of the screen.
+            screen_bounds: Bounds of the screen as (x1, y1, x2, y2) where
+                x1,y1 is the top-right corner and x2,y2 is the bottom-right
+                corner.
 
         Returns:
             bool: Whether the node is on screen.
@@ -263,14 +265,13 @@ class DOMNode(BaseModel):
             return False
 
         x, y, w, h = self.bounds
-        win_upper_bound, win_left_bound, win_width, win_height = screen_bounds
-        win_right_bound = win_left_bound + win_width
-        win_lower_bound = win_upper_bound + win_height
+        screen_x1, screen_y1, screen_x2, screen_y2 = screen_bounds
+
         return (
-            x < win_right_bound
-            and x + w > win_left_bound
-            and y < win_lower_bound
-            and y + h > win_upper_bound
+            x < screen_x2  # node's left edge is left of screen's right edge
+            and (x + w) > screen_x1  # node's right is right of screen's left
+            and y < screen_y2  # node's top is above screen's bottom
+            and (y + h) > screen_y1  # node's bottom is below screen's top
         )
 
     @property
