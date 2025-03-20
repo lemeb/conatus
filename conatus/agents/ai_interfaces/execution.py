@@ -148,7 +148,11 @@ class ExecutionAIInterface(BaseAIInterface):
             else ""
         )
         user_prompt_part0 = f"{task_definition}\n\n{instructions_str}\n\n"
-        computer_use_config = self.runtime.make_computer_use_config()
+        computer_use_config = (
+            self.runtime.make_computer_use_config()
+            if self.computer_use_mode
+            else None
+        )
         exclude_variables = (
             computer_use_config["variables_to_hide"]
             if computer_use_config is not None
