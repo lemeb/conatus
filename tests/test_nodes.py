@@ -22,7 +22,7 @@ from conatus.utils.browser.dom.nodes import DOMNode
 from conatus.utils.browser.dom.processed import ProcessedDOM
 from conatus.utils.browser.post_processing.draw import (
     NodeInputClick,
-    _get_input_click_nodes,  # pyright: ignore[reportPrivateUsage]
+    get_input_click_nodes,
     html_description_for_llm,
 )
 
@@ -214,15 +214,15 @@ def inputtypes_com_elements_count(
 def inputtypes_com_input_click_nodes(
     inputtypes_com_input_elements: dict[int, DOMNode],
     inputtypes_com_clickable_elements: dict[int, DOMNode],
-) -> NodeInputClick:
-    return _get_input_click_nodes(
+) -> dict[int, NodeInputClick]:
+    return get_input_click_nodes(
         inputtypes_com_input_elements, inputtypes_com_clickable_elements
     )
 
 
 @pytest.fixture
 def inputtypes_com_html_description_for_llm(
-    inputtypes_com_input_click_nodes: NodeInputClick,
+    inputtypes_com_input_click_nodes: dict[int, NodeInputClick],
 ) -> str:
     return html_description_for_llm(inputtypes_com_input_click_nodes)
 
