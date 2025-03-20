@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import ast
 import json
-import re
 import sys
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
@@ -135,6 +134,10 @@ class AIToolCall:
 
         Returns:
             The arguments as a dictionary or a string.
+
+        Raises:
+            json.JSONDecodeError: If the arguments are not a valid JSON, either
+                before or after we convert single quotes to double quotes.
         """
         try:
             return cast("dict[str, JSONType]", json.loads(returned_arguments))
@@ -156,7 +159,7 @@ class AIToolCall:
                 try:
                     return cast(
                         "dict[str, JSONType]",
-                        json.loads(re.sub(r"'", '"', returned_arguments)),
+                        json.loads(s=returned_arguments.replace(r"'", '"')),
                     )
                 except json.JSONDecodeError:
                     logger.error(
