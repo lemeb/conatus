@@ -219,6 +219,14 @@ class BaseAIInterface(ABC):
         if getattr(self, "model_cls", None):
             return self.model_cls(config=model_config)
 
+        attempt_model_name: str | None = None
+        if isinstance(model_config, ModelConfig):
+            attempt_model_name = getattr(model_config, "model_name", None)
+        elif isinstance(model_config, dict):
+            attempt_model_name = model_config.get("model_name")
+        if attempt_model_name:
+            return get_model_from_name(attempt_model_name, model_config)
+
         # If no model class is provided, we use the default model class.
         from conatus.models.open_ai import OpenAIModel
 
