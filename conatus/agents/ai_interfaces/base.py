@@ -4,7 +4,7 @@ import json
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal, cast, overload
+from typing import TYPE_CHECKING, Literal, LiteralString, cast, overload
 
 from conatus._types import ParamType
 from conatus.actions.utils.schema_extraction import (
@@ -751,14 +751,143 @@ class BaseAIInterface(ABC):
         Returns:
             The representation of all variables in XML format.
         """
-        top_tag = "<variables>\n"
-        bottom_tag = "\n</variables>"
-        variables = self.runtime.variables.values()
-        filtered_variables = (
-            (v for v in variables if v not in exclude_variables)
-            if exclude_variables is not None
-            else variables
+        return self._generate_variables_xml(
+            include_images=include_images,
+            exclude_variables=exclude_variables,
+            mode="all",
         )
+
+    @overload
+    def get_modified_variables_xml(
+        self,
+        *,
+        modified_variables: list[RuntimeVariable],
+        include_images: Literal[False] = False,
+    ) -> str: ...
+
+    @overload
+    def get_modified_variables_xml(
+        self,
+        *,
+        modified_variables: list[RuntimeVariable],
+        include_images: Literal[True],
+    ) -> list[UserAIMessageContentPart]: ...
+
+    def get_modified_variables_xml(
+        self,
+        *,
+        modified_variables: list[RuntimeVariable],
+        include_images: bool = False,
+    ) -> str | list[UserAIMessageContentPart]:
+        """Get the modified variables in XML format.
+
+        You should retrieve something of the like:
+
+        ```plaintext
+        <modified_variables>
+        * 'user_name' of type '<class 'str'>'
+        repr: 'John Doe'
+        [... More modified variables ...]
+        </modified_variables>
+        ```
+
+        Args:
+            modified_variables: The variables to include in the representation.
+            include_images: Whether to include images in the representation.
+                This means that the representation will be a list of
+                [`UserAIMessageContentPart`][conatus.models.inputs_outputs.content_parts.UserAIMessageContentPart]
+                objects, each containing a text part and an image part.
+
+        Returns:
+            The modified variables in XML format.
+        """
+        return self._generate_variables_xml(
+            include_images=include_images,
+            modified_variables=modified_variables,
+            mode="modified",
+        )
+
+    @overload
+    def _generate_variables_xml(
+        self,
+        *,
+        include_images: bool = False,
+        modified_variables: None = None,
+        exclude_variables: list[RuntimeVariable] | None = None,
+        mode: Literal["all"],
+    ) -> str | list[UserAIMessageContentPart]: ...
+
+    @overload
+    def _generate_variables_xml(
+        self,
+        *,
+        include_images: bool = False,
+        modified_variables: list[RuntimeVariable],
+        exclude_variables: None = None,
+        mode: Literal["modified"],
+    ) -> str | list[UserAIMessageContentPart]: ...
+
+    def _generate_variables_xml(
+        self,
+        *,
+        mode: Literal["all", "modified"],
+        include_images: bool = False,
+        modified_variables: list[RuntimeVariable] | None = None,
+        exclude_variables: list[RuntimeVariable] | None = None,
+    ) -> str | list[UserAIMessageContentPart]:
+        """Generate the variables in XML format.
+
+        Args:
+            include_images: Whether to include images in the representation.
+                This means that the representation will be a list of
+                [`UserAIMessageContentPart`][conatus.models.inputs_outputs.content_parts.UserAIMessageContentPart]
+                objects, each containing a text part and an image part.
+            modified_variables: The variables to include in the representation.
+                Note that this will only work if `mode` is `"modified"`.
+            exclude_variables: The variables to exclude from the representation.
+                Note that this will only work if `mode` is `"all"`.
+            mode: The mode to use to generate the representation.
+
+        Returns:
+            The representation of all variables in XML format.
+
+        Raises:
+            ValueError: If the mode is `"all"` and `modified_variables` is not
+                `None`.
+            ValueError: If the mode is `"modified"` and `exclude_variables` is
+                not `None`.
+            ValueError: If the mode is `"modified"` and `modified_variables` is
+                `None`.
+        """
+        if mode == "all" and modified_variables is not None:
+            msg = "`modified_variables` must be `None` if `mode` is `'all'`"
+            raise ValueError(msg)
+        if mode == "modified" and exclude_variables is not None:
+            msg = "`exclude_variables` must be `None` if `mode` is `'modified'`"
+            raise ValueError(msg)
+        if mode == "modified" and modified_variables is None:
+            msg = "`modified_variables` must be a list if `'modified'`"
+            raise ValueError(msg)
+
+        variables = self.runtime.variables.values()
+
+        if mode == "modified":
+            filtered_variables = (
+                (v for v in variables if v in modified_variables)
+                if modified_variables is not None
+                else variables
+            )
+        else:
+            filtered_variables = (
+                (v for v in variables if v not in exclude_variables)
+                if exclude_variables is not None
+                else variables
+            )
+
+        tag_name = "variables" if mode == "all" else "modified_variables"
+        top_tag = f"<{tag_name}>\n"
+        bottom_tag: LiteralString = f"\n</{tag_name}>"
+
         if not include_images:
             return (
                 top_tag
