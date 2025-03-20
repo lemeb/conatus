@@ -42,7 +42,15 @@ else:  # pragma: no cover
     from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 BoundsType = tuple[int | float, int | float, int | float, int | float]
-""" Bounds of a node, represented as a tuple of 4 integers or floats. """
+"""Bounds of a node, represented as a tuple of 4 integers or floats.
+
+Note that the bounds might mean different things depending on the context!
+Sometimes, the format is: `(x, y, width, height)` where `(x, y)` is the
+top-left corner and `(width, height)` is the width and height of the node.
+
+Other times, the format is: `(x1, y1, x2, y2)` where `(x1, y1)` is the
+top-left corner and `(x2, y2)` is the bottom-right corner.
+"""
 
 # TODO(lemeb): Examples for the DOM types classes
 # CTUS-25
