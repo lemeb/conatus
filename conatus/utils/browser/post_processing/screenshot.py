@@ -68,7 +68,7 @@ def get_base64_screenshot(
     width, height = img.size
     img = img.resize((img_res, int(img_res * height / width)))
     buffer = BytesIO()
-    img.save(buffer, format="JPEG", quality=50)
+    img.save(buffer, format="JPEG")
     return base64.b64encode(buffer.getvalue()).decode("utf-8")
 
 
