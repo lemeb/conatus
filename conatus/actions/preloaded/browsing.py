@@ -2,7 +2,6 @@
 
 import time
 
-from conatus.actions.action import Action
 from conatus.actions.decorators import action
 from conatus.utils.browser import SimpleBrowser
 from conatus.utils.browser.page import MouseButton, ScrollDirection
@@ -38,8 +37,8 @@ def browser_start_visible() -> SimpleBrowser:  # pragma: no cover
     return SimpleBrowser(headless=False)
 
 
-@action
-def browser_goto(browser: SimpleBrowser, url: str) -> SimpleBrowser:
+@action(force_update_on="browser")
+def browser_goto(browser: SimpleBrowser, url: str) -> None:
     """Go to a URL.
 
     Ultimately, if you provide a URL that is invalid, the browser will
@@ -48,24 +47,18 @@ def browser_goto(browser: SimpleBrowser, url: str) -> SimpleBrowser:
     Args:
         browser: The browser to use.
         url: The URL to go to.
-
-    Returns:
-        (SimpleBrowser): The browser.
     """
-    return browser.goto(url)
+    _ = browser.goto(url)
 
 
 @action
-def browser_close(browser: SimpleBrowser) -> SimpleBrowser:
+def browser_close(browser: SimpleBrowser) -> None:
     """Close the browser.
 
     Args:
         browser: The browser to close.
-
-    Returns:
-        (SimpleBrowser): The browser
     """
-    return browser.close()
+    _ = browser.close()
 
 
 @action
@@ -81,34 +74,22 @@ def browser_get_page_title(browser: SimpleBrowser) -> str:
     return browser.page_title
 
 
-class BrowserDoNothing(Action):
-    """Do nothing."""
+@action(hide_if_computer_use_mode=True, force_update_on="browser")
+def browser_do_nothing(
+    browser: SimpleBrowser, *, seconds: float | None = None
+) -> None:
+    """Do nothing.
 
-    passive: bool = True
-    hide_if_computer_use_mode: bool = True
-
-    @Action.function
-    def browser_do_nothing(
-        self, browser: SimpleBrowser, *, seconds: float | None = None
-    ) -> None:
-        """Do nothing.
-
-        Args:
-            browser: The browser to use.
-            seconds: The number of seconds to wait.
-        """
-        if seconds is not None:
-            time.sleep(seconds)
-        self.force_variable_update(browser)
+    Args:
+        browser: The browser to use.
+        seconds: The number of seconds to wait.
+    """
+    if seconds is not None:
+        time.sleep(seconds)
+    _ = browser
 
 
-browser_do_nothing = BrowserDoNothing(direct_execute=False)
-"""Alias for [`BrowserDoNothing`
-][conatus.actions.preloaded.browsing.BrowserDoNothing].
-"""
-
-
-@action(hide_if_computer_use_mode=True)
+@action(hide_if_computer_use_mode=True, force_update_on="browser")
 def browser_click(
     browser: SimpleBrowser,
     x: float,
@@ -116,7 +97,7 @@ def browser_click(
     *,
     button: MouseButton = "left",
     click_count: int = 1,
-) -> SimpleBrowser:
+) -> None:
     """Click on an element at a given position.
 
     Args:
@@ -125,35 +106,29 @@ def browser_click(
         y: The y coordinate of the element to click.
         button: The button to click on. Defaults to `"left"`.
         click_count: The number of clicks to perform. Defaults to `1`.
-
-    Returns:
-        (SimpleBrowser): The browser.
     """
-    return browser.click(x, y, button=button, click_count=click_count)
+    _ = browser.click(x, y, button=button, click_count=click_count)
 
 
-@action(hide_if_computer_use_mode=True)
-def browser_click_node(browser: SimpleBrowser, node_id: int) -> SimpleBrowser:
+@action(hide_if_computer_use_mode=True, force_update_on="browser")
+def browser_click_node(browser: SimpleBrowser, node_id: int) -> None:
     """Click on a node.
 
     Args:
         browser: The browser to use.
         node_id: The id of the node to click on.
-
-    Returns:
-        (SimpleBrowser): The browser.
     """
-    return browser.click_node(node_id)
+    _ = browser.click_node(node_id)
 
 
-@action(hide_if_computer_use_mode=True)
+@action(hide_if_computer_use_mode=True, force_update_on="browser")
 def browser_mousedown(
     browser: SimpleBrowser,
     *,
     x: float | None = None,
     y: float | None = None,
     button: MouseButton = "left",
-) -> SimpleBrowser:
+) -> None:
     """Mouse down on an element at a given position.
 
     Args:
@@ -161,21 +136,18 @@ def browser_mousedown(
         x: The x coordinate of the element to click.
         y: The y coordinate of the element to click.
         button: The button to click on. Defaults to `"left"`.
-
-    Returns:
-        (SimpleBrowser): The browser.
     """
-    return browser.mousedown(x, y, button)
+    _ = browser.mousedown(x, y, button)
 
 
-@action(hide_if_computer_use_mode=True)
+@action(hide_if_computer_use_mode=True, force_update_on="browser")
 def browser_mouseup(
     browser: SimpleBrowser,
     *,
     x: float | None = None,
     y: float | None = None,
     button: MouseButton = "left",
-) -> SimpleBrowser:
+) -> None:
     """Mouse up on an element at a given position.
 
     Args:
@@ -183,21 +155,18 @@ def browser_mouseup(
         x: The x coordinate of the element to click.
         y: The y coordinate of the element to click.
         button: The button to click on. Defaults to `"left"`.
-
-    Returns:
-        (SimpleBrowser): The browser.
     """
-    return browser.mouseup(x, y, button)
+    _ = browser.mouseup(x, y, button)
 
 
-@action(hide_if_computer_use_mode=True)
+@action(hide_if_computer_use_mode=True, force_update_on="browser")
 def browser_mouse_move(
     browser: SimpleBrowser,
     x: float,
     y: float,
     *,
     wait_for_load: bool = True,
-) -> SimpleBrowser:
+) -> None:
     """Move the mouse to a given position.
 
     Args:
@@ -212,16 +181,16 @@ def browser_mouse_move(
     Returns:
         (SimpleBrowser): The browser.
     """
-    return browser.mouse_move(x, y, wait_for_load=wait_for_load)
+    _ = browser.mouse_move(x, y, wait_for_load=wait_for_load)
 
 
-@action(hide_if_computer_use_mode=True)
+@action(hide_if_computer_use_mode=True, force_update_on="browser")
 def browser_drag(
     browser: SimpleBrowser,
     path: list[tuple[float, float]],
     *,
     wait_for_load: bool = True,
-) -> SimpleBrowser:
+) -> None:
     """Drag the mouse.
 
     Args:
@@ -230,22 +199,22 @@ def browser_drag(
         wait_for_load: Whether to wait for the page to load. Defaults to `True`.
             If you consider the drag as an significant event, put `True`. If
             you consider the drag as a small event, put `False`.
-
-    Returns:
-        (SimpleBrowser): The browser.
     """
-    return browser.drag(path, wait_for_load=wait_for_load)
+    _ = browser.drag(path, wait_for_load=wait_for_load)
 
 
-@action(hide_if_computer_use_mode=True)
+@action(hide_if_computer_use_mode=True, force_update_on="browser")
 def browser_scroll(
     browser: SimpleBrowser,
     direction: ScrollDirection,
     *,
     magnitude_px: int | None = None,
     magnitude_relative: float | None = None,
-) -> SimpleBrowser:
+) -> None:
     """Scroll the browser.
+
+    Unless you know what you are doing, you should use the `magnitude_relative`
+    argument.
 
     Args:
         browser: The browser to use.
@@ -256,11 +225,8 @@ def browser_scroll(
         wait_for_load: Whether to wait for the page to load. Defaults to `True`.
             If you consider the scroll as an significant event, put `True`. If
             you consider the scroll as a small event, put `False`.
-
-    Returns:
-        (SimpleBrowser): The browser.
     """
-    return browser.scroll(
+    _ = browser.scroll(
         direction,
         magnitude_px,
         magnitude_relative,
@@ -268,7 +234,7 @@ def browser_scroll(
     )
 
 
-@action(hide_if_computer_use_mode=True)
+@action(hide_if_computer_use_mode=True, force_update_on="browser")
 def browser_scroll_precise(
     browser: SimpleBrowser,
     delta_x: float,
@@ -276,7 +242,7 @@ def browser_scroll_precise(
     *,
     start_x: float | None = None,
     start_y: float | None = None,
-) -> SimpleBrowser:
+) -> None:
     """Scroll the browser precisely.
 
     Args:
@@ -288,11 +254,8 @@ def browser_scroll_precise(
         wait_for_load: Whether to wait for the page to load. Defaults to `True`.
             If you consider the scroll as an significant event, put `True`. If
             you consider the scroll as a small event, put `False`.
-
-    Returns:
-        (SimpleBrowser): The browser.
     """
-    return browser.scroll_precise(
+    _ = browser.scroll_precise(
         delta_x,
         delta_y,
         start_x=start_x,
@@ -301,14 +264,14 @@ def browser_scroll_precise(
     )
 
 
-@action(hide_if_computer_use_mode=True)
+@action(hide_if_computer_use_mode=True, force_update_on="browser")
 def browser_keypress(
     browser: SimpleBrowser,
     keys: list[str],
     *,
     duration: float = 0,
     wait_for_load: bool = True,
-) -> SimpleBrowser:
+) -> None:
     """Press keys into the page.
 
     Args:
@@ -322,16 +285,16 @@ def browser_keypress(
     Returns:
         (SimpleBrowser): The browser.
     """
-    return browser.keypress(keys, duration, wait_for_load=wait_for_load)
+    _ = browser.keypress(keys, duration, wait_for_load=wait_for_load)
 
 
-@action(hide_if_computer_use_mode=True)
+@action(hide_if_computer_use_mode=True, force_update_on="browser")
 def browser_type(
     browser: SimpleBrowser,
     text: str,
     *,
     wait_for_load: bool = True,
-) -> SimpleBrowser:
+) -> None:
     """Type text into the page.
 
     Args:
@@ -344,4 +307,4 @@ def browser_type(
     Returns:
         (SimpleBrowser): The browser.
     """
-    return browser.type(text, wait_for_load=wait_for_load)
+    _ = browser.type(text, wait_for_load=wait_for_load)
