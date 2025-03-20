@@ -874,20 +874,22 @@ class Runtime:
             modified_variables.add(var.name)
             instruction_results.append((var.name, var.type_hint))
 
+        modified_variables_sorted = sorted(modified_variables)
+
         json_instruction.stdout_output = stdout_capture_device.getvalue()
         json_instruction.stderr_output = stderr_capture_device.getvalue()
-        json_instruction.modified_variables = list(modified_variables)
+        json_instruction.modified_variables = modified_variables_sorted
         json_instruction.returns = instruction_results
 
         return json_instruction.execution_successful, ToolResponseAIMessage(
             tool_call_id=tool_call_id,
             content=self._generate_tool_response_content(
                 json_instruction=json_instruction,
-                modified_variables=list(modified_variables),
+                modified_variables=modified_variables_sorted,
                 for_computer_use=for_computer_use,
             ),
             for_computer_use=for_computer_use,
-            modified_variables=list(modified_variables),
+            modified_variables=modified_variables_sorted,
             success=json_instruction.execution_successful,
         )
 
@@ -1226,7 +1228,7 @@ class Runtime:
                 if updated:
                     modified_variables.add(var_name)
 
-        instruction.modified_variables = list(modified_variables)
+        instruction.modified_variables = sorted(modified_variables)
         return execution_successful
 
     def update_action_availability_and_compatibility_matrix(
