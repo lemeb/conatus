@@ -249,7 +249,7 @@ def test_url_that_takes_time() -> str:
 
 full_browser = FullBrowser(
     headless=True,
-    config=BrowserConfig({"page": {"soft_timeout": 1000, "time_delta": 0.1}}),
+    config=BrowserConfig({"page": {"soft_timeout": 1, "time_delta": 0.1}}),
 )
 simple_browser = SimpleBrowser(headless=True)
 
