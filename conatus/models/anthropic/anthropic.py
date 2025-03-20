@@ -1,5 +1,7 @@
 """Anthropic models."""
 # pyright: reportIncompatibleVariableOverride=false
+# OK to import private types from Anthropic
+# ruff: noqa: PLC2701
 
 import json
 import sys
@@ -7,7 +9,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, cast
 
-from anthropic import AsyncAnthropic
+from anthropic._client import AsyncAnthropic
 from anthropic._types import NOT_GIVEN as ANTHROPIC_NOT_GIVEN
 from anthropic._types import NotGiven
 from anthropic.types.anthropic_beta_param import AnthropicBetaParam
