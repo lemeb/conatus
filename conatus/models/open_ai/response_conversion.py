@@ -1,7 +1,8 @@
 """Conversion functions for OpenAI responses API."""
 
+import sys
 from collections.abc import Iterable, Sequence
-from typing import TYPE_CHECKING, Literal, TypedDict, overload
+from typing import TYPE_CHECKING, Literal, overload
 
 from openai.types import responses as rt
 from openai.types.responses import response_computer_tool_call as oai_cu_action
@@ -69,6 +70,13 @@ from conatus.models.inputs_outputs.tool_calls import (
 from conatus.models.inputs_outputs.usage import CompletionUsage
 from conatus.runtime.variable import RuntimeVariable
 from conatus.utils.logger import logger
+
+if sys.version_info >= (3, 12):
+    from typing import TypedDict
+else:  # pragma: no cover
+    from typing_extensions import (
+        TypedDict,  # pyright: ignore[reportUnreachable]
+    )
 
 if TYPE_CHECKING:
     from openai.types.responses.response_input_message_content_list_param import (  # noqa: E501
@@ -218,49 +226,32 @@ class OpenAIResponseConverters:
             case CULeftMouseClick():
                 x, y = tool_call.xy or (0, 0)
                 action = oai_cuparam.ActionClick(
-                    button="left",
-                    type="click",
-                    x=x,
-                    y=y,
+                    button="left", type="click", x=x, y=y
                 )
             case CULeftMouseDoubleClick():
                 x, y = tool_call.xy or (0, 0)
                 action = oai_cuparam.ActionDoubleClick(
-                    type="double_click",
-                    x=x,
-                    y=y,
+                    type="double_click", x=x, y=y
                 )
             case CURightClick():
                 x, y = tool_call.xy or (0, 0)
                 action = oai_cuparam.ActionClick(
-                    button="right",
-                    type="click",
-                    x=x,
-                    y=y,
+                    button="right", type="click", x=x, y=y
                 )
             case CUMiddleClick():
                 x, y = tool_call.xy or (0, 0)
                 action = oai_cuparam.ActionClick(
-                    button="wheel",
-                    type="click",
-                    x=x,
-                    y=y,
+                    button="wheel", type="click", x=x, y=y
                 )
             case CUBackClick():
                 x, y = tool_call.xy or (0, 0)
                 action = oai_cuparam.ActionClick(
-                    button="back",
-                    type="click",
-                    x=x,
-                    y=y,
+                    button="back", type="click", x=x, y=y
                 )
             case CUForwardClick():
                 x, y = tool_call.xy or (0, 0)
                 action = oai_cuparam.ActionClick(
-                    button="forward",
-                    type="click",
-                    x=x,
-                    y=y,
+                    button="forward", type="click", x=x, y=y
                 )
             case CUDrag():
                 action = oai_cuparam.ActionDrag(
@@ -269,14 +260,11 @@ class OpenAIResponseConverters:
                 )
             case CUKeypress() | CUKeypressHold():
                 action = oai_cuparam.ActionKeypress(
-                    keys=tool_call.keys,
-                    type="keypress",
+                    keys=tool_call.keys, type="keypress"
                 )
             case CUMove():
                 action = oai_cuparam.ActionMove(
-                    x=tool_call.xy[0],
-                    y=tool_call.xy[1],
-                    type="move",
+                    x=tool_call.xy[0], y=tool_call.xy[1], type="move"
                 )
             case CUScreenshot():
                 action = oai_cuparam.ActionScreenshot(
