@@ -399,12 +399,16 @@ class BaseAIInterface(ABC):
         Returns:
             The response from the AI interface.
         """
+        logger.debug("Running interface %s", self.interface_name)
         if new_messages is None:
+            logger.debug("Making full prompt...")
             prompt = self.make_prompt()
             if self.stores_history:
+                logger.debug("Resetting run count and history")
                 self.run_count = 0
                 self.history = list(prompt.messages)
         else:
+            logger.debug("Making prompt with history...")
             prompt = self.make_prompt(
                 with_history=True,
                 new_messages=new_messages,
@@ -464,6 +468,7 @@ class BaseAIInterface(ABC):
             )
 
         self.run_count += 1
+        logger.debug("new run count: %s", self.run_count)
         return raw_response
         # You can also use `self.process_ai_response(raw_response)` if you
         # want to process the AI response.
