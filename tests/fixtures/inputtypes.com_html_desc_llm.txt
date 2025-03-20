@@ -1,7 +1,7 @@
 <node id=0 clickable=True inputable=False>
 - ID: N/A
 - On Click: N/A
-- Attributes: {'class': 'button'}
+- Attributes: id=None href=None class_name='button' type=None name=None value=None
 - HTML: <button class="button">
   <span class="icon-test">
     <::before></::before>
@@ -12,7 +12,7 @@
 <node id=1 clickable=True inputable=False>
 - ID: N/A
 - On Click: N/A
-- Attributes: {'class': 'button'}
+- Attributes: id=None href=None class_name='button' type=None name=None value=None
 - HTML: <button class="button">
   <span class="icon-add">
     <::before></::before>
@@ -23,7 +23,7 @@
 <node id=2 clickable=True inputable=False>
 - ID: N/A
 - On Click: N/A
-- Attributes: {'class': 'button'}
+- Attributes: id=None href=None class_name='button' type=None name=None value=None
 - HTML: <button class="button">
   <span class="icon-upload">
     <::before></::before>
@@ -34,18 +34,18 @@
 <node id=3 clickable=True inputable=True>
 - ID: N/A
 - On Click: N/A
-- Attributes: {'class': 'input-item__display-input', 'type': 'text', 'value': ''}
+- Attributes: id=None href=None class_name='input-item__display-input' type='text' name=None value=''
 - HTML: <input class="input-item__display-input" type="text" value="">
 ------
 <node id=4 clickable=True inputable=False>
 - ID: N/A
 - On Click: N/A
-- Attributes: {'class': 'button input-item__submit-button', 'type': 'submit'}
+- Attributes: id=None href=None class_name='button input-item__submit-button' type='submit' name=None value=None
 - HTML: <button class="button input-item__submit-button" type="submit">Test This Input</button>
 ------
 <node id=5 clickable=True inputable=True>
 - ID: 1716389868932-isRequired
 - On Click: N/A
-- Attributes: {'name': 'isRequired', 'id': '1716389868932-isRequired', 'type': 'checkbox'}
-- HTML: <input name="isRequired" id="1716389868932-isRequired" type="checkbox">
+- Attributes: id='1716389868932-isRequired' href=None class_name=None type='checkbox' name='isRequired' value=None
+- HTML: <input id="1716389868932-isRequired" type="checkbox" name="isRequired">
 ------

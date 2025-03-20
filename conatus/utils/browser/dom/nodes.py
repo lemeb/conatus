@@ -234,8 +234,15 @@ class DOMNode(BaseModel):
         if self.node_name == "#text":
             return " " * indent + (self.node_value or "")
 
-        attr_str = self.identifying_attributes.model_dump_json(indent=0)
-        attr_str = " " + attr_str if attr_str else ""
+        identifying_attributes: dict[str, str] = (
+            self.identifying_attributes.model_dump(
+                exclude_none=True, by_alias=True
+            )
+        )
+        attr_str = " ".join(
+            [f'{k}="{v}"' for k, v in identifying_attributes.items()]
+        )
+        attr_str = " " + attr_str if (attr_str not in {"", "{}"}) else ""
         open_tag = f"<{self.node_name}{attr_str}>"
         close_tag = f"</{self.node_name}>"
 
