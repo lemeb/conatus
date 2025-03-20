@@ -1,4 +1,6 @@
 """Base class for AI interfaces."""
+# Fine to have a lot of methods in the `BaseAIInterface` class.
+# ruff: noqa: PLR0904
 
 import json
 from abc import ABC, abstractmethod
