@@ -62,12 +62,24 @@ class Step:
     ) -> None:
         """Finishes the initialization of the step."""
         step_n = self.last_step_n + 1
-        s_shot, s_shot_b64 = await get_screenshots_async(self.pw_page)
         # Calling this method means we will create a new CDPSession
         # on top of the current page. We do this to make it easier to
         # create `Step` objects, but this might come at a performance cost.
         processed_dom = await ProcessedDOM.from_page_async(self.pw_page)
         last_html = await self.pw_page.content()
+        self.input_elements = processed_dom.input_elements
+        self.clickable_elements = processed_dom.clickable_elements
+        if self.config.step.draw_boxes:
+            await draw_boxes_async(step=self)
+        else:
+            self.input_click_nodes = get_input_click_nodes(
+                self.input_elements, self.clickable_elements
+            )
+        s_shot, s_shot_b64 = await get_screenshots_async(self.pw_page)
+        self.nodes = processed_dom.nodes
+        self.page_title = processed_dom.page_title
+        self.page_url = processed_dom.page_url
+        self.config = self.config
         artifacts = StepArtifacts(
             screenshot=s_shot,
             screenshot_b64=s_shot_b64,
@@ -76,21 +88,9 @@ class Step:
             config=self.config,
             step_n=step_n,
         )
-        artifacts.save()
-        self.input_elements = processed_dom.input_elements
-        self.clickable_elements = processed_dom.clickable_elements
-        self.nodes = processed_dom.nodes
-        self.page_title = processed_dom.page_title
-        self.page_url = processed_dom.page_url
-        self.config = self.config
         self.artifacts = artifacts
+        artifacts.save()
         self.step_n = step_n
-        if self.config.step.draw_boxes:
-            await draw_boxes_async(step=self)
-        else:
-            self.input_click_nodes = get_input_click_nodes(
-                self.input_elements, self.clickable_elements
-            )
 
     @classmethod
     async def init_async(
