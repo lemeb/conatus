@@ -1077,3 +1077,26 @@ class BaseAIInterface(ABC):
             The run count.
         """
         return self.run_count
+
+    def filter_modified_variables(
+        self,
+        new_messages: list[AIMessage] | None = None,
+    ) -> list[str]:
+        """From a list of messages, extract the names of the modified variables.
+
+        Args:
+            new_messages: The new messages.
+
+        Returns:
+            The names of the modified variables.
+        """
+        # We leave this here to offer the option to subclass this method
+        # and use the `self` argument.
+        _ = self
+        modified_variables: list[str] = []
+        if new_messages is None:
+            return modified_variables
+        for message in new_messages:
+            if isinstance(message, ToolResponseAIMessage):
+                modified_variables.extend(message.modified_variables or [])
+        return modified_variables
