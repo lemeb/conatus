@@ -43,7 +43,7 @@ from griffe import DocstringParameter
 from pydantic import BaseModel, PydanticInvalidForJsonSchema, TypeAdapter
 from typing_extensions import is_typeddict as is_typeddict_ext
 
-from conatus._types import ParamType, TypeOfType
+from conatus._types import ExistingVariable, ParamType, TypeOfType
 from conatus.utils.common_types import ArbitraryBaseModel
 
 if sys.version_info >= (3, 11):
@@ -151,6 +151,27 @@ OtherType = (
 )
 
 TypeOfTypeRestrictive = TypeOfType | OtherType
+
+
+def _detect_annotated_for_existing_variable(
+    args: tuple[TypeOfType, ...],
+) -> tuple[bool, tuple[TypeOfType, ...]]:
+    """Detect whether an annotated type hint is for an existing variable.
+
+    Args:
+        args: The arguments of the type hint.
+
+    Returns:
+        Whether the type hint is for an existing variable.
+    """
+    new_args: list[TypeOfType] = []
+    requires_existing_variable = False
+    for arg in args:
+        if arg == ExistingVariable or isinstance(arg, ExistingVariable):
+            requires_existing_variable = True
+            continue
+        new_args.append(arg)
+    return requires_existing_variable, tuple(new_args)
 
 
 def get_restricted_annotation(
@@ -464,7 +485,7 @@ def is_json_serializable_value(value: ParamType) -> bool:
     return True
 
 
-def is_json_serializable_type(type_hint: TypeOfType) -> tuple[bool, TypeOfType]:  # noqa: PLR0911, C901
+def is_json_serializable_type(type_hint: TypeOfType) -> tuple[bool, TypeOfType]:  # noqa: PLR0911, PLR0912, C901
     """Check whether part of all of a type hint is JSON-serializable.
 
     This function returns two values: a boolean indicating whether the type
@@ -534,6 +555,12 @@ def is_json_serializable_type(type_hint: TypeOfType) -> tuple[bool, TypeOfType]:
     if origin in {Required, NotRequired, Annotated} or (
         str(origin).endswith("ClassVar") or str(origin).endswith("Final")
     ):
+        existing, args = _detect_annotated_for_existing_variable(args)
+        # This is a signal that the type hint is not JSON-serializable
+        # because it's used to indicate that the variable is an existing
+        # variable.
+        if existing:
+            return False, ...
         return is_json_serializable_type(args[0])
     if origin is Literal:
         return _is_json_serializable_type_handle_literal(args)
@@ -674,10 +701,15 @@ def _handle_annotated(
     args: tuple[TypeOfType, ...],
     return_type: Literal["set", "str"],
 ) -> str | set[type | str]:
+    # We check for whether the Annotated type is used to indicate that the
+    # variable is an existing variable. If so, we add
+    # "(only existing variables)" to the type hint.
+    requires_existing, args = _detect_annotated_for_existing_variable(args)
     # new_args, devoid of the first string we find
     # we don't extract the string because it was done elsewhere.
     new_args: list[TypeOfType] = []
     found_first_string = False
+
     for arg in args:
         if isinstance(arg, str) and not found_first_string:
             found_first_string = True
@@ -690,16 +722,24 @@ def _handle_annotated(
     if return_type == "set":
         # Set of origin and the chain of results
         return set(chain(*results, {origin}))
+
+    # We remove `Annotated` if there's only one argument
     if len(results) == 1:
+        if requires_existing and return_type == "str":
+            return str(results[0]) + " (only existing variables)"
         return results[0]
+
     type_hint_str = "Annotated["
     for arg in results:
         type_hint_str += f"{arg}, "
-    return (
+    type_hint_str = (
         type_hint_str[:-2] + "]"
         if type_hint_str[-2:] == ", "
         else type_hint_str + "]"
     )
+    if requires_existing:
+        type_hint_str += " (only existing variables)"
+    return type_hint_str
 
 
 def _handle_union(

@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Any, cast
 
 import pytest
 
-from conatus._types import ParamType
+from conatus._types import Existing, FunctionDefinition, ParamType
 from conatus.actions.decorators import action
 from conatus.actions.utils.docstring import info_from_docstring
 from conatus.actions.utils.function_info_types import (
@@ -352,3 +352,170 @@ def test_make_action_from_func(func: Callable[..., ParamType]) -> None:
         else:
             name = a.retrievability_info.origin_qualname
         assert getattr(module, name) == func
+
+
+def fn_with_existing(existing_var: Existing[int]) -> int:
+    """Test function.
+
+    Args:
+        existing_var: The existing variable to use.
+
+    Returns:
+        int: The existing variable multiplied by 10.
+    """
+    return existing_var * 10
+
+
+def fn_with_optional_existing(existing_var: Existing[int] = 2) -> int:
+    """Test function.
+
+    Args:
+        existing_var: The existing variable to use.
+
+    Returns:
+        int: The existing variable multiplied by 10.
+    """
+    return existing_var * 10
+
+
+def fn_without_existing(non_existing_var: int) -> int:
+    """Test function.
+
+    Args:
+        non_existing_var: The non-existing variable to use.
+
+    Returns:
+        The non-existing variable multiplied by 10.
+    """
+    return non_existing_var * 10
+
+
+def fn_with_default_value(existing_var: int = 2) -> int:
+    """Test function.
+
+    Args:
+        existing_var: The existing variable to use.
+
+    Returns:
+        int: The existing variable multiplied by 10.
+    """
+    return existing_var * 10
+
+
+def fn_with_optional_existing_or_int(
+    existing_var: Existing[int] | int = 2,
+) -> int:
+    """Test function.
+
+    Args:
+        existing_var: The existing variable to use.
+
+    Returns:
+        int: The existing variable multiplied by 10.
+    """
+    return existing_var * 10
+
+
+def test_existing_makes_non_json_serializable() -> None:
+    """Test that Existing makes a function non-json serializable."""
+    a = action(fn_with_existing)
+    assert a.always_available is False
+    assert a.discriminator_keys == ["fn_with_existing$existing_var"]
+    val = 30
+    assert a(val) == val * 10
+    osc: FunctionDefinition = a.get_openai_schema(strict_mode=True)
+    val = 30
+    assert a(val) == val * 10
+    properties = osc["parameters"]["properties"]
+    assert isinstance(properties, dict)
+    assert cast("dict[str, ParamType]", properties).get("existing_var") == {
+        "$ref": "#/$defs/existing_var_possible_variables",
+    }
+
+
+def test_optional_existing_makes_json_serializable() -> None:
+    """Test that Existing makes a function non-json serializable."""
+    a = action(fn_with_optional_existing)
+    assert a.always_available is True
+    assert a.discriminator_keys == []
+    osc: FunctionDefinition = a.get_openai_schema(strict_mode=True)
+    val = 30
+    assert a(val) == val * 10
+    assert a() == 2 * 10
+    properties = osc["parameters"]["properties"]
+    assert isinstance(properties, dict)
+    assert cast("dict[str, ParamType]", properties).get("existing_var") == {
+        "anyOf": [
+            {"$ref": "#/$defs/existing_var_possible_variables"},
+            {"type": "null"},
+        ]
+    }
+
+
+def test_no_existing_makes_json_serializable() -> None:
+    """Test that Existing makes a function non-json serializable."""
+    a = action(fn_without_existing)
+    assert a.always_available is True
+    assert a.discriminator_keys == []
+    osc = a.get_openai_schema(strict_mode=True)
+    val = 30
+    assert a(val) == val * 10
+    properties = osc["parameters"]["properties"]
+    assert isinstance(properties, dict)
+    assert cast("dict[str, ParamType]", properties).get("non_existing_var") == {
+        "anyOf": [
+            {"type": "number"},
+            {"$ref": "#/$defs/non_existing_var_possible_variables"},
+        ],
+        "description": ("(type: int) The non-existing variable to use."),
+        "title": "Non Existing Var",
+    }
+
+
+def test_default_value_makes_json_serializable() -> None:
+    """Test that a default value makes a function json serializable."""
+    a = action(fn_with_default_value)
+    assert a.always_available is True
+    assert a.discriminator_keys == []
+    osc: FunctionDefinition = a.get_openai_schema(strict_mode=True)
+    val = 30
+    assert a(val) == val * 10
+    assert a() == 2 * 10
+    properties = osc["parameters"]["properties"]
+    assert isinstance(properties, dict)
+    assert cast("dict[str, ParamType]", properties).get("existing_var") == {
+        "anyOf": [
+            {"type": "number"},
+            {"$ref": "#/$defs/existing_var_possible_variables"},
+            {"type": "null"},
+        ],
+        "description": (
+            "(type: int) The existing variable to use. -- Default: 2"
+        ),
+        "title": "Existing Var",
+    }
+
+
+def test_optional_existing_or_int_makes_json_serializable() -> None:
+    """Test that an optional existing or int makes json serializable."""
+    a = action(fn_with_optional_existing_or_int)
+    assert a.always_available is True
+    assert a.discriminator_keys == []
+    osc: FunctionDefinition = a.get_openai_schema(strict_mode=True)
+    val = 30
+    assert a(val) == val * 10
+    assert a() == 2 * 10
+    properties = osc["parameters"]["properties"]
+    assert isinstance(properties, dict)
+    assert cast("dict[str, ParamType]", properties).get("existing_var") == {
+        "anyOf": [
+            {"type": "number"},
+            {"$ref": "#/$defs/existing_var_possible_variables"},
+            {"type": "null"},
+        ],
+        "description": (
+            "(type: int (only existing variables) | int) "
+            "The existing variable to use. -- Default: 2"
+        ),
+        "title": "Existing Var",
+    }

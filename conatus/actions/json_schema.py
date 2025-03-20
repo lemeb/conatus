@@ -629,6 +629,16 @@ def cast_strict_prop(  # noqa: C901, PLR0911, PLR0912, PLR0915
             return jsc, [msg]
 
         case RefPydanticJSON():
+            # We don't put a description here because we will add it in the
+            # backend.
+            if jsc.default is not None:
+                # This happens with `Existing` types.
+                return AnyOfOpenAIStrictJSON(
+                    anyOf=[
+                        RefOpenAIStrictJSON(**{"$ref": jsc.ref}),
+                        NullOpenAIStrictJSON(type="null"),
+                    ],
+                ), errors
             return RefOpenAIStrictJSON(**{"$ref": jsc.ref}), errors
 
         case AnyOfPydanticJSON():
