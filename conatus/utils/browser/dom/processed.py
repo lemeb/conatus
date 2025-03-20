@@ -124,8 +124,12 @@ class ProcessedDOM(BaseModel):
         inputtypes_dom = example_chrome_dom_inputtypes()
         width = 1100
         nodes = inputtypes_dom.process_nodes(width)
+        scroll_position = (
+            int(inputtypes_dom.document.scroll_offset_x / device_pixel_ratio),
+            int(inputtypes_dom.document.scroll_offset_y / device_pixel_ratio),
+        )
         input_elements, clickable_elements, elements_count = (
-            ProcessedDOM.get_interactive_elements(nodes)
+            ProcessedDOM.get_interactive_elements(nodes, scroll_position)
         )
         assert len(input_elements) == 2
         assert len(clickable_elements) == 6

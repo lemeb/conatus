@@ -133,7 +133,7 @@ class DOMNode(BaseModel):
     node: DOMNode = inputtypes_dom.process_nodes(width)[78]
     assert node.node_name == "div"
     assert node.is_clickable == False
-    assert node.identifying_attributes["class"] == "header__buttons"
+    assert node.identifying_attributes.class_name == "header__buttons"
     assert node.center == (730, 39)
     assert len(node.children) == 3
     assert node.node_type == NodeTypeEnum.Element
