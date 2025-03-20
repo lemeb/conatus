@@ -803,6 +803,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         | ActionStarterPack
         | None = None,
         agent_cls: type[BBaseAgent] | None = None,
+        config: TaskConfig | None = None,
     ) -> Callable[[Callable[Ps2, R2]], "BaseTask[R2, Ps2]"]: ...
 
     @overload
@@ -820,6 +821,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         | ActionStarterPack
         | None = None,
         agent_cls: type[BBaseAgent] | None = None,
+        config: TaskConfig | None = None,
     ) -> "BaseTask[R2, Ps2]": ...
 
     @classmethod
@@ -832,6 +834,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         | ActionStarterPack
         | None = None,
         agent_cls: type[BBaseAgent] | None = None,
+        config: TaskConfig | None = None,
     ) -> "BaseTask[R2, Ps2] | Callable[[Callable[Ps2, R2]], BaseTask[R2, Ps2]]":
         """Create a [`Task`][conatus.tasks.default.Task] from a function.
 
@@ -839,6 +842,7 @@ class BaseTask(ABC, Generic[R, Ps]):
             fn: The function to wrap in a task.
             actions: The actions to add to the task.
             agent_cls: The class of the agent to use for the task.
+            config: The configuration for the task.
 
         Returns:
             The [`BaseTask`][conatus.tasks.base.BaseTask] or a callable that
@@ -869,6 +873,7 @@ class BaseTask(ABC, Generic[R, Ps]):
                     inputs=inputs,
                     outputs=outputs,
                     agent_cls=agent_cls,
+                    config=config,
                 ),
             )
 

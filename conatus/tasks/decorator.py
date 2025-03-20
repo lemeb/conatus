@@ -14,6 +14,7 @@ from conatus.actions.action import (
 from conatus.actions.starter_packs import ActionStarterPack
 from conatus.agents.base import BBaseAgent
 from conatus.tasks.base import BaseTask, Ps, R
+from conatus.tasks.config import TaskConfig
 from conatus.tasks.default import Task
 
 # TODO(lemeb): Use `type` keyword argument when Python 3.11 is deprecated.
@@ -69,6 +70,7 @@ def task(
     | ActionStarterPack
     | None = None,
     agent_cls: type[BBaseAgent] | None = None,
+    config: TaskConfig | None = None,
 ) -> Callable[[Callable[Ps, R]], BaseTask[R, Ps]]: ...
 
 
@@ -85,6 +87,7 @@ def task(
     | ActionStarterPack
     | None = None,
     agent_cls: type[BBaseAgent] | None = None,
+    config: TaskConfig | None = None,
 ) -> BaseTask[R, Ps]: ...
 
 
@@ -96,6 +99,7 @@ def task(
     | ActionStarterPack
     | None = None,
     agent_cls: type[BBaseAgent] | None = None,
+    config: TaskConfig | None = None,
 ) -> BaseTask[R, Ps] | Callable[[Callable[Ps, R]], BaseTask[R, Ps]]:
     """Create a [`Task`][conatus.tasks.default.Task] from a function.
 
@@ -107,6 +111,7 @@ def task(
             this will be equivalent to calling this class's constructor with
             the same arguments.
         agent_cls: The class of the agent to use for the task.
+        config: The configuration for the task.
 
     Returns:
         The [`BaseTask`][conatus.tasks.base.BaseTask] or a callable that returns
@@ -117,7 +122,12 @@ def task(
     """
 
     def wrapper(fn: Callable[Ps, R]) -> BaseTask[R, Ps]:
-        return using.from_function(fn, actions=actions, agent_cls=agent_cls)
+        return using.from_function(
+            fn,
+            actions=actions,
+            agent_cls=agent_cls,
+            config=config,
+        )
 
     if fn is None:
         return wrapper
