@@ -211,7 +211,9 @@ class AssistantAIMessageContentToolCallPart:
             )
             + "\n\n"
             + f"Name: {name}\n"
-            + f"Arguments: {arguments_as_str}"
+            + f"Arguments: {arguments_as_str}\n"
+            + f"Tool call ID: {self.tool_call.call_id}\n"
+            + f"UID: {self.uid}"
         )
 
     @property

@@ -444,10 +444,27 @@ class ToolResponseAIMessage:
             The text of the tool response message.
         """
         return (
-            "## Tool response\n\n```json\n"
+            "## "
+            + (
+                "Computer use response "
+                if self.for_computer_use
+                else "Tool response "
+            )
+            + ("(Success)" if self.success else "(Failure)")
+            + "\n\n"
+            + "Tool call ID: "
+            + (self.tool_call_id or "None")
+            + "\n\n"
+            + "Modified variables: "
+            + (
+                ", ".join(self.modified_variables)
+                if self.modified_variables
+                else "None"
+            )
+            + "\n\n"
+            + "```json\n"
             + self.content
-            + "\n``` "
-            + ("Success" if self.success else "Failure")
+            + "\n```"
         )
 
     @property
