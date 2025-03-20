@@ -356,12 +356,17 @@ class AssistantAIMessageContentReasoningPart:
         reasoning: The reasoning of the assistant message content part.
         uid: The ID of the assistant message content part. <br/> This should be
             given by the AI provider.
+        is_redacted: Whether the reasoning is redacted. Supported by Anthropic.
+        model_name: The name of the model that produced the reasoning. This is
+            important when switching between models.
         type: The type of the assistant message content part. Always
             `"reasoning"`.
     """
 
     reasoning: str
     uid: str | None = None
+    is_redacted: bool = False
+    model_name: str | None = None
     type: Literal["reasoning"] = "reasoning"
 
     def to_markdown(self) -> str:
@@ -384,12 +389,17 @@ class IncompleteAssistantAIMessageContentReasoningPart(
         reasoning: The reasoning of the assistant message content part.
         uid: The ID of the assistant message content part. <br/> This should be
             given by the AI provider.
+        is_redacted: Whether the reasoning is redacted. Supported by Anthropic.
+        model_name: The name of the model that produced the reasoning. This is
+            important when switching between models.
         type: The type of the assistant message content part. Always
             `"reasoning"`.
     """
 
     reasoning: str | None
     uid: str | None = None
+    is_redacted: bool = False
+    model_name: str | None = None
     type: Literal["reasoning"] = "reasoning"
 
     @override
@@ -407,6 +417,12 @@ class IncompleteAssistantAIMessageContentReasoningPart(
                 right=other.uid,
                 concatenate_if_equal=False,
             ),
+            is_redacted=self.is_redacted,
+            model_name=merge_str_none_args(
+                left=self.model_name,
+                right=other.model_name,
+                concatenate_if_equal=False,
+            ),
         )
 
     @override
@@ -415,6 +431,8 @@ class IncompleteAssistantAIMessageContentReasoningPart(
         return AssistantAIMessageContentReasoningPart(
             reasoning=self.reasoning or "",
             uid=self.uid,
+            is_redacted=self.is_redacted,
+            model_name=self.model_name,
         )
 
 
