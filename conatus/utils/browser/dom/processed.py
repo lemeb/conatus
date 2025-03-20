@@ -71,6 +71,7 @@ from conatus.utils.browser.dom.html_elements import (
     INPUT_ELEMENTS,
 )
 from conatus.utils.browser.dom.nodes import BoundsType, DOMNode
+from conatus.utils.logger import logger
 from conatus.utils.run_async import run_async
 
 if typing.TYPE_CHECKING:  # pragma: no cover
@@ -148,12 +149,14 @@ class ProcessedDOM(BaseModel):
         if root.bounds is None:
             err = "Root node bounds is None."
             raise ValueError(err)
+        logger.debug(f"Root bounds: {root.bounds}")
         screen_bounds = (
             root.bounds[0] + scroll_position[0],
             root.bounds[1] + scroll_position[1],
             root.bounds[2] + scroll_position[0],
             root.bounds[3] + scroll_position[1],
         )
+        logger.debug(f"Screen bounds: {screen_bounds}")
         return ProcessedDOM._rec_find_interactive_elements(root, screen_bounds)
 
     @staticmethod

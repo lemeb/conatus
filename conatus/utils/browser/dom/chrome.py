@@ -112,6 +112,7 @@ from conatus.utils.browser.dom.nodes import (
     NodeRef,
     NodeTypeEnum,
 )
+from conatus.utils.logger import logger
 from conatus.utils.run_async import run_async
 
 # Avoiding circular imports
@@ -969,4 +970,5 @@ class ChromeDOM(BaseModel):
             list[DOMNode]: The nodes of the Chrome DOM.
         """
         device_pixel_ratio = self.get_device_pixel_ratio(width)
+        logger.debug(f"Device pixel ratio: {device_pixel_ratio}")
         return self._rec_create_node(device_pixel_ratio)
