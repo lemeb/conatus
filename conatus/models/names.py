@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-ProviderName = Literal["openai", "other"]
+ProviderName = Literal["openai", "anthropic", "other"]
 """Known AI provider names.
 
 This is used to determine which AI provider to use, and should be used by
@@ -19,6 +19,11 @@ ModelName = Literal[
     "openai:o1",
     "openai:o3-mini",
     "openai:computer-use-preview",
+    "anthropic:claude-3-7-sonnet-20250219",
+    "anthropic:claude-3-7-sonnet-latest",
+    "anthropic:claude-3-5-sonnet-20241022",
+    "anthropic:claude-3-5-sonnet-20240620",
+    "anthropic:claude-3-5-sonnet-latest",
 ]
 """Known AI model names."""
 
@@ -34,4 +39,12 @@ unclean_model_names_to_model_name: dict[str, ModelName] = {
     "o1": "openai:o1",
     "o3-mini": "openai:o3-mini",
     "computer-use-preview": "openai:computer-use-preview",
+    "claude-3-7-sonnet-20250219": "anthropic:claude-3-7-sonnet-20250219",
+    "claude-3-7-sonnet-latest": "anthropic:claude-3-7-sonnet-latest",
+    "claude-3-5-sonnet-20241022": "anthropic:claude-3-5-sonnet-20241022",
+    "claude-3-5-sonnet-20240620": "anthropic:claude-3-5-sonnet-20240620",
+    "claude-3-5-sonnet": "anthropic:claude-3-5-sonnet-latest",
+    "claude-3-5-sonnet-latest": "anthropic:claude-3-5-sonnet-latest",
+    "claude-3-5": "anthropic:claude-3-5-sonnet-latest",
+    "claude-3-7": "anthropic:claude-3-7-sonnet-latest",
 }

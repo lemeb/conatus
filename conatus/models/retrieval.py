@@ -45,6 +45,13 @@ def get_model_from_provider(
             model_name=model_name.split(":")[1] if model_name else None,
             model_config=model_config,
         )
+    if provider_name == "anthropic":
+        from conatus.models.anthropic import AnthropicModel
+
+        return AnthropicModel(
+            model_name=model_name.split(":")[1] if model_name else None,
+            model_config=model_config,
+        )
     msg = f"Unknown provider name: {provider_name}"
     raise ValueError(msg)
 
@@ -79,6 +86,12 @@ def get_model_from_name(
     if model_name.startswith("openai:"):
         return get_model_from_provider(
             provider_name="openai",
+            model_name=model_name,
+            model_config=model_config,
+        )
+    if model_name.startswith("anthropic:"):
+        return get_model_from_provider(
+            provider_name="anthropic",
             model_name=model_name,
             model_config=model_config,
         )
