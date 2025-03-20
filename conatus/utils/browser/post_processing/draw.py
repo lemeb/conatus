@@ -39,28 +39,50 @@ ss.save("tests/tmp/ss_boxes.png")
 * [**API: Screenshot utilities**](screenshot.md): to retrieve images of
   the webpage with the boxes drawn.
 """
+# pyright: reportImportCycles=false
 
 import asyncio
 import json
-import logging
+import sys
 from pathlib import Path
+from typing import TYPE_CHECKING, cast, overload
 
 from playwright.async_api import Page as PWPage
 
-from conatus.utils.browser.dom.nodes import DOMNode
-from conatus.utils.browser.page import Page
+from conatus.utils.browser.dom.nodes import BoundsType, DOMNode
+from conatus.utils.logger import logger
 from conatus.utils.run_async import run_async
 
-logger = logging.getLogger("conatus")
+if TYPE_CHECKING:  # pragma: no cover
+    from conatus.utils.browser.page import Page
+    from conatus.utils.browser.step import Step
+
+if sys.version_info >= (3, 12):
+    from typing import TypedDict
+else:  # pragma: no cover
+    from typing_extensions import (
+        TypedDict,  # pyright: ignore[reportUnreachable]
+    )
 
 
-NodeInputClick = list[tuple[DOMNode, bool, bool]]
-"""Type for input and clickable nodes."""
+class NodeInputClick(TypedDict):
+    """Type for input and clickable nodes."""
+
+    node: DOMNode
+    is_input: bool
+    is_clickable: bool
 
 
-def _bbox_to_dict(
-    bb: tuple[float | int, float | int, float | int, float | int],
-) -> dict[str, int]:
+class BBoxDict(TypedDict):
+    """Type for a bounding box."""
+
+    left: int
+    top: int
+    width: int
+    height: int
+
+
+def _bbox_to_dict(bounding_box: BoundsType) -> BBoxDict:
     """Convert a bounding box to a dictionary to pass to `mark_page.js`.
 
     Essentially converts:
@@ -70,16 +92,16 @@ def _bbox_to_dict(
     `{"left": 808, "top": 11, "width": 102, "height": 15}`
 
     Args:
-        bb: The bounding box.
+        bounding_box: The bounding box.
 
     Returns:
         The bounding box as a dictionary.
     """
     return {
-        "left": int(bb[0]),
-        "top": int(bb[1]),
-        "width": int(bb[2]),
-        "height": int(bb[3]),
+        "left": int(bounding_box[0]),
+        "top": int(bounding_box[1]),
+        "width": int(bounding_box[2]),
+        "height": int(bounding_box[3]),
     }
 
 
@@ -91,7 +113,24 @@ async def _load_mark_page_script(pw_page: PWPage) -> None:
     await pw_page.evaluate(mark_page_script)
 
 
-async def draw_boxes_async(page: Page, *, chaos: bool = False) -> None:
+@overload
+async def draw_boxes_async(
+    page: "Page", *, step: None = None, chaos: bool = False
+) -> None: ...
+
+
+@overload
+async def draw_boxes_async(
+    page: None = None, *, step: "Step", chaos: bool = False
+) -> None: ...
+
+
+async def draw_boxes_async(
+    page: "Page | None" = None,
+    *,
+    step: "Step | None" = None,
+    chaos: bool = False,
+) -> None:
     """Draw the boxes on the page.
 
     The drawing is performed in the background. When a new page is loaded,
@@ -99,32 +138,72 @@ async def draw_boxes_async(page: Page, *, chaos: bool = False) -> None:
 
     Args:
         page: The page to draw on.
+        step: The step to draw on. Note that `page` and `step` are mutually
+            exclusive.
         chaos: Whether to artificially crash the drawing. Here for
             testing. Defaults to False.
 
     Raises:
         ValueError: If we detect an error in the bounding boxes list (e.g.
             the bounding boxes list is None or its length is not 4)
-        TimeoutError: If the draws couldn't be drawn in time.
     """
-    all_nodes = _get_input_click_nodes(
-        page.last_step.input_elements, page.last_step.clickable_elements
-    )
-    # Bounding boxes: left, top, width, height
-    b_boxes_list = [node[0].bounds for node in all_nodes]
+    match page, step:
+        case None, None:
+            msg = "Either `page` or `step` must be provided."
+            raise ValueError(msg)
+        case None, _:
+            step = cast("Step", step)  # pyright: ignore[reportUnnecessaryCast]
+            all_nodes = get_input_click_nodes(
+                step.input_elements, step.clickable_elements
+            )
+            pw_page = step.pw_page
+            step.input_click_nodes = all_nodes
+        case _, None:
+            msg = "Either `page` or `step` must be provided, not both."
+            raise ValueError(msg)
+        case _, _:  # pragma: no branch
+            page = cast("Page", page)  # pyright: ignore[reportUnnecessaryCast]
+            all_nodes = get_input_click_nodes(
+                page.last_step.input_elements, page.last_step.clickable_elements
+            )
+            pw_page = page.pw_page
 
-    b_boxes: list[tuple[dict[str, list[dict[str, int]]], int]] = []
-    for i, item in enumerate(b_boxes_list):
-        if item is None or len(item) != 4:  # noqa: PLR2004 # pragma: no cover
+    bounds_and_index_list = [
+        (index, node["node"].bounds) for index, node in all_nodes.items()
+    ]
+
+    b_boxes: dict[int, BBoxDict] = {}
+    for index, bounds in bounds_and_index_list:
+        if bounds is None:  # pragma: no cover
             # This is is dependent on the Playwright page being initialized
             # correctly, and therefore is hard to test.
-            msg = f"We have a problem with our b_boxes list:{b_boxes_list}"
+            msg = (
+                f"We have a problem with our b_boxes list:"
+                f" {bounds_and_index_list}"
+            )
             logger.error(msg)
             raise ValueError(msg)
-        rect_object = {"rects": [_bbox_to_dict(item)]}
-        b_boxes.append((rect_object, i))
+        rect_object = _bbox_to_dict(bounds)
+        b_boxes[index] = rect_object
 
-    await _load_mark_page_script(page.pw_page)
+    await _load_mark_page_script(pw_page)
+    await _attempt_draw_boxes(pw_page, b_boxes, chaos=chaos)
+
+
+async def _attempt_draw_boxes(
+    pw_page: PWPage, b_boxes: dict[int, BBoxDict], *, chaos: bool = False
+) -> None:
+    """Attempt to draw the boxes on the page.
+
+    Args:
+        pw_page: The Playwright page.
+        b_boxes: The bounding boxes to draw.
+        chaos: Whether to artificially crash the drawing. Here for
+            testing. Defaults to False.
+
+    Raises:
+        TimeoutError: If the draws couldn't be drawn in time.
+    """
     attempts = 2 if chaos else 10
     j = 0
     for i in range(attempts):  # pragma: no branch
@@ -132,9 +211,9 @@ async def draw_boxes_async(page: Page, *, chaos: bool = False) -> None:
         j = i
         try:
             if chaos:
-                await page.pw_page.evaluate("chaos()")
-            await page.pw_page.evaluate("unmarkPage()")
-            await page.pw_page.evaluate(f"boundBoxIter({json.dumps(b_boxes)})")
+                await pw_page.evaluate("chaos()")
+            await pw_page.evaluate("unmarkPage()")
+            await pw_page.evaluate(f"boundBoxIter({json.dumps(b_boxes)})")
             break
         except Exception as e:  # noqa: BLE001
             # May be loading...
@@ -147,7 +226,7 @@ async def draw_boxes_async(page: Page, *, chaos: bool = False) -> None:
         raise TimeoutError(msg)
 
 
-def draw_boxes(page: Page, *, chaos: bool = False) -> None:
+def draw_boxes(page: "Page", *, chaos: bool = False) -> None:
     """Draw the boxes on the page.
 
     More information can be found in the docstring of [`draw_boxes_async`](
@@ -162,7 +241,7 @@ def draw_boxes(page: Page, *, chaos: bool = False) -> None:
     run_async(draw_boxes_async(page, chaos=chaos), loop=page.pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
 
 
-async def undraw_boxes_async(page: Page) -> None:
+async def undraw_boxes_async(page: "Page") -> None:
     """Undraw any boxes that have been drawn on the page.
 
     Args:
@@ -172,7 +251,7 @@ async def undraw_boxes_async(page: Page) -> None:
     await page.pw_page.evaluate("unmarkPage()")
 
 
-def undraw_boxes(page: Page) -> None:
+def undraw_boxes(page: "Page") -> None:
     """Undraw any boxes that have been drawn on the page.
 
     More information can be found in the docstring of [`undraw_boxes_async`](
@@ -191,9 +270,9 @@ def undraw_boxes(page: Page) -> None:
 # CTUS-32
 
 
-def _get_input_click_nodes(
+def get_input_click_nodes(
     inputs: dict[int, DOMNode], clickables: dict[int, DOMNode]
-) -> NodeInputClick:
+) -> dict[int, NodeInputClick]:
     """Convert input and clickable nodes to a list that is easier to process.
 
     Args:
@@ -203,20 +282,32 @@ def _get_input_click_nodes(
     Returns:
         NodeInputClick: A tuple of the form `(node, is_input, is_clickable)`.
     """
-    all_nodes: NodeInputClick = []
-    for k in inputs.keys() | clickables.keys():
+    all_nodes: dict[int, NodeInputClick] = {}
+    for i, k in enumerate(inputs.keys() | clickables.keys()):
         # Testing the presence of the key in both dictionaries
         node_inp, node_click = inputs.get(k), clickables.get(k)
         # Handling the case where a node is both inputable and clickable
         if node_inp and node_click:
-            all_nodes.append((node_inp, True, True))
+            all_nodes[i] = {
+                "node": node_inp,
+                "is_input": True,
+                "is_clickable": True,
+            }
         # TODO(lemeb): Find a URL where there are nodes that are inputs
         # but are not clickable (is this a thing?)
         # CTUS-14
         elif node_inp:  # pragma: no cover
-            all_nodes.append((node_inp, True, False))
+            all_nodes[i] = {
+                "node": node_inp,
+                "is_input": True,
+                "is_clickable": False,
+            }
         elif node_click:  # pragma: no branch
-            all_nodes.append((node_click, False, True))
+            all_nodes[i] = {
+                "node": node_click,
+                "is_input": False,
+                "is_clickable": True,
+            }
     return all_nodes
 
 
@@ -224,24 +315,27 @@ def _get_input_click_nodes(
 # CTUS-30
 
 
-def html_description_for_llm(all_nodes: NodeInputClick) -> str:
+def html_description_for_llm(all_nodes: dict[int, NodeInputClick]) -> str:
     """Returns a string representation of the nodes optimized for LLMs.
 
     Alternative to the approach in Globot. See `DOMNode.__repr__` for
     more information.
 
     Args:
-        all_nodes (NodeInputClick): The nodes to describe.
+        all_nodes (dict[int, NodeInputClick]): The nodes to describe.
 
     Returns:
         str: The string representation of the nodes.
     """
     s = ""
-    for i, (node, inputable, clickable) in enumerate(all_nodes):
-        s += f"<node id={i} clickable={clickable} inputable={inputable}>\n"
-        s += f"- ID: {node.attributes.get('id', 'N/A')}\n"
-        s += f"- On Click: {node.attributes.get('onclick', 'N/A')}\n"
-        s += f"- Attributes: {node.identifying_attributes}\n"
-        s += f"- HTML: {node!r}\n"
-        s += "------\n"
+    for i, node in all_nodes.items():
+        s += (
+            f"<node id={i} clickable={node['is_clickable']}"
+            f" inputable={node['is_input']}>\n"
+            f"- ID: {node['node'].attributes.get('id', 'N/A')}\n"
+            f"- On Click: {node['node'].attributes.get('onclick', 'N/A')}\n"
+            f"- Attributes: {node['node'].identifying_attributes}\n"
+            f"- HTML: {node['node']!r}\n"
+            "------\n"
+        )
     return s

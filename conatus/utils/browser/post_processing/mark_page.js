@@ -55,54 +55,50 @@ function sayHi() {
 function boundBoxIter(items) {
   unmarkPage();
   console.log("Items", items);
-  items.forEach((item, index) => {
-    // Check if 'item' is in the expected format; if not, adjust it
-    if (Array.isArray(item) && item.length > 0 && item[0].rects) {
-      boundBox(item[0], item[1]); // Pass the correct structure to 'boundBox'
-    } else {
-      console.log("Unexpected item format:", item);
-    }
+  Object.entries(items).forEach(([index, box]) => {
+    // Ensure each box includes its index
+    box.index = index;
+    min_height = window.scrollY + 19;
+    min_left = window.scrollX;
+    boundBox(box, min_height, min_left);
   });
 }
 
-function boundBox(item, index) {
+function boundBox(item, min_height, min_left) {
   console.log("ITEM", item)
-  console.log("ITEMRECTS", item.rects, index);
-  item.rects.forEach((bbox) => {
-    console.log(index, " -- Bounding box", bbox);
-    newElement = document.createElement("div");
-    var borderColor = getRandomColor();
-    newElement.style.outline = `2px dashed ${borderColor}`;
-    newElement.style.position = "fixed";
-    newElement.style.left = (bbox.left) + "px";
-    newElement.style.top = (bbox.top) + "px";
-    newElement.style.width = bbox.width + "px";
-    newElement.style.height = bbox.height + "px";
-    newElement.style.pointerEvents = "none";
-    newElement.style.boxSizing = "border-box";
-    newElement.style.zIndex = 2147483647;
-    newElement.className = "ai-label";
-    // newElement.style.background = `${borderColor}80`;
+  console.log(item.index, " -- Bounding box");
+  newElement = document.createElement("div");
+  var borderColor = getRandomColor();
+  newElement.style.outline = `2px dashed ${borderColor}`;
+  newElement.style.position = "absolute";
+  newElement.style.left = (item.left) + "px";
+  newElement.style.top = (item.top) + "px";
+  newElement.style.width = item.width + "px";
+  newElement.style.height = item.height + "px";
+  newElement.style.pointerEvents = "none";
+  newElement.style.boxSizing = "border-box";
+  newElement.style.zIndex = 2147483647;
+  newElement.className = "ai-label";
+  // newElement.style.background = `${borderColor}80`;
 
-    // Add floating label at the corner
-    var label = document.createElement("span");
-    label.textContent = index;
-    label.style.position = "absolute";
-    // These we can tweak if we want
-    label.style.top = "-19px";
-    label.style.left = "0px";
-    label.style.background = borderColor;
-    // label.style.background = "black";
-    label.style.color = "white";
-    label.style.padding = "2px 4px";
-    label.style.fontSize = "12px";
-    label.style.borderRadius = "2px";
-    newElement.appendChild(label);
+  // Add floating label at the corner
+  var label = document.createElement("span");
+  label.textContent = item.index;
+  label.style.position = "absolute";
+  // These we can tweak if we want
+  label.style.top = item.top <= min_height ? item.height + "px" : "-19px";
+  label.style.left = item.left <= min_left ? item.width + "px" : "0px";
+  label.style.background = borderColor;
+  // label.style.background = "black";
+  label.style.color = "white";
+  label.style.padding = "2px 4px";
+  label.style.fontSize = "12px";
+  label.style.borderRadius = "2px";
+  newElement.appendChild(label);
 
-    document.body.appendChild(newElement);
-    labels.push(newElement);
-    // item.element.setAttribute("-ai-label", label.textContent);
-  });
+  document.body.appendChild(newElement);
+  labels.push(newElement);
+  // item.element.setAttribute("-ai-label", label.textContent);
 }
 
 function markPage() {
