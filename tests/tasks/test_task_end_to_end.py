@@ -1,13 +1,13 @@
 import os
-from typing import Literal
+from typing import Literal, cast
 
 import pytest
 
 from conatus import action, task
-from conatus.tasks.default import Task
+from conatus.tasks.base import BaseTask
 
 # pyright: reportReturnType=false
-
+# ruff: noqa: DOC202
 
 # This is important since the mock response fixture relies on it.
 # Under the hood, the OpenAI responses will do the following:
@@ -22,7 +22,15 @@ FINAL_MSG = "esta soleado en san francisco y 20 C grados..."
 
 @action
 def get_weather(location: str, unit: Literal["c", "f"]) -> str:
-    """Get the weather for a given location."""
+    """Get the weather for a given location.
+
+    Args:
+        location: The location to get the weather for.
+        unit: The unit of the weather.
+
+    Returns:
+        (str): The weather for the given location.
+    """
     return f"It's sunny in {location} and 20 {unit} degrees"
 
 
@@ -45,14 +53,17 @@ def translate_to_language(
 
 
 @pytest.fixture
-def give_me_the_weather_task() -> Task[str, [str, str, str]]:
+def give_me_the_weather_task() -> BaseTask[str, [str, str, str]]:
     """Fixture to wrap around the task.
 
     Otherwise, we get bugs.
+
+    Returns:
+        The task.
     """
 
     @task(actions=[get_weather, translate_to_language])
-    def give_me_the_weather(
+    def give_me_the_weather(  # type: ignore[return]
         location: str, language: str, country_of_origin: str
     ) -> str:
         """The LLM should try to answer in the right language.
@@ -71,12 +82,17 @@ def give_me_the_weather_task() -> Task[str, [str, str, str]]:
 
 
 def test_task_end_to_end(
-    give_me_the_weather_task: Task[str, [str, str, str]],
+    give_me_the_weather_task: BaseTask[str, [str, str, str]],
 ) -> None:
     os.environ["ALWAYS_USE_MOCK"] = "true"
     os.environ["OPENAI_API_KEY"] = "sk-proj-1234567890"
-    res = give_me_the_weather_task.run(
-        location="San Francisco", language="Spanish", country_of_origin="USA"
+    res = cast(  # type: ignore[redundant-cast]
+        "str",
+        give_me_the_weather_task.run(  # type: ignore[call-arg]
+            location="San Francisco",  # pyright: ignore[reportCallIssue]
+            language="Spanish",
+            country_of_origin="USA",
+        ),
     )
     assert res == FINAL_MSG
     os.environ["ALWAYS_USE_MOCK"] = "false"
@@ -84,4 +100,4 @@ def test_task_end_to_end(
 
 
 if __name__ == "__main__":
-    test_task_end_to_end()
+    test_task_end_to_end()  # type: ignore[call-arg] # pyright: ignore[reportCallIssue]
