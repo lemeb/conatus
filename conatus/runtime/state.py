@@ -234,6 +234,15 @@ class RuntimeState:
     steps: OrderedDict[int, RuntimeStateStep]
     """The steps of the agent."""
 
+    pending_variable_updates: list[str]
+    """The variables that were modified by an action.
+
+    This is a temporary buffer that is used to store the variables that were
+    modified by an action. [`Runtime`][conatus.runtime.runtime.Runtime]s
+    should check this buffer after an [`Action`][conatus.actions.Action] has
+    been executed, and then clear it.
+    """
+
     termination_sentinel: bool = False
     """Sentinel to indicate that the program should terminate.
 
@@ -1119,3 +1128,4 @@ class RuntimeState:
         self.vars_fallback_counter = vars_fallback_counter
         self.step_count = 0
         self.steps = OrderedDict({0: first_step})
+        self.pending_variable_updates = []

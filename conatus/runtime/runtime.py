@@ -27,6 +27,7 @@ from conatus.models.inputs_outputs.tool_calls import (
     ComputerUseAction,
     ComputerUseConfig,
     CUBackClick,
+    CUCursorPosition,
     CUDrag,
     CUForwardClick,
     CUKeypress,
@@ -874,6 +875,9 @@ class Runtime:
             modified_variables.add(var.name)
             instruction_results.append((var.name, var.type_hint))
 
+        modified_variables.update(self.state.pending_variable_updates)
+        self.state.pending_variable_updates = []
+
         modified_variables_sorted = sorted(modified_variables)
 
         json_instruction.stdout_output = stdout_capture_device.getvalue()
@@ -1137,6 +1141,13 @@ class Runtime:
                     tool_call_id=tool_call.call_id,
                     for_computer_use=True,
                 )
+            case CUCursorPosition():
+                return self.run_json_instruction(
+                    action_name="browser_cursor_position",
+                    arguments={"browser": f"<<var:{env_var.name}>>"},
+                    tool_call_id=tool_call.call_id,
+                    for_computer_use=True,
+                )
 
     def run_code_instruction(self, snippet: str) -> bool:
         r"""Process one code instruction coming from the LLM.
@@ -1227,6 +1238,9 @@ class Runtime:
                 )
                 if updated:
                     modified_variables.add(var_name)
+
+        modified_variables.update(self.state.pending_variable_updates)
+        self.state.pending_variable_updates = []
 
         instruction.modified_variables = sorted(modified_variables)
         return execution_successful
