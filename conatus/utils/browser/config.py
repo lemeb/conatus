@@ -302,8 +302,8 @@ class BrowserConfig(BaseModel):
                 "device_type": "Desktop Chrome HiDPI"
             },
             "page": {
-                "hard_timeout": 20000,
-                "soft_timeout": 10000,
+                "hard_timeout": 20,
+                "soft_timeout": 10,
                 "time_delta": 0.5,
                 "stability_threshold": 0.99
             },
