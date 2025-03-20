@@ -268,9 +268,9 @@ class ChromeDOMLayout(BaseModel):
     text: list[int]
     stacking_contexts: ChromeDOMIndexNoValue = Field(alias="stackingContexts")
     paint_orders: list[int] = Field(alias="paintOrders")
-    offset_rects: list[list[int]] = Field(alias="offsetRects")
-    scroll_rects: list[list[int]] = Field(alias="scrollRects")
-    client_rects: list[list[int]] = Field(alias="clientRects")
+    offset_rects: list[BoundsType | tuple[()]] = Field(alias="offsetRects")
+    scroll_rects: list[BoundsType | tuple[()]] = Field(alias="scrollRects")
+    client_rects: list[BoundsType | tuple[()]] = Field(alias="clientRects")
 
     def get_flipped_index(self) -> dict[int, int]:
         """Get a flipped index of nodes that are in the layout.
@@ -853,6 +853,8 @@ class ChromeDOM(BaseModel):
         """
         nodes: list[DOMNode] = []
         bounds: BoundsType | None = None
+        offset_rects: BoundsType | None = None
+        scroll_rects: BoundsType | None = None
         center, input_value = None, None
         layout_index = self.layout.get_flipped_index()
         input_value_index = self.node_data.get_flipped_input_value_index()
@@ -882,6 +884,8 @@ class ChromeDOM(BaseModel):
                 int(bounds[0] + bounds[2] / 2),
                 int(bounds[1] + bounds[3] / 2),
             )
+            offset_rects = self.layout.offset_rects[layout_index[index]] or None
+            scroll_rects = self.layout.scroll_rects[layout_index[index]] or None
         if index in self.node_data.is_clickable.index:
             is_clickable = True
         if index in input_value_index:
@@ -917,6 +921,8 @@ class ChromeDOM(BaseModel):
                 center=center,
                 onclick=attributes.get("onclick"),
             ),
+            offset_rects=offset_rects,
+            scroll_rects=scroll_rects,
         )
         if parent_node:
             parent_node.children.append(node)

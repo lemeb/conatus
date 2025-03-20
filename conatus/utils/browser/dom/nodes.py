@@ -153,6 +153,12 @@ class DOMNode(BaseModel):
         option_selected: Whether the option is selected.
             _See [`ChromeDOMNodeData`](
             chrome.md#conatus.utils.browser.dom.chrome.ChromeDOMNodeData)_.
+        offset_rects: Offset rects of the node.
+            _See [`ChromeDOMNodeData`](
+            chrome.md#conatus.utils.browser.dom.chrome.ChromeDOMNodeData)_.
+        scroll_rects: Scroll rects of the node.
+            _See [`ChromeDOMNodeData`](
+            chrome.md#conatus.utils.browser.dom.chrome.ChromeDOMNodeData)_.
     """  # noqa: E501
 
     # Calculated
@@ -174,6 +180,8 @@ class DOMNode(BaseModel):
     input_checked: bool
     is_clickable: bool
     option_selected: bool
+    offset_rects: BoundsType | None
+    scroll_rects: BoundsType | None
 
     # TODO(lemeb): Add tag_type and potential other interesting things
     # to the DOMNode for easier processing
