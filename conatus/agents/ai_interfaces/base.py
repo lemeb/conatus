@@ -238,6 +238,7 @@ class BaseAIInterface(ABC):
         tool_responses: list[ToolResponseAIMessage] | None = None,
         interface_name: str | None = None,
         stores_history: bool | None = None,
+        interface_run_count: int = 0,
         **kwargs: ParamType,
     ) -> None:
         """Initialize the AI interface.
@@ -256,6 +257,8 @@ class BaseAIInterface(ABC):
             interface_name: The name of the AI interface.
             stores_history: Whether to store the history of the conversation.
                 This will override any default in this class or subclasses.
+            interface_run_count: The run count of the AI interface.
+                Defaults to 0.
             kwargs: Additional parameters for the AI interface.
         """
         # We put kwargs in the function signature to allow subclasses to
@@ -285,7 +288,7 @@ class BaseAIInterface(ABC):
             else getattr(self, "stores_history", False)
         )
         self.history = history if self.stores_history else None
-        self.run_count = 0
+        self.run_count = interface_run_count
 
     @overload
     def make_prompt(
