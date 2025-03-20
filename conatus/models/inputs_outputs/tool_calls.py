@@ -659,7 +659,7 @@ class CUKeypressHold(CUAction):
     """
 
     keys: list[str]
-    duration: int
+    duration: float
     type: Literal["keypress_hold"] = "keypress_hold"
 
     @override
