@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import ast
 import json
+import re
 import sys
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
@@ -13,6 +15,7 @@ from typing import (
 )
 
 from conatus.models.inputs_outputs.common import Incomplete, merge_str_none_args
+from conatus.utils.logger import logger
 
 if sys.version_info >= (3, 12):
     from typing import TypedDict, override
@@ -118,6 +121,50 @@ class AIToolCall:
     If `False`, the tool calls is meant to be executed on the server side.
     """
 
+    @staticmethod
+    def _try_parse_json_arguments(
+        returned_arguments: str,
+    ) -> dict[str, JSONType]:
+        """Try to parse the arguments as JSON.
+
+        We try three different methods:
+
+        * JSON parsing
+        * Python dictionary parsing
+        * String conversion (happens sometimes with Anthropic)
+
+        Returns:
+            The arguments as a dictionary or a string.
+        """
+        try:
+            return cast("dict[str, JSONType]", json.loads(returned_arguments))
+        except json.JSONDecodeError:
+            logger.warning(
+                "Could not parse arguments %s as JSON, trying as Python dict.",
+                returned_arguments,
+            )
+            try:
+                return cast(
+                    "dict[str, JSONType]", ast.literal_eval(returned_arguments)
+                )
+            except SyntaxError:
+                logger.warning(
+                    "Could not parse arguments %s as Python dict."
+                    "Trying by converting single to double quotes.",
+                    returned_arguments,
+                )
+                try:
+                    return cast(
+                        "dict[str, JSONType]",
+                        json.loads(re.sub(r"'", '"', returned_arguments)),
+                    )
+                except json.JSONDecodeError:
+                    logger.error(
+                        "Could not parse arguments %s as JSON.",
+                        returned_arguments,
+                    )
+                    raise
+
     @property
     def arguments_as_dict(
         self,
@@ -131,16 +178,18 @@ class AIToolCall:
             TypeError: If the returned arguments are not a dictionary.
         """
         if isinstance(self.returned_arguments, str):
-            processed = json.loads(  # pyright: ignore[reportAny]
-                self.returned_arguments
-            )
-            if not isinstance(processed, dict):
+            processed = self._try_parse_json_arguments(self.returned_arguments)
+            if not isinstance(processed, dict):  # pyright: ignore[reportUnnecessaryIsInstance]
                 msg = (
                     "The returned arguments are not a dictionary. "
                     "This is likely a bug in the AI provider."
+                    "Arguments passed were: %s"
+                    "The processed arguments are: %s",
+                    self.returned_arguments,
+                    processed,
                 )
                 raise TypeError(msg)
-            return cast("dict[str, JSONType]", processed)
+            return processed
         return self.returned_arguments
 
     @property
