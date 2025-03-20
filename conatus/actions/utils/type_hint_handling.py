@@ -387,7 +387,7 @@ def _is_json_serializable_type_handle_none_origin(  # noqa: PLR0911
 
 
 def _is_json_serializable_type_handle_sequence(
-    args: tuple[TypeOfType],
+    args: tuple[TypeOfType, ...],
     type_hint: TypeOfType,
 ) -> tuple[bool, TypeOfType]:
     # NOTE: Unlike other functions, we don't 'clean' the type hint. The reason
@@ -409,7 +409,7 @@ def _is_json_serializable_type_handle_sequence(
 
 
 def _is_json_serializable_type_handle_union(
-    args: tuple[TypeOfType],
+    args: tuple[TypeOfType, ...],
 ) -> tuple[bool, TypeOfType]:
     # All subtypes must be JSON-serializable
     res = [is_json_serializable_type(a) for a in args]
@@ -426,7 +426,7 @@ def _is_json_serializable_type_handle_union(
 
 
 def _is_json_serializable_type_handle_literal(
-    args: tuple[TypeOfType],
+    args: tuple[TypeOfType, ...],
 ) -> tuple[bool, TypeOfType]:
     # Literals must hold values that are JSON scalars
     # If all literal values are JSON scalars, it's json-serializable
@@ -437,7 +437,7 @@ def _is_json_serializable_type_handle_literal(
 
 
 def _is_json_serializable_type_handle_mapping(
-    args: tuple[TypeOfType],
+    args: tuple[TypeOfType, ...],
     type_hint: TypeOfType,
 ) -> tuple[bool, TypeOfType]:
     # Both the key and value types must be JSON-serializable
@@ -502,7 +502,7 @@ def is_json_serializable_type(type_hint: TypeOfType) -> tuple[bool, TypeOfType]:
         return True, type_hint
 
     origin = cast("TypeOfType", get_origin(type_hint))
-    args = cast("tuple[TypeOfType]", get_args(type_hint))
+    args = cast("tuple[TypeOfType, ...]", get_args(type_hint))
 
     # If it's a Callable, that's not JSON-serializable
     if origin in OneOfCallables:
@@ -623,7 +623,7 @@ def process_typehint(
     """
     # Unpack some Annotated values
     origin = cast("TypeOfType", get_origin(type_hint))
-    args = cast("tuple[TypeOfType]", get_args(type_hint))
+    args = cast("tuple[TypeOfType, ...]", get_args(type_hint))
 
     # If the type hint is Annotated, we unpack it
     if origin in AnnotatedPythonTypes:
@@ -671,7 +671,7 @@ def process_typehint(
 def _handle_annotated(
     *,
     origin: type,
-    args: tuple[TypeOfType],
+    args: tuple[TypeOfType, ...],
     return_type: Literal["set", "str"],
 ) -> str | set[type | str]:
     # new_args, devoid of the first string we find
@@ -704,7 +704,7 @@ def _handle_annotated(
 
 def _handle_union(
     *,
-    args: tuple[TypeOfType],
+    args: tuple[TypeOfType, ...],
     return_type: Literal["set", "str"],
 ) -> str | set[type | str]:
     # If the type hint is a Union, we unpack it
@@ -721,7 +721,7 @@ def _handle_union(
 def _handle_literal(
     *,
     origin: type,
-    args: tuple[TypeOfType],
+    args: tuple[TypeOfType, ...],
     return_type: Literal["set", "str"],
 ) -> str | set[type | str]:
     # If the type is a Literal, we unpack it but without unpack it recursively
@@ -740,7 +740,7 @@ def _handle_generic(
     *,
     type_hint: TypeOfType,
     origin: TypeOfType,
-    args: tuple[TypeOfType],
+    args: tuple[TypeOfType, ...],
     return_type: Literal["set", "str"],
 ) -> str | set[type | str]:
     # If there otherwise are arguments in the type_hint, we recursively
