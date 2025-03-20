@@ -715,6 +715,7 @@ class Runtime:
         return True, ToolResponseAIMessage(
             tool_call_id=tool_call_id,
             content='{"success": true}',
+            success=True,
         )
 
     def _generate_tool_response_content(
@@ -860,7 +861,7 @@ class Runtime:
                 json_instruction.execution_successful = True
 
         instruction_results: list[tuple[str, TypeOfType]] = []
-        modified_variables: list[str] = []
+        modified_variables: set[str] = set()
 
         return_variable_names = self.get_return_variable_names(
             instruction_arguments, results
@@ -869,22 +870,24 @@ class Runtime:
             var = self.state.add_result(
                 result, variable_name=return_variable_names[i]
             )
-            modified_variables.append(var.name)
+            modified_variables.add(var.name)
             instruction_results.append((var.name, var.type_hint))
 
         json_instruction.stdout_output = stdout_capture_device.getvalue()
         json_instruction.stderr_output = stderr_capture_device.getvalue()
-        json_instruction.modified_variables = modified_variables
+        json_instruction.modified_variables = list(modified_variables)
         json_instruction.returns = instruction_results
 
         return json_instruction.execution_successful, ToolResponseAIMessage(
             tool_call_id=tool_call_id,
             content=self._generate_tool_response_content(
                 json_instruction=json_instruction,
-                modified_variables=modified_variables,
+                modified_variables=list(modified_variables),
                 for_computer_use=for_computer_use,
             ),
             for_computer_use=for_computer_use,
+            modified_variables=list(modified_variables),
+            success=json_instruction.execution_successful,
         )
 
     def run_computer_use_instruction_click(
@@ -1201,7 +1204,7 @@ class Runtime:
         # - If the variable is not new, we update it in the state.
         # - We skip the update if the variable is the same as the one in the
         #   state (as determined by `repr`)
-        modified_variables: list[str] = []
+        modified_variables: set[str] = set()
         for var_name, var_value in variables.items():
             # We don't update the actions in the state.
             if var_name in self.actions_dict:
@@ -1212,7 +1215,7 @@ class Runtime:
                     value=var_value,
                     initial_step=self.state.step_count,
                 )
-                modified_variables.append(var_name)
+                modified_variables.add(var_name)
             else:
                 updated = self.state.variables[var_name].update(
                     value=var_value,
@@ -1220,8 +1223,9 @@ class Runtime:
                     skip_if_equal=True,
                 )
                 if updated:
-                    modified_variables.append(var_name)
-        instruction.modified_variables = modified_variables
+                    modified_variables.add(var_name)
+
+        instruction.modified_variables = list(modified_variables)
         return execution_successful
 
     def update_action_availability_and_compatibility_matrix(

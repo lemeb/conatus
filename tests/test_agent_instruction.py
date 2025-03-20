@@ -841,6 +841,7 @@ def test_runtime_run_with_good_instructions() -> None:
         tool_call_id=None,
         role="tool",
         for_computer_use=False,
+        success=True,
     )
     assert success
     assert runtime.state.variables == OrderedDict(
@@ -931,6 +932,7 @@ def test_runtime_process_json_with_assigned_return_variables() -> None:
         tool_call_id=None,
         role="tool",
         for_computer_use=False,
+        success=True,
     )
     assert success
     assert runtime.state.variables == OrderedDict(
@@ -971,6 +973,7 @@ def test_runtime_process_json_with_assigned_return_variables() -> None:
         tool_call_id=None,
         role="tool",
         for_computer_use=False,
+        success=True,
     )
     assert success
     assert runtime.state.variables.keys() == {"new_var", "str_0"}
@@ -992,6 +995,7 @@ def test_runtime_process_json_with_assigned_return_variables() -> None:
         tool_call_id=None,
         role="tool",
         for_computer_use=False,
+        success=True,
     )
     assert success
     assert runtime.state.variables.keys() == {"new_var", "str_0"}

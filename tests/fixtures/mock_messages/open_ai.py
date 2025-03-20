@@ -702,26 +702,31 @@ mock_response_with_tool_calls_tool_responses = [
         content='{"success": true}',
         role="tool",
         tool_call_id="call_6TZcb",
+        success=True,
     ),
     ToolResponseAIMessage(
         content='{"success": true}',
         role="tool",
         tool_call_id="call_qigY",
+        success=True,
     ),
     ToolResponseAIMessage(
         content='{"success": true}',
         role="tool",
         tool_call_id="call_ZsJ",
+        success=True,
     ),
     ToolResponseAIMessage(
         content='{"success": true}',
         role="tool",
         tool_call_id="call_Tdy32",
+        success=True,
     ),
     ToolResponseAIMessage(
         content='{"success": true}',
         role="tool",
         tool_call_id="call_sHSt8",
+        success=True,
     ),
 ]
 
@@ -914,6 +919,7 @@ openai_prompt_with_tool_response = AIPrompt(
             content="6050",
             role="tool",
             tool_call_id="call_QunpyNoScOi4ua77hmTlRUpW",
+            success=True,
         ),
     ]
 )
@@ -970,6 +976,7 @@ openai_prompt_with_tool_response_response = AIPrompt(
             content='{"weather": 20, "comment": "cloudy"}',
             role="tool",
             tool_call_id="call_fi3rafBxxxx6XYcALSfcn",
+            success=True,
         ),
         AssistantAIMessage(
             content=[

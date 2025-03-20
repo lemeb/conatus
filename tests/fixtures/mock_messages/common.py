@@ -68,6 +68,7 @@ ai_prompt_xxl = AIPrompt(
             content='{"result": 6050}',
             role="tool",
             tool_call_id="call_QunpyNoScOi4ua77hmTlRUpW",
+            success=True,
         ),
     ]
 )

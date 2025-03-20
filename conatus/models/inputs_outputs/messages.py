@@ -423,12 +423,19 @@ class ToolResponseAIMessage:
         role: The role of the tool response message. Always `"tool"`.
         for_computer_use: Whether the tool response is for computer use. Some
             providers demand a different format for computer use mode.
+        modified_variables: The variables that were modified by the tool, if
+            any.
+        success: Whether the tool call was successful. Anthropic requires
+            this to be `true` if the tool call is successful, and `false`
+            otherwise.
     """
 
     content: str
     tool_call_id: str | None
+    success: bool
     role: Literal["tool"] = "tool"
     for_computer_use: bool = False
+    modified_variables: list[str] | None = None
 
     def to_markdown(self) -> str:
         """Get the text of the tool response message.
@@ -436,7 +443,12 @@ class ToolResponseAIMessage:
         Returns:
             The text of the tool response message.
         """
-        return "## Tool response\n\n```json\n" + self.content + "\n```"
+        return (
+            "## Tool response\n\n```json\n"
+            + self.content
+            + "\n``` "
+            + ("Success" if self.success else "Failure")
+        )
 
     @property
     def all_text(self) -> None:

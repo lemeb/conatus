@@ -222,6 +222,7 @@ class AIResponse:
                 ToolResponseAIMessage(
                     content='{"success": true}',
                     tool_call_id=part.tool_call.call_id,
+                    success=True,
                 )
                 for part in self.message_received.content
                 if isinstance(part, AssistantAIMessageContentToolCallPart)
