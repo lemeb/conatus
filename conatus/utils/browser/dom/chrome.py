@@ -707,7 +707,9 @@ class ChromeDOM(BaseModel):
         return run_async(cls.get_snapshot_async(client), loop=client._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
 
     @staticmethod
-    def from_snapshot(snapshot: dict[str, Any]) -> "ChromeDOM":  # pyright: ignore[reportExplicitAny]
+    def from_snapshot(
+        snapshot: dict[str, Any],  # pyright: ignore[reportExplicitAny]
+    ) -> "ChromeDOM":
         """Get a Chrome DOM object from a DOM snapshot.
 
         ```python
