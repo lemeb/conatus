@@ -2,16 +2,10 @@
 
 from collections.abc import Callable, Sequence
 from typing import (
-    TypeAlias,
     overload,
 )
 
-from conatus._types import FunctionType, ParamType
-from conatus.actions.action import (
-    Action,
-    ActionBlueprint,
-)
-from conatus.actions.starter_packs import ActionStarterPack
+from conatus._types import ParamType, RawAction
 from conatus.agents.base import BBaseAgent
 from conatus.tasks.base import BaseTask, Ps, R
 from conatus.tasks.config import TaskConfig
@@ -19,11 +13,6 @@ from conatus.tasks.default import Task
 
 # TODO(lemeb): Use `type` keyword argument when Python 3.11 is deprecated.
 # CTUS-53
-
-RawAction: TypeAlias = (
-    Action | ActionBlueprint | ActionStarterPack | FunctionType
-)
-"""A raw action that can be converted to an action."""
 
 
 # NOTE: I originally wanted to do this as a classmethod, which had the benefit
@@ -66,9 +55,7 @@ def task() -> Callable[[Callable[Ps, R]], BaseTask[R, Ps]]: ...
 def task(
     *,
     using: type[BaseTask[ParamType, ...]] = Task,
-    actions: Sequence[Action | ActionBlueprint]
-    | ActionStarterPack
-    | None = None,
+    actions: Sequence[RawAction] | None = None,
     agent_cls: type[BBaseAgent] | None = None,
     config: TaskConfig | None = None,
 ) -> Callable[[Callable[Ps, R]], BaseTask[R, Ps]]: ...
@@ -83,9 +70,7 @@ def task(
     fn: Callable[Ps, R],
     *,
     using: type[BaseTask[ParamType, ...]] = Task,
-    actions: Sequence[Action | ActionBlueprint]
-    | ActionStarterPack
-    | None = None,
+    actions: Sequence[RawAction] | None = None,
     agent_cls: type[BBaseAgent] | None = None,
     config: TaskConfig | None = None,
 ) -> BaseTask[R, Ps]: ...
@@ -95,9 +80,7 @@ def task(
     fn: Callable[Ps, R] | None = None,
     *,
     using: type[BaseTask[ParamType, ...]] = Task,
-    actions: Sequence[Action | ActionBlueprint]
-    | ActionStarterPack
-    | None = None,
+    actions: Sequence[RawAction] | None = None,
     agent_cls: type[BBaseAgent] | None = None,
     config: TaskConfig | None = None,
 ) -> BaseTask[R, Ps] | Callable[[Callable[Ps, R]], BaseTask[R, Ps]]:

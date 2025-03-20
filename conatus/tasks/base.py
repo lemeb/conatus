@@ -799,9 +799,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         cls,
         /,
         *,
-        actions: Sequence[Action | ActionBlueprint]
-        | ActionStarterPack
-        | None = None,
+        actions: Sequence[RawAction] | None = None,
         agent_cls: type[BBaseAgent] | None = None,
         config: TaskConfig | None = None,
     ) -> Callable[[Callable[Ps2, R2]], "BaseTask[R2, Ps2]"]: ...
@@ -817,9 +815,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         fn: Callable[Ps2, R2],
         /,
         *,
-        actions: Sequence[Action | ActionBlueprint]
-        | ActionStarterPack
-        | None = None,
+        actions: Sequence[RawAction] | None = None,
         agent_cls: type[BBaseAgent] | None = None,
         config: TaskConfig | None = None,
     ) -> "BaseTask[R2, Ps2]": ...
@@ -830,9 +826,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         fn: Callable[Ps2, R2] | None = None,
         /,
         *,
-        actions: Sequence[Action | ActionBlueprint]
-        | ActionStarterPack
-        | None = None,
+        actions: Sequence[RawAction] | ActionStarterPack | None = None,
         agent_cls: type[BBaseAgent] | None = None,
         config: TaskConfig | None = None,
     ) -> "BaseTask[R2, Ps2] | Callable[[Callable[Ps2, R2]], BaseTask[R2, Ps2]]":
