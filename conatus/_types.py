@@ -5,6 +5,7 @@ from collections.abc import Callable, Mapping
 from types import FunctionType as PyFunctionType
 from types import GenericAlias, MethodType, UnionType
 from typing import (
+    Annotated,
     Literal,
     TypeAlias,
     TypeVar,
@@ -114,3 +115,11 @@ class FunctionDefinition(TypedDict, total=False):
     description: Required[str]
     parameters: Required[dict[str, ParamType]]
     strict: Required[bool]
+
+
+class ExistingVariable:
+    """An annotation marker to indicate that a variable already exists."""
+
+
+T = TypeVar("T")
+Existing = Annotated[T, ExistingVariable]
