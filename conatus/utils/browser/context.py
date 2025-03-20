@@ -62,10 +62,10 @@ class Viewport(BaseModel):
     Similar to `playwright._impl._api_structures.ViewportSize`.
     """
 
-    width: int = Field(gt=200)  # pyright: ignore[reportAny]
+    width: int = Field(gt=200)
     """The width, in pixels. Need to be greater than 200."""
 
-    height: int = Field(gt=200)  # pyright: ignore[reportAny]
+    height: int = Field(gt=200)
     """The height, in pixels. Need to be greater than 200."""
 
 
