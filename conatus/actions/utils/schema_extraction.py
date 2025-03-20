@@ -614,6 +614,10 @@ def build_return_schema(
         A dictionary with the key "return" mapping to a tuple containing the
             type annotation and field info for the return value.
     """
+    # TODO(lemeb): Offer the possibility to mandate the model to return
+    # a specific existing variable (ideally compatible with the type hint).
+    # CTUS-72
+
     # Skip if the function has no return value.
     if (
         not isinstance(function_info.returns, list)
