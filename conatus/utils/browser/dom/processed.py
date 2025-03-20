@@ -107,6 +107,7 @@ class ProcessedDOM(BaseModel):
     @staticmethod
     def get_interactive_elements(
         nodes: list[DOMNode],
+        scroll_position: tuple[int, int],
     ) -> tuple[dict[int, DOMNode], dict[int, DOMNode], int]:
         """Get interactive elements from a list of DOM nodes.
 
@@ -132,6 +133,7 @@ class ProcessedDOM(BaseModel):
 
         Args:
             nodes: The list of DOM nodes.
+            scroll_position: The scroll position of the page.
 
         Returns:
             `input_elements`: Input elements in the DOM.
@@ -146,17 +148,30 @@ class ProcessedDOM(BaseModel):
         if root.bounds is None:
             err = "Root node bounds is None."
             raise ValueError(err)
-        return ProcessedDOM._rec_find_interactive_elements(root, root.bounds)
+        screen_bounds = (
+            root.bounds[0] + scroll_position[0],
+            root.bounds[1] + scroll_position[1],
+            root.bounds[2] + scroll_position[0],
+            root.bounds[3] + scroll_position[1],
+        )
+        return ProcessedDOM._rec_find_interactive_elements(root, screen_bounds)
 
     @staticmethod
     def _rec_find_interactive_elements(
         node: DOMNode,
-        root_bounds: BoundsType,
+        screen_bounds: BoundsType,
         clickable_elements: dict[int, DOMNode] | None = None,
         input_elements: dict[int, DOMNode] | None = None,
         count: int = 0,
     ) -> tuple[dict[int, DOMNode], dict[int, DOMNode], int]:
         """See `_get_interactive_elements` for more information.
+
+        Args:
+            node: The node to find interactive elements in.
+            screen_bounds: The bounds of the screen.
+            clickable_elements: The clickable elements.
+            input_elements: The input elements.
+            count: The count of the elements.
 
         Returns:
             The input elements, the clickable elements, and the count
@@ -180,7 +195,7 @@ class ProcessedDOM(BaseModel):
         )
 
         visible = node.on_screen(
-            root_bounds
+            screen_bounds
         ) and "visibility: hidden" not in node.attributes.get("style", "")
 
         if visible and (clickable or inputable):
@@ -199,7 +214,7 @@ class ProcessedDOM(BaseModel):
             input_elements, clickable_elements, count = (
                 ProcessedDOM._rec_find_interactive_elements(
                     child,
-                    root_bounds,
+                    screen_bounds,
                     clickable_elements,
                     input_elements,
                     count,
@@ -247,7 +262,7 @@ class ProcessedDOM(BaseModel):
             int(chrome_dom.document.scroll_offset_y / device_pixel_ratio),
         )
         input_elements, clickable_elements, elements_count = (
-            ProcessedDOM.get_interactive_elements(nodes)
+            ProcessedDOM.get_interactive_elements(nodes, scroll_position)
         )
         return ProcessedDOM(
             nodes=nodes,
