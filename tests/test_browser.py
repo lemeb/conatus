@@ -197,13 +197,11 @@ def test_browser_from_action_try_actions(
         impatient_browser_from_action,
         direction="down",
         magnitude_px=100,
-        wait_for_load=False,
     )
     impatient_browser_from_action = browser_scroll_precise(
         impatient_browser_from_action,
         delta_x=100,
         delta_y=100,
-        wait_for_load=False,
     )
     impatient_browser_from_action = browser_type(
         impatient_browser_from_action,

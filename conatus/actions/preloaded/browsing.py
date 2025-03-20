@@ -230,7 +230,6 @@ def browser_scroll(
     *,
     magnitude_px: int | None = None,
     magnitude_relative: float | None = None,
-    wait_for_load: bool = True,
 ) -> SimpleBrowser:
     """Scroll the browser.
 
@@ -251,7 +250,7 @@ def browser_scroll(
         direction,
         magnitude_px,
         magnitude_relative,
-        wait_for_load=wait_for_load,
+        wait_for_load=True,
     )
 
 
@@ -263,7 +262,6 @@ def browser_scroll_precise(
     *,
     start_x: float | None = None,
     start_y: float | None = None,
-    wait_for_load: bool = True,
 ) -> SimpleBrowser:
     """Scroll the browser precisely.
 
@@ -285,7 +283,7 @@ def browser_scroll_precise(
         delta_y,
         start_x=start_x,
         start_y=start_y,
-        wait_for_load=wait_for_load,
+        wait_for_load=True,
     )
 
 
