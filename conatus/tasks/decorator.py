@@ -6,6 +6,7 @@ from typing import (
 )
 
 from conatus._types import ParamType, RawAction
+from conatus.actions.starter_packs import ActionStarterPack
 from conatus.agents.base import BBaseAgent
 from conatus.tasks.base import BaseTask, Ps, R
 from conatus.tasks.config import TaskConfig
@@ -55,7 +56,7 @@ def task() -> Callable[[Callable[Ps, R]], BaseTask[R, Ps]]: ...
 def task(
     *,
     using: type[BaseTask[ParamType, ...]] = Task,
-    actions: Sequence[RawAction] | None = None,
+    actions: Sequence[RawAction] | ActionStarterPack | None = None,
     agent_cls: type[BBaseAgent] | None = None,
     config: TaskConfig | None = None,
 ) -> Callable[[Callable[Ps, R]], BaseTask[R, Ps]]: ...
@@ -70,7 +71,7 @@ def task(
     fn: Callable[Ps, R],
     *,
     using: type[BaseTask[ParamType, ...]] = Task,
-    actions: Sequence[RawAction] | None = None,
+    actions: Sequence[RawAction] | ActionStarterPack | None = None,
     agent_cls: type[BBaseAgent] | None = None,
     config: TaskConfig | None = None,
 ) -> BaseTask[R, Ps]: ...
@@ -80,7 +81,7 @@ def task(
     fn: Callable[Ps, R] | None = None,
     *,
     using: type[BaseTask[ParamType, ...]] = Task,
-    actions: Sequence[RawAction] | None = None,
+    actions: Sequence[RawAction] | ActionStarterPack | None = None,
     agent_cls: type[BBaseAgent] | None = None,
     config: TaskConfig | None = None,
 ) -> BaseTask[R, Ps] | Callable[[Callable[Ps, R]], BaseTask[R, Ps]]:
