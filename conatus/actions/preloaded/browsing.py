@@ -179,9 +179,6 @@ def browser_mouse_move(
             If you consider the mouse move as an significant event, put
             `True`. If you consider the mouse move as a small event, put
             `False`.
-
-    Returns:
-        (SimpleBrowser): The browser.
     """
     _ = browser.mouse_move(x, y, wait_for_load=wait_for_load)
 
@@ -283,9 +280,6 @@ def browser_keypress(
         wait_for_load: Whether to wait for the page to load. Defaults to `True`.
             If you consider the keypress as an significant event, put `True`. If
             you consider the keypress as a small event, put `False`.
-
-    Returns:
-        (SimpleBrowser): The browser.
     """
     _ = browser.keypress(keys, duration, wait_for_load=wait_for_load)
 
@@ -305,9 +299,6 @@ def browser_type(
         wait_for_load: Whether to wait for the page to load. Defaults to `True`.
             If you consider the type as an significant event, put `True`. If
             you consider the type as a small event, put `False`.
-
-    Returns:
-        (SimpleBrowser): The browser.
     """
     _ = browser.type(text, wait_for_load=wait_for_load)
 
@@ -339,6 +330,9 @@ def add_nodes_to_set(
 @action(hide_if_computer_use_mode=True, force_update_on="browser")
 def browser_cursor_position(browser: SimpleBrowser) -> tuple[float, float]:
     """Get the cursor position.
+
+    Args:
+        browser: The browser to use.
 
     Returns:
         (tuple[float, float]): The cursor position.
