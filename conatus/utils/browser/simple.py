@@ -77,6 +77,10 @@ from conatus.utils.browser.page import (
     Page,
     ScrollDirection,
 )
+from conatus.utils.browser.post_processing.draw import (
+    draw_boxes_async,
+    undraw_boxes_async,
+)
 from conatus.utils.browser.step import Step
 from conatus.utils.run_async import run_async
 
@@ -539,6 +543,20 @@ class SimpleBrowser:
             (float): The y coordinate of the mouse.
         """
         return self.page.mouse_position or (0, 0)
+
+    def draw_boxes(self) -> None:
+        """Draw the boxes on the page."""
+        run_async(
+            draw_boxes_async(self.page),
+            loop=self.b.pw._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        )
+
+    def undraw_boxes(self) -> None:
+        """Undraw the boxes on the page."""
+        run_async(
+            undraw_boxes_async(self.page),
+            loop=self.b.pw._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        )
 
     # TODO(lemeb): Add more properties to retrieve current step and step
     # artifacts. And then modify the docstrings that aren't up-to-date (like
