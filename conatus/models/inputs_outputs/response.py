@@ -385,6 +385,7 @@ class IncompleteAIResponse(Incomplete[AIResponse]):
                 if self.usage is None
                 else self.usage + other.usage
             ),
+            uid=self.uid or other.uid,
         )
 
     @override
