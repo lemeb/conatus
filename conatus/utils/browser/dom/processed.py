@@ -124,6 +124,7 @@ class ProcessedDOM(BaseModel):
         inputtypes_dom = example_chrome_dom_inputtypes()
         width = 1100
         nodes = inputtypes_dom.process_nodes(width)
+        device_pixel_ratio = inputtypes_dom.get_device_pixel_ratio(width)
         scroll_position = (
             int(inputtypes_dom.document.scroll_offset_x / device_pixel_ratio),
             int(inputtypes_dom.document.scroll_offset_y / device_pixel_ratio),
