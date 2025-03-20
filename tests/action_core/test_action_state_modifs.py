@@ -24,7 +24,7 @@ def test_force_variable_update() -> None:
         actions=[JustModify(direct_execute=False)],
         starting_variables={"var": "value"},
     )
-    runtime.run(code_snippets=["just_modify(var)"])
+    _ = runtime.run(code_snippets=["just_modify(var)"])
     assert runtime.variables["var"].value_repr_history == [
         (0, ("'value'", None)),
         (1, ("'value'", None)),
