@@ -29,6 +29,9 @@ class CompletionUsage(Addable):
         model_name: The model name of the completion usage.
         prompt_tokens: The prompt tokens of the completion usage.
         completion_tokens: The completion tokens of the completion usage.
+        cached_used_tokens: The tokens that were resulting from a cache read.
+        cached_created_tokens: The tokens that were resulted in a cache write.
+            Only supported by Anthropic.
         total_tokens: The total tokens of the completion usage.
         extra_fields: Extra fields to store additional usage statistics.
             <br/> These fields need to be addable as well, and we assume that
@@ -42,7 +45,9 @@ class CompletionUsage(Addable):
     prompt_tokens: int = 0
     completion_tokens: int = 0
     total_tokens: int = 0
-    extra_fields: dict[str, int] | None = None
+    cached_used_tokens: int | None = None
+    cached_created_tokens: int | None = None
+    extra_fields: dict[str, int | None] | None = None
     usage_was_never_given: bool = True
 
     @override
@@ -77,8 +82,17 @@ class CompletionUsage(Addable):
                 else {}
             )
             if other.extra_fields is not None:
-                for field, value in other.extra_fields.items():
-                    extra_fields[field] = extra_fields.get(field, 0) + value
+                for field, rhs_value in other.extra_fields.items():
+                    lhs_value = extra_fields.get(field, None)
+                    match (lhs_value, rhs_value):
+                        case (None, None):
+                            pass
+                        case (None, int()):
+                            extra_fields[field] = rhs_value
+                        case (int(), None):
+                            extra_fields[field] = lhs_value
+                        case (int(), int()):
+                            extra_fields[field] = lhs_value + rhs_value
 
         return type(self)(
             model_name=self.model_name,

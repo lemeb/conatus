@@ -400,7 +400,7 @@ class OpenAIChatCompletionConverters:
         prompt_tokens = usage.prompt_tokens if usage else 0
         completion_tokens = usage.completion_tokens if usage else 0
         total_tokens = usage.total_tokens if usage else 0
-        extra_fields: dict[str, int] | None = None
+        extra_fields: dict[str, int | None] | None = None
         if usage and (
             d := usage.completion_tokens_details
         ):  # pragma: no branch

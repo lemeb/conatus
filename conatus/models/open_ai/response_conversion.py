@@ -762,7 +762,12 @@ class OpenAIResponseConverters:
         prompt_tokens = raw_usage.input_tokens if raw_usage else 0
         completion_tokens = raw_usage.output_tokens if raw_usage else 0
         reasoning_tokens = (
-            raw_usage.output_tokens_details.reasoning_tokens if raw_usage else 0
+            raw_usage.output_tokens_details.reasoning_tokens
+            if raw_usage
+            else None
+        )
+        cached_used_tokens = (
+            raw_usage.input_tokens_details.cached_tokens if raw_usage else None
         )
         total_tokens = raw_usage.total_tokens if raw_usage else 0
         return CompletionUsage(
@@ -770,6 +775,7 @@ class OpenAIResponseConverters:
             prompt_tokens=prompt_tokens,
             completion_tokens=completion_tokens,
             total_tokens=total_tokens,
+            cached_used_tokens=cached_used_tokens,
             extra_fields={
                 "reasoning_tokens": reasoning_tokens,
             },
