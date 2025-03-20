@@ -6,7 +6,6 @@ import pytest
 from dotenv import load_dotenv
 
 from conatus.actions.preloaded.browsing import (
-    BrowserDoNothing,
     browser_click,
     browser_close,
     browser_do_nothing,
@@ -68,7 +67,8 @@ def browser_from_action() -> SimpleBrowser:
 def browser_from_action_with_url(
     browser_from_action: SimpleBrowser,
 ) -> SimpleBrowser:
-    return browser_goto(browser_from_action, test_url)
+    browser_goto(browser_from_action, test_url)
+    return browser_from_action
 
 
 @pytest.fixture
@@ -89,7 +89,7 @@ def impatient_browser_from_action() -> SimpleBrowser:
 def runtime_with_browser(browser_from_action: SimpleBrowser) -> Runtime:
     return Runtime(
         starting_variables={"browser": browser_from_action},
-        actions=[BrowserDoNothing(direct_execute=False), browser_goto],
+        actions=[browser_do_nothing, browser_goto],
     )
 
 
@@ -158,52 +158,52 @@ def test_browser_from_action_try_actions(
     logger.debug("The browser has finished intializing")
     for button in ("left", "middle", "right"):
         for click_count in (1, 2, 3):
-            impatient_browser_from_action = browser_click(
+            browser_click(
                 impatient_browser_from_action,
                 x=100,
                 y=100,
                 button=button,
                 click_count=click_count,
             )
-        impatient_browser_from_action = browser_mousedown(
+        browser_mousedown(
             impatient_browser_from_action,
             x=100,
             y=100,
             button=button,
         )
-        impatient_browser_from_action = browser_mouseup(
+        browser_mouseup(
             impatient_browser_from_action,
             x=100,
             y=100,
             button=button,
         )
-    impatient_browser_from_action = browser_drag(
+    browser_drag(
         impatient_browser_from_action,
         path=[(100, 100), (200, 200), (300, 300)],
         wait_for_load=False,
     )
-    impatient_browser_from_action = browser_mouse_move(
+    browser_mouse_move(
         impatient_browser_from_action,
         x=100,
         y=100,
         wait_for_load=False,
     )
-    impatient_browser_from_action = browser_keypress(
+    browser_keypress(
         impatient_browser_from_action,
         keys=["ENTER"],
         wait_for_load=False,
     )
-    impatient_browser_from_action = browser_scroll(
+    browser_scroll(
         impatient_browser_from_action,
         direction="down",
         magnitude_px=100,
     )
-    impatient_browser_from_action = browser_scroll_precise(
+    browser_scroll_precise(
         impatient_browser_from_action,
         delta_x=100,
         delta_y=100,
     )
-    impatient_browser_from_action = browser_type(
+    browser_type(
         impatient_browser_from_action,
         text="Hello, World!",
         wait_for_load=False,
@@ -215,8 +215,8 @@ def test_browser_from_action_close(browser_from_action: SimpleBrowser) -> None:
 
 
 def test_browser_get_page_title(browser_from_action: SimpleBrowser) -> None:
-    browser = browser_goto(browser_from_action, test_url)
-    assert browser_get_page_title(browser) == test_url_title
+    browser_goto(browser_from_action, test_url)
+    assert browser_get_page_title(browser_from_action) == test_url_title
 
 
 def test_browser_llm_image_representation(

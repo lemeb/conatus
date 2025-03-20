@@ -436,7 +436,7 @@ mock_response_with_tool_calls_response = Response(
         output_tokens=150,
         output_tokens_details=OutputTokensDetails(reasoning_tokens=128),
         total_tokens=290,
-        input_tokens_details=InputTokensDetails(cached_tokens=140),
+        input_tokens_details=InputTokensDetails(cached_tokens=100),
     ),
     user=None,
 )
@@ -472,6 +472,7 @@ mock_response_with_tool_calls_after_processing_response = AIResponse(
         prompt_tokens=140,
         completion_tokens=150,
         total_tokens=290,
+        cached_used_tokens=100,
         extra_fields={"reasoning_tokens": 128},
         usage_was_never_given=False,
     ),

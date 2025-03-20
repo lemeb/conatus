@@ -107,7 +107,9 @@ def example_com_dom_nodes(
 def example_com_dom_sample_node(
     example_com_dom_nodes: list[DOMNode],
 ) -> DOMNode:
-    return example_com_dom_nodes[10]
+    node = example_com_dom_nodes[10]
+    node.uid = "fake_uid"
+    return node
 
 
 def test_dom_node_repr(

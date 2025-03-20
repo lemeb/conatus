@@ -117,8 +117,14 @@ Of course!
 
 Name: sum_of_two_numbers
 Arguments: {"a":2222,"b":3828}
+Tool call ID: call_QunpyNoScOi4ua77hmTlRUpW
+UID: None
 
-## Tool response
+## Tool response (Success)
+
+Tool call ID: call_QunpyNoScOi4ua77hmTlRUpW
+
+Modified variables: None
 
 ```json
 {"result": 6050}
@@ -177,8 +183,14 @@ Of course!
 
 Name: sum_of_two_numbers
 Arguments: {"a":2222,"b":3828}
+Tool call ID: call_QunpyNoScOi4ua77hmTlRUpW
+UID: None
 
-## Tool response
+## Tool response (Success)
+
+Tool call ID: call_QunpyNoScOi4ua77hmTlRUpW
+
+Modified variables: None
 
 ```json
 {"result": 6050}

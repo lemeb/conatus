@@ -835,13 +835,16 @@ def test_runtime_run_with_good_instructions() -> None:
     assert response == ToolResponseAIMessage(
         content=(
             '{"success": true, "stdout": "", "stderr": "",'
-            ' "modified_variables": [{"name": "bool_1", "value": "True"}, '
-            '{"name": "str_1", "value": "\'10\'"}]}'
+            ' "modified_variables": ['
+            '{"name": "bool_1", "value": "True"}, '
+            '{"name": "str_1", "value": "\'10\'"}'
+            "]}"
         ),
         tool_call_id=None,
         role="tool",
         for_computer_use=False,
         success=True,
+        modified_variables=["bool_1", "str_1"],
     )
     assert success
     assert runtime.state.variables == OrderedDict(
@@ -933,6 +936,7 @@ def test_runtime_process_json_with_assigned_return_variables() -> None:
         role="tool",
         for_computer_use=False,
         success=True,
+        modified_variables=["str_0"],
     )
     assert success
     assert runtime.state.variables == OrderedDict(
@@ -974,6 +978,7 @@ def test_runtime_process_json_with_assigned_return_variables() -> None:
         role="tool",
         for_computer_use=False,
         success=True,
+        modified_variables=["str_0"],
     )
     assert success
     assert runtime.state.variables.keys() == {"new_var", "str_0"}
@@ -996,6 +1001,7 @@ def test_runtime_process_json_with_assigned_return_variables() -> None:
         role="tool",
         for_computer_use=False,
         success=True,
+        modified_variables=["str_0"],
     )
     assert success
     assert runtime.state.variables.keys() == {"new_var", "str_0"}

@@ -34,4 +34,4 @@ index=10 parent_node=<head>
         }
     }</style>
   
-</head> identifying_attributes={} bounds=None center=None children=[] llm_id=None node_ref=NodeRef(id=None, href=None, class_name=None, type=None, bounds=None, center=None, onclick=None) node_type=<NodeTypeEnum.Element: 1> node_name='meta' node_value=None attributes={'http-equiv': 'Content-type', 'content': 'text/html; charset=utf-8'} input_value=None input_checked=False is_clickable=False option_selected=False
+</head> identifying_attributes=DOMNodeAttributes(id=None, href=None, class_name=None, type=None, name=None, value=None) bounds=None center=None children=[] llm_id=None node_ref=NodeRef(id=None, href=None, class_name=None, type=None, bounds=None, center=None, onclick=None) uid='fake_uid' node_type=<NodeTypeEnum.Element: 1> node_name='meta' node_value=None attributes={'http-equiv': 'Content-type', 'content': 'text/html; charset=utf-8'} input_value=None input_checked=False is_clickable=False option_selected=False offset_rects=None scroll_rects=None
