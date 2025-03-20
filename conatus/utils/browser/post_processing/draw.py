@@ -159,14 +159,14 @@ async def draw_boxes_async(
             pw_page = step.pw_page
             step.input_click_nodes = all_nodes
         case _, None:
-            msg = "Either `page` or `step` must be provided, not both."
-            raise ValueError(msg)
-        case _, _:  # pragma: no branch
             page = cast("Page", page)  # pyright: ignore[reportUnnecessaryCast]
             all_nodes = get_input_click_nodes(
                 page.last_step.input_elements, page.last_step.clickable_elements
             )
             pw_page = page.pw_page
+        case _, _:  # pragma: no branch
+            msg = "Either `page` or `step` must be provided, not both."
+            raise ValueError(msg)
 
     bounds_and_index_list = [
         (index, node["node"].bounds) for index, node in all_nodes.items()
