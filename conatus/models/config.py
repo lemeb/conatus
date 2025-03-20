@@ -226,7 +226,8 @@ class ModelConfig:
         Args:
             specification: The specification to use. This should be a
                 [`TypedDict`][typing.TypedDict]; if it's not, the method will
-                throw a `TypeError`.
+                throw a `TypeError`. If no specification is provided, the
+                method will return all the keys of the configuration.
             not_given_sentinel: The sentinel object to use.
             argument_mapping: A dictionary that maps the keys of the
                 configuration to the keys of the provider. The mapping is
