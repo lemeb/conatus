@@ -203,6 +203,21 @@ class SimpleBrowser:
         )
         return self
 
+    def click_node(self, node_id: int) -> Self:
+        """Click on a node.
+
+        Args:
+            node_id: The id of the node to click on.
+
+        Returns:
+            The current instance.
+        """
+        run_async(
+            self.page.click_node_async(node_id),
+            loop=self.b.pw._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        )
+        return self
+
     def mousedown(
         self,
         x: float | None = None,

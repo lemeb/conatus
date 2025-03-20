@@ -845,6 +845,36 @@ class Page:
             loop=self.pw_page._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
         )
 
+    async def click_node_async(self, node_id: int) -> None:
+        """Click on a node asynchronously.
+
+        Args:
+            node_id: The id of the node to click on.
+
+        Raises:
+            ValueError: if the node id is not found in the input click nodes.
+        """
+        if node_id not in self.last_step.input_click_nodes:
+            msg = f"Node id {node_id} not found in input click nodes."
+            logger.error(msg)
+            raise ValueError(msg)
+        node = self.last_step.input_click_nodes[node_id]
+        center = node["node"].center
+        logger.info(f"Clicking on node {node_id} at {center}.")
+        if center is None:  # pragma: no cover
+            msg = f"Node {node_id} has no center."
+            logger.error(msg)
+            raise ValueError(msg)
+        await self.click_async(center[0], center[1], wait_for_load=True)
+
+    def click_node(self, node_id: int) -> None:
+        """Click on a node.
+
+        Args:
+            node_id: The id of the node to click on.
+        """
+        run_async(self.click_node_async(node_id), loop=self.pw_page._loop)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+
     @property
     def last_screenshot(self) -> Image.Image:
         """Get the last screenshot (of the last step)."""
