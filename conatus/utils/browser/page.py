@@ -607,7 +607,7 @@ class Page:
         elif direction == "right":
             await self.pw_page.mouse.wheel(delta_x=height, delta_y=0)
         else:
-            msg = f"Invalid direction: {direction}."
+            msg = f"Invalid direction: {direction}."  # pyright: ignore[reportUnreachable]
             logger.error(msg)
             raise ValueError(msg)
         if wait_for_load:
