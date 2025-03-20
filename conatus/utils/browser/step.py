@@ -15,6 +15,11 @@ from conatus.utils.browser.artifacts import StepArtifacts
 from conatus.utils.browser.config import BrowserConfig
 from conatus.utils.browser.dom.nodes import DOMNode
 from conatus.utils.browser.dom.processed import ProcessedDOM
+from conatus.utils.browser.post_processing.draw import (
+    NodeInputClick,
+    draw_boxes_async,
+    get_input_click_nodes,
+)
 from conatus.utils.browser.post_processing.screenshot import (
     get_screenshots_async,
 )
@@ -37,6 +42,7 @@ class Step:
         config: The browser configuration.
         pw_page: The Playwright page.
         last_step_n: The number of the last step.
+        input_click_nodes: Input and clickable nodes in the web page.
     """
 
     step_n: int
@@ -49,6 +55,7 @@ class Step:
     pw_page: PWPage
     config: BrowserConfig
     last_step_n: int
+    input_click_nodes: dict[int, NodeInputClick]
 
     async def _finish_init(
         self,
@@ -78,6 +85,12 @@ class Step:
         self.config = self.config
         self.artifacts = artifacts
         self.step_n = step_n
+        if self.config.step.draw_boxes:
+            await draw_boxes_async(step=self)
+        else:
+            self.input_click_nodes = get_input_click_nodes(
+                self.input_elements, self.clickable_elements
+            )
 
     @classmethod
     async def init_async(
