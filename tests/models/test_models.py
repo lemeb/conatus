@@ -25,7 +25,7 @@ from conatus.models.inputs_outputs.content_parts import (
 )
 from conatus.models.inputs_outputs.messages import (
     AssistantAIMessage,
-    DeveloperAIMessage,
+    SystemAIMessage,
     UserAIMessage,
 )
 from conatus.models.inputs_outputs.prompt import AIPrompt, AIToolSpecification
@@ -232,15 +232,15 @@ def test_prompt_easy_init() -> None:
     ]
 
 
-def test_prompt_easy_init_with_developer_prompt() -> None:
+def test_prompt_easy_init_with_system_prompt() -> None:
     prompt = AIPrompt(
-        developer_prompt="Use the tools if necessary",
+        system_prompt="Use the tools if necessary",
         user_prompt="what is the sum of 2222 and 3828?",
     )
     assert prompt.messages == [
-        DeveloperAIMessage(
+        SystemAIMessage(
             content="Use the tools if necessary",
-            role="developer",
+            role="system",
         ),
         UserAIMessage(content="what is the sum of 2222 and 3828?", role="user"),
     ]
@@ -278,13 +278,13 @@ def test_addable_completion_usage() -> None:
 
 
 def test_openai_prompt_with_system_and_dev_prompt() -> None:
-    assert openai_prompt_with_system_and_dev_prompt.maybe_developer_prompt == (
+    assert openai_prompt_with_system_and_dev_prompt.maybe_system_prompt == (
         "you should try to identify things in an image.\nplease? :)"
     )
 
 
-def test_maybe_developer_prompt_is_none() -> None:
-    assert original_prompt_no_tool_calls.maybe_developer_prompt is None
+def test_maybe_system_prompt_is_none() -> None:
+    assert original_prompt_no_tool_calls.maybe_system_prompt is None
 
 
 def test_new_conversation_history_with_tool_response() -> None:
@@ -918,8 +918,8 @@ def test_models_names() -> None:
 
 
 def test_model_names_incorrect() -> None:
-    with pytest.raises(ValueError, match="Unknown provider name: anthropic"):
-        _ = get_model_from_provider(provider_name="anthropic")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType]
+    with pytest.raises(ValueError, match="Unknown provider name: noexist"):
+        _ = get_model_from_provider(provider_name="noexist")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType]
 
 
 def test_get_model_from_name() -> None:

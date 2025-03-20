@@ -405,7 +405,7 @@ class AnthropicModel(BaseAIModel):
             stream=True,
             max_tokens=model_config.max_tokens,
             tools=tools or ANTHROPIC_NOT_GIVEN,
-            system=prompt.maybe_developer_prompt or ANTHROPIC_NOT_GIVEN,
+            system=prompt.maybe_system_prompt or ANTHROPIC_NOT_GIVEN,
             **config_kwargs,
         )
         ai_response = IncompleteAIResponse(prompt=prompt)

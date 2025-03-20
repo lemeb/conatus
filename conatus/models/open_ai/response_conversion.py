@@ -96,11 +96,13 @@ class OpenAIResponseConverters:
     @staticmethod
     def ai_prompt_messages_to_openai_messages(
         messages: Iterable[AIMessage],
+        model_name: str | None = None,
     ) -> rt.ResponseInputParam:
         """Convert an AI prompt messages to OpenAI messages.
 
         Args:
             messages: The AI prompt messages to convert.
+            model_name: The model name of the message.
 
         Returns:
             The OpenAI messages.
@@ -108,25 +110,29 @@ class OpenAIResponseConverters:
         list_of_inputs: list[rt.ResponseInputItemParam] = []
         for message in messages:
             list_of_inputs.extend(
-                OpenAIResponseConverters.ai_message_to_openai_message(message)
+                OpenAIResponseConverters.ai_message_to_openai_message(
+                    message, model_name
+                )
             )
         return list_of_inputs
 
     @staticmethod
     def ai_message_to_openai_message(
         message: AIMessage,
+        model_name: str | None = None,
     ) -> Sequence[rt.ResponseInputItemParam]:
         """Convert an AI message to an OpenAI message.
 
         Args:
             message: The AI message to convert.
+            model_name: The model name of the message.
 
         Returns:
             The OpenAI message.
         """
         self_ = OpenAIResponseConverters
         match message:
-            case DeveloperAIMessage():
+            case DeveloperAIMessage() | SystemAIMessage():
                 return [
                     rt.EasyInputMessageParam(
                         content=[
@@ -135,20 +141,12 @@ class OpenAIResponseConverters:
                                 type="input_text",
                             )
                         ],
-                        role="developer",
-                        type="message",
-                    )
-                ]
-            case SystemAIMessage():
-                return [
-                    rt.EasyInputMessageParam(
-                        content=[
-                            rt.ResponseInputTextParam(
-                                text=message.content,
-                                type="input_text",
-                            )
-                        ],
-                        role="system",
+                        role=(
+                            "developer"
+                            if str(model_name).startswith("o")
+                            or str(model_name) == "computer-use-preview"
+                            else "system"
+                        ),
                         type="message",
                     )
                 ]

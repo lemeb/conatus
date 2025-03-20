@@ -96,19 +96,19 @@ def test_openai_response_is_properly_converted_response() -> None:
     )
 
 
-def test_openai_input_developer_message_response() -> None:
-    """Test the openai input developer message response."""
+def test_openai_input_system_message_response() -> None:
+    """Test the openai input system message response."""
     dev_msg = "you do your best"
     user_msg = "what's the weather in Tunis today"
     prompt: AIPrompt = AIPrompt(
         user_prompt=user_msg,
-        developer_prompt=dev_msg,
+        system_prompt=dev_msg,
     )
     assert OAIRConverters.ai_prompt_messages_to_openai_messages(
         prompt.messages
     ) == [
         {
-            "role": "developer",
+            "role": "system",
             "content": [{"type": "input_text", "text": dev_msg}],
             "type": "message",
         },
@@ -125,8 +125,8 @@ def test_openai_input_developer_message_response() -> None:
     ]
 
 
-def test_openai_input_system_message_response() -> None:
-    """Test the openai input system message response."""
+def test_openai_input_user_message_response() -> None:
+    """Test the openai input user message response."""
     dev_msg = "you do your best"
     user_msg = "what's the weather in Tunis today"
     assert OAIRConverters.ai_prompt_messages_to_openai_messages(

@@ -182,27 +182,33 @@ class OpenAIChatCompletionConverters:
     @staticmethod
     def ai_message_to_openai_message(
         message: AIMessage,
+        model_name: str | None = None,
     ) -> ChatCompletionMessageParam:
         """Convert an AI message to an OpenAI message.
 
         Args:
             message: The AI message to convert.
+            model_name: The model name.
 
         Returns:
             The OpenAI message.
         """
         # Using this alias to avoid going over 80 characters
         self_ = OpenAIChatCompletionConverters
+
         match message:
-            case DeveloperAIMessage():
-                return ChatCompletionDeveloperMessageParam(
-                    role="developer",
-                    content=message.content,
-                )
-            case SystemAIMessage():
-                return ChatCompletionSystemMessageParam(
-                    role="system",
-                    content=message.content,
+            case DeveloperAIMessage() | SystemAIMessage():
+                return (
+                    ChatCompletionDeveloperMessageParam(
+                        role="developer",
+                        content=message.content,
+                    )
+                    if str(model_name).startswith("o")
+                    or str(model_name) == "computer-use-preview"
+                    else ChatCompletionSystemMessageParam(
+                        role="system",
+                        content=message.content,
+                    )
                 )
             case ToolResponseAIMessage():
                 return ChatCompletionToolMessageParam(
@@ -223,11 +229,13 @@ class OpenAIChatCompletionConverters:
     @staticmethod
     def ai_prompt_messages_to_openai_messages(
         messages: Iterable[AIMessage],
+        model_name: str | None = None,
     ) -> list[ChatCompletionMessageParam]:
         """Convert an AI prompt messages to OpenAI messages.
 
         Args:
             messages: The AI prompt messages to convert.
+            model_name: The model name.
 
         Returns:
             The OpenAI messages.
@@ -236,7 +244,7 @@ class OpenAIChatCompletionConverters:
         for message in messages:
             converted_message_or_messages = (
                 OpenAIChatCompletionConverters.ai_message_to_openai_message(
-                    message
+                    message, model_name=model_name
                 )
             )
             openai_messages.append(converted_message_or_messages)

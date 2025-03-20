@@ -16,16 +16,10 @@ else:  # pragma: no cover
 
 THIS_FOLDER: Path = Path(__file__).parent
 CONTEXT_MESSAGE = (
-    THIS_FOLDER.parent
-    / "prompts"
-    / "developer_messages"
-    / "general_context.txt"
+    THIS_FOLDER.parent / "prompts" / "system" / "general_context.txt"
 ).read_text()
-DEVELOPER_MESSAGE = (
-    THIS_FOLDER.parent
-    / "prompts"
-    / "developer_messages"
-    / "planning_dev_message.txt"
+SYSTEM_MESSAGE = (
+    THIS_FOLDER.parent / "prompts" / "system" / "planning_dev_message.txt"
 ).read_text()
 PLANNING_ACTIONS_EXPLANATION = (
     THIS_FOLDER.parent / "prompts" / "task_def_actions_explanation.txt"
@@ -41,6 +35,8 @@ class PlanningAIInterface(BaseAIInterface):
     ][conatus.agents.ai_interfaces.execution.ExecutionAIInterface] to execute
     the task.
     """
+
+    interface_name: str = "planning_interface"
 
     @override
     def make_prompt(
@@ -66,7 +62,7 @@ class PlanningAIInterface(BaseAIInterface):
         Returns:
             The prompt for the AI interface.
         """
-        developer_prompt = CONTEXT_MESSAGE + "\n\n" + DEVELOPER_MESSAGE
+        system_prompt = CONTEXT_MESSAGE + "\n\n" + SYSTEM_MESSAGE
         action_docstrings = self.get_docstrings_for_all_actions_xml()
         task_definition = self.get_task_definition_xml()
         variables = self.get_all_variables_xml()
@@ -74,5 +70,6 @@ class PlanningAIInterface(BaseAIInterface):
             f"{task_definition}\n\n{variables}\n\n{action_docstrings}\n\n"
         )
         return AIPrompt(
-            user_prompt=user_prompt, developer_prompt=developer_prompt
+            user_prompt=user_prompt,
+            system_prompt=system_prompt,
         )

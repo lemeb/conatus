@@ -86,8 +86,8 @@ class AIPrompt:
       retrieve the Pydantic model from the [`json_schema_pydantic_model`
       ][conatus.actions.action.Action.json_schema_pydantic_model] property.
 
-    Note also the [`maybe_developer_prompt`
-    ][conatus.models.inputs_outputs.prompt.AIPrompt.maybe_developer_prompt]
+    Note also the [`maybe_system_prompt`
+    ][conatus.models.inputs_outputs.prompt.AIPrompt.maybe_system_prompt]
     property, which concatenates all the developer (or system) messages and
     returns the result.
 
@@ -111,7 +111,7 @@ class AIPrompt:
         self,
         user_prompt: None = None,
         *,
-        developer_prompt: None = None,
+        system_prompt: None = None,
         messages: Iterable[AIMessage],
         tools: Iterable[AIToolSpecification] | None = None,
         actions: None = None,
@@ -124,7 +124,7 @@ class AIPrompt:
         self,
         user_prompt: str,
         *,
-        developer_prompt: str | None = None,
+        system_prompt: str | None = None,
         messages: None = None,
         tools: Iterable[AIToolSpecification] | None = None,
         actions: None = None,
@@ -137,7 +137,7 @@ class AIPrompt:
         self,
         user_prompt: str,
         *,
-        developer_prompt: str | None = None,
+        system_prompt: str | None = None,
         messages: None = None,
         tools: None = None,
         actions: Iterable[Action] | None = None,
@@ -152,7 +152,7 @@ class AIPrompt:
         self,
         user_prompt: str | None = None,
         *,
-        developer_prompt: str | None = None,
+        system_prompt: str | None = None,
         messages: Iterable[AIMessage] | None = None,
         tools: Iterable[AIToolSpecification] | None = None,
         actions: Iterable[Action] | None = None,
@@ -171,7 +171,7 @@ class AIPrompt:
             [`AIToolSpecification`
             ][conatus.models.inputs_outputs.prompt.AIToolSpecification]
             instances. (The former will be converted to the latter.) A
-            developer prompt can also be passed in the `developer_prompt`
+            developer prompt can also be passed in the `system_prompt`
             argument.
 
         # Examples
@@ -223,7 +223,7 @@ class AIPrompt:
 
         prompt = AIPrompt(
             user_prompt="what is the sum of 2222 and 3828?",
-            developer_prompt="Use the tools if necessary",
+            system_prompt="Use the tools if necessary",
             actions=[add_two_numbers],
         )
 
@@ -234,7 +234,7 @@ class AIPrompt:
         Args:
             user_prompt: The user prompt. Note that if you also pass a list of
                 `messages`, a [`ValueError`][ValueError] will be raised.
-            developer_prompt: The developer (or system) prompt. Note that it
+            system_prompt: The developer (or system) prompt. Note that it
                 will be ignored if `messages` is also passed.
             messages: The messages.
             tools: The tools.
@@ -256,11 +256,9 @@ class AIPrompt:
             raise ValueError(msg)
         if user_prompt is not None:
             messages = [UserAIMessage(content=user_prompt, role="user")]
-            if developer_prompt is not None:
+            if system_prompt is not None:
                 messages = [
-                    DeveloperAIMessage(
-                        content=developer_prompt, role="developer"
-                    ),
+                    SystemAIMessage(content=system_prompt),
                     *messages,
                 ]
         messages = messages or cast("Iterable[AIMessage]", [])
@@ -288,39 +286,6 @@ class AIPrompt:
         self.tools = tools
         self.computer_use_config = computer_use_config
         self.previous_response_id = previous_response_id
-
-    @property
-    def maybe_developer_prompt(self) -> str | None:
-        """The developer (or system) prompt for the AI prompt.
-
-        We concatenate all the developer (or system) messages and return the
-        result.
-
-        Returns:
-            The developer (or system) prompt for the AI prompt, or `None` if it
-                is not present.
-        """
-        developer_prompts: list[str] = [
-            message.content
-            for message in self.messages
-            if isinstance(message, DeveloperAIMessage | SystemAIMessage)
-        ]
-        return (
-            "\n".join(developer_prompts) if len(developer_prompts) > 0 else None
-        )
-
-    @property
-    def all_text(self) -> str:
-        """Get all the text from the AI prompt.
-
-        Returns:
-            The text from the AI prompt.
-        """
-        return "\n".join(
-            message.all_text
-            for message in self.messages
-            if message.all_text is not None
-        )
 
     def tools_to_markdown(self) -> str:
         """Get the tools of the AI prompt in markdown format.
@@ -397,6 +362,37 @@ class AIPrompt:
                         UserAIMessage(content=content_parts, role=message.role)
                     )
         return messages
+
+    @property
+    def maybe_system_prompt(self) -> str | None:
+        """The developer (or system) prompt for the AI prompt.
+
+        We concatenate all the developer (or system) messages and return the
+        result.
+
+        Returns:
+            The developer (or system) prompt for the AI prompt, or `None` if it
+                is not present.
+        """
+        system_prompts: list[str] = [
+            message.content
+            for message in self.messages
+            if isinstance(message, DeveloperAIMessage | SystemAIMessage)
+        ]
+        return "\n".join(system_prompts) if len(system_prompts) > 0 else None
+
+    @property
+    def all_text(self) -> str:
+        """Get all the text from the AI prompt.
+
+        Returns:
+            The text from the AI prompt.
+        """
+        return "\n".join(
+            message.all_text
+            for message in self.messages
+            if message.all_text is not None
+        )
 
     @override
     def __eq__(self, value: object, /) -> bool:

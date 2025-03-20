@@ -968,9 +968,11 @@ class OpenAIModel(BaseAIModel):
         )
         if self.uses_chat_completion_api:
             return OAICCConverters.ai_prompt_messages_to_openai_messages(
-                messages
+                messages, model_name=config.model_name or None
             )
-        return OAIRConverters.ai_prompt_messages_to_openai_messages(messages)
+        return OAIRConverters.ai_prompt_messages_to_openai_messages(
+            messages, model_name=config.model_name or None
+        )
 
     @override
     def convert_tools_to_ai_model_format(
