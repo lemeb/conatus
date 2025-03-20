@@ -43,6 +43,7 @@ from openai.types.responses.response_reasoning_item import (
 )
 from openai.types.responses.response_text_config import ResponseTextConfig
 from openai.types.responses.response_usage import (
+    InputTokensDetails,
     OutputTokensDetails,
     ResponseUsage,
 )
@@ -435,6 +436,7 @@ mock_response_with_tool_calls_response = Response(
         output_tokens=150,
         output_tokens_details=OutputTokensDetails(reasoning_tokens=128),
         total_tokens=290,
+        input_tokens_details=InputTokensDetails(cached_tokens=140),
     ),
     user=None,
 )
@@ -526,6 +528,7 @@ mock_response_with_reasoning = Response(
         output_tokens=145,
         output_tokens_details=OutputTokensDetails(reasoning_tokens=128),
         total_tokens=326,
+        input_tokens_details=InputTokensDetails(cached_tokens=140),
     ),
     user=None,
 )

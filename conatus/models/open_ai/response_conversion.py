@@ -74,6 +74,12 @@ if TYPE_CHECKING:
         ResponseInputContentParam,
     )
 
+# To avoid long lines
+sshot_param = rt.response_computer_tool_call_output_screenshot_param
+ResponseComputerToolCallOutputScreenshotParam = (
+    sshot_param.ResponseComputerToolCallOutputScreenshotParam
+)
+
 
 class OpenAIResponseConverters:
     """Conversion functions for OpenAI responses API."""
@@ -169,7 +175,7 @@ class OpenAIResponseConverters:
             if not message.for_computer_use
             else rt.response_input_param.ComputerCallOutput(
                 call_id=message.tool_call_id or "",
-                output=rt.response_input_param.ComputerCallOutputOutput(
+                output=ResponseComputerToolCallOutputScreenshotParam(
                     type="computer_screenshot",
                     image_url=f"data:image/jpeg;base64,{message.content}",
                 ),

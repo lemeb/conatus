@@ -71,6 +71,7 @@ from openai.types.responses.response_text_done_event import (
     ResponseTextDoneEvent,
 )
 from openai.types.responses.response_usage import (
+    InputTokensDetails,
     OutputTokensDetails,
     ResponseUsage,
 )
@@ -170,6 +171,9 @@ class MockResponse(Response):
                 total_tokens=203,
                 output_tokens_details=OutputTokensDetails(
                     reasoning_tokens=101,
+                ),
+                input_tokens_details=InputTokensDetails(
+                    cached_tokens=101,
                 ),
             ),
         )
@@ -883,6 +887,9 @@ def create_mock_response_stream_events() -> list[ResponseStreamEvent]:
                         reasoning_tokens=192
                     ),
                     total_tokens=355,
+                    input_tokens_details=InputTokensDetails(
+                        cached_tokens=101,
+                    ),
                 ),
                 user=None,
             ),
