@@ -950,7 +950,10 @@ class BaseAIInterface(ABC):
         return (
             "<steps_so_far>\n"
             + STEPS_SO_FAR_EXPLANATION
+            + "\n"
+            + "```python\n"
             + code
+            + "\n```\n"
             + "\n</steps_so_far>"
         )
 
@@ -990,8 +993,9 @@ class BaseAIInterface(ABC):
             + LAST_STEP_EXPLANATION
             + "\n"
             + "Code\n-----\n"
+            + "```python\n"
             + (self.runtime.state.last_step.code(include_failed=True) or "")
-            + "\n"
+            + "\n```\n"
             + "\nMessages\n-----"
             + f"\n{stdout}\n{stderr}\n</last_step>"
         )
