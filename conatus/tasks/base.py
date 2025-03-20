@@ -7,13 +7,18 @@ from collections.abc import Callable, Sequence
 from typing import (
     Generic,
     ParamSpec,
-    TypeAlias,
     TypeVar,
     cast,
     overload,
 )
 
-from conatus._types import FunctionType, ParamType, SimpleDict, TypeOfType
+from conatus._types import (
+    FunctionType,
+    ParamType,
+    RawAction,
+    SimpleDict,
+    TypeOfType,
+)
 from conatus.actions.action import Action, ActionBlueprint
 from conatus.actions.decorators import convert_to_action
 from conatus.actions.preloaded.standard_actions import terminate
@@ -42,11 +47,6 @@ else:  # pragma: no cover
 
 # TODO(lemeb): Use `type` keyword argument when Python 3.11 is deprecated.
 # CTUS-53
-
-RawAction: TypeAlias = (
-    Action | ActionBlueprint | ActionStarterPack | FunctionType
-)
-"""A raw action that can be converted to an action."""
 
 
 class ProcessedInputsOutputs(TypedDict):

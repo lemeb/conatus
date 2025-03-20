@@ -1,15 +1,22 @@
 """Types used throughout the library."""
 
+# pyright: reportImportCycles=false
+
 import sys
 from collections.abc import Callable, Mapping
 from types import FunctionType as PyFunctionType
 from types import GenericAlias, MethodType, UnionType
 from typing import (
+    TYPE_CHECKING,
     Annotated,
     Literal,
     TypeAlias,
     TypeVar,
 )
+
+if TYPE_CHECKING:
+    from conatus.actions.action import Action, ActionBlueprint
+    from conatus.actions.starter_packs import ActionStarterPack
 
 if sys.version_info >= (3, 12):
     from typing import TypeAliasType, TypedDict, override
@@ -123,3 +130,8 @@ class ExistingVariable:
 
 T = TypeVar("T")
 Existing = Annotated[T, ExistingVariable]
+
+RawAction: TypeAlias = (
+    "Action | ActionBlueprint | ActionStarterPack | FunctionType"
+)
+"""A raw action that can be converted to an action."""

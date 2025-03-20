@@ -30,7 +30,7 @@ agent = Agent(
 
 import sys
 from collections.abc import Callable, Sequence
-from typing import TYPE_CHECKING, TypeAlias
+from typing import TYPE_CHECKING
 
 from conatus._types import ParamType, TypeOfType
 from conatus.actions.action import Action, ActionBlueprint
@@ -52,9 +52,6 @@ if TYPE_CHECKING:
 
 # TODO(lemeb): Use `type` keyword argument when Python 3.11 is deprecated.
 # CTUS-53
-
-RawAction: TypeAlias = Action | ActionBlueprint | Callable[..., ParamType]
-"""A raw action that can be converted to an action."""
 
 
 class Agent(BaseGenericAgent[AgentRun]):

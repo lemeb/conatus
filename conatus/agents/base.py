@@ -101,7 +101,6 @@ from typing import (
     TYPE_CHECKING,
     ClassVar,
     Generic,
-    TypeAlias,
     TypeVar,
     cast,
 )
@@ -110,6 +109,7 @@ from conatus._types import (
     ExpectedTaskInputType,
     ExpectedTaskOutputType,
     ParamType,
+    RawAction,
     SimpleDict,
     TypeOfType,
 )
@@ -157,9 +157,6 @@ if TYPE_CHECKING:
 
 # TODO(lemeb): Use `type` keyword argument when Python 3.11 is deprecated.
 # CTUS-53
-
-RawAction: TypeAlias = Action | ActionBlueprint | Callable[..., ParamType]
-"""A raw action that can be converted to an action."""
 
 
 class BaseAgent(ABC):
