@@ -6,8 +6,8 @@ from typing import TypeAlias
 from openai.types.chat import (
     ChatCompletionToolParam,
 )
-from openai.types.shared_params import FunctionDefinition
 
+from conatus._types import FunctionDefinition
 from conatus.actions.action import Action
 from conatus.actions.utils.schema_extraction import (
     generate_pydantic_json_schema_model,
@@ -150,7 +150,12 @@ class AIInterface:
         return [
             ChatCompletionToolParam(
                 type="function",
-                function=s,
+                function={
+                    "name": s["name"],
+                    "description": s["description"],
+                    "parameters": s["parameters"],
+                    "strict": s["strict"],
+                },
             )
             for _, s in self.openai_schemas.values()
         ]

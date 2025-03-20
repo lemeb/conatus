@@ -111,6 +111,6 @@ class FunctionDefinition(TypedDict, total=False):
     """A function definition mirroring OpenAI's FunctionDefinition."""
 
     name: Required[str]
-    description: str
+    description: Required[str]
     parameters: Required[dict[str, ParamType]]
-    strict: bool
+    strict: Required[bool]

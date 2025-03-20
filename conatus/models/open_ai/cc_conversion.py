@@ -259,16 +259,24 @@ class OpenAIChatCompletionConverters:
         """
         if tools is None:
             return None
-        return [
-            ChatCompletionToolParam(
-                function=generate_openai_json_schema(
-                    json_schema_pydantic_model=tool.json_schema_pydantic_model,
-                    strict_mode=tool.strict_mode,
-                ),
-                type="function",
+        chat_tool_params: list[ChatCompletionToolParam] = []
+        for tool in tools:
+            function_def = generate_openai_json_schema(
+                json_schema_pydantic_model=tool.json_schema_pydantic_model,
+                strict_mode=tool.strict_mode,
             )
-            for tool in tools
-        ]
+            chat_tool_params.append(
+                ChatCompletionToolParam(
+                    function={
+                        "name": function_def["name"],
+                        "description": function_def["description"],
+                        "parameters": function_def["parameters"],
+                        "strict": function_def["strict"],
+                    },
+                    type="function",
+                )
+            )
+        return chat_tool_params
 
     # HELPER METHODS TO CONVERT OPENAI RESPONSE TO OUR STANDARDIZED AI RESPONSE
 
