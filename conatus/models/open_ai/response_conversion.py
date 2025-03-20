@@ -47,6 +47,7 @@ from conatus.models.inputs_outputs.tool_calls import (
     ComputerUseConfig,
     ComputerUseEnvironment,
     CUBackClick,
+    CUCursorPosition,
     CUDrag,
     CUForwardClick,
     CUKeypress,
@@ -211,6 +212,8 @@ class OpenAIResponseConverters:
             case CULeftMouseUp():
                 return None
             case CULeftMouseTripleClick():
+                return None
+            case CUCursorPosition():
                 return None
             case CULeftMouseClick():
                 x, y = tool_call.xy or (0, 0)

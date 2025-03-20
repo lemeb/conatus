@@ -882,6 +882,30 @@ class CUWait(CUAction):
         return {"duration": self.duration, "type": self.type}
 
 
+@dataclass
+class CUCursorPosition(CUAction):
+    """A cursor position action.
+
+    Attributes:
+        type: The type of the action. Always `"cursor_position"`.
+    """
+
+    type: Literal["cursor_position"] = "cursor_position"
+
+    @override
+    def safe_asdict(self) -> dict[str, JSONType]:
+        """The arguments of the action as a dictionary.
+
+        They can later be added to other; we're just making sure that the
+        arguments that are passed here don't include ones that have issue
+        with [`deepcopy`][copy.deepcopy].
+
+        Returns:
+            A dictionary of the arguments of the action.
+        """
+        return {"type": self.type}
+
+
 ComputerUseAction = (
     CULeftMouseDown
     | CULeftMouseUp
@@ -900,5 +924,6 @@ ComputerUseAction = (
     | CUScroll
     | CUType
     | CUWait
+    | CUCursorPosition
 )
 """Union type for all the computer use actions."""
