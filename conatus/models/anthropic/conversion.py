@@ -297,7 +297,7 @@ class AnthropicConverters:
         Returns:
             The tool call.
         """
-        tool_call = AnthropicComputerUse(**block.to_dict())  # pyright: ignore[reportArgumentType]
+        tool_call = AnthropicComputerUse(**block.to_dict())  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
         kwargs: AnthropicConverters.CUActionKwargs = {
             "environment_variable": cu_config["environment_variable"],
             "environment": cu_config["environment"],
