@@ -932,6 +932,12 @@ class Action(
         Args:
             *args: Positional arguments passed to the action function.
             **kwargs: Keyword arguments passed to the action function.
+
+        Raises:
+            ActionParamValidationError: If the parameters are not valid.
+
+        Returns:
+            The validated arguments.
         """
         logger.debug("Checking params of action %s", self._name)
         input_args_for_pydantic = self._check_params(
@@ -951,7 +957,8 @@ class Action(
             msg += f"\n- Errors: {e.errors()}"
             raise ActionParamValidationError(msg) from e
         logger.debug("Pydantic accepted the input arguments, executing...")
-        return input_args_for_pydantic
+        # We remove the `self` argument from the input arguments.
+        return {k: v for k, v in input_args_for_pydantic.items() if k != "self"}
 
     def _maybe_force_variable_update(
         self,
@@ -988,9 +995,6 @@ class Action(
 
         Returns:
             The result of the action function.
-
-        Raises:
-            ActionParamValidationError: If the parameters are not valid.
         """
         parsed_kwargs = self._pydantic_check_before_execution(*args, **kwargs)
         result = self._action_function(*args, **kwargs)
@@ -1494,9 +1498,6 @@ class TypedAction(Action, Generic[Ps, R]):
 
         Returns:
             The result of the action function.
-
-        Raises:
-            ActionParamValidationError: If the parameters are not valid.
         """
         parsed_kwargs = self._pydantic_check_before_execution(*args, **kwargs)
         result = self._action_function(*args, **kwargs)
