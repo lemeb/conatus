@@ -30,6 +30,7 @@ The three classes are :
 from __future__ import annotations
 
 import sys
+import uuid
 from enum import IntEnum
 
 from pydantic import BaseModel, Field
@@ -153,6 +154,7 @@ class DOMNode(BaseModel):
         node_ref: The [`NodeRef`](
             nodes.md#conatus.utils.browser.dom.nodes.NodeRef)
             representation of the node.
+        uid: Unique identifier for the node. Used for hashing.
 
     Attributes: Attributes inherited from `ChromeDOM`:
         node_type: `nodeType` of the node.
@@ -195,6 +197,7 @@ class DOMNode(BaseModel):
     children: list[DOMNode]
     llm_id: int | None
     node_ref: NodeRef
+    uid: str = Field(default_factory=lambda: str(uuid.uuid4()), exclude=True)
 
     # Inherited from ChromeDOMNodeData
     node_type: NodeTypeEnum
@@ -303,6 +306,17 @@ class DOMNode(BaseModel):
             return self.node_value or ""
 
         return "".join([child.inner_text for child in self.children])
+
+    @override
+    def __hash__(self) -> int:
+        """Hash the node.
+
+        We use the `uid` field to hash the node.
+
+        Returns:
+            int: The hash of the node.
+        """
+        return hash(self.uid)
 
 
 class NodeRef(BaseModel):
