@@ -51,6 +51,8 @@ else:  # pragma: no cover
         TypedDict,
     )
 
+
+DEFAULT_DRAW_BOXES = False
 DEFAULT_SAVE_SCREENSHOT = False
 DEFAULT_SAVE_SCREENSHOT_B64 = False
 DEFAULT_SAVE_HTML = False
@@ -60,12 +62,15 @@ class StepConfig(BaseModel):
     """Default configuration for the `Step` class.
 
     Attributes:
+        draw_boxes: Whether to draw boxes around the nodes that can be clicked,
+            inputed, or interacted with.
         save_screenshot: Whether to save a screenshot of the page.
         save_screenshot_b64: Whether to save a base64 encoded screenshot of the
             page.
         save_html: Whether to save the HTML of the page.
     """
 
+    draw_boxes: bool = DEFAULT_DRAW_BOXES
     save_screenshot: bool = DEFAULT_SAVE_SCREENSHOT
     save_screenshot_b64: bool = DEFAULT_SAVE_SCREENSHOT_B64
     save_html: bool = DEFAULT_SAVE_HTML
@@ -75,12 +80,15 @@ class StepConfigTD(TypedDict, total=False):
     """Typed dictionary for the `StepConfig` class.
 
     Attributes:
+        draw_boxes: Whether to draw boxes around the nodes that can be clicked,
+            inputed, or interacted with.
         save_screenshot: Whether to save a screenshot of the page.
         save_screenshot_b64: Whether to save a base64 encoded screenshot of the
             page.
         save_html: Whether to save the HTML of the page.
     """
 
+    draw_boxes: bool
     save_screenshot: bool
     save_screenshot_b64: bool
     save_html: bool

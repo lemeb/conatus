@@ -95,6 +95,7 @@ def browser_config_dict_full() -> BrowserCfgFull:
             "new_page_timeout": 1.0,
         },
         "step": {
+            "draw_boxes": False,
             "save_screenshot": True,
             "save_screenshot_b64": True,
             "save_html": True,
