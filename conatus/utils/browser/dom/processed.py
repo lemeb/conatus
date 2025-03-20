@@ -89,6 +89,7 @@ class ProcessedDOM(BaseModel):
             inputable in the DOM.
         page_title: Title of the web page.
         page_url: URL of the web page.
+        scroll_position: Scroll position of the page.
     """
 
     nodes: list[DOMNode]
@@ -98,6 +99,7 @@ class ProcessedDOM(BaseModel):
     elements_count: int
     page_title: str
     page_url: str
+    scroll_position: tuple[int, int]
 
     # TODO(lemeb): Move this method to `DOMNode`
     # CTUS-29
@@ -239,6 +241,11 @@ class ProcessedDOM(BaseModel):
         page_url = chrome_dom.page_url
         nodes = chrome_dom.process_nodes(width)
         root_node = nodes[0]
+        device_pixel_ratio = chrome_dom.get_device_pixel_ratio(width)
+        scroll_position = (
+            int(chrome_dom.document.scroll_offset_x / device_pixel_ratio),
+            int(chrome_dom.document.scroll_offset_y / device_pixel_ratio),
+        )
         input_elements, clickable_elements, elements_count = (
             ProcessedDOM.get_interactive_elements(nodes)
         )
@@ -250,6 +257,7 @@ class ProcessedDOM(BaseModel):
             page_title=page_title,
             page_url=page_url,
             elements_count=elements_count,
+            scroll_position=scroll_position,
         )
 
     @classmethod

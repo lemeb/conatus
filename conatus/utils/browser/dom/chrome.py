@@ -467,11 +467,13 @@ class ChromeDOMDocument(BaseModel):
     Attributes:
         nodes: A table with dom nodes.
         layout: The nodes in the layout tree.
+        title: Document title.
         content_width: Document content width.
         content_height: Document content height.
         document_url: Document URL that Document node points to. Generally, this
             is the URL of the page that the DOM snapshot was taken from.
-        title: Document title.
+        scroll_offset_x: Horizontal scroll offset.
+        scroll_offset_y: Vertical scroll offset.
         base_url: Base URL that Document node uses for URL completion.
             _Unused by the rest of the repository._
         content_language: Contains the document's content language.
@@ -486,18 +488,16 @@ class ChromeDOMDocument(BaseModel):
             _Unused by the rest of the repository._
         text_boxes: The post-layout inline text nodes.
             _Unused by the rest of the repository._
-        scroll_offset_x: Horizontal scroll offset.
-            _Unused by the rest of the repository._
-        scroll_offset_y: Vertical scroll offset.
-            _Unused by the rest of the repository._
     """
 
     nodes: ChromeDOMNodeData
     layout: ChromeDOMLayout
+    title: int
     content_width: int = Field(alias="contentWidth")
     content_height: int = Field(alias="contentHeight")
     document_url: int = Field(alias="documentURL")
-    title: int
+    scroll_offset_x: int = Field(alias="scrollOffsetX")
+    scroll_offset_y: int = Field(alias="scrollOffsetY")
 
     # Discarded attributes
     base_url: int = Field(alias="baseURL")
@@ -507,8 +507,6 @@ class ChromeDOMDocument(BaseModel):
     system_id: int = Field(alias="systemId")
     frame_id: int = Field(alias="frameId")
     text_boxes: ChromeDOMTextBoxes = Field(alias="textBoxes")
-    scroll_offset_x: int = Field(alias="scrollOffsetX")
-    scroll_offset_y: int = Field(alias="scrollOffsetY")
 
 
 class ChromeDOM(BaseModel):
