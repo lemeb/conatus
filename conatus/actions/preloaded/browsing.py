@@ -133,6 +133,20 @@ def browser_click(
 
 
 @action(hide_if_computer_use_mode=True)
+def browser_click_node(browser: SimpleBrowser, node_id: int) -> SimpleBrowser:
+    """Click on a node.
+
+    Args:
+        browser: The browser to use.
+        node_id: The id of the node to click on.
+
+    Returns:
+        (SimpleBrowser): The browser.
+    """
+    return browser.click_node(node_id)
+
+
+@action(hide_if_computer_use_mode=True)
 def browser_mousedown(
     browser: SimpleBrowser,
     *,
