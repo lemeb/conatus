@@ -10,6 +10,7 @@ from conatus.actions.preloaded.browsing import (
     browser_click,
     browser_click_node,
     browser_close,
+    browser_cursor_position,
     browser_do_nothing,
     browser_drag,
     browser_get_page_title,
@@ -369,6 +370,7 @@ browsing_actions = ActionStarterPack(
     browser_scroll,
     browser_scroll_precise,
     browser_type,
+    browser_cursor_position,
 )
 """A starter pack of actions for browsing.
 

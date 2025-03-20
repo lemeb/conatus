@@ -2,8 +2,10 @@
 
 import time
 
+from conatus._types import Existing
 from conatus.actions.decorators import action
 from conatus.utils.browser import SimpleBrowser
+from conatus.utils.browser.dom.nodes import DOMNode
 from conatus.utils.browser.page import MouseButton, ScrollDirection
 
 
@@ -308,3 +310,37 @@ def browser_type(
         (SimpleBrowser): The browser.
     """
     _ = browser.type(text, wait_for_load=wait_for_load)
+
+
+@action(force_update_on="browser")
+def add_nodes_to_set(
+    browser: SimpleBrowser,
+    node_ids: set[int],
+    existing_set: Existing[set[DOMNode]] | None = None,
+) -> Existing[set[DOMNode]]:
+    """Add nodes to a (potentially pre-existing) set.
+
+    Args:
+        browser: The browser to use.
+        node_ids: The ids of the nodes to add.
+        existing_set: The set to add the nodes to. If not provided, a new set
+            will be created.
+
+    Returns:
+        (set[DOMNode]): The set of nodes.
+    """
+    existing_set_value = existing_set or set[DOMNode]()
+    return existing_set_value | {
+        browser.page.last_step.clickable_elements[node_id]
+        for node_id in node_ids
+    }
+
+
+@action(hide_if_computer_use_mode=True, force_update_on="browser")
+def browser_cursor_position(browser: SimpleBrowser) -> tuple[float, float]:
+    """Get the cursor position.
+
+    Returns:
+        (tuple[float, float]): The cursor position.
+    """
+    return browser.current_mouse_position()
