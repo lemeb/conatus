@@ -36,7 +36,7 @@ def simple_calculator(a: int, b: int) -> int:
 
 prompt = AIPrompt(
     user_prompt="What is the sum of 2222 and 3828?",
-    developer_prompt="Use the tools if necessary",
+    system_prompt="Use the tools if necessary",
     actions=[simple_calculator],
 )
 ```

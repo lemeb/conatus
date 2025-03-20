@@ -111,7 +111,7 @@ actually quite simple to instantiate:
 from conatus import AIPrompt
 
 prompt = AIPrompt(
-    developer_prompt="This is a developer (or system) prompt.",
+    system_prompt="This is a system (or developer) prompt.",
     user_prompt="This is a user message.",
 )
 ```
@@ -132,7 +132,7 @@ Let's say that we want to communicate this to the LLM. We could have a system
 message that says something like:
 
 ```python
-developer_prompt = """
+system_prompt = """
 You are part of a state of the art multi-agent system that executes task for
 the user. The distinctive feature of this system is that we control a secure
 Python runtime. This means that you can use **Actions** (essentially functions),
@@ -186,13 +186,13 @@ class ReflectionAIInterface(BaseAIInterface):
         steps_so_far = self.get_steps_so_far_xml()
         variables = self.get_all_variables_xml()
         return AIPrompt(
-            developer_prompt=developer_prompt,
+            system_prompt=system_prompt,
             user_prompt=f"{task_definition}\n\n{steps_so_far}\n\n{variables}",
         )
 ```
 
 Now, `ReflectionAIInterface.make_prompt` will return an [`AIPrompt`
-][conatus.models.inputs_outputs.prompt.AIPrompt] object with the developer and user prompts
+][conatus.models.inputs_outputs.prompt.AIPrompt] object with the system and user prompts
 prepared. This can be safely passed to the LLM (e.g. [`OpenAIModel`
 ][conatus.models.open_ai.OpenAIModel]'s [`acall`
 ][conatus.models.open_ai.OpenAIModel.acall] or [`acall_stream`
@@ -251,7 +251,7 @@ from conatus.agents.ai_interfaces.base import BaseAIInterface
 from conatus.models.inputs_outputs.response import AIResponse
 from conatus.utils.run_async import run_async
 
-DEVELOPER_PROMPT = """
+system_prompt = """
 You are part of a state of the art multi-agent system that executes task for
 the user. The distinctive feature of this system is that we control a secure
 Python runtime. This means that you can use **Actions** (essentially functions),
@@ -280,7 +280,7 @@ class ReflectionAIInterface(BaseAIInterface):
         steps_so_far = self.get_steps_so_far_xml()
         variables = self.get_all_variables_xml()
         return AIPrompt(
-            developer_prompt=DEVELOPER_PROMPT,
+            system_prompt=system_prompt,
             user_prompt=f"{task_definition}\n\n{steps_so_far}\n\n{variables}",
         )
 
