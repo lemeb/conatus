@@ -32,7 +32,7 @@ from __future__ import annotations
 import sys
 from enum import IntEnum
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from conatus.utils.browser.dom.html_elements import VOID_ELEMENTS
 
@@ -84,6 +84,23 @@ class NodeTypeEnum(IntEnum):
     """A DocumentType node, such as `<!DOCTYPE html>`."""
     Document_fragment = 11
     """A DocumentFragment node."""
+
+
+class DOMNodeAttributes(BaseModel):
+    """Significant attributes of a DOM node.
+
+    We curate the most important attributes of a DOM node.
+
+    We use this class to make it easier to access the most important
+    attributes of a DOM node.
+    """
+
+    id: str | None = None
+    href: str | None = None
+    class_name: str | None = Field(alias="class", default=None)
+    type: str | None = None
+    name: str | None = None
+    value: str | None = None
 
 
 class DOMNode(BaseModel):
@@ -172,7 +189,7 @@ class DOMNode(BaseModel):
     # Calculated
     index: int
     parent_node: DOMNode | None
-    identifying_attributes: dict[str, str]
+    identifying_attributes: DOMNodeAttributes
     bounds: BoundsType | None
     center: tuple[int, int] | None
     children: list[DOMNode]
@@ -214,9 +231,7 @@ class DOMNode(BaseModel):
         if self.node_name == "#text":
             return " " * indent + (self.node_value or "")
 
-        attr_str = " ".join(
-            [f'{k}="{v}"' for k, v in self.identifying_attributes.items()]
-        )
+        attr_str = self.identifying_attributes.model_dump_json(indent=0)
         attr_str = " " + attr_str if attr_str else ""
         open_tag = f"<{self.node_name}{attr_str}>"
         close_tag = f"</{self.node_name}>"

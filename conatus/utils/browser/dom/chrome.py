@@ -108,6 +108,7 @@ from pydantic import BaseModel, Field
 from conatus.utils.browser.dom.nodes import (
     BoundsType,
     DOMNode,
+    DOMNodeAttributes,
     NodeRef,
     NodeTypeEnum,
 )
@@ -871,11 +872,13 @@ class ChromeDOM(BaseModel):
         for att1, att2 in zip(attrs[::2], attrs[1::2], strict=False):
             val = self.strings[att2] if att2 >= 0 else ""
             attributes[self.strings[att1]] = val
-        identifying_attributes = {
-            k: v
-            for k, v in attributes.items()
-            if k in {"id", "class", "name", "type", "value"}
-        }
+        identifying_attributes = DOMNodeAttributes(
+            **{
+                k: v
+                for k, v in attributes.items()
+                if k in {"id", "class", "name", "type", "value", "href"}
+            }
+        )
         if index in layout_index:
             bounds_tmp = self.layout.bounds[layout_index[index]]
             bs = [int(b / device_pixel_ratio) for b in bounds_tmp]
