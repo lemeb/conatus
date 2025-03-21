@@ -1,10 +1,11 @@
 """Module defining starter packs of actions."""
 
-import sys
-from typing import cast
+from __future__ import annotations
 
-from conatus._types import FunctionType
-from conatus.actions.action import Action, ActionBlueprint
+import sys
+from collections.abc import Iterable
+from typing import TYPE_CHECKING, cast
+
 from conatus.actions.decorators import convert_to_action
 from conatus.actions.preloaded.browsing import (
     browser_click,
@@ -35,6 +36,10 @@ if sys.version_info >= (3, 11):
     from typing import Self
 else:  # pragma: no cover
     from typing_extensions import Self  # pyright: ignore[reportUnreachable]
+
+if TYPE_CHECKING:
+    from conatus._types import FunctionType, RawAction
+    from conatus.actions.action import Action, ActionBlueprint
 
 
 class ActionStarterPack:
@@ -343,6 +348,33 @@ class ActionStarterPack:
             The hash of the starter pack.
         """
         return hash(tuple(self._actions))
+
+
+def convert_to_actions(
+    raw_actions: Iterable[RawAction] | RawAction,
+) -> list[Action]:
+    """Convert a list of raw actions to a list of actions.
+
+    Args:
+        raw_actions: The raw actions to convert. Can be a single raw action,
+            or an iterable of raw actions.
+
+    Returns:
+        The list of actions.
+    """
+    actions: list[Action] = []
+    if isinstance(raw_actions, Iterable):
+        for raw_action in raw_actions:
+            if isinstance(raw_action, ActionStarterPack):
+                actions.extend(raw_action.actions)
+            else:
+                actions.append(convert_to_action(raw_action))
+    elif isinstance(raw_actions, ActionStarterPack):
+        actions.extend(raw_actions.actions)
+    # Singleton
+    else:
+        actions.append(convert_to_action(raw_actions))
+    return actions
 
 
 simple_browsing_actions = ActionStarterPack(
