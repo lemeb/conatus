@@ -1,6 +1,7 @@
 """Conversion functions for Anthropic."""
 
 import sys
+from collections.abc import Iterable
 from typing import Literal
 
 from anthropic.types.beta.beta_base64_image_source_param import (
@@ -81,11 +82,9 @@ from conatus.models.inputs_outputs.content_parts import (
     UserAIMessageContentTextPart,
 )
 from conatus.models.inputs_outputs.messages import (
-    AIMessage,
     AssistantAIMessage,
-    DeveloperAIMessage,
+    ConversationAIMessage,
     IncompleteAssistantAIMessage,
-    SystemAIMessage,
     ToolResponseAIMessage,
     UserAIMessage,
 )
@@ -576,18 +575,18 @@ class AnthropicConverters:
 
     @staticmethod
     def ai_prompt_to_anthropic_messages(
-        prompt: AIPrompt,
+        messages: Iterable[ConversationAIMessage],
     ) -> list[BetaMessageParam]:
         """Convert an AI prompt to a list of Anthropic messages.
 
         Args:
-            prompt: The AI prompt to convert.
+            messages: The messages to convert.
 
         Returns:
             The list of Anthropic messages.
         """
         anthropic_messages: list[BetaMessageParam] = []
-        for message in prompt.messages:
+        for message in messages:
             anthropic_message = (
                 AnthropicConverters.ai_message_to_anthropic_message(message)
             )
@@ -597,7 +596,7 @@ class AnthropicConverters:
 
     @staticmethod
     def ai_message_to_anthropic_message(
-        message: AIMessage,
+        message: ConversationAIMessage,
     ) -> BetaMessageParam | None:
         """Convert an AI message to an Anthropic message.
 
@@ -613,8 +612,6 @@ class AnthropicConverters:
                 return self_.user_ai_message_to_anthropic_message(message)
             case AssistantAIMessage():
                 return self_.assistant_ai_message_to_anthropic_message(message)
-            case SystemAIMessage() | DeveloperAIMessage():
-                return None
             case ToolResponseAIMessage():
                 return BetaMessageParam(
                     content=[

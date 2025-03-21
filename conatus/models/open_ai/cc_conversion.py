@@ -40,9 +40,8 @@ from conatus.models.inputs_outputs.content_parts import (
     UserAIMessageContentTextPart,
 )
 from conatus.models.inputs_outputs.messages import (
-    AIMessage,
     AssistantAIMessage,
-    DeveloperAIMessage,
+    ConversationAIMessage,
     IncompleteAssistantAIMessage,
     SystemAIMessage,
     ToolResponseAIMessage,
@@ -180,9 +179,35 @@ class OpenAIChatCompletionConverters:
         )
 
     @staticmethod
-    def ai_message_to_openai_message(
-        message: AIMessage,
+    def system_message_to_openai_system_message(
+        message: SystemAIMessage,
         model_name: str | None = None,
+    ) -> ChatCompletionSystemMessageParam | ChatCompletionDeveloperMessageParam:
+        """Convert a SystemAIMessage to an OpenAI system message.
+
+        Args:
+            message: The SystemAIMessage to convert.
+            model_name: The model name.
+
+        Returns:
+            The OpenAI system message.
+        """
+        return (
+            ChatCompletionDeveloperMessageParam(
+                role="developer",
+                content=message.content,
+            )
+            if str(model_name).startswith("o")
+            or str(model_name) == "computer-use-preview"
+            else ChatCompletionSystemMessageParam(
+                role="system",
+                content=message.content,
+            )
+        )
+
+    @staticmethod
+    def ai_message_to_openai_message(
+        message: ConversationAIMessage,
     ) -> ChatCompletionMessageParam:
         """Convert an AI message to an OpenAI message.
 
@@ -197,19 +222,6 @@ class OpenAIChatCompletionConverters:
         self_ = OpenAIChatCompletionConverters
 
         match message:
-            case DeveloperAIMessage() | SystemAIMessage():
-                return (
-                    ChatCompletionDeveloperMessageParam(
-                        role="developer",
-                        content=message.content,
-                    )
-                    if str(model_name).startswith("o")
-                    or str(model_name) == "computer-use-preview"
-                    else ChatCompletionSystemMessageParam(
-                        role="system",
-                        content=message.content,
-                    )
-                )
             case ToolResponseAIMessage():
                 return ChatCompletionToolMessageParam(
                     role="tool",
@@ -228,14 +240,12 @@ class OpenAIChatCompletionConverters:
 
     @staticmethod
     def ai_prompt_messages_to_openai_messages(
-        messages: Iterable[AIMessage],
-        model_name: str | None = None,
+        messages: Iterable[ConversationAIMessage],
     ) -> list[ChatCompletionMessageParam]:
         """Convert an AI prompt messages to OpenAI messages.
 
         Args:
             messages: The AI prompt messages to convert.
-            model_name: The model name.
 
         Returns:
             The OpenAI messages.
@@ -244,7 +254,7 @@ class OpenAIChatCompletionConverters:
         for message in messages:
             converted_message_or_messages = (
                 OpenAIChatCompletionConverters.ai_message_to_openai_message(
-                    message, model_name=model_name
+                    message
                 )
             )
             openai_messages.append(converted_message_or_messages)

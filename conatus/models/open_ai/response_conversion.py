@@ -26,9 +26,8 @@ from conatus.models.inputs_outputs.content_parts import (
     UserAIMessageContentTextPart,
 )
 from conatus.models.inputs_outputs.messages import (
-    AIMessage,
     AssistantAIMessage,
-    DeveloperAIMessage,
+    ConversationAIMessage,
     IncompleteAssistantAIMessage,
     SystemAIMessage,
     ToolResponseAIMessage,
@@ -95,14 +94,12 @@ class OpenAIResponseConverters:
 
     @staticmethod
     def ai_prompt_messages_to_openai_messages(
-        messages: Iterable[AIMessage],
-        model_name: str | None = None,
+        messages: Iterable[ConversationAIMessage],
     ) -> rt.ResponseInputParam:
         """Convert an AI prompt messages to OpenAI messages.
 
         Args:
             messages: The AI prompt messages to convert.
-            model_name: The model name of the message.
 
         Returns:
             The OpenAI messages.
@@ -110,16 +107,13 @@ class OpenAIResponseConverters:
         list_of_inputs: list[rt.ResponseInputItemParam] = []
         for message in messages:
             list_of_inputs.extend(
-                OpenAIResponseConverters.ai_message_to_openai_message(
-                    message, model_name
-                )
+                OpenAIResponseConverters.ai_message_to_openai_message(message)
             )
         return list_of_inputs
 
     @staticmethod
     def ai_message_to_openai_message(
-        message: AIMessage,
-        model_name: str | None = None,
+        message: ConversationAIMessage,
     ) -> Sequence[rt.ResponseInputItemParam]:
         """Convert an AI message to an OpenAI message.
 
@@ -132,30 +126,37 @@ class OpenAIResponseConverters:
         """
         self_ = OpenAIResponseConverters
         match message:
-            case DeveloperAIMessage() | SystemAIMessage():
-                return [
-                    rt.EasyInputMessageParam(
-                        content=[
-                            rt.ResponseInputTextParam(
-                                text=message.content,
-                                type="input_text",
-                            )
-                        ],
-                        role=(
-                            "developer"
-                            if str(model_name).startswith("o")
-                            or str(model_name) == "computer-use-preview"
-                            else "system"
-                        ),
-                        type="message",
-                    )
-                ]
             case AssistantAIMessage():
                 return self_.assistant_message_to_openai_message(message)
             case UserAIMessage():
                 return [self_.user_message_to_openai_message(message)]
             case ToolResponseAIMessage():  # pragma: no branch
                 return self_.tool_response_message_to_openai_message(message)
+
+    @staticmethod
+    def system_message_to_openai_message(
+        message: SystemAIMessage,
+        model_name: str | None = None,
+    ) -> rt.EasyInputMessageParam:
+        """Convert a SystemAIMessage to an OpenAI message.
+
+        Args:
+            message: The SystemAIMessage to convert.
+            model_name: The model name of the message.
+
+        Returns:
+            The OpenAI message.
+        """
+        return rt.EasyInputMessageParam(
+            content=message.content,
+            role=(
+                "developer"
+                if str(model_name).startswith("o")
+                or str(model_name) == "computer-use-preview"
+                else "system"
+            ),
+            type="message",
+        )
 
     @staticmethod
     def tool_response_message_to_openai_message(

@@ -45,7 +45,7 @@ class ModelConfigTD(TypedDict, total=False):
     computer_use_mode: bool
     use_mock: bool
     only_pass_new_messages: bool
-    previous_response_id: str
+    previous_messages_id: str
     truncation: Literal["auto", "disabled"]
 
 
@@ -138,8 +138,8 @@ class ModelConfig:
     the history is not needed.
     """
 
-    previous_response_id: OptionalArg[str] = CTUS_NOT_GIVEN
-    """The ID of the previous response.
+    previous_messages_id: OptionalArg[str] = CTUS_NOT_GIVEN
+    """The ID of the previous messages.
 
     This is useful for "stateful" APIs, where the history is not needed.
     This should only be used if `only_pass_new_messages` is `True`.

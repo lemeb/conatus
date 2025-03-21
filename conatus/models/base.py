@@ -9,6 +9,7 @@ from typing import TypeAlias
 
 from conatus._types import CTUS_NOT_GIVEN, ParamType
 from conatus.models.config import ModelConfig, ModelConfigTD
+from conatus.models.inputs_outputs.messages import SystemAIMessage
 from conatus.models.inputs_outputs.prompt import AIPrompt
 from conatus.models.inputs_outputs.response import AIResponse
 from conatus.models.names import ProviderName
@@ -444,10 +445,10 @@ class BaseAIModel(ABC):
         user_provided_config: ModelConfig | ModelConfigTD | None = None,
         *,
         computer_use_mode: bool = False,
-        only_pass_new_messages: bool = False,
-        previous_response_id: str | None = None,
+        previous_messages_id: str | None = None,
     ) -> tuple[
         ModelConfig,
+        MessageType | None,
         Iterable[MessageType],
         Iterable[ToolType] | None,
     ]:
@@ -467,37 +468,52 @@ class BaseAIModel(ABC):
             prompt: The prompt to send to the AI model.
             user_provided_config: The configuration for the AI model.
             computer_use_mode: Whether to use the computer use mode.
-            only_pass_new_messages: Whether to only pass new messages to the
-                model. This will set the `only_pass_new_messages` attribute
-                of the model config to the value of this argument.
-            previous_response_id: The ID of the last response. This will set the
-                `previous_response_id` attribute of the model config to the
-                value of this argument, if not already set.
+            previous_messages_id: The ID of the last response. If `None`, we
+                will not pass the `previous_messages_id` argument to the AI
+                model, and we will pass both new and previous messages to the
+                model. If not `None`, we will pass only the new messages to the
+                model, and we will use the `previous_messages_id` to identify
+                the previous messages.
 
         Returns:
-            The configuration, messages, and tools.
+            (ModelConfig): The model configuration.
+            (MessageType | None): The system message.
+            (Iterable[MessageType]): The messages.
+            (Iterable[ToolType] | None): The tools.
         """
         model_config = self.model_config.apply_config(
             new_config=user_provided_config,
             inplace=False,
         )
         model_config.computer_use_mode = computer_use_mode
-        if only_pass_new_messages:
+        if previous_messages_id is not None:
             model_config.only_pass_new_messages = True
-            if previous_response_id is not None:
-                model_config.previous_response_id = previous_response_id
+            model_config.previous_messages_id = previous_messages_id
         else:
             model_config.only_pass_new_messages = False
-            model_config.previous_response_id = CTUS_NOT_GIVEN
+            model_config.previous_messages_id = CTUS_NOT_GIVEN
 
+        system_message = (
+            self.convert_system_message_to_ai_model_format(
+                prompt.system_message, model_config
+            )
+            if prompt.system_message is not None
+            else None
+        )
         messages = self.convert_messages_to_ai_model_format(
-            prompt, model_config
+            prompt,
+            model_config,
+            only_new_messages=model_config.only_pass_new_messages,
         )
         tools = self.convert_tools_to_ai_model_format(prompt, model_config)
-        return model_config, messages, tools
+        return model_config, system_message, messages, tools
 
     def convert_messages_to_ai_model_format(
-        self, prompt: AIPrompt, config: ModelConfig
+        self,
+        prompt: AIPrompt,
+        config: ModelConfig,
+        *,
+        only_new_messages: bool = False,
     ) -> Iterable[MessageType]:  # pragma: no cover
         """Convert the messages to the AI model format.
 
@@ -508,6 +524,10 @@ class BaseAIModel(ABC):
                 processing on the prompt is needed (e.g. removing all the
                 image content parts).
             config: The configuration for the AI model.
+            only_new_messages: Whether to only convert the new messages. If
+                `True`, we will only convert the new messages, and we will
+                not include the previous messages. This should be only used
+                when the `previous_messages_id` is not `None`.
 
         Returns:
             The converted messages. (Don't be fooled by the [`MessageType`
@@ -533,6 +553,24 @@ class BaseAIModel(ABC):
             The converted tools. (Don't be fooled by the [`ToolType`
                 ][conatus.models.base.ToolType] -- the tools can be of any
                 type.)
+        """
+        raise NotImplementedError
+
+    def convert_system_message_to_ai_model_format(
+        self,
+        system_message: SystemAIMessage,
+        config: ModelConfig,
+    ) -> MessageType:  # pragma: no cover
+        """Convert the system message to the AI model format.
+
+        This method is meant to be overridden by subclasses.
+
+        Args:
+            system_message: The system message to convert.
+            config: The configuration for the AI model.
+
+        Returns:
+            The converted system message.
         """
         raise NotImplementedError
 

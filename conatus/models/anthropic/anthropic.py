@@ -2,6 +2,8 @@
 # pyright: reportIncompatibleVariableOverride=false
 # OK to import private types from Anthropic
 # ruff: noqa: PLC2701
+# Fine to have private methods with many positional arguments
+# ruff: noqa: PLR0917
 
 import json
 import sys
@@ -20,6 +22,7 @@ from conatus._types import ParamType
 from conatus.models.anthropic.conversion import AnthropicConverters
 from conatus.models.base import BaseAIModel
 from conatus.models.config import ModelConfig, ModelConfigTD
+from conatus.models.inputs_outputs.messages import SystemAIMessage
 from conatus.models.inputs_outputs.prompt import AIPrompt
 from conatus.models.inputs_outputs.response import (
     AIResponse,
@@ -56,6 +59,9 @@ class AnthropicModelSpec(TypedDict, total=False):
 
     betas: list[AnthropicBetaParam]
     """Beta features to enable."""
+
+    system: str | NotGiven
+    """The system message to use."""
 
 
 @dataclass
@@ -242,33 +248,11 @@ class AnthropicModel(BaseAIModel):
         Returns:
             The response from the OpenAI model.
         """
-        model_config, messages, tools = self.prepare_call_args(
-            prompt,
-            model_config,
-            computer_use_mode=prompt.computer_use_config is not None,
-            only_pass_new_messages=prompt.previous_response_id is not None,
-            previous_response_id=prompt.previous_response_id,
-        )
-        printing_mixin = printing_mixin_cls(config=model_config)
-        printing_mixin.print_before_sending()
-        config_kwargs = model_config.to_kwargs(
-            specification=AnthropicModelSpec,
-            not_given_sentinel=NotGiven,
-        )
-        if prompt.computer_use_config:
-            config_kwargs["betas"] = ["computer-use-2025-01-24"]
-        if prompt_log_callback is not None:
-            prompt_log_callback(
-                json.dumps(
-                    {
-                        "messages": messages,
-                        "model_name": model_config.model_name,
-                        "tools": tools,
-                        "config_kwargs": config_kwargs,
-                    }
-                )
+        messages, model_config, config_kwargs, printing_mixin, tools = (
+            self._prepare_anthropic(
+                prompt, model_config, printing_mixin_cls, prompt_log_callback
             )
-
+        )
         response = await self.client.beta.messages.create(
             model=model_config.model_name,
             messages=messages,
@@ -281,9 +265,9 @@ class AnthropicModel(BaseAIModel):
             response_log_callback(response.model_dump_json())
         ai_response = AnthropicConverters.anthropic_response_to_ai_response(
             response, prompt
-        ).complete()
+        )
         printing_mixin.clean_after_receiving()
-        return ai_response
+        return ai_response.complete()
 
     @override
     def call_stream(
@@ -372,33 +356,11 @@ class AnthropicModel(BaseAIModel):
         Returns:
             The response from the OpenAI model.
         """
-        model_config, messages, tools = self.prepare_call_args(
-            prompt,
-            model_config,
-            computer_use_mode=prompt.computer_use_config is not None,
-            only_pass_new_messages=prompt.previous_response_id is not None,
-            previous_response_id=prompt.previous_response_id,
-        )
-        printing_mixin = printing_mixin_cls(config=model_config)
-        printing_mixin.print_before_sending()
-        config_kwargs = model_config.to_kwargs(
-            specification=AnthropicModelSpec,
-            not_given_sentinel=NotGiven,
-        )
-        if prompt.computer_use_config:
-            config_kwargs["betas"] = ["computer-use-2025-01-24"]
-        if prompt_log_callback is not None:
-            prompt_log_callback(
-                json.dumps(
-                    {
-                        "messages": messages,
-                        "model_name": model_config.model_name,
-                        "tools": tools,
-                        "config_kwargs": config_kwargs,
-                    }
-                )
+        messages, model_config, config_kwargs, printing_mixin, tools = (
+            self._prepare_anthropic(
+                prompt, model_config, printing_mixin_cls, prompt_log_callback
             )
-
+        )
         response_stream: AsyncStream[
             BetaRawMessageStreamEvent
         ] = await self.client.beta.messages.create(
@@ -407,7 +369,6 @@ class AnthropicModel(BaseAIModel):
             stream=True,
             max_tokens=model_config.max_tokens,
             tools=tools or ANTHROPIC_NOT_GIVEN,
-            system=prompt.maybe_system_prompt or ANTHROPIC_NOT_GIVEN,
             **config_kwargs,
         )
         ai_response = IncompleteAIResponse(prompt=prompt)
@@ -423,6 +384,53 @@ class AnthropicModel(BaseAIModel):
         printing_mixin.clean_after_receiving()
         return ai_response.complete()
 
+    def _prepare_anthropic(
+        self,
+        prompt: AIPrompt,
+        model_config: AnthropicModelConfig
+        | ModelConfig
+        | ModelConfigTD
+        | None = None,
+        printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
+        prompt_log_callback: Callable[[str], None] | None = None,
+    ) -> tuple[
+        Iterable[BetaMessageParam],
+        AnthropicModelConfig,
+        AnthropicModelSpec,
+        AIModelPrintingMixin,
+        Iterable[BetaToolUnionParam] | None,
+    ]:
+        model_config, system_message, messages, tools = self.prepare_call_args(
+            prompt,
+            model_config,
+            computer_use_mode=prompt.computer_use_config is not None,
+            previous_messages_id=prompt.previous_messages_id,
+        )
+        config_kwargs = model_config.to_kwargs(
+            specification=AnthropicModelSpec,
+            not_given_sentinel=NotGiven,
+        )
+        if system_message is not None:
+            config_kwargs["system"] = system_message
+        if prompt.computer_use_config:
+            config_kwargs["betas"] = ["computer-use-2025-01-24"]
+
+        printing_mixin = printing_mixin_cls(config=model_config)
+        printing_mixin.print_before_sending()
+
+        if prompt_log_callback is not None:
+            prompt_log_callback(
+                json.dumps(
+                    {
+                        "messages": messages,
+                        "model_name": model_config.model_name,
+                        "tools": tools,
+                        "config_kwargs": config_kwargs,
+                    }
+                )
+            )
+        return messages, model_config, config_kwargs, printing_mixin, tools
+
     @override
     def prepare_call_args(
         self,
@@ -430,21 +438,20 @@ class AnthropicModel(BaseAIModel):
         user_provided_config: ModelConfig | ModelConfigTD | None = None,
         *,
         computer_use_mode: bool = False,
-        only_pass_new_messages: bool = False,
-        previous_response_id: str | None = None,
+        previous_messages_id: str | None = None,
     ) -> tuple[
         AnthropicModelConfig,
+        str | None,
         Iterable[BetaMessageParam],
         Iterable[BetaToolUnionParam] | None,
     ]:
         return cast(
-            "tuple[AnthropicModelConfig, Iterable[BetaMessageParam], Iterable[BetaToolUnionParam] | None]",  # noqa: E501
+            "tuple[AnthropicModelConfig, str, Iterable[BetaMessageParam], Iterable[BetaToolUnionParam] | None]",  # noqa: E501
             super().prepare_call_args(
                 prompt,
                 user_provided_config,
                 computer_use_mode=computer_use_mode,
-                only_pass_new_messages=only_pass_new_messages,
-                previous_response_id=previous_response_id,
+                previous_messages_id=None,
             ),
         )
 
@@ -453,8 +460,15 @@ class AnthropicModel(BaseAIModel):
         self,
         prompt: AIPrompt,
         config: ModelConfig,
+        *,
+        only_new_messages: bool = False,
     ) -> list[BetaMessageParam]:
-        return AnthropicConverters.ai_prompt_to_anthropic_messages(prompt)
+        messages_to_convert = (
+            prompt.new_messages if only_new_messages else prompt.messages
+        )
+        return AnthropicConverters.ai_prompt_to_anthropic_messages(
+            messages_to_convert
+        )
 
     @override
     def convert_tools_to_ai_model_format(
@@ -463,3 +477,22 @@ class AnthropicModel(BaseAIModel):
         config: ModelConfig,
     ) -> list[BetaToolUnionParam] | None:
         return AnthropicConverters.ai_prompt_tools_to_anthropic_tools(prompt)
+
+    @override
+    def convert_system_message_to_ai_model_format(
+        self,
+        system_message: SystemAIMessage,
+        config: ModelConfig,
+    ) -> str:
+        """Convert the system message to the AI model format.
+
+        This method is meant to be overridden by subclasses.
+
+        Args:
+            system_message: The system message to convert.
+            config: The configuration for the AI model.
+
+        Returns:
+            The converted system message.
+        """
+        return system_message.content

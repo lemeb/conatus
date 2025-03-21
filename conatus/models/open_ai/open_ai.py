@@ -1,5 +1,7 @@
 """OpenAI models."""
 # pyright: reportIncompatibleVariableOverride=false
+# Fine to have private methods with many positional arguments
+# ruff: noqa: PLR0917
 
 import json
 import sys
@@ -13,6 +15,15 @@ from openai.types.chat import (
     ChatCompletionMessageParam,
     ChatCompletionToolParam,
 )
+from openai.types.chat.chat_completion_developer_message_param import (
+    ChatCompletionDeveloperMessageParam,
+)
+from openai.types.chat.chat_completion_system_message_param import (
+    ChatCompletionSystemMessageParam,
+)
+from openai.types.responses.easy_input_message_param import (
+    EasyInputMessageParam,
+)
 from openai.types.responses.response_completed_event import (
     ResponseCompletedEvent,
 )
@@ -24,6 +35,7 @@ from conatus._types import ParamType
 from conatus.models._utils import recursive_dict
 from conatus.models.base import BaseAIModel
 from conatus.models.config import ModelConfig, ModelConfigTD
+from conatus.models.inputs_outputs.messages import SystemAIMessage
 from conatus.models.inputs_outputs.prompt import AIPrompt
 from conatus.models.inputs_outputs.response import (
     AIResponse,
@@ -127,11 +139,16 @@ class OpenAIModelResponseSpec(TypedDict, total=False):
             continuations.
         max_output_tokens: The maximum number of tokens to use.
         truncation: The truncation setting to use.
+        previous_response_id: The ID of the previous response. This is used for
+            stateful capabilities.
+        instructions: The instructions to use. This is used to pass the
+            system message to the API.
     """
 
     max_output_tokens: int | NotGiven
     truncation: Literal["auto", "disabled"] | NotGiven
     previous_response_id: str | NotGiven
+    instructions: str | NotGiven
 
 
 @dataclass
@@ -216,6 +233,7 @@ class OpenAIModelConfig(ModelConfig):
                 not_given_sentinel=OAI_NOT_GIVEN,
                 argument_mapping={
                     "max_tokens": "max_output_tokens",
+                    "previous_messages_id": "previous_response_id",
                 },
             )
 
@@ -245,6 +263,10 @@ class OpenAIModel(BaseAIModel):
     """The environment variable that contains the API key."""
 
     _default_mock_msg: str = "hi, how are you?"
+
+    ############################################################################
+    # INITIALIZATION
+    ############################################################################
 
     def __init__(
         self,
@@ -315,6 +337,10 @@ class OpenAIModel(BaseAIModel):
     def default_config(self) -> OpenAIModelConfig:
         """Return the default configuration for the model."""
         return OpenAIModelConfig()
+
+    ############################################################################
+    # CALL INTERFACES
+    ############################################################################
 
     @override
     def call(  # type: ignore[override]
@@ -530,6 +556,10 @@ class OpenAIModel(BaseAIModel):
             **kwargs,
         )
 
+    ############################################################################
+    # CHAT COMPLETIONS IMPLEMENTATION
+    ############################################################################
+
     async def _acall_cc(
         self,
         prompt: AIPrompt,
@@ -560,25 +590,11 @@ class OpenAIModel(BaseAIModel):
         Returns:
             The response from the OpenAI model.
         """
-        model_config, messages, tools = self.prepare_call_args(
-            prompt,
-            model_config,
-            uses_chat_completion_api=True,
-        )
-        printing_mixin = printing_mixin_cls(config=model_config)
-        printing_mixin.print_before_sending()
-        config_kwargs = model_config.get_kwargs("cc")
-        if prompt_log_callback is not None:
-            prompt_log_callback(
-                json.dumps(
-                    {
-                        "messages": messages,
-                        "model_name": model_config.model_name,
-                        "tools": tools,
-                        "config_kwargs": config_kwargs,
-                    }
-                )
+        messages, model_config, config_kwargs, printing_mixin, tools = (
+            self._prepare_cc(
+                prompt, model_config, printing_mixin_cls, prompt_log_callback
             )
+        )
         raw_response = (
             await self.client.chat.completions.create(
                 messages=messages,
@@ -593,79 +609,6 @@ class OpenAIModel(BaseAIModel):
             response_log_callback(raw_response.model_dump_json())
         ai_response = OAICCConverters.openai_response_to_ai_response(
             raw_response, prompt, model_config.model_name
-        )
-        printing_mixin.clean_after_receiving()
-        return ai_response
-
-    async def _acall_response(
-        self,
-        prompt: AIPrompt,
-        model_config: OpenAIModelConfig
-        | ModelConfig
-        | ModelConfigTD
-        | None = None,
-        *,
-        printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
-        prompt_log_callback: Callable[[str], None] | None = None,
-        response_log_callback: Callable[[str], None] | None = None,
-    ) -> AIResponse:
-        """Call the OpenAI model using the Responses API.
-
-        Args:
-            prompt: The prompt to send to the OpenAI model.
-            model_config: The configuration to use for the OpenAI model.
-            printing_mixin_cls: The class to use for printing.
-            prompt_log_callback: A callback for debugging purposes. This
-                callback will be called with the prompt information (
-                e.g. the messages, the model name, the tools, etc.) as a JSON
-                string.
-            response_log_callback: A callback for debugging purposes. This
-                callback will be called with the response information (
-                e.g. the response, the model name, the usage, etc.) as a JSON
-                string.
-
-        Returns:
-            The response from the OpenAI model.
-        """
-        model_config, messages, tools = self.prepare_call_args(
-            prompt,
-            model_config,
-            uses_chat_completion_api=False,
-            computer_use_mode=prompt.computer_use_config is not None,
-            only_pass_new_messages=prompt.previous_response_id is not None,
-            previous_response_id=prompt.previous_response_id,
-        )
-        printing_mixin = printing_mixin_cls(config=model_config)
-        printing_mixin.print_before_sending()
-        config_kwargs = model_config.get_kwargs("response")
-        if prompt_log_callback is not None:
-            prompt_log_callback(
-                json.dumps(
-                    {
-                        "messages": messages,
-                        "model_name": model_config.model_name,
-                        "tools": tools,
-                        "config_kwargs": config_kwargs,
-                    }
-                )
-            )
-        raw_response = (
-            await self.client.responses.create(
-                model=model_config.model_name,
-                input=messages,
-                tools=tools or OAI_NOT_GIVEN,
-                **config_kwargs,
-            )
-            if not model_config.use_mock
-            else MockResponse(self._default_mock_msg)
-        )
-        if response_log_callback is not None:
-            response_log_callback(raw_response.model_dump_json())
-        ai_response = OAIRConverters.openai_response_to_ai_response(
-            raw_response,
-            prompt,
-            model_config.model_name,
-            return_incomplete=False,
         )
         printing_mixin.clean_after_receiving()
         return ai_response
@@ -701,27 +644,15 @@ class OpenAIModel(BaseAIModel):
         Returns:
             The response from the OpenAI model.
         """
-        model_config, messages, tools = self.prepare_call_args(
-            prompt, model_config, uses_chat_completion_api=True
+        messages, model_config, config_kwargs, printing_mixin, tools = (
+            self._prepare_cc(
+                prompt, model_config, printing_mixin_cls, prompt_log_callback
+            )
         )
-        printing_mixin = printing_mixin_cls(config=model_config)
-        printing_mixin.print_before_sending()
-        config_kwargs = model_config.get_kwargs("cc")
         if model_config.use_mock:  # pragma: no branch
-            response_stream = await mock_stream_cc(0.001)
+            response_stream = await mock_stream_cc(delay=0.001)
         # We don't cover this since this is an network API call
         else:  # pragma: no cover
-            if prompt_log_callback is not None:
-                prompt_log_callback(
-                    json.dumps(
-                        {
-                            "messages": messages,
-                            "model_name": model_config.model_name,
-                            "tools": tools,
-                            "config_kwargs": config_kwargs,
-                        }
-                    )
-                )
             response_stream = await self.client.chat.completions.create(  # type: ignore[call-overload]
                 messages=messages,
                 model=cast("ChatModel | str", model_config.model_name),
@@ -746,6 +677,109 @@ class OpenAIModel(BaseAIModel):
 
         printing_mixin.clean_after_receiving()
         return ai_response.complete()
+
+    def _prepare_cc(
+        self,
+        prompt: AIPrompt,
+        model_config: OpenAIModelConfig
+        | ModelConfig
+        | ModelConfigTD
+        | None = None,
+        printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
+        prompt_log_callback: Callable[[str], None] | None = None,
+    ) -> tuple[
+        Iterable[ChatCompletionMessageParam],
+        OpenAIModelConfig,
+        OpenAIModelCCSpec,
+        AIModelPrintingMixin,
+        Iterable[ChatCompletionToolParam] | None,
+    ]:
+        if prompt.requires_stateful_api:
+            msg = (
+                "OpenAI's chat completions API does not support stateful "
+                "API. Please use OpenAI's Responses API instead."
+            )
+            raise NotImplementedError(msg)
+        model_config, system_message, messages, tools = self.prepare_call_args(
+            prompt, model_config, uses_chat_completion_api=True
+        )
+        printing_mixin = printing_mixin_cls(config=model_config)
+        printing_mixin.print_before_sending()
+        config_kwargs = model_config.get_kwargs("cc")
+        if system_message is not None:
+            messages = [system_message, *messages]
+        if prompt_log_callback is not None and not model_config.use_mock:
+            prompt_log_callback(
+                json.dumps(
+                    {
+                        "messages": messages,
+                        "model_name": model_config.model_name,
+                        "tools": tools,
+                        "config_kwargs": config_kwargs,
+                    }
+                )
+            )
+        return messages, model_config, config_kwargs, printing_mixin, tools
+
+    ############################################################################
+    # RESPONSES IMPLEMENTATION
+    ############################################################################
+
+    async def _acall_response(
+        self,
+        prompt: AIPrompt,
+        model_config: OpenAIModelConfig
+        | ModelConfig
+        | ModelConfigTD
+        | None = None,
+        *,
+        printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
+        prompt_log_callback: Callable[[str], None] | None = None,
+        response_log_callback: Callable[[str], None] | None = None,
+    ) -> AIResponse:
+        """Call the OpenAI model using the Responses API.
+
+        Args:
+            prompt: The prompt to send to the OpenAI model.
+            model_config: The configuration to use for the OpenAI model.
+            printing_mixin_cls: The class to use for printing.
+            prompt_log_callback: A callback for debugging purposes. This
+                callback will be called with the prompt information (
+                e.g. the messages, the model name, the tools, etc.) as a JSON
+                string.
+            response_log_callback: A callback for debugging purposes. This
+                callback will be called with the response information (
+                e.g. the response, the model name, the usage, etc.) as a JSON
+                string.
+
+        Returns:
+            The response from the OpenAI model.
+        """
+        messages, model_config, config_kwargs, printing_mixin, tools = (
+            self._prepare_response(
+                prompt, model_config, printing_mixin_cls, prompt_log_callback
+            )
+        )
+        raw_response = (
+            await self.client.responses.create(
+                input=messages,
+                model=model_config.model_name,
+                tools=tools or OAI_NOT_GIVEN,
+                **config_kwargs,
+            )
+            if not model_config.use_mock
+            else MockResponse(self._default_mock_msg)
+        )
+        if response_log_callback is not None:
+            response_log_callback(raw_response.model_dump_json())
+        ai_response = OAIRConverters.openai_response_to_ai_response(
+            raw_response,
+            prompt,
+            model_config.model_name,
+            return_incomplete=False,
+        )
+        printing_mixin.clean_after_receiving()
+        return ai_response
 
     async def _acall_stream_response(
         self,
@@ -778,31 +812,14 @@ class OpenAIModel(BaseAIModel):
         Returns:
             The response from the OpenAI model.
         """
-        model_config, messages, tools = self.prepare_call_args(
-            prompt,
-            model_config,
-            uses_chat_completion_api=False,
-            computer_use_mode=prompt.computer_use_config is not None,
-            only_pass_new_messages=prompt.previous_response_id is not None,
-            previous_response_id=prompt.previous_response_id,
+        messages, model_config, config_kwargs, printing_mixin, tools = (
+            self._prepare_response(
+                prompt, model_config, printing_mixin_cls, prompt_log_callback
+            )
         )
-        printing_mixin = printing_mixin_cls(config=model_config)
-        printing_mixin.print_before_sending()
-        config_kwargs = model_config.get_kwargs("response")
         if model_config.use_mock:  # pragma: no branch
             response_stream = await mock_stream_response(0.001)
         else:  # pragma: no cover
-            if prompt_log_callback is not None:
-                prompt_log_callback(
-                    json.dumps(
-                        {
-                            "messages": messages,
-                            "model_name": model_config.model_name,
-                            "tools": tools,
-                            "config_kwargs": config_kwargs,
-                        }
-                    )
-                )
             response_stream = await self.client.responses.create(
                 model=model_config.model_name,
                 input=messages,
@@ -810,6 +827,7 @@ class OpenAIModel(BaseAIModel):
                 stream=True,
                 **config_kwargs,
             )
+
         ai_response = IncompleteAIResponse(prompt=prompt)
         async for chunk in response_stream:
             if response_log_callback_stream is not None:
@@ -844,6 +862,89 @@ class OpenAIModel(BaseAIModel):
         self.client = self.default_client(self.model_config, self.get_api_key())
         return ai_response.complete()
 
+    def _prepare_response(
+        self,
+        prompt: AIPrompt,
+        model_config: OpenAIModelConfig
+        | ModelConfig
+        | ModelConfigTD
+        | None = None,
+        printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
+        prompt_log_callback: Callable[[str], None] | None = None,
+    ) -> tuple[
+        ResponseInputParam,
+        OpenAIModelConfig,
+        OpenAIModelResponseSpec,
+        AIModelPrintingMixin,
+        Iterable[ToolParam] | None,
+    ]:
+        model_config, system_message, messages, tools = self.prepare_call_args(
+            prompt,
+            model_config,
+            uses_chat_completion_api=False,
+            computer_use_mode=prompt.computer_use_config is not None,
+            previous_messages_id=prompt.previous_messages_id,
+        )
+        config_kwargs = model_config.get_kwargs("response")
+        config_kwargs, messages = self._account_for_system_message_response(
+            config_kwargs, messages, system_message
+        )
+
+        printing_mixin = printing_mixin_cls(config=model_config)
+        printing_mixin.print_before_sending()
+
+        if prompt_log_callback is not None and not model_config.use_mock:
+            prompt_log_callback(
+                json.dumps(
+                    {
+                        "messages": messages,
+                        "model_name": model_config.model_name,
+                        "tools": tools,
+                        "config_kwargs": config_kwargs,
+                    }
+                )
+            )
+        return messages, model_config, config_kwargs, printing_mixin, tools
+
+    @staticmethod
+    def _account_for_system_message_response(
+        config_kwargs: OpenAIModelResponseSpec,
+        messages: ResponseInputParam,
+        system_message: EasyInputMessageParam | None,
+    ) -> tuple[OpenAIModelResponseSpec, ResponseInputParam]:
+        """Account for the system message in the response API.
+
+        If the system message is the first message, we need to add it to the
+        messages. Otherwise, we need to add the instructions to the config
+        kwargs.
+
+        Args:
+            config_kwargs: The configuration to use for the OpenAI model.
+            messages: The messages to send to the OpenAI model.
+            system_message: The system message to send to the OpenAI model.
+
+        Returns:
+            (OpenAIModelResponseSpec): The updated configuration.
+            (list[EasyInputMessageParam]): The updated messages.
+
+        Raises:
+            ValueError: If the system message is not a string.
+        """
+        if system_message is None:
+            return config_kwargs, messages
+        if config_kwargs.get("previous_response_id") is None:
+            messages = [system_message, *messages]
+        else:
+            if not isinstance(system_message["content"], str):
+                msg = "The system message must be a string."
+                raise ValueError(msg)
+            config_kwargs["instructions"] = system_message["content"]
+        return config_kwargs, messages
+
+    ###########################################################################
+    # CONVERSION METHODS
+    ###########################################################################
+
     @overload  # type: ignore[override]
     def prepare_call_args(
         self,
@@ -852,10 +953,10 @@ class OpenAIModel(BaseAIModel):
         *,
         uses_chat_completion_api: Literal[False],
         computer_use_mode: bool = False,
-        only_pass_new_messages: bool = False,
-        previous_response_id: str | None = None,
+        previous_messages_id: str | None = None,
     ) -> tuple[
         OpenAIModelConfig,
+        EasyInputMessageParam | None,
         ResponseInputParam,
         Iterable[ToolParam] | None,
     ]: ...
@@ -871,10 +972,12 @@ class OpenAIModel(BaseAIModel):
         *,
         uses_chat_completion_api: Literal[True],
         computer_use_mode: Literal[False] = False,
-        only_pass_new_messages: Literal[False] = False,
-        previous_response_id: None = None,
+        previous_messages_id: None = None,
     ) -> tuple[
         OpenAIModelConfig,
+        ChatCompletionSystemMessageParam
+        | ChatCompletionDeveloperMessageParam
+        | None,
         Iterable[ChatCompletionMessageParam],
         Iterable[ChatCompletionToolParam] | None,
     ]: ...
@@ -887,16 +990,19 @@ class OpenAIModel(BaseAIModel):
         *,
         uses_chat_completion_api: bool = False,
         computer_use_mode: bool = False,
-        only_pass_new_messages: bool = False,
-        previous_response_id: str | None = None,
+        previous_messages_id: str | None = None,
     ) -> (
         tuple[
             OpenAIModelConfig,
+            ChatCompletionSystemMessageParam
+            | ChatCompletionDeveloperMessageParam
+            | None,
             Iterable[ChatCompletionMessageParam],
             Iterable[ChatCompletionToolParam] | None,
         ]
         | tuple[
             OpenAIModelConfig,
+            EasyInputMessageParam | None,
             ResponseInputParam,
             Iterable[ToolParam] | None,
         ]
@@ -908,71 +1014,63 @@ class OpenAIModel(BaseAIModel):
                     "OpenAI's chat completions API does not support computer "
                     "use mode. Please use OpenAI's Responses API instead."
                 )
-            elif only_pass_new_messages:
-                msg = (
-                    "OpenAI's chat completions API does not support only "
-                    "passing new messages. Please use OpenAI's Responses API "
-                    "instead."
-                )
-            elif previous_response_id is not None:
+            elif previous_messages_id is not None:
                 msg = (
                     "OpenAI's chat completions API does not support stateful "
                     "capabilities. Please use OpenAI's Responses API instead."
                 )
             else:
                 return cast(
-                    "tuple[OpenAIModelConfig, Iterable[ChatCompletionMessageParam], Iterable[ChatCompletionToolParam] | None]",  # noqa: E501
+                    "tuple[OpenAIModelConfig, ChatCompletionSystemMessageParam | ChatCompletionDeveloperMessageParam | None, Iterable[ChatCompletionMessageParam], Iterable[ChatCompletionToolParam] | None]",  # noqa: E501
                     super().prepare_call_args(
                         prompt,
                         user_provided_config,
                         computer_use_mode=computer_use_mode,
-                        only_pass_new_messages=only_pass_new_messages,
-                        previous_response_id=previous_response_id,
+                        previous_messages_id=previous_messages_id,
                     ),
                 )
             logger.error(msg)
             raise ValueError(msg)
 
-        response_model_config, response_messages, response_tools = cast(
-            "tuple[OpenAIModelConfig, ResponseInputParam, Iterable[ToolParam] | None]",  # noqa: E501
+        cfg, system_message, messages, tools = cast(
+            "tuple[OpenAIModelConfig, EasyInputMessageParam | None, ResponseInputParam, Iterable[ToolParam] | None]",  # noqa: E501
             super().prepare_call_args(
                 prompt,
                 user_provided_config,
                 computer_use_mode=computer_use_mode,
-                only_pass_new_messages=only_pass_new_messages,
-                previous_response_id=previous_response_id,
+                previous_messages_id=previous_messages_id,
             ),
         )
-        if (
-            computer_use_mode
-            and response_model_config.model_name != "computer-use-preview"
-        ):
+        if computer_use_mode and cfg.model_name != "computer-use-preview":
             logger.warning(
                 "The model name %s is not supported for computer use mode. "
                 "Using computer-use-preview instead.",
-                response_model_config.model_name,
+                cfg.model_name,
             )
-            response_model_config.model_name = "computer-use-preview"
-        return response_model_config, response_messages, response_tools
+            cfg.model_name = "computer-use-preview"
+        return cfg, system_message, messages, tools
 
     @override
     def convert_messages_to_ai_model_format(
         self,
         prompt: AIPrompt,
         config: ModelConfig,
+        *,
+        only_new_messages: bool = False,
     ) -> list[ChatCompletionMessageParam] | ResponseInputParam:
+        messages_to_convert = (
+            prompt.new_messages if only_new_messages else prompt.messages
+        )
         messages = (
-            prompt.messages_without_image_content_parts()
+            prompt.remove_image_content_parts(messages_to_convert)
             if config.model_name in {"o1-mini", "o3-mini"}
-            else prompt.messages
+            else messages_to_convert
         )
         if self.uses_chat_completion_api:
             return OAICCConverters.ai_prompt_messages_to_openai_messages(
-                messages, model_name=config.model_name or None
+                messages
             )
-        return OAIRConverters.ai_prompt_messages_to_openai_messages(
-            messages, model_name=config.model_name or None
-        )
+        return OAIRConverters.ai_prompt_messages_to_openai_messages(messages)
 
     @override
     def convert_tools_to_ai_model_format(
@@ -983,3 +1081,21 @@ class OpenAIModel(BaseAIModel):
         if self.uses_chat_completion_api:
             return OAICCConverters.ai_prompt_tools_to_openai_tools(prompt.tools)
         return OAIRConverters.ai_prompt_tools_to_openai_tools(prompt)
+
+    @override
+    def convert_system_message_to_ai_model_format(
+        self,
+        system_message: SystemAIMessage,
+        config: ModelConfig,
+    ) -> (
+        ChatCompletionSystemMessageParam | ChatCompletionDeveloperMessageParam
+    ) | EasyInputMessageParam:
+        if self.uses_chat_completion_api:
+            return OAICCConverters.system_message_to_openai_system_message(
+                system_message,
+                model_name=config.model_name or None,
+            )
+        return OAIRConverters.system_message_to_openai_message(
+            system_message,
+            model_name=config.model_name or None,
+        )
