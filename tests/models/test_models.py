@@ -67,7 +67,6 @@ from tests.fixtures.mock_messages.open_ai import (
     mock_response_with_tool_calls,
     mock_response_with_tool_calls_tool_responses,
     openai_json_schema,
-    openai_prompt_with_system_and_dev_prompt,
     original_prompt,
     original_prompt_no_tool_calls,
 )
@@ -215,7 +214,7 @@ def test_prompt_easy_init() -> None:
         return a + b
 
     prompt = AIPrompt(
-        user_prompt="what is the sum of 2222 and 3828?",
+        user="what is the sum of 2222 and 3828?",
         actions=[add_two_numbers],
     )
     assert prompt.messages == [
@@ -232,18 +231,18 @@ def test_prompt_easy_init() -> None:
     ]
 
 
-def test_prompt_easy_init_with_system_prompt() -> None:
+def test_prompt_easy_init_with_system_message() -> None:
     prompt = AIPrompt(
-        system_prompt="Use the tools if necessary",
-        user_prompt="what is the sum of 2222 and 3828?",
+        system="Use the tools if necessary",
+        user="what is the sum of 2222 and 3828?",
     )
     assert prompt.messages == [
-        SystemAIMessage(
-            content="Use the tools if necessary",
-            role="system",
-        ),
         UserAIMessage(content="what is the sum of 2222 and 3828?", role="user"),
     ]
+    assert prompt.system_message == SystemAIMessage(
+        content="Use the tools if necessary",
+        role="system",
+    )
     assert prompt.tools is None
 
 
@@ -277,14 +276,8 @@ def test_addable_completion_usage() -> None:
     assert usage0 + usage1 == usage1.__radd__(usage0)
 
 
-def test_openai_prompt_with_system_and_dev_prompt() -> None:
-    assert openai_prompt_with_system_and_dev_prompt.maybe_system_prompt == (
-        "you should try to identify things in an image.\nplease? :)"
-    )
-
-
-def test_maybe_system_prompt_is_none() -> None:
-    assert original_prompt_no_tool_calls.maybe_system_prompt is None
+def test_maybe_system_message_is_none() -> None:
+    assert original_prompt_no_tool_calls.system_message_as_str is None
 
 
 def test_new_conversation_history_with_tool_response() -> None:
@@ -671,7 +664,7 @@ def test_openai_model_simple_call_with_mock_stream(
         model_config={"use_mock": True, "stdout_mode": "preview"},
         uses_chat_completion_api=True,
     )
-    prompt = AIPrompt(user_prompt="blah")
+    prompt = AIPrompt(user="blah")
     _ = model.call_stream(prompt)
     records = capsys.readouterr()
     assert "\x1b[90mWaiting for response from gpt-4o...\x1b[0m" in records.out
@@ -685,7 +678,7 @@ def test_openai_model_simple_call_with_mock_stream_response_api(
     model = OpenAIModel(
         model_config={"use_mock": True, "stdout_mode": "preview"},
     )
-    prompt = AIPrompt(user_prompt="blah")
+    prompt = AIPrompt(user="blah")
     _ = model.call_stream(prompt)
     records = capsys.readouterr()
     assert "\x1b[90mWaiting for response from gpt-4o...\x1b[0m" in records.out
@@ -700,7 +693,7 @@ def test_openai_model_simple_call_with_mock_stream_and_no_model_name(
         uses_chat_completion_api=True,
     )
     model.config.model_name = None  # type: ignore[assignment] # pyright: ignore[reportAttributeAccessIssue]
-    prompt = AIPrompt(user_prompt="blah")
+    prompt = AIPrompt(user="blah")
     _ = model.call_stream(prompt)
     records = capsys.readouterr()
     assert "\x1b[90mWaiting for response from model...\x1b[0m" in records.out
@@ -714,7 +707,7 @@ def test_openai_model_simple_call_with_mock_stream_and_no_model_response_api(
         model_config={"use_mock": True, "stdout_mode": "preview"},
     )
     model.config.model_name = None  # type: ignore[assignment] # pyright: ignore[reportAttributeAccessIssue]
-    prompt = AIPrompt(user_prompt="blah")
+    prompt = AIPrompt(user="blah")
     _ = model.call_stream(prompt)
     records = capsys.readouterr()
     assert "\x1b[90mWaiting for response from model...\x1b[0m" in records.out
@@ -729,7 +722,7 @@ def test_openai_model_simple_call_with_mock_stream_silent(
         model_config={"use_mock": True, "stdout_mode": "silent"},
         uses_chat_completion_api=True,
     )
-    prompt = AIPrompt(user_prompt="blah")
+    prompt = AIPrompt(user="blah")
     _ = model.call_stream(prompt)
     records = capsys.readouterr()
     assert not records.out
@@ -741,7 +734,7 @@ def test_openai_model_simple_call_with_mock_stream_response_api_silent(
     model = OpenAIModel(
         model_config={"use_mock": True, "stdout_mode": "silent"},
     )
-    prompt = AIPrompt(user_prompt="blah")
+    prompt = AIPrompt(user="blah")
     _ = model.call_stream(prompt)
     records = capsys.readouterr()
     assert not records.out
@@ -755,7 +748,7 @@ def test_openai_model_simple_call_with_mock_stream_normal(
         model_config={"use_mock": True, "stdout_mode": "normal"},
         uses_chat_completion_api=True,
     )
-    prompt = AIPrompt(user_prompt="blah")
+    prompt = AIPrompt(user="blah")
     _ = model.call_stream(prompt)
     records = capsys.readouterr()
     assert (
@@ -770,7 +763,7 @@ def test_openai_model_simple_call_with_mock_stream_normal_response_api(
     model = OpenAIModel(
         model_config={"use_mock": True, "stdout_mode": "normal"},
     )
-    prompt = AIPrompt(user_prompt="blah")
+    prompt = AIPrompt(user="blah")
     _ = model.call_stream(prompt)
     records = capsys.readouterr()
     assert (
@@ -955,10 +948,11 @@ def test_ai_prompt_from_list_of_messages() -> None:
 
 def test_ai_prompt_with_both_str_and_list_of_messages() -> None:
     with pytest.raises(
-        ValueError, match=r"Cannot pass both a prompt and a list of messages."
+        ValueError,
+        match=(r"Cannot pass both a `messages` argument and a `user` argument"),
     ):
         _ = AIPrompt(  # type: ignore[call-overload] # pyright: ignore[reportCallIssue]
-            user_prompt="Just give me a number",
+            user="Just give me a number",
             messages=[
                 UserAIMessage(content="Just give me a number", role="user")
             ],  # pyright: ignore[reportArgumentType]
@@ -972,11 +966,9 @@ def test_ai_prompt_with_neither_str_nor_list_of_messages() -> None:
 
 
 def test_ai_prompt_with_list_of_actions_and_list_of_tools() -> None:
-    with pytest.raises(
-        ValueError,
-        match=r"Cannot pass both a list of actions and a list of tools.",
-    ):
-        _ = AIPrompt("hey", actions=[], tools=[])  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]
+    prompt = AIPrompt("hey", actions=[], tools=[])
+    assert prompt.messages == [UserAIMessage(content="hey", role="user")]
+    assert prompt.tools == []
 
 
 def test_new_openai_model_with_same_client(openai_model: OpenAIModel) -> None:

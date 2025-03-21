@@ -13,7 +13,7 @@ from tests.fixtures.mock_messages.open_ai import (
     converted_openai_prompt_with_image_cc,
     converted_openai_prompt_with_reasoning_cc,
     converted_openai_prompt_with_refusal_cc,
-    converted_openai_prompt_with_system_prompt_cc,
+    converted_openai_prompt_with_system_message_cc,
     converted_openai_prompt_with_tool_response_cc,
     mock_response_no_tool_calls_after_processing,
     mock_response_with_tool_calls_after_processing,
@@ -22,7 +22,7 @@ from tests.fixtures.mock_messages.open_ai import (
     openai_prompt_with_image,
     openai_prompt_with_reasoning,
     openai_prompt_with_refusal,
-    openai_prompt_with_system_prompt,
+    openai_prompt_with_simple_message,
     openai_prompt_with_tool_response,
     openai_user_messages_cc,
     original_prompt,
@@ -156,11 +156,11 @@ def test_openai_prompt_with_reasoning_is_properly_converted() -> None:
     )
 
 
-def test_openai_prompt_with_system_prompt_is_properly_converted() -> None:
+def test_openai_prompt_with_system_msg_is_properly_converted() -> None:
     """Test the openai prompt with system prompt is properly converted."""
     assert (
         OAICCConverters.ai_prompt_messages_to_openai_messages(
-            openai_prompt_with_system_prompt.messages
+            openai_prompt_with_simple_message.messages
         )
-        == converted_openai_prompt_with_system_prompt_cc
+        == converted_openai_prompt_with_system_message_cc
     )

@@ -9,8 +9,6 @@ from conatus.models.inputs_outputs.content_parts import (
 )
 from conatus.models.inputs_outputs.messages import (
     AssistantAIMessage,
-    DeveloperAIMessage,
-    SystemAIMessage,
     ToolResponseAIMessage,
     UserAIMessage,
 )
@@ -23,15 +21,11 @@ from conatus.models.inputs_outputs.tool_calls import (
 )
 
 ai_prompt_xxl = AIPrompt(
+    system=(
+        "This is a developer message.\n"
+        "You should try to identify things in an image."
+    ),
     messages=[
-        DeveloperAIMessage(
-            content="This is a developer message.",
-            role="developer",
-        ),
-        SystemAIMessage(
-            content="You should try to identify things in an image.",
-            role="system",
-        ),
         UserAIMessage(content="Hey AI!"),
         UserAIMessage(
             content=[
@@ -70,7 +64,7 @@ ai_prompt_xxl = AIPrompt(
             tool_call_id="call_QunpyNoScOi4ua77hmTlRUpW",
             success=True,
         ),
-    ]
+    ],
 )
 
 ai_prompt_xxl_all_text = (
@@ -84,12 +78,9 @@ ai_prompt_xxl_all_text = (
 
 ai_prompt_xxl_to_markdown = """# AI prompt
 
-## Developer message
-
-This is a developer message.
-
 ## System message
 
+This is a developer message.
 You should try to identify things in an image.
 
 ## User message
@@ -150,12 +141,9 @@ ai_response_xxl_all_text = "Of course!" + "\n" + "I'm sorry, I can't do that."
 
 ai_response_xxl_to_markdown = """# AI prompt
 
-## Developer message
-
-This is a developer message.
-
 ## System message
 
+This is a developer message.
 You should try to identify things in an image.
 
 ## User message

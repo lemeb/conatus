@@ -66,7 +66,6 @@ from conatus.models.inputs_outputs.content_parts import (
 )
 from conatus.models.inputs_outputs.messages import (
     AssistantAIMessage,
-    DeveloperAIMessage,
     SystemAIMessage,
     ToolResponseAIMessage,
     UserAIMessage,
@@ -731,12 +730,13 @@ mock_response_with_tool_calls_tool_responses = [
     ),
 ]
 
+system_openai_prompt_with_image = SystemAIMessage(
+    content=("you should try to identify things in an image."),
+    role="system",
+)
+
 openai_prompt_with_image = AIPrompt(
     messages=[
-        DeveloperAIMessage(
-            content=("you should try to identify things in an image."),
-            role="developer",
-        ),
         UserAIMessage(
             content=[
                 UserAIMessageContentTextPart(
@@ -770,27 +770,10 @@ openai_prompt_with_image = AIPrompt(
     ]
 )
 
-openai_prompt_with_system_and_dev_prompt = AIPrompt(
-    messages=[
-        DeveloperAIMessage(
-            content=("you should try to identify things in an image."),
-            role="developer",
-        ),
-        SystemAIMessage(
-            content=("please? :)"),
-            role="system",
-        ),
-    ]
-)
-
 
 converted_openai_prompt_with_image_cc: list[
     dict[str, str | list[dict[str, str | dict[str, str]]]]
 ] = [
-    {
-        "role": "developer",
-        "content": "you should try to identify things in an image.",
-    },
     {
         "role": "user",
         "content": [
@@ -823,16 +806,6 @@ converted_openai_prompt_with_image_cc: list[
 ]
 
 converted_openai_prompt_with_image_response: list[ResponseInputItemParam] = [
-    {
-        "content": [
-            {
-                "text": "you should try to identify things in an image.",
-                "type": "input_text",
-            }
-        ],
-        "role": "developer",
-        "type": "message",
-    },
     {
         "content": [
             {"text": "what's in this image?", "type": "input_text"},
@@ -868,12 +841,8 @@ converted_openai_prompt_with_image_response: list[ResponseInputItemParam] = [
 ]
 
 
-openai_prompt_with_system_prompt = AIPrompt(
+openai_prompt_with_simple_message = AIPrompt(
     messages=[
-        SystemAIMessage(
-            content=("you should try to identify things in an image."),
-            role="system",
-        ),
         UserAIMessage(
             content=[
                 UserAIMessageContentTextPart(
@@ -884,13 +853,9 @@ openai_prompt_with_system_prompt = AIPrompt(
     ]
 )
 
-converted_openai_prompt_with_system_prompt_cc: list[
+converted_openai_prompt_with_system_message_cc: list[
     dict[str, str | list[dict[str, str]]]
 ] = [
-    {
-        "role": "system",
-        "content": "you should try to identify things in an image.",
-    },
     {
         "role": "user",
         "content": [{"text": "what's in this image?", "type": "text"}],

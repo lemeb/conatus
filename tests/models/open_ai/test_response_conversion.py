@@ -101,17 +101,12 @@ def test_openai_input_system_message_response() -> None:
     dev_msg = "you do your best"
     user_msg = "what's the weather in Tunis today"
     prompt: AIPrompt = AIPrompt(
-        user_prompt=user_msg,
-        system_prompt=dev_msg,
+        user=user_msg,
+        system=dev_msg,
     )
     assert OAIRConverters.ai_prompt_messages_to_openai_messages(
         prompt.messages
     ) == [
-        {
-            "role": "system",
-            "content": [{"type": "input_text", "text": dev_msg}],
-            "type": "message",
-        },
         {
             "role": "user",
             "content": [
@@ -123,23 +118,23 @@ def test_openai_input_system_message_response() -> None:
             "type": "message",
         },
     ]
+    assert OAIRConverters.system_message_to_openai_message(
+        SystemAIMessage(content=dev_msg)
+    ) == {
+        "role": "system",
+        "content": dev_msg,
+        "type": "message",
+    }
 
 
 def test_openai_input_user_message_response() -> None:
     """Test the openai input user message response."""
-    dev_msg = "you do your best"
     user_msg = "what's the weather in Tunis today"
     assert OAIRConverters.ai_prompt_messages_to_openai_messages(
-        [
-            SystemAIMessage(content=dev_msg),
+        messages=[
             UserAIMessage(content=user_msg),
         ]
     ) == [
-        {
-            "role": "system",
-            "content": [{"type": "input_text", "text": dev_msg}],
-            "type": "message",
-        },
         {
             "role": "user",
             "content": [
@@ -791,7 +786,7 @@ with (TEST_FOLDER / "fixtures/mock_messages/openai_tools_response_1.json").open(
 def test_tools_to_openai_tools(dummy_tools: list[AIToolSpecification]) -> None:
     """Test conversion of tools to OpenAI tools."""
     prompt = AIPrompt(
-        user_prompt="What is the capital of France?",
+        user="What is the capital of France?",
         tools=dummy_tools,
     )
     openai_tools = OAIRConverters.ai_prompt_tools_to_openai_tools(prompt)
@@ -803,7 +798,7 @@ def test_tools_to_openai_tools_with_computer_use_config(
 ) -> None:
     """Test conversion of tools to OpenAI tools with a computer use config."""
     prompt = AIPrompt(
-        user_prompt="What is the capital of France?",
+        user="What is the capital of France?",
         tools=dummy_tools,
         computer_use_config=dummy_cu_config,
     )
