@@ -179,8 +179,27 @@ class Runtime:
     ][conatus.tasks.config.ConsolidatedTaskConfig].
     """
 
-    @staticmethod
+    hide_variables_from_ai: bool
+    """Whether to hide the variables from the AI.
+
+    If `True`, references to variables will be omitted whenever possible.
+    * Tool responses will be more traditional, where no mentions of modified
+      variables are made.
+    * The JSON schemas for the actions will not offer the possibility to pass
+      variable references as arguments.
+    * Similarly, the AI will not be able to mention specific variables to return
+      the results in the tool call to.
+
+    !!! warning "Only works with JSON-serializable actions"
+
+        This feature only works if no actions have any parameter or return type
+        that cannot be serialized to JSON. This is very similar to "traditional"
+        agent frameworks, where the tool calls are limited to JSON-serializable
+        data.
+    """
+
     def create_parameter_validation_model(
+        self,
         actions: dict[str, "Action"],
     ) -> ModelMetaclass:
         """Create the parameter validation model.
@@ -195,6 +214,10 @@ class Runtime:
 
         Returns:
             The parameter validation model.
+
+        Raises:
+            ValueError: If the parameter is not JSON-serializable and the
+                runtime is configured to hide variables from the AI.
         """
         all_fields_all_actions: dict[str, tuple[type, FieldInfo]] = {}
         for action_name, action in actions.items():
@@ -202,6 +225,17 @@ class Runtime:
             for field_name, (field_type, field_info) in fields.items():
                 id_field = f"{action_name}${field_name}"
                 all_fields_all_actions[id_field] = (field_type, field_info)
+                if self.hide_variables_from_ai and (
+                    not action.function_info.parameters[
+                        field_name
+                    ].is_json_serializable
+                ):
+                    msg = (
+                        f"The parameter '{field_name}' of the action "
+                        f"'{action_name}' is not JSON-serializable, so it "
+                        "cannot be hidden from the AI."
+                    )
+                    raise ValueError(msg)
 
         return create_model(
             "ParameterValidationModel",
@@ -249,9 +283,6 @@ class Runtime:
         def action1(param0: bool, param1: int) -> None:
             pass
 
-        ActionParamModel = Runtime.create_parameter_validation_model(
-            actions={"action0": action0, "action1": action1},
-        )
 
         runtime = Runtime(
             starting_variables=OrderedDict({
@@ -260,6 +291,11 @@ class Runtime:
                 "z": True,
             }),
         )
+
+        ActionParamModel = runtime.create_parameter_validation_model(
+            actions={"action0": action0, "action1": action1},
+        )
+
         matrix = Runtime.compute_compatible_variables_matrix(
             variables=runtime.variables,
             model=ActionParamModel,
@@ -1423,6 +1459,7 @@ class Runtime:
         expected_input_types: OrderedDict[str, TypeOfType]
         | Mapping[str, TypeOfType]
         | None = None,
+        hide_variables_from_ai: bool = False,
     ) -> None:
         """Initialize the Runtime.
 
@@ -1440,7 +1477,11 @@ class Runtime:
                 variable names and their types. If provided, we will use this
                 dictionary to compare the types of the starting variables with
                 the expected input types.
+            hide_variables_from_ai: Whether to hide the variables from the AI.
+                Note that this only works if no actions have any parameter or
+                return type that cannot be serialized to JSON.
         """
+        self.hide_variables_from_ai = hide_variables_from_ai
         actions_dict = {action.name: action for action in actions}
         config = config or TaskConfig()
         if not isinstance(config, ConsolidatedTaskConfig):
