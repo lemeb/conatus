@@ -21,6 +21,9 @@ from pydantic import (
 from pydantic._internal._model_construction import ModelMetaclass
 
 from conatus._types import ParamType, TypeOfType
+from conatus.actions.utils.schema_extraction import (
+    generate_pydantic_json_schema_model,
+)
 from conatus.models.inputs_outputs.messages import ToolResponseAIMessage
 from conatus.models.inputs_outputs.tool_calls import (
     AIToolCall,
@@ -1651,3 +1654,40 @@ class Runtime:
             environment_variable=var_to_use,
             variables_to_hide=vars_to_hide,
         )
+
+    def get_action_json_schemas(
+        self, *, computer_use_mode: bool = False
+    ) -> dict[str, ModelMetaclass]:
+        """Get the JSON schemas for the actions.
+
+        Args:
+            computer_use_mode: Whether to get the JSON schemas for the
+                computer use mode.
+
+        Returns:
+            A dictionary of action names and their JSON schemas.
+        """
+        available_actions = self.available_actions
+
+        # We ensure here that is `self.hide_variables_from_ai` is `True`, we
+        # do not pass any variables to the LLM, so that it does not see them.
+        compat_matrix = (
+            {}
+            if self.hide_variables_from_ai
+            else self.format_compatibility_matrix_for_json_schema()
+        )
+        all_variables = (
+            [] if self.hide_variables_from_ai else list(self.variables.keys())
+        )
+
+        json_schemas: dict[str, ModelMetaclass] = {}
+        for a in available_actions:
+            if computer_use_mode and a.hide_if_computer_use_mode:
+                continue
+            a.pydantic_models.json_schema = generate_pydantic_json_schema_model(
+                a.function_info,
+                compatible_variables=compat_matrix.get(a.name, {}),
+                all_variables=all_variables,
+            )
+            json_schemas[a.name] = a.pydantic_models.json_schema
+        return json_schemas
