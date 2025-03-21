@@ -6,6 +6,10 @@ from dataclasses import dataclass
 from conatus._types import ParamType
 from conatus.models.base import BaseAIModel
 from conatus.models.names import ModelName, ProviderName
+from conatus.runtime.variable import (
+    DEFAULT_MAX_RESULT_REPR_LEN,
+    DEFAULT_MAX_STR_REPR_LEN_PER_VARIABLE,
+)
 
 if sys.version_info >= (3, 11):
     from typing import NotRequired
@@ -63,6 +67,25 @@ class TaskConfig(TypedDict, total=False):
     If not passed, defaults to [`ConsolidatedTaskConfig.max_var_repr_len`
     ][conatus.tasks.config.ConsolidatedTaskConfig.max_var_repr_len], which
     is 300.
+    """
+
+    max_result_repr_len: NotRequired[int | None]
+    """The maximum length of the string representation of a result.
+
+    It differs from [`TaskConfig.max_var_repr_len`
+    ][conatus.tasks.config.TaskConfig.max_var_repr_len] in a subtle but
+    important way:
+
+    * [`max_var_repr_len`][conatus.tasks.config.TaskConfig.max_var_repr_len] is
+       all about ensuring that the quick repr of each variable in the state does
+       not amount to a very lengthy text. In other words, it is designed for
+       repetitive use in the conversation.
+
+    * [`max_result_repr_len`
+      ][conatus.tasks.config.TaskConfig.max_result_repr_len]
+      focuses on communicating the result of a tool call. In general, such
+      tool responses will only focus on one or two results at a time, allowing
+      it to be much longer than the quick repr of a variable.
     """
 
     preferred_provider: NotRequired[ProviderName | str]
@@ -211,11 +234,22 @@ class ConsolidatedTaskConfig:
     for a class in the hierarchy.
     """
 
-    max_var_repr_len: int | None = 300
+    max_var_repr_len: int | None = DEFAULT_MAX_STR_REPR_LEN_PER_VARIABLE
     """The maximum length of the string representation of a variable.
 
     For more information, see [`TaskConfig.max_var_repr_len`
     ][conatus.tasks.config.TaskConfig.max_var_repr_len].
+
+    Default value: 300.
+    """
+
+    max_result_repr_len: int | None = DEFAULT_MAX_RESULT_REPR_LEN
+    """The maximum length of the string representation of a result.
+
+    For more information, see [`TaskConfig.max_result_repr_len`
+    ][conatus.tasks.config.TaskConfig.max_result_repr_len].
+
+    Default value: 2000.
     """
 
     preferred_provider: ProviderName | str = "openai"

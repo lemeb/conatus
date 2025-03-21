@@ -14,6 +14,7 @@ else:  # pragma: no cover
     from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 DEFAULT_MAX_STR_REPR_LEN_PER_VARIABLE = 300
+DEFAULT_MAX_RESULT_REPR_LEN = 2000
 
 
 @runtime_checkable
