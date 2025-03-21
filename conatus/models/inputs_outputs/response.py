@@ -20,6 +20,7 @@ from conatus.models.inputs_outputs.content_parts import (
 from conatus.models.inputs_outputs.messages import (
     AIMessage,
     AssistantAIMessage,
+    ConversationAIMessage,
     IncompleteAssistantAIMessage,
     ToolResponseAIMessage,
 )
@@ -183,6 +184,11 @@ class AIResponse:
             for language, code in code_snippets
             if language in {"python", "py", "python3", "py3", ""}
         ]
+
+    @property
+    def conversation_history(self) -> list[ConversationAIMessage]:
+        """The conversation history, including prompt and message received."""
+        return [*self.prompt.messages, self.message_received]
 
     def new_conversation_history(
         self,
