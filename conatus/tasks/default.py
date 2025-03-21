@@ -10,7 +10,6 @@ from conatus.agents.base import (
 )
 from conatus.io.file import FileWriter
 from conatus.runtime.runtime import Runtime
-from conatus.runtime.state import RuntimeState
 from conatus.tasks.base import BaseTask, Ps, R, StrictlyTypedBaseTask
 from conatus.tasks.run import CompleteRunData
 
@@ -28,13 +27,10 @@ class Task(BaseTask[R, Ps]):
     agent: DefaultAgent
 
     @override
-    def _run(
-        self, state: RuntimeState, runtime: Runtime, run_writer: FileWriter
-    ) -> CompleteRunData:
+    def _run(self, runtime: Runtime, run_writer: FileWriter) -> CompleteRunData:
         """Run the task.
 
         Args:
-            state: The state of the agent.
             runtime: The runtime of the agent.
             run_writer: The writer to use for the run. This writer will be used
                 to write down logs related to the run.
@@ -42,9 +38,7 @@ class Task(BaseTask[R, Ps]):
         Returns:
             The result of the task.
         """
-        return self.agent.run(
-            state=state, runtime=runtime, run_writer=run_writer
-        )
+        return self.agent.run(runtime=runtime, run_writer=run_writer)
 
 
 class StrictlyTypedTask(StrictlyTypedBaseTask[R, Ps]):
@@ -57,14 +51,12 @@ class StrictlyTypedTask(StrictlyTypedBaseTask[R, Ps]):
     @override
     def _run(
         self,
-        state: RuntimeState,
         runtime: Runtime,
         run_writer: FileWriter,
     ) -> CompleteRunData:
         """Run the task.
 
         Args:
-            state: The state of the agent.
             runtime: The runtime of the agent.
             run_writer: The writer to use for the run. This writer will be used
                 to write down logs related to the run.
@@ -72,9 +64,7 @@ class StrictlyTypedTask(StrictlyTypedBaseTask[R, Ps]):
         Returns:
             The result of the task.
         """
-        return self.agent.run(
-            state=state, runtime=runtime, run_writer=run_writer
-        )
+        return self.agent.run(runtime=runtime, run_writer=run_writer)
 
 
 class MockTask(StrictlyTypedBaseTask[R, Ps]):
@@ -85,13 +75,10 @@ class MockTask(StrictlyTypedBaseTask[R, Ps]):
     agent: MockAgent
 
     @override
-    def _run(
-        self, state: RuntimeState, runtime: Runtime, run_writer: FileWriter
-    ) -> CompleteRunData:
+    def _run(self, runtime: Runtime, run_writer: FileWriter) -> CompleteRunData:
         """Run the task.
 
         Args:
-            state: The state of the agent.
             runtime: The runtime of the agent.
             run_writer: The writer to use for the run. This writer will be used
                 to write down logs related to the run.
@@ -99,6 +86,4 @@ class MockTask(StrictlyTypedBaseTask[R, Ps]):
         Returns:
             The result of the task.
         """
-        return self.agent.run(
-            state=state, runtime=runtime, run_writer=run_writer
-        )
+        return self.agent.run(runtime=runtime, run_writer=run_writer)

@@ -311,10 +311,7 @@ class BaseTask(ABC, Generic[R, Ps]):
 
     @abstractmethod
     def _run(
-        self,
-        state: RuntimeState,
-        runtime: Runtime,
-        run_writer: FileWriter,
+        self, runtime: Runtime, run_writer: FileWriter
     ) -> CompleteRunData:  # pragma: no cover
         """Abstract method to run the task.
 
@@ -322,7 +319,6 @@ class BaseTask(ABC, Generic[R, Ps]):
         implementation. You still must override this method.
 
         Args:
-            state: The state of the agent.
             runtime: The runtime of the agent.
             run_writer: The writer to use for the run. This writer will be used
                 to write down logs related to the run.
@@ -332,10 +328,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         """
         # NOTE: This is the reference implementation. You still must override
         # this method.
-        state, runtime = self.prepare_state_and_runtime(state, runtime)
-        run_data = self.agent.run(
-            state=state, runtime=runtime, run_writer=run_writer
-        )
+        run_data = self.agent.run(runtime=runtime, run_writer=run_writer)
         run_data = self.postprocess_run_data(run_data)
         return run_data  # noqa: RET504
 
@@ -393,9 +386,7 @@ class BaseTask(ABC, Generic[R, Ps]):
             actions=self.actions,
             config=self.config,
         )
-        run_data = self._run(
-            state=state, runtime=runtime, run_writer=run_writer
-        )
+        run_data = self._run(runtime=runtime, run_writer=run_writer)
         logger.info("Cost of the task: %s", run_data.cost)
         self.task_runs.append(run_data)
         return self.convert_to_output_form(run_data.result)

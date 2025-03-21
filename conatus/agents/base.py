@@ -748,7 +748,6 @@ class BBaseAgent(ABC):
     ai_interfaces: dict[str, type[BaseAIInterface]] = field(
         default_factory=lambda: initialize_ai_interfaces_dictionary()
     )
-    file_writer: FileWriter = field(default_factory=FileWriter)
     previous_runs: list[RunData] = field(default_factory=list)
     model_config: ModelConfig | SimpleDict | None = None
     cost: float = 0.0
@@ -789,13 +788,10 @@ class BBaseAgent(ABC):
         return candidate_output_variables
 
     @abstractmethod
-    def run(
-        self, state: RuntimeState, runtime: Runtime, run_writer: FileWriter
-    ) -> CompleteRunData:
+    def run(self, runtime: Runtime, run_writer: FileWriter) -> CompleteRunData:
         """Run the agent.
 
         Args:
-            state: The state of the agent.
             runtime: The runtime of the agent.
             run_writer: The writer to use for the run. This writer will be used
                 to write down logs related to the run.
@@ -816,13 +812,10 @@ class DefaultAgent(BBaseAgent):
     cost: float = 0.0
 
     @override
-    def run(
-        self, state: RuntimeState, runtime: Runtime, run_writer: FileWriter
-    ) -> CompleteRunData:
+    def run(self, runtime: Runtime, run_writer: FileWriter) -> CompleteRunData:
         """Run the agent.
 
         Args:
-            state: The state of the agent.
             runtime: The runtime of the agent.
             run_writer: The writer to use for the run. This writer will be used
                 to write down logs related to the run.
@@ -938,13 +931,10 @@ class MockAgent(BBaseAgent):
     """Mock agent."""
 
     @override
-    def run(
-        self, state: RuntimeState, runtime: Runtime, run_writer: FileWriter
-    ) -> CompleteRunData:
+    def run(self, runtime: Runtime, run_writer: FileWriter) -> CompleteRunData:
         """Run the agent.
 
         Args:
-            state: The state of the agent.
             runtime: The runtime of the agent.
             run_writer: The writer to use for the run. This writer will be used
                 to write down logs related to the run.
