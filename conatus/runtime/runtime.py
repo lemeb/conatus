@@ -50,7 +50,7 @@ from conatus.runtime.instruction import (
     RuntimePythonInstruction,
 )
 from conatus.runtime.state import RuntimeState
-from conatus.runtime.variable import RuntimeVariable
+from conatus.runtime.variable import RuntimeVariable, llm_repr
 from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
 from conatus.utils.browser import SimpleBrowser
 from conatus.utils.common_types import (
@@ -789,20 +789,68 @@ class Runtime:
                 raise ValueError(msg)
             browser = cast("SimpleBrowser", browser_variable.value)
             return browser.llm_image_repr()[1]
-        return json.dumps(
+
+        response_content: dict[str, ParamType] = {}
+        response_content["success"] = json_instruction.execution_successful
+        if json_instruction.stdout_output:
+            response_content["stdout"] = json_instruction.stdout_output
+        if json_instruction.stderr_output:
+            response_content["stderr"] = json_instruction.stderr_output
+        if self.hide_variables_from_ai:
+            return self._generate_classic_tool_response_content(
+                json_instruction=json_instruction,
+                response_content=response_content,
+            )
+        response_content["modified_variables"] = [
             {
-                "success": json_instruction.execution_successful,
-                "stdout": json_instruction.stdout_output,
-                "stderr": json_instruction.stderr_output,
-                "modified_variables": [
-                    {
-                        "name": self.variables[var].name,
-                        "value": self.variables[var].value_repr[0],
-                    }
-                    for var in modified_variables
-                ],
+                "name": var,
+                "value": self.variables[var].value_repr[0],
             }
-        )
+            for var in modified_variables
+        ]
+        return json.dumps(response_content)
+
+    def _generate_classic_tool_response_content(
+        self,
+        *,
+        json_instruction: RuntimeJSONInstruction,
+        response_content: dict[str, ParamType],
+    ) -> str:
+        """Generate the content of the tool response for classic tool calls.
+
+        The end result should be a JSON object with the following structure:
+
+        ```json
+        {
+            "success": bool,
+            "result": {"href": "https://example.com", "text": "Example"},
+        }
+        ```
+
+        Args:
+            json_instruction: The JSON instruction.
+            response_content: The response content.
+
+        Returns:
+            The content of the tool response.
+        """
+        results = [r[0] for r in json_instruction.returns]
+        singleton = len(results) == 1
+        key = "result" if singleton else "results"
+        try:
+            vars_values = [self.variables[result].value for result in results]
+            response_content[key] = vars_values[0] if singleton else vars_values
+            return json.dumps(response_content)
+        except json.JSONDecodeError:
+            vars_reprs = [
+                llm_repr(
+                    self.variables[var].value,
+                    max_var_repr_len=self.config.max_result_repr_len,
+                )[0]
+                for var in results
+            ]
+            response_content[key] = vars_reprs[0] if singleton else vars_reprs
+            return json.dumps(response_content)
 
     def run_json_instruction(
         self,
