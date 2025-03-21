@@ -30,44 +30,12 @@ else:  # pragma: no cover
 
 
 @dataclass(frozen=True)
-class DeveloperAIMessage:
-    """Developer message.
-
-    We make the distinction between developer messages and system messages
-    because different AI providers have different terminologies.
-
-    See [`SystemAIMessage`
-    ][conatus.models.inputs_outputs.messages.SystemAIMessage] for its
-    counterpart.
-
-    Attributes:
-        content: The content of the developer message.
-        role: The role of the developer message. Always `"developer"`.
-    """
-
-    content: str
-    role: Literal["developer"] = "developer"
-
-    def to_markdown(self) -> str:
-        """Get the text of the developer message."""
-        return f"## Developer message\n\n{self.content}"
-
-    @property
-    def all_text(self) -> str:
-        """Get the text of the developer message."""
-        return self.content
-
-
-@dataclass(frozen=True)
 class SystemAIMessage:
-    """System message.
+    """System message / prompt.
 
-    We make the distinction between developer messages and system messages
-    because different AI providers have different terminologies.
-
-    See [`DeveloperAIMessage`
-    ][conatus.models.inputs_outputs.messages.DeveloperAIMessage] for
-    its counterpart.
+    Note that some AI providers call this a "developer message". AI provider
+    classes will need to operate the distinction between system messages and
+    developer messages.
 
     Attributes:
         content: The content of the system message.
@@ -474,11 +442,7 @@ class ToolResponseAIMessage:
 
 
 AIMessage = (
-    DeveloperAIMessage
-    | SystemAIMessage
-    | UserAIMessage
-    | AssistantAIMessage
-    | ToolResponseAIMessage
+    SystemAIMessage | UserAIMessage | AssistantAIMessage | ToolResponseAIMessage
 )
 """Common interface for AI messages.
 
@@ -487,4 +451,14 @@ should always be valid as a `messages` or `input` field for an AI provider.
 
 Note that not all types of messages will be _returned_ by the AI, but only
 [`AssistantAIMessage`][conatus.models.inputs_outputs.messages.AssistantAIMessage].
+"""
+
+ConversationAIMessage = (
+    UserAIMessage | AssistantAIMessage | ToolResponseAIMessage
+)
+"""Common interface for conversation messages.
+
+These are all the messages that can be part of a conversation. In other
+words, everything but the [`SystemAIMessage`
+][conatus.models.inputs_outputs.messages.SystemAIMessage].
 """
