@@ -22,7 +22,7 @@ from conatus._types import (
 from conatus.actions.action import Action, ActionBlueprint
 from conatus.actions.decorators import convert_to_action
 from conatus.actions.preloaded.standard_actions import terminate
-from conatus.actions.starter_packs import ActionStarterPack
+from conatus.actions.starter_packs import ActionStarterPack, convert_to_actions
 from conatus.actions.utils.schema_extraction import extract_function_info
 from conatus.agents.base import BBaseAgent
 from conatus.io.file import FileWriter
@@ -618,15 +618,8 @@ class BaseTask(ABC, Generic[R, Ps]):
             if isinstance(raw_additional_actions, ActionStarterPack)
             else raw_additional_actions
         )
-        # Note that we can still have action starter packs in this list,
-        # so we have to be careful...
-        for action in [*additional_actions, *extra_actions]:
-            if isinstance(action, ActionStarterPack):
-                task_defined_actions.extend(action.actions)
-            else:
-                task_defined_actions.append(
-                    convert_to_action(raw_action=action)
-                )
+        task_defined_actions.extend(convert_to_actions(additional_actions))
+        task_defined_actions.extend(convert_to_actions(extra_actions))
 
         # Adding the termination action (which is dependent on the outputs)
         termination_action = terminate(expected_outputs)
