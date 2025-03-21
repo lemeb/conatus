@@ -51,7 +51,7 @@ def multiply_two_numbers(a: int, b: int) -> int:
 
 model = OpenAIModel()
 prompt = AIPrompt(
-    user_prompt="What is 2219 times 8393?",
+    user="What is 2219 times 8393?",
     actions=[multiply_two_numbers],
 )
 response = model.call(prompt)

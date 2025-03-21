@@ -19,10 +19,7 @@ This section describes the main classes for AI messages:
 ][typing.Union] of:
   - [`UserAIMessage`][conatus.models.inputs_outputs.messages.UserAIMessage], a message from
     the user
-  - [`SystemAIMessage`][conatus.models.inputs_outputs.messages.SystemAIMessage], a message
-    from the system
-  - [`DeveloperAIMessage`][conatus.models.inputs_outputs.messages.DeveloperAIMessage], a
-    message from the developer (or system)
+  - [`SystemAIMessage`][conatus.models.inputs_outputs.messages.SystemAIMessage], the system (or developer) prompt
   - [`AssistantAIMessage`][conatus.models.inputs_outputs.messages.AssistantAIMessage], a message
     from the assistant
   - [`ToolResponseAIMessage`][conatus.models.inputs_outputs.messages.ToolResponseAIMessage],
@@ -55,9 +52,6 @@ messages:
     options:
         show_root_full_path: false
 ::: conatus.models.inputs_outputs.messages.SystemAIMessage
-    options:
-        show_root_full_path: false
-::: conatus.models.inputs_outputs.messages.DeveloperAIMessage
     options:
         show_root_full_path: false
 

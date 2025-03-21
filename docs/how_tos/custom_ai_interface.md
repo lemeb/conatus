@@ -103,23 +103,24 @@ not technically abstract methods, but they will raise a
 First, you need to prepare the prompt. This is done in the [`make_prompt`
 ][conatus.agents.ai_interfaces.base.BaseAIInterface.make_prompt] method.
 
-This method should return an [`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt]
-object. While the structure of that class might seem daunting at first, it's
-actually quite simple to instantiate:
+This method should return an
+[`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt] object. While the
+structure of that class might seem daunting at first, it's actually quite simple
+to instantiate:
 
 ```python
 from conatus import AIPrompt
 
 prompt = AIPrompt(
-    system_prompt="This is a system (or developer) prompt.",
-    user_prompt="This is a user message.",
+    system="This is a system (or developer) prompt.",
+    user="This is a user message.",
 )
 ```
 
 Your only job is to prepare the two string parameters. Let's see how this is
 done in practice.
 
-### Creating a system prompt for a reflection step 👍
+### Creating a system message for a reflection step 👍
 
 Let's say that you want to add a reflection step to your agent that does the
 following:
@@ -132,7 +133,7 @@ Let's say that we want to communicate this to the LLM. We could have a system
 message that says something like:
 
 ```python
-system_prompt = """
+system_message = """
 You are part of a state of the art multi-agent system that executes task for
 the user. The distinctive feature of this system is that we control a secure
 Python runtime. This means that you can use **Actions** (essentially functions),
@@ -186,14 +187,14 @@ class ReflectionAIInterface(BaseAIInterface):
         steps_so_far = self.get_steps_so_far_xml()
         variables = self.get_all_variables_xml()
         return AIPrompt(
-            system_prompt=system_prompt,
+            system=system_message,
             user_prompt=f"{task_definition}\n\n{steps_so_far}\n\n{variables}",
         )
 ```
 
 Now, `ReflectionAIInterface.make_prompt` will return an [`AIPrompt`
-][conatus.models.inputs_outputs.prompt.AIPrompt] object with the system and user prompts
-prepared. This can be safely passed to the LLM (e.g. [`OpenAIModel`
+][conatus.models.inputs_outputs.prompt.AIPrompt] object with the system and user
+prompts prepared. This can be safely passed to the LLM (e.g. [`OpenAIModel`
 ][conatus.models.open_ai.OpenAIModel]'s [`acall`
 ][conatus.models.open_ai.OpenAIModel.acall] or [`acall_stream`
 ][conatus.models.open_ai.OpenAIModel.acall_stream] methods).
@@ -251,7 +252,7 @@ from conatus.agents.ai_interfaces.base import BaseAIInterface
 from conatus.models.inputs_outputs.response import AIResponse
 from conatus.utils.run_async import run_async
 
-system_prompt = """
+system_message = """
 You are part of a state of the art multi-agent system that executes task for
 the user. The distinctive feature of this system is that we control a secure
 Python runtime. This means that you can use **Actions** (essentially functions),
@@ -280,8 +281,8 @@ class ReflectionAIInterface(BaseAIInterface):
         steps_so_far = self.get_steps_so_far_xml()
         variables = self.get_all_variables_xml()
         return AIPrompt(
-            system_prompt=system_prompt,
-            user_prompt=f"{task_definition}\n\n{steps_so_far}\n\n{variables}",
+            system=system_message,
+            user=f"{task_definition}\n\n{steps_so_far}\n\n{variables}",
         )
 
     def process_ai_response(self, raw_response: AIResponse) -> AIResponse:

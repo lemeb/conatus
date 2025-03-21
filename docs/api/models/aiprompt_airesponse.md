@@ -35,23 +35,11 @@ def simple_calculator(a: int, b: int) -> int:
     return a + b
 
 prompt = AIPrompt(
-    user_prompt="What is the sum of 2222 and 3828?",
-    system_prompt="Use the tools if necessary",
+    user="What is the sum of 2222 and 3828?",
+    system="Use the tools if necessary",
     actions=[simple_calculator],
 )
 ```
-
-But [`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt] is more flexible than that,
-and as long as you can manipulate the instances of [`AIMessage`
-][conatus.models.inputs_outputs.messages.AIMessage], you do things such as:
-
-- controlling the conversation history
-- modifying the tool response message
-- etc.
-
-You can also have fun with [`AIResponse`][conatus.models.inputs_outputs.response.AIResponse],
-in the sense that you can implement parsers that convert the AI response to a
-more usable format.
 
 ### If you want to integrate specific AI models
 
