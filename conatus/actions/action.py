@@ -157,7 +157,7 @@ def mark_action_function(func: F) -> F:
     return func
 
 
-def _to_snake_case(name: str) -> str:
+def to_snake_case(name: str) -> str:
     """Convert a camel case string to snake case.
 
     See: https://stackoverflow.com/questions/1175208/
@@ -400,7 +400,7 @@ class ActionBlueprint(type):
             override_type_hint_for_llm=override_th,
             desc=desc,
         )
-        action_name = cast("str", namespace.get("name", _to_snake_case(name)))
+        action_name = cast("str", namespace.get("name", to_snake_case(name)))
         if not namespace.get("_privileged"):
             check_name_is_not_reserved(action_name, kind="action")
         namespace["_name"] = action_name
