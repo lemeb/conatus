@@ -204,6 +204,13 @@ class RuntimeState:
     variables: OrderedDict[str, RuntimeVariable]
     """A dictionary of the variables in the state."""
 
+    starting_variables: OrderedDict[str, RuntimeVariable]
+    """A dictionary of the starting variables in the state.
+
+    This is a subset of the `variables` dictionary, and is mostly used to
+    provide the initial values for the variables.
+    """
+
     vars_fallback_counter: Counter[str]
     """Counter of the number of variables with fallback type names.
 
@@ -1125,6 +1132,7 @@ class RuntimeState:
         )
         first_step = self.get_first_step(variables)
         self.variables = variables
+        self.starting_variables = variables
         self.vars_fallback_counter = vars_fallback_counter
         self.step_count = 0
         self.steps = OrderedDict({0: first_step})
