@@ -840,6 +840,7 @@ class ChromeDOM(BaseModel):
     def _rec_create_node(
         self,
         device_pixel_ratio: float,
+        *,
         parent_node: DOMNode | None = None,
         index: int = 0,
     ) -> list[DOMNode]:

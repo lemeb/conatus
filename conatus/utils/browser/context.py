@@ -183,6 +183,7 @@ class BrowserContext:
     @staticmethod
     def _set_device(
         pw: Playwright,
+        *,
         initial_viewport: tuple[int, int],
         device_scale_factor: float,
         device_type: str,
@@ -296,7 +297,10 @@ class BrowserContext:
         device_scale_f = config.context.device_scale_factor
         device_type = config.context.device_type
         self.device = self._set_device(
-            pw, initial_viewport, device_scale_f, device_type
+            pw,
+            initial_viewport=initial_viewport,
+            device_scale_factor=device_scale_f,
+            device_type=device_type,
         )
         self.config = config
         if async_init is False:
