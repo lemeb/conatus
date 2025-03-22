@@ -3,16 +3,10 @@
 
 from __future__ import annotations
 
-import sys
 from typing import TYPE_CHECKING
 
 from conatus.agents.base import DefaultAgent, MockAgent
 from conatus.tasks.base import BaseTask, Ps, R, StrictlyTypedBaseTask
-
-if sys.version_info >= (3, 12):
-    pass
-else:  # pragma: no cover
-    pass  # pyright: ignore[reportUnreachable]
 
 if TYPE_CHECKING:
     from conatus.agents.base import BaseAgent

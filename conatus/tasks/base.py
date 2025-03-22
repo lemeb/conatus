@@ -60,8 +60,9 @@ if TYPE_CHECKING:
 class ProcessedInputsOutputs(TypedDict):
     """The processed inputs and outputs of a task.
 
-    Convenience [`TypedDict`] to simplify the handling of inputs and outputs
-    in the constructor of [`BaseTask`][conatus.tasks.base.BaseTask].
+    Convenience [`TypedDict`][typing.TypedDict] to simplify the handling of
+    inputs and outputs in the constructor of [`BaseTask`
+    ][conatus.tasks.base.BaseTask].
     """
 
     inputs_with_positions: OrderedDict[str, tuple[TypeOfType, ParamKind, bool]]

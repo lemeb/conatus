@@ -103,10 +103,10 @@ def task(
 
     Returns:
         The [`BaseTask`][conatus.tasks.base.BaseTask] or a callable that returns
-        a [`BaseTask`][conatus.tasks.base.BaseTask]. Note that a
-        [`BaseTask`][conatus.tasks.base.BaseTask] will never actually be
-        returned, since it's an abstract class; a subclass of
-        [`BaseTask`][conatus.tasks.base.BaseTask] will always be returned.
+            a [`BaseTask`][conatus.tasks.base.BaseTask]. Note that a
+            [`BaseTask`][conatus.tasks.base.BaseTask] will never actually be
+            returned, since it's an abstract class; a subclass of
+            [`BaseTask`][conatus.tasks.base.BaseTask] will always be returned.
     """
 
     def wrapper(fn: Callable[Ps, R]) -> BaseTask[R, Ps]:
