@@ -13,7 +13,7 @@ if TYPE_CHECKING:
     from conatus.actions.action import Action
     from conatus.actions.starter_packs import ActionStarterPack
     from conatus.actions.utils.function_info_types import ParamKind
-    from conatus.agents.base import BBaseAgent
+    from conatus.agents.base import BaseAgent
     from conatus.models.config import ModelConfig
     from conatus.runtime.variable import RuntimeVariable
     from conatus.tasks._types import ExpectedInputForm, ExpectedOutputForm
@@ -183,4 +183,4 @@ class UninitializedTaskArguments:
     actions: Sequence[RawAction] | ActionStarterPack | None = None
     config: TaskConfig | None = None
     model_config: ModelConfig | SimpleDict | None = None
-    agent_cls: type[BBaseAgent] | None = None
+    agent_cls: type[BaseAgent] | None = None

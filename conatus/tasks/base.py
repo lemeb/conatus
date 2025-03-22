@@ -25,7 +25,7 @@ from conatus.actions.starter_packs import ActionStarterPack, convert_to_actions
 from conatus.actions.utils.function_info_types import ParamKind
 from conatus.actions.utils.schema_extraction import extract_function_info
 from conatus.actions.utils.validation import validate_params
-from conatus.agents.base import BBaseAgent
+from conatus.agents.base import BaseAgent
 from conatus.io.file import FileWriter
 from conatus.runtime.runtime import Runtime
 from conatus.runtime.state import RuntimeState
@@ -191,9 +191,9 @@ class BaseTask(ABC, Generic[R, Ps]):
     task_runs: list[RunData]
     """The runs of the task."""
 
-    agent_cls: type[BBaseAgent]
+    agent_cls: type[BaseAgent]
 
-    agent: BBaseAgent
+    agent: BaseAgent
 
     # Internal attributes
 
@@ -245,7 +245,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         actions: Sequence[RawAction] | ActionStarterPack | None = None,
         config: TaskConfig | None = None,
         model_config: ModelConfig | SimpleDict | None = None,
-        agent_cls: type[BBaseAgent] | None = None,
+        agent_cls: type[BaseAgent] | None = None,
         starting_variables: None = None,
         mock_responses: None = None,
         description: None = None,
@@ -273,7 +273,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         | None = None,
         config: TaskConfig | None = None,
         model_config: ModelConfig | SimpleDict | None = None,
-        agent_cls: type[BBaseAgent] | None = None,
+        agent_cls: type[BaseAgent] | None = None,
         mock_responses: list[AIResponse] | None = None,
     ) -> None: ...
 
@@ -296,7 +296,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         | None = None,
         config: TaskConfig | None = None,
         model_config: ModelConfig | SimpleDict | None = None,
-        agent_cls: type[BBaseAgent] | None = None,
+        agent_cls: type[BaseAgent] | None = None,
         mock_responses: list[AIResponse] | None = None,
     ) -> None: ...
 
@@ -315,7 +315,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         | None = None,
         config: TaskConfig | None = None,
         model_config: ModelConfig | SimpleDict | None = None,
-        agent_cls: type[BBaseAgent] | None = None,
+        agent_cls: type[BaseAgent] | None = None,
         mock_responses: list[AIResponse] | None = None,
     ) -> None:
         """Initialize the task.
@@ -481,7 +481,7 @@ class BaseTask(ABC, Generic[R, Ps]):
                 user_provided_actions_keys=user_provided_actions_keys,
             )
 
-        if isinstance(agent_cls, BBaseAgent):
+        if isinstance(agent_cls, BaseAgent):
             msg = (
                 "The 'agent_cls' parameter must be a class, not an instance. "
                 "In other words, instead of doing "
@@ -1322,7 +1322,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         /,
         *,
         actions: Sequence[RawAction] | ActionStarterPack | None = None,
-        agent_cls: type[BBaseAgent] | None = None,
+        agent_cls: type[BaseAgent] | None = None,
         config: TaskConfig | None = None,
         model_config: ModelConfig | SimpleDict | None = None,
     ) -> Callable[[Callable[Ps2, R2]], BaseTask[R2, Ps2]]: ...
@@ -1339,7 +1339,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         /,
         *,
         actions: Sequence[RawAction] | ActionStarterPack | None = None,
-        agent_cls: type[BBaseAgent] | None = None,
+        agent_cls: type[BaseAgent] | None = None,
         config: TaskConfig | None = None,
         model_config: ModelConfig | SimpleDict | None = None,
     ) -> BaseTask[R2, Ps2]: ...
@@ -1351,7 +1351,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         /,
         *,
         actions: Sequence[RawAction] | ActionStarterPack | None = None,
-        agent_cls: type[BBaseAgent] | None = None,
+        agent_cls: type[BaseAgent] | None = None,
         config: TaskConfig | None = None,
         model_config: ModelConfig | SimpleDict | None = None,
     ) -> BaseTask[R2, Ps2] | Callable[[Callable[Ps2, R2]], BaseTask[R2, Ps2]]:
@@ -1410,7 +1410,7 @@ class StrictlyTypedBaseTask(BaseTask[R, Ps], ABC):
         | None = None,
         config: TaskConfig | None = None,
         model_config: ModelConfig | SimpleDict | None = None,
-        agent_cls: type[BBaseAgent] | None = None,
+        agent_cls: type[BaseAgent] | None = None,
         mock_responses: list[AIResponse] | None = None,
     ) -> None:
         """Initialize the task.

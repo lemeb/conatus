@@ -15,7 +15,7 @@ else:  # pragma: no cover
     pass  # pyright: ignore[reportUnreachable]
 
 if TYPE_CHECKING:
-    from conatus.agents.base import BBaseAgent
+    from conatus.agents.base import BaseAgent
     from conatus.io.file import FileWriter
     from conatus.runtime.runtime import Runtime
     from conatus.tasks.run import CompleteRunData
@@ -45,7 +45,7 @@ class Task(BaseTask[R, Ps]):
 class StrictlyTypedTask(StrictlyTypedBaseTask[R, Ps]):
     """A strictly typed [`Task`][conatus.tasks.default.Task] implementation."""
 
-    agent_cls: type[BBaseAgent] = DefaultAgent
+    agent_cls: type[BaseAgent] = DefaultAgent
 
     agent: DefaultAgent
 

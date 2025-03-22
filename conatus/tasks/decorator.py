@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 
     from conatus._types import ParamType, RawAction
     from conatus.actions.starter_packs import ActionStarterPack
-    from conatus.agents.base import BBaseAgent
+    from conatus.agents.base import BaseAgent
     from conatus.tasks.base import BaseTask, Ps, R
     from conatus.tasks.config import TaskConfig
 
@@ -61,7 +61,7 @@ def task(
     *,
     using: type[BaseTask[ParamType, ...]] = Task,
     actions: Sequence[RawAction] | ActionStarterPack | None = None,
-    agent_cls: type[BBaseAgent] | None = None,
+    agent_cls: type[BaseAgent] | None = None,
     config: TaskConfig | None = None,
 ) -> Callable[[Callable[Ps, R]], BaseTask[R, Ps]]: ...
 
@@ -76,7 +76,7 @@ def task(
     *,
     using: type[BaseTask[ParamType, ...]] = Task,
     actions: Sequence[RawAction] | ActionStarterPack | None = None,
-    agent_cls: type[BBaseAgent] | None = None,
+    agent_cls: type[BaseAgent] | None = None,
     config: TaskConfig | None = None,
 ) -> BaseTask[R, Ps]: ...
 
@@ -86,7 +86,7 @@ def task(
     *,
     using: type[BaseTask[ParamType, ...]] = Task,
     actions: Sequence[RawAction] | ActionStarterPack | None = None,
-    agent_cls: type[BBaseAgent] | None = None,
+    agent_cls: type[BaseAgent] | None = None,
     config: TaskConfig | None = None,
 ) -> BaseTask[R, Ps] | Callable[[Callable[Ps, R]], BaseTask[R, Ps]]:
     """Create a [`Task`][conatus.tasks.default.Task] from a function.
