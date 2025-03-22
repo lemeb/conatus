@@ -13,7 +13,7 @@ def check_params_of(
     func: FunctionType, *args: ParamType, **kwargs: ParamType
 ) -> dict[str, ParamType] | None:
     a = action(func)
-    res = a._check_params(*args, **kwargs)  # pyright: ignore[reportPrivateUsage]
+    res = a.check_params(*args, **kwargs)
     _ = func(*args, **kwargs)
     return res
 

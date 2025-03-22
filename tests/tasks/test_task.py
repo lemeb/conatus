@@ -17,7 +17,8 @@ from conatus.actions.starter_packs import browsing_actions
 from conatus.agents.base import DefaultAgent, MockAgent
 from conatus.models.inputs_outputs.response import MockAIResponse
 from conatus.runtime.variable import RuntimeVariable
-from conatus.tasks.base import BaseTask, Ps, R, StrictlyTypedBaseTask
+from conatus.tasks.base import BaseTask, Ps, R
+from conatus.tasks.decorator import task
 from conatus.tasks.default import StrictlyTypedTask, Task
 from conatus.utils.errors import EmptyActionListError, WrongArgsToAgentRunError
 from tests.utils import fixtures_folder
@@ -32,16 +33,6 @@ else:  # pragma: no cover
 def html_document() -> HTML:
     """Return an HTML document."""
     return HTML.from_file(str(fixtures_folder / "le_monde.html"))
-
-
-def test_base_task_cannot_be_instantiated() -> None:
-    with pytest.raises(TypeError):
-        _ = BaseTask(description="", name="")  # type: ignore[abstract] # pyright: ignore[reportAbstractUsage, reportUnknownVariableType]
-
-
-def test_strictly_typed_task_can_be_instantiated() -> None:
-    with pytest.raises(TypeError):
-        _ = StrictlyTypedBaseTask(description="")  # type: ignore[abstract] # pyright: ignore[reportAbstractUsage, reportUnknownVariableType]
 
 
 def test_task_can_be_instantiated() -> None:
@@ -221,9 +212,10 @@ def test_task_fails_inputs_and_starting_variables(html_document: HTML) -> None:
 class StrictTask(BaseTask[R, Ps]):
     accepts_empty_actions_parameter: bool = False
 
-    @override
-    def _run(  # type: ignore[override] # pyright: ignore[reportIncompatibleMethodOverride]
-        self, *args: Ps.args, **kwargs: Ps.kwargs
+    def _run(
+        self,
+        *args: Ps.args,  # pyright: ignore[reportUnusedParameter]
+        **kwargs: Ps.kwargs,  # pyright: ignore[reportUnusedParameter]
     ) -> None:
         pass  # pragma: no cover
 
@@ -664,24 +656,6 @@ def test_task_with_predefined_singleton_inputs_fails_with_list(
         )
 
 
-def test_base_task_is_abstract() -> None:
-    with pytest.raises(
-        TypeError,
-        # The precise error message might vary from python version
-        # to python version, so the regex should be as general as possible
-        match=("Can't instantiate abstract class BaseTask"),
-    ):
-        _ = BaseTask(description="", name="").run()  # type: ignore[abstract] # pyright: ignore[reportAbstractUsage, reportUnknownVariableType]
-
-
-def test_base_task_is_abstract_with_call_method() -> None:
-    with pytest.raises(
-        TypeError,
-        match=("Can't instantiate abstract class BaseTask"),
-    ):
-        _ = BaseTask(description="", name="")()  # type: ignore[abstract] # pyright: ignore[reportAbstractUsage, reportUnknownVariableType]
-
-
 def test_default_task_can_be_init_with_mock_agent_and_run() -> None:
     task = Task(
         description="Give me the URL to the connecticut state legislature",
@@ -775,3 +749,101 @@ def test_predefined_dict_inputs_fixture(
         ]
     )
     assert predefined == expected
+
+
+def test_task_can_be_used_as_decorator() -> None:
+    @Task
+    def my_task(html_doc: HTML) -> str:  # type: ignore[empty-body]  # pyright: ignore[reportUnusedParameter]
+        ...
+
+    @Task(actions=[html_find_all])
+    def my_task_with_actions(html_doc: HTML) -> str:  # type: ignore[empty-body]  # pyright: ignore[reportUnusedParameter]
+        ...
+
+    @Task(config={"preferred_model": "openai:gpt-4o"})
+    def my_task_with_inputs(html_doc: HTML) -> str:  # type: ignore[empty-body]  # pyright: ignore[reportUnusedParameter]
+        ...
+
+    @task
+    def my_task_decorated(html_doc: HTML) -> str:  # type: ignore[empty-body]  # pyright: ignore[reportUnusedParameter]
+        ...
+
+    assert my_task.__class__ == Task
+    assert my_task_with_actions.__class__ == Task
+    assert my_task_with_inputs.__class__ == Task
+    assert my_task_decorated.__class__ == Task
+
+
+def test_task_invalid_decorator_name() -> None:
+    with pytest.raises(
+        ValueError,
+        match=(
+            r"You must pass a name and a description for the task."
+            r"By the way, you might find useful to use the `@Task` decorator."
+        ),
+    ):
+
+        @Task(description="")  # type: ignore[call-overload, misc] # pyright: ignore[reportArgumentType]
+        def my_task(html_doc: HTML) -> str:  # type: ignore[empty-body]  # pyright: ignore[reportUnusedParameter, reportUnusedFunction]
+            ...
+
+
+def test_task_invalid_decorator_arguments() -> None:
+    with pytest.raises(
+        ValueError,
+        match=(
+            r"You cannot provide any of the following arguments "
+            r"when using the `@Task` decorator: `inputs`, `outputs`, "
+            r"`starting_variables`."
+        ),
+    ):
+
+        @Task(inputs=str)  # type: ignore[call-overload, misc] # pyright: ignore[reportArgumentType]
+        def my_task(html_doc: HTML) -> str:  # type: ignore[empty-body]  # pyright: ignore[reportUnusedParameter, reportUnusedFunction]
+            ...
+
+
+def test_task_invalid_positional_and_description_arguments() -> None:
+    with pytest.raises(
+        ValueError,
+        match=(
+            r"You cannot pass a description as a positional argument "
+            r"and as a keyword argument at the same time."
+        ),
+    ):
+        _ = Task("", description="", name="", inputs=str)  # type: ignore[call-overload] # pyright: ignore[reportCallIssue, reportArgumentType, reportUnknownVariableType]
+
+
+def test_task_decorator_cannot_take_a_fn_and_inputs_or_outputs() -> None:
+    def my_fn() -> None:
+        pass
+
+    with pytest.raises(
+        ValueError,
+        match=(
+            "You cannot provide either `inputs` "
+            "or `outputs` to the `@Task` decorator"
+        ),
+    ):
+        _ = Task(my_fn, inputs=str)  # type: ignore[call-overload] # pyright: ignore[reportArgumentType]
+
+    with pytest.raises(
+        ValueError,
+        match=(
+            "You cannot provide either `inputs` "
+            "or `outputs` to the `@Task` decorator"
+        ),
+    ):
+        _ = Task(my_fn, outputs=str)  # type: ignore[call-overload] # pyright: ignore[reportArgumentType]
+
+
+def test_can_subclass_task() -> None:
+    class MyTask(Task[R, Ps]): ...
+
+    assert issubclass(MyTask, Task)
+
+    @MyTask
+    def my_task(html_doc: HTML) -> str:  # type: ignore[empty-body]  # pyright: ignore[reportUnusedParameter]
+        ...
+
+    assert my_task.__class__ == MyTask
