@@ -1,6 +1,7 @@
 # Content parts
 
 !!! note "You might be looking for..."
+
     * If you're looking for information on the [`AIPrompt`
       ][conatus.models.inputs_outputs.prompt.AIPrompt] and [`AIResponse`
       ][conatus.models.inputs_outputs.response.AIResponse] classes, see
@@ -21,7 +22,6 @@ This visualization should help you understand the class hierarchy of the
 messages:
 
 [![Message class hierarchy](../../NarrativeSlides/NarrativeSlides.037.jpeg)](../../NarrativeSlides/NarrativeSlides.037.jpeg)
-
 
 ## Content parts for [`UserAIMessage`][conatus.models.inputs_outputs.messages.UserAIMessage]
 

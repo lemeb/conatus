@@ -67,10 +67,11 @@ class ModelConfig:
     [`OpenAIModel`][conatus.models.open_ai.OpenAIModel] implementation for
     an example.
 
-    Another method that might be useful is [`copy_and_apply_values`
-    ][conatus.models.config.ModelConfig.copy_and_apply_values], which returns
-    a new instance of the configuration with the new values applied. Because
-    we use the [`not_given_sentinel`
+    Another method that might be useful is [`apply_config`
+    ][conatus.models.config.ModelConfig.apply_config], which returns
+    a new instance of the configuration with the new values applied.
+
+    In both cases, because we use the [`not_given_sentinel`
     ][conatus.models.config.ModelConfig.not_given_sentinel] object to represent
     missing arguments, this method can be used to ensure that only arguments
     that are actually provided are included in the new configuration.

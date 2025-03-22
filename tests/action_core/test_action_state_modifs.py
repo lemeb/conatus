@@ -16,7 +16,7 @@ class JustModify(Action):
         """
         self.force_variable_update(var)
         # We also test without a variable
-        self.force_variable_update("notthevar")
+        self.force_variable_update("not_the_var")
 
 
 def test_force_variable_update() -> None:

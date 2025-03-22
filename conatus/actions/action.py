@@ -1422,7 +1422,7 @@ class Action(
         This is useful, for instance, if you want to ensure that a browser
         screenshot is saved at a given step.
 
-        Note that we derefrence the variable object by checking its [`id`][id].
+        Note that we compare the variable object by checking its [`id`][id].
         If the variable object is present multiple times in the runtime state,
         it will be updated in all of them.
 

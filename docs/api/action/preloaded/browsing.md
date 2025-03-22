@@ -5,9 +5,6 @@
 ::: conatus.actions.preloaded.browsing.browser_goto
 ::: conatus.actions.preloaded.browsing.browser_close
 ::: conatus.actions.preloaded.browsing.browser_get_page_title
-::: conatus.actions.preloaded.browsing.BrowserDoNothing
-    options:
-        inherited_members: false
 ::: conatus.actions.preloaded.browsing.browser_do_nothing
 ::: conatus.actions.preloaded.browsing.browser_click
 ::: conatus.actions.preloaded.browsing.browser_mousedown

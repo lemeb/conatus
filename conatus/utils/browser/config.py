@@ -63,7 +63,7 @@ class StepConfig(BaseModel):
 
     Attributes:
         draw_boxes: Whether to draw boxes around the nodes that can be clicked,
-            inputed, or interacted with.
+            is inputable, or can be interacted with.
         save_screenshot: Whether to save a screenshot of the page.
         save_screenshot_b64: Whether to save a base64 encoded screenshot of the
             page.
@@ -81,7 +81,7 @@ class StepConfigTD(TypedDict, total=False):
 
     Attributes:
         draw_boxes: Whether to draw boxes around the nodes that can be clicked,
-            inputed, or interacted with.
+            inputable, or can be interacted with.
         save_screenshot: Whether to save a screenshot of the page.
         save_screenshot_b64: Whether to save a base64 encoded screenshot of the
             page.

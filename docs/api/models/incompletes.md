@@ -1,6 +1,8 @@
 # Incomplete inputs and outputs (Streaming)
+<!-- markdownlint-disable MD046 -->
 
 !!! note "You might be looking for..."
+
     * If you're looking for information on the [`AIPrompt`
       ][conatus.models.inputs_outputs.prompt.AIPrompt] and [`AIResponse`
       ][conatus.models.inputs_outputs.response.AIResponse] classes, see
@@ -72,7 +74,7 @@ from conatus.models.inputs_outputs.tool_calls import IncompleteAIToolCall
 
 # We have two stream events...
 tool_call_chunk_0a = IncompleteToolCallPart(
-    uid="tcall_0", tool_call=IncompleteAIToolCall(returned_arguments='{"a": ')
+    uid="call_0", tool_call=IncompleteAIToolCall(returned_arguments='{"a": ')
 )
 tool_call_chunk_0b = IncompleteToolCallPart(
     uid=None, tool_call=IncompleteAIToolCall(returned_arguments='1}')
@@ -80,12 +82,12 @@ tool_call_chunk_0b = IncompleteToolCallPart(
 
 # That are functionally equivalent to this complete tool call:
 tool_call_chunk_0_complete = IncompleteToolCallPart(
-    uid="tcall_0", tool_call=IncompleteAIToolCall(returned_arguments='{"a": 1}')
+    uid="call_0", tool_call=IncompleteAIToolCall(returned_arguments='{"a": 1}')
 )
 
 # ...and this one, which is different:
 tool_call_chunk_1 = IncompleteToolCallPart(
-    uid="tcall_1", tool_call=IncompleteAIToolCall(returned_arguments='{"b": 2}')
+    uid="call_1", tool_call=IncompleteAIToolCall(returned_arguments='{"b": 2}')
 )
 chunk0a = IncompleteAssistantAIMessage(content=[tool_call_chunk_0a])
 chunk0b = IncompleteAssistantAIMessage(content=[tool_call_chunk_0b])

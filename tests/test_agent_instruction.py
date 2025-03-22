@@ -766,7 +766,7 @@ def test_runtime_run() -> None:
                 returned_arguments={"text": "<<var:new_var>>"},
             ),
             AIToolCall(
-                call_id="blep",
+                call_id="oh_hey",
                 name="assert_false",
                 returned_arguments={},
             ),

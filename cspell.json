@@ -35,7 +35,12 @@
     "OpenAIAPI",
     "reprs",
     "acall",
-    "arun"
+    "arun",
+    "mousedown",
+    "mouseup",
+    "uids",
+    "incompletes",
+    "subclassing"
   ],
   "ignorePaths": [
     "package-lock.json",
@@ -45,7 +50,8 @@
     ".vscode",
     ".vscode-insiders",
     "tests/fixtures",
-    "**/*.json"
+    "**/*.json",
+    "tests/tasks/test_task_end_to_end.py"
   ],
   "dictionaries": [
     "en_US",
@@ -53,6 +59,9 @@
     "html"
   ],
   "ignoreWords": [
+    "OAICCConverters",
+    "OAIRConverters",
+    "cuparam",
     "BYOF",
     "caplog",
     "KHTML",

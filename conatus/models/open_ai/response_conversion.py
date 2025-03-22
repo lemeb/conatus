@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Literal, overload
 from openai.types import responses as rt
 from openai.types.responses import response_computer_tool_call as oai_cu_action
 from openai.types.responses import (
-    response_computer_tool_call_param as oai_cuparam,
+    response_computer_tool_call_param as oai_cu_param,
 )
 from openai.types.responses.response import Response
 
@@ -83,9 +83,9 @@ if TYPE_CHECKING:
     )
 
 # To avoid long lines
-sshot_param = rt.response_computer_tool_call_output_screenshot_param
+screenshot_param = rt.response_computer_tool_call_output_screenshot_param
 ResponseComputerToolCallOutputScreenshotParam = (
-    sshot_param.ResponseComputerToolCallOutputScreenshotParam
+    screenshot_param.ResponseComputerToolCallOutputScreenshotParam
 )
 
 
@@ -212,7 +212,7 @@ class OpenAIResponseConverters:
         Returns:
             The OpenAI computer tool call.
         """
-        action: oai_cuparam.Action
+        action: oai_cu_param.Action
         match tool_call:
             case CULeftMouseDown():
                 return None
@@ -224,55 +224,55 @@ class OpenAIResponseConverters:
                 return None
             case CULeftMouseClick():
                 x, y = tool_call.xy or (0, 0)
-                action = oai_cuparam.ActionClick(
+                action = oai_cu_param.ActionClick(
                     button="left", type="click", x=x, y=y
                 )
             case CULeftMouseDoubleClick():
                 x, y = tool_call.xy or (0, 0)
-                action = oai_cuparam.ActionDoubleClick(
+                action = oai_cu_param.ActionDoubleClick(
                     type="double_click", x=x, y=y
                 )
             case CURightClick():
                 x, y = tool_call.xy or (0, 0)
-                action = oai_cuparam.ActionClick(
+                action = oai_cu_param.ActionClick(
                     button="right", type="click", x=x, y=y
                 )
             case CUMiddleClick():
                 x, y = tool_call.xy or (0, 0)
-                action = oai_cuparam.ActionClick(
+                action = oai_cu_param.ActionClick(
                     button="wheel", type="click", x=x, y=y
                 )
             case CUBackClick():
                 x, y = tool_call.xy or (0, 0)
-                action = oai_cuparam.ActionClick(
+                action = oai_cu_param.ActionClick(
                     button="back", type="click", x=x, y=y
                 )
             case CUForwardClick():
                 x, y = tool_call.xy or (0, 0)
-                action = oai_cuparam.ActionClick(
+                action = oai_cu_param.ActionClick(
                     button="forward", type="click", x=x, y=y
                 )
             case CUDrag():
-                action = oai_cuparam.ActionDrag(
+                action = oai_cu_param.ActionDrag(
                     path=[{"x": xy[0], "y": xy[1]} for xy in tool_call.xy],
                     type="drag",
                 )
             case CUKeypress() | CUKeypressHold():
-                action = oai_cuparam.ActionKeypress(
+                action = oai_cu_param.ActionKeypress(
                     keys=tool_call.keys, type="keypress"
                 )
             case CUMove():
-                action = oai_cuparam.ActionMove(
+                action = oai_cu_param.ActionMove(
                     x=tool_call.xy[0], y=tool_call.xy[1], type="move"
                 )
             case CUScreenshot():
-                action = oai_cuparam.ActionScreenshot(
+                action = oai_cu_param.ActionScreenshot(
                     type="screenshot",
                 )
             case CUScroll():
                 start_xy = tool_call.start_xy or (0, 0)
                 distance_xy = tool_call.distance_xy or (0, 0)
-                action = oai_cuparam.ActionScroll(
+                action = oai_cu_param.ActionScroll(
                     x=start_xy[0],
                     y=start_xy[1],
                     scroll_x=distance_xy[0],
@@ -280,16 +280,16 @@ class OpenAIResponseConverters:
                     type="scroll",
                 )
             case CUType():
-                action = oai_cuparam.ActionType(
+                action = oai_cu_param.ActionType(
                     text=tool_call.text,
                     type="type",
                 )
             case CUWait():
-                action = oai_cuparam.ActionWait(
+                action = oai_cu_param.ActionWait(
                     type="wait",
                 )
 
-        return oai_cuparam.ResponseComputerToolCallParam(
+        return oai_cu_param.ResponseComputerToolCallParam(
             id=uid or "",
             call_id=tool_call.call_id or "",
             action=action,

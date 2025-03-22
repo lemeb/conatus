@@ -1,6 +1,7 @@
 # AI messages
 
 !!! note "You might be looking for..."
+
     * If you're looking for information on the [`AIPrompt`
       ][conatus.models.inputs_outputs.prompt.AIPrompt] and [`AIResponse`
       ][conatus.models.inputs_outputs.response.AIResponse] classes, see
@@ -12,16 +13,16 @@
     * If you're looking for information on data structures for streaming
       (also known as "incompletes"), see [Streaming and Incompletes](./incompletes.md).
 
-
 This section describes the main classes for AI messages:
 
 - [`AIMessage`][conatus.models.inputs_outputs.messages.AIMessage], which is a [`Union`
 ][typing.Union] of:
-  - [`UserAIMessage`][conatus.models.inputs_outputs.messages.UserAIMessage], a message from
-    the user
-  - [`SystemAIMessage`][conatus.models.inputs_outputs.messages.SystemAIMessage], the system (or developer) prompt
-  - [`AssistantAIMessage`][conatus.models.inputs_outputs.messages.AssistantAIMessage], a message
-    from the assistant
+  - [`UserAIMessage`][conatus.models.inputs_outputs.messages.UserAIMessage],
+    a message from the user.
+  - [`SystemAIMessage`][conatus.models.inputs_outputs.messages.SystemAIMessage],
+    the system (or developer) prompt
+  - [`AssistantAIMessage`][conatus.models.inputs_outputs.messages.AssistantAIMessage]
+     , a message from the AI
   - [`ToolResponseAIMessage`][conatus.models.inputs_outputs.messages.ToolResponseAIMessage],
     a message that incorporates a response from a tool call.
 

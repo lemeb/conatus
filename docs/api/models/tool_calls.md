@@ -1,6 +1,7 @@
 # Tool call data structures
 
 !!! note "You might be looking for..."
+
     * If you're looking for information on the [`AIPrompt`
       ][conatus.models.inputs_outputs.prompt.AIPrompt] and [`AIResponse`
       ][conatus.models.inputs_outputs.response.AIResponse] classes, see
@@ -29,14 +30,11 @@ messages:
 
 ## Tool call specifications
 
-
 ::: conatus.models.inputs_outputs.tool_calls.AIToolCall
     options:
         show_root_full_path: false
 
 ## Computer use actions
-
-
 
 ::: conatus.models.inputs_outputs.tool_calls.ComputerUseAction
     options:

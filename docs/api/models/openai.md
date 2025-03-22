@@ -8,8 +8,10 @@ interface.
 
 The OpenAI API has two different ways to interact with the model [^assistant]:
 
-1. The [Chat Completions API](https://platform.openai.com/docs/api-reference/chat/create), introduced in 2022
-2. The [Responses API](https://platform.openai.com/docs/api-reference/responses/create), introduced in 2024
+1. The [Chat Completions API](https://platform.openai.com/docs/api-reference/chat/create)
+, introduced in 2022
+2. The [Responses API](https://platform.openai.com/docs/api-reference/responses/create)
+, introduced in 2024
 
 By default, [`OpenAIModel`][conatus.models.open_ai.OpenAIModel] uses the
 Responses API, but we support the Chat Completions API as well. You can

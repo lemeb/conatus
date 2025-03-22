@@ -287,16 +287,16 @@ def test_left_mouse_double_click_to_openai(
         xy=(120, 220),
         environment=dummy_cu_config["environment"],
         environment_variable=dummy_cu_config["environment_variable"],
-        call_id="call_dclick",
+        call_id="call_d_click",
     )
-    uid = "uid_dclick"
+    uid = "uid_d_click"
     result = OAIRConverters.computer_tool_call_to_openai_computer_tool_call(
         action, uid
     )
     assert result == {
         "action": {"type": "double_click", "x": 120, "y": 220},
-        "call_id": "call_dclick",
-        "id": "uid_dclick",
+        "call_id": "call_d_click",
+        "id": "uid_d_click",
         "pending_safety_checks": [],
         "status": "completed",
         "type": "computer_call",
@@ -315,16 +315,16 @@ def test_right_mouse_click_to_openai(
         xy=(130, 230),
         environment=dummy_cu_config["environment"],
         environment_variable=dummy_cu_config["environment_variable"],
-        call_id="call_rclick",
+        call_id="call_right_click",
     )
-    uid = "uid_rclick"
+    uid = "uid_right_click"
     result = OAIRConverters.computer_tool_call_to_openai_computer_tool_call(
         action, uid
     )
     assert result == {
         "action": {"button": "right", "type": "click", "x": 130, "y": 230},
-        "call_id": "call_rclick",
-        "id": "uid_rclick",
+        "call_id": "call_right_click",
+        "id": "uid_right_click",
         "pending_safety_checks": [],
         "status": "completed",
         "type": "computer_call",

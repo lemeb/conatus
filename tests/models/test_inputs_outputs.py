@@ -32,7 +32,7 @@ from tests.fixtures.mock_messages.open_ai import (
 )
 
 
-def test_aitoolcall_hash_consistency_dict() -> None:
+def test_ai_tool_call_hash_consistency_dict() -> None:
     """Test that two AIToolCall instances assembled with dict args
     produce the same hash.
     """
@@ -54,7 +54,7 @@ def test_aitoolcall_hash_consistency_dict() -> None:
     assert hash(instance1) == hash(instance2)
 
 
-def test_aitoolcall_hash_consistency_str() -> None:
+def test_ai_tool_call_hash_consistency_str() -> None:
     """Test that two AIToolCall instances assembled with JSON string args
     produce the same hash.
     """
@@ -82,7 +82,7 @@ def variable() -> RuntimeVariable:
     return RuntimeVariable("x", 10)
 
 
-def test_cudrag_hash_consistency(variable: RuntimeVariable) -> None:
+def test_cu_drag_hash_consistency(variable: RuntimeVariable) -> None:
     """Test that two CUDrag instances assembled with equivalent lists
     produce the same hash.
     """
@@ -104,7 +104,7 @@ def test_cudrag_hash_consistency(variable: RuntimeVariable) -> None:
     assert hash(instance1) == hash(instance2)
 
 
-def test_cukeypress_hash_consistency(variable: RuntimeVariable) -> None:
+def test_cu_keypress_hash_consistency(variable: RuntimeVariable) -> None:
     """Test that two CUKeypress instances assembled with equivalent key lists
     produce the same hash.
     """
@@ -126,7 +126,7 @@ def test_cukeypress_hash_consistency(variable: RuntimeVariable) -> None:
     assert hash(instance1) == hash(instance2)
 
 
-def test_cukeypresshold_hash_consistency(variable: RuntimeVariable) -> None:
+def test_cu_keypress_hold_hash_consistency(variable: RuntimeVariable) -> None:
     """Test that two CUKeypressHold instances assembled with equivalent keys
     and duration produce the same hash.
     """
@@ -260,7 +260,9 @@ def test_incomplete_tool_part_addition_obvious_different_messages() -> None:
     )
 
 
-def test_incomplete_tool_part_addition_two_different_notnone_callids() -> None:
+def test_incomplete_tool_part_addition_two_different_not_none_call_ids() -> (
+    None
+):
     """Test the addition of incomplete tool parts.
 
     This one is when the right-hand side has a different call id than the
@@ -300,7 +302,7 @@ def test_incomplete_tool_part_addition_two_different_notnone_callids() -> None:
     )
 
 
-def test_incomplete_tool_part_addition_lhs_has_callid_rhs_has_uid() -> None:
+def test_incomplete_tool_part_addition_lhs_has_call_id_rhs_has_uid() -> None:
     """Test the addition of incomplete tool parts.
 
     This one is when the left-hand side has a call id and the right-hand side
@@ -342,7 +344,7 @@ def test_incomplete_tool_part_addition_lhs_has_callid_rhs_has_uid() -> None:
     )
 
 
-def test_incomplete_tool_part_addition_lhs_has_uid_rhs_has_callid() -> None:
+def test_incomplete_tool_part_addition_lhs_has_uid_rhs_has_call_id() -> None:
     """Test the addition of incomplete tool parts.
 
     This one should be a continuation of the left-hand side.

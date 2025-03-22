@@ -475,7 +475,7 @@ def test_to_kwargs_with_response_spec_and_argument_mapping() -> None:
         not_given_sentinel=NOT_GIVEN,
         argument_mapping={
             "max_tokens": "max_output_tokens",
-            "maxxxxx_tokensssss": "max_output_tokens",
+            "max_tokens_yes_of_course": "max_output_tokens",
         },
     ) == {
         "max_output_tokens": DEFAULT_OPENAI_MAX_TOKENS,

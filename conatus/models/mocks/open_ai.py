@@ -85,7 +85,7 @@ class MockChatCompletion(ChatCompletion):
     The structure of that mock is very simple; it is supposed to be the simplest
     possible message that is retrieved from the OpenAI API.
 
-    At intialization, the user prompt is passed in and the mock is initialized
+    At initialization, the user prompt is passed in and the mock is initialized
     with a single assistant message with the user prompt as the content.
     """
 
@@ -136,7 +136,7 @@ class MockResponse(Response):
     The structure follows the expected structure of payloads sent by OpenAI's
     Responses API.
 
-    At intialization, the user prompt is passed in and the mock is initialized
+    At initialization, the user prompt is passed in and the mock is initialized
     with a single assistant message with the user prompt as the content.
     """
 
@@ -456,14 +456,14 @@ def create_mock_response_stream_events() -> list[ResponseStreamEvent]:
     Returns:
         List of mock response stream events.
     """
-    first_tool_call_uid = "fc_67d23xxxsssxxxx4d"
-    first_tool_call_call_id = "call_FcsErxi"
+    first_tool_call_uid = "fc_67d23xx00001sxx_xx_4d"
+    first_tool_call_call_id = "call_Fcs_Erx-i"
     first_tool_call_name = "get_weather"
     first_tool_call_arguments = (
         '{"location":"<<var:location>>","unit":"c","return":"weather_msg"}'
     )
-    second_tool_call_uid = "fc_67d23xxxaaaasxxxx4d"
-    second_tool_call_call_id = "call_Fxxxcssssssxi"
+    second_tool_call_uid = "fc_67d-23x-xx8-493-02as_xx_xx+_d"
+    second_tool_call_call_id = "call_Fx_x-xc-1293=sss_ss-sxi"
     second_tool_call_name = "translate_to_language"
     second_tool_call_arguments = (
         '{"text":"<<var:weather_msg>>",'
@@ -471,8 +471,8 @@ def create_mock_response_stream_events() -> list[ResponseStreamEvent]:
         '"to_language":"es",'
         '"return":"translated_msg"}'
     )
-    third_tool_call_uid = "fc_67d23bbbbbsssxxxx4d"
-    third_tool_call_call_id = "call_FcsErxi"
+    third_tool_call_uid = "fc_67d23b=b92840-1bbs=ssx-x=x=x=4d"
+    third_tool_call_call_id = "call_F=c=sf0-we=r=xi"
     third_tool_call_name = "terminate"
     third_tool_call_arguments = '{"output_str_0": "<<var:translated_msg>>"}'
     return [

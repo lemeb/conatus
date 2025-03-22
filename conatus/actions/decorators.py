@@ -259,9 +259,9 @@ def action(  # noqa: C901
             ][conatus.actions.action.Action.hide_if_computer_use_mode].
         force_update_on: Name(s) of the input variable(s) that will be
             checked for changes. For instance, if you have an action that
-            modifies a browser, but the browser is not expliclitly returned
-            by the action, the [`Runtime`][conatus.runtime.runtime.Runtime]
-            will account for the fact that the browser has been modified.
+            modifies a browser, but the browser is not explicitly returned by
+            the action, the [`Runtime`][conatus.runtime.runtime.Runtime] will
+            account for the fact that the browser has been modified.
 
     Returns:
         If `func` is not provided, a function that takes a function and

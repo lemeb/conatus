@@ -38,12 +38,13 @@ This class is designed to be easy to use in conjunction with dictionaries:
 - the user should be able to pass a dictionary to the constructor of the model,
   and the model should be able to convert that dictionary to a
   [`ModelConfig`][conatus.models.base.ModelConfig] instance. We handle this in
-  the [`BaseAIModel`][conatus.models.base.BaseAIModel] class, in the
-  `reconcile_config` method.
+  the [`BaseAIModel`][conatus.models.base.BaseAIModel] class.
 
 - [`ModelConfig`][conatus.models.base.ModelConfig] has a `to_kwargs` method that
   returns a dictionary with the configuration. This is useful when you deal with
-  API calls that require specific arguments. (More on that below.)
+  API calls that require specific arguments. (More on that below.). It also has
+  an [`apply_config`][conatus.models.base.ModelConfig.apply_config] method,
+  which enables users to have a hierarchical approach of configuration values.
 
 If you think that your AI provider requires some configuration that is not
 present in the `ModelConfig` class, you can extend the class to add your own
@@ -222,7 +223,7 @@ The [`AIModelPrintingMixin`][conatus.models.printing.AIModelPrintingMixin] class
 is a mixin that handles the printing to the terminal. It is used by the
 [`BaseAIModel`][conatus.models.base.BaseAIModel] class to print the prompt and
 the response. This is mostly useful when streaming responses (see
-[below](#bonus-handling-incomplete-ai-responses-streaming)).
+[below](./add_ai_provider.md#handling-incomplete-ai-responses-streaming)).
 
 There are two methods that are useful to you:
 
@@ -589,7 +590,10 @@ ai_response = model.call(
 }
 ```
 
+<!-- markdownlint-disable MD029 -->
+
 6. This should print this <br>
+<!-- markdownlint-disable MD029 -->
 
 ```json
 {
@@ -701,13 +705,12 @@ If you want to support an AI provider with that capability, you will need to do
 the following:
 
 1. In your call methods, you should pass the prompt's [`previous_messages_id`
-   ][conatus.models.inputs_outputs.prompt.AIPrompt.previous_messages_id] to
+   ][conatus.models.inputs_outputs.prompt.AIPrompt] to
    [`prepare_call_args`][conatus.models.base.BaseAIModel.prepare_call_args].
    This will set the value of [`ModelConfig.only_pass_new_messages`
-   ][conatus.models.config.ModelConfig.only_pass_new_messages] to True and the
-   value of [`ModelConfig.previous_messages_id`
-   ][conatus.models.config.ModelConfig.previous_messages_id] to the identifier
-   you passed.
+   ][conatus.models.base.ModelConfig.only_pass_new_messages] to True and the value of
+   [`ModelConfig.previous_messages_id`][conatus.models.base.ModelConfig.previous_messages_id] to
+   the identifier you passed.
 
 2. In your override of [`convert_messages_to_ai_model_format`
    ][conatus.models.base.BaseAIModel.convert_messages_to_ai_model_format], you
@@ -715,4 +718,4 @@ the following:
    parameter will be set to True by [`prepare_call_args`
    ][conatus.models.base.BaseAIModel.prepare_call_args]. In this case, you
    should ensure that you process only the [`AIPrompt.new_messages`
-   ][conatus.models.inputs_outputs.prompt.AIPrompt.new_messages] attributes.
+   ][conatus.models.inputs_outputs.prompt.AIPrompt] attributes.

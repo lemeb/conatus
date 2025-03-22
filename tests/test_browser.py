@@ -155,7 +155,7 @@ def test_browser_from_action_goto(browser_from_action: SimpleBrowser) -> None:
 def test_browser_from_action_try_actions(
     impatient_browser_from_action: SimpleBrowser,
 ) -> None:
-    logger.debug("The browser has finished intializing")
+    logger.debug("The browser has finished initializing")
     for button in ("left", "middle", "right"):
         for click_count in (1, 2, 3):
             browser_click(

@@ -25,7 +25,6 @@ module.
 ::: conatus.models.retrieval.get_model_from_name
 ::: conatus.models.retrieval.get_model_from_provider
 
-
 ## Retrieve model prices
 
 ::: conatus.models.prices.ModelPrice

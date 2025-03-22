@@ -45,8 +45,8 @@ system.
 
 The `__init__` method is already implemented, and offers a few features:
 
-* It calls [`reconcile_config`
-    ][conatus.models.base.BaseAIModel.reconcile_config], which automatically
+* It calls [`ModelConfig.apply_config`
+    ][conatus.models.config.ModelConfig.apply_config], which automatically
     reconciles the configuration passed by the user with the default
     configuration (see below), which is obtained by calling the
     [`default_config`][conatus.models.base.BaseAIModel.default_config] method.
@@ -97,8 +97,8 @@ Here's how the user should handle configuration values:
     not explicitly passed will be reset to a default value, which might not
     be the intended effect.
 
-We provide a convenience method [`reconcile_config`
-][conatus.models.base.BaseAIModel.reconcile_config] to help you reconcile
+We provide a convenience method [`ModelConfig.apply_config`
+][conatus.models.config.ModelConfig.apply_config] to help you reconcile
 the default configuration with the user-provided configuration.
 
 ## Passing the configuration to the AI model
@@ -182,4 +182,3 @@ implementing a subclass.
 ::: conatus.models.base.ClientType
 ::: conatus.models.base.MessageType
 ::: conatus.models.base.ToolType
-::: conatus.models.base.SimpleDict

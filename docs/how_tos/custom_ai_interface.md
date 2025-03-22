@@ -22,7 +22,11 @@ In this how-to, we'll see how to implement a reflection step in the agent that
 takes in the previous steps and the current state, and decides whether the agent
 should adjust.
 
+<!-- markdownlint-disable MD013 -->
+
 ## The [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface] class 👍
+
+<!-- markdownlint-enable MD013 -->
 
 The [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface] class
 is the abstract base class for all AI interfaces. It defines two methods that
@@ -37,7 +41,11 @@ you need to implement:
 
 But this simplicity is somewhat deceptive.
 
+<!-- markdownlint-disable MD013 -->
+
 ### The [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface] attributes 👍
+
+<!-- markdownlint-enable MD013 -->
 
 First, the two aforementioned methods heavily rely on the data passed to the
 constructor of the AI interface. This constructor helps expose the following
