@@ -381,7 +381,7 @@ def test_task_agent_cls_not_instance() -> None:
         TypeError,
         match="The 'agent_cls' parameter must be a class, not an instance",
     ):
-        _ = Task(description="", name="", agent_cls=agent)  # type: ignore[call-overload]  # pyright: ignore[reportUnknownVariableType, reportArgumentType]
+        _ = Task(description="", name="", agent_cls=agent)  # type: ignore[call-overload]  # pyright: ignore[reportUnknownVariableType, reportArgumentType, reportCallIssue]
 
 
 @pytest.fixture
