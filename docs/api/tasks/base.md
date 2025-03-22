@@ -1,5 +1,8 @@
 
 ::: conatus.tasks.base.BaseTask
+    options:
+        parameter_headings: true
+        summary: true
 
 # Utilities
 

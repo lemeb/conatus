@@ -71,7 +71,7 @@ factors:
 
 - Putting `Ps.args` and `Ps.kwargs` in the function signature creates many
   constraints for the other arguments. (For instance, you cannot write something
-  like `*args: Ps.args | None`, because [`ParamSpec` ][typing.ParamSpec]
+  like `*args: Ps.args | None`, because [`ParamSpec`][typing.ParamSpec]
   arguments need to be unencumbered in function signatures).
 - Having a [`__call__`][object.__call__] function that can potentially endlessly
   replicate itself seems to create infinite loops in type inference (in some
@@ -80,7 +80,103 @@ factors:
   decorator either with or without arguments; but even a more restrictive
   version (you can call the class as decorator only devoid of arguments) is
   still subject to the aforementioned issues.
-- In general, type inference rarely works properly.
+- In general, type inference rarely works properly. One of the limitations
+  of all the options I tried, regardless on how well they performed, was that
+  it forced the user to call their decorated functions with keyword arguments
+  only. See why below:
+
+```python
+from __future__ import annotations
+
+from collections.abc import Callable
+from typing import Generic, ParamSpec, TypeVar, cast, overload, reveal_type
+
+P = ParamSpec("P")
+R = TypeVar("R")
+P2 = ParamSpec("P2")
+R2 = TypeVar("R2")
+
+ParamType = object | None
+
+
+class Decorator(Generic[P, R]):
+    func: Callable[P, R]
+
+    def __init__(
+        self, func: Callable[P, R] | None = None, **kwargs: ParamType
+    ) -> None:
+        """Initialize the decorator.
+
+        Args:
+            func: The function to decorate.
+            **kwargs: Additional keyword arguments.
+        """
+        print(f"kwargs passed: {kwargs}")
+        if func is not None and callable(func):
+            self.func = func
+
+    @overload # (1)!
+    def __call__(self, func: Callable[P2, R2], /) -> Decorator[P2, R2]: ...
+
+    @overload
+    def __call__(
+        self, func: None = None, *args: P.args, **kwargs: P.kwargs
+    ) -> R: ...
+
+    def __call__(  # pyright: ignore[reportInconsistentOverload]
+        self,
+        func: Callable[P2, R2] | None = None,
+        *args: P.args,
+        **kwargs: P.kwargs,
+    ) -> Decorator[P2, R2] | R:
+        """Single implementation that covers both cases."""
+        if func is not None:
+            self.func = cast("Callable[P, R]", func) # (2)!
+            return cast("Decorator[P2, R2]", self)
+        return self._run_decorated(*args, **kwargs)
+
+    def _run_decorated(self, *args: P.args, **kwargs: P.kwargs) -> R:
+        print("calling the function with real args")
+        return self.func(*args, **kwargs)
+
+
+@Decorator
+def foo(x: int) -> str:
+    return str(x)
+
+
+reveal_type(foo)  # Shows: Decorator[(x: int), str]
+foo_result = foo(x=10)
+reveal_type(foo_result)  # Shows: str
+foo_result_no_kwargs = foo(10) # (3)!
+reveal_type(foo_result_no_kwargs)  # Shows: Decorator[..., Unknown]
+
+
+@Decorator()
+def zig(param: float) -> str:
+    return f"zig {param}"
+
+reveal_type(zig)  # Shows: Decorator[(param: float), str]
+zig_result = zig(param=10)
+reveal_type(zig_result)  # Shows: str
+zig_result_no_kwargs = zig(10)
+reveal_type(zig_result_no_kwargs)  # Shows: Decorator[..., Unknown]
+zig_result_passing_none_first = zig(None, 10) # (4)!
+reveal_type(zig_result_passing_none_first)  # Shows: str
+```
+
+1. You can see here that we have two overloads: one that takes a function and
+   returns a decorator, and one that takes no arguments and returns the result of
+   the decorated function. But in order to distinguish between the two, we need
+   to mandate the `func` argument to be passed as a positional argument.
+
+2. Unorthodox, but fine.
+
+3. You can see here that the type inference fails because it wants the first
+   positional argument to be `None` or a function. And so it will not accept
+   that `10` here is meant for `x`.
+
+4. This is fine though! But not what we want.
 
 ### The choice 👍
 
@@ -94,7 +190,6 @@ the following tradeoff:
   like [`Task.run`][conatus.tasks.base.BaseTask.run] to run the task like a
   function call. But this would go against the Pythonic aesthetic of Conatus:
   why would you even decorate a function if you can't use it like a function
-  later on? you even decorate a function if you can't use it like a function
   later on?
 - **Option 2: We constrain the user of the class decorator** to a specific, and
   more awkward syntax. Given the importance of keeping a Pythonic aesthetic,
@@ -112,10 +207,10 @@ logic between two classes:
   function itself.
 
 This implementation passes muster with `pyright`, but not with `mypy`. The
-reason is we essentially hijack the [`__call__`][object.__new__] function and
+reason is we essentially hijack the [`__new__`][object.__new__] function and
 potentially return an object that is not of type [`Self`][typing.Self]. Not only
 does `mypy` throw an error when that happens -- its type inference essentially
-refuses to process [`__call__`][object.__new__] with that other type.
+refuses to process [`__call__`][object.__call__] with that other type.
 
 ??? abstract "Pyright-friendly alternative"
 

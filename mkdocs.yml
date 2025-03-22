@@ -52,14 +52,16 @@ plugins:
       python:
         paths: [.]
         options:
+          docstring_section_style: spacy
           inherited_members: true
           group_by_category: true
           members_order: source
           separate_signature: true
-          filters: ["!^_(?!defer_build_mode)"]
+          # filters: ["!^_(?!defer_build_mode)"]
           docstring_options:
             ignore_init_summary: true
           merge_init_into_class: true
+          show_docstring_examples: true
           show_signature_annotations: true
           show_root_heading: true
           show_root_full_path: true
@@ -181,3 +183,4 @@ nav:
   - Action: internals/action.md
   - Agent: internals/agent.md
   - But why...?: internals/but_why.md
+  - Runtime: internals/runtime.md
