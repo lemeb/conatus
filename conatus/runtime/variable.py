@@ -236,6 +236,7 @@ class RuntimeVariable(ArbitraryBaseModel):
         step: int,
         *,
         skip_if_equal: bool = False,
+        max_var_repr_len: int | None = None,
     ) -> bool:
         """Update the value of the variable.
 
@@ -275,11 +276,19 @@ class RuntimeVariable(ArbitraryBaseModel):
                 new value is equal to the current value. Because the value can
                 be mutable, we compare the representations of the values
                 instead of the values themselves.
+            max_var_repr_len: The maximum length of the repr of the variable.
+                Note that since we only update if the repr has changed,
+                changing this parameter over the lifetime of the variable
+                might cause updates to happen when they otherwise wouldn't.
+
+                If not provided, will eventually default to
+                [`DEFAULT_MAX_STR_REPR_LEN_PER_VARIABLE`
+                ][conatus.runtime.variable.DEFAULT_MAX_STR_REPR_LEN_PER_VARIABLE].
 
         Returns:
             bool: Whether the variable was updated.
         """
-        llm_repr_txt, llm_repr_img = llm_repr(value)
+        llm_repr_txt, llm_repr_img = llm_repr(value, max_var_repr_len)
         if skip_if_equal and self.value_repr == (llm_repr_txt, llm_repr_img):
             return False
         self.value = value
