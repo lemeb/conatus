@@ -811,13 +811,14 @@ class Runtime:
                 json_instruction=json_instruction,
                 response_content=response_content,
             )
-        response_content["modified_variables"] = [
-            {
-                "name": var,
-                "value": self.variables[var].value_repr[0],
-            }
-            for var in modified_variables
-        ]
+        if len(modified_variables) > 0:
+            response_content["modified_variables"] = [
+                {
+                    "name": var,
+                    "value": self.variables[var].value_repr[0],
+                }
+                for var in modified_variables
+            ]
         return json.dumps(response_content)
 
     def _generate_classic_tool_response_content(
