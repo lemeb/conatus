@@ -47,7 +47,7 @@ from conatus.actions.utils.schema_extraction import (
 from conatus.actions.utils.type_hint_handling import (
     is_json_serializable_value,
 )
-from conatus.actions.utils.validation import validate_params
+from conatus.actions.utils.validation import check_params
 from conatus.utils.common_processing import check_name_is_not_reserved
 from conatus.utils.logger import logger
 
@@ -885,26 +885,6 @@ class Action(
             )
         return result
 
-    def _check_params(
-        self, *args: ParamType, **kwargs: ParamType
-    ) -> dict[str, ParamType | list[ParamType] | dict[str, ParamType]]:
-        """Check the parameters of the action function.
-
-        This method is used to check the parameters of the action function.
-
-        Args:
-            *args: Positional arguments passed to the action function.
-            **kwargs: Keyword arguments passed to the action function.
-
-        Returns:
-            The inferred arguments.
-        """
-        params = [
-            (k, p.kind, p.is_required)
-            for k, p in self._function_info.parameters.items()
-        ]
-        return validate_params(params, args, kwargs)
-
     def _pydantic_check_before_execution(
         self, *args: ParamType, **kwargs: ParamType
     ) -> dict[str, ParamType | list[ParamType] | dict[str, ParamType]]:
@@ -924,9 +904,8 @@ class Action(
             The validated arguments.
         """
         logger.debug("Checking params of action %s", self._name)
-        input_args_for_pydantic = self._check_params(
-            *args,
-            **kwargs,
+        input_args_for_pydantic = check_params(
+            self.function_info, *args, **kwargs
         )
         logger.debug("Input args for Pydantic: %s", input_args_for_pydantic)
         try:
@@ -1429,6 +1408,22 @@ class Action(
                     skip_if_equal=False,
                 )
                 self.runtime_state.pending_variable_updates.append(var.name)
+
+    def check_params(
+        self, *args: ParamType, **kwargs: ParamType
+    ) -> dict[str, ParamType]:
+        """Check the parameters of the action.
+
+        This method is used to check the parameters of the action.
+
+        Args:
+            *args: Positional arguments passed to the action function.
+            **kwargs: Keyword arguments passed to the action function.
+
+        Returns:
+            A dictionary with the parameters as keys and their values as values.
+        """
+        return check_params(self.function_info, *args, **kwargs)
 
 
 # NOTE: Despite our best efforts, mypy will *not* recognize the outputs

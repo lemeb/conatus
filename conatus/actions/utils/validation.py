@@ -10,6 +10,30 @@ from conatus.actions.utils.function_info_types import ParamKind
 
 if TYPE_CHECKING:
     from conatus._types import ParamType
+    from conatus.actions.utils.function_info_types import FunctionInfo
+
+
+def check_params(
+    function_info: FunctionInfo,
+    *args: ParamType,
+    **kwargs: ParamType,
+) -> dict[str, ParamType | list[ParamType] | dict[str, ParamType]]:
+    """Check the parameters of the action function.
+
+    This method is used to check the parameters of the action function.
+
+    Args:
+        function_info: The function info of the action function.
+        *args: Positional arguments passed to the action function.
+        **kwargs: Keyword arguments passed to the action function.
+
+    Returns:
+        The inferred arguments.
+    """
+    params = [
+        (k, p.kind, p.is_required) for k, p in function_info.parameters.items()
+    ]
+    return validate_params(params, args, kwargs)
 
 
 def validate_params(  # noqa: C901, PLR0912, PLR0915
