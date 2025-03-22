@@ -528,6 +528,14 @@
                         ],
                         "title": "output_str_0_possible_variables",
                         "type": "string"
+                            },
+                        "success_possible_variables": {
+                        "description": "You can pass 'success' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'bool' among ['test_var0']",
+                        "enum": [
+                            "<<var:test_var0>>"
+                        ],
+                        "title": "success_possible_variables",
+                        "type": "string"
                     }
                 },
                 "additionalProperties": false,
@@ -540,13 +548,26 @@
                             {
                                 "$ref": "#/$defs/output_str_0_possible_variables"
                             }
+                                ],
+                                "description": "(type: str) <No description>",
+                                "title": "Output Str 0"
+                            },
+                        "success": {
+                        "anyOf": [
+                        {
+                                "type": "boolean"
+                            },
+                            {
+                                "$ref": "#/$defs/success_possible_variables"
+                            }
                         ],
-                        "description": "(type: str) <No description>",
-                        "title": "Output Str 0"
+                        "description": "(type: bool) (bool) Whether the execution was successful. This will not be passed to the user.",
+                        "title": "Success"
                     }
                 },
                 "required": [
-                    "output_str_0"
+                    "output_str_0",
+                    "success"
                 ],
                 "type": "object"
             },

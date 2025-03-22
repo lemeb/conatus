@@ -101,8 +101,12 @@ def test_agent_handle_no_specified_return(html_document: HTML) -> None:
     _ = agent._initialize_run()
     assert agent.actions[-1].name == "terminate"
     terminate_params = agent.actions[-1]._function_info.parameters
-    assert list(terminate_params.keys()) == ["result"]
-    assert terminate_params["result"].type_hint == Any
+    assert set(terminate_params.keys()) == {"success", "result"}
+    assert terminate_params["success"].type_hint is bool
+    assert terminate_params["success"].is_required is True
+    assert terminate_params["success"].is_json_serializable is True
+    assert terminate_params["success"].default_value == ...
+    assert terminate_params["result"].type_hint is Any
     assert terminate_params["result"].is_required is True
     assert terminate_params["result"].is_json_serializable is True
     assert terminate_params["result"].default_value == ...
@@ -134,7 +138,7 @@ def test_agent_handle_inputs_as_list() -> None:
     assert agent.task.predefined_inputs is None
     assert agent.inputs == OrderedDict({"html_0": HTML})
     assert agent.inputs_type == "list"
-    assert agent.outputs == OrderedDict({"output_list_0": list[str]})
+    assert agent.outputs == OrderedDict({"result": list[str]})
     assert agent.outputs_type == "list"
 
 
@@ -149,7 +153,7 @@ def test_agent_handle_inputs_as_singleton() -> None:
     assert agent.task.predefined_inputs is None
     assert agent.inputs == OrderedDict({"html_0": HTML})
     assert agent.inputs_type == "singleton"
-    assert agent.outputs == OrderedDict({"output_list_0": list[str]})
+    assert agent.outputs == OrderedDict({"result": list[str]})
     assert agent.outputs_type == "singleton"
 
 
@@ -208,7 +212,7 @@ def test_agent_fails_inputs_and_starting_variables(html_document: HTML) -> None:
             task="Get all the links from the page",
             actions=[html_find_all, get_attributes_from_list],
             starting_variables=[html_document],
-            inputs={"html_0": HTML},
+            inputs={"input": HTML},
         )
 
 
@@ -282,7 +286,7 @@ def test_agent_handle_empty_output(html_document: HTML) -> None:
         starting_variables=[html_document],
         outputs=None,
     )
-    assert agent.outputs == OrderedDict({"result": Any})
+    assert agent.outputs == OrderedDict({})
 
 
 def test_agent_handle_output_empty_list(html_document: HTML) -> None:
@@ -293,7 +297,7 @@ def test_agent_handle_output_empty_list(html_document: HTML) -> None:
         outputs=[],
     )
     _ = agent._initialize_run()
-    assert agent.outputs == OrderedDict({"result": Any})
+    assert agent.outputs == OrderedDict({})
     assert agent.unavailable_actions == [get_attributes_from_list]
 
 
@@ -314,7 +318,7 @@ def test_agent_handle_output_list(html_document: HTML) -> None:
         starting_variables=[html_document],
         outputs=[list[str]],
     )
-    assert agent.outputs == OrderedDict({"output_list_0": list[str]})
+    assert agent.outputs == OrderedDict({"result": list[str]})
 
 
 @final
@@ -491,6 +495,7 @@ def test_remove_var_from_compat_matrix(html_document: HTML) -> None:
         "html_find_all$id": set(),
         "html_find_all$tag": set(),
         "html_find_all$treat_as_regex": set(),
+        "terminate$success": set(),
         "terminate$result": {"html_doc"},
     }
     assert (
@@ -568,7 +573,7 @@ def test_agent_one_input_one_output(html_document: HTML) -> None:
     assert agent.variables == OrderedDict(
         [("html_0", RuntimeVariable("html_0", html_document, imported=True))]
     )
-    assert agent.outputs == OrderedDict([("output_html_0", HTML)])
+    assert agent.outputs == OrderedDict([("result", HTML)])
 
 
 def test_agent_non_recipe_action(caplog: pytest.LogCaptureFixture) -> None:

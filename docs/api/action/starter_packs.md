@@ -18,6 +18,7 @@ from conatus import browsing_actions, Task
 
 task = Task(
     description="Go to Google and print the page title",
+    name="get_google_title",
     # You can pass both a starter pack and a single action
     actions=[browsing_actions, print_page_title],
 )

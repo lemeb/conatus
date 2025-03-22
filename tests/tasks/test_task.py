@@ -110,7 +110,7 @@ def test_task_handle_inputs_as_list() -> None:
     assert task.definition.predefined_inputs is None
     assert task.inputs == OrderedDict({"html_0": HTML})
     assert task.definition.inputs_form == "list"
-    assert task.outputs == OrderedDict({"output_list_0": list[str]})
+    assert task.outputs == OrderedDict({"result": list[str]})
     assert task.definition.outputs_form == "list"
 
 
@@ -126,7 +126,7 @@ def test_task_handle_inputs_as_singleton() -> None:
     assert task.definition.predefined_inputs is None
     assert task.inputs == OrderedDict({"html_0": HTML})
     assert task.inputs_form == "singleton"
-    assert task.outputs == OrderedDict({"output_list_0": list[str]})
+    assert task.outputs == OrderedDict({"result": list[str]})
     assert task.outputs_form == "singleton"
 
 
@@ -664,7 +664,7 @@ def test_default_task_can_be_init_with_mock_agent_and_run() -> None:
         agent_cls=MockAgent,
         mock_responses=[
             MockAIResponse(
-                tool_calls=[("terminate", {"output_str_0": "1"})],
+                tool_calls=[("terminate", {"success": True, "result": "1"})],
             ),
         ],
     )
@@ -679,7 +679,7 @@ def test_default_task_can_be_init_with_mock_agent_and_called() -> None:
         agent_cls=MockAgent,
         mock_responses=[
             MockAIResponse(
-                text="```python\nterminate(output_str_0='1')\n```",
+                text="```python\nterminate(success=True, result='1')\n```",
             ),
         ],
     )

@@ -318,7 +318,7 @@ assert not runtime.is_terminated
 
 code_snippets_iterator = iter([
     "greeting = 'hello'",
-    "terminate(greeting=greeting)",
+    "terminate(success=True, greeting=greeting)",
     "greeting = 'goodbye'",
 ])
 
