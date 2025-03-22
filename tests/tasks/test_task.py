@@ -36,7 +36,7 @@ def html_document() -> HTML:
 
 def test_base_task_cannot_be_instantiated() -> None:
     with pytest.raises(TypeError):
-        _ = BaseTask(description="")  # type: ignore[abstract] # pyright: ignore[reportAbstractUsage, reportUnknownVariableType]
+        _ = BaseTask(description="", name="")  # type: ignore[abstract] # pyright: ignore[reportAbstractUsage, reportUnknownVariableType]
 
 
 def test_strictly_typed_task_can_be_instantiated() -> None:
@@ -45,13 +45,13 @@ def test_strictly_typed_task_can_be_instantiated() -> None:
 
 
 def test_task_can_be_instantiated() -> None:
-    task = Task(description="")  # type: ignore[var-annotated] # pyright: ignore[reportUnknownVariableType]
+    task = Task("", name="")  # type: ignore[var-annotated] # pyright: ignore[reportUnknownVariableType]
     assert not task.description
     assert not task.definition.user_prompt
 
 
 def test_task_description_is_immutable() -> None:
-    task = Task(description="")  # type: ignore[var-annotated] # pyright: ignore[reportUnknownVariableType]
+    task = Task("", name="")  # type: ignore[var-annotated] # pyright: ignore[reportUnknownVariableType]
     with pytest.raises(AttributeError):
         task.description = "new description"  # type: ignore[misc] # pyright: ignore[reportAttributeAccessIssue]
 
@@ -59,9 +59,10 @@ def test_task_description_is_immutable() -> None:
 def test_task_handle_inputs() -> None:
     task = Task(  # pyright: ignore[reportUnknownVariableType]
         description="Get all the links from the page",
+        name="",
         actions=[html_find_all, get_attributes_from_list],
         inputs={"htmldoc": HTML},
-        outputs=Annotated[list[str], "links"],  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
+        outputs=Annotated[list[str], "links"],
     )
     assert task.definition.inputs_are_predefined is False
     assert task.definition.predefined_inputs is None
@@ -76,6 +77,7 @@ def test_task_handle_tuple_outputs() -> None:
             "I give you a natural language calculation."
             " Give me the calculator query, and the result."
         ),
+        name="",
         inputs=str,
         outputs=tuple[str, float],
     )
@@ -95,6 +97,7 @@ def test_task_handle_list_outputs() -> None:
             "I give you a natural language calculation."
             " Give me the calculator query, and the result."
         ),
+        name="",
         inputs=str,
         outputs=[str, float],
     )
@@ -107,6 +110,7 @@ def test_task_handle_list_outputs() -> None:
 def test_task_handle_inputs_as_list() -> None:
     task = Task(  # pyright: ignore[reportUnknownVariableType]
         description="Get all the links from the page",
+        name="",
         actions=[html_find_all, get_attributes_from_list],
         inputs=[HTML],
         outputs=[list[str]],
@@ -122,6 +126,7 @@ def test_task_handle_inputs_as_list() -> None:
 def test_task_handle_inputs_as_singleton() -> None:
     task = Task(
         description="Get all the links from the page",
+        name="",
         actions=[html_find_all, get_attributes_from_list],
         inputs=HTML,
         outputs=list[str],
@@ -137,6 +142,7 @@ def test_task_handle_inputs_as_singleton() -> None:
 def test_task_setting_inputs_type_fails() -> None:
     task = Task(  # pyright: ignore[reportUnknownVariableType]
         description="Get all the links from the page",
+        name="",
         actions=[html_find_all, get_attributes_from_list],
         inputs={"htmldoc": HTML},
     )
@@ -153,6 +159,7 @@ def test_task_setting_inputs_type_fails() -> None:
 def test_task_actions_provided_are_handled() -> None:
     task = Task(  # pyright: ignore[reportUnknownVariableType]
         description="Get all the links from the page",
+        name="",
         actions=[html_find_all, get_attributes_from_list],
         inputs={"htmldoc": HTML},
     )
@@ -168,6 +175,7 @@ def test_task_actions_provided_are_handled() -> None:
 def test_task_set_inputs_fail() -> None:
     task = Task(  # pyright: ignore[reportUnknownVariableType]
         description="Get all the links from the page",
+        name="",
         actions=[html_find_all, get_attributes_from_list],
     )
     with pytest.raises(
@@ -183,6 +191,7 @@ def test_task_set_inputs_fail() -> None:
 def test_task_setting_outputs_type_fails() -> None:
     task = Task(  # pyright: ignore[reportUnknownVariableType]
         description="Get all the links from the page",
+        name="",
         actions=[html_find_all, get_attributes_from_list],
         outputs={"links": list[str]},
     )
@@ -202,6 +211,7 @@ def test_task_fails_inputs_and_starting_variables(html_document: HTML) -> None:
     ):
         _ = Task(  # pyright: ignore[reportUnknownVariableType]
             description="Get all the links from the page",
+            name="",
             actions=[html_find_all, get_attributes_from_list],
             starting_variables=[html_document],
             inputs={"html_0": HTML},
@@ -222,12 +232,26 @@ def test_agent_handle_empty_action_list() -> None:
     with pytest.raises(EmptyActionListError):
         _ = StrictTask(  # pyright: ignore[reportUnknownVariableType]
             description="Get all the links from the page",
+            name="",
+        )
+
+
+def test_task_without_agent_cls_fails() -> None:
+    with pytest.raises(
+        AttributeError,
+        match="'StrictTask' object has no attribute 'agent_cls'",
+    ):
+        _ = StrictTask(  # pyright: ignore[reportUnknownVariableType]
+            description="Get all the links from the page",
+            name="",
+            actions=[html_find_all, get_attributes_from_list],
         )
 
 
 def test_task_puts_standard_actions_in_task() -> None:
     links_task = Task(  # pyright: ignore[reportUnknownVariableType]
         description="Get all the links from the page",
+        name="",
     )
     assert len(links_task.actions) > 0
 
@@ -235,6 +259,7 @@ def test_task_puts_standard_actions_in_task() -> None:
 def test_task_with_starting_variables() -> None:
     links_task = Task(
         description="Get all the links from the page",
+        name="",
         starting_variables={"html_doc": html_document},
         outputs=list[str],
     )
@@ -276,6 +301,7 @@ def test_task_with_additional_actions() -> None:
 
     browser_task = BrowserTask(
         description="Get all the links from the page",
+        name="",
         outputs=list[str],
     )
     three = 3
@@ -295,6 +321,7 @@ def test_task_with_additional_actions_but_is_callable() -> None:
 
     simple_task = SimpleCallableTask(
         description="Don't do anything",
+        name="",
         outputs=list[str],
     )
     one = 1
@@ -307,75 +334,76 @@ def test_task_with_additional_actions_but_is_callable() -> None:
 
 
 def test_task_set_actions_property_fails() -> None:
-    task = Task(description="")  # pyright: ignore[reportUnknownVariableType]
+    task = Task(description="", name="")  # pyright: ignore[reportUnknownVariableType]
     task.running = True
     with pytest.raises(AttributeError):
         task.actions = [html_find_all]
 
 
 def test_task_set_actions_property_succeeds() -> None:
-    task = Task(description="")  # pyright: ignore[reportUnknownVariableType]
+    task = Task(description="", name="")  # pyright: ignore[reportUnknownVariableType]
     task.actions = [html_find_all]
     assert len(task.definition.user_provided_actions_keys) == 1
 
 
 def test_task_set_outputs_property_fails() -> None:
-    task = Task(description="")  # pyright: ignore[reportUnknownVariableType]
+    task = Task(description="", name="")  # pyright: ignore[reportUnknownVariableType]
     task.running = True
     with pytest.raises(AttributeError):
         task.outputs = {"links": list[str]}  # type: ignore[assignment] # pyright: ignore[reportAttributeAccessIssue]
 
 
 def test_task_set_outputs_property_succeeds() -> None:
-    task = Task(description="")  # pyright: ignore[reportUnknownVariableType]
+    task = Task(description="", name="")  # pyright: ignore[reportUnknownVariableType]
     task.outputs = {"links": list[str]}  # type: ignore[assignment] # pyright: ignore[reportAttributeAccessIssue]
     assert task.outputs == OrderedDict({"links": list[str]})
 
 
 def test_strictly_typed_task_is_same_as_task() -> None:
-    task = StrictlyTypedTask(description="")  # pyright: ignore[reportUnknownVariableType]
+    task = StrictlyTypedTask(description="", name="")  # pyright: ignore[reportUnknownVariableType]
     for attr in task.definition.__dict__:
         if attr == "actions":
             continue
         assert getattr(task.definition, attr) == getattr(
-            Task(description="").definition, attr
+            Task(description="", name="").definition, attr
         )
 
 
 def test_task_with_specific_agent_cls() -> None:
-    task = Task(description="", agent_cls=DefaultAgent)  # pyright: ignore[reportUnknownVariableType]
+    task = Task(description="", name="", agent_cls=DefaultAgent)  # pyright: ignore[reportUnknownVariableType]
     assert task.agent_cls is DefaultAgent
 
 
 def test_task_agent_cls_not_instance() -> None:
-    task_0 = Task(description="")  # pyright: ignore[reportUnknownVariableType]
+    task_0 = Task(description="", name="")  # pyright: ignore[reportUnknownVariableType]
     agent = task_0.agent
     with pytest.raises(
         TypeError,
         match="The 'agent_cls' parameter must be a class, not an instance",
     ):
-        _ = Task(description="", agent_cls=agent)  # type: ignore[arg-type]  # pyright: ignore[reportUnknownVariableType, reportArgumentType]
+        _ = Task(description="", name="", agent_cls=agent)  # type: ignore[call-overload]  # pyright: ignore[reportUnknownVariableType, reportArgumentType]
 
 
 @pytest.fixture
 def task_with_no_inputs() -> Task[list[str], []]:
-    return Task(description="", outputs=list[str])
+    return Task(description="", name="", outputs=list[str])
 
 
 @pytest.fixture
 def task_with_singleton_inputs() -> Task[list[str], [HTML]]:
-    return Task(description="", inputs=HTML, outputs=list[str])
+    return Task(description="", name="", inputs=HTML, outputs=list[str])
 
 
 @pytest.fixture
 def task_with_list_inputs() -> Task[list[str], [HTML, str]]:
-    return Task(description="", inputs=[HTML, str], outputs=list[str])
+    return Task(description="", name="", inputs=[HTML, str], outputs=list[str])
 
 
 @pytest.fixture
 def task_with_dict_inputs() -> Task[list[str], [HTML, str]]:
     return Task(
         description="",
+        name="",
         inputs={"html_doc": HTML, "str_doc": str},
         outputs=list[str],
     )
@@ -387,6 +415,7 @@ def task_with_predefined_singleton_inputs(
 ) -> Task[list[str], [HTML]]:
     return Task(
         description="",
+        name="",
         outputs=list[str],
         starting_variables={"html_doc": html_document},
     )
@@ -398,6 +427,7 @@ def task_with_predefined_list_inputs(
 ) -> Task[list[str], [HTML, str]]:
     return Task(
         description="",
+        name="",
         outputs=list[str],
         starting_variables=[html_document, "hello"],
     )
@@ -409,6 +439,7 @@ def task_with_predefined_dict_inputs(
 ) -> Task[list[str], [HTML, str]]:
     return Task(
         description="",
+        name="",
         outputs=list[str],
         starting_variables={"html_doc": html_document, "str_doc": "hello"},
     )
@@ -640,7 +671,7 @@ def test_base_task_is_abstract() -> None:
         # to python version, so the regex should be as general as possible
         match=("Can't instantiate abstract class BaseTask"),
     ):
-        _ = BaseTask(description="").run()  # type: ignore[abstract] # pyright: ignore[reportAbstractUsage, reportUnknownVariableType]
+        _ = BaseTask(description="", name="").run()  # type: ignore[abstract] # pyright: ignore[reportAbstractUsage, reportUnknownVariableType]
 
 
 def test_base_task_is_abstract_with_call_method() -> None:
@@ -648,12 +679,13 @@ def test_base_task_is_abstract_with_call_method() -> None:
         TypeError,
         match=("Can't instantiate abstract class BaseTask"),
     ):
-        _ = BaseTask(description="")()  # type: ignore[abstract] # pyright: ignore[reportAbstractUsage, reportUnknownVariableType]
+        _ = BaseTask(description="", name="")()  # type: ignore[abstract] # pyright: ignore[reportAbstractUsage, reportUnknownVariableType]
 
 
 def test_default_task_can_be_init_with_mock_agent_and_run() -> None:
     task = Task(
         description="Give me the URL to the connecticut state legislature",
+        name="",
         outputs=str,
         agent_cls=MockAgent,
         mock_responses=[
@@ -668,6 +700,7 @@ def test_default_task_can_be_init_with_mock_agent_and_run() -> None:
 def test_default_task_can_be_init_with_mock_agent_and_called() -> None:
     task = Task(
         description="Give me the URL to the connecticut state legislature",
+        name="",
         outputs=str,
         agent_cls=MockAgent,
         mock_responses=[
