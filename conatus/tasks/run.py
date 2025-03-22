@@ -8,6 +8,8 @@ from typing import TYPE_CHECKING, Annotated, Literal
 from pydantic import Discriminator
 
 if TYPE_CHECKING:
+    from collections import OrderedDict
+
     from conatus.recipes.recipe import Recipe
     from conatus.runtime.variable import RuntimeVariable
 
@@ -25,7 +27,7 @@ class IncompleteRunData:
 class CompleteRunData:
     """The data of a completed run."""
 
-    result: dict[str, RuntimeVariable]
+    result: OrderedDict[str, RuntimeVariable]
     recipe: Recipe
     complete: Literal[True] = True
     cost: float = 0.0

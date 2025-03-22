@@ -10,9 +10,9 @@ from conatus.agents.base import DefaultAgent, MockAgent
 from conatus.tasks.base import BaseTask, Ps, R, StrictlyTypedBaseTask
 
 if sys.version_info >= (3, 12):
-    from typing import override
+    pass
 else:  # pragma: no cover
-    from typing_extensions import override  # pyright: ignore[reportUnreachable]
+    pass  # pyright: ignore[reportUnreachable]
 
 if TYPE_CHECKING:
     from conatus.agents.base import BBaseAgent
@@ -28,7 +28,6 @@ class Task(BaseTask[R, Ps]):
 
     agent: DefaultAgent
 
-    @override
     def _run(self, runtime: Runtime, run_writer: FileWriter) -> CompleteRunData:
         """Run the task.
 
@@ -50,7 +49,6 @@ class StrictlyTypedTask(StrictlyTypedBaseTask[R, Ps]):
 
     agent: DefaultAgent
 
-    @override
     def _run(
         self,
         runtime: Runtime,
@@ -76,7 +74,6 @@ class MockTask(StrictlyTypedBaseTask[R, Ps]):
 
     agent: MockAgent
 
-    @override
     def _run(self, runtime: Runtime, run_writer: FileWriter) -> CompleteRunData:
         """Run the task.
 

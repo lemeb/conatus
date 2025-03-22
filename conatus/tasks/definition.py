@@ -12,6 +12,7 @@ if TYPE_CHECKING:
     from conatus._types import RawAction, SimpleDict, TypeOfType
     from conatus.actions.action import Action
     from conatus.actions.starter_packs import ActionStarterPack
+    from conatus.actions.utils.function_info_types import ParamKind
     from conatus.agents.base import BBaseAgent
     from conatus.models.config import ModelConfig
     from conatus.runtime.variable import RuntimeVariable
@@ -52,14 +53,21 @@ class TaskDefinition:
     property to get the actions as an [`OrderedDict`][collections.OrderedDict].
     """
 
-    inputs: OrderedDict[str, TypeOfType]
-    """The input specifications of the task.
+    inputs_with_positions: OrderedDict[str, tuple[TypeOfType, ParamKind, bool]]
+    """The input specifications of the task with their positions.
 
-    These are the inputs that are expected by the task, as passed in the
-    constructor.
+    The structure of the dictionary is as follows:
+    ```python
+    {
+        "input_name": (input_type, ParamKind, is_required),
+    }
+    ```
+    Where [`ParamKind`][conatus.actions.utils.function_info_types.ParamKind]
+    is the kind of the input, `input_type` is the type of the input, and
+    `is_required` is a boolean indicating whether the input is required.
     """
 
-    inputs_form: ExpectedInputForm
+    inputs_form: ExpectedInputForm | None
     """The form of the inputs of the agent.
 
     Users can define the expected inputs in four ways:
@@ -71,6 +79,10 @@ class TaskDefinition:
 
     Internally, we use this parameter to see how we parse inputs when they
     are given by the user during a run.
+
+    Note that in the case where the task comes from a decorator, this
+    parameter is set to `None`, since we can have both positional and
+    keyword inputs.
     """
 
     inputs_are_predefined: bool
@@ -100,7 +112,7 @@ class TaskDefinition:
     constructor.
     """
 
-    outputs_form: ExpectedOutputForm
+    outputs_form: ExpectedOutputForm | None
     """The form of the outputs of the agent.
 
     Users can define the expected outputs in four ways:
@@ -113,7 +125,21 @@ class TaskDefinition:
 
     Internally, we use this parameter to see how we parse outputs when they
     are given by the agent during a run.
+
+    Note that in the case where the task comes from a decorator, this
+    parameter is set to `None`, since we can have both positional and
+    keyword outputs.
     """
+
+    @property
+    def inputs(self) -> OrderedDict[str, TypeOfType]:
+        """The inputs of the task."""
+        return OrderedDict(
+            {
+                key: self.inputs_with_positions[key][0]
+                for key in self.inputs_with_positions
+            }
+        )
 
     @property
     def actions_list(self) -> list[Action]:

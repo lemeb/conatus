@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 import sys
-from abc import ABC, abstractmethod
+from abc import ABC
 from collections import OrderedDict
 from typing import TYPE_CHECKING, Generic, ParamSpec, TypeVar, cast, overload
 
@@ -13,7 +13,9 @@ from conatus._types import ParamType, RawAction, SimpleDict, TypeOfType
 from conatus.actions.decorators import convert_to_action
 from conatus.actions.preloaded.standard_actions import terminate
 from conatus.actions.starter_packs import ActionStarterPack, convert_to_actions
+from conatus.actions.utils.function_info_types import ParamKind
 from conatus.actions.utils.schema_extraction import extract_function_info
+from conatus.actions.utils.validation import validate_params
 from conatus.agents.base import BBaseAgent
 from conatus.io.file import FileWriter
 from conatus.runtime.runtime import Runtime
@@ -21,6 +23,7 @@ from conatus.runtime.state import RuntimeState
 from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
 from conatus.tasks.definition import TaskDefinition, UninitializedTaskArguments
+from conatus.tasks.run import CompleteRunData
 from conatus.utils.errors import EmptyActionListError, WrongArgsToAgentRunError
 from conatus.utils.logger import logger
 
@@ -52,8 +55,19 @@ class ProcessedInputsOutputs(TypedDict):
     in the constructor of [`BaseTask`][conatus.tasks.base.BaseTask].
     """
 
-    inputs: OrderedDict[str, TypeOfType]
-    """The normalized inputs of the task."""
+    inputs_with_positions: OrderedDict[str, tuple[TypeOfType, ParamKind, bool]]
+    """The normalized inputs of the task.
+
+    The structure of the dictionary is as follows:
+    ```python
+    {
+        "input_name": (input_type, ParamKind, is_required),
+    }
+    ```
+    Where `input_type` is the type of the input, `ParamKind` is the kind of
+    the input (positional, keyword, or positional-only), and `is_required` is
+    a boolean indicating whether the input is required.
+    """
 
     inputs_are_predefined: bool
     """Whether the inputs are predefined."""
@@ -171,8 +185,16 @@ class BaseTask(ABC, Generic[R, Ps]):
 
     agent: BBaseAgent
 
-    _needs_further_initialization: bool
+    # Internal attributes
+
+    _two_step_initialization: bool
     """A internal flag to check if the task has finished initialization."""
+
+    _imported_via_decorator: bool
+    """Whether the task was imported via a decorator.
+
+    This determines the way we check the parameters of the task.
+    """
 
     # Class Variables
 
@@ -186,6 +208,10 @@ class BaseTask(ABC, Generic[R, Ps]):
     running: bool = False
     """Whether the task is currently running."""
 
+    ############################################################################
+    # INITIALIZATION
+    ############################################################################
+
     # Overload 1: Task a decorator without arguments
     # @BaseTask
     # def my_task():
@@ -198,11 +224,12 @@ class BaseTask(ABC, Generic[R, Ps]):
     # @BaseTask(actions=[...])
     # def my_task():
     #     ...
+    # or BaseTask(my_task, actions=[...])
 
     @overload
     def __init__(
         self,
-        func_or_description: None = None,
+        func_or_description: Callable[Ps, R] | None = None,
         /,
         *,
         actions: Sequence[RawAction] | ActionStarterPack | None = None,
@@ -215,7 +242,6 @@ class BaseTask(ABC, Generic[R, Ps]):
         name: None = None,
         inputs: None = None,
         outputs: None = None,
-        **kwargs: ParamType,
     ) -> None: ...
 
     # Overload 3: Manual creation of the task with description first positional
@@ -239,7 +265,6 @@ class BaseTask(ABC, Generic[R, Ps]):
         model_config: ModelConfig | SimpleDict | None = None,
         agent_cls: type[BBaseAgent] | None = None,
         mock_responses: list[AIResponse] | None = None,
-        **kwargs: ParamType,
     ) -> None: ...
 
     # Overload 4: Manual creation of the task with description as keyword
@@ -263,7 +288,6 @@ class BaseTask(ABC, Generic[R, Ps]):
         model_config: ModelConfig | SimpleDict | None = None,
         agent_cls: type[BBaseAgent] | None = None,
         mock_responses: list[AIResponse] | None = None,
-        **kwargs: ParamType,
     ) -> None: ...
 
     def __init__(
@@ -283,7 +307,6 @@ class BaseTask(ABC, Generic[R, Ps]):
         model_config: ModelConfig | SimpleDict | None = None,
         agent_cls: type[BBaseAgent] | None = None,
         mock_responses: list[AIResponse] | None = None,
-        **kwargs: ParamType,
     ) -> None:
         """Initialize the task.
 
@@ -348,7 +371,6 @@ class BaseTask(ABC, Generic[R, Ps]):
             agent_cls: The class of the agent to use for the task.
             mock_responses: The mock responses to use for the task. Useful for
                 testing.
-            **kwargs: The keyword arguments to set in the task configuration.
 
         Raises:
             TypeError: If the `agent` parameter is an instance of the agent
@@ -361,14 +383,34 @@ class BaseTask(ABC, Generic[R, Ps]):
         # Overload 1: A decorator without arguments
         # We parse the callable and we move on
         if callable(func_or_description):
-            name, description, inputs, outputs = parse_callable_for_task(
-                func_or_description
+            self._two_step_initialization = False
+            self._imported_via_decorator = True
+
+        # Overload 2: Decorator with arguments
+        # We assume that the user will feed a function later on and parse it
+        elif (func_or_description, name, description) == (None, None, None):
+            self._two_step_initialization = True
+            self._imported_via_decorator = True
+            self._uninitialized_args = UninitializedTaskArguments(
+                actions=actions,
+                config=config,
+                model_config=model_config,
+                agent_cls=agent_cls,
             )
-            self._needs_further_initialization = False
+            if any([inputs, outputs, starting_variables]):
+                msg = (
+                    "You cannot provide any of the following arguments "
+                    "when using the `@Task` decorator: `inputs`, `outputs`, "
+                    "`starting_variables`."
+                )
+                raise ValueError(msg)
+            return
 
         # Overload 3: Manual definition of the task with a positional
         # description; we move on...
         elif isinstance(func_or_description, str):
+            self._two_step_initialization = False
+            self._imported_via_decorator = False
             if description is not None:
                 msg = (
                     "You cannot pass a description as a positional argument "
@@ -376,57 +418,58 @@ class BaseTask(ABC, Generic[R, Ps]):
                 )
                 raise ValueError(msg)
             description = func_or_description
-            self._needs_further_initialization = False
-
-        # Overload 2: Task with arguments
-        # We assume that the user will feed a function later on and parse it
-
-        elif name is None and description is None:
-            self._needs_further_initialization = True
-            self._uninitialized_args = UninitializedTaskArguments(
-                actions=actions,
-                config=config,
-                model_config=model_config,
-                agent_cls=agent_cls,
-            )
-            return
 
         # Overload 4: Manual definition of the task with description as a
         # keyword argument. We need both name and description here.
-
-        elif name is None or description is None:
-            msg = "You must pass a name and a description for the task."
-            raise ValueError(msg)
-
         else:
-            self._needs_further_initialization = False
+            self._two_step_initialization = False
+            self._imported_via_decorator = False
 
+        # Finish the initialization of the task for overload 1, 3, 4
         user_provided_config = config or {}
-        self.config = ConsolidatedTaskConfig(
-            user_provided_config | TaskConfig(**kwargs)  # type: ignore[typeddict-item] # pyright: ignore[reportArgumentType]
-        )
+        self.config = ConsolidatedTaskConfig(user_provided_config)
+        user_actions = self._process_user_provided_actions(actions or [])
+        user_provided_actions_keys = [action.name for action in user_actions]
+        all_actions = self.add_additional_and_default_actions(user_actions)
 
-        processed_user_provided_actions = self.process_user_provided_actions(
-            user_provided_actions=actions or []
-        )
-        user_provided_actions_keys = [
-            action.name for action in processed_user_provided_actions
-        ]
-        all_actions = self.add_additional_and_default_actions(
-            user_provided_actions=processed_user_provided_actions,
-        )
-        if name is None:
-            msg = "You must pass a name for the task."
-            raise ValueError(msg)
-        self.definition = self._init_definition(
-            name=name,
-            description=description,
-            inputs=inputs,
-            outputs=outputs,
-            starting_variables=starting_variables,
-            all_actions=all_actions,
-            user_provided_actions_keys=user_provided_actions_keys,
-        )
+        # Overload 1
+        if self._imported_via_decorator:
+            if inputs is not None or outputs is not None:
+                msg = (
+                    "You cannot provide either `inputs` "
+                    "or `outputs` to the `@Task` decorator"
+                )
+                raise ValueError(msg)
+            name, description, inputs, outputs = parse_callable_for_task(
+                cast("Callable[Ps, R]", func_or_description)
+            )
+            self.definition = self._init_definition_decorated(
+                name=name,
+                description=description,
+                inputs=inputs,
+                outputs=outputs,
+                all_actions=all_actions,
+                user_provided_actions_keys=user_provided_actions_keys,
+            )
+
+        # Overload 3 or 4
+        else:
+            if name is None or description is None:
+                msg = (
+                    "You must pass a name and a description for the task."
+                    "By the way, you might find useful to use the `@Task` "
+                    "decorator."
+                )
+                raise ValueError(msg)
+            self.definition = self._init_definition_not_decorated(
+                name=name,
+                description=description,
+                inputs=inputs,
+                outputs=outputs,
+                starting_variables=starting_variables,
+                all_actions=all_actions,
+                user_provided_actions_keys=user_provided_actions_keys,
+            )
 
         if isinstance(agent_cls, BBaseAgent):
             msg = (
@@ -436,6 +479,7 @@ class BaseTask(ABC, Generic[R, Ps]):
                 " you should do `task(..., agent_cls=MyAgent)`."
             )
             raise TypeError(msg)
+
         self.agent_cls = agent_cls or self.agent_cls
 
         self.agent = self.agent_cls(
@@ -445,92 +489,15 @@ class BaseTask(ABC, Generic[R, Ps]):
         )
         self.task_runs = []
 
-    def _init_definition(
-        self,
-        *,
-        name: str,
-        description: str,
-        all_actions: list[Action],
-        inputs: _TypeCollection | TypeOfType | None,
-        outputs: _TypeCollection | TypeOfType | type[R] | None,
-        starting_variables: list[ParamType] | dict[str, ParamType] | None,
-        user_provided_actions_keys: list[str],
-    ) -> TaskDefinition:
-        processed_inputs_outputs = self.process_inputs_outputs(
-            inputs=inputs,
-            outputs=outputs,
-            starting_variables=starting_variables,
-        )
-        all_actions = self.add_termination_action(
-            existing_actions=all_actions,
-            expected_outputs=processed_inputs_outputs.get("outputs"),  # type: ignore[arg-type]
-        )
-        return TaskDefinition(
-            name=name,
-            user_prompt=description,
-            actions=OrderedDict(
-                {action.name: action for action in all_actions}
-            ),
-            user_provided_actions_keys=user_provided_actions_keys,
-            **processed_inputs_outputs,
-        )
-
-    ############################################################
-    # ABSTRACT METHODS
-    ############################################################
-
-    @abstractmethod
-    def _run(
-        self, runtime: Runtime, run_writer: FileWriter
-    ) -> CompleteRunData:  # pragma: no cover
-        """Abstract method to run the task.
-
-        What follows in the body of this method is a reference
-        implementation. You still must override this method.
-
-        Args:
-            runtime: The runtime of the agent.
-            run_writer: The writer to use for the run. This writer will be used
-                to write down logs related to the run.
-
-        Returns:
-            The result of the task.
-        """
-        # NOTE: This is the reference implementation. You still must override
-        # this method.
-        run_data = self.agent.run(runtime=runtime, run_writer=run_writer)
-        run_data = self.postprocess_run_data(run_data)
-        return run_data  # noqa: RET504
-
-    ############################################################
-    # OVERRIDE-ABLE METHODS
-    ############################################################
-
-    def convert_to_output_form(self, results: dict[str, RuntimeVariable]) -> R:
-        """Convert the results to the output form.
-
-        This method can be overridden by the user in the task class.
-
-        Args:
-            results: The results of the task.
-
-        Returns:
-            The results of the task in the output form.
-        """
-        match self.definition.outputs_form:
-            case "singleton":
-                return cast("R", next(iter(results.values())).value)
-            case "list":
-                return cast("R", tuple(v.value for v in results.values()))
-            case "dict":
-                return cast("R", {k: v.value for k, v in results.items()})
-            case "none":
-                return cast("R", None)
+    ############################################################################
+    # RUN METHOD
+    ############################################################################
 
     def run(self, *args: Ps.args, **kwargs: Ps.kwargs) -> R:
         """Run the task.
 
         Just treat this is a normal function call.
+
 
         Args:
             *args: The arguments to pass to the task.
@@ -556,10 +523,36 @@ class BaseTask(ABC, Generic[R, Ps]):
             actions=self.actions,
             config=self.config,
         )
-        run_data = self._run(runtime=runtime, run_writer=run_writer)
+        run_data = self.agent.run(runtime=runtime, run_writer=run_writer)
+        run_data = self.postprocess_run_data(run_data)
         logger.info("Cost of the task: %s", run_data.cost)
         self.task_runs.append(run_data)
         return self.convert_to_output_form(run_data.result)
+
+    ############################################################################
+    # OVERRIDE-ABLE METHODS
+    # The task class is meant to be modular, so we provide a few methods that
+    # can be overridden by the user to customize the task.
+    #
+    # To customize initialization:
+    # * `additional_actions`
+    #
+    # To customize the run:
+    # * `prepare_state_and_runtime`
+    # * `postprocess_run_data`
+    # * `convert_to_output_form`
+    ############################################################################
+
+    def additional_actions(self) -> list[RawAction] | ActionStarterPack:
+        """The additional actions to add to the task.
+
+        This method can be overridden by the user in the task class.
+
+        Returns:
+            The additional actions to add to the task.
+        """
+        _ = self
+        return []
 
     def prepare_state_and_runtime(
         self, state: RuntimeState, runtime: Runtime
@@ -594,20 +587,46 @@ class BaseTask(ABC, Generic[R, Ps]):
         _ = self
         return run_data
 
-    def additional_actions(self) -> list[RawAction] | ActionStarterPack:
-        """The additional actions to add to the task.
+    def convert_to_output_form(self, results: dict[str, RuntimeVariable]) -> R:
+        """Convert the results to the output form.
 
         This method can be overridden by the user in the task class.
 
-        Returns:
-            The additional actions to add to the task.
-        """
-        _ = self
-        return []
+        Args:
+            results: The results of the task.
 
-    ############################################################
-    # CONVENIENCE METHODS
-    ############################################################
+        Returns:
+            The results of the task in the output form.
+
+        Raises:
+            ValueError: If the output is not present in the results.
+        """
+        match self.definition.outputs_form:
+            case "singleton":
+                return cast("R", next(iter(results.values())).value)
+            case "list":
+                return cast("R", tuple(v.value for v in results.values()))
+            case "dict":
+                return cast("R", {k: v.value for k, v in results.items()})
+            case "none":
+                return cast("R", None)
+            case None:
+                # We need to make sure that the arguments match the output
+                # format expected by the task.
+                res: list[ParamType] = []
+                for k in self.definition.outputs:
+                    if k not in results:
+                        msg = (
+                            f"The output '{k}' is expected by the task, "
+                            "but it is not present in the results."
+                        )
+                        raise ValueError(msg)
+                    res.append(results[k].value)
+                return cast("R", tuple(res) if len(res) > 1 else res[0])
+
+    ############################################################################
+    # INITIALIZATION HELPERS
+    ############################################################################
 
     @overload
     def __call__(self, func: Callable[Ps2, R2], /) -> BaseTask[R2, Ps2]: ...
@@ -639,7 +658,93 @@ class BaseTask(ABC, Generic[R, Ps]):
             args = (func, *args)  # pyright: ignore[reportUnreachable]
         return self.run(*args, **kwargs)
 
-    def process_inputs_outputs(
+    def _init_definition_not_decorated(
+        self,
+        *,
+        name: str,
+        description: str,
+        all_actions: list[Action],
+        inputs: _TypeCollection | TypeOfType | None,
+        outputs: _TypeCollection | TypeOfType | type[R] | None,
+        starting_variables: list[ParamType] | dict[str, ParamType] | None,
+        user_provided_actions_keys: list[str],
+    ) -> TaskDefinition:
+        """Initialize the task definition if not processed via a decorator.
+
+        Args:
+            name: The name of the task.
+            description: The description of the task.
+            all_actions: The list of actions to add to the task.
+            inputs: The inputs of the task.
+            outputs: The outputs of the task.
+            starting_variables: The starting variables of the task.
+            user_provided_actions_keys: The keys of the user-provided actions.
+
+        Returns:
+            The task definition.
+        """
+        processed_inputs_outputs = self._process_inputs_outputs(
+            inputs=inputs,
+            outputs=outputs,
+            starting_variables=starting_variables,
+        )
+        all_actions = self._add_termination_action(
+            existing_actions=all_actions,
+            expected_outputs=processed_inputs_outputs.get("outputs"),  # type: ignore[arg-type]
+        )
+        return TaskDefinition(
+            name=name,
+            user_prompt=description,
+            actions=OrderedDict(
+                {action.name: action for action in all_actions}
+            ),
+            user_provided_actions_keys=user_provided_actions_keys,
+            **processed_inputs_outputs,
+        )
+
+    def _init_definition_decorated(
+        self,
+        *,
+        name: str,
+        description: str,
+        all_actions: list[Action],
+        inputs: OrderedDict[str, tuple[TypeOfType, ParamKind, bool]],
+        outputs: OrderedDict[str, TypeOfType],
+        user_provided_actions_keys: list[str],
+    ) -> TaskDefinition:
+        """Initialize the task definition if processed via a decorator.
+
+        Args:
+            name: The name of the task.
+            description: The description of the task.
+            all_actions: The list of actions to add to the task.
+            inputs: The inputs of the task.
+            outputs: The outputs of the task.
+            user_provided_actions_keys: The keys of the user-provided actions.
+
+        Returns:
+            The task definition.
+        """
+        all_actions = self._add_termination_action(
+            existing_actions=all_actions,
+            expected_outputs=outputs,
+        )
+        return TaskDefinition(
+            name=name,
+            user_prompt=description,
+            actions=OrderedDict(
+                {action.name: action for action in all_actions}
+            ),
+            user_provided_actions_keys=user_provided_actions_keys,
+            inputs_with_positions=inputs,
+            inputs_form=None,
+            inputs_are_predefined=False,
+            predefined_inputs=None,
+            outputs=outputs,
+            outputs_form=None,
+        )
+
+    def _process_inputs_outputs(
         self,
         inputs: dict[str, TypeOfType] | list[TypeOfType] | TypeOfType | None,
         outputs: dict[str, TypeOfType] | list[TypeOfType] | TypeOfType | None,
@@ -699,8 +804,12 @@ class BaseTask(ABC, Generic[R, Ps]):
                 max_var_repr_len=max_var_repr_len,
             )
         )
-        return ProcessedInputsOutputs(
+        inputs_with_positions = self._get_inputs_with_positions(
             inputs=normalized_inputs,
+            inputs_form=inputs_form,
+        )
+        return ProcessedInputsOutputs(
+            inputs_with_positions=inputs_with_positions,
             inputs_are_predefined=inputs_are_predefined,
             inputs_form=inputs_form,
             outputs=normalized_outputs,
@@ -708,7 +817,34 @@ class BaseTask(ABC, Generic[R, Ps]):
             predefined_inputs=predefined_inputs,
         )
 
-    def process_user_provided_actions(
+    @staticmethod
+    def _get_inputs_with_positions(
+        inputs: OrderedDict[str, TypeOfType],
+        inputs_form: ExpectedInputForm,
+    ) -> OrderedDict[str, tuple[TypeOfType, ParamKind, bool]]:
+        """Get the inputs with their positions.
+
+        Args:
+            inputs: The inputs to the task.
+            inputs_form: The form of the inputs.
+
+        Returns:
+            The inputs with their positions.
+        """
+        kind_mapping = {
+            "none": ParamKind.VAR_POSITIONAL,
+            "singleton": ParamKind.POSITIONAL_OR_KEYWORD,
+            "list": ParamKind.VAR_POSITIONAL,
+            "dict": ParamKind.VAR_KEYWORD,
+        }
+        return OrderedDict(
+            {
+                input_name: (input_type, kind_mapping[inputs_form], True)
+                for input_name, input_type in inputs.items()
+            }
+        )
+
+    def _process_user_provided_actions(
         self,
         user_provided_actions: Sequence[RawAction] | ActionStarterPack,
     ) -> list[Action]:
@@ -805,7 +941,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         return [*user_provided_actions, *task_defined_actions]
 
     @staticmethod
-    def add_termination_action(
+    def _add_termination_action(
         existing_actions: list[Action],
         expected_outputs: OrderedDict[str, TypeOfType],
     ) -> list[Action]:
@@ -821,241 +957,6 @@ class BaseTask(ABC, Generic[R, Ps]):
         """
         termination_action = terminate(expected_outputs)
         return [*existing_actions, termination_action]
-
-    @property
-    def actions(self) -> list[Action]:
-        """The actions to perform the task.
-
-        Note that you cannot modify this attribute while the task is running.
-        """
-        return self.definition.actions_list
-
-    @actions.setter
-    def actions(
-        self,
-        actions: list[RawAction] | ActionStarterPack,  # pyright: ignore[reportPropertyTypeMismatch]
-    ) -> None:
-        """Set the actions to perform the task.
-
-        Args:
-            actions: The actions to set. Can be a list of [`Action`
-                ][conatus.actions.action.Action] instances or class instances,
-                or functions that can be converted to an action, or
-                [`ActionStarterPack`
-                ][conatus.actions.starter_packs.ActionStarterPack]
-                instances, or a combination of all of them.
-                It can also be an [`ActionStarterPack`
-                ][conatus.actions.starter_packs.ActionStarterPack] instance.
-
-        Raises:
-            AttributeError: If the task is running.
-        """
-        if self.running:
-            msg = (
-                "You cannot change the actions while the task is running. "
-                "Please wait for the task to finish running before changing "
-                "the actions."
-            )
-            raise AttributeError(msg)
-        processed_user_provided_actions = self.process_user_provided_actions(
-            actions
-        )
-        all_actions = self.add_termination_action(
-            self.add_additional_and_default_actions(
-                user_provided_actions=processed_user_provided_actions,
-            ),
-            expected_outputs=self.definition.outputs,
-        )
-        actions_as_dict = OrderedDict(
-            {action.name: action for action in all_actions}
-        )
-        self.definition.actions = actions_as_dict
-        self.definition.user_provided_actions_keys = [
-            action.name for action in processed_user_provided_actions
-        ]
-
-    @property
-    def inputs(self) -> OrderedDict[str, TypeOfType]:
-        """The inputs of the task.
-
-        Note that you cannot modify this attribute.
-        """
-        return self.definition.inputs
-
-    @inputs.setter
-    def inputs(self, value: OrderedDict[str, TypeOfType]) -> None:
-        _ = self, value
-        msg = (
-            "You cannot change the inputs. Please use the constructor instead."
-        )
-        raise AttributeError(msg)
-
-    @property
-    def inputs_form(self) -> ExpectedInputForm:
-        """The form of the inputs of the task.
-
-        Note that you cannot modify this attribute.
-        """
-        return self.definition.inputs_form
-
-    @inputs_form.setter
-    def inputs_form(self, value: ExpectedInputForm) -> None:
-        _ = self, value
-        msg = (
-            "You cannot change the inputs form. "
-            "Please use the constructor instead."
-        )
-        raise AttributeError(msg)
-
-    @property
-    def outputs(self) -> OrderedDict[str, TypeOfType]:
-        """The outputs of the task.
-
-        Note that you cannot modify this attribute while the task is running.
-        """
-        return self.definition.outputs
-
-    @outputs.setter
-    def outputs(self, outputs: OrderedDict[str, TypeOfType]) -> None:
-        if self.running:
-            msg = (
-                "You cannot change the outputs while the task is running. "
-                "Please wait for the task to finish running before changing "
-                "the outputs."
-            )
-            raise AttributeError(msg)
-        self.definition.outputs, _, self.definition.outputs_form = (
-            RuntimeState.process_unstructured_inputs_or_outputs(
-                in_or_outputs=outputs,
-                kind_of_in_outputs="output_types",
-                max_var_repr_len=self.config.max_var_repr_len,
-            )
-        )
-
-    @property
-    def outputs_form(self) -> ExpectedOutputForm:
-        """The form of the outputs of the task.
-
-        Note that you cannot modify this attribute.
-        """
-        return self.definition.outputs_form
-
-    @outputs_form.setter
-    def outputs_form(self, value: ExpectedOutputForm) -> None:
-        _ = self, value
-        msg = (
-            "You cannot change the outputs form. "
-            "Please use the constructor instead."
-        )
-        raise AttributeError(msg)
-
-    @property
-    def starting_variables(self) -> dict[str, RuntimeVariable] | None:
-        """The starting variables of the task.
-
-        If the inputs are not predefined, this is set to `None`.
-
-        Note that you cannot modify this attribute.
-        """
-        return self.definition.predefined_inputs
-
-    @property
-    def description(self) -> str:
-        """The description of the task."""
-        return self.definition.user_prompt
-
-    @overload
-    @classmethod
-    def from_function(
-        cls, /
-    ) -> Callable[[Callable[Ps2, R2]], BaseTask[R2, Ps2]]: ...
-
-    @overload
-    @classmethod
-    def from_function(
-        cls,
-        /,
-        *,
-        actions: Sequence[RawAction] | ActionStarterPack | None = None,
-        agent_cls: type[BBaseAgent] | None = None,
-        config: TaskConfig | None = None,
-        model_config: ModelConfig | SimpleDict | None = None,
-    ) -> Callable[[Callable[Ps2, R2]], BaseTask[R2, Ps2]]: ...
-
-    @overload
-    @classmethod
-    def from_function(cls, fn: Callable[Ps2, R2], /) -> BaseTask[R2, Ps2]: ...
-
-    @overload
-    @classmethod
-    def from_function(
-        cls,
-        fn: Callable[Ps2, R2],
-        /,
-        *,
-        actions: Sequence[RawAction] | ActionStarterPack | None = None,
-        agent_cls: type[BBaseAgent] | None = None,
-        config: TaskConfig | None = None,
-        model_config: ModelConfig | SimpleDict | None = None,
-    ) -> BaseTask[R2, Ps2]: ...
-
-    @classmethod
-    def from_function(
-        cls,
-        fn: Callable[Ps2, R2] | None = None,
-        /,
-        *,
-        actions: Sequence[RawAction] | ActionStarterPack | None = None,
-        agent_cls: type[BBaseAgent] | None = None,
-        config: TaskConfig | None = None,
-        model_config: ModelConfig | SimpleDict | None = None,
-    ) -> BaseTask[R2, Ps2] | Callable[[Callable[Ps2, R2]], BaseTask[R2, Ps2]]:
-        """Create a [`Task`][conatus.tasks.default.Task] from a function.
-
-        Args:
-            fn: The function to wrap in a task.
-            actions: The actions to add to the task.
-            agent_cls: The class of the agent to use for the task.
-            config: The configuration for the task.
-            model_config: The model configuration for the task.
-
-        Returns:
-            The [`BaseTask`][conatus.tasks.base.BaseTask] or a callable that
-            returns a [`BaseTask`][conatus.tasks.base.BaseTask]. Note that a
-            [`BaseTask`][conatus.tasks.base.BaseTask] will never actually be
-            returned, since it's an abstract class; a subclass of
-            [`BaseTask`][conatus.tasks.base.BaseTask] will always be returned.
-        """
-        if getattr(cls, "_uninitialized_args", None) is not None:
-            actions = cls._uninitialized_args.actions
-            config = cls._uninitialized_args.config
-            model_config = cls._uninitialized_args.model_config
-            agent_cls = cls._uninitialized_args.agent_cls
-
-        def wrapper(fn: Callable[Ps2, R2]) -> BaseTask[R2, Ps2]:
-            name, description, inputs, outputs = parse_callable_for_task(fn)
-            cast_outputs = (
-                cast("type[R]", outputs)
-                if not isinstance(outputs, list)
-                else cast("list[TypeOfType]", outputs)
-            )
-            return cast(
-                "BaseTask[R2, Ps2]",
-                cls(  # type: ignore[abstract, misc]
-                    name=name,
-                    description=description,
-                    actions=actions,
-                    inputs=inputs,
-                    outputs=cast_outputs,
-                    agent_cls=agent_cls,
-                    config=config,
-                    model_config=model_config,
-                ),
-            )
-
-        if fn is None:
-            return wrapper
-        return wrapper(fn)
 
     def _extract_singleton_inputs(
         self, *args: ParamType, **kwargs: ParamType
@@ -1193,7 +1094,7 @@ class BaseTask(ABC, Generic[R, Ps]):
                 dict_of_param_type = OrderedDict(
                     zip(self.inputs, args, strict=True)
                 )
-            case _:  # Meaning "dict"
+            case "dict":
                 if set(self.inputs.keys()) != set(kwargs.keys()):
                     msg = (
                         "The inputs you provided do not match the expected "
@@ -1204,6 +1105,14 @@ class BaseTask(ABC, Generic[R, Ps]):
                     )
                     raise WrongArgsToAgentRunError(msg)
                 dict_of_param_type = OrderedDict(kwargs)
+            case _:
+                param_prepared_list = [
+                    (k, v[1], v[2])
+                    for k, v in self.definition.inputs_with_positions.items()
+                ]
+                dict_of_param_type = validate_params(
+                    param_prepared_list, args, kwargs
+                )
 
         return OrderedDict(
             {
@@ -1218,6 +1127,240 @@ class BaseTask(ABC, Generic[R, Ps]):
                 for k, v in dict_of_param_type.items()
             }
         )
+
+    ############################################################################
+    # PROPERTIES
+    ############################################################################
+
+    @property
+    def actions(self) -> list[Action]:
+        """The actions to perform the task.
+
+        Note that you cannot modify this attribute while the task is running.
+        """
+        return self.definition.actions_list
+
+    @actions.setter
+    def actions(
+        self,
+        actions: list[RawAction] | ActionStarterPack,  # pyright: ignore[reportPropertyTypeMismatch]
+    ) -> None:
+        """Set the actions to perform the task.
+
+        Args:
+            actions: The actions to set. Can be a list of [`Action`
+                ][conatus.actions.action.Action] instances or class instances,
+                or functions that can be converted to an action, or
+                [`ActionStarterPack`
+                ][conatus.actions.starter_packs.ActionStarterPack]
+                instances, or a combination of all of them.
+                It can also be an [`ActionStarterPack`
+                ][conatus.actions.starter_packs.ActionStarterPack] instance.
+
+        Raises:
+            AttributeError: If the task is running.
+        """
+        if self.running:
+            msg = (
+                "You cannot change the actions while the task is running. "
+                "Please wait for the task to finish running before changing "
+                "the actions."
+            )
+            raise AttributeError(msg)
+        processed_user_provided_actions = self._process_user_provided_actions(
+            actions
+        )
+        all_actions = self._add_termination_action(
+            self.add_additional_and_default_actions(
+                user_provided_actions=processed_user_provided_actions,
+            ),
+            expected_outputs=self.definition.outputs,
+        )
+        actions_as_dict = OrderedDict(
+            {action.name: action for action in all_actions}
+        )
+        self.definition.actions = actions_as_dict
+        self.definition.user_provided_actions_keys = [
+            action.name for action in processed_user_provided_actions
+        ]
+
+    @property
+    def inputs(self) -> OrderedDict[str, TypeOfType]:
+        """The inputs of the task.
+
+        Note that you cannot modify this attribute.
+        """
+        return self.definition.inputs
+
+    @inputs.setter
+    def inputs(self, value: OrderedDict[str, TypeOfType]) -> None:
+        _ = self, value
+        msg = (
+            "You cannot change the inputs. Please use the constructor instead."
+        )
+        raise AttributeError(msg)
+
+    @property
+    def inputs_form(self) -> ExpectedInputForm | None:
+        """The form of the inputs of the task.
+
+        Note that you cannot modify this attribute.
+        """
+        return self.definition.inputs_form
+
+    @inputs_form.setter
+    def inputs_form(self, value: ExpectedInputForm) -> None:
+        _ = self, value
+        msg = (
+            "You cannot change the inputs form. "
+            "Please use the constructor instead."
+        )
+        raise AttributeError(msg)
+
+    @property
+    def outputs(self) -> OrderedDict[str, TypeOfType]:
+        """The outputs of the task.
+
+        Note that you cannot modify this attribute while the task is running.
+        """
+        return self.definition.outputs
+
+    @outputs.setter
+    def outputs(self, outputs: OrderedDict[str, TypeOfType]) -> None:
+        if self.running:
+            msg = (
+                "You cannot change the outputs while the task is running. "
+                "Please wait for the task to finish running before changing "
+                "the outputs."
+            )
+            raise AttributeError(msg)
+        self.definition.outputs, _, self.definition.outputs_form = (
+            RuntimeState.process_unstructured_inputs_or_outputs(
+                in_or_outputs=outputs,
+                kind_of_in_outputs="output_types",
+                max_var_repr_len=self.config.max_var_repr_len,
+            )
+        )
+
+    @property
+    def outputs_form(self) -> ExpectedOutputForm | None:
+        """The form of the outputs of the task.
+
+        Note that you cannot modify this attribute.
+        """
+        return self.definition.outputs_form
+
+    @outputs_form.setter
+    def outputs_form(self, value: ExpectedOutputForm | None) -> None:
+        _ = self, value
+        msg = (
+            "You cannot change the outputs form. "
+            "Please use the constructor instead."
+        )
+        raise AttributeError(msg)
+
+    @property
+    def starting_variables(self) -> dict[str, RuntimeVariable] | None:
+        """The starting variables of the task.
+
+        If the inputs are not predefined, this is set to `None`.
+
+        Note that you cannot modify this attribute.
+        """
+        return self.definition.predefined_inputs
+
+    @property
+    def description(self) -> str:
+        """The description of the task."""
+        return self.definition.user_prompt
+
+    ############################################################################
+    # CONVENIENCE METHODS
+    ############################################################################
+
+    @overload
+    @classmethod
+    def from_function(
+        cls, /
+    ) -> Callable[[Callable[Ps2, R2]], BaseTask[R2, Ps2]]: ...
+
+    @overload
+    @classmethod
+    def from_function(
+        cls,
+        /,
+        *,
+        actions: Sequence[RawAction] | ActionStarterPack | None = None,
+        agent_cls: type[BBaseAgent] | None = None,
+        config: TaskConfig | None = None,
+        model_config: ModelConfig | SimpleDict | None = None,
+    ) -> Callable[[Callable[Ps2, R2]], BaseTask[R2, Ps2]]: ...
+
+    @overload
+    @classmethod
+    def from_function(cls, fn: Callable[Ps2, R2], /) -> BaseTask[R2, Ps2]: ...
+
+    @overload
+    @classmethod
+    def from_function(
+        cls,
+        fn: Callable[Ps2, R2],
+        /,
+        *,
+        actions: Sequence[RawAction] | ActionStarterPack | None = None,
+        agent_cls: type[BBaseAgent] | None = None,
+        config: TaskConfig | None = None,
+        model_config: ModelConfig | SimpleDict | None = None,
+    ) -> BaseTask[R2, Ps2]: ...
+
+    @classmethod
+    def from_function(
+        cls,
+        fn: Callable[Ps2, R2] | None = None,
+        /,
+        *,
+        actions: Sequence[RawAction] | ActionStarterPack | None = None,
+        agent_cls: type[BBaseAgent] | None = None,
+        config: TaskConfig | None = None,
+        model_config: ModelConfig | SimpleDict | None = None,
+    ) -> BaseTask[R2, Ps2] | Callable[[Callable[Ps2, R2]], BaseTask[R2, Ps2]]:
+        """Create a [`Task`][conatus.tasks.default.Task] from a function.
+
+        Args:
+            fn: The function to wrap in a task.
+            actions: The actions to add to the task.
+            agent_cls: The class of the agent to use for the task.
+            config: The configuration for the task.
+            model_config: The model configuration for the task.
+
+        Returns:
+            The [`BaseTask`][conatus.tasks.base.BaseTask] or a callable that
+            returns a [`BaseTask`][conatus.tasks.base.BaseTask]. Note that a
+            [`BaseTask`][conatus.tasks.base.BaseTask] will never actually be
+            returned, since it's an abstract class; a subclass of
+            [`BaseTask`][conatus.tasks.base.BaseTask] will always be returned.
+        """
+        if getattr(cls, "_uninitialized_args", None) is not None:
+            actions = cls._uninitialized_args.actions
+            config = cls._uninitialized_args.config
+            model_config = cls._uninitialized_args.model_config
+            agent_cls = cls._uninitialized_args.agent_cls
+
+        def wrapper(fn: Callable[Ps2, R2]) -> BaseTask[R2, Ps2]:
+            return cast(
+                "BaseTask[R2, Ps2]",
+                cls(
+                    cast("Callable[Ps, R]", fn),
+                    actions=actions,
+                    agent_cls=agent_cls,
+                    config=config,
+                    model_config=model_config,
+                ),
+            )
+
+        if fn is None:
+            return wrapper
+        return wrapper(fn)
 
 
 class StrictlyTypedBaseTask(BaseTask[R, Ps], ABC):
@@ -1243,7 +1386,6 @@ class StrictlyTypedBaseTask(BaseTask[R, Ps], ABC):
         model_config: ModelConfig | SimpleDict | None = None,
         agent_cls: type[BBaseAgent] | None = None,
         mock_responses: list[AIResponse] | None = None,
-        **kwargs: ParamType,
     ) -> None:
         """Initialize the task.
 
@@ -1286,7 +1428,6 @@ class StrictlyTypedBaseTask(BaseTask[R, Ps], ABC):
             agent_cls: The class of the agent to use for the task.
             mock_responses: The mock responses to use for the task. Useful for
                 testing.
-            **kwargs: The keyword arguments to set in the task configuration.
         """
         super().__init__(
             description=description,
@@ -1299,30 +1440,51 @@ class StrictlyTypedBaseTask(BaseTask[R, Ps], ABC):
             agent_cls=agent_cls,
             mock_responses=mock_responses,
             model_config=model_config,
-            **kwargs,
         )
 
 
 def parse_callable_for_task(
     fn: Callable[Ps, R],
-) -> tuple[str, str, dict[str, TypeOfType], list[TypeOfType] | R]:
+) -> tuple[
+    str,
+    str,
+    OrderedDict[str, tuple[TypeOfType, ParamKind, bool]],
+    OrderedDict[str, TypeOfType],
+]:
     """Parse the callable for the task.
 
     Returns:
         (str): The name of the task.
         (str): The description of the task.
-        (dict[str, TypeOfType]): The inputs of the task.
-        (list[TypeOfType] | R): The outputs of the task.
+        (dict[str, tuple[TypeOfType, ParamKind, bool]]): The inputs of the task
+            with their type, kind (positional, keyword, or positional-only),
+            and whether they are required.
+        (dict[str, TypeOfType]): The outputs of the task.
     """
     function_info = extract_function_info(fn)
-    outputs = (
-        cast("type[R]", function_info.returns.type_hint)
-        if not isinstance(function_info.returns, list)
-        else [return_.type_hint for return_ in function_info.returns]
+    returns = (
+        function_info.returns
+        if isinstance(function_info.returns, list)
+        else [function_info.returns]
     )
-    inputs = {
-        param_name: param_info.type_hint
-        for param_name, param_info in function_info.parameters.items()
-    }
+    outputs = cast(
+        "OrderedDict[str, TypeOfType]",
+        RuntimeState._process_list(  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
+            in_or_outputs=[return_.type_hint for return_ in returns],
+            kind_of_in_outputs="output_types",
+            max_var_repr_len=None,
+            expected_input_types=None,
+        )[0],
+    )
+    inputs = OrderedDict(
+        {
+            param_name: (
+                param_info.type_hint,
+                param_info.kind,
+                param_info.is_required,
+            )
+            for param_name, param_info in function_info.parameters.items()
+        }
+    )
     description = function_info.description or ""
-    return fn.__name__, description, inputs, outputs  # type: ignore[return-value]
+    return fn.__name__, description, inputs, outputs
