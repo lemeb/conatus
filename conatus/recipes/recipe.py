@@ -99,7 +99,7 @@ class Recipe:
                 return "return {}"
             if outputs_form in {"list", "singleton"}:
                 return "return "
-            if outputs_form in ("none"):
+            if outputs_form in {"none", None}:
                 return "return None"
         parts: list[str] = inner.split(",")
         keys: list[str] = []
