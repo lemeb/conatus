@@ -1,40 +1,26 @@
 """Base abstract classes for [`Task`][conatus.tasks.default.Task]."""
+# Fine to have to many arguments in function def
+# ruff: noqa: PLR0913
+
+from __future__ import annotations
 
 import sys
 from abc import ABC, abstractmethod
 from collections import OrderedDict
-from collections.abc import Callable, Sequence
-from typing import (
-    Generic,
-    ParamSpec,
-    TypeVar,
-    cast,
-    overload,
-)
+from typing import TYPE_CHECKING, Generic, ParamSpec, TypeVar, cast, overload
 
-from conatus._types import (
-    FunctionType,
-    ParamType,
-    RawAction,
-    SimpleDict,
-    TypeOfType,
-)
-from conatus.actions.action import Action, ActionBlueprint
+from conatus._types import ParamType, RawAction, SimpleDict, TypeOfType
 from conatus.actions.decorators import convert_to_action
 from conatus.actions.preloaded.standard_actions import terminate
 from conatus.actions.starter_packs import ActionStarterPack, convert_to_actions
 from conatus.actions.utils.schema_extraction import extract_function_info
 from conatus.agents.base import BBaseAgent
 from conatus.io.file import FileWriter
-from conatus.models.config import ModelConfig
-from conatus.models.inputs_outputs.response import AIResponse
 from conatus.runtime.runtime import Runtime
 from conatus.runtime.state import RuntimeState
 from conatus.runtime.variable import RuntimeVariable
-from conatus.tasks._types import ExpectedInputForm, ExpectedOutputForm
 from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
-from conatus.tasks.definition import TaskDefinition
-from conatus.tasks.run import CompleteRunData, RunData
+from conatus.tasks.definition import TaskDefinition, UninitializedTaskArguments
 from conatus.utils.errors import EmptyActionListError, WrongArgsToAgentRunError
 from conatus.utils.logger import logger
 
@@ -44,6 +30,16 @@ else:  # pragma: no cover
     from typing_extensions import (  # pyright: ignore[reportUnreachable]
         TypedDict,
     )
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Sequence
+
+    from conatus.actions.action import Action
+    from conatus.models.config import ModelConfig
+    from conatus.models.inputs_outputs.response import AIResponse
+    from conatus.tasks._types import ExpectedInputForm, ExpectedOutputForm
+    from conatus.tasks.run import CompleteRunData, RunData
+
 
 # TODO(lemeb): Use `type` keyword argument when Python 3.11 is deprecated.
 # CTUS-53
@@ -114,6 +110,8 @@ is used when the user creates a task with the constructor.
 #   first place. Would we manipulate the agent attribute that often anyway?
 #   Do the differences between the agent classes really matter that much?
 
+_TypeCollection = dict[str, TypeOfType] | list[TypeOfType]
+
 
 class BaseTask(ABC, Generic[R, Ps]):
     """Base class for [`Task`][conatus.tasks.default.Task] implementations.
@@ -145,6 +143,13 @@ class BaseTask(ABC, Generic[R, Ps]):
     information.
     """
 
+    _uninitialized_args: UninitializedTaskArguments
+    """The uninitialized task arguments.
+
+    This is used when the task is not yet initialized, but this is not something
+    that should be exposed to the user.
+    """
+
     config: ConsolidatedTaskConfig
     """The task configuration.
 
@@ -166,6 +171,9 @@ class BaseTask(ABC, Generic[R, Ps]):
 
     agent: BBaseAgent
 
+    _needs_further_initialization: bool
+    """A internal flag to check if the task has finished initialization."""
+
     # Class Variables
 
     accepts_empty_actions_parameter: bool = True
@@ -178,20 +186,96 @@ class BaseTask(ABC, Generic[R, Ps]):
     running: bool = False
     """Whether the task is currently running."""
 
+    # Overload 1: Task a decorator without arguments
+    # @BaseTask
+    # def my_task():
+    #     ...
+
+    @overload
+    def __init__(self, func_or_description: Callable[Ps, R], /) -> None: ...
+
+    # Overload 2: Task a decorator with arguments
+    # @BaseTask(actions=[...])
+    # def my_task():
+    #     ...
+
+    @overload
     def __init__(
         self,
-        description: str,
-        name: str = "my_task",
+        func_or_description: None = None,
+        /,
+        *,
+        actions: Sequence[RawAction] | ActionStarterPack | None = None,
+        config: TaskConfig | None = None,
+        model_config: ModelConfig | SimpleDict | None = None,
+        agent_cls: type[BBaseAgent] | None = None,
+        starting_variables: None = None,
+        mock_responses: None = None,
+        description: None = None,
+        name: None = None,
+        inputs: None = None,
+        outputs: None = None,
+        **kwargs: ParamType,
+    ) -> None: ...
+
+    # Overload 3: Manual creation of the task with description first positional
+    # task = BaseTask("...", [actions], name="..."), etc.
+
+    @overload
+    def __init__(
+        self,
+        func_or_description: str,
+        /,
         actions: Sequence[RawAction] | ActionStarterPack | None = None,
         *,
-        inputs: dict[str, TypeOfType]
-        | list[TypeOfType]
-        | TypeOfType
+        name: str,
+        description: None = None,
+        inputs: _TypeCollection | TypeOfType | None = None,
+        outputs: _TypeCollection | type[R] | None = None,
+        starting_variables: list[ParamType]
+        | dict[str, ParamType]
         | None = None,
-        outputs: dict[str, TypeOfType]
-        | list[TypeOfType]
-        | type[R]
+        config: TaskConfig | None = None,
+        model_config: ModelConfig | SimpleDict | None = None,
+        agent_cls: type[BBaseAgent] | None = None,
+        mock_responses: list[AIResponse] | None = None,
+        **kwargs: ParamType,
+    ) -> None: ...
+
+    # Overload 4: Manual creation of the task with description as keyword
+    # task = BaseTask(description="...", actions=[actions], name="..."), etc.
+
+    @overload
+    def __init__(
+        self,
+        func_or_description: None = None,
+        /,
+        actions: Sequence[RawAction] | ActionStarterPack | None = None,
+        *,
+        name: str,
+        description: str,
+        inputs: _TypeCollection | TypeOfType | None = None,
+        outputs: _TypeCollection | TypeOfType | type[R] | None = None,
+        starting_variables: list[ParamType]
+        | dict[str, ParamType]
         | None = None,
+        config: TaskConfig | None = None,
+        model_config: ModelConfig | SimpleDict | None = None,
+        agent_cls: type[BBaseAgent] | None = None,
+        mock_responses: list[AIResponse] | None = None,
+        **kwargs: ParamType,
+    ) -> None: ...
+
+    def __init__(
+        self,
+        func_or_description: str | Callable[Ps, R] | None = None,
+        /,
+        actions: Sequence[RawAction] | ActionStarterPack | None = None,
+        *,
+        description: str | None = None,
+        name: str | None = None,
+        inputs: _TypeCollection | TypeOfType | None = None,
+        outputs: _TypeCollection | TypeOfType | type[R] | None = None,
         starting_variables: list[ParamType]
         | dict[str, ParamType]
         | None = None,
@@ -221,9 +305,20 @@ class BaseTask(ABC, Generic[R, Ps]):
         ```
 
         Args:
-            description: The description of the task.
-            name: The name of the task.
-            actions: The actions to perform.
+            func_or_description: The function to use as the task, or the
+                description of the task. <br/> Note that if you pass a function,
+                every other argument will be ignored, since we will use the
+                function signature to infer the inputs and outputs of the task.
+                <br/> If you pass a string, you cannot pass a `description`
+                argument.
+            actions: The actions that are available to the task.
+            description: The description of the task. <br/> Note that if you
+                a description in the `func_or_description` parameter, you
+                cannot pass a `description` argument. We will throw an error
+                if you do.
+            name: The name of the task. Even though it is optional in type,
+                it is required in practice and we will throw an error if you
+                don't provide it.
             inputs: The inputs to the task. Can be a list of type hints, a
                 dictionary of type hints, a single type hint,
                 or None. If you don't provide any inputs, or pass None,
@@ -258,36 +353,81 @@ class BaseTask(ABC, Generic[R, Ps]):
         Raises:
             TypeError: If the `agent` parameter is an instance of the agent
                 class, since what should be passed is the class itself.
+            ValueError: If the `description` parameter is passed as a
+                positional argument and as a keyword argument.
+            ValueError: If the `name` parameter is not passed in circumstances
+                where it is required.
         """
+        # Overload 1: A decorator without arguments
+        # We parse the callable and we move on
+        if callable(func_or_description):
+            name, description, inputs, outputs = parse_callable_for_task(
+                func_or_description
+            )
+            self._needs_further_initialization = False
+
+        # Overload 3: Manual definition of the task with a positional
+        # description; we move on...
+        elif isinstance(func_or_description, str):
+            if description is not None:
+                msg = (
+                    "You cannot pass a description as a positional argument "
+                    "and as a keyword argument at the same time."
+                )
+                raise ValueError(msg)
+            description = func_or_description
+            self._needs_further_initialization = False
+
+        # Overload 2: Task with arguments
+        # We assume that the user will feed a function later on and parse it
+
+        elif name is None and description is None:
+            self._needs_further_initialization = True
+            self._uninitialized_args = UninitializedTaskArguments(
+                actions=actions,
+                config=config,
+                model_config=model_config,
+                agent_cls=agent_cls,
+            )
+            return
+
+        # Overload 4: Manual definition of the task with description as a
+        # keyword argument. We need both name and description here.
+
+        elif name is None or description is None:
+            msg = "You must pass a name and a description for the task."
+            raise ValueError(msg)
+
+        else:
+            self._needs_further_initialization = False
+
         user_provided_config = config or {}
         self.config = ConsolidatedTaskConfig(
             user_provided_config | TaskConfig(**kwargs)  # type: ignore[typeddict-item] # pyright: ignore[reportArgumentType]
         )
-        processed_inputs_outputs = self.process_inputs_outputs(
-            inputs=inputs,
-            outputs=outputs,
-            starting_variables=starting_variables,
-        )
+
         processed_user_provided_actions = self.process_user_provided_actions(
             user_provided_actions=actions or []
-        )
-        all_actions = self.add_additional_and_default_actions(
-            user_provided_actions=processed_user_provided_actions,
-            expected_outputs=processed_inputs_outputs.get("outputs"),  # type: ignore[arg-type]
-        )
-        actions_as_dict = OrderedDict(
-            {action.name: action for action in all_actions}
         )
         user_provided_actions_keys = [
             action.name for action in processed_user_provided_actions
         ]
-        self.definition = TaskDefinition(
-            name=name,
-            user_prompt=description,
-            actions=actions_as_dict,
-            user_provided_actions_keys=user_provided_actions_keys,
-            **processed_inputs_outputs,
+        all_actions = self.add_additional_and_default_actions(
+            user_provided_actions=processed_user_provided_actions,
         )
+        if name is None:
+            msg = "You must pass a name for the task."
+            raise ValueError(msg)
+        self.definition = self._init_definition(
+            name=name,
+            description=description,
+            inputs=inputs,
+            outputs=outputs,
+            starting_variables=starting_variables,
+            all_actions=all_actions,
+            user_provided_actions_keys=user_provided_actions_keys,
+        )
+
         if isinstance(agent_cls, BBaseAgent):
             msg = (
                 "The 'agent_cls' parameter must be a class, not an instance. "
@@ -297,13 +437,43 @@ class BaseTask(ABC, Generic[R, Ps]):
             )
             raise TypeError(msg)
         self.agent_cls = agent_cls or self.agent_cls
+
         self.agent = self.agent_cls(
             definition=self.definition,
             config=self.config,
             mock_responses=mock_responses,
-            model_config=model_config,
         )
         self.task_runs = []
+
+    def _init_definition(
+        self,
+        *,
+        name: str,
+        description: str,
+        all_actions: list[Action],
+        inputs: _TypeCollection | TypeOfType | None,
+        outputs: _TypeCollection | TypeOfType | type[R] | None,
+        starting_variables: list[ParamType] | dict[str, ParamType] | None,
+        user_provided_actions_keys: list[str],
+    ) -> TaskDefinition:
+        processed_inputs_outputs = self.process_inputs_outputs(
+            inputs=inputs,
+            outputs=outputs,
+            starting_variables=starting_variables,
+        )
+        all_actions = self.add_termination_action(
+            existing_actions=all_actions,
+            expected_outputs=processed_inputs_outputs.get("outputs"),  # type: ignore[arg-type]
+        )
+        return TaskDefinition(
+            name=name,
+            user_prompt=description,
+            actions=OrderedDict(
+                {action.name: action for action in all_actions}
+            ),
+            user_provided_actions_keys=user_provided_actions_keys,
+            **processed_inputs_outputs,
+        )
 
     ############################################################
     # ABSTRACT METHODS
@@ -439,18 +609,34 @@ class BaseTask(ABC, Generic[R, Ps]):
     # CONVENIENCE METHODS
     ############################################################
 
-    def __call__(self, *args: Ps.args, **kwargs: Ps.kwargs) -> R:
+    @overload
+    def __call__(self, func: Callable[Ps2, R2], /) -> BaseTask[R2, Ps2]: ...
+
+    @overload
+    def __call__(self, *args: Ps.args, **kwargs: Ps.kwargs) -> R: ...
+
+    def __call__(  # type: ignore[misc]  # pyright: ignore[reportInconsistentOverload]
+        self,
+        func: Callable[Ps2, R2] | None = None,
+        *args: Ps.args,
+        **kwargs: Ps.kwargs,
+    ) -> BaseTask[R2, Ps2] | R:
         """Run the task.
 
         This is a convenience method to run the task.
 
         Args:
+            func: The function to use as the task.
             *args: The arguments to pass to the task.
             **kwargs: The keyword arguments to pass to the task.
 
         Returns:
             The result of the task.
         """
+        if func is not None:
+            if callable(func):
+                return self.from_function(func)
+            args = (func, *args)  # pyright: ignore[reportUnreachable]
         return self.run(*args, **kwargs)
 
     def process_inputs_outputs(
@@ -592,18 +778,12 @@ class BaseTask(ABC, Generic[R, Ps]):
     def add_additional_and_default_actions(
         self,
         user_provided_actions: list[Action],
-        expected_outputs: OrderedDict[str, TypeOfType],
-        *extra_actions: Action
-        | ActionBlueprint
-        | ActionStarterPack
-        | FunctionType,
+        *extra_actions: RawAction,
     ) -> list[Action]:
         """Add the additional and default actions to the list of actions.
 
         Args:
             user_provided_actions: The list of actions provided by the user.
-            expected_outputs: The expected outputs of the task. We need this to
-                add the termination action, which is dependent on the outputs.
             extra_actions: The extra actions to add to the list of actions. This
                 is really a last resort, and should be used sparingly.
 
@@ -621,15 +801,26 @@ class BaseTask(ABC, Generic[R, Ps]):
         task_defined_actions.extend(convert_to_actions(additional_actions))
         task_defined_actions.extend(convert_to_actions(extra_actions))
 
-        # Adding the termination action (which is dependent on the outputs)
-        termination_action = terminate(expected_outputs)
-
         # Return all of that
-        return [
-            *user_provided_actions,
-            *task_defined_actions,
-            termination_action,
-        ]
+        return [*user_provided_actions, *task_defined_actions]
+
+    @staticmethod
+    def add_termination_action(
+        existing_actions: list[Action],
+        expected_outputs: OrderedDict[str, TypeOfType],
+    ) -> list[Action]:
+        """Add the termination action to the list of actions.
+
+        Args:
+            existing_actions: The list of actions to which we will add the
+                termination action.
+            expected_outputs: The expected outputs of the task.
+
+        Returns:
+            The list of actions with the termination action added.
+        """
+        termination_action = terminate(expected_outputs)
+        return [*existing_actions, termination_action]
 
     @property
     def actions(self) -> list[Action]:
@@ -669,8 +860,10 @@ class BaseTask(ABC, Generic[R, Ps]):
         processed_user_provided_actions = self.process_user_provided_actions(
             actions
         )
-        all_actions = self.add_additional_and_default_actions(
-            user_provided_actions=processed_user_provided_actions,
+        all_actions = self.add_termination_action(
+            self.add_additional_and_default_actions(
+                user_provided_actions=processed_user_provided_actions,
+            ),
             expected_outputs=self.definition.outputs,
         )
         actions_as_dict = OrderedDict(
@@ -775,7 +968,7 @@ class BaseTask(ABC, Generic[R, Ps]):
     @classmethod
     def from_function(
         cls, /
-    ) -> Callable[[Callable[Ps2, R2]], "BaseTask[R2, Ps2]"]: ...
+    ) -> Callable[[Callable[Ps2, R2]], BaseTask[R2, Ps2]]: ...
 
     @overload
     @classmethod
@@ -786,11 +979,12 @@ class BaseTask(ABC, Generic[R, Ps]):
         actions: Sequence[RawAction] | ActionStarterPack | None = None,
         agent_cls: type[BBaseAgent] | None = None,
         config: TaskConfig | None = None,
-    ) -> Callable[[Callable[Ps2, R2]], "BaseTask[R2, Ps2]"]: ...
+        model_config: ModelConfig | SimpleDict | None = None,
+    ) -> Callable[[Callable[Ps2, R2]], BaseTask[R2, Ps2]]: ...
 
     @overload
     @classmethod
-    def from_function(cls, fn: Callable[Ps2, R2], /) -> "BaseTask[R2, Ps2]": ...
+    def from_function(cls, fn: Callable[Ps2, R2], /) -> BaseTask[R2, Ps2]: ...
 
     @overload
     @classmethod
@@ -802,7 +996,8 @@ class BaseTask(ABC, Generic[R, Ps]):
         actions: Sequence[RawAction] | ActionStarterPack | None = None,
         agent_cls: type[BBaseAgent] | None = None,
         config: TaskConfig | None = None,
-    ) -> "BaseTask[R2, Ps2]": ...
+        model_config: ModelConfig | SimpleDict | None = None,
+    ) -> BaseTask[R2, Ps2]: ...
 
     @classmethod
     def from_function(
@@ -813,7 +1008,8 @@ class BaseTask(ABC, Generic[R, Ps]):
         actions: Sequence[RawAction] | ActionStarterPack | None = None,
         agent_cls: type[BBaseAgent] | None = None,
         config: TaskConfig | None = None,
-    ) -> "BaseTask[R2, Ps2] | Callable[[Callable[Ps2, R2]], BaseTask[R2, Ps2]]":
+        model_config: ModelConfig | SimpleDict | None = None,
+    ) -> BaseTask[R2, Ps2] | Callable[[Callable[Ps2, R2]], BaseTask[R2, Ps2]]:
         """Create a [`Task`][conatus.tasks.default.Task] from a function.
 
         Args:
@@ -821,6 +1017,7 @@ class BaseTask(ABC, Generic[R, Ps]):
             actions: The actions to add to the task.
             agent_cls: The class of the agent to use for the task.
             config: The configuration for the task.
+            model_config: The model configuration for the task.
 
         Returns:
             The [`BaseTask`][conatus.tasks.base.BaseTask] or a callable that
@@ -829,29 +1026,30 @@ class BaseTask(ABC, Generic[R, Ps]):
             returned, since it's an abstract class; a subclass of
             [`BaseTask`][conatus.tasks.base.BaseTask] will always be returned.
         """
+        if getattr(cls, "_uninitialized_args", None) is not None:
+            actions = cls._uninitialized_args.actions
+            config = cls._uninitialized_args.config
+            model_config = cls._uninitialized_args.model_config
+            agent_cls = cls._uninitialized_args.agent_cls
 
-        def wrapper(fn: Callable[Ps2, R2]) -> "BaseTask[R2, Ps2]":
-            function_info = extract_function_info(fn)
-            outputs = (
-                cast("type[R]", function_info.returns.type_hint)
-                if not isinstance(function_info.returns, list)
-                else [return_.type_hint for return_ in function_info.returns]
+        def wrapper(fn: Callable[Ps2, R2]) -> BaseTask[R2, Ps2]:
+            name, description, inputs, outputs = parse_callable_for_task(fn)
+            cast_outputs = (
+                cast("type[R]", outputs)
+                if not isinstance(outputs, list)
+                else cast("list[TypeOfType]", outputs)
             )
-            inputs = {
-                param_name: param_info.type_hint
-                for param_name, param_info in function_info.parameters.items()
-            }
-            description = function_info.description or ""
             return cast(
                 "BaseTask[R2, Ps2]",
-                cls(
-                    name=fn.__name__,
+                cls(  # type: ignore[abstract, misc]
+                    name=name,
                     description=description,
                     actions=actions,
                     inputs=inputs,
-                    outputs=outputs,
+                    outputs=cast_outputs,
                     agent_cls=agent_cls,
                     config=config,
+                    model_config=model_config,
                 ),
             )
 
@@ -1036,14 +1234,8 @@ class StrictlyTypedBaseTask(BaseTask[R, Ps], ABC):
         name: str = "my_task",
         actions: Sequence[RawAction] | ActionStarterPack | None = None,
         *,
-        inputs: dict[str, TypeOfType]
-        | list[TypeOfType]
-        | TypeOfType
-        | None = None,
-        outputs: dict[str, TypeOfType]
-        | list[TypeOfType]
-        | type[R]
-        | None = None,
+        inputs: _TypeCollection | TypeOfType | None = None,
+        outputs: _TypeCollection | type[R] | None = None,
         starting_variables: list[ParamType]
         | dict[str, ParamType]
         | None = None,
@@ -1097,7 +1289,7 @@ class StrictlyTypedBaseTask(BaseTask[R, Ps], ABC):
             **kwargs: The keyword arguments to set in the task configuration.
         """
         super().__init__(
-            description,
+            description=description,
             name=name,
             actions=actions,
             inputs=inputs,
@@ -1109,3 +1301,28 @@ class StrictlyTypedBaseTask(BaseTask[R, Ps], ABC):
             model_config=model_config,
             **kwargs,
         )
+
+
+def parse_callable_for_task(
+    fn: Callable[Ps, R],
+) -> tuple[str, str, dict[str, TypeOfType], list[TypeOfType] | R]:
+    """Parse the callable for the task.
+
+    Returns:
+        (str): The name of the task.
+        (str): The description of the task.
+        (dict[str, TypeOfType]): The inputs of the task.
+        (list[TypeOfType] | R): The outputs of the task.
+    """
+    function_info = extract_function_info(fn)
+    outputs = (
+        cast("type[R]", function_info.returns.type_hint)
+        if not isinstance(function_info.returns, list)
+        else [return_.type_hint for return_ in function_info.returns]
+    )
+    inputs = {
+        param_name: param_info.type_hint
+        for param_name, param_info in function_info.parameters.items()
+    }
+    description = function_info.description or ""
+    return fn.__name__, description, inputs, outputs  # type: ignore[return-value]
