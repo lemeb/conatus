@@ -7,7 +7,16 @@ from __future__ import annotations
 import sys
 from abc import ABC
 from collections import OrderedDict
-from typing import TYPE_CHECKING, Generic, ParamSpec, TypeVar, cast, overload
+from types import NoneType
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    Generic,
+    ParamSpec,
+    TypeVar,
+    cast,
+    overload,
+)
 
 from conatus._types import ParamType, RawAction, SimpleDict, TypeOfType
 from conatus.actions.decorators import convert_to_action
@@ -1462,20 +1471,26 @@ def parse_callable_for_task(
         (dict[str, TypeOfType]): The outputs of the task.
     """
     function_info = extract_function_info(fn)
-    returns = (
-        function_info.returns
-        if isinstance(function_info.returns, list)
-        else [function_info.returns]
-    )
-    outputs = cast(
-        "OrderedDict[str, TypeOfType]",
-        RuntimeState._process_list(  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
-            in_or_outputs=[return_.type_hint for return_ in returns],
-            kind_of_in_outputs="output_types",
-            max_var_repr_len=None,
-            expected_input_types=None,
-        )[0],
-    )
+    outputs: OrderedDict[str, TypeOfType]
+    if not isinstance(function_info.returns, list):
+        if function_info.returns.type_hint in {None, NoneType}:
+            outputs = OrderedDict[str, TypeOfType]()
+        elif function_info.returns.type_hint == Any:
+            outputs = OrderedDict({"result": Any})
+        else:
+            outputs = OrderedDict({"result": function_info.returns.type_hint})
+    else:
+        outputs = cast(
+            "OrderedDict[str, TypeOfType]",
+            RuntimeState._process_list(  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
+                in_or_outputs=[
+                    return_.type_hint for return_ in function_info.returns
+                ],
+                kind_of_in_outputs="output_types",
+                max_var_repr_len=None,
+                expected_input_types=None,
+            )[0],
+        )
     inputs = OrderedDict(
         {
             param_name: (
