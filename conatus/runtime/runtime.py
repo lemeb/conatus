@@ -381,7 +381,9 @@ class Runtime:
             fn, param = split[0:2]
             if fn not in formatted_matrix:
                 formatted_matrix[fn] = {}
-            formatted_matrix[fn][param] = list(v)
+            formatted_matrix[fn][param] = (
+                [] if (fn, param) == ("terminate", "success") else list(v)
+            )
         return formatted_matrix
 
     def resolve_var_or_ref(
