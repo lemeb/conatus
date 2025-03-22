@@ -664,7 +664,23 @@ class BaseTask(ABC, Generic[R, Ps]):
         """
         if func is not None:
             if callable(func):
-                return self.from_function(func)
+                actions = None
+                config = None
+                model_config = None
+                agent_cls = None
+                if getattr(self, "_uninitialized_args", None) is not None:
+                    actions = self._uninitialized_args.actions
+                    config = self._uninitialized_args.config
+                    model_config = self._uninitialized_args.model_config
+                    agent_cls = self._uninitialized_args.agent_cls
+
+                return self.from_function(
+                    func,
+                    actions=actions,
+                    config=config,
+                    model_config=model_config,
+                    agent_cls=agent_cls,
+                )
             args = (func, *args)  # pyright: ignore[reportUnreachable]
         return self.run(*args, **kwargs)
 
@@ -1350,11 +1366,6 @@ class BaseTask(ABC, Generic[R, Ps]):
             returned, since it's an abstract class; a subclass of
             [`BaseTask`][conatus.tasks.base.BaseTask] will always be returned.
         """
-        if getattr(cls, "_uninitialized_args", None) is not None:
-            actions = cls._uninitialized_args.actions
-            config = cls._uninitialized_args.config
-            model_config = cls._uninitialized_args.model_config
-            agent_cls = cls._uninitialized_args.agent_cls
 
         def wrapper(fn: Callable[Ps2, R2]) -> BaseTask[R2, Ps2]:
             return cast(
