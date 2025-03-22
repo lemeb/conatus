@@ -133,66 +133,7 @@ class RuntimeStateStep:
 
 @dataclass
 class RuntimeState:
-    """State of the the agent's [`Runtime`][conatus.runtime.runtime.Runtime].
-
-    At its most basic level, this class essentially stores two things:
-
-    1. A dictionary of the currently available variables. Each variable is
-       a [`RuntimeVariable`
-       ][conatus.runtime.variable.RuntimeVariable] object,
-       which acts as a wrapper around the real thing.
-    2. Every step that has been executed. Each step is a
-       [`RuntimeStateStep`][conatus.runtime.state.RuntimeStateStep] object,
-       which contains a list of
-       [`RuntimeInstruction`][conatus.runtime.instruction.RuntimeInstruction]
-       objects. [^1] Note that instructions and steps are two different things,
-       since we can execute multiple instructions in a single step.
-
-    [^1]: Technically, the type hint is a list of either
-    [`RuntimeJSONInstruction`
-    ][conatus.runtime.instruction.RuntimeJSONInstruction] or
-    [`RuntimePythonInstruction`
-    ][conatus.runtime.instruction.RuntimePythonInstruction], because some of the
-    attributes shared by both of these subclasses (e.g. `stdout_output`) have
-    default values and cannot be expressed in the [`RuntimeInstruction`
-    ][conatus.runtime.instruction.RuntimeInstruction] superclass.
-
-    !!! note "[`Action`][conatus.actions.Action]s are not stored in the state"
-
-        [`RuntimeState`][conatus.runtime.state.RuntimeState] does not
-        keep track of [`Action`][conatus.actions.Action]s. This has to do with
-        avoiding circular imports.
-
-        [`Action`][conatus.actions.Action]s need to be able to access the
-        [`RuntimeState`][conatus.runtime.state.RuntimeState] if they
-        want to modify it. This means that we can't import [`Action`
-        ][conatus.actions.Action] in this module.
-
-        Therefore, [`RuntimeState`][conatus.runtime.state.RuntimeState]
-        is a class that exists independently of the [`Runtime`
-        ][conatus.runtime.runtime.Runtime], which needs access to
-        [`Action`][conatus.actions.Action]s to use them.
-
-    # Handling starting and unnamed variables
-
-    This class also contains a significant amount of machinery to handle
-    variables that are given by the user. The
-    [`process_unstructured_inputs_or_outputs`
-    ][conatus.runtime.state.RuntimeState.process_unstructured_inputs_or_outputs]
-    method is key to this.
-
-    The general idea is that the user is free to provide inputs with or without
-    names. In the latter case, we generate names for the variables according to
-    the type of the variable.
-
-    For instance, if the user provides two integers as an input, they will be
-    named `int_0` and `int_1`. We also keep track of these variable names, in
-    case we need to create more variables without having explicit names
-    attached to them.
-
-    The tracking of this scheme is done with the [`vars_fallback_counter`
-    ][conatus.runtime.state.RuntimeState.vars_fallback_counter] attribute
-    """
+    """State of the the agent's [`Runtime`][conatus.runtime.runtime.Runtime]."""
 
     variables: OrderedDict[str, RuntimeVariable]
     """A dictionary of the variables in the state."""
@@ -200,8 +141,11 @@ class RuntimeState:
     starting_variables: OrderedDict[str, RuntimeVariable]
     """A dictionary of the starting variables in the state.
 
-    This is a subset of the `variables` dictionary, and is mostly used to
-    provide the initial values for the variables.
+    This is a subset of the [`variables`
+    ][conatus.runtime.state.RuntimeState.variables] dictionary, and is here
+    to indicate which variables were given to the [`Runtime`
+    ][conatus.runtime.runtime.Runtime] before any [instructions
+    ][conatus.runtime.instruction.RuntimeInstruction] were executed.
     """
 
     vars_fallback_counter: Counter[str]
@@ -227,27 +171,28 @@ class RuntimeState:
     step_count: int
     """The current step number.
 
-    Note that, in general, step 0 is reserved for the initial state of the
-    agent (e.g. importing the initial variables).
+    Note that, in general, step 0 is reserved for setting up the initial
+    state of the agent (e.g. importing the initial variables).
     """
 
     steps: OrderedDict[int, RuntimeStateStep]
-    """The steps of the agent."""
+    """The steps taken by the [`Runtime`][conatus.runtime.runtime.Runtime]."""
 
     pending_variable_updates: list[str]
-    """The variables that were modified by an action.
+    """The variables that were modified by an [instruction
+    ][conatus.runtime.instruction.RuntimeInstruction].
 
     This is a temporary buffer that is used to store the variables that were
-    modified by an action. [`Runtime`][conatus.runtime.runtime.Runtime]s
-    should check this buffer after an [`Action`][conatus.actions.Action] has
-    been executed, and then clear it.
+    modified by an [instruction
+    ][conatus.runtime.instruction.RuntimeInstruction]. [`Runtime`
+    ][conatus.runtime.runtime.Runtime]s should check this buffer after an
+    [instruction
+    ][conatus.runtime.instruction.RuntimeInstruction] has been executed, and
+    then clear it.
     """
 
     termination_sentinel: bool = False
-    """Sentinel to indicate that the program should terminate.
-
-    This is used to signal the end of a run.
-    """
+    """Sentinel to indicate that the program should terminate."""
 
     def import_statements_as_code(self) -> str:
         """Get the import statements as a Python call.
@@ -267,14 +212,14 @@ class RuntimeState:
         )
 
     def code(self, *, include_failed: bool = False) -> str:
-        """Print the steps as a Python call.
+        """Print the [`steps`][conatus.runtime.state.RuntimeState.steps] as a Python call.
 
         Args:
             include_failed: Whether to include the code of failed instructions.
 
         Returns:
             str: The steps as a Python call.
-        """
+        """  # noqa: E501
         imports_code = self.import_statements_as_code()
         imports_code_str = imports_code + "\n" if imports_code else ""
         lines_of_code: list[str] = []
@@ -291,14 +236,14 @@ class RuntimeState:
         | OrderedDict[str, ParamType],
         vars_fallback_counter: Counter[str] | None = None,
     ) -> Counter[str]:
-        """Update the vars_fallback_counter.
+        """Update the [`vars_fallback_counter`][conatus.runtime.state.RuntimeState.vars_fallback_counter].
 
         We take either a predefined counter or an empty one, and update it with
         the variables that are given.
 
-        See [`vars_fallback_counter`
-        ][conatus.runtime.state.RuntimeState.vars_fallback_counter] for
-        more information.
+        See the [`vars_fallback_counter`
+        ][conatus.runtime.state.RuntimeState.vars_fallback_counter] attribute
+        for more information.
 
         Args:
             variables: The variables. We don't really care about the types of
@@ -307,7 +252,7 @@ class RuntimeState:
 
         Returns:
             (Counter[str]): The updated counter.
-        """
+        """  # noqa: E501
         if vars_fallback_counter is None:
             vars_fallback_counter = Counter()
         for v_name in variables:
@@ -334,7 +279,7 @@ class RuntimeState:
             "input_types", "output_types", "starting_variables"
         ],
     ) -> str:
-        """Get the variable type string based on the input variable and kind.
+        """Get a type string from a variable or a type.
 
         # Examples
 
@@ -343,17 +288,25 @@ class RuntimeState:
 
         get_variable_type = RuntimeState.get_variable_type
 
+        class MyClass:
+            pass
+
         assert get_variable_type(int, "input_types") == "int"
-        assert get_variable_type(int, "output_types") == "output_int"
+        assert get_variable_type(MyClass, "output_types") == "myclass"
 
         # For starting variables, we care about the physical type of the
         # variable, since it's not a type object.
-        assert get_variable_type(10, "starting_variables") == "int"
+        assert get_variable_type(MyClass(), "starting_variables") == "myclass"
         ```
 
         Args:
-            var: The input type or the actual argument.
-            kind_of_in_outputs: The kind of input/output.
+            var: The input type or the actual argument. Whether it is a type
+                or a variable depends on the value of [`kind_of_in_outputs`
+                ][conatus.runtime.state.RuntimeState.get_variable_type(kind_of_in_outputs)].
+            kind_of_in_outputs: The kind of input/output. If it is
+                "starting_variables", we will return the type of the variable
+                as a string. Otherwise, we will return the name of the type
+                as a string.
 
         Returns:
             (str): The processed type string.
@@ -665,7 +618,14 @@ class RuntimeState:
         Counter[str],
         ExpectedTaskInputType,
     ]:
-        """Process unstructured inputs or outputs to an OrderedDict.
+        """Process unstructured inputs or outputs to an [OrderedDict][collections.OrderedDict].
+
+        This function exists to standardize the way we process unstructured
+        inputs or outputs. Since we need the [`RuntimeState`
+        ][conatus.runtime.state.RuntimeState] to start with an
+        [`OrderedDict`][collections.OrderedDict] of types or variables, we
+        need to have a function that can create it regardless of the way the
+        user defines the inputs, the outputs, or the starting variables.
 
         This function is meant to be common to all three kinds of inputs or
         outputs: `input_types`, `output_types`, and `starting_variables`:
@@ -786,7 +746,7 @@ class RuntimeState:
             (ExpectedTaskInputType): The type of the starting variables, as a
                 string indicating whether they were a list, a dictionary, or
                 None.
-        """
+        """  # noqa: E501
         match in_or_outputs:
             case None:
                 return RuntimeState._process_none()
