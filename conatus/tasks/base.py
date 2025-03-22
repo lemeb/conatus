@@ -597,7 +597,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         _ = self
         return run_data
 
-    def convert_to_output_form(self, results: dict[str, RuntimeVariable]) -> R:
+    def convert_to_output_form(self, results: dict[str, RuntimeVariable]) -> R:  # noqa: PLR0911
         """Convert the results to the output form.
 
         This method can be overridden by the user in the task class.
@@ -632,7 +632,11 @@ class BaseTask(ABC, Generic[R, Ps]):
                         )
                         raise ValueError(msg)
                     res.append(results[k].value)
-                return cast("R", tuple(res) if len(res) > 1 else res[0])
+                if len(res) == 0:
+                    return cast("R", None)
+                if len(res) == 1:
+                    return cast("R", res[0])
+                return cast("R", tuple(res))
 
     ############################################################################
     # INITIALIZATION HELPERS
