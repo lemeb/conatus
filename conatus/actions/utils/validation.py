@@ -1,21 +1,28 @@
 """Utilities for validation and type-checking of Action input and output."""
 
-from conatus._types import ParamType
+from __future__ import annotations
+
+from collections import OrderedDict
+from typing import TYPE_CHECKING
+
 from conatus.actions.exceptions import ActionWrongParamsError
-from conatus.actions.utils.function_info_types import (
-    ParamKind,
-)
+from conatus.actions.utils.function_info_types import ParamKind
+
+if TYPE_CHECKING:
+    from conatus._types import ParamType
 
 
 def validate_params(  # noqa: C901, PLR0912, PLR0915
     params: list[tuple[str, ParamKind, bool]],
     args: tuple[ParamType, ...],
     kwargs: dict[str, ParamType],
-) -> dict[str, ParamType]:
+) -> OrderedDict[str, ParamType]:
     """Validate the parameters of the action function.
 
     Args:
-        params: The parameters of the action function.
+        params: The parameters of the action function. Need to be a list of
+            tuples, where each tuple contains the name of the parameter, the
+            kind of the parameter, and whether it is required.
         args: The positional arguments passed to the action function.
         kwargs: The keyword arguments passed to the action function.
 
@@ -29,7 +36,7 @@ def validate_params(  # noqa: C901, PLR0912, PLR0915
     kw_par_i = 0  # Number of keyword parameters processed so far
     errors: list[str] = []
     inferred_args_msgs: list[str] = []
-    inferred_arguments: dict[str, ParamType] = {}
+    inferred_arguments: OrderedDict[str, ParamType] = OrderedDict()
 
     # Check positional arguments
     pos = list(filter(lambda p: p[1] == ParamKind.POSITIONAL_ONLY, params))
@@ -137,7 +144,7 @@ def validate_params(  # noqa: C901, PLR0912, PLR0915
             # Var keyword parameters (e.g., **kwargs)
             # We put all of the unprocessed keyword arguments there.
             case (name, ParamKind.VAR_KEYWORD, _):  # pragma: no branch
-                kwargs_dict: dict[str, ParamType] = {}
+                kwargs_dict: OrderedDict[str, ParamType] = OrderedDict()
                 for kw_name, value in kwargs.items():
                     if (
                         kw_name in inferred_arguments
