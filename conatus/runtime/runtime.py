@@ -58,10 +58,7 @@ from conatus.runtime.state import RuntimeState
 from conatus.runtime.variable import RuntimeVariable, llm_repr
 from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
 from conatus.utils.browser import SimpleBrowser
-from conatus.utils.common_types import (
-    JSONType,
-    cfg_all_types,
-)
+from conatus.utils.common_types import JSONType, cfg_all_types
 from conatus.utils.errors import AvailableActionNotFoundError
 from conatus.utils.logger import logger
 
@@ -362,10 +359,13 @@ class Runtime:
     ) -> dict[str, dict[str, list[str]]]:
         """Format the compatibility matrix for JSON schema.
 
-        This is essentially a translation layer between the Pydantic
-        compatibility model for all parameters of all actions, which
-        we need to keep as a monolith here for performance reasons,
-        and the individual Pydantic JSON schemas for each action.
+        It basically makes the following transformations:
+
+        1. It splits the keys of the matrix into action name and parameter
+           name, since we will need to create one JSON schema per action.
+        2. It ensures that the "success" parameter of the termination action
+           cannot receive any variable reference, since we want the LLM to
+           pass the success status as raw boolean value.
 
         This, in turn, is used to generate the OpenAI JSON schemas for the
         actions. For more information, see [`get_openai_schemas`
@@ -390,13 +390,20 @@ class Runtime:
     ) -> tuple[bool, str]:
         """Resolve a variable reference to its value.
 
+        !!! abstract
+
+            For more information on how this works, see the [Runtime
+            internals](../../internals/runtime.md/#Enabling-the-LLM-to-pass-variables-by-reference).
+
         Note that this is little more complex than simply checking if the
         string is a reference to a variable, since we need to make sure that
         the reference is compatible with the parameter of the action.
 
-        In other words, even if there is a variable with the `str_or_ref`
-        name in the runtime, it will not be returned if it is not compatible
-        with the parameter of the action.
+        In other words, even if there is a variable with the [`str_or_ref`
+        ][conatus.runtime.runtime.Runtime.resolve_var_or_ref(str_or_ref)]
+        name in the [`Runtime`][conatus.runtime.runtime.Runtime], it will
+        not be returned if it is not compatible with the parameter of the
+        action.
 
         # Example
 
@@ -458,11 +465,10 @@ class Runtime:
         #    which is the prefix of a variable reference.
         # 3. The candidate reference is in the list of compatible variables
         #    for this parameter.
-        if (
-            len(var_ref_split) > 1
-            and (candidate_reference := var_ref_split[1].split(">>")[0])
-            and (candidate_reference in compatible_vars_for_this_param)
-        ):
+        if len(var_ref_split) == 1:
+            return False, str_or_ref
+        candidate_reference = var_ref_split[1].split(">>")[0]
+        if candidate_reference in compatible_vars_for_this_param:
             return True, candidate_reference
         return False, str_or_ref
 
@@ -473,8 +479,6 @@ class Runtime:
 
         We use this, in turn, to check whether we should remove the parameter
         from the arguments passed to the action.
-
-        # Example
 
         ```python
         from conatus import action
@@ -765,7 +769,7 @@ class Runtime:
             success=True,
         )
 
-    def _generate_tool_response_content(
+    def generate_tool_response_content(
         self,
         *,
         json_instruction: RuntimeJSONInstruction,
@@ -913,6 +917,7 @@ class Runtime:
         )
         action, is_termination_action = self.retrieve_action(action_name)
 
+        # Specific logic for termination actions.
         if is_termination_action:
             return self._run_json_termination_action(
                 action=action,
@@ -921,13 +926,16 @@ class Runtime:
                 tool_call_id=tool_call_id,
             )
 
+        # Create an empty JSON instruction that will be populated later.
         json_instruction = RuntimeJSONInstruction(
             action_name=action_name,
             arguments=instruction_arguments,
             returns=[],
         )
-
         self.state.add_instruction(json_instruction)
+
+        # Capture the stdout and stderr of the action.
+        # That way, we can return them in the tool response.
         stdout_capture_device = StringIO()
         stderr_capture_device = StringIO()
         results: Collection[ParamType] = []
@@ -957,6 +965,7 @@ class Runtime:
         instruction_results: list[tuple[str, TypeOfType]] = []
         modified_variables: set[str] = set()
 
+        # Process the results of the action.
         return_variable_names = self.get_return_variable_names(
             instruction_arguments, results
         )
@@ -969,11 +978,16 @@ class Runtime:
             modified_variables.add(var.name)
             instruction_results.append((var.name, var.type_hint))
 
+        # The action might have told the runtime state that some variables
+        # were modified. We need to add them to the modified variables.
         modified_variables.update(self.state.pending_variable_updates)
         self.state.pending_variable_updates = []
 
+        # We sort the modified variables to make the tool response more
+        # deterministic.
         modified_variables_sorted = sorted(modified_variables)
 
+        # Populate the JSON instruction.
         json_instruction.stdout_output = stdout_capture_device.getvalue()
         json_instruction.stderr_output = stderr_capture_device.getvalue()
         json_instruction.modified_variables = modified_variables_sorted
@@ -981,7 +995,7 @@ class Runtime:
 
         return json_instruction.execution_successful, ToolResponseAIMessage(
             tool_call_id=tool_call_id,
-            content=self._generate_tool_response_content(
+            content=self.generate_tool_response_content(
                 json_instruction=json_instruction,
                 modified_variables=modified_variables_sorted,
                 for_computer_use=for_computer_use,
@@ -1278,6 +1292,8 @@ class Runtime:
         instruction = RuntimePythonInstruction(snippet)
         self.state.add_instruction(instruction)
 
+        # Capture the stdout and stderr of the code, to return them in the
+        # tool response.
         stdout_capture_device = StringIO()
         stderr_capture_device = StringIO()
         execution_successful = True
