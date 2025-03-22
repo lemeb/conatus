@@ -64,6 +64,7 @@ class ActionStarterPack:
     # Ok, but a bit verbose
     task = Task(
         description="This is a task",
+        name="task",
         actions=[action_0, action_1],
     )
 
@@ -72,6 +73,7 @@ class ActionStarterPack:
     # Cleaner
     task = Task(
         description="This is a task",
+        name="task",
         actions=starter_pack,
     )
     ```
