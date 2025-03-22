@@ -358,11 +358,16 @@ class RuntimeState:
         Returns:
             (str): The processed type string.
         """
-        type_str = (
-            type(cast("ParamType", var)).__name__.lower()
-            if kind_of_in_outputs == "starting_variables"
-            else getattr(var, "__name__", "input").lower()
-        )
+        if kind_of_in_outputs == "starting_variables":
+            type_str = type(cast("ParamType", var)).__name__.lower()
+        elif var is None:
+            type_str = "none"
+        else:
+            type_str = (
+                getattr(var, "__name__", "input").lower()
+                if kind_of_in_outputs == "input_types"
+                else getattr(var, "__name__", "output").lower()
+            )
         return (
             RuntimeVariable._convert_type_str_to_potential_var_name(type_str)  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
         )
