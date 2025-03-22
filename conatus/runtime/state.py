@@ -446,7 +446,16 @@ class RuntimeState:
             )
 
             # Otherwise, we need to use the fallback mechanism.
-            if v_name is None:
+            if (
+                v_name is None
+                and len(in_or_outputs) == 1
+                and kind_of_in_outputs == "output_types"
+            ):
+                # To simplify things, if there are only one variable, we will
+                # automatically name it "result".
+                v_name = "result"
+
+            elif v_name is None:
                 v_type = RuntimeState.get_variable_type(var, kind_of_in_outputs)
                 if v_type not in vars_fallback_counter:
                     vars_fallback_counter[v_type] = 0
