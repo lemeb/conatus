@@ -1,5 +1,8 @@
 """`Action` class."""
 
+# Fine to have to many public methods in Action class
+# ruff: noqa: PLR0904
+
 from __future__ import annotations
 
 import copy
@@ -7,15 +10,7 @@ import json
 import re
 import sys
 from collections.abc import Callable
-from typing import (
-    TYPE_CHECKING,
-    Generic,
-    Literal,
-    ParamSpec,
-    TypeVar,
-    cast,
-    overload,
-)
+from typing import TYPE_CHECKING, Generic, ParamSpec, TypeVar, cast, overload
 
 from pydantic import ValidationError
 
@@ -63,6 +58,7 @@ else:  # pragma: no cover
 
 if TYPE_CHECKING:
     from collections import OrderedDict
+    from typing import Literal
 
     from pydantic._internal._model_construction import ModelMetaclass
 
@@ -1498,7 +1494,7 @@ class TypedAction(Action, Generic[Ps, R]):
         **kwargs: Ps.kwargs,
     ) -> R: ...
 
-    def __new__(  # type: ignore[misc]
+    def __new__(  # type: ignore[misc] # noqa: D417
         cls,
         *args: ParamType,
         **kwargs: ParamType,
@@ -1512,10 +1508,12 @@ class TypedAction(Action, Generic[Ps, R]):
 
         Args:
             *args: Positional arguments passed to the action function.
-            direct_execute: If True, the action function will be called with
-                the arguments passed to the constructor. If False, the instance
-                will be returned.
-            **kwargs: Keyword arguments passed to the action function.
+           **kwargs: Keyword arguments passed to the action function.
+
+        Other Parameters:
+            direct_execute (bool): If [`True`][True], the action function will
+                be called with the arguments passed to the constructor. If
+                [`False`][False], the instance will be returned.
 
         Returns:
             The result of the action function if `direct_execute` is True, or
