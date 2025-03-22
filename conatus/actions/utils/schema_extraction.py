@@ -9,15 +9,7 @@ from collections.abc import Callable
 from enum import Enum
 from inspect import Signature, signature
 from types import NoneType
-from typing import (
-    Any,
-    Optional,
-    Tuple,
-    Union,
-    cast,
-    get_args,
-    get_origin,
-)
+from typing import Any, Optional, Tuple, Union, cast, get_args, get_origin
 
 from pydantic import Field, create_model
 from pydantic._internal._model_construction import ModelMetaclass
@@ -671,6 +663,8 @@ def generate_pydantic_json_schema_model(
     function_info: FunctionInfo,
     compatible_variables: dict[str, list[str]] | None = None,
     all_variables: list[str] | None = None,
+    *,
+    args_without_variable_references: list[str] | None = None,
 ) -> ModelMetaclass:
     """Generate the Pydantic model representing the function's JSON schema.
 
@@ -693,14 +687,20 @@ def generate_pydantic_json_schema_model(
         function_info: The schema of the function.
         compatible_variables: The variables that are compatible with the
             function's arguments; of the format `{arg_name: [var_name]}`.
-        all_variables: The names of all the available variables. Will be
+        all_variables: The names of all the available variables.
+        args_without_variable_references: The names of the arguments for
+            which we forbid variable references.
 
     Returns:
         The Pydantic model representing the function's JSON schema.
     """
     to_pass_to_create_model: dict[str, tuple[type, FieldInfo]] = {}
 
+    args_without_variable_references = args_without_variable_references or []
     for parameter_name, parameter_info in function_info.parameters.items():
+        # If we pass `None`, we'll end up with the test variable values.
+        if parameter_name in args_without_variable_references:
+            compatible_variables = {}
         to_pass_to_create_model[parameter_name] = build_parameter_schema(
             parameter_name=parameter_name,
             parameter_info=parameter_info,

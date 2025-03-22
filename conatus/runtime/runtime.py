@@ -1689,12 +1689,18 @@ class Runtime:
 
         json_schemas: dict[str, ModelMetaclass] = {}
         for a in available_actions:
+            # Ensure LLMs can't pass a variable reference to the `success`
+            # parameter of a termination action.
+            args_without_variable_references = (
+                ["success"] if a.is_termination_action else None
+            )
             if computer_use_mode and a.hide_if_computer_use_mode:
                 continue
             a.pydantic_models.json_schema = generate_pydantic_json_schema_model(
                 a.function_info,
                 compatible_variables=compat_matrix.get(a.name, {}),
                 all_variables=all_variables,
+                args_without_variable_references=args_without_variable_references,
             )
             json_schemas[a.name] = a.pydantic_models.json_schema
         return json_schemas
