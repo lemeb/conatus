@@ -133,7 +133,8 @@ is used when the user creates a task with the constructor.
 #   first place. Would we manipulate the agent attribute that often anyway?
 #   Do the differences between the agent classes really matter that much?
 
-_TypeCollection = dict[str, TypeOfType] | list[TypeOfType]
+TypeCollection = dict[str, TypeOfType] | list[TypeOfType]
+"""Type alias representing a dictionary or list of type hints."""
 
 
 class BaseTask(ABC, Generic[R, Ps]):
@@ -265,8 +266,8 @@ class BaseTask(ABC, Generic[R, Ps]):
         *,
         name: str,
         description: None = None,
-        inputs: _TypeCollection | TypeOfType | None = None,
-        outputs: _TypeCollection | type[R] | None = None,
+        inputs: TypeCollection | TypeOfType | None = None,
+        outputs: TypeCollection | type[R] | None = None,
         starting_variables: list[ParamType]
         | dict[str, ParamType]
         | None = None,
@@ -288,8 +289,8 @@ class BaseTask(ABC, Generic[R, Ps]):
         *,
         name: str,
         description: str,
-        inputs: _TypeCollection | TypeOfType | None = None,
-        outputs: _TypeCollection | TypeOfType | type[R] | None = None,
+        inputs: TypeCollection | TypeOfType | None = None,
+        outputs: TypeCollection | TypeOfType | type[R] | None = None,
         starting_variables: list[ParamType]
         | dict[str, ParamType]
         | None = None,
@@ -307,8 +308,8 @@ class BaseTask(ABC, Generic[R, Ps]):
         *,
         description: str | None = None,
         name: str | None = None,
-        inputs: _TypeCollection | TypeOfType | None = None,
-        outputs: _TypeCollection | TypeOfType | type[R] | None = None,
+        inputs: TypeCollection | TypeOfType | None = None,
+        outputs: TypeCollection | TypeOfType | type[R] | None = None,
         starting_variables: list[ParamType]
         | dict[str, ParamType]
         | None = None,
@@ -673,8 +674,8 @@ class BaseTask(ABC, Generic[R, Ps]):
         name: str,
         description: str,
         all_actions: list[Action],
-        inputs: _TypeCollection | TypeOfType | None,
-        outputs: _TypeCollection | TypeOfType | type[R] | None,
+        inputs: TypeCollection | TypeOfType | None,
+        outputs: TypeCollection | TypeOfType | type[R] | None,
         starting_variables: list[ParamType] | dict[str, ParamType] | None,
         user_provided_actions_keys: list[str],
     ) -> TaskDefinition:
@@ -1386,8 +1387,8 @@ class StrictlyTypedBaseTask(BaseTask[R, Ps], ABC):
         name: str = "my_task",
         actions: Sequence[RawAction] | ActionStarterPack | None = None,
         *,
-        inputs: _TypeCollection | TypeOfType | None = None,
-        outputs: _TypeCollection | type[R] | None = None,
+        inputs: TypeCollection | TypeOfType | None = None,
+        outputs: TypeCollection | type[R] | None = None,
         starting_variables: list[ParamType]
         | dict[str, ParamType]
         | None = None,
