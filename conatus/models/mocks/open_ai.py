@@ -474,7 +474,9 @@ def create_mock_response_stream_events() -> list[ResponseStreamEvent]:
     third_tool_call_uid = "fc_67d23b=b92840-1bbs=ssx-x=x=x=4d"
     third_tool_call_call_id = "call_F=c=sf0-we=r=xi"
     third_tool_call_name = "terminate"
-    third_tool_call_arguments = '{"output_str_0": "<<var:translated_msg>>"}'
+    third_tool_call_arguments = (
+        '{"success": True, "result": "<<var:translated_msg>>"}'
+    )
     return [
         ResponseCreatedEvent(
             response=Response(
