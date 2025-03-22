@@ -1,22 +1,24 @@
 """Mixin for printing messages during the AI model call."""
 
+from __future__ import annotations
+
 import shutil
 import sys
 import time
-from typing import (
-    Literal,
-)
+from typing import TYPE_CHECKING, Literal
 
-from conatus.models.config import ModelConfig
-from conatus.models.inputs_outputs.content_parts import (
-    AssistantAIMessageContentToolCallPart,
-    IncompleteAssistantAIMessageContentToolCallPart,
-)
-from conatus.models.inputs_outputs.response import (
-    AIResponse,
-    IncompleteAIResponse,
-)
 from conatus.utils.printshop import grey
+
+if TYPE_CHECKING:
+    from conatus.models.config import ModelConfig
+    from conatus.models.inputs_outputs.content_parts import (
+        AssistantAIMessageContentToolCallPart,
+        IncompleteAssistantAIMessageContentToolCallPart,
+    )
+    from conatus.models.inputs_outputs.response import (
+        AIResponse,
+        IncompleteAIResponse,
+    )
 
 DEFAULT_STDOUT_MODE: Literal["normal"] = "normal"
 

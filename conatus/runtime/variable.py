@@ -1,10 +1,13 @@
 """Variables in the runtime."""
 
+from __future__ import annotations
+
 import sys
 from abc import abstractmethod
 from typing import Protocol, runtime_checkable
 
-from conatus._types import ParamType, TypeOfType
+# Necessary to import these types for Pydantic
+from conatus._types import ParamType, TypeOfType  # noqa: TC001
 from conatus.utils.common_types import ArbitraryBaseModel
 from conatus.utils.errors import InvalidStepNumberError
 
@@ -12,6 +15,7 @@ if sys.version_info >= (3, 12):
     from typing import override
 else:  # pragma: no cover
     from typing_extensions import override  # pyright: ignore[reportUnreachable]
+
 
 DEFAULT_MAX_STR_REPR_LEN_PER_VARIABLE = 300
 DEFAULT_MAX_RESULT_REPR_LEN = 2000

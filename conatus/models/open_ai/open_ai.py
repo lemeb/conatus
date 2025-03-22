@@ -3,40 +3,23 @@
 # Fine to have private methods with many positional arguments
 # ruff: noqa: PLR0917
 
+from __future__ import annotations
+
 import json
 import sys
-from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal, cast, overload
 
 from openai import NOT_GIVEN as OAI_NOT_GIVEN
 from openai import AsyncOpenAI, NotGiven
-from openai.types.chat import (
-    ChatCompletionMessageParam,
-    ChatCompletionToolParam,
-)
-from openai.types.chat.chat_completion_developer_message_param import (
-    ChatCompletionDeveloperMessageParam,
-)
-from openai.types.chat.chat_completion_system_message_param import (
-    ChatCompletionSystemMessageParam,
-)
-from openai.types.responses.easy_input_message_param import (
-    EasyInputMessageParam,
-)
 from openai.types.responses.response_completed_event import (
     ResponseCompletedEvent,
 )
-from openai.types.responses.response_input_param import ResponseInputParam
-from openai.types.responses.tool_param import ToolParam
 from pydantic_core import PydanticSerializationError
 
-from conatus._types import ParamType
 from conatus.models._utils import recursive_dict
 from conatus.models.base import BaseAIModel
 from conatus.models.config import ModelConfig, ModelConfigTD
-from conatus.models.inputs_outputs.messages import SystemAIMessage
-from conatus.models.inputs_outputs.prompt import AIPrompt
 from conatus.models.inputs_outputs.response import (
     AIResponse,
     IncompleteAIResponse,
@@ -47,7 +30,6 @@ from conatus.models.mocks.open_ai import (
     mock_stream_cc,
     mock_stream_response,
 )
-from conatus.models.names import ProviderName
 from conatus.models.open_ai.cc_conversion import (
     OpenAIChatCompletionConverters as OAICCConverters,
 )
@@ -67,7 +49,29 @@ else:  # pragma: no cover
     )
 
 if TYPE_CHECKING:
+    from collections.abc import Callable, Iterable
+
     from openai.types import ChatModel
+    from openai.types.chat import (
+        ChatCompletionMessageParam,
+        ChatCompletionToolParam,
+    )
+    from openai.types.chat.chat_completion_developer_message_param import (
+        ChatCompletionDeveloperMessageParam,
+    )
+    from openai.types.chat.chat_completion_system_message_param import (
+        ChatCompletionSystemMessageParam,
+    )
+    from openai.types.responses.easy_input_message_param import (
+        EasyInputMessageParam,
+    )
+    from openai.types.responses.response_input_param import ResponseInputParam
+    from openai.types.responses.tool_param import ToolParam
+
+    from conatus._types import ParamType
+    from conatus.models.inputs_outputs.messages import SystemAIMessage
+    from conatus.models.inputs_outputs.prompt import AIPrompt
+    from conatus.models.names import ProviderName
 
 
 DEFAULT_OPENAI_MODEL_NAME = "gpt-4o"

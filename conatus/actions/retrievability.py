@@ -1,12 +1,10 @@
 """Module defining the retrievability of actions."""
 
+from __future__ import annotations
+
 import json
 from dataclasses import dataclass
-from typing import (
-    TYPE_CHECKING,
-    Literal,
-    TypeAlias,
-)
+from typing import TYPE_CHECKING, Literal, TypeAlias
 
 if TYPE_CHECKING:
     from conatus.utils.common_types import JSONType

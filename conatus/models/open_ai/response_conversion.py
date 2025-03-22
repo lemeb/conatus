@@ -1,7 +1,8 @@
 """Conversion functions for OpenAI responses API."""
 
+from __future__ import annotations
+
 import sys
-from collections.abc import Iterable, Sequence
 from typing import TYPE_CHECKING, Literal, overload
 
 from openai.types import responses as rt
@@ -9,7 +10,6 @@ from openai.types.responses import response_computer_tool_call as oai_cu_action
 from openai.types.responses import (
     response_computer_tool_call_param as oai_cu_param,
 )
-from openai.types.responses.response import Response
 
 from conatus.actions.json_schema import generate_openai_json_schema
 from conatus.models.inputs_outputs.content_parts import (
@@ -32,9 +32,6 @@ from conatus.models.inputs_outputs.messages import (
     SystemAIMessage,
     ToolResponseAIMessage,
     UserAIMessage,
-)
-from conatus.models.inputs_outputs.prompt import (
-    AIPrompt,
 )
 from conatus.models.inputs_outputs.response import (
     AIResponse,
@@ -67,7 +64,6 @@ from conatus.models.inputs_outputs.tool_calls import (
     IncompleteAIToolCall,
 )
 from conatus.models.inputs_outputs.usage import CompletionUsage
-from conatus.runtime.variable import RuntimeVariable
 from conatus.utils.logger import logger
 
 if sys.version_info >= (3, 12):
@@ -78,9 +74,15 @@ else:  # pragma: no cover
     )
 
 if TYPE_CHECKING:
+    from collections.abc import Iterable, Sequence
+
+    from openai.types.responses.response import Response
     from openai.types.responses.response_input_message_content_list_param import (  # noqa: E501
         ResponseInputContentParam,
     )
+
+    from conatus.models.inputs_outputs.prompt import AIPrompt
+    from conatus.runtime.variable import RuntimeVariable
 
 # To avoid long lines
 screenshot_param = rt.response_computer_tool_call_output_screenshot_param

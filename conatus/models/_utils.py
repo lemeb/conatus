@@ -3,6 +3,8 @@
 # pyright: reportUnknownVariableType=false, reportExplicitAny=false
 # pyright: reportAny=false
 
+from __future__ import annotations
+
 from typing import Any
 
 from pydantic import BaseModel

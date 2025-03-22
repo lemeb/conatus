@@ -1,11 +1,11 @@
 """Configuration for tasks."""
 
+from __future__ import annotations
+
 import sys
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from conatus._types import ParamType
-from conatus.models.names import ModelName, ProviderName
 from conatus.runtime.variable import (
     DEFAULT_MAX_RESULT_REPR_LEN,
     DEFAULT_MAX_STR_REPR_LEN_PER_VARIABLE,
@@ -26,7 +26,9 @@ else:  # pragma: no cover
     )
 
 if TYPE_CHECKING:
+    from conatus._types import ParamType
     from conatus.models.base import BaseAIModel
+    from conatus.models.names import ModelName, ProviderName
 
 
 class TaskConfig(TypedDict, total=False):
@@ -113,7 +115,7 @@ class TaskConfig(TypedDict, total=False):
     is `"openai"`.
     """
 
-    preferred_model: NotRequired["BaseAIModel | ModelName | str"]
+    preferred_model: NotRequired[BaseAIModel | ModelName | str]
     """The default model to use, if any.
 
     !!! info "You do NOT have to use this attribute"
@@ -262,7 +264,7 @@ class ConsolidatedTaskConfig:
     ][conatus.tasks.config.TaskConfig.preferred_provider].
     """
 
-    preferred_model: "BaseAIModel | ModelName | str" = "openai:gpt-4o"
+    preferred_model: BaseAIModel | ModelName | str = "openai:gpt-4o"
     """The default model to use, if any.
 
     For more information, see [`TaskConfig.preferred_model`

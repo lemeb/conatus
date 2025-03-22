@@ -1,5 +1,7 @@
 """Data classes for the usage statistics."""
 
+from __future__ import annotations
+
 import sys
 from dataclasses import dataclass
 

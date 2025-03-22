@@ -1,12 +1,15 @@
 """Module defining the run of a task."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass
-from typing import Annotated, Literal
+from typing import TYPE_CHECKING, Annotated, Literal
 
 from pydantic import Discriminator
 
-from conatus.recipes.recipe import Recipe
-from conatus.runtime.variable import RuntimeVariable
+if TYPE_CHECKING:
+    from conatus.recipes.recipe import Recipe
+    from conatus.runtime.variable import RuntimeVariable
 
 
 @dataclass

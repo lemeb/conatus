@@ -1,5 +1,7 @@
 """Common utilities for the inputs and outputs of the AI models."""
 
+from __future__ import annotations
+
 import sys
 from abc import ABC, abstractmethod
 from typing import Generic, TypeVar

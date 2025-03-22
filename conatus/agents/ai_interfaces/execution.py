@@ -1,11 +1,13 @@
 """AI interface for executing a task."""
+# pyright: reportImportCycles=false
+
+from __future__ import annotations
 
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from conatus.agents.ai_interfaces.base import BaseAIInterface
-from conatus.io.file import FileWriter
-from conatus.models.config import ModelConfig, ModelConfigTD
 from conatus.models.inputs_outputs.content_parts import (
     UserAIMessageContentTextPart,
 )
@@ -16,34 +18,29 @@ from conatus.models.inputs_outputs.messages import (
     UserAIMessage,
 )
 from conatus.models.inputs_outputs.prompt import AIPrompt
-from conatus.runtime.runtime import Runtime
-from conatus.tasks.config import ConsolidatedTaskConfig
-from conatus.tasks.definition import TaskDefinition
 
 if sys.version_info >= (3, 12):
     from typing import override
 else:  # pragma: no cover
     from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
+if TYPE_CHECKING:
+    from conatus.io.file import FileWriter
+    from conatus.models.config import ModelConfig, ModelConfigTD
+    from conatus.runtime.runtime import Runtime
+    from conatus.tasks.config import ConsolidatedTaskConfig
+    from conatus.tasks.definition import TaskDefinition
+
 
 THIS_FOLDER: Path = Path(__file__).parent
 CONTEXT_MESSAGE = (
-    THIS_FOLDER.parent
-    / "prompts"
-    / "developer_messages"
-    / "general_context.txt"
+    THIS_FOLDER.parent / "prompts" / "system" / "general_context.txt"
 ).read_text()
 DEVELOPER_MESSAGE = (
-    THIS_FOLDER.parent
-    / "prompts"
-    / "developer_messages"
-    / "execution_dev_message.txt"
+    THIS_FOLDER.parent / "prompts" / "system" / "execution_dev_message.txt"
 ).read_text()
 CU_DEVELOPER_MESSAGE = (
-    THIS_FOLDER.parent
-    / "prompts"
-    / "developer_messages"
-    / "execution_cu_dev_message.txt"
+    THIS_FOLDER.parent / "prompts" / "system" / "execution_cu_dev_message.txt"
 ).read_text()
 
 

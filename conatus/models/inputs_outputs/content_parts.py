@@ -1,6 +1,8 @@
 """This module contains the classes for the content parts of the AI messages."""
 # ruff: noqa: DOC201
 
+from __future__ import annotations
+
 import sys
 from dataclasses import dataclass
 from typing import Literal

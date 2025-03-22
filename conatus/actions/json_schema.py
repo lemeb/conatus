@@ -49,26 +49,24 @@ if the links are broken.
 """
 # pyright: reportAny=false
 
-from typing import (
-    Annotated,
-    Literal,
-    cast,
-    overload,
-)
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Annotated, Literal, cast, overload
 
 from pydantic import BaseModel, Discriminator, Field, Tag
-from pydantic._internal._model_construction import ModelMetaclass
 
-from conatus._types import FunctionDefinition
 from conatus.actions.exceptions import OpenAIStrictCastError
-from conatus.actions.utils.function_info_types import (
-    NO_DESC,
-)
+from conatus.actions.utils.function_info_types import NO_DESC
 from conatus.utils.common_types import (
     ConstJSONSchema,
     IgnoreExtraBaseModel,
     NoExtraBaseModel,
 )
+
+if TYPE_CHECKING:
+    from pydantic._internal._model_construction import ModelMetaclass
+
+    from conatus._types import FunctionDefinition
 
 
 class AnyPydanticJSON(NoExtraBaseModel):
@@ -170,10 +168,10 @@ class ObjectPydanticJSON(NoExtraBaseModel):
     title: str | None = None
     type_: Literal["object"] = Field(alias="type")
     description: str | None = None
-    properties: dict[str, "PropertyPydanticJSON"] | AnyPydanticJSON | None = (
+    properties: dict[str, PropertyPydanticJSON] | AnyPydanticJSON | None = (
         Field(AnyPydanticJSON())
     )
-    additional_properties: "PropertyPydanticJSON | bool | None" = Field(
+    additional_properties: PropertyPydanticJSON | bool | None = Field(
         None, alias="additionalProperties"
     )
     default: dict[str, ConstJSONSchema] | None = None
@@ -197,10 +195,10 @@ class ArrayPydanticJSON(NoExtraBaseModel):
 
     title: str | None = None
     description: str | None = None
-    items: "PropertyPydanticJSON" = Field(AnyPydanticJSON())
+    items: PropertyPydanticJSON = Field(AnyPydanticJSON())
     max_items: int | None = Field(None, alias="maxItems")
     min_items: int | None = Field(None, alias="minItems")
-    prefix_items: list["PropertyPydanticJSON"] | None = Field(
+    prefix_items: list[PropertyPydanticJSON] | None = Field(
         None, alias="prefixItems"
     )
     default: list[ConstJSONSchema] | None = None
@@ -265,7 +263,7 @@ class AnyOfPydanticJSON(NoExtraBaseModel):
 
     title: str | None = None
     description: str | None = None
-    any_of: list["PropertyPydanticJSON"] = Field(alias="anyOf")
+    any_of: list[PropertyPydanticJSON] = Field(alias="anyOf")
     default: ConstJSONSchema | None = None
 
 
@@ -342,7 +340,7 @@ class PydanticJSONSchema(NoExtraBaseModel):
     title: str
     description: str | None = None
     type_: str = Field(alias="type")
-    defs: dict[str, "PropertyPydanticJSON"] | None = Field(None, alias="$defs")
+    defs: dict[str, PropertyPydanticJSON] | None = Field(None, alias="$defs")
 
 
 class OpenAIJSONSchemaParameters(IgnoreExtraBaseModel):
@@ -358,7 +356,7 @@ class OpenAIJSONSchemaParameters(IgnoreExtraBaseModel):
     properties: dict[str, PropertyPydanticJSON]
     required: list[str] | None = None
     type_: str = Field(alias="type")
-    defs: dict[str, "PropertyPydanticJSON"] | None = Field(None, alias="$defs")
+    defs: dict[str, PropertyPydanticJSON] | None = Field(None, alias="$defs")
 
 
 class OpenAIJSONSchema(NoExtraBaseModel):
@@ -391,7 +389,7 @@ class ArrayOpenAIStrictJSON(NoExtraBaseModel):
 
     title: str | None = None
     description: str | None = None
-    items: "PropertyOpenAIStrictJSON"
+    items: PropertyOpenAIStrictJSON
     type_: Literal["array"] | tuple[Literal["array"], Literal["null"]] = Field(
         alias="type"
     )
@@ -434,8 +432,8 @@ class ObjectOpenAIStrictJSON(NoExtraBaseModel):
         Field(alias="type")
     )
     description: str | None = None
-    properties: dict[str, "PropertyOpenAIStrictJSON"]
-    additional_properties: "PropertyOpenAIStrictJSON | bool | None" = Field(
+    properties: dict[str, PropertyOpenAIStrictJSON]
+    additional_properties: PropertyOpenAIStrictJSON | bool | None = Field(
         None, alias="additionalProperties"
     )
     required: list[str] | None = None
@@ -501,7 +499,7 @@ class AnyOfOpenAIStrictJSON(NoExtraBaseModel):
 
     title: str | None = None
     description: str | None = None
-    any_of: list["PropertyOpenAIStrictJSON"] = Field(alias="anyOf")
+    any_of: list[PropertyOpenAIStrictJSON] = Field(alias="anyOf")
     # default is not allowed in OpenAI strict schemas for anyOf
 
 
@@ -527,7 +525,7 @@ class OpenAIJSONStrictSchemaParameters(IgnoreExtraBaseModel):
     properties: dict[str, PropertyOpenAIStrictJSON]
     required: list[str] | None = None
     type_: Literal["object"] = Field("object", alias="type")
-    defs: dict[str, "PropertyOpenAIStrictJSON"] | None = Field(
+    defs: dict[str, PropertyOpenAIStrictJSON] | None = Field(
         None, alias="$defs"
     )
     additional_properties: Literal[False] = Field(alias="additionalProperties")

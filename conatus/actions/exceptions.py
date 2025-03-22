@@ -1,8 +1,13 @@
 """Exceptions related to `Action`s."""
 
-from collections.abc import Callable
+from __future__ import annotations
 
-from conatus._types import ParamType
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from conatus._types import ParamType
 
 
 class ActionFunctionNotFoundError(Exception):

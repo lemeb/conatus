@@ -1,15 +1,19 @@
 """Module to retrieve [`BaseAIModel`][conatus.models.base.BaseAIModel]s."""
 # ruff: noqa: PLC0415 # Fine to import inside a function
 
-from typing import cast
+from __future__ import annotations
 
-from conatus.models.base import BaseAIModel
-from conatus.models.config import ModelConfig, ModelConfigTD
+from typing import TYPE_CHECKING, cast
+
 from conatus.models.names import (
     ModelName,
     ProviderName,
     unclean_model_names_to_model_name,
 )
+
+if TYPE_CHECKING:
+    from conatus.models.base import BaseAIModel
+    from conatus.models.config import ModelConfig, ModelConfigTD
 
 
 def get_model_from_provider(

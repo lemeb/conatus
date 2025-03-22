@@ -1,20 +1,20 @@
 """Base class for AI interfaces."""
+
+# pyright: reportImportCycles=false
 # Fine to have a lot of methods in the `BaseAIInterface` class.
 # ruff: noqa: PLR0904
+from __future__ import annotations
 
 import json
 from abc import ABC, abstractmethod
-from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, LiteralString, cast, overload
 
-from conatus._types import ParamType
 from conatus.actions.utils.schema_extraction import (
     generate_pydantic_json_schema_model,
 )
 from conatus.actions.utils.type_hint_handling import process_typehint
 from conatus.io.file import FileWriter, OutputType
-from conatus.models.base import BaseAIModel
 from conatus.models.config import ModelConfig, ModelConfigTD
 from conatus.models.inputs_outputs.content_parts import (
     UserAIMessageContentImagePart,
@@ -26,20 +26,24 @@ from conatus.models.inputs_outputs.messages import (
     ToolResponseAIMessage,
 )
 from conatus.models.inputs_outputs.prompt import AIPrompt, AIToolSpecification
-from conatus.models.inputs_outputs.response import AIResponse
 from conatus.models.retrieval import (
     get_model_from_name,
     get_model_from_provider,
 )
-from conatus.runtime.runtime import Runtime
-from conatus.runtime.variable import RuntimeVariable
-from conatus.tasks.config import ConsolidatedTaskConfig
-from conatus.tasks.definition import TaskDefinition
 from conatus.utils.logger import logger
 from conatus.utils.run_async import run_async
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from conatus._types import ParamType
+    from conatus.models.base import BaseAIModel
+    from conatus.models.inputs_outputs.response import AIResponse
     from conatus.models.names import ProviderName
+    from conatus.runtime.runtime import Runtime
+    from conatus.runtime.variable import RuntimeVariable
+    from conatus.tasks.config import ConsolidatedTaskConfig
+    from conatus.tasks.definition import TaskDefinition
 
 THIS_FOLDER: Path = Path(__file__).parent
 TASK_DEFINITION_ACTIONS_EXPLANATION = (

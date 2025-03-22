@@ -1,35 +1,14 @@
 """`Action` class."""
-# pyright: reportPrivateUsage=false, reportUninitializedInstanceVariable=false
-# pyright: reportExplicitAny=false, reportImportCycles=false
-#
-# GENERAL NOTES:
-#
-# If you create the following class:
-# ```python
-# class SomeAction(Action):
-#    @Action.function
-#    def some_action(self) -> None:
-#       pass
-# ```
-# The order of execution will be the following:
-# - for class creation:
-#    - @Action.function (which triggers _action_function)
-#    - ActionBlueprint.__new__ (which triggers identify_action_function)
-# - for class instantiation:
-#   - Action.__new__:
-#     - which will create a new instance
-#     - and call Action.__init__
 
-# TODO(lemeb): for now, the doc is in the explanation section. when the class
-# is done, it should be also moved here.
-# CTUS-35
+from __future__ import annotations
+
 import copy
 import json
 import re
 import sys
-from collections import OrderedDict
 from collections.abc import Callable
 from typing import (
+    TYPE_CHECKING,
     Generic,
     Literal,
     ParamSpec,
@@ -39,7 +18,6 @@ from typing import (
 )
 
 from pydantic import ValidationError
-from pydantic._internal._model_construction import ModelMetaclass
 
 from conatus._types import FunctionDefinition, FunctionType, ParamType
 from conatus.actions.exceptions import (
@@ -70,7 +48,6 @@ from conatus.actions.utils.type_hint_handling import (
     is_json_serializable_value,
 )
 from conatus.actions.utils.validation import validate_params
-from conatus.runtime.state import RuntimeState
 from conatus.utils.common_processing import check_name_is_not_reserved
 from conatus.utils.logger import logger
 
@@ -83,6 +60,13 @@ if sys.version_info >= (3, 11):
     from typing import Self
 else:  # pragma: no cover
     from typing_extensions import Self  # pyright: ignore[reportUnreachable]
+
+if TYPE_CHECKING:
+    from collections import OrderedDict
+
+    from pydantic._internal._model_construction import ModelMetaclass
+
+    from conatus.runtime.state import RuntimeState
 
 ACTION_BASE_CLASSES: set[str] = {"Action", "TypedAction", "UntypedAction"}
 
@@ -879,7 +863,7 @@ class Action(
             return "class"
         return "none"
 
-    def __deepcopy__(self: Self, memo: dict[int, "Action"]) -> Self:
+    def __deepcopy__(self: Self, memo: dict[int, Action]) -> Self:
         """Deepcopy the action.
 
         This method is called when a deep copy of the action is made.
@@ -1619,3 +1603,29 @@ class UntypedAction(
     ]
 ):
     """Untyped action."""
+
+
+# pyright: reportPrivateUsage=false, reportUninitializedInstanceVariable=false
+# pyright: reportExplicitAny=false, reportImportCycles=false
+#
+# GENERAL NOTES:
+#
+# If you create the following class:
+# ```python
+# class SomeAction(Action):
+#    @Action.function
+#    def some_action(self) -> None:
+#       pass
+# ```
+# The order of execution will be the following:
+# - for class creation:
+#    - @Action.function (which triggers _action_function)
+#    - ActionBlueprint.__new__ (which triggers identify_action_function)
+# - for class instantiation:
+#   - Action.__new__:
+#     - which will create a new instance
+#     - and call Action.__init__
+
+# TODO(lemeb): for now, the doc is in the explanation section. when the class
+# is done, it should be also moved here.
+# CTUS-35

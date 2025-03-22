@@ -1,32 +1,25 @@
 """Module for RuntimeState."""
 
-from collections import Counter, OrderedDict
-from collections.abc import Collection, Mapping
-from dataclasses import dataclass
-from typing import (
-    Literal,
-    cast,
-    overload,
-)
+from __future__ import annotations
 
-from conatus._types import (
-    ExpectedTaskInputType,
-    ParamType,
-    TypeOfType,
-)
+from collections import Counter, OrderedDict
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Literal, cast, overload
+
 from conatus.runtime.instruction import (
     RuntimeJSONInstruction,
     RuntimePythonInstruction,
 )
 from conatus.runtime.variable import RuntimeVariable
-from conatus.tasks.config import (
-    ConsolidatedTaskConfig,
-)
-from conatus.utils.common_processing import (
-    check_name_is_not_reserved,
-)
-from conatus.utils.common_types import JSONType
+from conatus.utils.common_processing import check_name_is_not_reserved
 from conatus.utils.logger import logger
+
+if TYPE_CHECKING:
+    from collections.abc import Collection, Mapping
+
+    from conatus._types import ExpectedTaskInputType, ParamType, TypeOfType
+    from conatus.tasks.config import ConsolidatedTaskConfig
+    from conatus.utils.common_types import JSONType
 
 
 def attempt_to_cast_to_int(value: str) -> int | Literal[False]:

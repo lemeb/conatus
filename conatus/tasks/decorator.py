@@ -1,16 +1,20 @@
 """Module related to the `task` decorator."""
 
-from collections.abc import Callable, Sequence
-from typing import (
-    overload,
-)
+from __future__ import annotations
 
-from conatus._types import ParamType, RawAction
-from conatus.actions.starter_packs import ActionStarterPack
-from conatus.agents.base import BBaseAgent
-from conatus.tasks.base import BaseTask, Ps, R
-from conatus.tasks.config import TaskConfig
+from typing import TYPE_CHECKING, overload
+
 from conatus.tasks.default import Task
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Sequence
+
+    from conatus._types import ParamType, RawAction
+    from conatus.actions.starter_packs import ActionStarterPack
+    from conatus.agents.base import BBaseAgent
+    from conatus.tasks.base import BaseTask, Ps, R
+    from conatus.tasks.config import TaskConfig
+
 
 # TODO(lemeb): Use `type` keyword argument when Python 3.11 is deprecated.
 # CTUS-53

@@ -1,10 +1,11 @@
 """This module contains the classes for the messages of the AI models."""
 # ruff: noqa: DOC201
 
+from __future__ import annotations
+
 import sys
-from collections.abc import Iterable
 from dataclasses import dataclass, field
-from typing import Literal, cast
+from typing import TYPE_CHECKING, Literal, cast
 
 from conatus.models.inputs_outputs.common import Incomplete
 from conatus.models.inputs_outputs.content_parts import (
@@ -27,6 +28,9 @@ if sys.version_info >= (3, 11):
     from typing import Self
 else:  # pragma: no cover
     from typing_extensions import Self  # pyright: ignore[reportUnreachable]
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
 
 @dataclass(frozen=True)

@@ -1,5 +1,7 @@
 """Runtime for the agent."""
 
+from __future__ import annotations
+
 import json
 import sys
 import traceback
@@ -18,9 +20,7 @@ from pydantic import (
     ValidationError,
     create_model,
 )
-from pydantic._internal._model_construction import ModelMetaclass
 
-from conatus._types import ParamType, TypeOfType
 from conatus.actions.utils.schema_extraction import (
     generate_pydantic_json_schema_model,
 )
@@ -64,8 +64,10 @@ from conatus.utils.errors import AvailableActionNotFoundError
 from conatus.utils.logger import logger
 
 if TYPE_CHECKING:
+    from pydantic._internal._model_construction import ModelMetaclass
     from pydantic.fields import FieldInfo
 
+    from conatus._types import ParamType, TypeOfType
     from conatus.actions.action import Action
 
 # NOTE: Maybe worth splitting into a general runtime for the agent and a
@@ -89,7 +91,7 @@ class ActionAvailability(BaseModel):
 
     def __init__(
         self,
-        actions_dict: dict[str, "Action"],
+        actions_dict: dict[str, Action],
         compatible_variables_matrix: dict[str, set[str]],
     ) -> None:
         """Initialize the ActionAvailability.
@@ -146,7 +148,7 @@ class Runtime:
     ][conatus.runtime.state.RuntimeState].
     """
 
-    actions_dict: dict[str, "Action"]
+    actions_dict: dict[str, Action]
     """Actions available to the runtime, as a dictionary.
 
     If you need to access the actions as a list, use the
@@ -203,7 +205,7 @@ class Runtime:
 
     def create_parameter_validation_model(
         self,
-        actions: dict[str, "Action"],
+        actions: dict[str, Action],
     ) -> ModelMetaclass:
         """Create the parameter validation model.
 
@@ -568,7 +570,7 @@ class Runtime:
 
         return instruction_arguments, action_arguments
 
-    def retrieve_action(self, action_name: str) -> tuple["Action", bool]:
+    def retrieve_action(self, action_name: str) -> tuple[Action, bool]:
         """Retrieve an action and whether it is a termination action.
 
         # Example
@@ -607,7 +609,7 @@ class Runtime:
         return action, is_termination_action
 
     def execute_action(
-        self, action: "str | Action", arguments: dict[str, ParamType]
+        self, action: str | Action, arguments: dict[str, ParamType]
     ) -> Collection[ParamType]:
         """Execute an action.
 
@@ -736,7 +738,7 @@ class Runtime:
     def _run_json_termination_action(
         self,
         *,
-        action: "Action",
+        action: Action,
         action_arguments: dict[str, ParamType],
         instruction_arguments: dict[str, JSONType | RuntimeVariable],
         tool_call_id: str | None,
@@ -956,6 +958,8 @@ class Runtime:
             instruction_arguments, results
         )
         for i, result in enumerate(results):
+            if result is None:
+                continue
             var = self.state.add_result(
                 result, variable_name=return_variable_names[i]
             )
@@ -1385,7 +1389,7 @@ class Runtime:
         self.update_action_availability_and_compatibility_matrix()
         return new_var
 
-    def import_actions(self, actions: Collection["Action"]) -> None:
+    def import_actions(self, actions: Collection[Action]) -> None:
         """Import actions into the state.
 
         Args:
@@ -1505,7 +1509,7 @@ class Runtime:
         | Mapping[str, ParamType]
         | OrderedDict[str, RuntimeVariable]
         | None = None,
-        actions: Collection["Action"] = (),
+        actions: Collection[Action] = (),
         config: ConsolidatedTaskConfig | TaskConfig | None = None,
         expected_input_types: OrderedDict[str, TypeOfType]
         | Mapping[str, TypeOfType]
@@ -1571,21 +1575,21 @@ class Runtime:
         return self.state.variables
 
     @property
-    def available_actions(self) -> list["Action"]:
+    def available_actions(self) -> list[Action]:
         """Get the available actions as a list."""
         return [
             self.actions_dict[name] for name in self.action_availability.now
         ]
 
     @property
-    def unavailable_actions(self) -> list["Action"]:
+    def unavailable_actions(self) -> list[Action]:
         """Get the unavailable actions as a list."""
         return [
             self.actions_dict[name] for name in self.action_availability.not_now
         ]
 
     @property
-    def available_actions_dict(self) -> dict[str, "Action"]:
+    def available_actions_dict(self) -> dict[str, Action]:
         """Get the available actions as a dictionary."""
         return {
             name: self.actions_dict[name]
@@ -1593,7 +1597,7 @@ class Runtime:
         }
 
     @property
-    def actions(self) -> list["Action"]:
+    def actions(self) -> list[Action]:
         """Get the actions as a list."""
         return list(self.actions_dict.values())
 

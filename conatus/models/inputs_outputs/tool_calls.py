@@ -7,11 +7,7 @@ import json
 import sys
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import (
-    TYPE_CHECKING,
-    Literal,
-    cast,
-)
+from typing import TYPE_CHECKING, Literal, cast
 
 from conatus.models.inputs_outputs.common import Incomplete, merge_str_none_args
 from conatus.utils.logger import logger

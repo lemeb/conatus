@@ -1,18 +1,16 @@
 """Base classes for all AI models."""
 # pyright: reportUnusedParameter=false
 
+from __future__ import annotations
+
 import os
 import sys
 from abc import ABC, abstractmethod
-from collections.abc import Callable, Iterable
-from typing import TypeAlias
+from typing import TYPE_CHECKING, TypeAlias
 
 from conatus._types import CTUS_NOT_GIVEN, ParamType
 from conatus.models.config import ModelConfig, ModelConfigTD
-from conatus.models.inputs_outputs.messages import SystemAIMessage
 from conatus.models.inputs_outputs.prompt import AIPrompt
-from conatus.models.inputs_outputs.response import AIResponse
-from conatus.models.names import ProviderName
 from conatus.models.printing import AIModelPrintingMixin
 from conatus.utils.errors import AIModelAPIKeyMissingError
 from conatus.utils.logger import logger
@@ -21,6 +19,13 @@ if sys.version_info >= (3, 11):
     from typing import Self
 else:  # pragma: no cover
     from typing_extensions import Self  # pyright: ignore[reportUnreachable]
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterable
+
+    from conatus.models.inputs_outputs.messages import SystemAIMessage
+    from conatus.models.inputs_outputs.response import AIResponse
+    from conatus.models.names import ProviderName
 
 
 ClientType: TypeAlias = ParamType

@@ -1,9 +1,9 @@
 """Conversion functions for OpenAI's ChatCompletion API."""
 
-from collections.abc import Iterable
+from __future__ import annotations
+
 from typing import TYPE_CHECKING, Literal
 
-from openai.types import CompletionUsage as OpenAICompletionUsage
 from openai.types.chat import (
     ChatCompletion,
     ChatCompletionAssistantMessageParam,
@@ -19,10 +19,6 @@ from openai.types.chat import (
     ChatCompletionToolMessageParam,
     ChatCompletionToolParam,
     ChatCompletionUserMessageParam,
-)
-from openai.types.chat.chat_completion_chunk import (
-    ChatCompletionChunk,
-    ChoiceDelta,
 )
 from openai.types.chat.chat_completion_content_part_image_param import ImageURL
 from openai.types.chat.chat_completion_message_tool_call_param import Function
@@ -47,7 +43,6 @@ from conatus.models.inputs_outputs.messages import (
     ToolResponseAIMessage,
     UserAIMessage,
 )
-from conatus.models.inputs_outputs.prompt import AIPrompt, AIToolSpecification
 from conatus.models.inputs_outputs.response import (
     AIResponse,
     FinishReasons,
@@ -57,8 +52,20 @@ from conatus.models.inputs_outputs.tool_calls import IncompleteAIToolCall
 from conatus.models.inputs_outputs.usage import CompletionUsage
 
 if TYPE_CHECKING:
+    from collections.abc import Iterable
+
+    from openai.types import CompletionUsage as OpenAICompletionUsage
     from openai.types.chat.chat_completion_assistant_message_param import (
         ContentArrayOfContentPart,
+    )
+    from openai.types.chat.chat_completion_chunk import (
+        ChatCompletionChunk,
+        ChoiceDelta,
+    )
+
+    from conatus.models.inputs_outputs.prompt import (
+        AIPrompt,
+        AIToolSpecification,
     )
 
 

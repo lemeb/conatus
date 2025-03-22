@@ -1,5 +1,7 @@
 """Known model names."""
 
+from __future__ import annotations
+
 from typing import Literal
 
 ProviderName = Literal["openai", "anthropic", "other"]

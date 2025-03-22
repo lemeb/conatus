@@ -1,22 +1,24 @@
 """Default [`Task`][conatus.tasks.default.Task] implementation."""
 # pyright: reportIncompatibleVariableOverride=false
 
-import sys
+from __future__ import annotations
 
-from conatus.agents.base import (
-    BBaseAgent,
-    DefaultAgent,
-    MockAgent,
-)
-from conatus.io.file import FileWriter
-from conatus.runtime.runtime import Runtime
+import sys
+from typing import TYPE_CHECKING
+
+from conatus.agents.base import DefaultAgent, MockAgent
 from conatus.tasks.base import BaseTask, Ps, R, StrictlyTypedBaseTask
-from conatus.tasks.run import CompleteRunData
 
 if sys.version_info >= (3, 12):
     from typing import override
 else:  # pragma: no cover
     from typing_extensions import override  # pyright: ignore[reportUnreachable]
+
+if TYPE_CHECKING:
+    from conatus.agents.base import BBaseAgent
+    from conatus.io.file import FileWriter
+    from conatus.runtime.runtime import Runtime
+    from conatus.tasks.run import CompleteRunData
 
 
 class Task(BaseTask[R, Ps]):

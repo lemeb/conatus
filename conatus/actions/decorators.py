@@ -1,14 +1,15 @@
 """Decorators for the `Action` class."""
-
 # ruff: noqa: SLF001
 # pyright: reportPrivateUsage=false, reportUninitializedInstanceVariable=false
 # pyright: reportExplicitAny=false
 
+from __future__ import annotations
+
 from collections import OrderedDict
-from collections.abc import Callable
 from types import FunctionType as PyFunctionType
 from types import MethodType
 from typing import (
+    TYPE_CHECKING,
     Any,
     Concatenate,
     Literal,
@@ -18,21 +19,15 @@ from typing import (
     overload,
 )
 
-from conatus._types import FunctionType, TypeOfType
 from conatus.actions.action import (
     Action,
     ActionBlueprint,
     TypedAction,
     determine_always_available,
 )
-from conatus.actions.exceptions import (
-    OpenAIStrictCastError,
-)
+from conatus.actions.exceptions import OpenAIStrictCastError
 from conatus.actions.json_schema import generate_openai_json_schema
-from conatus.actions.utils.function_info_types import (
-    ParamInfo,
-    ParamKind,
-)
+from conatus.actions.utils.function_info_types import ParamInfo, ParamKind
 from conatus.actions.utils.schema_extraction import (
     extract_function_info,
     generate_pydantic_models,
@@ -42,6 +37,11 @@ from conatus.actions.utils.type_hint_handling import (
     process_typehint,
 )
 from conatus.utils.logger import logger
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from conatus._types import FunctionType, TypeOfType
 
 ACTION_BASE_CLASSES: set[str] = {"Action", "TypedAction", "UntypedAction"}
 

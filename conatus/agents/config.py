@@ -1,8 +1,12 @@
 """Configuration of the agent runs."""
 
-from dataclasses import dataclass
+from __future__ import annotations
 
-from conatus.models.base import BaseAIModel
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from conatus.models.base import BaseAIModel
 
 DEFAULT_MAX_VAR_REPR_LEN = 300
 """The default maximum length of the string representation of a variable."""
