@@ -533,6 +533,7 @@ class BaseTask(ABC, Generic[R, Ps]):
             actions=self.actions,
             config=self.config,
         )
+        state, runtime = self.prepare_state_and_runtime(state, runtime)
         run_data = self.agent.run(runtime=runtime, run_writer=run_writer)
         run_data = self.postprocess_run_data(run_data)
         logger.info("Cost of the task: %s", run_data.cost)
