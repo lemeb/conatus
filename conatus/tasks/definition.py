@@ -1,12 +1,22 @@
 """[`BaseTask`][conatus.tasks.base.BaseTask] information."""
 
+from __future__ import annotations
+
 from collections import OrderedDict
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
-from conatus._types import TypeOfType
-from conatus.actions.action import Action
-from conatus.runtime.variable import RuntimeVariable
-from conatus.tasks._types import ExpectedInputForm, ExpectedOutputForm
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from conatus._types import RawAction, SimpleDict, TypeOfType
+    from conatus.actions.action import Action
+    from conatus.actions.starter_packs import ActionStarterPack
+    from conatus.agents.base import BBaseAgent
+    from conatus.models.config import ModelConfig
+    from conatus.runtime.variable import RuntimeVariable
+    from conatus.tasks._types import ExpectedInputForm, ExpectedOutputForm
+    from conatus.tasks.config import TaskConfig
 
 
 @dataclass
@@ -127,3 +137,24 @@ class TaskDefinition:
                 if key not in self.user_provided_actions_keys
             }
         )
+
+
+@dataclass
+class UninitializedTaskArguments:
+    """A data structure to store task decorator arguments.
+
+    If a function is decorated with `@Task(actions=...)`, two operations needs
+    to happen:
+
+    1. We create an instance of [`BaseTask`][conatus.tasks.base.BaseTask].
+    2. Immediately afterwards, that instance is called with the decorated
+       function as the argument.
+
+    We need to be able to store the arguments passed to the decorator so
+    that we can use them to initialize the task.
+    """
+
+    actions: Sequence[RawAction] | ActionStarterPack | None = None
+    config: TaskConfig | None = None
+    model_config: ModelConfig | SimpleDict | None = None
+    agent_cls: type[BBaseAgent] | None = None
