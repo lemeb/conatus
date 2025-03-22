@@ -6,7 +6,6 @@
 from __future__ import annotations
 
 import json
-import sys
 import traceback
 from collections import OrderedDict
 from collections.abc import Collection, Mapping
@@ -951,8 +950,6 @@ class Runtime:
                 )
                 _ = stderr_capture_device.write(exception_info)
                 json_instruction.execution_successful = False
-                _ = redirect_stdout(sys.stdout)
-                _ = redirect_stderr(sys.stderr)
                 logger.warning("Error executing action: %s", e, exc_info=True)
             else:
                 json_instruction.execution_successful = True
@@ -1299,10 +1296,6 @@ class Runtime:
                     f"Traceback: {traceback.format_exc()}"
                 )
                 _ = stderr_capture_device.write(exception_info)
-                # we restore the original stderr and stdout to print the
-                # logging
-                _ = redirect_stdout(sys.stdout)
-                _ = redirect_stderr(sys.stderr)
                 logger.warning("Error executing code: %s", e, exc_info=True)
                 execution_successful = False
 
