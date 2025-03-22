@@ -10,9 +10,7 @@ from types import FunctionType as PyFunctionType
 from types import MethodType
 from typing import (
     TYPE_CHECKING,
-    Any,
     Concatenate,
-    Literal,
     ParamSpec,
     TypeVar,
     cast,
@@ -40,6 +38,7 @@ from conatus.utils.logger import logger
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from typing import Literal
 
     from conatus._types import FunctionType, TypeOfType
 
@@ -521,8 +520,8 @@ def termination_action(
     This means that we replace all of the input parameters of the action
     with the expected outputs of the run (or recipe).
 
-    If there are no expected outputs, a single output named "result" will be
-    created with the type `Any`.
+    Note that at least one of the expected outputs must be a `bool` named
+    "success".
 
     Args:
         action: The action to mark as a termination action.
@@ -535,8 +534,8 @@ def termination_action(
         The action with the inputs replaced by the expected outputs.
     """
     new_params: OrderedDict[str, ParamInfo] = OrderedDict()
-    if len(expected_outputs.keys()) < 1:
-        expected_outputs["result"] = Any
+    expected_outputs = expected_outputs.copy()
+    expected_outputs["success"] = bool
     for name, type_ in expected_outputs.items():
         is_json_serializable, json_serializable_subtype = (
             is_json_serializable_type(type_)
@@ -554,6 +553,10 @@ def termination_action(
             is_json_serializable=is_json_serializable,
             json_serializable_subtype=json_serializable_subtype,
         )
+    new_params["success"].description = (
+        "(bool) Whether the execution was successful. This will not be "
+        "passed to the user."
+    )
     action.is_termination_action = True
     action._function_info.parameters = new_params
     action.always_available, action.discriminator_keys = (
