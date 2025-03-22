@@ -42,9 +42,14 @@ class LLMImageReprProvider(Protocol):
     def llm_image_repr(self) -> tuple[str, str]:
         """Get the repr of the object for the LLM.
 
+        !!! note "Only JPEG in base64 are allowed"
+
+            We only support JPEG images in base64, but this might change in
+            the future.
+
         Returns:
             (str): The text caption.
-            (str): The image data, encoded in base64.
+            (str): The image data, encoded in JPEG and in base64.
         """
         ...  # pragma: no cover
 
@@ -90,91 +95,7 @@ def llm_repr(
 
 
 class RuntimeVariable(ArbitraryBaseModel):
-    """Variable wrapper for the runtime.
-
-    This wrapper offers the following niceties:
-
-    1. Automatic type-hinting of the variable. (Note that you can pass a
-       `type_hint` to the constructor to override the type hint.)
-    2. The variable can be updated over time through the [`update`
-       method][conatus.runtime.variable.RuntimeVariable.update]. (Note that you
-       need to specify the step number, as it is not tracked automatically.)
-    3. The variable history is tracked in the [`value_repr_history`
-       attribute][conatus.runtime.variable.RuntimeVariable.value_repr_history],
-       and you can inspect the history of the variable over time through the
-       [`repr_at_step`][conatus.runtime.variable.RuntimeVariable.repr_at_step]
-       method. Note that reprs are a tuple of text and image reprs (see below).
-
-    # Storing variable representations
-
-    Variables can be represented in two ways: as text and as images.
-
-    By default, we use Python's built-in [`repr`][repr] function to store the
-    text representations of the variables. This is done both for historical
-    tracking, and because we send text data to the LLM. In order to avoid
-    prompts that are too long, we truncate the text representations of the
-    variables to a maximum length of 300 characters by default. (This can be
-    changed by setting the `max_var_repr_len` argument in the constructor.)
-
-    Classes that want to provide a custom [`repr`][repr] method for the LLM
-    should follow the [`LLMReprProvider`
-    ][conatus.runtime.variable.LLMReprProvider] protocol by implementing the
-    [`llm_repr`][conatus.runtime.variable.LLMReprProvider.llm_repr] method.
-
-    Classes that want to provide a custom image and text repr for the LLM
-    should follow the [`LLMImageReprProvider`
-    ][conatus.runtime.variable.LLMImageReprProvider] protocol by implementing
-    the [`llm_image_repr`
-    ][conatus.runtime.variable.LLMImageReprProvider.llm_image_repr] method.
-
-    # Handling new variable values
-
-    The [`update`][conatus.runtime.variable.RuntimeVariable.update] method
-    allows you to update the value of the variable at a given step.
-
-    If you are not sure about whether the variable has actually been updated,
-    you can use the `skip_if_equal` argument.
-
-    # Examples
-
-    ## Handling a variable
-
-    ```python
-    from conatus.runtime.variable import RuntimeVariable
-
-    # Equivalent to 'my_var = 1'
-    var = RuntimeVariable("my_var", 1)
-    var.update(2, step=10)
-
-    # And now you can inspect the history of the variable over time
-    assert var.value_repr_history == [
-        (0, ("1", None)),
-        (10, ("2", None)),
-    ]
-    assert var.repr_at_step(0) == ("1", None)
-    assert var.repr_at_step(10) == ("2", None)
-    assert var.repr_at_step(4) == ("1", None)
-    ```
-
-    ## Providing a custom repr for the LLM
-
-    ```python
-    from conatus.runtime.variable import RuntimeVariable
-
-    class AnonymizedAPIKey:
-
-        api_key: str
-
-        def __init__(self, api_key: str) -> None:
-            self.api_key = api_key
-
-        def llm_repr(self) -> str:
-            return self.api_key[:3] + "... (truncated)"
-
-    var = RuntimeVariable("my_var", AnonymizedAPIKey("1234567890"))
-    assert var.value_repr == ("123... (truncated)", None)
-    ```
-    """
+    """Variable wrapper for the [`Runtime`][conatus.runtime.runtime.Runtime]."""
 
     name: str
     """The name of the variable."""
@@ -186,7 +107,7 @@ class RuntimeVariable(ArbitraryBaseModel):
     """The value of the variable."""
 
     imported: bool
-    """Whether the variable is imported.
+    """Whether the variable was imported.
 
     "imported" here means that it was initialized at the start of the runtime,
     and that it was not initialized by an operation in the task run.
@@ -217,7 +138,20 @@ class RuntimeVariable(ArbitraryBaseModel):
         imported: bool = False,
         max_var_repr_len: int | None = None,
     ) -> None:
-        """Initialize the RuntimeVariable."""
+        """Initialize the RuntimeVariable.
+
+        Args:
+            name: The name of the variable.
+            value: The value of the variable.
+            type_hint: The type hint of the variable.
+            initial_step: The step number at which the variable was initialized.
+            imported: Whether the variable is imported.
+            max_var_repr_len: The maximum length of the repr of the variable.
+
+                If not provided, will eventually default to
+                [`DEFAULT_MAX_STR_REPR_LEN_PER_VARIABLE`
+                ][conatus.runtime.variable.DEFAULT_MAX_STR_REPR_LEN_PER_VARIABLE].
+        """
         llm_repr_txt, llm_repr_img = llm_repr(value, max_var_repr_len)
         data = {
             "name": name,
@@ -241,7 +175,9 @@ class RuntimeVariable(ArbitraryBaseModel):
         """Update the value of the variable.
 
         If you want to ensure that the history is not polluted by duplicates,
-        you can use the `skip_if_equal` argument.
+        you can use the [`skip_if_equal`
+        ][conatus.runtime.variable.RuntimeVariable.update(skip_if_equal)]
+        argument.
 
         We return a boolean indicating whether the variable was updated.
 
@@ -259,9 +195,11 @@ class RuntimeVariable(ArbitraryBaseModel):
 
         !!! warning
 
-            The `skip_if_equal` argument does not compare the values
-            themselves, but rather the representations of the values as
-            returned by [`repr`][repr] or [`llm_repr`
+            The [`skip_if_equal`
+            ][conatus.runtime.variable.RuntimeVariable.update(skip_if_equal)]
+            argument does not compare the values themselves, but rather the
+            representations of the values as returned by [`repr`][repr] or
+            [`llm_repr`
             ][conatus.runtime.variable.LLMReprProvider.llm_repr]. We do this
             so that mutable variables can be tracked over time.
 
@@ -272,10 +210,10 @@ class RuntimeVariable(ArbitraryBaseModel):
         Args:
             value: The new value of the variable.
             step: The step number.
-            skip_if_equal: If `True`, the variable will not be updated if the
-                new value is equal to the current value. Because the value can
-                be mutable, we compare the representations of the values
-                instead of the values themselves.
+            skip_if_equal: If [`True`][True], the variable will not be updated
+                if the new value is equal to the current value. Because the
+                value can be mutable, we compare the representations of the
+                values instead of the values themselves.
             max_var_repr_len: The maximum length of the repr of the variable.
                 Note that since we only update if the repr has changed,
                 changing this parameter over the lifetime of the variable
@@ -296,9 +234,7 @@ class RuntimeVariable(ArbitraryBaseModel):
         return True
 
     @staticmethod
-    def _convert_type_str_to_potential_var_name(
-        type_str: str,
-    ) -> str:
+    def _convert_type_str_to_potential_var_name(type_str: str) -> str:
         """Convert a type string to a potential variable name.
 
         This is very much a belts-and-suspenders safety net in case one of
@@ -333,7 +269,9 @@ class RuntimeVariable(ArbitraryBaseModel):
         Raises:
             InvalidStepNumberError: If the step number is invalid, either
                 because it is negative or because it is lower than the first
-                step number in the value_repr_history.
+                step number in the
+                [`value_repr_history`
+                ][conatus.runtime.variable.RuntimeVariable.value_repr_history].
         """
         # Start at the end of the list and work backwards until we find a step
         # number that is less than or equal to the given step.
@@ -352,22 +290,18 @@ class RuntimeVariable(ArbitraryBaseModel):
 
     @property
     def value_repr(self) -> tuple[str, str | None]:
-        """Get the repr of the value of the variable.
-
-        The first element of the tuple is the text repr, and the second is
-        the image repr.
-        """
+        """The latest repr (text, image) of the variable."""
         return self.value_repr_history[-1][1]
 
     @override
     def __repr__(self) -> str:
-        """Get the repr of the variable.
+        """Override of the [`repr`][repr] method for printing outside of LLM calls.
 
-        Here, we hide the image repr for readability.
+        Note that we hide the image repr for readability.
 
         Returns:
             str: The repr of the variable.
-        """
+        """  # noqa: E501
         repr_value_repr_history = [
             f"({step}, {repr_txt}, {'<b64img_str>' if repr_img else 'None'})"
             for step, (repr_txt, repr_img) in self.value_repr_history
