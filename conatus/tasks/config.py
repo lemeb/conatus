@@ -42,6 +42,7 @@ class TaskConfig(TypedDict, total=False):
 
     task = Task(
         description="Actually, I don't want to do a task today.",
+        name="no_task_for_you",
         config={
             "preferred_model": "openai:gpt-o1",
         }
