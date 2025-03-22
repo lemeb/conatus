@@ -2,17 +2,13 @@
 
 # pyright: reportImportCycles=false
 
+from __future__ import annotations
+
 import sys
 from collections.abc import Callable, Mapping
 from types import FunctionType as PyFunctionType
 from types import GenericAlias, MethodType, UnionType
-from typing import (
-    TYPE_CHECKING,
-    Annotated,
-    Literal,
-    TypeAlias,
-    TypeVar,
-)
+from typing import TYPE_CHECKING, Annotated, Literal, TypeAlias, TypeVar
 
 if TYPE_CHECKING:
     from conatus.actions.action import Action, ActionBlueprint
@@ -27,10 +23,8 @@ else:  # pragma: no cover
         override,
     )
 
-
 if sys.version_info >= (3, 11):
     from typing import Required
-
 else:  # pragma: no cover
     from typing_extensions import Required  # pyright: ignore[reportUnreachable]
 
@@ -138,4 +132,14 @@ Existing = Annotated[T, ExistingVariable]
 RawAction: TypeAlias = (
     "Action | ActionBlueprint | ActionStarterPack | FunctionType"
 )
-"""A raw action that can be converted to an action."""
+"""A raw action that can be converted to an action.
+
+Can be either:
+
+- An instance of [`Action`][conatus.actions.action.Action]
+- An instance of [`ActionBlueprint`][conatus.actions.action.ActionBlueprint]
+- An instance of [`ActionStarterPack`
+  ][conatus.actions.starter_packs.ActionStarterPack]
+- A function, as defined by the [`FunctionType`][conatus._types.FunctionType]
+  type.
+"""
