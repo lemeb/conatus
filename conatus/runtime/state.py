@@ -328,13 +328,28 @@ class RuntimeState:
         return vars_fallback_counter
 
     @staticmethod
-    def _get_variable_type(
+    def get_variable_type(
         var: TypeOfType | ParamType,
         kind_of_in_outputs: Literal[
             "input_types", "output_types", "starting_variables"
         ],
     ) -> str:
         """Get the variable type string based on the input variable and kind.
+
+        # Examples
+
+        ```python
+        from conatus.runtime.state import RuntimeState
+
+        get_variable_type = RuntimeState.get_variable_type
+
+        assert get_variable_type(int, "input_types") == "int"
+        assert get_variable_type(int, "output_types") == "output_int"
+
+        # For starting variables, we care about the physical type of the
+        # variable, since it's not a type object.
+        assert get_variable_type(10, "starting_variables") == "int"
+        ```
 
         Args:
             var: The input type or the actual argument.
@@ -432,9 +447,7 @@ class RuntimeState:
 
             # Otherwise, we need to use the fallback mechanism.
             if v_name is None:
-                v_type = RuntimeState._get_variable_type(
-                    var, kind_of_in_outputs
-                )
+                v_type = RuntimeState.get_variable_type(var, kind_of_in_outputs)
                 if v_type not in vars_fallback_counter:
                     vars_fallback_counter[v_type] = 0
                 else:
