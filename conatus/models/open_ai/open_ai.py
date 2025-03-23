@@ -902,7 +902,9 @@ class OpenAIModel(BaseAIModel):
         printing_mixin.clean_after_receiving()
         if self.client:
             await self.client.close()
-        self.client = self.default_client(self.model_config, self.get_api_key())
+            self.client = self.default_client(
+                self.model_config, self.get_api_key()
+            )
         return ai_response.complete()
 
     def _prepare_response(
