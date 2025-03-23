@@ -5,7 +5,7 @@ from __future__ import annotations
 import shutil
 import sys
 import time
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 from conatus.utils.printshop import grey
 
@@ -174,7 +174,7 @@ class AIModelPrintingMixin:
 
     def write_preview_response(
         self,
-        response: IncompleteAIResponse | AIResponse,
+        response: IncompleteAIResponse[Any] | AIResponse[Any],  # pyright: ignore[reportExplicitAny]
     ) -> None:
         """Write the preview response.
 
