@@ -27,10 +27,17 @@ class.
 
 ::: conatus.agents.ai_interfaces.planning.PlanningAIInterface
     options:
-        inherited_members: false
+        members:
+            - arun
+            - run
+            - make_prompt
 
 ## Execution AI interface
 
 ::: conatus.agents.ai_interfaces.execution.ExecutionAIInterface
     options:
-        inherited_members: false
+        members:
+            - instructions
+            - arun
+            - run
+            - make_prompt
