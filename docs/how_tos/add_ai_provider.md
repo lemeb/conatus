@@ -193,10 +193,36 @@ provider's format. It does so by calling two other helper methods:
 - [`convert_system_message_to_ai_model_format`
   ][conatus.models.base.BaseAIModel.convert_system_message_to_ai_model_format],
   which converts a [`SystemAIMessage`] to the AI providers's format.
+- [`convert_output_schema_to_ai_model_format`
+  ][conatus.models.base.BaseAIModel.convert_output_schema_to_ai_model_format],
+  which converts the output schema in the
+  [`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt] instance to the AI
+  provider's format. Note that this method returns a tuple with the output schema
+  and a boolean indicating whether the schema has been converted from a non-object
+  type to an object type. This is necessary because the AI provider's SDK may
+  require an object type, but the output schema is a string or a list. In this
+  case, the boolean should be [`True`][True], because it will indicate further
+  modifications. If there's no output schema, return [`None`][None] and
+  [`False`][False].
 
 It's probably best for you to implement these methods in your subclass. You can
 look at the implementation of
 [`OpenAIModel`][conatus.models.open_ai.OpenAIModel] for inspiration.
+
+The [`prepare_call_args`][conatus.models.base.BaseAIModel.prepare_call_args]
+returns a dataclass named [`AIModelCallArgs`][conatus.models.base.AIModelCallArgs]
+with the following attributes:
+
+- [`model_config`][conatus.models.base.AIModelCallArgs.model_config]: The model
+  configuration.
+- [`system_message`][conatus.models.base.AIModelCallArgs.system_message]: The
+  system message.
+- [`messages`][conatus.models.base.AIModelCallArgs.messages]: The messages.
+- [`tools`][conatus.models.base.AIModelCallArgs.tools]: The tools.
+- [`output_schema`][conatus.models.base.AIModelCallArgs.output_schema]: The
+  output schema.
+- [`output_schema_was_converted_to_item_object`][conatus.models.base.AIModelCallArgs.output_schema_was_converted_to_item_object]: Whether the output schema was
+  converted from a non-object type to an object type.
 
 ### Logging 👍
 
@@ -249,7 +275,7 @@ import asyncio
 import json
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Literal, TypedDict
+from typing import Any, Literal, TypedDict, Iterable
 
 from conatus import AIPrompt
 from conatus._types import ParamType, SimpleDict
@@ -257,9 +283,13 @@ from conatus.models.base import BaseAIModel
 from conatus.models.config import ModelConfig
 from conatus.models.inputs_outputs.messages import (
     AssistantAIMessage,
+    IncompleteAssistantAIMessage,
     SystemAIMessage,
 )
-from conatus.models.inputs_outputs.response import AIResponse
+from conatus.models.inputs_outputs.response import (
+    AIResponse,
+    IncompleteAIResponse,
+)
 from conatus.models.printing import AIModelPrintingMixin
 
 ################################################################################
@@ -273,6 +303,16 @@ def write_logs(prompt_as_json: str) -> None:
     json_obj = json.loads(prompt_as_json)
     print(json.dumps(json_obj, indent=2))
 
+################################################################################
+# SENTINELS
+# These are sentinel objects that are used to indicate that an argument is not
+# given. They are used to avoid having to pass `None` to the AI provider.
+################################################################################
+
+class MyNotGiven:
+    pass
+
+MY_NOT_GIVEN = MyNotGiven()
 
 ################################################################################
 # AI PROVIDER CALLS
@@ -289,9 +329,10 @@ def write_logs(prompt_as_json: str) -> None:
 async def ai_provider_chat_completions_create(
     system_prompt: str,
     messages: list[dict[str, Any]],
-    model: str,
-    thinking_effort: Literal["low", "medium", "high"] = "low",
-    max_output_tokens: int = 1000,
+    model: str | MyNotGiven = MY_NOT_GIVEN,
+    thinking_effort: Literal["low", "medium", "high"] | MyNotGiven = MY_NOT_GIVEN,
+    max_output_tokens: int | MyNotGiven = MY_NOT_GIVEN,
+    response_format: dict[str, Any] | MyNotGiven = MY_NOT_GIVEN,
 ) -> dict[str, Any]:
     return {
         "output": [
@@ -308,18 +349,14 @@ async def ai_provider_chat_completions_create(
 # * `MyAIModelFuncSpec` is the specification for the
 #    `ai_provider_chat_completions_create` function.
 # * `MyAIModel` is the AI model that you will use.
+# * `MyAIModelCallArgs` is the data structure with the main call arguments
+#   for the AI model. The types should match your conversion functions
 ################################################################################
 
 
+@dataclass
 class MyClient:
     api_key: str
-
-
-class MyNotGiven:
-    pass
-
-
-MY_NOT_GIVEN = MyNotGiven()
 
 
 @dataclass  # (1)!
@@ -338,6 +375,17 @@ class MyAIModelFuncSpec(TypedDict, total=False):
     model: str | MyNotGiven
     thinking_effort: Literal["low", "medium", "high"] | MyNotGiven
     max_output_tokens: int | MyNotGiven
+    response_format: dict[str, Any] | MyNotGiven
+
+
+@dataclass
+class MyAIModelCallArgs:
+    model_config: ModelConfig
+    system_message: str | None
+    messages: Iterable[dict[str, Any]]
+    tools: Iterable[dict[str, Any]] | None
+    output_schema: dict[str, Any] | None
+    output_schema_was_converted_to_item_object: bool = False
 
 
 class MyAIModel(BaseAIModel):
@@ -353,7 +401,7 @@ class MyAIModel(BaseAIModel):
     # should work for most cases.
     #############################################################################
 
-    async def default_client(
+    def default_client(
         self,
         model_config: ModelConfig,
         api_key: str | None,
@@ -453,14 +501,29 @@ class MyAIModel(BaseAIModel):
         response: dict[str, Any],
         prompt: AIPrompt,
         model_name: str,
+        *,
         return_incomplete: bool = False,
-    ) -> AIResponse:
+        output_schema_was_converted_to_item_object: bool = False,
+    ) -> AIResponse | IncompleteAIResponse:
+        if return_incomplete:
+            return IncompleteAIResponse(
+                prompt=prompt,
+                message_received=IncompleteAssistantAIMessage(
+                    content=response["output"][0]["content"]
+                ),
+            )
         return AIResponse(
             prompt=prompt,
             message_received=AssistantAIMessage(
                 content=response["output"][0]["content"]
             ),
+            output_schema_was_converted_to_item_object=output_schema_was_converted_to_item_object,
         )
+
+    def convert_output_schema_to_ai_model_format(
+        self, prompt: AIPrompt, config: ModelConfig
+    ) -> tuple[dict[str, Any] | None, bool]:
+        return None, False
 
     #############################################################################
     # CALL METHODS
@@ -479,16 +542,16 @@ class MyAIModel(BaseAIModel):
         # Step 1: Convert the prompt and tools to the AI provider's format
         # You only need to implement the conversion functions, and the
         # `prepare_call_args` method will take care of the rest.
-        model_cfg, system_message, messages, tools = self.prepare_call_args(
+        args = self.prepare_call_args(
             prompt, model_config
         )
 
         # Step 2: Configure the printing mixin
-        printing_mixin = printing_mixin_cls(config=model_cfg)
+        printing_mixin = printing_mixin_cls(config=args.model_config)
         printing_mixin.print_before_sending()
 
         # Step 3: Convert the model config to the AI provider's format
-        kwargs = model_cfg.to_kwargs(  # (4)!
+        kwargs = args.model_config.to_kwargs(  # (4)!
             specification=MyAIModelFuncSpec,
             not_given_sentinel=MY_NOT_GIVEN,
             argument_mapping={
@@ -501,17 +564,21 @@ class MyAIModel(BaseAIModel):
         if prompt_log_callback is not None:
             prompt_json = json.dumps(
                 {
-                    "system": system_message,
-                    "messages": messages,
-                    "tools": tools,
+                    "system": args.system_message,
+                    "messages": args.messages,
+                    "tools": args.tools,
                     "kwargs": kwargs,
+                    "output_schema": args.output_schema,
                 }
             )
             prompt_log_callback(prompt_json)  # (5)!
 
         # Step 5: Call the AI provider
         response = await ai_provider_chat_completions_create(
-            system_prompt=system_message, messages=messages, **kwargs
+            system_prompt=args.system_message,
+            messages=args.messages,
+            response_format=args.output_schema,
+            **kwargs,
         )
 
         # Step 6: Log the response
@@ -524,7 +591,10 @@ class MyAIModel(BaseAIModel):
 
         # Step 8: Convert the response to an AIResponse instance
         return self.provider_response_to_ai_response(
-            response, prompt, model_cfg.model_name
+            response,
+            prompt,
+            args.model_config.model_name,
+            output_schema_was_converted_to_item_object=args.output_schema_was_converted_to_item_object,
         )
 
 
