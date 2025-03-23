@@ -225,13 +225,23 @@ class AIPrompt(Generic[OutputSchemaType]):
            `previous_messages`, `previous_messages_id`, or both.
 
         In each case, you can optionally pass a system message with `system`,
-        a list of tool specifications with `tools`, or a list of actions with
-        `actions`.
+        a list of tool specifications with `tools`, a list of actions with
+        `actions`, and an output schema with `output_schema`.
 
-        You can also pass a payload schema with `output_schema`. This will be
-        used to validate the payload of the AI prompt. Note that we can't make
-        guarantees that the AI model will return a payload that matches the
-        schema.
+        ## Using tools and actions
+
+        There are two arguments here:
+
+        * `tools`: This is a list of tool specifications, which is a data
+           structure containing the name of the tool and the JSON schema of its
+           specification.
+        * `actions`: This is a list of actions (but it can be anything from an
+           [`ActionStarterPack`][conatus.actions.starter_packs.ActionStarterPack]
+           to normal functions). We handle the processing of converting these
+           actions for you.
+
+        The two arguments are not mutually exclusive. If you pass both, the
+        actions will be converted to tools, and added to the list.
 
         ??? warning "`actions`, unlike `tools`, need to be JSON serializable"
             We assume that users that pass actions to [`AIPrompt`
@@ -240,6 +250,27 @@ class AIPrompt(Generic[OutputSchemaType]):
             variables to references, you need to manually create the
             [`AIToolSpecification`][conatus._types.AIToolSpecification]
             objects and pass them to the `tools` argument.
+
+        ## Giving an output schema
+
+        You can also pass an output schema with `output_schema`.
+        This communicates to the AI provider that we want the response to follow
+        that format.
+
+        If such an output schema is provided, the [`BaseAIModel`
+        ][conatus.models.base.BaseAIModel] will create an [`AIResponse`
+        ][conatus.models.inputs_outputs.AIResponse] object with the output
+        schema type as a generic.
+
+        Under the hood, we use a [`TypeAdapter`][pydantic.TypeAdapter] to
+        convert the output schema to a Pydantic model. Most JSON-serializable
+        types (including [`TypedDict`][typing.TypedDict]s, [`BaseModel`
+        ][pydantic.BaseModel]s, [`dataclass`][dataclasses.dataclass], etc.)
+        should work flawlessly.
+
+        There are limitations to what [`BaseAIModel`
+        ][conatus.models.base.BaseAIModel] classes and [`AIResponse`
+        ][conatus.models.inputs_outputs.AIResponse] deal with output schemas.
 
         # Examples
 
@@ -252,8 +283,7 @@ class AIPrompt(Generic[OutputSchemaType]):
         prompt = AIPrompt(
             "What did Kurt Gödel say about the US Constitution?"
         )
-        # And now you can do something like this:
-        # response = OpenAIModel().call(prompt)
+        response = OpenAIModel().call(prompt)
         ```
 
         ## Initialize from a list of messages
@@ -274,8 +304,7 @@ class AIPrompt(Generic[OutputSchemaType]):
                 AssistantAIMessage(content="1234"),
             ]
         )
-        # and now you can do something like this:
-        # response = OpenAIModel().call(prompt)
+        response = OpenAIModel().call(prompt)
         ```
 
         ## Initialize with a list of actions
@@ -294,15 +323,40 @@ class AIPrompt(Generic[OutputSchemaType]):
             actions=[add_two_numbers],
         )
 
-        # and now you can do something like this:
-        # response = OpenAIModel().call(prompt)
+        response = OpenAIModel().call(prompt)
+        print(response.tool_calls)  # (1)!
+        # {"name": "add_two_numbers", "arguments": {"a": 2222, "b": 3828}}
+        ```
+
+        1. The printing response will actually look a little different in
+           the real world, but you get the idea.
+
+        ## Initialize with an expected output schema
+
+        ```python
+        from typing import TypedDict
+        from conatus import AIPrompt
+        from conatus.models import OpenAIModel
+
+        class CoffeeShopMenuItem(TypedDict):
+            name: str
+            price: float
+
+        prompt = AIPrompt(
+            user="generate a fake coffee shop menu",
+            output_schema=list[CoffeeShopMenuItem],
+        )
+
+        response = OpenAIModel().call(prompt)
+        print(response.structured_output)  # (1)!
+        # > [{"name": "Latte", "price": 3.50}, ...]
         ```
 
         ## Make a distinction between previous and new messages
 
         ```python
         from conatus import AIPrompt
-        from conatus.models import OpenAIModel
+        from conatus.models import OpenAIModel, AnthropicAIModel
 
         prompt = AIPrompt(
             user="what is the sum of 2222 and 3828?",
@@ -317,8 +371,14 @@ class AIPrompt(Generic[OutputSchemaType]):
             previous_messages_id="rs_1234567890",
         )
 
-        # and now you can do something like this:
-        # response = OpenAIModel().call(prompt)
+        # In this case, because OpenAI's Response API allows to send only new
+        # messages, we can use the previous messages ID to link to the previous
+        # response.
+        response = OpenAIModel().call(prompt)
+
+        # But in the case of Anthropic, we have to send the previous messages
+        # directly.
+        response = AnthropicAIModel().call(prompt)
         ```
 
         Args:
