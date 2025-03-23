@@ -8,15 +8,7 @@ import sys
 from abc import ABC
 from collections import OrderedDict
 from types import NoneType
-from typing import (
-    TYPE_CHECKING,
-    Any,
-    Generic,
-    ParamSpec,
-    TypeVar,
-    cast,
-    overload,
-)
+from typing import TYPE_CHECKING, Any, Generic, ParamSpec, cast, overload
 
 from conatus._types import ParamType, RawAction, SimpleDict, TypeOfType
 from conatus.actions.decorators import convert_to_action
@@ -36,13 +28,6 @@ from conatus.tasks.run import CompleteRunData
 from conatus.utils.errors import EmptyActionListError, WrongArgsToAgentRunError
 from conatus.utils.logger import logger
 
-if sys.version_info >= (3, 12):
-    from typing import TypedDict
-else:  # pragma: no cover
-    from typing_extensions import (  # pyright: ignore[reportUnreachable]
-        TypedDict,
-    )
-
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
@@ -52,6 +37,18 @@ if TYPE_CHECKING:
     from conatus.tasks._types import ExpectedInputForm, ExpectedOutputForm
     from conatus.tasks.run import CompleteRunData, RunData
 
+# TypeVar(..., default=...) is only available in Python 3.13 and later.
+if sys.version_info >= (3, 13):
+    from typing import TypeVar  # pyright: ignore[reportUnreachable]
+else:  # pragma: no cover
+    from typing_extensions import TypeVar
+
+if sys.version_info >= (3, 12):
+    from typing import TypedDict
+else:  # pragma: no cover
+    from typing_extensions import (  # pyright: ignore[reportUnreachable]
+        TypedDict,
+    )
 
 # TODO(lemeb): Use `type` keyword argument when Python 3.11 is deprecated.
 # CTUS-53
@@ -137,8 +134,10 @@ is used when the user creates a task with the constructor.
 TypeCollection = dict[str, TypeOfType] | list[TypeOfType]
 """Type alias representing a dictionary or list of type hints."""
 
+A = TypeVar("A", bound=BaseAgent, default=BaseAgent)
 
-class BaseTask(ABC, Generic[R, Ps]):
+
+class BaseTask(ABC, Generic[R, Ps, A]):
     """Base class for [`Task`][conatus.tasks.default.Task] implementations.
 
     !!! warning "Not meant to be used directly"
@@ -192,9 +191,11 @@ class BaseTask(ABC, Generic[R, Ps]):
     task_runs: list[RunData]
     """The runs of the task."""
 
-    agent_cls: type[BaseAgent]
+    agent_cls: type[A]
+    """The class of the agent to use for the task."""
 
-    agent: BaseAgent
+    agent: A
+    """The agent to use for the task."""
 
     # Internal attributes
 
@@ -246,7 +247,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         actions: Sequence[RawAction] | ActionStarterPack | None = None,
         config: TaskConfig | None = None,
         model_config: ModelConfig | SimpleDict | None = None,
-        agent_cls: type[BaseAgent] | None = None,
+        agent_cls: type[A] | None = None,
         starting_variables: None = None,
         mock_responses: None = None,
         description: None = None,
@@ -274,7 +275,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         | None = None,
         config: TaskConfig | None = None,
         model_config: ModelConfig | SimpleDict | None = None,
-        agent_cls: type[BaseAgent] | None = None,
+        agent_cls: type[A] | None = None,
         mock_responses: list[AIResponse] | None = None,
     ) -> None: ...
 
@@ -297,7 +298,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         | None = None,
         config: TaskConfig | None = None,
         model_config: ModelConfig | SimpleDict | None = None,
-        agent_cls: type[BaseAgent] | None = None,
+        agent_cls: type[A] | None = None,
         mock_responses: list[AIResponse] | None = None,
     ) -> None: ...
 
@@ -316,7 +317,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         | None = None,
         config: TaskConfig | None = None,
         model_config: ModelConfig | SimpleDict | None = None,
-        agent_cls: type[BaseAgent] | None = None,
+        agent_cls: type[A] | None = None,
         mock_responses: list[AIResponse] | None = None,
     ) -> None:
         """Initialize the task.
@@ -645,7 +646,7 @@ class BaseTask(ABC, Generic[R, Ps]):
     ############################################################################
 
     @overload
-    def __call__(self, func: Callable[Ps2, R2], /) -> BaseTask[R2, Ps2]: ...
+    def __call__(self, func: Callable[Ps2, R2], /) -> BaseTask[R2, Ps2, A]: ...
 
     @overload
     def __call__(self, *args: Ps.args, **kwargs: Ps.kwargs) -> R: ...
@@ -655,7 +656,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         func: Callable[Ps2, R2] | None = None,
         *args: Ps.args,
         **kwargs: Ps.kwargs,
-    ) -> BaseTask[R2, Ps2] | R:
+    ) -> BaseTask[R2, Ps2, A] | R:
         """Run the task.
 
         This is a convenience method to run the task.
@@ -685,7 +686,7 @@ class BaseTask(ABC, Generic[R, Ps]):
                     actions=actions,
                     config=config,
                     model_config=model_config,
-                    agent_cls=agent_cls,
+                    agent_cls=cast("type[A]", agent_cls),
                 )
             args = (func, *args)  # pyright: ignore[reportUnreachable]
         return self.run(*args, **kwargs)
@@ -1314,7 +1315,7 @@ class BaseTask(ABC, Generic[R, Ps]):
     @classmethod
     def from_function(
         cls, /
-    ) -> Callable[[Callable[Ps2, R2]], BaseTask[R2, Ps2]]: ...
+    ) -> Callable[[Callable[Ps2, R2]], BaseTask[R2, Ps2, A]]: ...
 
     @overload
     @classmethod
@@ -1323,14 +1324,16 @@ class BaseTask(ABC, Generic[R, Ps]):
         /,
         *,
         actions: Sequence[RawAction] | ActionStarterPack | None = None,
-        agent_cls: type[BaseAgent] | None = None,
+        agent_cls: type[A] | None = None,
         config: TaskConfig | None = None,
         model_config: ModelConfig | SimpleDict | None = None,
-    ) -> Callable[[Callable[Ps2, R2]], BaseTask[R2, Ps2]]: ...
+    ) -> Callable[[Callable[Ps2, R2]], BaseTask[R2, Ps2, A]]: ...
 
     @overload
     @classmethod
-    def from_function(cls, fn: Callable[Ps2, R2], /) -> BaseTask[R2, Ps2]: ...
+    def from_function(
+        cls, fn: Callable[Ps2, R2], /
+    ) -> BaseTask[R2, Ps2, A]: ...
 
     @overload
     @classmethod
@@ -1340,10 +1343,10 @@ class BaseTask(ABC, Generic[R, Ps]):
         /,
         *,
         actions: Sequence[RawAction] | ActionStarterPack | None = None,
-        agent_cls: type[BaseAgent] | None = None,
+        agent_cls: type[A] | None = None,
         config: TaskConfig | None = None,
         model_config: ModelConfig | SimpleDict | None = None,
-    ) -> BaseTask[R2, Ps2]: ...
+    ) -> BaseTask[R2, Ps2, A]: ...
 
     @classmethod
     def from_function(
@@ -1352,10 +1355,13 @@ class BaseTask(ABC, Generic[R, Ps]):
         /,
         *,
         actions: Sequence[RawAction] | ActionStarterPack | None = None,
-        agent_cls: type[BaseAgent] | None = None,
+        agent_cls: type[A] | None = None,
         config: TaskConfig | None = None,
         model_config: ModelConfig | SimpleDict | None = None,
-    ) -> BaseTask[R2, Ps2] | Callable[[Callable[Ps2, R2]], BaseTask[R2, Ps2]]:
+    ) -> (
+        BaseTask[R2, Ps2, A]
+        | Callable[[Callable[Ps2, R2]], BaseTask[R2, Ps2, A]]
+    ):
         """Create a [`Task`][conatus.tasks.default.Task] from a function.
 
         Args:
@@ -1373,9 +1379,9 @@ class BaseTask(ABC, Generic[R, Ps]):
             [`BaseTask`][conatus.tasks.base.BaseTask] will always be returned.
         """
 
-        def wrapper(fn: Callable[Ps2, R2]) -> BaseTask[R2, Ps2]:
+        def wrapper(fn: Callable[Ps2, R2]) -> BaseTask[R2, Ps2, A]:
             return cast(
-                "BaseTask[R2, Ps2]",
+                "BaseTask[R2, Ps2, A]",
                 cls(
                     cast("Callable[Ps, R]", fn),
                     actions=actions,
@@ -1390,7 +1396,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         return wrapper(fn)
 
 
-class StrictlyTypedBaseTask(BaseTask[R, Ps], ABC):
+class StrictlyTypedBaseTask(BaseTask[R, Ps, A], ABC):
     """A task that is strictly typed.
 
     This is a convenience class to make type-checkers happy, but it is
@@ -1411,7 +1417,7 @@ class StrictlyTypedBaseTask(BaseTask[R, Ps], ABC):
         | None = None,
         config: TaskConfig | None = None,
         model_config: ModelConfig | SimpleDict | None = None,
-        agent_cls: type[BaseAgent] | None = None,
+        agent_cls: type[A] | None = None,
         mock_responses: list[AIResponse] | None = None,
     ) -> None:
         """Initialize the task.

@@ -4,12 +4,13 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, overload
 
+from conatus._types import ParamType
 from conatus.tasks.default import Task
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
-    from conatus._types import ParamType, RawAction
+    from conatus._types import RawAction
     from conatus.actions.starter_packs import ActionStarterPack
     from conatus.agents.base import BaseAgent
     from conatus.tasks.base import BaseTask, Ps, R
@@ -59,7 +60,7 @@ def task() -> Callable[[Callable[Ps, R]], BaseTask[R, Ps]]: ...
 @overload
 def task(
     *,
-    using: type[BaseTask[ParamType, ...]] = Task,
+    using: type[BaseTask[ParamType, ...]] = Task[ParamType, ...],  # type: ignore[assignment]
     actions: Sequence[RawAction] | ActionStarterPack | None = None,
     agent_cls: type[BaseAgent] | None = None,
     config: TaskConfig | None = None,
@@ -74,7 +75,7 @@ def task(fn: Callable[Ps, R], /) -> BaseTask[R, Ps]: ...
 def task(
     fn: Callable[Ps, R],
     *,
-    using: type[BaseTask[ParamType, ...]] = Task,
+    using: type[BaseTask[ParamType, ...]] = Task[ParamType, ...],  # type: ignore[assignment]
     actions: Sequence[RawAction] | ActionStarterPack | None = None,
     agent_cls: type[BaseAgent] | None = None,
     config: TaskConfig | None = None,
@@ -84,7 +85,7 @@ def task(
 def task(
     fn: Callable[Ps, R] | None = None,
     *,
-    using: type[BaseTask[ParamType, ...]] = Task,
+    using: type[BaseTask[ParamType, ...]] = Task[ParamType, ...],  # type: ignore[assignment]
     actions: Sequence[RawAction] | ActionStarterPack | None = None,
     agent_cls: type[BaseAgent] | None = None,
     config: TaskConfig | None = None,
