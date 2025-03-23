@@ -1,9 +1,11 @@
 """Testing the conversion of JSONSchema to OpenAI's schema."""
 
+import sys
 from collections.abc import Callable
 from typing import Any
 
 import pytest
+from pydantic import TypeAdapter
 
 from conatus.actions.action import Action
 from conatus.actions.decorators import action
@@ -17,6 +19,13 @@ from tests.fixtures.raw_functions import (
     process_record,
     variadic_generic_function,
 )
+
+if sys.version_info >= (3, 12):
+    from typing import TypedDict
+else:  # pragma: no cover
+    from typing_extensions import (
+        TypedDict,  # pyright: ignore[reportUnreachable]
+    )
 
 non_strict_functions = [
     "calculate_score",
@@ -145,3 +154,27 @@ def test_openai_schema_fails_with_simple_func_and_no_vars() -> None:
             new_model,
             strict_mode=True,
         )
+
+
+def test_json_schema_validation_of_list_data_structure() -> None:
+    class CoffeeShopMenuItem(TypedDict):
+        name: str
+        price: float
+
+    cs_ta = TypeAdapter(list[CoffeeShopMenuItem])
+
+    assert cs_ta.json_schema() == {
+        "$defs": {
+            "CoffeeShopMenuItem": {
+                "properties": {
+                    "name": {"title": "Name", "type": "string"},
+                    "price": {"title": "Price", "type": "number"},
+                },
+                "required": ["name", "price"],
+                "title": "CoffeeShopMenuItem",
+                "type": "object",
+            }
+        },
+        "items": {"$ref": "#/$defs/CoffeeShopMenuItem"},
+        "type": "array",
+    }

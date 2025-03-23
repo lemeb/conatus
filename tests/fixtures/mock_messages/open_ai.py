@@ -1,8 +1,10 @@
 # pyright: reportPrivateUsage=false
 import json
 from collections import OrderedDict
+from dataclasses import dataclass
+from enum import Enum
 from pathlib import Path
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, TypedDict, cast
 
 from openai.types import CompletionUsage as OpenAICompletionUsage
 from openai.types import Reasoning, ResponseFormatText
@@ -42,13 +44,20 @@ from openai.types.responses.response_reasoning_item import (
     Summary,
 )
 from openai.types.responses.response_text_config import ResponseTextConfig
+from openai.types.responses.response_text_config_param import (
+    ResponseTextConfigParam,
+)
 from openai.types.responses.response_usage import (
     InputTokensDetails,
     OutputTokensDetails,
     ResponseUsage,
 )
+from openai.types.shared_params.response_format_json_schema import (
+    ResponseFormatJSONSchema,
+)
+from pydantic import BaseModel, Field
 
-from conatus.actions import action
+from conatus import action
 from conatus.actions.preloaded.html_actions import (
     get_attributes_from_list,
     html_find_all,
@@ -1429,3 +1438,276 @@ mock_message_stream_chunks_cc = [
         ),
     ),
 ]
+
+
+# Mock output schemas
+
+
+class ViolationCategory(str, Enum):
+    SEXUAL = "sexual"
+    VIOLENCE = "violence"
+    SELF_HARM = "self_harm"
+
+
+class ContentCompliance(BaseModel):
+    violates: bool = Field(
+        description="Indicates whether the content violates policies."
+    )
+    violation_categories: list[ViolationCategory] = Field(
+        description="Categories under which the content violates policies."
+    )
+    violation_reason: str = Field(
+        description="Explanation of why the content violates policies."
+    )
+
+
+def convert_output_schema_from_response_to_cc(
+    response: ResponseTextConfigParam,
+) -> ResponseFormatJSONSchema:
+    fmt = response.get("format")
+    if fmt is None or fmt.get("type") != "json_schema":  # pragma: no cover
+        msg = "Format is not a json schema"
+        raise ValueError(msg)
+    assert fmt["type"] == "json_schema"
+    return ResponseFormatJSONSchema(
+        type="json_schema",
+        json_schema={
+            "name": fmt.get("name", ""),
+            "description": fmt.get("description", ""),
+            "schema": fmt["schema"],
+            "strict": fmt.get("strict", True),
+        },
+    )
+
+
+content_compliance_base_model_schema_response: ResponseTextConfigParam = {
+    "format": {
+        "type": "json_schema",
+        "name": "ContentCompliance",
+        "description": "<No description>",
+        "schema": {
+            "properties": {
+                "violates": {
+                    "description": (
+                        "Indicates whether the content violates policies."
+                    ),
+                    "title": "Violates",
+                    "type": "boolean",
+                },
+                "violation_categories": {
+                    "title": "Violation Categories",
+                    "description": (
+                        "Categories under which the content violates policies."
+                    ),
+                    "items": {"$ref": "#/$defs/ViolationCategory"},
+                    "type": "array",
+                },
+                "violation_reason": {
+                    "title": "Violation Reason",
+                    "description": (
+                        "Explanation of why the content violates policies."
+                    ),
+                    "type": "string",
+                },
+            },
+            "required": [
+                "violates",
+                "violation_categories",
+                "violation_reason",
+            ],
+            "type": "object",
+            "$defs": {
+                "ViolationCategory": {
+                    "title": "ViolationCategory",
+                    "enum": ["sexual", "violence", "self_harm"],
+                    "type": "string",
+                }
+            },
+            "additionalProperties": False,
+        },
+        "strict": True,
+    }
+}
+
+content_compliance_base_model_schema_cc: ResponseFormatJSONSchema = (
+    convert_output_schema_from_response_to_cc(
+        content_compliance_base_model_schema_response
+    )
+)
+
+
+class ContentComplianceasTD(TypedDict):
+    """Content compliance. TypedDict version."""
+
+    violates: bool
+    """Indicates whether the content violates policies."""
+    violation_categories: list[ViolationCategory]
+    """Categories under which the content violates policies."""
+    violation_reason: str
+    """Explanation of why the content violates policies."""
+
+
+content_compliance_td_model_schema_response: ResponseTextConfigParam = {
+    "format": {
+        "type": "json_schema",
+        "name": "ContentComplianceasTD",
+        "description": "Content compliance. TypedDict version.",
+        "schema": {
+            "properties": {
+                "violates": {"title": "Violates", "type": "boolean"},
+                "violation_categories": {
+                    "title": "Violation Categories",
+                    "items": {"$ref": "#/$defs/ViolationCategory"},
+                    "type": "array",
+                },
+                "violation_reason": {
+                    "title": "Violation Reason",
+                    "type": "string",
+                },
+            },
+            "required": [
+                "violates",
+                "violation_categories",
+                "violation_reason",
+            ],
+            "type": "object",
+            "$defs": {
+                "ViolationCategory": {
+                    "title": "ViolationCategory",
+                    "enum": ["sexual", "violence", "self_harm"],
+                    "type": "string",
+                }
+            },
+            "additionalProperties": False,
+        },
+        "strict": True,
+    }
+}
+
+content_compliance_td_model_schema_cc: ResponseFormatJSONSchema = (
+    convert_output_schema_from_response_to_cc(
+        content_compliance_td_model_schema_response
+    )
+)
+
+
+@dataclass
+class ContentComplianceasDC:
+    """Content compliance. dataclass version."""
+
+    violates: bool
+    """Indicates whether the content violates policies."""
+    violation_categories: list[ViolationCategory]
+    """Categories under which the content violates policies."""
+    violation_reason: str
+    """Explanation of why the content violates policies."""
+
+
+content_compliance_dataclass_schema_response: ResponseTextConfigParam = {
+    "format": {
+        "type": "json_schema",
+        "name": "ContentComplianceasDC",
+        "description": "<No description>",
+        "schema": {
+            "properties": {
+                "violates": {"title": "Violates", "type": "boolean"},
+                "violation_categories": {
+                    "title": "Violation Categories",
+                    "items": {"$ref": "#/$defs/ViolationCategory"},
+                    "type": "array",
+                },
+                "violation_reason": {
+                    "title": "Violation Reason",
+                    "type": "string",
+                },
+            },
+            "required": [
+                "violates",
+                "violation_categories",
+                "violation_reason",
+            ],
+            "type": "object",
+            "$defs": {
+                "ViolationCategory": {
+                    "title": "ViolationCategory",
+                    "enum": ["sexual", "violence", "self_harm"],
+                    "type": "string",
+                }
+            },
+            "additionalProperties": False,
+        },
+        "strict": True,
+    }
+}
+
+content_compliance_dataclass_list_schema_response: ResponseTextConfigParam = {
+    "format": {
+        "type": "json_schema",
+        "name": "item",
+        "description": "<No description>",
+        "schema": {
+            "properties": {
+                "item": {
+                    "items": {"$ref": "#/$defs/ContentComplianceasDC"},
+                    "type": "array",
+                }
+            },
+            "required": ["item"],
+            "type": "object",
+            "$defs": {
+                "ContentComplianceasDC": {
+                    "title": "ContentComplianceasDC",
+                    "type": "object",
+                    "properties": {
+                        "violates": {"title": "Violates", "type": "boolean"},
+                        "violation_categories": {
+                            "title": "Violation Categories",
+                            "items": {"$ref": "#/$defs/ViolationCategory"},
+                            "type": "array",
+                        },
+                        "violation_reason": {
+                            "title": "Violation Reason",
+                            "type": "string",
+                        },
+                    },
+                    "additionalProperties": False,
+                    "required": [
+                        "violates",
+                        "violation_categories",
+                        "violation_reason",
+                    ],
+                },
+                "ViolationCategory": {
+                    "title": "ViolationCategory",
+                    "enum": ["sexual", "violence", "self_harm"],
+                    "type": "string",
+                },
+            },
+            "additionalProperties": False,
+        },
+        "strict": True,
+    }
+}
+
+content_compliance_dataclass_schema_cc: ResponseFormatJSONSchema = (
+    convert_output_schema_from_response_to_cc(
+        content_compliance_dataclass_schema_response
+    )
+)
+content_compliance_dataclass_list_schema_cc: ResponseFormatJSONSchema = (
+    convert_output_schema_from_response_to_cc(
+        content_compliance_dataclass_list_schema_response
+    )
+)
+
+content_compliance_markdown = """# AI prompt
+
+<No system message>
+
+## User message
+
+hi
+
+## Output schema
+
+{'$defs': {'ViolationCategory': {'enum': ['sexual', 'violence', 'self_harm'], 'title': 'ViolationCategory', 'type': 'string'}}, 'properties': {'violates': {'title': 'Violates', 'type': 'boolean'}, 'violation_categories': {'items': {'$ref': '#/$defs/ViolationCategory'}, 'title': 'Violation Categories', 'type': 'array'}, 'violation_reason': {'title': 'Violation Reason', 'type': 'string'}}, 'required': ['violates', 'violation_categories', 'violation_reason'], 'title': 'ContentComplianceasDC', 'type': 'object'}"""  # noqa: E501

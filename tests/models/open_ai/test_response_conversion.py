@@ -47,6 +47,14 @@ from conatus.models.open_ai.response_conversion import (
 )
 from conatus.runtime.variable import RuntimeVariable
 from tests.fixtures.mock_messages.open_ai import (
+    ContentCompliance,
+    ContentComplianceasDC,
+    ContentComplianceasTD,
+    content_compliance_base_model_schema_response,
+    content_compliance_dataclass_list_schema_response,
+    content_compliance_dataclass_schema_response,
+    content_compliance_markdown,
+    content_compliance_td_model_schema_response,
     converted_ai_message_response,
     converted_openai_prompt_with_image_response,
     converted_openai_prompt_with_refusal_response,
@@ -804,3 +812,108 @@ def test_tools_to_openai_tools_with_computer_use_config(
     )
     openai_tools = OAIRConverters.ai_prompt_tools_to_openai_tools(prompt)
     assert openai_tools == OPENAI_TOOLS_RESPONSE1
+
+
+@pytest.fixture
+def prompt_with_output_schema_basemodel() -> AIPrompt[ContentCompliance]:
+    """A prompt with a basemodel output schema."""
+    return AIPrompt(
+        user="hi",
+        output_schema=ContentCompliance,
+    )
+
+
+def test_conversion_of_output_schema_to_openai_output_schema(
+    prompt_with_output_schema_basemodel: AIPrompt[ContentCompliance],
+) -> None:
+    """Test the conversion of output schema to openai output schema."""
+    attempted_schema, conversion_was_necessary = (
+        OAIRConverters.convert_output_schema_to_openai_output_schema(
+            prompt_with_output_schema_basemodel.output_schema_type_adapter,  # pyright: ignore[reportArgumentType]
+            strict_mode=True,
+        )
+    )
+
+    assert attempted_schema == content_compliance_base_model_schema_response
+    assert conversion_was_necessary is False
+
+
+@pytest.fixture
+def prompt_with_output_schema_td() -> AIPrompt[ContentComplianceasTD]:
+    """A prompt with a TypedDict output schema."""
+    return AIPrompt(
+        user="hi",
+        output_schema=ContentComplianceasTD,
+    )
+
+
+def test_conversion_of_output_schema_to_openai_output_schema_td(
+    prompt_with_output_schema_td: AIPrompt[ContentComplianceasTD],
+) -> None:
+    """Test the conversion of output schema to openai output schema."""
+    attempted_schema, conversion_was_necessary = (
+        OAIRConverters.convert_output_schema_to_openai_output_schema(
+            prompt_with_output_schema_td.output_schema_type_adapter,  # pyright: ignore[reportArgumentType]
+            strict_mode=True,
+        )
+    )
+
+    assert attempted_schema == content_compliance_td_model_schema_response
+    assert conversion_was_necessary is False
+
+
+@pytest.fixture
+def prompt_with_output_schema_dataclass() -> AIPrompt[ContentComplianceasDC]:
+    """A prompt with a dataclass output schema."""
+    return AIPrompt(
+        user="hi",
+        output_schema=ContentComplianceasDC,
+    )
+
+
+def test_conversion_of_output_schema_to_openai_output_schema_dataclass(
+    prompt_with_output_schema_dataclass: AIPrompt[ContentComplianceasDC],
+) -> None:
+    """Test the conversion of output schema to openai output schema."""
+    attempted_schema, conversion_was_necessary = (
+        OAIRConverters.convert_output_schema_to_openai_output_schema(
+            prompt_with_output_schema_dataclass.output_schema_type_adapter,  # pyright: ignore[reportArgumentType]
+            strict_mode=True,
+        )
+    )
+
+    assert attempted_schema == content_compliance_dataclass_schema_response
+
+    assert (
+        prompt_with_output_schema_dataclass.to_markdown()
+        == content_compliance_markdown
+    )
+    assert conversion_was_necessary is False
+
+
+@pytest.fixture
+def prompt_with_output_schema_dataclass_list() -> AIPrompt[
+    list[ContentComplianceasDC]
+]:
+    """A prompt with a dataclass list output schema."""
+    return AIPrompt(
+        user="hi",
+        output_schema=list[ContentComplianceasDC],
+    )
+
+
+def test_conversion_of_output_schema_to_openai_output_schema_dataclass_list(
+    prompt_with_output_schema_dataclass_list: AIPrompt[
+        list[ContentComplianceasDC]
+    ],
+) -> None:
+    """Test the conversion of output schema to openai output schema."""
+    attempted_schema, conversion_was_necessary = (
+        OAIRConverters.convert_output_schema_to_openai_output_schema(
+            prompt_with_output_schema_dataclass_list.output_schema_type_adapter,  # pyright: ignore[reportArgumentType]
+            strict_mode=True,
+        )
+    )
+
+    assert attempted_schema == content_compliance_dataclass_list_schema_response
+    assert conversion_was_necessary is True
