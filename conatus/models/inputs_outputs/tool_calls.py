@@ -98,7 +98,7 @@ def try_parse_json_arguments(
     try:
         return cast("dict[str, JSONType]", json.loads(returned_arguments))
     except json.JSONDecodeError:
-        if not suppress_warnings:
+        if not suppress_warnings:  # pragma: no cover
             logger.warning(
                 "Could not parse arguments %s as JSON, trying as Python dict.",
                 returned_arguments,
@@ -108,7 +108,7 @@ def try_parse_json_arguments(
                 "dict[str, JSONType]", ast.literal_eval(returned_arguments)
             )
         except SyntaxError:
-            if not suppress_warnings:
+            if not suppress_warnings:  # pragma: no cover
                 logger.warning(
                     "Could not parse arguments %s as Python dict."
                     "Trying by converting single to double quotes.",

@@ -6,7 +6,7 @@ try:
         AnthropicModelConfig,
         AnthropicModelSpec,
     )
-except ImportError:
+except ImportError:  # pragma: no cover
     pass
 else:
     __all__ = [

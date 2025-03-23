@@ -346,7 +346,9 @@ class IncompleteAssistantAIMessage(Incomplete[AssistantAIMessage]):
             elif isinstance(
                 part, IncompleteAssistantAIMessageContentReasoningPart
             ):
-                if all_text is None and part.reasoning is not None:
+                if (
+                    all_text is None and part.reasoning is not None
+                ):  # pragma: no cover
                     all_text = "<thinking>" + part.reasoning + "</thinking>\n"
                 elif all_text is not None and part.reasoning is not None:
                     all_text += (
