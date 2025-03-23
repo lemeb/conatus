@@ -9,6 +9,7 @@ from openai.types.chat import (
 
 from conatus._types import FunctionDefinition
 from conatus.actions.action import Action
+from conatus.actions.json_schema import generate_openai_json_schema
 from conatus.actions.utils.schema_extraction import (
     generate_pydantic_json_schema_model,
 )
@@ -75,15 +76,17 @@ class AIInterface:
         """
         openai_schemas: dict[str, tuple[bool, FunctionDefinition]] = {}
         for a in available_actions:
-            a._pydantic_models.json_schema = (  # pyright: ignore[reportPrivateUsage] # noqa: SLF001
-                generate_pydantic_json_schema_model(
-                    a.function_info,
-                    compatible_variables=formatted_compatibility_matrix[a.name],
-                )
+            json_schema = generate_pydantic_json_schema_model(
+                function_info=a.function_info,
+                compatible_variables=formatted_compatibility_matrix[a.name],
+                use_test_variables_if_none=False,
             )
             openai_schemas[a.name] = (
                 a.strict_mode,
-                a.get_openai_schema(strict_mode=a.strict_mode),
+                generate_openai_json_schema(
+                    json_schema_pydantic_model=json_schema,
+                    strict_mode=a.strict_mode,
+                ),
             )
         return openai_schemas
 

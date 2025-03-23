@@ -1708,11 +1708,10 @@ class Runtime:
             )
             if computer_use_mode and a.hide_if_computer_use_mode:
                 continue
-            a.pydantic_models.json_schema = generate_pydantic_json_schema_model(
+            json_schemas[a.name] = generate_pydantic_json_schema_model(
                 a.function_info,
                 compatible_variables=compat_matrix.get(a.name, {}),
                 all_variables=all_variables,
                 args_without_variable_references=args_without_variable_references,
             )
-            json_schemas[a.name] = a.pydantic_models.json_schema
         return json_schemas
