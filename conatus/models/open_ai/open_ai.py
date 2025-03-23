@@ -407,7 +407,7 @@ class OpenAIModel(BaseAIModel):
     @override
     def call(  # type: ignore[override]
         self,
-        prompt: AIPrompt,
+        prompt: AIPrompt[OutputSchemaType],
         model_config: OpenAIModelConfig
         | ModelConfig
         | ModelConfigTD
@@ -417,7 +417,7 @@ class OpenAIModel(BaseAIModel):
         prompt_log_callback: Callable[[str], None] | None = None,
         response_log_callback: Callable[[str], None] | None = None,
         **kwargs: ParamType,
-    ) -> AIResponse:
+    ) -> AIResponse[OutputSchemaType]:
         """Call the OpenAI model using the standardized prompt and response.
 
         ```python
@@ -462,7 +462,7 @@ class OpenAIModel(BaseAIModel):
     @override
     async def acall(
         self,
-        prompt: AIPrompt,
+        prompt: AIPrompt[OutputSchemaType],
         model_config: OpenAIModelConfig
         | ModelConfig
         | ModelConfigTD
@@ -472,7 +472,7 @@ class OpenAIModel(BaseAIModel):
         response_log_callback: Callable[[str], None] | None = None,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
         **kwargs: ParamType,
-    ) -> AIResponse:
+    ) -> AIResponse[OutputSchemaType]:
         """Call the OpenAI model using the standardized prompt and response.
 
         For its async counterpart, see [`acall`
@@ -517,7 +517,7 @@ class OpenAIModel(BaseAIModel):
     @override
     def call_stream(
         self,
-        prompt: AIPrompt,
+        prompt: AIPrompt[OutputSchemaType],
         model_config: OpenAIModelConfig
         | ModelConfig
         | ModelConfigTD
@@ -527,7 +527,7 @@ class OpenAIModel(BaseAIModel):
         prompt_log_callback: Callable[[str], None] | None = None,
         response_log_callback_stream: Callable[[str], None] | None = None,
         **kwargs: ParamType,
-    ) -> AIResponse:
+    ) -> AIResponse[OutputSchemaType]:
         """Call the OpenAI model using the standardized prompt and response.
 
         For its async counterpart, see [`acall_stream`
@@ -566,7 +566,7 @@ class OpenAIModel(BaseAIModel):
     @override
     async def acall_stream(
         self,
-        prompt: AIPrompt,
+        prompt: AIPrompt[OutputSchemaType],
         model_config: OpenAIModelConfig
         | ModelConfig
         | ModelConfigTD
@@ -576,7 +576,7 @@ class OpenAIModel(BaseAIModel):
         prompt_log_callback: Callable[[str], None] | None = None,
         response_log_callback_stream: Callable[[str], None] | None = None,
         **kwargs: ParamType,
-    ) -> AIResponse:
+    ) -> AIResponse[OutputSchemaType]:
         """Call the OpenAI model using the standardized prompt and response.
 
         For its sync counterpart, see [`call_stream`
@@ -624,7 +624,7 @@ class OpenAIModel(BaseAIModel):
 
     async def _acall_cc(
         self,
-        prompt: AIPrompt,
+        prompt: AIPrompt[OutputSchemaType],
         model_config: OpenAIModelConfig
         | ModelConfig
         | ModelConfigTD
@@ -633,7 +633,7 @@ class OpenAIModel(BaseAIModel):
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
         prompt_log_callback: Callable[[str], None] | None = None,
         response_log_callback: Callable[[str], None] | None = None,
-    ) -> AIResponse:
+    ) -> AIResponse[OutputSchemaType]:
         """Call the OpenAI model using the Chat Completions API.
 
         Args:
