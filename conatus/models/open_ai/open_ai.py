@@ -25,8 +25,8 @@ from conatus.models.inputs_outputs.response import (
     IncompleteAIResponse,
 )
 from conatus.models.mocks.open_ai import (
-    MockChatCompletion,
-    MockResponse,
+    mock_cc,
+    mock_response,
     mock_stream_cc,
     mock_stream_response,
 )
@@ -56,6 +56,8 @@ if TYPE_CHECKING:
         ChatCompletionMessageParam,
         ChatCompletionToolParam,
     )
+    from openai.types.chat.chat_completion import ChatCompletion
+    from openai.types.chat.chat_completion_chunk import ChatCompletionChunk
     from openai.types.chat.chat_completion_developer_message_param import (
         ChatCompletionDeveloperMessageParam,
     )
@@ -66,7 +68,9 @@ if TYPE_CHECKING:
     from openai.types.responses.easy_input_message_param import (
         EasyInputMessageParam,
     )
+    from openai.types.responses.response import Response
     from openai.types.responses.response_input_param import ResponseInputParam
+    from openai.types.responses.response_stream_event import ResponseStreamEvent
     from openai.types.responses.response_text_config_param import (
         ResponseTextConfigParam,
     )
@@ -76,11 +80,10 @@ if TYPE_CHECKING:
     )
     from pydantic import TypeAdapter
 
-    from conatus._types import ParamType
+    from conatus._types import AsyncFn, IteratorAsyncFn, ParamType
     from conatus.models.inputs_outputs.messages import SystemAIMessage
     from conatus.models.inputs_outputs.prompt import AIPrompt, OutputSchemaType
     from conatus.models.names import ProviderName
-
 
 DEFAULT_OPENAI_MODEL_NAME = "gpt-4o"
 """The default model name.
@@ -256,6 +259,30 @@ class OpenAIModelConfig(ModelConfig):
     truncation: Literal["auto", "disabled"] = "auto"
     """The truncation to use."""
 
+    mock_stream_cc_fn: IteratorAsyncFn[ChatCompletionChunk] | None = None
+    """The function to use to mock the stream.
+
+    Note that if it passed, we will NOT call the OpenAI API.
+    """
+
+    mock_stream_response_fn: IteratorAsyncFn[ResponseStreamEvent] | None = None
+    """The function to use to mock the response.
+
+    Note that if it passed, we will NOT call the OpenAI API.
+    """
+
+    mock_cc_fn: AsyncFn[ChatCompletion] | None = None
+    """The function to use to mock the response.
+
+    Note that if it passed, we will NOT call the OpenAI API.
+    """
+
+    mock_response_fn: AsyncFn[Response] | None = None
+    """The function to use to mock the response.
+
+    Note that if it passed, we will NOT call the OpenAI API.
+    """
+
     @overload
     def get_kwargs(self, api_used: Literal["cc"]) -> OpenAIModelCCSpec: ...
 
@@ -373,6 +400,8 @@ class OpenAIModel(BaseAIModel):
         logger.info(
             "Initializing OpenAI model: %s", self.model_config.model_name
         )
+        if self.model_config.use_mock:
+            self._load_mock_functions()
 
     @override
     def default_client(
@@ -399,6 +428,13 @@ class OpenAIModel(BaseAIModel):
     def default_config(self) -> OpenAIModelConfig:
         """Return the default configuration for the model."""
         return OpenAIModelConfig()
+
+    def _load_mock_functions(self) -> None:
+        """Load the mock functions."""
+        self.model_config.mock_stream_cc_fn = mock_stream_cc
+        self.model_config.mock_stream_response_fn = mock_stream_response
+        self.model_config.mock_cc_fn = mock_cc
+        self.model_config.mock_response_fn = mock_response
 
     ############################################################################
     # CALL INTERFACES
@@ -663,8 +699,10 @@ class OpenAIModel(BaseAIModel):
                 response_format=args.output_schema or OAI_NOT_GIVEN,
                 **config_kwargs,
             )
-            if not model_config.use_mock
-            else MockChatCompletion(self._default_mock_msg)
+            if not args.model_config.mock_cc_fn
+            else await args.model_config.mock_cc_fn(
+                content=self._default_mock_msg
+            )
         )
         if response_log_callback is not None:
             response_log_callback(raw_response.model_dump_json())
@@ -711,9 +749,8 @@ class OpenAIModel(BaseAIModel):
         args, printing_mixin, config_kwargs = self._prepare_cc(
             prompt, model_config, printing_mixin_cls, prompt_log_callback
         )
-        if model_config.use_mock:  # pragma: no branch
-            response_stream = await mock_stream_cc(delay=0.001)
-        # We don't cover this since this is an network API call
+        if args.model_config.mock_stream_cc_fn:
+            response_stream = await args.model_config.mock_stream_cc_fn()
         else:  # pragma: no cover
             response_stream = await self.client.chat.completions.create(  # type: ignore[call-overload]
                 messages=args.messages,
@@ -826,8 +863,10 @@ class OpenAIModel(BaseAIModel):
                 tools=args.tools or OAI_NOT_GIVEN,
                 **config_kwargs,
             )
-            if not model_config.use_mock
-            else MockResponse(self._default_mock_msg)
+            if not args.model_config.mock_response_fn
+            else await args.model_config.mock_response_fn(
+                content=self._default_mock_msg
+            )
         )
         if response_log_callback is not None:
             response_log_callback(raw_response.model_dump_json())
@@ -875,8 +914,8 @@ class OpenAIModel(BaseAIModel):
         args, printing_mixin, config_kwargs = self._prepare_response(
             prompt, model_config, printing_mixin_cls, prompt_log_callback
         )
-        if model_config.use_mock:  # pragma: no branch
-            response_stream = await mock_stream_response(0.001)
+        if args.model_config.mock_stream_response_fn:
+            response_stream = await args.model_config.mock_stream_response_fn()
         else:  # pragma: no cover
             response_stream = await self.client.responses.create(
                 model=args.model_config.model_name,

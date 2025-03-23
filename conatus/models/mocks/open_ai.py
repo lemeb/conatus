@@ -935,30 +935,86 @@ async def create_mock_stream_response(
 
 
 async def mock_stream_cc(
-    delay: float = 0.1,
+    delay: float = 0,
+    chunks: list[ChatCompletionChunk] | None = None,
 ) -> AsyncIterator[ChatCompletionChunk]:
     """Fake stream of OpenAI Chat Completion chunks.
 
     Args:
-        delay: Delay between chunks in seconds (default: 0.1)
+        delay: Delay between chunks in seconds (default: 0)
+        chunks: List of chunks to stream. If not provided, the default mock
+            chat completion chunks are used.
 
     Returns:
         AsyncIterator yielding the chunks with specified delay
     """
-    return create_mock_stream_cc(create_mock_chat_completion_chunk_cc(), delay)
+    return create_mock_stream_cc(
+        chunks or create_mock_chat_completion_chunk_cc(), delay
+    )
 
 
 async def mock_stream_response(
-    delay: float = 0.1,
+    delay: float = 0,
+    chunks: list[ResponseStreamEvent] | None = None,
 ) -> AsyncIterator[ResponseStreamEvent]:
     """Fake stream of OpenAI response events.
 
     Args:
-        delay: Delay between chunks in seconds (default: 0.1)
+        delay: Delay between chunks in seconds (default: 0)
+        chunks: List of response events to stream. If not provided, the default
+            mock response stream events are used.
 
     Returns:
         AsyncIterator yielding the chunks with specified delay
     """
     return create_mock_stream_response(
-        create_mock_response_stream_events(), delay
+        chunks or create_mock_response_stream_events(), delay
     )
+
+
+async def mock_cc(
+    content: str | None = None, message: ChatCompletion | None = None
+) -> ChatCompletion:
+    """Mock OpenAI chat completion.
+
+    By default, you get a mock chat completion with a simple message. If you
+    want to get a message with a specific content, you can pass a `content`
+    argument. You can also pass a `message` argument to get a message with a
+    specific structure.
+
+    Args:
+        content: The content of the mock chat completion.
+        message: The message to return.
+
+    Returns:
+        The mock chat completion.
+    """
+    if message is not None:
+        return message
+    if content is None:
+        content = "Hello, world!"
+    return MockChatCompletion(content)
+
+
+async def mock_response(
+    content: str | None = None, message: Response | None = None
+) -> Response:
+    """Mock OpenAI response.
+
+    By default, you get a mock response with a simple message. If you want to
+    get a message with a specific content, you can pass a `content` argument.
+    You can also pass a `message` argument to get a message with a specific
+    structure.
+
+    Args:
+        content: The content of the mock response.
+        message: The message to return.
+
+    Returns:
+        The mock response.
+    """
+    if message is not None:
+        return message
+    if content is None:
+        content = "Hello, world!"
+    return MockResponse(content)

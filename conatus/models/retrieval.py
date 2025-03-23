@@ -50,9 +50,9 @@ def get_model_from_provider(
             model_config=model_config,
         )
     if provider_name == "anthropic":
-        from conatus.models.anthropic import AnthropicModel
+        from conatus.models.anthropic import AnthropicAIModel
 
-        return AnthropicModel(
+        return AnthropicAIModel(
             model_name=model_name.split(":")[1] if model_name else None,
             model_config=model_config,
         )
