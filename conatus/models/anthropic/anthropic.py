@@ -16,6 +16,7 @@ from anthropic._types import NOT_GIVEN as ANTHROPIC_NOT_GIVEN
 from anthropic._types import NotGiven
 from anthropic.types.anthropic_beta_param import AnthropicBetaParam
 from anthropic.types.beta.beta_message_param import BetaMessageParam
+from anthropic.types.beta.beta_tool_choice_param import BetaToolChoiceParam
 from anthropic.types.beta.beta_tool_param import BetaToolParam
 from anthropic.types.beta.beta_tool_union_param import BetaToolUnionParam
 
@@ -64,6 +65,9 @@ class AnthropicModelSpec(TypedDict, total=False):
 
     system: str | NotGiven
     """The system message to use."""
+
+    tool_choice: BetaToolChoiceParam | NotGiven
+    """The tool choice to use."""
 
 
 @dataclass
@@ -428,6 +432,15 @@ class AnthropicModel(BaseAIModel):
             config_kwargs["system"] = args.system_message
         if prompt.computer_use_config:
             config_kwargs["betas"] = ["computer-use-2025-01-24"]
+        # NOTE: In this case, we mandate that the tool choice is the output
+        # schema, and that the tool choice type is "tool".
+        if args.output_schema is not None:
+            args.tools = [args.output_schema]
+            config_kwargs["tool_choice"] = {
+                "type": "tool",
+                "name": args.output_schema["name"],
+            }
+
         printing_mixin = printing_mixin_cls(config=args.model_config)
         printing_mixin.print_before_sending()
 
