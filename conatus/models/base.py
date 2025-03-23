@@ -6,6 +6,7 @@ from __future__ import annotations
 import os
 import sys
 from abc import ABC, abstractmethod
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, TypeAlias
 
 from conatus._types import CTUS_NOT_GIVEN, ParamType
@@ -54,10 +55,38 @@ This can be anything, and is a convenience type alias to make the code more
 readable.
 """
 
+OutputJSONSchemaType: TypeAlias = object
+"""Alias for the type of the output JSON schema expected by the model.
 
-# NOTE: For readability purposes, the documentation of `BaseAIModel` has been
-# moved to the `docs/api/models/base.md` file. Please refer to that file,
-# or the documentation website instead.
+This can be anything, and is a convenience type alias to make the code more
+readable.
+"""
+
+
+@dataclass
+class AIModelCallArgs:
+    """The arguments for the call to the AI model.
+
+    This class exists to be subclassed by the subclasses of [`BaseAIModel`
+    ][conatus.models.base.BaseAIModel].
+    """
+
+    model_config: ModelConfig
+    """The configuration for the AI model."""
+
+    system_message: MessageType | None
+    """The system message for the AI model."""
+
+    messages: Iterable[MessageType]
+    """The messages for the AI model."""
+
+    tools: Iterable[ToolType] | None
+    """The tools for the AI model."""
+
+    output_schema: OutputJSONSchemaType | None
+    """The output schema for the AI model."""
+
+
 class BaseAIModel(ABC):
     """Base abstract class for all AI models."""
 
@@ -451,12 +480,7 @@ class BaseAIModel(ABC):
         *,
         computer_use_mode: bool = False,
         previous_messages_id: str | None = None,
-    ) -> tuple[
-        ModelConfig,
-        MessageType | None,
-        Iterable[MessageType],
-        Iterable[ToolType] | None,
-    ]:
+    ) -> AIModelCallArgs:
         """Prepare the arguments for the call to the AI model.
 
         This method can be used as is, as long as you override the methods
@@ -481,10 +505,9 @@ class BaseAIModel(ABC):
                 the previous messages.
 
         Returns:
-            (ModelConfig): The model configuration.
-            (MessageType | None): The system message.
-            (Iterable[MessageType]): The messages.
-            (Iterable[ToolType] | None): The tools.
+            The call arguments. See [`AIModelCallArgs`
+            ][conatus.models.base.AIModelCallArgs] for more details about the
+            structure of the returned object.
         """
         model_config = self.model_config.apply_config(
             new_config=user_provided_config,
@@ -511,7 +534,16 @@ class BaseAIModel(ABC):
             only_new_messages=model_config.only_pass_new_messages,
         )
         tools = self.convert_tools_to_ai_model_format(prompt, model_config)
-        return model_config, system_message, messages, tools
+        output_schema = self.convert_output_schema_to_ai_model_format(
+            prompt, model_config
+        )
+        return AIModelCallArgs(
+            model_config=model_config,
+            system_message=system_message,
+            messages=messages,
+            tools=tools,
+            output_schema=output_schema,
+        )
 
     def convert_messages_to_ai_model_format(
         self,
@@ -576,6 +608,22 @@ class BaseAIModel(ABC):
 
         Returns:
             The converted system message.
+        """
+        raise NotImplementedError
+
+    def convert_output_schema_to_ai_model_format(
+        self, prompt: AIPrompt, config: ModelConfig
+    ) -> OutputJSONSchemaType | None:  # pragma: no cover
+        """Convert the output schema to the AI model format.
+
+        This method is meant to be overridden by subclasses.
+
+        Args:
+            prompt: The prompt to convert.
+            config: The configuration for the AI model.
+
+        Returns:
+            The converted output schema.
         """
         raise NotImplementedError
 
