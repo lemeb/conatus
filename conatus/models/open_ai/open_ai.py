@@ -654,6 +654,7 @@ class OpenAIModel(BaseAIModel):
                 messages=args.messages,
                 model=args.model_config.model_name,
                 tools=args.tools or OAI_NOT_GIVEN,
+                response_format=args.output_schema or OAI_NOT_GIVEN,
                 **config_kwargs,
             )
             if not model_config.use_mock
@@ -712,6 +713,7 @@ class OpenAIModel(BaseAIModel):
                 or OAI_NOT_GIVEN,
                 stream=True,
                 stream_options={"include_usage": True},
+                response_format=args.output_schema or OAI_NOT_GIVEN,
                 **config_kwargs,
             )
         ai_response = IncompleteAIResponse(prompt=prompt)
@@ -809,6 +811,7 @@ class OpenAIModel(BaseAIModel):
             await self.client.responses.create(
                 input=args.messages,
                 model=args.model_config.model_name,
+                text=args.output_schema or OAI_NOT_GIVEN,
                 tools=args.tools or OAI_NOT_GIVEN,
                 **config_kwargs,
             )
@@ -868,6 +871,7 @@ class OpenAIModel(BaseAIModel):
                 input=args.messages,
                 tools=args.tools or OAI_NOT_GIVEN,
                 stream=True,
+                text=args.output_schema or OAI_NOT_GIVEN,
                 **config_kwargs,
             )
 
