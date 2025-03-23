@@ -531,7 +531,7 @@ class OpenAIJSONStrictSchemaParameters(IgnoreExtraBaseModel):
     additional_properties: Literal[False] = Field(alias="additionalProperties")
 
 
-class OpenAIJSONStrictSchema(NoExtraBaseModel):
+class OpenAIJSONStrictFnSchema(NoExtraBaseModel):
     """OpenAI JSON schema for functions (strict mode).
 
     Attributes:
@@ -758,7 +758,7 @@ CAST_STRICT_ERR_MSG = """😰 Incorrect schema for strict mode.
 Schema: """
 
 
-def cast_strict_mode(oai_jsc: OpenAIJSONSchema) -> OpenAIJSONStrictSchema:  # noqa: C901, PLR0912
+def cast_strict_mode(oai_jsc: OpenAIJSONSchema) -> OpenAIJSONStrictFnSchema:  # noqa: C901, PLR0912
     """Cast the OpenAI JSON schema to strict mode.
 
     Args:
@@ -783,7 +783,7 @@ def cast_strict_mode(oai_jsc: OpenAIJSONSchema) -> OpenAIJSONStrictSchema:  # no
         errors.extend(err_delta)
 
     new_defs: dict[str, PropertyOpenAIStrictJSON] = {}
-    oai_strict_jsc = OpenAIJSONStrictSchema(
+    oai_strict_jsc = OpenAIJSONStrictFnSchema(
         name=oai_jsc.name,
         description=oai_jsc.description,
         strict=True,
