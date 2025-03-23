@@ -86,6 +86,14 @@ class AIModelCallArgs:
     output_schema: OutputJSONSchemaType | None
     """The output schema for the AI model."""
 
+    output_schema_was_converted_to_item_object: bool = False
+    """Whether the output schema was converted to an object type.
+
+    This needs to be set to indicate to [`AIResponse`
+    ][conatus.models.inputs_outputs.response.AIResponse] whether it needs
+    to convert the output schema back to the original type.
+    """
+
 
 class BaseAIModel(ABC):
     """Base abstract class for all AI models."""
@@ -546,6 +554,7 @@ class BaseAIModel(ABC):
             messages=messages,
             tools=tools,
             output_schema=output_schema,
+            output_schema_was_converted_to_item_object=conversion_was_necessary,
         )
 
     def convert_messages_to_ai_model_format(

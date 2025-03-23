@@ -100,6 +100,9 @@ class AnthropicModelCallArgs(AIModelCallArgs):
     output_schema: BetaToolParam | None
     """The output schema for the AI model."""
 
+    output_schema_was_converted_to_item_object: bool = False
+    """Whether the output schema was converted to an item object."""
+
 
 @dataclass
 class AnthropicModel(BaseAIModel):

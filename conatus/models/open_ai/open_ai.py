@@ -132,6 +132,9 @@ class OpenAIModelResponseCallArgs(AIModelCallArgs):
     output_schema: ResponseTextConfigParam | None
     """The output schema for the AI model."""
 
+    output_schema_was_converted_to_item_object: bool = False
+    """Whether the output schema was converted to an item object."""
+
 
 @dataclass
 class OpenAIModelCCCallArgs(AIModelCallArgs):
@@ -155,6 +158,9 @@ class OpenAIModelCCCallArgs(AIModelCallArgs):
 
     output_schema: ResponseFormat | None
     """The output schema for the AI model."""
+
+    output_schema_was_converted_to_item_object: bool = False
+    """Whether the output schema was converted to an item object."""
 
 
 class OpenAIModelCCSpec(TypedDict, total=False):
