@@ -880,7 +880,7 @@ class AnthropicConverters:
         output_schema: TypeAdapter[ParamType] | None,
         *,
         strict_mode: bool = True,
-    ) -> BetaToolParam | None:
+    ) -> tuple[BetaToolParam, bool] | tuple[None, Literal[False]]:
         """Convert an output schema to an Anthropic output schema.
 
         Args:
@@ -888,16 +888,20 @@ class AnthropicConverters:
             strict_mode: Whether to use strict mode.
 
         Returns:
-            The Anthropic output schema.
+            If the output schema is not provided, returns None and False.
+                Otherwise, returns the Anthropic output schema and a boolean
+                indicating whether the schema has been converted from a
+                non-object type to an item object.
         """
         if output_schema is None:
-            return None
-        definition = generate_openai_json_schema(
+            return None, False
+        definition, conversion_was_necessary = generate_openai_json_schema(
             json_schema_pydantic_model=output_schema,
             strict_mode=strict_mode,
+            convert_non_objects_to_objects=True,
         )
         return BetaToolParam(
             name=definition["name"],
             description=definition["description"],
             input_schema=definition["parameters"],
-        )
+        ), conversion_was_necessary

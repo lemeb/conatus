@@ -1129,9 +1129,12 @@ class OpenAIModel(BaseAIModel):
     @override
     def convert_output_schema_to_ai_model_format(
         self, prompt: AIPrompt, config: ModelConfig
-    ) -> ResponseTextConfigParam | ResponseFormatJSONSchema | None:
+    ) -> (
+        tuple[ResponseTextConfigParam | ResponseFormatJSONSchema, bool]
+        | tuple[None, Literal[False]]
+    ):
         if prompt.output_schema_type_adapter is None:
-            return None
+            return None, False
         schema_as_type_adapter = cast(
             "TypeAdapter[ParamType]", prompt.output_schema_type_adapter
         )

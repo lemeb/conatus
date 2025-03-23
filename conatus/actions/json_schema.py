@@ -53,7 +53,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Annotated, Literal, cast, overload
 
-from pydantic import BaseModel, Discriminator, Field, Tag
+from pydantic import BaseModel, Discriminator, Field, Tag, TypeAdapter
 
 from conatus.actions.exceptions import OpenAIStrictCastError
 from conatus.actions.utils.function_info_types import NO_DESC
@@ -66,7 +66,11 @@ from conatus.utils.common_types import (
 if TYPE_CHECKING:
     from pydantic._internal._model_construction import ModelMetaclass
 
-    from conatus._types import FunctionDefinition, StructuredOutputDefinition
+    from conatus._types import (
+        FunctionDefinition,
+        ParamType,
+        StructuredOutputDefinition,
+    )
 
 
 class AnyPydanticJSON(NoExtraBaseModel):
@@ -864,25 +868,77 @@ def cast_strict_mode(oai_jsc: OpenAIJSONSchema) -> OpenAIJSONStrictFnSchema:  # 
     return oai_strict_jsc
 
 
+@overload
 def generate_openai_json_schema(
-    json_schema_pydantic_model: ModelMetaclass,
+    json_schema_pydantic_model: ModelMetaclass | TypeAdapter[ParamType],
     *,
     strict_mode: bool = False,
-) -> FunctionDefinition:
+    convert_non_objects_to_objects: Literal[False] = False,
+) -> FunctionDefinition: ...
+
+
+@overload
+def generate_openai_json_schema(
+    json_schema_pydantic_model: ModelMetaclass | TypeAdapter[ParamType],
+    *,
+    strict_mode: bool = False,
+    convert_non_objects_to_objects: Literal[True],
+) -> tuple[FunctionDefinition, bool]: ...
+
+
+def generate_openai_json_schema(
+    json_schema_pydantic_model: ModelMetaclass | TypeAdapter[ParamType],
+    *,
+    strict_mode: bool = False,
+    convert_non_objects_to_objects: bool = False,
+) -> FunctionDefinition | tuple[FunctionDefinition, bool]:
     """Transform the Pydantic JSON Schema into an OpenAI-compatible one.
 
     Args:
-        json_schema_pydantic_model: The Pydantic model representing the JSON
-            schema of the action.
+        json_schema_pydantic_model: The Pydantic model (or TypeAdapter)
+            representing the JSON schema of the action.
         strict_mode: Whether to generate the schema in strict mode.
+        convert_non_objects_to_objects: Flag to allow the conversion of non-
+            object JSON schemas to object JSON schemas. This is only relevant
+            for [`TypeAdapter`][pydantic.TypeAdapter]s, which can sometimes
+            generate JSON schemas for lists, strings, etc. If set to [`True`
+            ][True], the function will convert these non-object JSON schemas
+            before validating them. It will also return a boolean indicating
+            whether the conversion was necessary.
 
     Returns:
-        The OpenAI-compatible JSON schema.
+        If `convert_non_objects_to_objects` is [`True`][True], a tuple
+            containing the OpenAI-compatible JSON schema and a boolean
+            indicating whether the conversion was necessary. In this instance,
+            the boolean is [`True`][True] if the conversion was necessary and
+            [`False`][False] otherwise. Otherwise, the OpenAI-compatible
+            JSON schema.
     """
+    if isinstance(json_schema_pydantic_model, TypeAdapter):
+        json_schema = json_schema_pydantic_model.json_schema()
+    else:
+        json_schema = cast(
+            "BaseModel",
+            json_schema_pydantic_model,  # pyright: ignore[reportInvalidCast]
+        ).model_json_schema()
+
+    conversion_was_necessary = False
+    # If we get a JSON schema (say, from a TypeAdapter) that is not already
+    # an object, we need to wrap it in an object.
+    if json_schema.get("type") != "object" and convert_non_objects_to_objects:
+        old_json_schema = json_schema.copy()
+        json_schema = {
+            "type": "object",
+            "title": "itemJSONSchema",
+            "properties": {"item": old_json_schema},
+        }
+        if "$defs" in old_json_schema:
+            defs = old_json_schema.pop("$defs")
+            json_schema["$defs"] = defs
+        conversion_was_necessary = True
+
     # Validation of the Pydantic model before the transformation to a dict
-    pyd_jsc = PydanticJSONSchema(
-        **cast("BaseModel", json_schema_pydantic_model).model_json_schema()  # pyright: ignore[reportInvalidCast]
-    )
+    pyd_jsc = PydanticJSONSchema(**json_schema)  # pyright: ignore[reportArgumentType]
     desc = pyd_jsc.description or NO_DESC
     name = pyd_jsc.title.split("JSONSchema")[0]
 
@@ -894,7 +950,7 @@ def generate_openai_json_schema(
         ),
     )
 
-    return cast(  # pyright: ignore[reportInvalidCast]
+    fn_def = cast(  # pyright: ignore[reportInvalidCast]
         "FunctionDefinition",
         (
             cast_strict_mode(oai_jsc).model_dump(
@@ -904,13 +960,16 @@ def generate_openai_json_schema(
             else oai_jsc.model_dump(by_alias=True, exclude_none=True)
         ),
     )
+    if convert_non_objects_to_objects:
+        return fn_def, conversion_was_necessary
+    return fn_def
 
 
 def generate_structured_output_openai_json_schema(
-    json_schema_pydantic_model: ModelMetaclass,
+    json_schema_pydantic_model: ModelMetaclass | TypeAdapter[ParamType],
     *,
     strict_mode: bool = False,
-) -> StructuredOutputDefinition:
+) -> tuple[StructuredOutputDefinition, bool]:
     """Transform the Pydantic JSON Schema into an OpenAI-compatible one.
 
     Args:
@@ -919,14 +978,17 @@ def generate_structured_output_openai_json_schema(
         strict_mode: Whether to generate the schema in strict mode.
 
     Returns:
-        The OpenAI-compatible JSON schema.
+        (StructuredOutputDefinition): The OpenAI-compatible JSON schema.
+        (bool): Whether the schema was converted to an item object.
     """
-    schema = generate_openai_json_schema(
-        json_schema_pydantic_model, strict_mode=strict_mode
+    schema, conversion_was_necessary = generate_openai_json_schema(
+        json_schema_pydantic_model,
+        strict_mode=strict_mode,
+        convert_non_objects_to_objects=True,
     )
     return {
         "name": schema["name"],
         "description": schema["description"],
         "schema": schema["parameters"],
         "strict": schema["strict"],
-    }
+    }, conversion_was_necessary

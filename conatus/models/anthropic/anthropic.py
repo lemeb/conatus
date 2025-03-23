@@ -9,7 +9,7 @@ import json
 import sys
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, Literal, cast
 
 from anthropic._client import AsyncAnthropic
 from anthropic._types import NOT_GIVEN as ANTHROPIC_NOT_GIVEN
@@ -524,9 +524,9 @@ class AnthropicModel(BaseAIModel):
         self,
         prompt: AIPrompt,
         config: ModelConfig,
-    ) -> BetaToolParam | None:
+    ) -> tuple[BetaToolParam, bool] | tuple[None, Literal[False]]:
         if prompt.output_schema_type_adapter is None:
-            return None
+            return None, False
         return AnthropicConverters.convert_output_schema_to_anthropic_tool(
             cast("TypeAdapter[ParamType]", prompt.output_schema_type_adapter),
             strict_mode=True,

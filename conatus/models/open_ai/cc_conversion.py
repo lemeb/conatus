@@ -514,7 +514,7 @@ class OpenAIChatCompletionConverters:
         output_schema: TypeAdapter[ParamType] | None,
         *,
         strict_mode: bool = True,
-    ) -> ResponseFormatJSONSchema | None:
+    ) -> tuple[ResponseFormatJSONSchema, bool] | tuple[None, Literal[False]]:
         """Convert an output schema to an OpenAI output schema.
 
         Essentially, it's just creating a "structured output" JSON schema.
@@ -524,13 +524,18 @@ class OpenAIChatCompletionConverters:
             strict_mode: Whether to use strict mode.
 
         Returns:
-            The OpenAI output schema for the ChatCompletion API, or None if the
-            output schema is not provided.
+            If the output schema is not provided, returns None and False.
+                Otherwise, returns the OpenAI output schema and a boolean
+                indicating whether the schema has been converted from a
+                non-object type to an object type.
         """
         if output_schema is None:
-            return None
-        generated_schema = generate_structured_output_openai_json_schema(
-            output_schema, strict_mode=strict_mode
+            return None, False
+        generated_schema, conversion_was_necessary = (
+            generate_structured_output_openai_json_schema(
+                output_schema,
+                strict_mode=strict_mode,
+            )
         )
         return ResponseFormatJSONSchema(
             type="json_schema",
@@ -540,4 +545,4 @@ class OpenAIChatCompletionConverters:
                 "schema": generated_schema["schema"],
                 "strict": generated_schema["strict"],
             },
-        )
+        ), conversion_was_necessary

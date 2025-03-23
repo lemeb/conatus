@@ -7,7 +7,7 @@ import os
 import sys
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, TypeAlias
+from typing import TYPE_CHECKING, Literal, TypeAlias
 
 from conatus._types import CTUS_NOT_GIVEN, ParamType
 from conatus.models.config import ModelConfig, ModelConfigTD
@@ -537,8 +537,8 @@ class BaseAIModel(ABC):
             only_new_messages=model_config.only_pass_new_messages,
         )
         tools = self.convert_tools_to_ai_model_format(prompt, model_config)
-        output_schema = self.convert_output_schema_to_ai_model_format(
-            prompt, model_config
+        output_schema, conversion_was_necessary = (
+            self.convert_output_schema_to_ai_model_format(prompt, model_config)
         )
         return AIModelCallArgs(
             model_config=model_config,
@@ -616,7 +616,9 @@ class BaseAIModel(ABC):
 
     def convert_output_schema_to_ai_model_format(
         self, prompt: AIPrompt, config: ModelConfig
-    ) -> OutputJSONSchemaType | None:  # pragma: no cover
+    ) -> (
+        tuple[OutputJSONSchemaType, bool] | tuple[None, Literal[False]]
+    ):  # pragma: no cover
         """Convert the output schema to the AI model format.
 
         This method is meant to be overridden by subclasses.
@@ -626,7 +628,15 @@ class BaseAIModel(ABC):
             config: The configuration for the AI model.
 
         Returns:
-            The converted output schema.
+            If the AI model requires an output schema, return a tuple with the
+                output schema and a boolean indicating whether the schema has
+                been converted from a non-object type to an object type. This is
+                sometimes necessary because the AI model requires an object type
+                and the output schema is a string or a list. In this case, the
+                boolean should be [`True`][True], because it will indicate
+                further modifications. If there's no output schema, return
+                [`None`][None] and [`False`][False].
+
         """
         raise NotImplementedError
 

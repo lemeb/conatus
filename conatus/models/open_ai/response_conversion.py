@@ -982,7 +982,7 @@ class OpenAIResponseConverters:
         output_schema: TypeAdapter[ParamType] | None,
         *,
         strict_mode: bool = True,
-    ) -> ResponseTextConfigParam | None:
+    ) -> tuple[ResponseTextConfigParam, bool] | tuple[None, Literal[False]]:
         """Convert an output schema to an OpenAI output schema.
 
         Essentially, it's just creating a "structured output" JSON schema.
@@ -992,18 +992,24 @@ class OpenAIResponseConverters:
             strict_mode: Whether to use strict mode.
 
         Returns:
-            The OpenAI output schema for the Responses API, or None if the
-                output schema is not provided.
+            If the output schema is not provided, returns None and False.
+                Otherwise, returns the OpenAI output schema and a boolean
+                indicating whether the schema has been converted from a
+                non-object type to an object type.
         """
+        if output_schema is None:
+            return None, False
+        json_schema, conversion_was_necessary = (
+            generate_structured_output_openai_json_schema(
+                output_schema, strict_mode=strict_mode
+            )
+        )
         return (
             ResponseTextConfigParam(
                 format=ResponseFormatTextJSONSchemaConfigParam(
                     type="json_schema",
-                    **generate_structured_output_openai_json_schema(
-                        output_schema, strict_mode=strict_mode
-                    ),
+                    **json_schema,
                 ),
-            )
-            if output_schema
-            else None
+            ),
+            conversion_was_necessary,
         )
