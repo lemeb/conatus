@@ -158,7 +158,6 @@ nav:
       - Post-processing:
         - Box-drawing utilities: api/browser/draw.md
         - Screenshot utilities: api/browser/screenshot.md
-  - Preloaded Recipe Writers: api/preloaded_recipewriters.md
   - Models:
     - OpenAI: api/models/openai.md
     - Configuration: api/models/config.md
