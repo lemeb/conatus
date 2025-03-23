@@ -12,6 +12,9 @@ from typing import (
     overload,
 )
 
+from conatus.actions.utils.schema_extraction import (
+    generate_pydantic_json_schema_model,
+)
 from conatus.models.inputs_outputs.content_parts import (
     UserAIMessageContentImagePart,
     UserAIMessageContentPart,
@@ -202,6 +205,14 @@ class AIPrompt:
         a list of tool specifications with `tools`, or a list of actions with
         `actions`.
 
+        ??? warning "`actions`, unlike `tools`, need to be JSON serializable"
+            We assume that users that pass actions to [`AIPrompt`
+            ][conatus.models.inputs_outputs.AIPrompt] are only passing actions
+            that are JSON serializable. If you want to pass actions with
+            variables to references, you need to manually create the
+            [`AIToolSpecification`][conatus._types.AIToolSpecification]
+            objects and pass them to the `tools` argument.
+
         # Examples
 
         ## Initialize from a simple string
@@ -391,7 +402,11 @@ class AIPrompt:
         return [
             AIToolSpecification(
                 name=action.name,
-                json_schema_pydantic_model=(action.json_schema_pydantic_model),
+                json_schema_pydantic_model=(
+                    generate_pydantic_json_schema_model(
+                        function_info=action.function_info,
+                    )
+                ),
                 strict_mode=action.strict_mode,
             )
             for action in actions
