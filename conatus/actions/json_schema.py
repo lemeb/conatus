@@ -66,7 +66,7 @@ from conatus.utils.common_types import (
 if TYPE_CHECKING:
     from pydantic._internal._model_construction import ModelMetaclass
 
-    from conatus._types import FunctionDefinition
+    from conatus._types import FunctionDefinition, StructuredOutputDefinition
 
 
 class AnyPydanticJSON(NoExtraBaseModel):
@@ -904,3 +904,29 @@ def generate_openai_json_schema(
             else oai_jsc.model_dump(by_alias=True, exclude_none=True)
         ),
     )
+
+
+def generate_structured_output_openai_json_schema(
+    json_schema_pydantic_model: ModelMetaclass,
+    *,
+    strict_mode: bool = False,
+) -> StructuredOutputDefinition:
+    """Transform the Pydantic JSON Schema into an OpenAI-compatible one.
+
+    Args:
+        json_schema_pydantic_model: The Pydantic model representing the JSON
+            schema of the action.
+        strict_mode: Whether to generate the schema in strict mode.
+
+    Returns:
+        The OpenAI-compatible JSON schema.
+    """
+    schema = generate_openai_json_schema(
+        json_schema_pydantic_model, strict_mode=strict_mode
+    )
+    return {
+        "name": schema["name"],
+        "description": schema["description"],
+        "schema": schema["parameters"],
+        "strict": schema["strict"],
+    }

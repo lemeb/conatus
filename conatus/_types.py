@@ -122,6 +122,19 @@ class FunctionDefinition(TypedDict, total=False):
     """Whether the function is strict."""
 
 
+class StructuredOutputDefinition(TypedDict, total=False):
+    """A structured output definition."""
+
+    name: Required[str]
+    """The name of the structured output."""
+    description: Required[str]
+    """The description of the structured output."""
+    schema: Required[dict[str, ParamType]]
+    """The schema of the structured output."""
+    strict: Required[bool]
+    """Whether the structured output is strict."""
+
+
 class ExistingVariable:
     """An annotation marker to indicate that a variable already exists."""
 
