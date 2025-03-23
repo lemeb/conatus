@@ -64,6 +64,70 @@ class ComputerUseConfig(TypedDict):
     computer use environment at a time."""
 
 
+def try_parse_json_arguments(
+    returned_arguments: str,
+    *,
+    suppress_warnings: bool = False,
+    suppress_errors: bool = False,
+) -> dict[str, JSONType]:
+    """Try to parse the arguments as JSON.
+
+    We try three different methods:
+
+    * JSON parsing
+    * Python dictionary parsing
+    * String conversion (happens sometimes with Anthropic)
+
+    Args:
+        returned_arguments: The arguments to parse.
+        suppress_warnings: Whether to suppress warnings.
+        suppress_errors: Whether to suppress errors. If [`True`][True], we
+            will also set `suppress_warnings` to [`True`][True]. This is only
+            about the error messages, we still raise the errors if [`True`
+            ][True].
+
+    Returns:
+        The arguments as a dictionary or a string.
+
+    Raises:
+        json.JSONDecodeError: If the arguments are not a valid JSON, either
+            before or after we convert single quotes to double quotes.
+    """
+    if suppress_errors:
+        suppress_warnings = True
+    try:
+        return cast("dict[str, JSONType]", json.loads(returned_arguments))
+    except json.JSONDecodeError:
+        if not suppress_warnings:
+            logger.warning(
+                "Could not parse arguments %s as JSON, trying as Python dict.",
+                returned_arguments,
+            )
+        try:
+            return cast(
+                "dict[str, JSONType]", ast.literal_eval(returned_arguments)
+            )
+        except SyntaxError:
+            if not suppress_warnings:
+                logger.warning(
+                    "Could not parse arguments %s as Python dict."
+                    "Trying by converting single to double quotes.",
+                    returned_arguments,
+                )
+            try:
+                return cast(
+                    "dict[str, JSONType]",
+                    json.loads(s=returned_arguments.replace(r"'", '"')),
+                )
+            except json.JSONDecodeError:
+                if not suppress_errors:
+                    logger.error(
+                        "Could not parse arguments %s as JSON.",
+                        returned_arguments,
+                    )
+                raise
+
+
 @dataclass
 class AIToolCall:
     """Tool call by the AI.
@@ -116,53 +180,11 @@ class AIToolCall:
     If `False`, the tool calls is meant to be executed on the server side.
     """
 
-    @staticmethod
-    def _try_parse_json_arguments(
-        returned_arguments: str,
-    ) -> dict[str, JSONType]:
-        """Try to parse the arguments as JSON.
+    could_be_structured_output: bool = False
+    """Whether the tool could be a structured output in disguise.
 
-        We try three different methods:
-
-        * JSON parsing
-        * Python dictionary parsing
-        * String conversion (happens sometimes with Anthropic)
-
-        Returns:
-            The arguments as a dictionary or a string.
-
-        Raises:
-            json.JSONDecodeError: If the arguments are not a valid JSON, either
-                before or after we convert single quotes to double quotes.
-        """
-        try:
-            return cast("dict[str, JSONType]", json.loads(returned_arguments))
-        except json.JSONDecodeError:
-            logger.warning(
-                "Could not parse arguments %s as JSON, trying as Python dict.",
-                returned_arguments,
-            )
-            try:
-                return cast(
-                    "dict[str, JSONType]", ast.literal_eval(returned_arguments)
-                )
-            except SyntaxError:
-                logger.warning(
-                    "Could not parse arguments %s as Python dict."
-                    "Trying by converting single to double quotes.",
-                    returned_arguments,
-                )
-                try:
-                    return cast(
-                        "dict[str, JSONType]",
-                        json.loads(s=returned_arguments.replace(r"'", '"')),
-                    )
-                except json.JSONDecodeError:
-                    logger.error(
-                        "Could not parse arguments %s as JSON.",
-                        returned_arguments,
-                    )
-                    raise
+    Some AI providers (e.g. Anthropic) will return a structured output in
+    the form of a tool call."""
 
     @property
     def arguments_as_dict(
@@ -177,7 +199,7 @@ class AIToolCall:
             TypeError: If the returned arguments are not a dictionary.
         """
         if isinstance(self.returned_arguments, str):
-            processed = self._try_parse_json_arguments(self.returned_arguments)
+            processed = try_parse_json_arguments(self.returned_arguments)
             if not isinstance(processed, dict):  # pyright: ignore[reportUnnecessaryIsInstance]
                 msg = (
                     "The returned arguments are not a dictionary. "
@@ -254,6 +276,12 @@ class IncompleteAIToolCall(Incomplete[AIToolCall]):
     If `False`, the tool calls is meant to be executed on the server side.
     """
 
+    could_be_structured_output: bool = False
+    """Whether the tool could be a structured output in disguise.
+
+    Some AI providers (e.g. Anthropic) will return a structured output in
+    the form of a tool call."""
+
     @override
     def __add__(self, other: Self | None) -> Self:
         if other is None:
@@ -275,6 +303,7 @@ class IncompleteAIToolCall(Incomplete[AIToolCall]):
                 right=other.returned_arguments,
                 concatenate_if_equal=True,
             ),
+            could_be_structured_output=self.could_be_structured_output,
         )
 
     @override
@@ -290,6 +319,7 @@ class IncompleteAIToolCall(Incomplete[AIToolCall]):
             returned_arguments=self.returned_arguments or "",
             type=self.type,
             requires_local_execution=self.requires_local_execution,
+            could_be_structured_output=self.could_be_structured_output,
         )
 
 
