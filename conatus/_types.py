@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 import sys
-from collections.abc import Callable, Mapping
+from collections.abc import AsyncIterator, Callable, Coroutine, Mapping
 from types import FunctionType as PyFunctionType
 from types import GenericAlias, MethodType, UnionType
 from typing import TYPE_CHECKING, Annotated, Literal, TypeAlias, TypeVar
@@ -156,3 +156,11 @@ Can be either:
 - A function, as defined by the [`FunctionType`][conatus._types.FunctionType]
   type.
 """
+
+IteratorAsyncFn = Callable[
+    ..., Coroutine[ParamType, ParamType, AsyncIterator[T]]
+]
+"""A async function that yields an async iterator."""
+
+AsyncFn = Callable[..., Coroutine[ParamType, ParamType, T]]
+"""A async function that returns a value."""
