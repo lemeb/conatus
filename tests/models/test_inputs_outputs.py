@@ -1093,7 +1093,30 @@ def test_schema_object_conversion(
                     tool_call=AIToolCall(
                         name="name_shouldnt_matter",
                         returned_arguments='{"name": "latte", "price": 3.5}',
-                    )
+                        could_be_structured_output=True,
+                    ),
+                )
+            ],
+        ),
+    ]
+    invalid_responses: list[AssistantAIMessage] = [
+        # Invalid JSON as text
+        AssistantAIMessage(
+            content=[
+                AssistantAIMessageContentTextPart(
+                    text='{"item": "latte", "price": "3.5"}',
+                ),
+            ],
+        ),
+        # Valid JSON, but tool call is not structured output
+        AssistantAIMessage(
+            content=[
+                AssistantAIMessageContentToolCallPart(
+                    tool_call=AIToolCall(
+                        name="name_shouldnt_matter",
+                        returned_arguments='{"name": "latte", "price": 3.5}',
+                        could_be_structured_output=False,
+                    ),
                 )
             ],
         ),
@@ -1104,6 +1127,13 @@ def test_schema_object_conversion(
             message_received=valid_response,
         )
         assert response.structured_output == expected_item
+
+    for invalid_response in invalid_responses:
+        response: AIResponse = AIResponse(
+            prompt=prompt,
+            message_received=invalid_response,
+        )
+        assert response.structured_output is None
 
 
 @pytest.mark.parametrize(
@@ -1170,6 +1200,7 @@ def test_schema_list_conversion(
                         returned_arguments=(
                             '{"item":[{"name": "latte", "price": 3.5}]}'
                         ),
+                        could_be_structured_output=True,
                     )
                 )
             ],

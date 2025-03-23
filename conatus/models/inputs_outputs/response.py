@@ -145,7 +145,14 @@ class AIResponse(Generic[OutputSchemaType]):
         # received or from the tool calls.
         candidate_outputs = [
             self.message_received.all_text,
-            *(tool_call.arguments_as_str for tool_call in self.tool_calls),
+            *(
+                tool_call.arguments_as_str
+                for tool_call in self.tool_calls
+                if (
+                    isinstance(tool_call, AIToolCall)
+                    and tool_call.could_be_structured_output
+                )
+            ),
         ]
 
         validation_was_successful = False
