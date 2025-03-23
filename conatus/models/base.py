@@ -160,7 +160,10 @@ class BaseAIModel(ABC):
             self.model_config.model_name = model_name
         if api_key is not None:
             self.model_config.api_key = api_key
-        if os.environ.get("ALWAYS_USE_MOCK", "false").lower() == "true":
+        if (
+            os.environ.get("ALWAYS_USE_MOCK", "false").lower() == "true"
+            or self.model_config.use_mock
+        ):
             self.model_config.use_mock = True
             logger.info("Using mock client for %s", self.__class__.__name__)
             self.client = None
