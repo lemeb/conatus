@@ -10,8 +10,17 @@ from openai.types.responses import response_computer_tool_call as oai_cu_action
 from openai.types.responses import (
     response_computer_tool_call_param as oai_cu_param,
 )
+from openai.types.responses.response_format_text_json_schema_config_param import (  # noqa: E501
+    ResponseFormatTextJSONSchemaConfigParam,
+)
+from openai.types.responses.response_text_config_param import (
+    ResponseTextConfigParam,
+)
 
-from conatus.actions.json_schema import generate_openai_json_schema
+from conatus.actions.json_schema import (
+    generate_openai_json_schema,
+    generate_structured_output_openai_json_schema,
+)
 from conatus.models.inputs_outputs.content_parts import (
     AssistantAIMessageContentReasoningPart,
     AssistantAIMessageContentRefusalPart,
@@ -80,7 +89,9 @@ if TYPE_CHECKING:
     from openai.types.responses.response_input_message_content_list_param import (  # noqa: E501
         ResponseInputContentParam,
     )
+    from pydantic import TypeAdapter
 
+    from conatus._types import ParamType
     from conatus.models.inputs_outputs.prompt import AIPrompt, OutputSchemaType
     from conatus.runtime.variable import RuntimeVariable
 
@@ -965,3 +976,34 @@ class OpenAIResponseConverters:
                 )
             )
         return function_tools
+
+    @staticmethod
+    def convert_output_schema_to_openai_output_schema(
+        output_schema: TypeAdapter[ParamType] | None,
+        *,
+        strict_mode: bool = True,
+    ) -> ResponseTextConfigParam | None:
+        """Convert an output schema to an OpenAI output schema.
+
+        Essentially, it's just creating a "structured output" JSON schema.
+
+        Args:
+            output_schema: The output schema to convert.
+            strict_mode: Whether to use strict mode.
+
+        Returns:
+            The OpenAI output schema for the Responses API, or None if the
+                output schema is not provided.
+        """
+        return (
+            ResponseTextConfigParam(
+                format=ResponseFormatTextJSONSchemaConfigParam(
+                    type="json_schema",
+                    **generate_structured_output_openai_json_schema(
+                        output_schema, strict_mode=strict_mode
+                    ),
+                ),
+            )
+            if output_schema
+            else None
+        )

@@ -22,8 +22,14 @@ from openai.types.chat import (
 )
 from openai.types.chat.chat_completion_content_part_image_param import ImageURL
 from openai.types.chat.chat_completion_message_tool_call_param import Function
+from openai.types.shared_params.response_format_json_schema import (
+    ResponseFormatJSONSchema,
+)
 
-from conatus.actions.json_schema import generate_openai_json_schema
+from conatus.actions.json_schema import (
+    generate_openai_json_schema,
+    generate_structured_output_openai_json_schema,
+)
 from conatus.models.inputs_outputs.content_parts import (
     AssistantAIMessageContentReasoningPart,
     AssistantAIMessageContentRefusalPart,
@@ -62,7 +68,9 @@ if TYPE_CHECKING:
         ChatCompletionChunk,
         ChoiceDelta,
     )
+    from pydantic import TypeAdapter
 
+    from conatus._types import ParamType
     from conatus.models.inputs_outputs.prompt import (
         AIPrompt,
         AIToolSpecification,
@@ -499,4 +507,37 @@ class OpenAIChatCompletionConverters:
             content=list(all_content_parts),
             refusal=raw_assistant_message.refusal,
             role="assistant",
+        )
+
+    @staticmethod
+    def convert_output_schema_to_openai_output_schema(
+        output_schema: TypeAdapter[ParamType] | None,
+        *,
+        strict_mode: bool = True,
+    ) -> ResponseFormatJSONSchema | None:
+        """Convert an output schema to an OpenAI output schema.
+
+        Essentially, it's just creating a "structured output" JSON schema.
+
+        Args:
+            output_schema: The output schema to convert.
+            strict_mode: Whether to use strict mode.
+
+        Returns:
+            The OpenAI output schema for the ChatCompletion API, or None if the
+            output schema is not provided.
+        """
+        if output_schema is None:
+            return None
+        generated_schema = generate_structured_output_openai_json_schema(
+            output_schema, strict_mode=strict_mode
+        )
+        return ResponseFormatJSONSchema(
+            type="json_schema",
+            json_schema={
+                "name": generated_schema["name"],
+                "description": generated_schema["description"],
+                "schema": generated_schema["schema"],
+                "strict": generated_schema["strict"],
+            },
         )

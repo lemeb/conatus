@@ -66,7 +66,9 @@ from anthropic.types.beta.beta_url_image_source_param import (
 from anthropic.types.beta.beta_usage import BetaUsage
 from anthropic.types.model import Model
 from pydantic import BaseModel, Field
+from pydantic.type_adapter import TypeAdapter
 
+from conatus._types import ParamType
 from conatus.actions.json_schema import generate_openai_json_schema
 from conatus.models.inputs_outputs.content_parts import (
     AssistantAIMessageContentReasoningPart,
@@ -871,4 +873,31 @@ class AnthropicConverters:
             ),
             finish_reason=finish_reason,
             usage=usage,
+        )
+
+    @staticmethod
+    def convert_output_schema_to_anthropic_tool(
+        output_schema: TypeAdapter[ParamType] | None,
+        *,
+        strict_mode: bool = True,
+    ) -> BetaToolParam | None:
+        """Convert an output schema to an Anthropic output schema.
+
+        Args:
+            output_schema: The output schema to convert.
+            strict_mode: Whether to use strict mode.
+
+        Returns:
+            The Anthropic output schema.
+        """
+        if output_schema is None:
+            return None
+        definition = generate_openai_json_schema(
+            json_schema_pydantic_model=output_schema,
+            strict_mode=strict_mode,
+        )
+        return BetaToolParam(
+            name=definition["name"],
+            description=definition["description"],
+            input_schema=definition["parameters"],
         )
