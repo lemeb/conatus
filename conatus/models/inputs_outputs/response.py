@@ -8,6 +8,7 @@ import sys
 from dataclasses import dataclass, field
 from typing import (
     TYPE_CHECKING,
+    Generic,
     Literal,
 )
 
@@ -24,7 +25,7 @@ from conatus.models.inputs_outputs.messages import (
     IncompleteAssistantAIMessage,
     ToolResponseAIMessage,
 )
-from conatus.models.inputs_outputs.prompt import AIPrompt
+from conatus.models.inputs_outputs.prompt import AIPrompt, OutputSchemaType
 from conatus.models.inputs_outputs.tool_calls import (
     AIToolCall,
     ComputerUseAction,
@@ -62,7 +63,7 @@ a common interface.
 
 
 @dataclass
-class AIResponse:
+class AIResponse(Generic[OutputSchemaType]):
     """Base structure for the AI response.
 
     This is the data structure meant for later processing.
@@ -75,7 +76,7 @@ class AIResponse:
     ][conatus.models.inputs_outputs.response.AIResponse.messages_sent] field.
     """
 
-    prompt: AIPrompt
+    prompt: AIPrompt[OutputSchemaType]
     """The prompt that was used to create the response.
 
     This is the same as the [`AIPrompt.prompt`
@@ -100,6 +101,12 @@ class AIResponse:
 
     uid: str | None = None
     """The unique identifier of the AI response, as given by the AI provider."""
+
+    structured_output: OutputSchemaType | None = None
+    """The structued output of the AI response, if any."""
+
+    output_schema_was_converted_to_item_object: bool = False
+    """Whether the output schema was converted to an item object."""
 
     @property
     def messages_sent(self) -> list[AIMessage]:
@@ -332,7 +339,7 @@ class MockAIResponse(AIResponse):
 
 
 @dataclass
-class IncompleteAIResponse(Incomplete[AIResponse]):
+class IncompleteAIResponse(Incomplete[AIResponse[OutputSchemaType]]):
     """An incomplete AI response.
 
     This is a convenience class that allows you to build an AI response
@@ -349,7 +356,9 @@ class IncompleteAIResponse(Incomplete[AIResponse]):
         uid: The unique identifier of the AI response.
     """
 
-    prompt: AIPrompt = field(default_factory=AIPrompt)
+    prompt: AIPrompt[OutputSchemaType] = field(
+        default_factory=AIPrompt[OutputSchemaType]
+    )
     message_received: IncompleteAssistantAIMessage = field(
         default_factory=IncompleteAssistantAIMessage,
     )
@@ -395,13 +404,15 @@ class IncompleteAIResponse(Incomplete[AIResponse]):
         )
 
     @override
-    def complete(self) -> AIResponse:
+    def complete(
+        self,
+    ) -> AIResponse[OutputSchemaType]:
         """Complete the incomplete AI response.
 
         Returns:
             The complete AI response.
         """
-        return AIResponse(
+        return AIResponse[OutputSchemaType](
             prompt=self.prompt,
             message_received=self.message_received.complete(),
             finish_reason=self.finish_reason,
