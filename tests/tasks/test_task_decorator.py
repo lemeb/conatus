@@ -1,10 +1,15 @@
 """Test the task decorator."""
 
 from collections import OrderedDict
+from typing import Any
+
+import pytest
 
 from conatus.actions.preloaded.html_actions import html_find_all
+from conatus.agents.base import MockAgent
+from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.decorator import task
-from conatus.tasks.default import StrictlyTypedTask, Task
+from conatus.tasks.default import MockTask, StrictlyTypedTask, Task
 
 
 def test_task_decorator() -> None:
@@ -87,3 +92,113 @@ def test_cls_specific_decorator_with_parentheses() -> None:
         # pragma: no cover
 
     assert type(complex_task2) is StrictlyTypedTask
+
+
+def test_task_decorator_with_none_outputs() -> None:
+    @Task
+    def task_with_none_outputs() -> None:
+        pass  # pragma: no cover
+
+    assert task_with_none_outputs.outputs == {}
+    assert (
+        task_with_none_outputs.convert_to_output_form(
+            {
+                "success": RuntimeVariable(
+                    name="success", value=True, imported=True
+                )
+            }
+        )
+        is None
+    )
+
+
+def test_task_decorator_with_any_outputs() -> None:
+    @Task
+    def task_with_any_outputs():  # type: ignore[no-untyped-def] # noqa: ANN202
+        pass  # pragma: no cover
+
+    value = "10"
+    assert task_with_any_outputs.outputs == {"result": Any}
+    assert (
+        task_with_any_outputs.convert_to_output_form(
+            {
+                "result": RuntimeVariable(
+                    name="result", value=value, imported=True
+                )
+            }
+        )
+        is value
+    )
+
+
+def test_task_decorator_with_outputs_fails_with_wrong_return_value() -> None:
+    @Task
+    def task_with_outputs() -> tuple[int, str]:  # type: ignore[empty-body] # pyright: ignore[reportReturnType]
+        pass  # pragma: no cover
+
+    with pytest.raises(
+        ValueError,
+        match=(
+            r"The output 'output_str_0' is expected by the task, "
+            r"but it is not present in the results."
+        ),
+    ):
+        _ = task_with_outputs.convert_to_output_form(
+            {
+                "output_int_0": RuntimeVariable(
+                    name="output_int_0",
+                    value=1,
+                    imported=True,
+                ),
+            }
+        )
+
+
+def test_task_decorator_correct_handles_generic() -> None:
+    @MockTask
+    def mock_task(a: int, b: str) -> tuple[int, str]:  # type: ignore[empty-body] # pyright: ignore[reportReturnType, reportUnusedParameter]
+        pass  # pragma: no cover
+
+    assert type(mock_task) is MockTask
+
+
+def test_task_decorator_with_args_correct_handles_generic() -> None:
+    @MockTask(actions=[html_find_all])
+    def mock_task(a: int, b: str) -> tuple[int, str]:  # type: ignore[empty-body] # pyright: ignore[reportReturnType, reportUnusedParameter]
+        pass  # pragma: no cover
+
+    assert type(mock_task) is MockTask
+
+
+def test_task_decorator_with_paren_correct_handles_generic() -> None:
+    @MockTask()
+    def mock_task(a: int, b: str) -> tuple[int, str]:  # type: ignore[empty-body] # pyright: ignore[reportReturnType, reportUnusedParameter]
+        pass  # pragma: no cover
+
+    assert type(mock_task) is MockTask
+    assert type(mock_task.agent) is MockAgent
+
+
+class MockAgent2(MockAgent):
+    pass
+
+
+def test_task_decorator_manual_correct_handles_generic() -> None:
+    def mock_task(a: int, b: str) -> tuple[int, str]:  # type: ignore[empty-body] # pyright: ignore[reportReturnType, reportUnusedParameter]
+        pass  # pragma: no cover
+
+    mock_task_task = MockTask(mock_task)
+    assert type(mock_task_task) is MockTask
+
+    mock_task_task = MockTask(mock_task, agent_cls=MockAgent2)
+    assert type(mock_task_task) is MockTask
+    assert type(mock_task_task.agent) is MockAgent2
+
+
+def test_default_task_decorator_manual_correct_handles_generic() -> None:
+    def mock_task(a: int, b: str) -> tuple[int, str]:  # type: ignore[empty-body] # pyright: ignore[reportReturnType, reportUnusedParameter]
+        pass  # pragma: no cover
+
+    mock_task_task = Task(mock_task, agent_cls=MockAgent2)
+    assert type(mock_task_task) is Task
+    assert type(mock_task_task.agent) is MockAgent2

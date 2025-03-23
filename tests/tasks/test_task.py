@@ -77,9 +77,16 @@ def test_task_handle_tuple_outputs() -> None:
     assert task.definition.inputs_form == "singleton"
     assert task.definition.outputs_form == "singleton"
     assert task.definition.inputs == OrderedDict({"str_0": str})
-    assert task.definition.outputs == OrderedDict(
-        {"output_tuple_0": tuple[str, float]}
-    )
+    assert task.definition.outputs == OrderedDict({"result": tuple[str, float]})
+    assert task.convert_to_output_form(
+        {
+            "result": RuntimeVariable(
+                name="result",
+                value=("2+2", 4.0),
+                imported=True,
+            )
+        }
+    ) == ("2+2", 4.0)
 
 
 def test_task_handle_list_outputs() -> None:
@@ -96,6 +103,28 @@ def test_task_handle_list_outputs() -> None:
     assert task.definition.outputs == OrderedDict(
         {"output_str_0": str, "output_float_0": float}
     )
+    assert task.convert_to_output_form(
+        {
+            "output_str_0": RuntimeVariable(
+                name="output_str_0",
+                value="2+2",
+                imported=True,
+            ),
+            "output_float_0": RuntimeVariable(
+                name="output_float_0",
+                value=4.0,
+                imported=True,
+            ),
+        }
+    ) == ("2+2", 4.0)
+
+
+def test_task_handle_none_outputs() -> None:
+    task = Task(  # pyright: ignore[reportUnknownVariableType]
+        description="Get all the links from the page",
+        name="",
+    )
+    assert task.convert_to_output_form({}) is None
 
 
 def test_task_handle_inputs_as_list() -> None:
