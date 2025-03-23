@@ -81,7 +81,7 @@ if TYPE_CHECKING:
         ResponseInputContentParam,
     )
 
-    from conatus.models.inputs_outputs.prompt import AIPrompt
+    from conatus.models.inputs_outputs.prompt import AIPrompt, OutputSchemaType
     from conatus.runtime.variable import RuntimeVariable
 
 # To avoid long lines
@@ -786,11 +786,11 @@ class OpenAIResponseConverters:
     @staticmethod
     def openai_chunk_to_ai_response(
         chunk: rt.ResponseStreamEvent,
-        prompt: AIPrompt,
+        prompt: AIPrompt[OutputSchemaType],
         *,
         model_name: str | None = None,
         cu_config: ComputerUseConfig | None = None,
-    ) -> IncompleteAIResponse | None:
+    ) -> IncompleteAIResponse[OutputSchemaType] | None:
         """Convert an OpenAI chunk to an AIResponse.
 
         Args:
@@ -859,30 +859,30 @@ class OpenAIResponseConverters:
     @staticmethod
     def openai_response_to_ai_response(
         raw_response: Response,
-        prompt: AIPrompt,
+        prompt: AIPrompt[OutputSchemaType],
         model_name: str | None = None,
         *,
         return_incomplete: Literal[True],
-    ) -> IncompleteAIResponse: ...
+    ) -> IncompleteAIResponse[OutputSchemaType]: ...
 
     @overload
     @staticmethod
     def openai_response_to_ai_response(
         raw_response: Response,
-        prompt: AIPrompt,
+        prompt: AIPrompt[OutputSchemaType],
         model_name: str | None = None,
         *,
         return_incomplete: Literal[False],
-    ) -> AIResponse: ...
+    ) -> AIResponse[OutputSchemaType]: ...
 
     @staticmethod
     def openai_response_to_ai_response(
         raw_response: Response,
-        prompt: AIPrompt,
+        prompt: AIPrompt[OutputSchemaType],
         model_name: str | None = None,
         *,
         return_incomplete: bool = False,
-    ) -> AIResponse | IncompleteAIResponse:
+    ) -> AIResponse[OutputSchemaType] | IncompleteAIResponse[OutputSchemaType]:
         """Convert an OpenAI response to an AIResponse.
 
         Args:

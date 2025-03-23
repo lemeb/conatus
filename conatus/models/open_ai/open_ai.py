@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 import sys
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Literal, cast, overload
+from typing import TYPE_CHECKING, Any, Literal, cast, overload
 
 from openai import NOT_GIVEN as OAI_NOT_GIVEN
 from openai import AsyncOpenAI, NotGiven
@@ -78,7 +78,7 @@ if TYPE_CHECKING:
 
     from conatus._types import ParamType
     from conatus.models.inputs_outputs.messages import SystemAIMessage
-    from conatus.models.inputs_outputs.prompt import AIPrompt
+    from conatus.models.inputs_outputs.prompt import AIPrompt, OutputSchemaType
     from conatus.models.names import ProviderName
 
 
@@ -669,7 +669,7 @@ class OpenAIModel(BaseAIModel):
 
     async def _acall_stream_cc(
         self,
-        prompt: AIPrompt,
+        prompt: AIPrompt[OutputSchemaType],
         model_config: OpenAIModelConfig
         | ModelConfig
         | ModelConfigTD
@@ -678,7 +678,7 @@ class OpenAIModel(BaseAIModel):
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
         prompt_log_callback: Callable[[str], None] | None = None,
         response_log_callback_stream: Callable[[str], None] | None = None,
-    ) -> AIResponse:
+    ) -> AIResponse[OutputSchemaType]:
         """Call the ChatCompletion API in stream mode.
 
         Args:
@@ -732,7 +732,7 @@ class OpenAIModel(BaseAIModel):
 
     def _prepare_cc(
         self,
-        prompt: AIPrompt,
+        prompt: AIPrompt[Any],  # pyright: ignore[reportExplicitAny]
         model_config: OpenAIModelConfig
         | ModelConfig
         | ModelConfigTD
@@ -774,7 +774,7 @@ class OpenAIModel(BaseAIModel):
 
     async def _acall_response(
         self,
-        prompt: AIPrompt,
+        prompt: AIPrompt[OutputSchemaType],
         model_config: OpenAIModelConfig
         | ModelConfig
         | ModelConfigTD
@@ -783,7 +783,7 @@ class OpenAIModel(BaseAIModel):
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
         prompt_log_callback: Callable[[str], None] | None = None,
         response_log_callback: Callable[[str], None] | None = None,
-    ) -> AIResponse:
+    ) -> AIResponse[OutputSchemaType]:
         """Call the OpenAI model using the Responses API.
 
         Args:
@@ -828,7 +828,7 @@ class OpenAIModel(BaseAIModel):
 
     async def _acall_stream_response(
         self,
-        prompt: AIPrompt,
+        prompt: AIPrompt[OutputSchemaType],
         model_config: OpenAIModelConfig
         | ModelConfig
         | ModelConfigTD
@@ -837,7 +837,7 @@ class OpenAIModel(BaseAIModel):
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
         prompt_log_callback: Callable[[str], None] | None = None,
         response_log_callback_stream: Callable[[str], None] | None = None,
-    ) -> AIResponse:
+    ) -> AIResponse[OutputSchemaType]:
         """Call the OpenAI model using the Responses API in stream mode.
 
         Args:
@@ -907,7 +907,7 @@ class OpenAIModel(BaseAIModel):
 
     def _prepare_response(
         self,
-        prompt: AIPrompt,
+        prompt: AIPrompt[Any],  # pyright: ignore[reportExplicitAny]
         model_config: OpenAIModelConfig
         | ModelConfig
         | ModelConfigTD

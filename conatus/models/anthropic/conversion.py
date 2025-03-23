@@ -88,7 +88,7 @@ from conatus.models.inputs_outputs.messages import (
     ToolResponseAIMessage,
     UserAIMessage,
 )
-from conatus.models.inputs_outputs.prompt import AIPrompt
+from conatus.models.inputs_outputs.prompt import AIPrompt, OutputSchemaType
 from conatus.models.inputs_outputs.response import (
     FinishReasons,
     IncompleteAIResponse,
@@ -500,8 +500,8 @@ class AnthropicConverters:
     @staticmethod
     def anthropic_response_to_ai_response(
         response: BetaMessage,
-        prompt: AIPrompt,
-    ) -> IncompleteAIResponse:
+        prompt: AIPrompt[OutputSchemaType],
+    ) -> IncompleteAIResponse[OutputSchemaType]:
         """Convert an Anthropic response to an AI response.
 
         Args:
@@ -810,9 +810,9 @@ class AnthropicConverters:
     @staticmethod
     def anthropic_chunk_to_incomplete_ai_response(
         chunk: BetaRawMessageStreamEvent,
-        prompt: AIPrompt,
+        prompt: AIPrompt[OutputSchemaType],
         model_name: Model,
-    ) -> IncompleteAIResponse | None:
+    ) -> IncompleteAIResponse[OutputSchemaType] | None:
         """Convert an Anthropic chunk to an incomplete AI response.
 
         Args:

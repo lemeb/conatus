@@ -66,6 +66,7 @@ if TYPE_CHECKING:
     from conatus.models.inputs_outputs.prompt import (
         AIPrompt,
         AIToolSpecification,
+        OutputSchemaType,
     )
 
 
@@ -332,9 +333,9 @@ class OpenAIChatCompletionConverters:
     @staticmethod
     def openai_response_to_ai_response(
         raw_response: ChatCompletion,
-        prompt: AIPrompt,
+        prompt: AIPrompt[OutputSchemaType],
         model_name: str | None = None,
-    ) -> AIResponse:
+    ) -> AIResponse[OutputSchemaType]:
         """Convert an OpenAI response to an AIResponse.
 
         Args:
@@ -369,9 +370,9 @@ class OpenAIChatCompletionConverters:
     @staticmethod
     def openai_chunk_to_ai_response(
         chunk: ChatCompletionChunk,
-        prompt: AIPrompt,
+        prompt: AIPrompt[OutputSchemaType],
         model_name: str | None = None,
-    ) -> IncompleteAIResponse:
+    ) -> IncompleteAIResponse[OutputSchemaType]:
         """Convert an OpenAI chunk to an IncompleteAIResponse.
 
         Args:

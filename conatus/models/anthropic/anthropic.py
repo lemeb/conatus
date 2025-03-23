@@ -9,7 +9,7 @@ import json
 import sys
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Any, cast
 
 from anthropic._client import AsyncAnthropic
 from anthropic._types import NOT_GIVEN as ANTHROPIC_NOT_GIVEN
@@ -24,7 +24,7 @@ from conatus.models.anthropic.conversion import AnthropicConverters
 from conatus.models.base import AIModelCallArgs, BaseAIModel
 from conatus.models.config import ModelConfig, ModelConfigTD
 from conatus.models.inputs_outputs.messages import SystemAIMessage
-from conatus.models.inputs_outputs.prompt import AIPrompt
+from conatus.models.inputs_outputs.prompt import AIPrompt, OutputSchemaType
 from conatus.models.inputs_outputs.response import (
     AIResponse,
     IncompleteAIResponse,
@@ -179,7 +179,7 @@ class AnthropicModel(BaseAIModel):
     @override
     def call(  # type: ignore[override]
         self,
-        prompt: AIPrompt,
+        prompt: AIPrompt[OutputSchemaType],
         model_config: AnthropicModelConfig
         | ModelConfig
         | ModelConfigTD
@@ -189,7 +189,7 @@ class AnthropicModel(BaseAIModel):
         prompt_log_callback: Callable[[str], None] | None = None,
         response_log_callback: Callable[[str], None] | None = None,
         **kwargs: ParamType,
-    ) -> AIResponse:
+    ) -> AIResponse[OutputSchemaType]:
         """Call the OpenAI model using the standardized prompt and response.
 
         ```python
@@ -234,7 +234,7 @@ class AnthropicModel(BaseAIModel):
     @override
     async def acall(
         self,
-        prompt: AIPrompt,
+        prompt: AIPrompt[OutputSchemaType],
         model_config: AnthropicModelConfig
         | ModelConfig
         | ModelConfigTD
@@ -244,7 +244,7 @@ class AnthropicModel(BaseAIModel):
         response_log_callback: Callable[[str], None] | None = None,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
         **kwargs: ParamType,
-    ) -> AIResponse:
+    ) -> AIResponse[OutputSchemaType]:
         """Call the OpenAI model using the standardized prompt and response.
 
         For its async counterpart, see [`acall`
@@ -292,7 +292,7 @@ class AnthropicModel(BaseAIModel):
     @override
     def call_stream(
         self,
-        prompt: AIPrompt,
+        prompt: AIPrompt[OutputSchemaType],
         model_config: AnthropicModelConfig
         | ModelConfig
         | ModelConfigTD
@@ -302,7 +302,7 @@ class AnthropicModel(BaseAIModel):
         prompt_log_callback: Callable[[str], None] | None = None,
         response_log_callback_stream: Callable[[str], None] | None = None,
         **kwargs: ParamType,
-    ) -> AIResponse:
+    ) -> AIResponse[OutputSchemaType]:
         """Call the OpenAI model using the standardized prompt and response.
 
         For its async counterpart, see [`acall_stream`
@@ -341,7 +341,7 @@ class AnthropicModel(BaseAIModel):
     @override
     async def acall_stream(
         self,
-        prompt: AIPrompt,
+        prompt: AIPrompt[OutputSchemaType],
         model_config: AnthropicModelConfig
         | ModelConfig
         | ModelConfigTD
@@ -351,7 +351,7 @@ class AnthropicModel(BaseAIModel):
         prompt_log_callback: Callable[[str], None] | None = None,
         response_log_callback_stream: Callable[[str], None] | None = None,
         **kwargs: ParamType,
-    ) -> AIResponse:
+    ) -> AIResponse[OutputSchemaType]:
         """Call the OpenAI model using the standardized prompt and response.
 
         For its sync counterpart, see [`call_stream`
@@ -404,7 +404,7 @@ class AnthropicModel(BaseAIModel):
 
     def _prepare_anthropic(
         self,
-        prompt: AIPrompt,
+        prompt: AIPrompt[Any],  # pyright: ignore[reportExplicitAny]
         model_config: AnthropicModelConfig
         | ModelConfig
         | ModelConfigTD

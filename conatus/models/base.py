@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING, TypeAlias
 
 from conatus._types import CTUS_NOT_GIVEN, ParamType
 from conatus.models.config import ModelConfig, ModelConfigTD
-from conatus.models.inputs_outputs.prompt import AIPrompt
+from conatus.models.inputs_outputs.prompt import AIPrompt, OutputSchemaType
 from conatus.models.printing import AIModelPrintingMixin
 from conatus.utils.errors import AIModelAPIKeyMissingError
 from conatus.utils.logger import logger
@@ -317,14 +317,14 @@ class BaseAIModel(ABC):
     @abstractmethod
     def call(
         self,
-        prompt: AIPrompt,
+        prompt: AIPrompt[OutputSchemaType],
         model_config: ModelConfig | ModelConfigTD | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
         prompt_log_callback: Callable[[str], None] | None = None,
         response_log_callback_stream: Callable[[str], None] | None = None,
         **kwargs: ParamType,
-    ) -> AIResponse:
+    ) -> AIResponse[OutputSchemaType]:
         """Standardized call to the AI model.
 
         The input is a [`AIPrompt`
@@ -365,14 +365,14 @@ class BaseAIModel(ABC):
     @abstractmethod
     async def acall(
         self,
-        prompt: AIPrompt,
+        prompt: AIPrompt[OutputSchemaType],
         model_config: ModelConfig | ModelConfigTD | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
         prompt_log_callback: Callable[[str], None] | None = None,
         response_log_callback: Callable[[str], None] | None = None,
         **kwargs: ParamType,
-    ) -> AIResponse:  # pragma: no cover
+    ) -> AIResponse[OutputSchemaType]:  # pragma: no cover
         """Call the AI model asynchronously.
 
         See [`call`][conatus.models.base.BaseAIModel.call] for more details.
@@ -399,14 +399,14 @@ class BaseAIModel(ABC):
     @abstractmethod
     def call_stream(
         self,
-        prompt: AIPrompt,
+        prompt: AIPrompt[OutputSchemaType],
         model_config: ModelConfig | ModelConfigTD | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
         prompt_log_callback: Callable[[str], None] | None = None,
         response_log_callback_stream: Callable[[str], None] | None = None,
         **kwargs: ParamType,
-    ) -> AIResponse:
+    ) -> AIResponse[OutputSchemaType]:
         """Call the AI model and stream the response.
 
         This method is meant to be overridden by subclasses.
@@ -434,14 +434,14 @@ class BaseAIModel(ABC):
     @abstractmethod
     async def acall_stream(
         self,
-        prompt: AIPrompt,
+        prompt: AIPrompt[OutputSchemaType],
         model_config: ModelConfig | ModelConfigTD | None = None,
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
         prompt_log_callback: Callable[[str], None] | None = None,
         response_log_callback_stream: Callable[[str], None] | None = None,
         **kwargs: ParamType,
-    ) -> AIResponse:  # pragma: no cover
+    ) -> AIResponse[OutputSchemaType]:  # pragma: no cover
         """Call the AI model and stream the response.
 
         This method is meant to be overridden by subclasses.
