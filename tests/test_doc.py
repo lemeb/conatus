@@ -89,6 +89,7 @@ files_no_memory_paths = [
 )
 def test_doc_markdown_no_memory(fpath: Path) -> None:
     """Check that the markdown files are good."""
+    os.environ["ALWAYS_USE_MOCK"] = "true"
     check_md_file(fpath=fpath)
 
 

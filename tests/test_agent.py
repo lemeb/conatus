@@ -58,8 +58,8 @@ def simple_callable(  # type: ignore[empty-body] # pragma: no cover
 def test_agent_fails_without_openai_key(html_document: HTML) -> None:
     # unset the OPENAI_API_KEY environment variable
 
-    os.environ["ALWAYS_USE_MOCK"] = "false"
     _ = str(os.environ.pop("OPENAI_API_KEY", "none"))
+    _ = os.environ.pop("ALWAYS_USE_MOCK", "none")
     agent = StrictlyTypedAgent(
         task="Get all the links from the page",
         actions=[html_find_all],
@@ -69,7 +69,6 @@ def test_agent_fails_without_openai_key(html_document: HTML) -> None:
         _ = agent._initialize_run()
 
     os.environ["OPENAI_API_KEY"] = "fake"
-    os.environ["ALWAYS_USE_MOCK"] = "true"
 
 
 def test_agent_handle_starting_variables(html_document: HTML) -> None:
