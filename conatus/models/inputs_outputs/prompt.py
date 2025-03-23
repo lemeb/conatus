@@ -8,9 +8,12 @@ import sys
 from dataclasses import dataclass
 from typing import (
     TYPE_CHECKING,
+    Generic,
     cast,
     overload,
 )
+
+from pydantic import TypeAdapter
 
 from conatus.actions.utils.schema_extraction import (
     generate_pydantic_json_schema_model,
@@ -24,6 +27,12 @@ from conatus.models.inputs_outputs.messages import (
     SystemAIMessage,
     UserAIMessage,
 )
+
+# TypeVar(..., default=...) is only available in Python 3.13 and later.
+if sys.version_info >= (3, 13):
+    from typing import TypeVar  # pyright: ignore[reportUnreachable]
+else:  # pragma: no cover
+    from typing_extensions import TypeVar
 
 if sys.version_info >= (3, 12):
     from typing import override
@@ -55,7 +64,11 @@ class AIToolSpecification:
     """The JSON schema of the tool, which is a Pydantic model."""
 
 
-class AIPrompt:
+OutputSchemaType = TypeVar("OutputSchemaType", default=None)
+"""The type of the payload of the AI prompt. Used for structured outputs."""
+
+
+class AIPrompt(Generic[OutputSchemaType]):
     """Standardized structure for the AI prompt.
 
     Look at the documentation below for more information.
@@ -79,6 +92,9 @@ class AIPrompt:
             ][conatus.models.base.BaseAIModel] should avoid invoking computer
             tools, even if they are available. If the attribute is not None,
             the AI model will generally invoke the computer tools.
+        output_schema: The (optional) schema of the payload of the AI prompt.
+            If provided, the AI model will be encouraged to return a payload
+            that matches the schema.
     """
 
     system_message: SystemAIMessage | None
@@ -87,6 +103,8 @@ class AIPrompt:
     new_messages: Iterable[ConversationAIMessage]
     tools: Iterable[AIToolSpecification] | None
     computer_use_config: ComputerUseConfig | None
+    output_schema: type[OutputSchemaType] | None
+    output_schema_type_adapter: TypeAdapter[OutputSchemaType] | None
 
     ############################################################################
     # INITIALIZATION
@@ -110,6 +128,7 @@ class AIPrompt:
         actions: Iterable[RawAction] | None = None,
         computer_use_config: ComputerUseConfig | None = None,
         previous_messages_id: None = None,
+        output_schema: type[OutputSchemaType] | None = None,
     ) -> None: ...
 
     # Case 2: The user handles the previous messages themselves, and passes a
@@ -128,6 +147,7 @@ class AIPrompt:
         actions: Iterable[RawAction] | None = None,
         computer_use_config: ComputerUseConfig | None = None,
         previous_messages_id: None = None,
+        output_schema: type[OutputSchemaType] | None = None,
     ) -> None: ...
 
     # Case 3: The user makes a distinction between history (previous messages)
@@ -148,6 +168,7 @@ class AIPrompt:
         actions: Iterable[RawAction] | None = None,
         computer_use_config: ComputerUseConfig | None = None,
         previous_messages_id: str | None = None,
+        output_schema: type[OutputSchemaType] | None = None,
     ) -> None: ...
 
     # Case 3b: The user does not pass a history, but mentions a previous
@@ -166,6 +187,7 @@ class AIPrompt:
         actions: Iterable[RawAction] | None = None,
         computer_use_config: ComputerUseConfig | None = None,
         previous_messages_id: str,
+        output_schema: type[OutputSchemaType] | None = None,
     ) -> None: ...
 
     # Case 4: The user does not pass anything.
@@ -184,6 +206,7 @@ class AIPrompt:
         actions: Iterable[RawAction] | None = None,
         computer_use_config: ComputerUseConfig | None = None,
         previous_messages_id: str | None = None,
+        output_schema: type[OutputSchemaType] | None = None,
     ) -> None:
         """Initialize the AI prompt.
 
@@ -204,6 +227,11 @@ class AIPrompt:
         In each case, you can optionally pass a system message with `system`,
         a list of tool specifications with `tools`, or a list of actions with
         `actions`.
+
+        You can also pass a payload schema with `output_schema`. This will be
+        used to validate the payload of the AI prompt. Note that we can't make
+        guarantees that the AI model will return a payload that matches the
+        schema.
 
         ??? warning "`actions`, unlike `tools`, need to be JSON serializable"
             We assume that users that pass actions to [`AIPrompt`
@@ -308,6 +336,7 @@ class AIPrompt:
                 both will be converted to tools.
             computer_use_config: The configuration for the computer use mode.
             previous_messages_id: The ID of the last response.
+            output_schema: The schema of the payload of the AI prompt.
 
         Raises:
             ValueError: If both a prompt and a list of messages are passed,
@@ -315,6 +344,10 @@ class AIPrompt:
         """
         self.system_message = AIPrompt._make_system_message(system)
         self.computer_use_config = computer_use_config
+        self.output_schema = output_schema
+        self.output_schema_type_adapter = (
+            TypeAdapter(output_schema) if output_schema else None
+        )
 
         # Convert actions and tools
         converted_tools: list[AIToolSpecification] | None = None
@@ -459,6 +492,18 @@ class AIPrompt:
             for tool in self.tools
         )
 
+    def output_schema_to_markdown(self) -> str:
+        """Get the output schema of the AI prompt in markdown format.
+
+        Returns:
+            The output schema of the AI prompt in markdown format.
+        """
+        if self.output_schema_type_adapter is None:
+            return ""
+        return "\n\n## Output schema\n\n" + str(
+            self.output_schema_type_adapter.json_schema()
+        )
+
     def to_markdown(self) -> str:
         """Get the text of the AI prompt.
 
@@ -493,6 +538,7 @@ class AIPrompt:
             + maybe_system_message
             + messages
             + self.tools_to_markdown()
+            + self.output_schema_to_markdown()
         )
 
     ############################################################################
