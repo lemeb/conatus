@@ -105,7 +105,7 @@ class AnthropicModelCallArgs(AIModelCallArgs):
 
 
 @dataclass
-class AnthropicModel(BaseAIModel):
+class AnthropicAIModel(BaseAIModel):
     """Anthropic model."""
 
     model_config: AnthropicModelConfig
