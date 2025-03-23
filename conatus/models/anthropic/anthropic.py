@@ -294,7 +294,9 @@ class AnthropicModel(BaseAIModel):
             response, prompt
         )
         printing_mixin.clean_after_receiving()
-        return ai_response.complete()
+        return ai_response.complete(
+            output_schema_was_converted_to_item_object=args.output_schema_was_converted_to_item_object
+        )
 
     @override
     def call_stream(
@@ -408,6 +410,9 @@ class AnthropicModel(BaseAIModel):
             printing_mixin.write_preview_response(ai_response)
         printing_mixin.clean_after_receiving()
         return ai_response.complete()
+        return ai_response.complete(
+            output_schema_was_converted_to_item_object=args.output_schema_was_converted_to_item_object
+        )
 
     def _prepare_anthropic(
         self,

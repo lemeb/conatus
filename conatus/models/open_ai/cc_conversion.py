@@ -343,6 +343,8 @@ class OpenAIChatCompletionConverters:
         raw_response: ChatCompletion,
         prompt: AIPrompt[OutputSchemaType],
         model_name: str | None = None,
+        *,
+        output_schema_was_converted_to_item_object: bool = False,
     ) -> AIResponse[OutputSchemaType]:
         """Convert an OpenAI response to an AIResponse.
 
@@ -350,6 +352,8 @@ class OpenAIChatCompletionConverters:
             raw_response: The OpenAI response to convert.
             prompt: The prompt that was used to generate the response.
             model_name: The model name of the response.
+            output_schema_was_converted_to_item_object: Whether the output
+                schema was converted to an item object.
 
         Returns:
             The AIResponse.
@@ -373,6 +377,7 @@ class OpenAIChatCompletionConverters:
                 )
             ),
             uid=raw_response.id,
+            output_schema_was_converted_to_item_object=output_schema_was_converted_to_item_object,
         )
 
     @staticmethod

@@ -874,6 +874,7 @@ class OpenAIResponseConverters:
         model_name: str | None = None,
         *,
         return_incomplete: Literal[True],
+        output_schema_was_converted_to_item_object: bool = False,
     ) -> IncompleteAIResponse[OutputSchemaType]: ...
 
     @overload
@@ -884,6 +885,7 @@ class OpenAIResponseConverters:
         model_name: str | None = None,
         *,
         return_incomplete: Literal[False],
+        output_schema_was_converted_to_item_object: bool = False,
     ) -> AIResponse[OutputSchemaType]: ...
 
     @staticmethod
@@ -893,6 +895,7 @@ class OpenAIResponseConverters:
         model_name: str | None = None,
         *,
         return_incomplete: bool = False,
+        output_schema_was_converted_to_item_object: bool = False,
     ) -> AIResponse[OutputSchemaType] | IncompleteAIResponse[OutputSchemaType]:
         """Convert an OpenAI response to an AIResponse.
 
@@ -904,6 +907,10 @@ class OpenAIResponseConverters:
                 [`IncompleteAIResponse`][conatus.models.inputs_outputs.response.IncompleteAIResponse]
                 instead of an [`AIResponse`
                 ][conatus.models.inputs_outputs.response.AIResponse]
+            output_schema_was_converted_to_item_object: Whether the output
+                schema was converted to an item object. This will only be
+                honored if the method returns a [`AIResponse`
+                ][conatus.models.inputs_outputs.response.AIResponse].
 
         Returns:
             The AIResponse or IncompleteAIResponse.
@@ -935,6 +942,7 @@ class OpenAIResponseConverters:
             finish_reason=finish_reason,
             usage=usage,
             uid=raw_response.id,
+            output_schema_was_converted_to_item_object=output_schema_was_converted_to_item_object,
         )
 
     @staticmethod

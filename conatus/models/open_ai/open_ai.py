@@ -669,7 +669,10 @@ class OpenAIModel(BaseAIModel):
         if response_log_callback is not None:
             response_log_callback(raw_response.model_dump_json())
         ai_response = OAICCConverters.openai_response_to_ai_response(
-            raw_response, prompt, args.model_config.model_name
+            raw_response,
+            prompt,
+            args.model_config.model_name,
+            output_schema_was_converted_to_item_object=args.output_schema_was_converted_to_item_object,
         )
         printing_mixin.clean_after_receiving()
         return ai_response
@@ -736,7 +739,9 @@ class OpenAIModel(BaseAIModel):
             printing_mixin.write_preview_response(ai_response)
 
         printing_mixin.clean_after_receiving()
-        return ai_response.complete()
+        return ai_response.complete(
+            output_schema_was_converted_to_item_object=args.output_schema_was_converted_to_item_object,
+        )
 
     def _prepare_cc(
         self,
@@ -831,6 +836,7 @@ class OpenAIModel(BaseAIModel):
             prompt,
             args.model_config.model_name,
             return_incomplete=False,
+            output_schema_was_converted_to_item_object=args.output_schema_was_converted_to_item_object,
         )
         printing_mixin.clean_after_receiving()
         return ai_response
@@ -915,7 +921,9 @@ class OpenAIModel(BaseAIModel):
             self.client = self.default_client(
                 self.model_config, self.get_api_key()
             )
-        return ai_response.complete()
+        return ai_response.complete(
+            output_schema_was_converted_to_item_object=args.output_schema_was_converted_to_item_object,
+        )
 
     def _prepare_response(
         self,

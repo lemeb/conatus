@@ -406,8 +406,14 @@ class IncompleteAIResponse(Incomplete[AIResponse[OutputSchemaType]]):
     @override
     def complete(
         self,
+        *,
+        output_schema_was_converted_to_item_object: bool = False,
     ) -> AIResponse[OutputSchemaType]:
         """Complete the incomplete AI response.
+
+        Args:
+            output_schema_was_converted_to_item_object: Whether the output
+                schema was converted to an item object.
 
         Returns:
             The complete AI response.
@@ -418,4 +424,5 @@ class IncompleteAIResponse(Incomplete[AIResponse[OutputSchemaType]]):
             finish_reason=self.finish_reason,
             usage=self.usage,
             uid=self.uid,
+            output_schema_was_converted_to_item_object=output_schema_was_converted_to_item_object,
         )
