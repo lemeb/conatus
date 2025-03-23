@@ -411,6 +411,7 @@ class AnthropicConverters:
                                 call_id=block.id,
                                 name=block.name,
                                 returned_arguments=str(block.input),
+                                could_be_structured_output=True,
                             ),
                             uid=block.id,
                         )
@@ -452,6 +453,7 @@ class AnthropicConverters:
                         name=None,
                         returned_arguments=delta.partial_json,
                         index=index,
+                        could_be_structured_output=True,
                     ),
                     uid=None,
                 )
