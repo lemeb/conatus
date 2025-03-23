@@ -804,7 +804,7 @@ class OpenAIModel(BaseAIModel):
         config_kwargs = args.model_config.get_kwargs("cc")
         if args.system_message is not None:
             args.messages = [args.system_message, *args.messages]
-        if prompt_log_callback is not None and not args.model_config.use_mock:
+        if prompt_log_callback is not None:
             prompt_log_callback(
                 json.dumps(
                     {
@@ -995,7 +995,7 @@ class OpenAIModel(BaseAIModel):
         printing_mixin = printing_mixin_cls(config=args.model_config)
         printing_mixin.print_before_sending()
 
-        if prompt_log_callback is not None and not args.model_config.use_mock:
+        if prompt_log_callback is not None:
             prompt_log_callback(
                 json.dumps(
                     {
