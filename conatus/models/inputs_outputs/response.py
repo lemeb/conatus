@@ -4,13 +4,19 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from dataclasses import dataclass, field
 from typing import (
     TYPE_CHECKING,
     Generic,
     Literal,
+    TypedDict,
+    cast,
 )
+
+from pydantic import TypeAdapter
+from pydantic_core import ValidationError
 
 from conatus.models.inputs_outputs.common import Incomplete
 from conatus.models.inputs_outputs.content_parts import (
@@ -29,6 +35,7 @@ from conatus.models.inputs_outputs.prompt import AIPrompt, OutputSchemaType
 from conatus.models.inputs_outputs.tool_calls import (
     AIToolCall,
     ComputerUseAction,
+    try_parse_json_arguments,
 )
 from conatus.utils.common_processing import extract_code_blocks
 
@@ -107,6 +114,68 @@ class AIResponse(Generic[OutputSchemaType]):
 
     output_schema_was_converted_to_item_object: bool = False
     """Whether the output schema was converted to an item object."""
+
+    def __post_init__(self: AIResponse[OutputSchemaType]) -> None:
+        """Post-initialization hook.
+
+        This is where we validate the structured output.
+
+        Raises:
+            ValueError: If the structured output is `None` after validation.
+                This should not happen.
+        """
+        # No output schema, no structured output
+        if self.prompt.output_schema is None:
+            return
+
+        # If we encounter this flag, it means that the output schema was
+        # converted to an item object.
+        # See `conatus.actions.json_schema.generate_openai_json_schema`.
+        if self.output_schema_was_converted_to_item_object:
+
+            class ItemObject(TypedDict):
+                item: self.prompt.output_schema  # type: ignore[name-defined] # pyright: ignore[reportUnknownMemberType, reportInvalidTypeForm]
+
+            type_adapter = TypeAdapter(ItemObject)
+
+        else:
+            type_adapter = TypeAdapter(self.prompt.output_schema)
+
+        # The structured output can come either from the text of the message
+        # received or from the tool calls.
+        candidate_outputs = [
+            self.message_received.all_text,
+            *(tool_call.arguments_as_str for tool_call in self.tool_calls),
+        ]
+
+        validation_was_successful = False
+        structured_output: ItemObject | OutputSchemaType | None = None
+        for candidate_output in candidate_outputs:
+            try:
+                output_as_dict = try_parse_json_arguments(
+                    candidate_output,
+                    suppress_warnings=True,
+                    suppress_errors=True,
+                )
+                structured_output = type_adapter.validate_python(output_as_dict)
+                validation_was_successful = True
+                break
+            except (ValidationError, json.JSONDecodeError, SyntaxError):
+                continue
+
+        if not validation_was_successful:
+            self.structured_output = None
+            return
+
+        if structured_output is None:
+            msg = "The structured output was None after validation."
+            raise ValueError(msg)
+
+        if self.output_schema_was_converted_to_item_object:
+            structured_output = cast("ItemObject", structured_output)
+            self.structured_output = structured_output["item"]
+        else:
+            self.structured_output = cast("OutputSchemaType", structured_output)
 
     @property
     def messages_sent(self) -> list[AIMessage]:
