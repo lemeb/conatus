@@ -389,7 +389,10 @@ class ActionBlueprint(type):
         namespace["always_available"], namespace["discriminator_keys"] = (
             determine_always_available(function_info)
         )
-        pyd_models = generate_pydantic_models(function_info)
+        pyd_models = generate_pydantic_models(
+            function_info=function_info,
+            use_test_variables_if_none=True,
+        )
         namespace["_pydantic_models"] = pyd_models
         namespace["passive"] = namespace.get("passive", False)
         namespace["runtime_state"] = namespace.get("runtime_state")
@@ -1140,7 +1143,10 @@ class Action(
         self.always_available, self.discriminator_keys = (
             determine_always_available(self._function_info)
         )
-        self._pydantic_models = generate_pydantic_models(self._function_info)
+        self._pydantic_models = generate_pydantic_models(
+            self._function_info,
+            use_test_variables_if_none=True,
+        )
 
     def get_openai_schema(self, *, strict_mode: bool) -> FunctionDefinition:
         """The OpenAI schema of the action function.

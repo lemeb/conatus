@@ -27,3 +27,21 @@ def test_incorrect_pydantic_schema_creation() -> None:
         _ = generate_pydantic_json_schema_model(
             function_info, compatible_variables={}
         )
+
+
+def test_incorrect_pydantic_schema_creation_with_none() -> None:
+    """Testing the pydantic JSON schema creation."""
+    function_info = action(transform_data)._function_info  # pyright: ignore[reportPrivateUsage]
+    with pytest.raises(NoCompatibleVariablesFoundForNonJSONSerializableError):
+        _ = generate_pydantic_json_schema_model(
+            function_info, compatible_variables=None
+        )
+
+
+def test_pydantic_schema_creation_with_test_variables() -> None:
+    """Testing the pydantic JSON schema creation."""
+    function_info = action(transform_data)._function_info  # pyright: ignore[reportPrivateUsage]
+    _ = generate_pydantic_json_schema_model(
+        function_info,
+        use_test_variables_if_none=True,
+    )

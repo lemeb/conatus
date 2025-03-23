@@ -318,7 +318,8 @@ def action(  # noqa: C901
         )
 
         instance._pydantic_models = generate_pydantic_models(
-            instance._function_info
+            instance._function_info,
+            use_test_variables_if_none=True,
         )
         try:
             _ = generate_openai_json_schema(
@@ -562,7 +563,10 @@ def termination_action(
     action.always_available, action.discriminator_keys = (
         determine_always_available(action._function_info)
     )
-    action._pydantic_models = generate_pydantic_models(action._function_info)
+    action._pydantic_models = generate_pydantic_models(
+        action._function_info,
+        use_test_variables_if_none=True,
+    )
     try:
         _ = generate_openai_json_schema(
             action.json_schema_pydantic_model,

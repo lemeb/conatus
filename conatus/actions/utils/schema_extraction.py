@@ -521,6 +521,8 @@ def build_parameter_schema(
     parameter_name: str,
     parameter_info: ParamInfo,
     compatible_variables: dict[str, list[str]] | None,
+    *,
+    use_test_variables_if_none: bool = False,
 ) -> tuple[type, FieldInfo]:
     """Build the schema for a single parameter.
 
@@ -528,6 +530,10 @@ def build_parameter_schema(
         parameter_name: The name of the parameter.
         parameter_info: The parameter information.
         compatible_variables: Mapping of parameter names to variable names.
+        use_test_variables_if_none: Whether to use the test variables if
+            `compatible_variables` is `None`. If set to [`True`][True], this
+            ensures that the function's JSON schema is valid even if some of
+            its parameters are not JSON serializable.
 
     Returns:
         A tuple of the type annotation and field info for the parameter.
@@ -558,10 +564,16 @@ def build_parameter_schema(
         annotation_lst.append(json_ser_enhanced_annotation)
 
     # Allow variables to be passed by reference if available.
-    if compatible_variables is None or (
-        parameter_name in compatible_variables
+    use_test_variables = (
+        compatible_variables is None and use_test_variables_if_none
+    )
+    compatible_variables_present = (
+        compatible_variables is not None
+        and parameter_name in compatible_variables
         and len(compatible_variables[parameter_name]) > 0
-    ):
+    )
+
+    if use_test_variables or compatible_variables_present:
         variables = (
             ["test_var0"]
             if compatible_variables is None
@@ -594,13 +606,20 @@ def build_parameter_schema(
 
 
 def build_return_schema(
-    function_info: FunctionInfo, all_variables: list[str] | None
+    function_info: FunctionInfo,
+    all_variables: list[str] | None,
+    *,
+    use_test_variables_if_none: bool = False,
 ) -> dict[str, tuple[type, FieldInfo]]:
     """Build the return schema for the JSON model.
 
     Args:
         function_info: The function information.
         all_variables: A list of all available variable names.
+        use_test_variables_if_none: Whether to use the test variables if
+            `all_variables` is `None`. If set to [`True`][True], this ensures
+            that the function's JSON schema is valid even if its return value
+            is not JSON serializable.
 
     Returns:
         A dictionary with the key "return" mapping to a tuple containing the
@@ -619,7 +638,10 @@ def build_return_schema(
 
     # If no variables are provided, use a default one.
     if all_variables is None:
-        all_variables = ["test_var0"]
+        if use_test_variables_if_none:
+            all_variables = ["test_var0"]
+        else:
+            return {}
 
     # If there are variables, build the return schema.
     if len(all_variables) > 0:
@@ -665,6 +687,7 @@ def generate_pydantic_json_schema_model(
     all_variables: list[str] | None = None,
     *,
     args_without_variable_references: list[str] | None = None,
+    use_test_variables_if_none: bool = False,
 ) -> ModelMetaclass:
     """Generate the Pydantic model representing the function's JSON schema.
 
@@ -690,6 +713,10 @@ def generate_pydantic_json_schema_model(
         all_variables: The names of all the available variables.
         args_without_variable_references: The names of the arguments for
             which we forbid variable references.
+        use_test_variables_if_none: Whether to use the test variables if
+            `compatible_variables` or `all_variables` are `None`. This ensures
+            that the function's JSON schema is valid even if some of its
+            parameters are not JSON serializable.
 
     Returns:
         The Pydantic model representing the function's JSON schema.
@@ -705,9 +732,14 @@ def generate_pydantic_json_schema_model(
             parameter_name=parameter_name,
             parameter_info=parameter_info,
             compatible_variables=compatible_variables,
+            use_test_variables_if_none=use_test_variables_if_none,
         )
 
-    return_schema = build_return_schema(function_info, all_variables)
+    return_schema = build_return_schema(
+        function_info=function_info,
+        all_variables=all_variables,
+        use_test_variables_if_none=use_test_variables_if_none,
+    )
     to_pass_to_create_model.update(return_schema)
 
     return cast(
@@ -723,11 +755,17 @@ def generate_pydantic_json_schema_model(
 
 def generate_pydantic_models(
     function_info: FunctionInfo,
+    *,
+    use_test_variables_if_none: bool = False,
 ) -> FunctionPydanticModels:
     """Generate Pydantic models from a function's schema.
 
     Args:
         function_info: The schema of the function.
+        use_test_variables_if_none: Whether to use the test variables if
+            `compatible_variables` or `all_variables` are `None`. This ensures
+            that the function's JSON schema is valid even if some of its
+            parameters are not JSON serializable.
 
     Returns:
         The Pydantic models representing the function's inputs.
@@ -775,7 +813,10 @@ def generate_pydantic_models(
         ),
     )
 
-    json_schema = generate_pydantic_json_schema_model(function_info)
+    json_schema = generate_pydantic_json_schema_model(
+        function_info=function_info,
+        use_test_variables_if_none=use_test_variables_if_none,
+    )
 
     return FunctionPydanticModels(
         input_model=input_model,
