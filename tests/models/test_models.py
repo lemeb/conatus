@@ -33,11 +33,13 @@ def test_models_names() -> None:
 
 
 def test_model_no_config() -> None:
+    os.environ["OPENAI_API_KEY"] = "sk-proj-1234567890"
     OpenAIModel.model_config_cls = None  # pyright: ignore[reportAttributeAccessIssue]
     model = OpenAIModel()
     assert model.model_config_cls == ModelConfig
     assert isinstance(model.model_config, ModelConfig)
     OpenAIModel.model_config_cls = ModelConfig
+    del os.environ["OPENAI_API_KEY"]
 
 
 def test_model_names_incorrect() -> None:
