@@ -711,12 +711,29 @@ def test_addable_completion_usage() -> None:
         prompt_tokens=10,
         completion_tokens=20,
         total_tokens=30,
+        extra_fields={"extra_field_2": 10},
     )
-    assert usage0 + usage1 + usage2 == CompletionUsage(
+    usage3: CompletionUsage = CompletionUsage(
+        prompt_tokens=0,
+        completion_tokens=0,
+        total_tokens=0,
+        extra_fields={"extra_field_2": None},
+    )
+    usage4: CompletionUsage = CompletionUsage(
+        prompt_tokens=0,
+        completion_tokens=0,
+        total_tokens=0,
+        extra_fields={"extra_field_2": 10},
+    )
+    assert usage0 + usage1 + usage2 + usage3 + usage4 == CompletionUsage(
         prompt_tokens=30,
         completion_tokens=60,
         total_tokens=90,
-        extra_fields={"extra_field_0": 4, "extra_field_1": 2},
+        extra_fields={
+            "extra_field_0": 4,
+            "extra_field_1": 2,
+            "extra_field_2": 20,
+        },
     )
 
     assert usage0 + None == usage0
@@ -742,6 +759,13 @@ def test_new_conversation_history() -> None:
         add_tool_response_if_tool_call=False
     ) == [
         *mock_response_with_tool_calls.messages_sent,
+        mock_response_with_tool_calls.message_received,
+    ]
+
+
+def test_conversation_history() -> None:
+    assert mock_response_with_tool_calls.conversation_history == [
+        *mock_response_with_tool_calls.prompt.messages,
         mock_response_with_tool_calls.message_received,
     ]
 
@@ -1129,11 +1153,11 @@ def test_schema_object_conversion(
         assert response.structured_output == expected_item
 
     for invalid_response in invalid_responses:
-        response: AIResponse = AIResponse(
+        response2: AIResponse = AIResponse(
             prompt=prompt,
             message_received=invalid_response,
         )
-        assert response.structured_output is None
+        assert response2.structured_output is None
 
 
 @pytest.mark.parametrize(

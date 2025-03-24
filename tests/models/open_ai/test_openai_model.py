@@ -1,5 +1,6 @@
 """Tests for the OpenAI model."""
 
+import json
 import os
 import sys
 from dataclasses import dataclass
@@ -31,6 +32,7 @@ from conatus.models.open_ai.open_ai import (
 from conatus.utils.errors import AIModelAPIKeyMissingError
 from tests.fixtures.mock_messages.open_ai import (
     original_prompt_no_tool_calls,
+    prompt_with_previous_and_new_messages,
 )
 
 if sys.version_info >= (3, 12):
@@ -229,6 +231,70 @@ def test_openai_model_call_with_mock() -> None:
         ),
         uid="mock_id",
     )
+
+
+def test_openai_model_call_within_response_callback() -> None:
+    """Test the OpenAI model call with mock."""
+
+    container: list[str] = []
+
+    def prompt_callback(data: str) -> None:
+        container.append(data)
+
+    _ = OpenAIModel(
+        model_config=OpenAIModelConfig(use_mock=True),
+        uses_chat_completion_api=True,
+    ).call(
+        prompt=original_prompt_no_tool_calls,
+        prompt_log_callback=prompt_callback,
+    )
+
+    assert container[0] == (
+        '{"messages": [{"role": "user", "content": "What is the sum of 2222 '
+        'and 3828? Think before speaking."}], "model_name": "gpt-4o", '
+        '"tools": null, "output_schema": null, "config_kwargs":'
+        ' {"max_tokens": 4096}}'
+    )
+
+
+def test_openai_response_model_call_properly_filter_messages() -> None:
+    container: list[str] = []
+
+    def prompt_callback(data: str) -> None:
+        container.append(data)
+
+    _ = OpenAIModel(
+        model_config=OpenAIModelConfig(use_mock=True),
+        uses_chat_completion_api=False,
+    ).call(
+        prompt=prompt_with_previous_and_new_messages,
+        prompt_log_callback=prompt_callback,
+    )
+
+    loaded_data = json.loads(container[0])  # pyright: ignore[reportAny]
+    assert len(loaded_data["messages"]) == 1  # pyright: ignore[reportAny]
+    assert loaded_data["config_kwargs"]["previous_response_id"] == "id_00000"
+
+
+def test_openai_cc_model_call_doesnt_filter_messages() -> None:
+    container: list[str] = []
+
+    def prompt_callback(data: str) -> None:
+        container.append(data)
+
+    _ = OpenAIModel(
+        model_config=OpenAIModelConfig(use_mock=True),
+        uses_chat_completion_api=True,
+    ).call(
+        prompt=prompt_with_previous_and_new_messages,
+        prompt_log_callback=prompt_callback,
+    )
+
+    loaded_data = json.loads(container[0])  # pyright: ignore[reportAny]
+    assert len(loaded_data["messages"]) == 1 + 1  # pyright: ignore[reportAny]
+    kwargs = loaded_data.get("config_kwargs")  # pyright: ignore[reportAny]
+    assert kwargs is not None
+    assert kwargs.get("previous_response_id") is None  # pyright: ignore[reportAny]
 
 
 def test_get_kwargs() -> None:
@@ -445,6 +511,18 @@ def test_copy_with_config(api_key: str) -> None:
     assert model_with_same_client.config.model_name == "gpt-4o-mini"
     assert model.config.model_name == "gpt-4o"
     assert model.client == model_with_same_client.client
+
+
+def test_copy_with_config_inplace(api_key: str) -> None:
+    model = OpenAIModel(api_key=api_key)
+    assert model.config.model_name == "gpt-4o"
+    _ = model.with_config(
+        model_config=OpenAIModelConfig(
+            model_name="gpt-4o-mini", api_key=api_key
+        ),
+        inplace=True,
+    )
+    assert model.config.model_name == "gpt-4o-mini"
 
 
 def test_new_openai_model_with_same_client(

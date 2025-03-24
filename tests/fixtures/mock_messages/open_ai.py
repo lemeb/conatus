@@ -12,6 +12,7 @@ from openai.types.chat import (
     ChatCompletion,
     ChatCompletionMessage,
     ChatCompletionMessageToolCall,
+    ChatCompletionSystemMessageParam,
 )
 from openai.types.chat.chat_completion import Choice
 from openai.types.chat.chat_completion_chunk import (
@@ -21,6 +22,9 @@ from openai.types.chat.chat_completion_chunk import (
     ChoiceDeltaToolCallFunction,
 )
 from openai.types.chat.chat_completion_chunk import Choice as ChoiceChunk
+from openai.types.chat.chat_completion_developer_message_param import (
+    ChatCompletionDeveloperMessageParam,
+)
 from openai.types.chat.chat_completion_message_tool_call import (
     Function as FunctionDuringCall,
 )
@@ -194,6 +198,22 @@ original_prompt_no_tool_calls = AIPrompt(
         )
     ],
     tools=None,
+)
+
+prompt_with_previous_and_new_messages = AIPrompt(
+    previous_messages=[
+        UserAIMessage(
+            content="What is the sum of 2222 and 3828? Think before speaking.",
+            role="user",
+        )
+    ],
+    new_messages=[
+        UserAIMessage(
+            content="Do it again.",
+            role="user",
+        )
+    ],
+    previous_messages_id="id_00000",
 )
 
 openai_mock_response_with_tool_calls_cc = ChatCompletion(
@@ -1711,3 +1731,13 @@ hi
 ## Output schema
 
 {'$defs': {'ViolationCategory': {'enum': ['sexual', 'violence', 'self_harm'], 'title': 'ViolationCategory', 'type': 'string'}}, 'properties': {'violates': {'title': 'Violates', 'type': 'boolean'}, 'violation_categories': {'items': {'$ref': '#/$defs/ViolationCategory'}, 'title': 'Violation Categories', 'type': 'array'}, 'violation_reason': {'title': 'Violation Reason', 'type': 'string'}}, 'required': ['violates', 'violation_categories', 'violation_reason'], 'title': 'ContentComplianceasDC', 'type': 'object'}"""  # noqa: E501
+
+openai_system_message_cc = ChatCompletionSystemMessageParam(
+    content="You are a helpful assistant.",
+    role="system",
+)
+
+openai_developer_message_cc = ChatCompletionDeveloperMessageParam(
+    content="You are a helpful assistant.",
+    role="developer",
+)

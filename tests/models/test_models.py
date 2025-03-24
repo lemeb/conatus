@@ -7,6 +7,8 @@ import os
 import pytest
 
 from conatus._types import NotGiven
+from conatus.models.config import ModelConfig
+from conatus.models.open_ai.open_ai import OpenAIModel
 from conatus.models.retrieval import (
     get_model_from_name,
     get_model_from_provider,
@@ -30,6 +32,14 @@ def test_models_names() -> None:
     del os.environ["OPENAI_API_KEY"]
 
 
+def test_model_no_config() -> None:
+    OpenAIModel.model_config_cls = None  # pyright: ignore[reportAttributeAccessIssue]
+    model = OpenAIModel()
+    assert model.model_config_cls == ModelConfig
+    assert isinstance(model.model_config, ModelConfig)
+    OpenAIModel.model_config_cls = ModelConfig
+
+
 def test_model_names_incorrect() -> None:
     with pytest.raises(ValueError, match="Unknown provider name: noexist"):
         _ = get_model_from_provider(provider_name="noexist")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType]
@@ -39,6 +49,28 @@ def test_get_model_from_name() -> None:
     os.environ["OPENAI_API_KEY"] = "sk-proj-1234567890"
     assert get_model_from_name("openai:gpt-4o").config.model_name == "gpt-4o"
     del os.environ["OPENAI_API_KEY"]
+
+
+def test_get_model_from_name_anthropic() -> None:
+    os.environ["ANTHROPIC_API_KEY"] = "sk-ant-api03-1234567890"
+    assert (
+        get_model_from_name(
+            "anthropic:claude-3-5-sonnet-20240620"
+        ).config.model_name
+        == "claude-3-5-sonnet-20240620"
+    )
+    del os.environ["ANTHROPIC_API_KEY"]
+
+
+def test_get_model_from_provider_anthropic() -> None:
+    os.environ["ANTHROPIC_API_KEY"] = "sk-ant-api03-1234567890"
+    assert (
+        get_model_from_provider(
+            provider_name="anthropic",
+            model_name="anthropic:claude-3-5-sonnet-20240620",
+        ).config.model_name
+        == "claude-3-5-sonnet-20240620"
+    )
 
 
 def test_get_model_from_unclean_name() -> None:

@@ -73,7 +73,8 @@ if TYPE_CHECKING:
     from conatus.utils.common_types import JSONType
 
 
-def test_ai_prompt_messages_are_properly_converted_response() -> None:
+def test_ai_prompt_messages_are_properly_converted() -> None:
+    """Test that the AI prompt messages are properly converted."""
     assert (
         OAIRConverters.ai_prompt_messages_to_openai_messages(
             original_prompt.messages
@@ -82,8 +83,8 @@ def test_ai_prompt_messages_are_properly_converted_response() -> None:
     )
 
 
-def test_openai_prompt_with_refusal_is_properly_converted_response() -> None:
-    """Test the openai prompt with refusal is properly converted."""
+def test_openai_prompt_with_refusal_is_properly_converted() -> None:
+    """Test that the openai prompt with refusal is properly converted."""
     assert (
         OAIRConverters.ai_prompt_messages_to_openai_messages(
             openai_prompt_with_refusal.messages
@@ -92,19 +93,20 @@ def test_openai_prompt_with_refusal_is_properly_converted_response() -> None:
     )
 
 
-def test_openai_response_is_properly_converted_response() -> None:
+def test_openai_response_is_properly_converted() -> None:
     """Test the openai mock response with tool calls."""
+    attempted_response = OAIRConverters.openai_response_to_ai_response(
+        raw_response=mock_response_with_tool_calls_response,
+        prompt=original_prompt,
+        return_incomplete=False,
+    )
     assert (
-        OAIRConverters.openai_response_to_ai_response(
-            raw_response=mock_response_with_tool_calls_response,
-            prompt=original_prompt,
-            return_incomplete=False,
-        )
+        attempted_response
         == mock_response_with_tool_calls_after_processing_response
     )
 
 
-def test_openai_input_system_message_response() -> None:
+def test_openai_input_system_message() -> None:
     """Test the openai input system message response."""
     dev_msg = "you do your best"
     user_msg = "what's the weather in Tunis today"
@@ -135,7 +137,7 @@ def test_openai_input_system_message_response() -> None:
     }
 
 
-def test_openai_input_user_message_response() -> None:
+def test_openai_input_user_message() -> None:
     """Test the openai input user message response."""
     user_msg = "what's the weather in Tunis today"
     assert OAIRConverters.ai_prompt_messages_to_openai_messages(
@@ -156,9 +158,7 @@ def test_openai_input_user_message_response() -> None:
     ]
 
 
-def test_openai_prompt_with_tool_response_is_properly_converted_response() -> (
-    None
-):
+def test_openai_prompt_with_tool_response_is_properly_converted() -> None:
     """Test the openai prompt with tool response is properly converted."""
     assert (
         OAIRConverters.ai_prompt_messages_to_openai_messages(
@@ -168,7 +168,7 @@ def test_openai_prompt_with_tool_response_is_properly_converted_response() -> (
     )
 
 
-def test_openai_prompt_with_image_is_properly_converted_response() -> None:
+def test_openai_prompt_with_image_is_properly_converted() -> None:
     """Test the openai prompt with image is properly converted."""
     assert (
         OAIRConverters.ai_prompt_messages_to_openai_messages(
@@ -178,9 +178,7 @@ def test_openai_prompt_with_image_is_properly_converted_response() -> None:
     )
 
 
-def test_openai_response_with_reasoning_is_properly_converted_response() -> (
-    None
-):
+def test_openai_response_with_reasoning_is_properly_converted() -> None:
     """Test the openai response with reasoning is properly converted."""
     assert (
         OAIRConverters.openai_assistant_message_to_assistant_ai_message(
