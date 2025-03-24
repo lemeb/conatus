@@ -5,6 +5,7 @@
 # Fine to have private methods with many positional arguments
 # ruff: noqa: PLR0917
 
+import asyncio
 import json
 import sys
 from collections.abc import Callable, Iterable
@@ -186,7 +187,7 @@ class AnthropicAIModel(BaseAIModel):
     def __del__(self) -> None:
         """Delete the model."""
         if self.client:
-            run_async(self.client.close())
+            asyncio.run(self.client.close())
 
     @override
     def call(  # type: ignore[override]

@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import sys
 from dataclasses import dataclass
@@ -439,7 +440,7 @@ class OpenAIModel(BaseAIModel):
     def __del__(self) -> None:
         """Delete the model."""
         if self.client:
-            run_async(self.client.close())
+            asyncio.run(self.client.close())
 
     ############################################################################
     # CALL INTERFACES
