@@ -144,6 +144,12 @@ You should also set the [`api_key_env_variable`
 model can retrieve the API key from the environment variables. If you don't set
 this, and the user does not provide an API key, we will raise an error.
 
+!!! warning "You should subclass `__del__`"
+
+    If you have a client, you should subclass the `__del__` method to close the
+    client when the model is deleted. Otherwise, you might get a variety of
+    nasty memory issues.
+
 ## Calling the AI provider 👍
 
 You will need to implement wrappers around the AI provider's SDK.
@@ -358,6 +364,9 @@ async def ai_provider_chat_completions_create(
 class MyClient:
     api_key: str
 
+    def close(self):
+        pass
+
 
 @dataclass  # (1)!
 class MyAIModelConfig(ModelConfig):  # (2)!
@@ -396,9 +405,7 @@ class MyAIModel(BaseAIModel):
     """The provider of the AI model."""
 
     #############################################################################
-    # DUMMY FUNCTIONS
-    # You can fill them if you want, but here's a minimal implementation that
-    # should work for most cases.
+    # CLIENT AND CONFIGURATION HANDLING
     #############################################################################
 
     def default_client(
@@ -412,6 +419,17 @@ class MyAIModel(BaseAIModel):
 
     def default_config(self) -> MyAIModelConfig:
         return MyAIModelConfig()
+
+    def __del__(self):
+        # Close the client when the model is deleted.
+        if self.client is not None:
+            self.client.close()
+
+    #############################################################################
+    # DUMMY FUNCTIONS
+    # You can fill them if you want, but here's a minimal implementation that
+    # should work for most cases.
+    #############################################################################
 
     async def acall_stream(
         self,
