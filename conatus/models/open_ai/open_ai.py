@@ -436,6 +436,11 @@ class OpenAIModel(BaseAIModel):
         self.model_config.mock_cc_fn = mock_cc
         self.model_config.mock_response_fn = mock_response
 
+    def __del__(self) -> None:
+        """Delete the model."""
+        if self.client:
+            run_async(self.client.close())
+
     ############################################################################
     # CALL INTERFACES
     ############################################################################
@@ -955,11 +960,6 @@ class OpenAIModel(BaseAIModel):
             printing_mixin.write_preview_response(ai_response)
 
         printing_mixin.clean_after_receiving()
-        if self.client:
-            await self.client.close()
-            self.client = self.default_client(
-                self.model_config, self.get_api_key()
-            )
         return ai_response.complete(
             output_schema_was_converted_to_item_object=args.output_schema_was_converted_to_item_object,
         )
