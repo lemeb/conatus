@@ -5,7 +5,10 @@ import pytest
 from conatus.models.inputs_outputs.content_parts import (
     IncompleteAssistantAIMessageContentTextPart,
 )
-from conatus.models.inputs_outputs.messages import IncompleteAssistantAIMessage
+from conatus.models.inputs_outputs.messages import (
+    IncompleteAssistantAIMessage,
+    SystemAIMessage,
+)
 from conatus.models.inputs_outputs.prompt import AIPrompt
 from conatus.models.inputs_outputs.response import IncompleteAIResponse
 from conatus.models.open_ai.cc_conversion import (
@@ -26,6 +29,7 @@ from tests.fixtures.mock_messages.open_ai import (
     converted_openai_prompt_with_tool_response_cc,
     mock_response_no_tool_calls_after_processing,
     mock_response_with_tool_calls_after_processing,
+    openai_developer_message_cc,
     openai_json_schema,
     openai_mock_response_no_tool_calls_cc,
     openai_mock_response_with_tool_calls_cc,
@@ -34,10 +38,43 @@ from tests.fixtures.mock_messages.open_ai import (
     openai_prompt_with_refusal,
     openai_prompt_with_simple_message,
     openai_prompt_with_tool_response,
+    openai_system_message_cc,
     openai_user_messages_cc,
     original_prompt,
     original_prompt_no_tool_calls,
 )
+
+
+@pytest.fixture
+def system_message() -> SystemAIMessage:
+    """A system message."""
+    return SystemAIMessage(
+        content="You are a helpful assistant.",
+    )
+
+
+def test_system_message_is_properly_converted(
+    system_message: SystemAIMessage,
+) -> None:
+    """Test the system message is properly converted."""
+    assert (
+        OAICCConverters.system_message_to_openai_system_message(
+            system_message, model_name="gpt-4o"
+        )
+        == openai_system_message_cc
+    )
+
+
+def test_developer_message_is_properly_converted(
+    system_message: SystemAIMessage,
+) -> None:
+    """Test the developer message is properly converted."""
+    assert (
+        OAICCConverters.system_message_to_openai_system_message(
+            system_message, model_name="o1-mini"
+        )
+        == openai_developer_message_cc
+    )
 
 
 def test_ai_tools_are_properly_converted() -> None:
