@@ -55,6 +55,13 @@ else:  # pragma: no cover
         Required,
     )
 
+if sys.version_info >= (3, 12):
+    from typing import TypeAliasType
+else:  # pragma: no cover
+    from typing_extensions import (
+        TypeAliasType,  # pyright: ignore[reportUnreachable]
+    )
+
 AnnotatedPythonTypes = {Annotated, AnnotatedExt}
 
 IsLiteral = type[ParamType]
@@ -499,18 +506,6 @@ def is_json_serializable_type(type_hint: TypeOfType) -> tuple[bool, TypeOfType]:
     can be found in the [`Action` internals](
     ../internals/action.md#what-is-a-json-serializable-type) documentation.
 
-    # Gotchas
-
-    We try to check for various type aliases and dataclasses. However, if you
-    define a type as an alias with the `type` keyword, the underlying value
-    is inaccessible to us. This is a limitation of Python's type system.
-
-    ```python
-    ComplexType = int | str # OK
-    # type ComplexType = int | str # We can't access
-    # Also, this is only accessible in Python 3.12+
-    ```
-
     Args:
         type_hint: The type hint to check.
 
@@ -528,6 +523,11 @@ def is_json_serializable_type(type_hint: TypeOfType) -> tuple[bool, TypeOfType]:
     # If it's a Callable, that's not JSON-serializable
     if origin in OneOfCallables:
         return False, ...
+
+    if isinstance(type_hint, TypeAliasType):
+        return is_json_serializable_type(
+            cast("TypeOfType", type_hint.__value__)
+        )
 
     # Handle dataclasses, Pydantic, and TypedDict
     res: tuple[bool, TypeOfType] | None = (
