@@ -12,7 +12,7 @@ import sys
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Generic, ParamSpec, TypeVar, cast, overload
 
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from conatus._types import FunctionDefinition, FunctionType, ParamType
 from conatus.actions.exceptions import (
@@ -59,8 +59,6 @@ else:  # pragma: no cover
 if TYPE_CHECKING:
     from collections import OrderedDict
     from typing import Literal
-
-    from pydantic._internal._model_construction import ModelMetaclass
 
     from conatus.runtime.state import RuntimeState
 
@@ -908,9 +906,7 @@ class Action(
         )
         logger.debug("Input args for Pydantic: %s", input_args_for_pydantic)
         try:
-            _ = self._pydantic_models.input_model(  # pyright: ignore[reportAny]
-                **input_args_for_pydantic
-            )
+            _ = self._pydantic_models.input_model(**input_args_for_pydantic)
         except ValidationError as e:
             msg = "Pydantic rejected the input arguments."
             msg += " The arguments are correctly passed, but the values"
@@ -1174,12 +1170,12 @@ class Action(
         return self.get_openai_schema(strict_mode=self.strict_mode)
 
     @property
-    def json_schema_pydantic_model(self) -> ModelMetaclass:
+    def json_schema_pydantic_model(self) -> type[BaseModel]:
         """The Pydantic model of the action function."""
         return self._pydantic_models.json_schema
 
     @property
-    def input_model(self) -> ModelMetaclass:
+    def input_model(self) -> type[BaseModel]:
         """The Pydantic model to validate the input arguments of the action."""
         return self._pydantic_models.input_model
 

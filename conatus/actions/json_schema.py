@@ -64,8 +64,6 @@ from conatus.utils.common_types import (
 )
 
 if TYPE_CHECKING:
-    from pydantic._internal._model_construction import ModelMetaclass
-
     from conatus._types import (
         FunctionDefinition,
         ParamType,
@@ -870,7 +868,7 @@ def cast_strict_mode(oai_jsc: OpenAIJSONSchema) -> OpenAIJSONStrictFnSchema:  # 
 
 @overload
 def generate_openai_json_schema(
-    json_schema_pydantic_model: ModelMetaclass | TypeAdapter[ParamType],
+    json_schema_pydantic_model: type[BaseModel] | TypeAdapter[ParamType],
     *,
     strict_mode: bool = False,
     convert_non_objects_to_objects: Literal[False] = False,
@@ -879,7 +877,7 @@ def generate_openai_json_schema(
 
 @overload
 def generate_openai_json_schema(
-    json_schema_pydantic_model: ModelMetaclass | TypeAdapter[ParamType],
+    json_schema_pydantic_model: type[BaseModel] | TypeAdapter[ParamType],
     *,
     strict_mode: bool = False,
     convert_non_objects_to_objects: Literal[True],
@@ -887,7 +885,7 @@ def generate_openai_json_schema(
 
 
 def generate_openai_json_schema(
-    json_schema_pydantic_model: ModelMetaclass | TypeAdapter[ParamType],
+    json_schema_pydantic_model: type[BaseModel] | TypeAdapter[ParamType],
     *,
     strict_mode: bool = False,
     convert_non_objects_to_objects: bool = False,
@@ -917,10 +915,7 @@ def generate_openai_json_schema(
     if isinstance(json_schema_pydantic_model, TypeAdapter):
         json_schema = json_schema_pydantic_model.json_schema()
     else:
-        json_schema = cast(
-            "BaseModel",
-            json_schema_pydantic_model,  # pyright: ignore[reportInvalidCast]
-        ).model_json_schema()
+        json_schema = json_schema_pydantic_model.model_json_schema()
 
     conversion_was_necessary = False
     # If we get a JSON schema (say, from a TypeAdapter) that is not already
@@ -966,7 +961,7 @@ def generate_openai_json_schema(
 
 
 def generate_structured_output_openai_json_schema(
-    json_schema_pydantic_model: ModelMetaclass | TypeAdapter[ParamType],
+    json_schema_pydantic_model: type[BaseModel] | TypeAdapter[ParamType],
     *,
     strict_mode: bool = False,
 ) -> tuple[StructuredOutputDefinition, bool]:

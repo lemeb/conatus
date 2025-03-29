@@ -11,8 +11,7 @@ from inspect import Signature, signature
 from types import NoneType
 from typing import Any, Optional, Tuple, Union, cast, get_args, get_origin
 
-from pydantic import Field, create_model
-from pydantic._internal._model_construction import ModelMetaclass
+from pydantic import BaseModel, Field, create_model
 from pydantic.fields import FieldInfo
 
 from conatus._types import FunctionType, ParamType, TypeOfType
@@ -688,7 +687,7 @@ def generate_pydantic_json_schema_model(
     *,
     args_without_variable_references: list[str] | None = None,
     use_test_variables_if_none: bool = False,
-) -> ModelMetaclass:
+) -> type[BaseModel]:
     """Generate the Pydantic model representing the function's JSON schema.
 
     Unlike the action's [`input_model`
@@ -743,7 +742,7 @@ def generate_pydantic_json_schema_model(
     to_pass_to_create_model.update(return_schema)
 
     return cast(
-        "ModelMetaclass",
+        "type[BaseModel]",
         create_model(  # type: ignore[call-overload] # pyright: ignore[reportCallIssue]
             f"{function_info.fn_name}JSONSchema",
             __config__=cfg_all_types,
@@ -800,11 +799,11 @@ def generate_pydantic_models(
         output_model = create_model(
             f"{function_info.fn_name}OutputModel",
             __config__=cfg_all_types,
-            returns=(returns_type, ...),
+            returns=(returns_type, ...),  # pyright: ignore[reportAny]
         )
 
     input_model = cast(
-        "ModelMetaclass",
+        "type[BaseModel]",
         create_model(  # type: ignore[call-overload] # pyright: ignore[reportCallIssue]
             f"{function_info.fn_name}InputModel",
             __config__=cfg_all_types,

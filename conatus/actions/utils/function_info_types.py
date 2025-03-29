@@ -8,8 +8,7 @@ from typing import (
     cast,
 )
 
-from pydantic import ConfigDict, Field
-from pydantic._internal._model_construction import ModelMetaclass
+from pydantic import BaseModel, ConfigDict, Field
 from pydantic.fields import FieldInfo
 
 from conatus._types import ParamType, TypeOfType
@@ -570,19 +569,19 @@ NO_DESC = "<No description>"
 class FunctionPydanticModels:
     """Pydantic models for the function info."""
 
-    input_model: ModelMetaclass
+    input_model: type[BaseModel]
     """Pydantic model for the input of the function.
 
     This model is used to perform type checking of the input parameters.
     """
 
-    output_model: ModelMetaclass | None
+    output_model: type[BaseModel] | None
     """Pydantic model for the output of the function.
 
     This model is used to perform type checking of the output parameters.
     """
 
-    json_schema: ModelMetaclass
+    json_schema: type[BaseModel]
     """Pydantic model for the JSON schema of the function.
 
     The main difference with `input_model` is that this model is meant

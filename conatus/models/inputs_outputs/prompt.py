@@ -9,7 +9,6 @@ from dataclasses import dataclass
 from typing import (
     TYPE_CHECKING,
     Generic,
-    cast,
     overload,
 )
 
@@ -43,7 +42,6 @@ if TYPE_CHECKING:
     from collections.abc import Iterable
 
     from pydantic import BaseModel
-    from pydantic._internal._model_construction import ModelMetaclass
 
     from conatus._types import ParamType, RawAction
     from conatus.actions.action import Action
@@ -60,7 +58,7 @@ class AIToolSpecification:
     strict_mode: bool
     """Whether the tool can be represented through a strict JSON schema mode."""
 
-    json_schema_pydantic_model: ModelMetaclass
+    json_schema_pydantic_model: type[BaseModel]
     """The JSON schema of the tool, which is a Pydantic model."""
 
 
@@ -543,11 +541,7 @@ class AIPrompt(Generic[OutputSchemaType]):
             return ""
         return "\n\n## Tools\n\n" + "\n".join(
             f"### {tool.name}\n\n```json\n"
-            + str(
-                cast(  # pyright: ignore[reportInvalidCast]
-                    "BaseModel", tool.json_schema_pydantic_model
-                ).model_json_schema()
-            )
+            + str(tool.json_schema_pydantic_model.model_json_schema())
             + "\n```\n\n"
             for tool in self.tools
         )
