@@ -197,7 +197,7 @@ class ArrayPydanticJSON(NoExtraBaseModel):
 
     title: str | None = None
     description: str | None = None
-    items: PropertyPydanticJSON = Field(AnyPydanticJSON())
+    items: PropertyPydanticJSON = AnyPydanticJSON()
     max_items: int | None = Field(None, alias="maxItems")
     min_items: int | None = Field(None, alias="minItems")
     prefix_items: list[PropertyPydanticJSON] | None = Field(
