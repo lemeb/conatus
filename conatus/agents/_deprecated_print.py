@@ -138,7 +138,7 @@ class XMLAbleBaseModel(BaseModel):
         field_reprs: list[str] = []
         reserved_fields = {"xml_name", "indent", "multiline"}
         for field_key, field_value in self:  # pyright: ignore[reportAny]
-            field_info = self.model_fields[field_key]
+            field_info = type(self).model_fields[field_key]
 
             # Get the metadata of the field (in the case of `Annotated` fields)
             metadata: list[ParamType] = field_info.metadata or []
