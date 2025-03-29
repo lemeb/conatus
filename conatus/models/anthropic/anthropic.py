@@ -12,9 +12,8 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Literal, cast
 
-from anthropic._client import AsyncAnthropic
-from anthropic._types import NOT_GIVEN as ANTHROPIC_NOT_GIVEN
-from anthropic._types import NotGiven
+from anthropic import NOT_GIVEN as ANTHROPIC_NOT_GIVEN
+from anthropic import AsyncAnthropic, NotGiven
 from anthropic.types.anthropic_beta_param import AnthropicBetaParam
 from anthropic.types.beta.beta_message_param import BetaMessageParam
 from anthropic.types.beta.beta_tool_choice_param import BetaToolChoiceParam
@@ -37,7 +36,7 @@ from conatus.utils.logger import logger
 from conatus.utils.run_async import run_async
 
 if TYPE_CHECKING:
-    from anthropic._streaming import AsyncStream
+    from anthropic import AsyncStream
     from anthropic.types.beta.beta_raw_message_stream_event import (
         BetaRawMessageStreamEvent,
     )
@@ -186,7 +185,7 @@ class AnthropicAIModel(BaseAIModel):
 
     def __del__(self) -> None:
         """Delete the model."""
-        if self.client:
+        if getattr(self, "client", None):
             asyncio.run(self.client.close())
 
     @override
