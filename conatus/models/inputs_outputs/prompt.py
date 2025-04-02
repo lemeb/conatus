@@ -272,10 +272,10 @@ class AIPrompt(Generic[OutputSchemaType]):
 
         ??? warning "`actions`, unlike `tools`, need to be JSON serializable"
             We assume that users that pass actions to [`AIPrompt`
-            ][conatus.models.inputs_outputs.AIPrompt] are only passing actions
-            that are JSON serializable. If you want to pass actions with
+            ][conatus.models.inputs_outputs.prompt.AIPrompt] are only passing
+            actions that are JSON serializable. If you want to pass actions with
             variables to references, you need to manually create the
-            [`AIToolSpecification`][conatus._types.AIToolSpecification]
+            [`AIToolSpecification`][conatus.models.inputs_outputs.prompt.AIToolSpecification]
             objects and pass them to the `tools` argument.
 
         ## Giving an output schema
@@ -286,8 +286,8 @@ class AIPrompt(Generic[OutputSchemaType]):
 
         If such an output schema is provided, the [`BaseAIModel`
         ][conatus.models.base.BaseAIModel] will create an [`AIResponse`
-        ][conatus.models.inputs_outputs.AIResponse] object with the output
-        schema type as a generic.
+        ][conatus.models.inputs_outputs.response.AIResponse] object with the
+        output schema type as a generic.
 
         Under the hood, we use a [`TypeAdapter`][pydantic.TypeAdapter] to
         convert the output schema to a Pydantic model. Most JSON-serializable
@@ -297,7 +297,8 @@ class AIPrompt(Generic[OutputSchemaType]):
 
         There are limitations to what [`BaseAIModel`
         ][conatus.models.base.BaseAIModel] classes and [`AIResponse`
-        ][conatus.models.inputs_outputs.AIResponse] deal with output schemas.
+        ][conatus.models.inputs_outputs.response.AIResponse] deal with output
+        schemas.
 
         # Examples
 
