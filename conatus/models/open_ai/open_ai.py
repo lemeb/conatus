@@ -439,7 +439,7 @@ class OpenAIModel(BaseAIModel):
 
     def __del__(self) -> None:
         """Delete the model."""
-        if self.client:
+        if getattr(self, "client", None):
             asyncio.run(self.client.close())
 
     ############################################################################
