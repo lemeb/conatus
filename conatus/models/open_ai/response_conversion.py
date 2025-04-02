@@ -186,6 +186,9 @@ class OpenAIResponseConverters:
         Returns:
             The OpenAI message.
         """
+        maybe_computer_use_output = message.content.get(
+            "computer_use_output", ""
+        )
         return [
             rt.response_input_param.FunctionCallOutput(
                 call_id=message.tool_call_id or "",
@@ -198,7 +201,7 @@ class OpenAIResponseConverters:
                 call_id=message.tool_call_id or "",
                 output=ResponseComputerToolCallOutputScreenshotParam(
                     type="computer_screenshot",
-                    image_url=f"data:image/jpeg;base64,{message.content}",
+                    image_url=f"data:image/jpeg;base64,{maybe_computer_use_output}",
                 ),
                 type="computer_call_output",
                 status="completed",
