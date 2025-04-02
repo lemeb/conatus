@@ -1,7 +1,7 @@
 # Runtime internals 🪫
 
-This page lists a few topics that detail some implementation choices made in
-the [`Runtime`][conatus.runtime.runtime.Runtime] and its related classes.
+This page lists a few topics that detail some implementation choices made in the
+[`Runtime`][conatus.runtime.runtime.Runtime] and its related classes.
 
 ## Enabling the LLM to pass variables by reference 👍
 
@@ -11,23 +11,23 @@ particularly useful when:
 
 1. The LLM needs to pass a complex object to the agent. By complex object, here,
    we mean non-JSON serializable objects.
-2. We want to design for repeatability, and therefore want to avoid
-   hard-coding values.
-3. Because some [`actions`][conatus.actions.action.Action] can only work
-   with references / complex objects, they sometimes cannot be used immediately
+2. We want to design for repeatability, and therefore want to avoid hard-coding
+   values.
+3. Because some [`actions`][conatus.actions.action.Action] can only work with
+   references / complex objects, they sometimes cannot be used immediately
    unless a new variable of the correct type is created. So knowing which
    variables are compatible with a parameter can help us determine which
    [`actions`][conatus.actions.action.Action] to show to the LLM at any given
    time, which is achieved with the
    [`ActionAvailability`][conatus.runtime.runtime.ActionAvailability] data
-   structure.
-   <br/> For instance, if you initialize a [`Runtime`
+   structure. <br/> For instance, if you initialize a [`Runtime`
    ][conatus.runtime.runtime.Runtime] instance with
    [`browsing_actions`][conatus.actions.starter_packs.browsing_actions] as
    [`actions`][conatus.runtime.runtime.Runtime.actions], and without passing a
    [`SimpleBrowser`][conatus.utils.browser.SimpleBrowser] variable, the LLM will
-   only see the [`browser_start`][conatus.actions.preloaded.browsing.browser_start]
-   action, since the other browser actions need a [`SimpleBrowser`
+   only see the
+   [`browser_start`][conatus.actions.preloaded.browsing.browser_start] action,
+   since the other browser actions need a [`SimpleBrowser`
    ][conatus.utils.browser.SimpleBrowser] instance to be called.
 
 To enable this, we use the `<<var:name>>` syntax. It's a syntax that is
@@ -53,8 +53,8 @@ intended by the LLM.
 The way this works is by doing two things:
 
 1. **Keep track of variables compatibility**: We keep track of which
-   [variables][conatus.runtime.state.RuntimeState.variables] are
-   compatible with which parameters of which [actions
+   [variables][conatus.runtime.state.RuntimeState.variables] are compatible with
+   which parameters of which [actions
    ][conatus.runtime.runtime.Runtime.actions].
 2. **Generate the JSON schemas**: We generate the JSON schemas for the actions
    based on the compatible variables.
@@ -65,12 +65,13 @@ The way this works is by doing two things:
 
 One thing we do when initializing a [`Runtime`][conatus.runtime.runtime.Runtime]
 is to compute the so-called **["compatible variables matrix"
-][conatus.runtime.runtime.Runtime.compute_compatible_variables_matrix]**.
-This is a matrix that contains the variables that are compatible with each
-parameter of each [action][conatus.actions.action.Action].
+][conatus.runtime.runtime.Runtime.compute_compatible_variables_matrix]**. This
+is a matrix that contains the variables that are compatible with each parameter
+of each [action][conatus.actions.action.Action].
 
 That matrix is computed by the
-[`compute_compatible_variables_matrix`][conatus.runtime.runtime.Runtime.compute_compatible_variables_matrix] and has the following form:
+[`compute_compatible_variables_matrix`][conatus.runtime.runtime.Runtime.compute_compatible_variables_matrix]
+and has the following form:
 
 ```python
 {
@@ -78,10 +79,9 @@ That matrix is computed by the
 }
 ```
 
-The key is the so-called **"action_name$param_name"** string, which
-identifies the parameter of the action that we are looking at. Since `$`
-is not allowed in parameter names, we can safely use it to identify the
-parameter.
+The key is the so-called **"action_name$param_name"** string, which identifies
+the parameter of the action that we are looking at. Since `$` is not allowed in
+parameter names, we can safely use it to identify the parameter.
 
 The matrix is done by checking the type of the parameter and the type of the
 variable. For instance, if the parameter is an `int` and the variable is a
@@ -89,17 +89,16 @@ variable. For instance, if the parameter is an `int` and the variable is a
 
 We use Pydantic to check the type compatibility. We first create a
 [`parameter_validation_model`][conatus.runtime.runtime.Runtime.create_parameter_validation_model]
-for all actions. This model contains every parameter of every action, with
-their type annotations. We do this essentially for performance reasons:
-the overhead of running the model is negligible compared to the overhead of
-creating the model, so it's better to have just one big model than one model
-per action.
+for all actions. This model contains every parameter of every action, with their
+type annotations. We do this essentially for performance reasons: the overhead
+of running the model is negligible compared to the overhead of creating the
+model, so it's better to have just one big model than one model per action.
 
 We then use this model to check which variables are compatible with which
 parameters. We do this by simply trying to instantiate the model with the
-variable as the value for all parameters. We then check for each error: if
-the variable is not compatible with the parameter, we remove the variable
-from the set of compatible variables for that parameter.
+variable as the value for all parameters. We then check for each error: if the
+variable is not compatible with the parameter, we remove the variable from the
+set of compatible variables for that parameter.
 
 This matrix should be updated whenever a variable is updated or an action added
 or removed. This is done by the
@@ -107,8 +106,8 @@ or removed. This is done by the
 ][conatus.runtime.runtime.Runtime.update_action_availability_and_compatibility_matrix]
 method. This method also updates the
 [`action_availability`][conatus.runtime.runtime.Runtime.action_availability]
-attribute, which contains information about which actions are available at
-any given time.
+attribute, which contains information about which actions are available at any
+given time.
 
 ### Converting the compatibility matrix to JSON schemas 👍
 
@@ -121,8 +120,7 @@ converts the compatibility matrix to JSON schemas:
 
 Underneath the hood, this method does the following:
 
-1. It uses the
-   [`format_compatibility_matrix_for_json_schema`
+1. It uses the [`format_compatibility_matrix_for_json_schema`
    ][conatus.runtime.runtime.Runtime.format_compatibility_matrix_for_json_schema]
    method to format the compatibility matrix. That method ensures that the
    "success" parameter of the termination action cannot receive any variable
@@ -134,14 +132,14 @@ Underneath the hood, this method does the following:
    ][conatus.actions.utils.schema_extraction.generate_pydantic_json_schema_model]
    function alongside the action's [`FunctionInfo`
    ][conatus.actions.utils.function_info_types.FunctionInfo] and the list of all
-   variables in the runtime. Note that we also take care of the return value
-   of the action, so that it can also be passed by reference if needed.
+   variables in the runtime. Note that we also take care of the return value of
+   the action, so that it can also be passed by reference if needed.
 
 You then end up with a dictionary of action name and a [`BaseModel`
 ][pydantic.BaseModel] that is the JSON schema of the action.
 
-There's more transformations involved afterwards, but what ends up being sent
-to the LLM looks like this:
+There's more transformations involved afterwards, but what ends up being sent to
+the LLM looks like this:
 
 ??? example "Example of JSON schema sent to the LLM"
 
@@ -216,8 +214,8 @@ to the LLM looks like this:
 ### Resolving the variable reference 👍
 
 When the LLM provides a variable reference, we resolve it to the actual
-[`RuntimeVariable`][conatus.runtime.state.RuntimeVariable]. This is done by
-the [`resolve_var_or_ref`][conatus.runtime.runtime.Runtime.resolve_var_or_ref]
+[`RuntimeVariable`][conatus.runtime.state.RuntimeVariable]. This is done by the
+[`resolve_var_or_ref`][conatus.runtime.runtime.Runtime.resolve_var_or_ref]
 method, which takes care of checking that the reference is a reference to a
 variable that exists in the [`RuntimeState`][conatus.runtime.state.RuntimeState]
 and that it is in the [`compatible_variables_matrix`
@@ -226,37 +224,38 @@ and that it is in the [`compatible_variables_matrix`
 ## Running code and JSON instructions 👍
 
 The [`Runtime`][conatus.runtime.runtime.Runtime] class has a [`run`
-][conatus.runtime.runtime.Runtime.run] method that essentially accepts
-two arguments:
+][conatus.runtime.runtime.Runtime.run] method that essentially accepts two
+arguments:
 
-1. [`code_snippets`][conatus.runtime.runtime.Runtime.run(code_snippets)]: A list of
-   Python code snippets to execute.
-2. [`tool_calls`][conatus.runtime.runtime.Runtime.run(tool_calls)]: A list
-   of [`AIToolCall`][conatus.models.inputs_outputs.tool_calls.AIToolCall] or
-   [`ComputerUseAction`][conatus.models.inputs_outputs.tool_calls.ComputerUseAction] to execute. We
-   also call these JSON instructions.
+1. [`code_snippets`][conatus.runtime.runtime.Runtime.run(code_snippets)]: A list
+   of Python code snippets to execute.
+2. [`tool_calls`][conatus.runtime.runtime.Runtime.run(tool_calls)]: A list of
+   [`AIToolCall`][conatus.models.inputs_outputs.tool_calls.AIToolCall] or
+   [`ComputerUseAction`][conatus.models.inputs_outputs.tool_calls.ComputerUseAction]
+   to execute. We also call these JSON instructions.
 
-In other words, this method gives enough flexibility to allow the LLM to
-provide instructions in the form of Python code and JSON instructions. By
-convention, we execute the Python code first, and then the JSON instructions.
+In other words, this method gives enough flexibility to allow the LLM to provide
+instructions in the form of Python code and JSON instructions. By convention, we
+execute the Python code first, and then the JSON instructions.
 
 ### Running the Python code 👍
 
-The [`run_code_instruction`][conatus.runtime.runtime.Runtime.run_code_instruction]
+The
+[`run_code_instruction`][conatus.runtime.runtime.Runtime.run_code_instruction]
 method takes care of running the Python code. In theory, execution Python code
-is straightforward: we just need to execute the code in the global scope,
-and it will modify the global variables.
+is straightforward: we just need to execute the code in the global scope, and it
+will modify the global variables.
 
 However, we need to do a few things:
 
-1. Capture the standard output and standard error of the code, to return
-   them in the tool response.
+1. Capture the standard output and standard error of the code, to return them in
+   the tool response.
 2. Ensure that only the [`variables`
-    ][conatus.runtime.state.RuntimeState.variables] that are present in the
-    [`RuntimeState`][conatus.runtime.state.RuntimeState] are available to the
-    code.
-3. Track which variables were created by the code, so that we can add them
-   to the [`RuntimeState`][conatus.runtime.state.RuntimeState].
+   ][conatus.runtime.state.RuntimeState.variables] that are present in the
+   [`RuntimeState`][conatus.runtime.state.RuntimeState] are available to the
+   code.
+3. Track which variables were created by the code, so that we can add them to
+   the [`RuntimeState`][conatus.runtime.state.RuntimeState].
 4. Track which variables are modified by the code, so that we can add their
    updates to the [`RuntimeState`][conatus.runtime.state.RuntimeState], and
    communicate them to the LLM.
@@ -264,32 +263,33 @@ However, we need to do a few things:
 Running Python code, for now, has plenty of limitations compared to JSON
 instructions:
 
-1. We don't have a way to extract import statements from the Python code,
-   unlike with JSON instructions. For now, [`RuntimePythonInstruction`
+1. We don't have a way to extract import statements from the Python code, unlike
+   with JSON instructions. For now, [`RuntimePythonInstruction`
    ][conatus.runtime.state.RuntimePythonInstruction]s have an empty
    [`import_statements`][conatus.runtime.state.RuntimePythonInstruction.import_statements]
    attribute.
-2. The Python code is executed in the global scope, which has a potential
-   for lots of side effects. This is partially by design; the point of passing
-   variables by reference is that you can start a task with variables that
-   are already in memory and not simply JSON objects. Some variables, in fact,
+2. The Python code is executed in the global scope, which has a potential for
+   lots of side effects. This is partially by design; the point of passing
+   variables by reference is that you can start a task with variables that are
+   already in memory and not simply JSON objects. Some variables, in fact,
    cannot be pickled. However, we could add some safeguards in the future.
 
 ### Running the JSON instructions 👍
 
-The [`run_json_instruction`][conatus.runtime.runtime.Runtime.run_json_instruction]
+The
+[`run_json_instruction`][conatus.runtime.runtime.Runtime.run_json_instruction]
 method takes care of running the JSON instructions. This is relatively
 straightforward, since we have all the [`actions`
 ][conatus.runtime.runtime.Runtime.actions] available to us with their relatively
 robust type checking scaffolding.
 
-Like with Python code, we capture the standard output and standard error of
-the JSON instruction, track modified variables, and include them in the tool
+Like with Python code, we capture the standard output and standard error of the
+JSON instruction, track modified variables, and include them in the tool
 response.
 
-The termination action is a special case: it is not a real action, but a
-special JSON instruction that is used to return a value to the LLM. We handle
-it separately.
+The termination action is a special case: it is not a real action, but a special
+JSON instruction that is used to return a value to the LLM. We handle it
+separately.
 
 ## Generating tool responses 🪫
 
@@ -300,8 +300,8 @@ it separately.
 Many AI providers require tool calls to be followed by a tool response message.
 Generally, this tool response can contain any sort of message. We use the
 [`generate_tool_response_content`
-][conatus.runtime.runtime.Runtime.generate_tool_response_content]
-method to generate the content of the tool response.
+][conatus.runtime.runtime.Runtime.generate_tool_response_content] method to
+generate the content of the tool response.
 
 That tool response content contains the following:
 
@@ -311,17 +311,18 @@ That tool response content contains the following:
 4. `modified_variables`: The variables that were modified by the tool call, if
    any. This includes variables that were created.
 
-If the [`hide_variables_from_ai`][conatus.runtime.runtime.Runtime.hide_variables_from_ai]
+If the
+[`hide_variables_from_ai`][conatus.runtime.runtime.Runtime.hide_variables_from_ai]
 attribute of the [`Runtime`][conatus.runtime.runtime.Runtime] is [`True`][True],
 we otherwise return:
 
 1. `success`: Whether the tool call was successful.
 2. `result` (or `results` if there are multiple): The result of the tool call.
-    Since setting [`hide_variables_from_ai`
-    ][conatus.runtime.runtime.Runtime.hide_variables_from_ai] means that we
-    can only call [`actions`][conatus.runtime.runtime.Runtime.actions] with
-    JSON-serializable types, the result will be a JSON-serializable type.
-    Therefore, the result will be a JSON object.
+   Since setting [`hide_variables_from_ai`
+   ][conatus.runtime.runtime.Runtime.hide_variables_from_ai] means that we can
+   only call [`actions`][conatus.runtime.runtime.Runtime.actions] with
+   JSON-serializable types, the result will be a JSON-serializable type.
+   Therefore, the result will be a JSON object.
 
 ## Adapting to computer use 🪫
 

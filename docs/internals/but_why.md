@@ -80,10 +80,10 @@ factors:
   decorator either with or without arguments; but even a more restrictive
   version (you can call the class as decorator only devoid of arguments) is
   still subject to the aforementioned issues.
-- In general, type inference rarely works properly. One of the limitations
-  of all the options I tried, regardless on how well they performed, was that
-  it forced the user to call their decorated functions with keyword arguments
-  only. See why below:
+- In general, type inference rarely works properly. One of the limitations of
+  all the options I tried, regardless on how well they performed, was that it
+  forced the user to call their decorated functions with keyword arguments only.
+  See why below:
 
 ```python
 from __future__ import annotations
@@ -166,9 +166,9 @@ reveal_type(zig_result_passing_none_first)  # Shows: str
 ```
 
 1. You can see here that we have two overloads: one that takes a function and
-   returns a decorator, and one that takes no arguments and returns the result of
-   the decorated function. But in order to distinguish between the two, we need
-   to mandate the `func` argument to be passed as a positional argument.
+   returns a decorator, and one that takes no arguments and returns the result
+   of the decorated function. But in order to distinguish between the two, we
+   need to mandate the `func` argument to be passed as a positional argument.
 
 2. Unorthodox, but fine.
 

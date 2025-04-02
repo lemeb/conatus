@@ -203,12 +203,12 @@ provider's format. It does so by calling two other helper methods:
   ][conatus.models.base.BaseAIModel.convert_output_schema_to_ai_model_format],
   which converts the output schema in the
   [`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt] instance to the AI
-  provider's format. Note that this method returns a tuple with the output schema
-  and a boolean indicating whether the schema has been converted from a non-object
-  type to an object type. This is necessary because the AI provider's SDK may
-  require an object type, but the output schema is a string or a list. In this
-  case, the boolean should be [`True`][True], because it will indicate further
-  modifications. If there's no output schema, return [`None`][None] and
+  provider's format. Note that this method returns a tuple with the output
+  schema and a boolean indicating whether the schema has been converted from a
+  non-object type to an object type. This is necessary because the AI provider's
+  SDK may require an object type, but the output schema is a string or a list.
+  In this case, the boolean should be [`True`][True], because it will indicate
+  further modifications. If there's no output schema, return [`None`][None] and
   [`False`][False].
 
 It's probably best for you to implement these methods in your subclass. You can
@@ -216,8 +216,9 @@ look at the implementation of
 [`OpenAIModel`][conatus.models.open_ai.OpenAIModel] for inspiration.
 
 The [`prepare_call_args`][conatus.models.base.BaseAIModel.prepare_call_args]
-returns a dataclass named [`AIModelCallArgs`][conatus.models.base.AIModelCallArgs]
-with the following attributes:
+returns a dataclass named
+[`AIModelCallArgs`][conatus.models.base.AIModelCallArgs] with the following
+attributes:
 
 - [`model_config`][conatus.models.base.AIModelCallArgs.model_config]: The model
   configuration.
@@ -227,8 +228,9 @@ with the following attributes:
 - [`tools`][conatus.models.base.AIModelCallArgs.tools]: The tools.
 - [`output_schema`][conatus.models.base.AIModelCallArgs.output_schema]: The
   output schema.
-- [`output_schema_was_converted_to_item_object`][conatus.models.base.AIModelCallArgs.output_schema_was_converted_to_item_object]: Whether the output schema was
-  converted from a non-object type to an object type.
+- [`output_schema_was_converted_to_item_object`][conatus.models.base.AIModelCallArgs.output_schema_was_converted_to_item_object]:
+  Whether the output schema was converted from a non-object type to an object
+  type.
 
 ### Logging 👍
 
@@ -796,9 +798,10 @@ the following:
    ][conatus.models.inputs_outputs.prompt.AIPrompt] to
    [`prepare_call_args`][conatus.models.base.BaseAIModel.prepare_call_args].
    This will set the value of [`ModelConfig.only_pass_new_messages`
-   ][conatus.models.base.ModelConfig.only_pass_new_messages] to True and the value of
-   [`ModelConfig.previous_messages_id`][conatus.models.base.ModelConfig.previous_messages_id] to
-   the identifier you passed.
+   ][conatus.models.base.ModelConfig.only_pass_new_messages] to True and the
+   value of
+   [`ModelConfig.previous_messages_id`][conatus.models.base.ModelConfig.previous_messages_id]
+   to the identifier you passed.
 
 2. In your override of [`convert_messages_to_ai_model_format`
    ][conatus.models.base.BaseAIModel.convert_messages_to_ai_model_format], you
