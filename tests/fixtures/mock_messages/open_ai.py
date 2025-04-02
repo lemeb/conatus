@@ -388,6 +388,7 @@ mock_response_with_tool_calls_after_processing = AIResponse(
         prompt_tokens=1479,
         completion_tokens=175,
         total_tokens=1654,
+        cached_used_tokens=1408,
         extra_fields={
             "accepted_prediction_tokens": 0,
             "rejected_prediction_tokens": 0,
@@ -1191,6 +1192,7 @@ mock_response_no_tool_calls_after_processing = AIResponse(
         prompt_tokens=24,
         completion_tokens=16,
         total_tokens=40,
+        cached_used_tokens=0,
         extra_fields={
             "accepted_prediction_tokens": 0,
             "rejected_prediction_tokens": 0,

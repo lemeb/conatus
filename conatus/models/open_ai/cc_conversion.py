@@ -459,6 +459,10 @@ class OpenAIChatCompletionConverters:
             prompt_tokens=prompt_tokens,
             completion_tokens=completion_tokens,
             total_tokens=total_tokens,
+            cached_used_tokens=(
+                extra_fields.get("cached_tokens") if extra_fields else None
+            ),
+            cached_created_tokens=None,
             extra_fields=extra_fields,
             usage_was_never_given=usage_was_never_given,
         )
