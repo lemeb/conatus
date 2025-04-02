@@ -2,6 +2,7 @@
 # pyright: reportIncompatibleVariableOverride=false
 # OK to import private types from Anthropic
 # ruff: noqa: PLC2701
+# pyright: reportPrivateImportUsage=false
 # Fine to have private methods with many positional arguments
 # ruff: noqa: PLR0917
 
@@ -12,8 +13,9 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Literal, cast
 
-from anthropic import NOT_GIVEN as ANTHROPIC_NOT_GIVEN
-from anthropic import AsyncAnthropic, NotGiven
+from anthropic._client import AsyncAnthropic
+from anthropic._types import NOT_GIVEN as ANTHROPIC_NOT_GIVEN
+from anthropic._types import NotGiven
 from anthropic.types.anthropic_beta_param import AnthropicBetaParam
 from anthropic.types.beta.beta_message_param import BetaMessageParam
 from anthropic.types.beta.beta_tool_choice_param import BetaToolChoiceParam
