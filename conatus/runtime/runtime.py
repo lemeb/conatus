@@ -63,7 +63,6 @@ from conatus.utils.errors import AvailableActionNotFoundError
 from conatus.utils.logger import logger
 
 if TYPE_CHECKING:
-    from pydantic._internal._model_construction import ModelMetaclass
     from pydantic.fields import FieldInfo
 
     from conatus._types import ParamType, TypeOfType
@@ -162,7 +161,7 @@ class Runtime:
     ][conatus.runtime.runtime.ActionAvailability].
     """
 
-    parameter_validation_model: ModelMetaclass
+    parameter_validation_model: type[BaseModel]
     """Model used to perform type checking of the input parameters.
 
     For more information, see [`create_parameter_validation_model`
@@ -205,7 +204,7 @@ class Runtime:
     def create_parameter_validation_model(
         self,
         actions: dict[str, Action],
-    ) -> ModelMetaclass:
+    ) -> type[BaseModel]:
         """Create the parameter validation model.
 
         This model is used to perform duck-typing type checking of the input
@@ -255,7 +254,7 @@ class Runtime:
     @staticmethod
     def compute_compatible_variables_matrix(
         variables: OrderedDict[str, RuntimeVariable],
-        model: ModelMetaclass,
+        model: type[BaseModel],
         *,
         from_existing: dict[str, set[str]] | None = None,
     ) -> dict[str, set[str]]:
@@ -333,7 +332,7 @@ class Runtime:
             # variable is not compatible with a parameter.
             parameters_copy = parameters.copy()
             try:
-                _ = model(**dict.fromkeys(parameters_copy, var.value))  # pyright: ignore[reportAny]
+                _ = model(**dict.fromkeys(parameters_copy, var.value))
             except ValidationError as error:
                 for e in error.errors():
                     bad_param = str(e["loc"][0])
@@ -1689,7 +1688,7 @@ class Runtime:
 
     def get_action_json_schemas(
         self, *, computer_use_mode: bool = False
-    ) -> dict[str, ModelMetaclass]:
+    ) -> dict[str, type[BaseModel]]:
         """Get the JSON schemas for the actions.
 
         Args:
@@ -1712,7 +1711,7 @@ class Runtime:
             [] if self.hide_variables_from_ai else list(self.variables.keys())
         )
 
-        json_schemas: dict[str, ModelMetaclass] = {}
+        json_schemas: dict[str, type[BaseModel]] = {}
         for a in available_actions:
             # Ensure LLMs can't pass a variable reference to the `success`
             # parameter of a termination action.
