@@ -310,6 +310,7 @@ class AIResponse(Generic[OutputSchemaType]):
             tool_response_messages.extend(
                 ToolResponseAIMessage(
                     content={"success": True},
+                    tool_name=part.tool_call.name,
                     tool_call_id=part.tool_call.call_id,
                     success=True,
                 )
