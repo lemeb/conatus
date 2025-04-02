@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-ProviderName = Literal["openai", "anthropic", "other"]
+ProviderName = Literal["openai", "anthropic", "google", "other"]
 """Known AI provider names.
 
 This is used to determine which AI provider to use, and should be used by
