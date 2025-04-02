@@ -393,6 +393,7 @@ class ToolResponseAIMessage:
 
     Attributes:
         content: The content of the tool response message.
+        tool_name: The name of the tool that was called.
         tool_call_id: The tool call ID of the tool response message.
         role: The role of the tool response message. Always `"tool"`.
         for_computer_use: Whether the tool response is for computer use. Some
@@ -405,6 +406,7 @@ class ToolResponseAIMessage:
     """
 
     content: str
+    tool_name: str
     tool_call_id: str | None
     success: bool
     role: Literal["tool"] = "tool"

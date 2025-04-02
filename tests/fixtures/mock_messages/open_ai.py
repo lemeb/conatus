@@ -729,30 +729,35 @@ mock_response_with_code_snippet = AIResponse(
 mock_response_with_tool_calls_tool_responses = [
     ToolResponseAIMessage(
         content='{"success": true}',
+        tool_name="html_find_all",
         role="tool",
         tool_call_id="call_6TZcb",
         success=True,
     ),
     ToolResponseAIMessage(
         content='{"success": true}',
+        tool_name="get_attributes_from_list",
         role="tool",
         tool_call_id="call_qigY",
         success=True,
     ),
     ToolResponseAIMessage(
         content='{"success": true}',
+        tool_name="html_view_slice",
         role="tool",
         tool_call_id="call_ZsJ",
         success=True,
     ),
     ToolResponseAIMessage(
         content='{"success": true}',
+        tool_name="html_full_view",
         role="tool",
         tool_call_id="call_Tdy32",
         success=True,
     ),
     ToolResponseAIMessage(
         content='{"success": true}',
+        tool_name="terminate",
         role="tool",
         tool_call_id="call_sHSt8",
         success=True,
@@ -912,6 +917,7 @@ openai_prompt_with_tool_response = AIPrompt(
         ),
         ToolResponseAIMessage(
             content="6050",
+            tool_name="sum_of_two_numbers",
             role="tool",
             tool_call_id="call_QunpyNoScOi4ua77hmTlRUpW",
             success=True,
@@ -969,6 +975,7 @@ openai_prompt_with_tool_response_response = AIPrompt(
         ),
         ToolResponseAIMessage(
             content='{"weather": 20, "comment": "cloudy"}',
+            tool_name="get_weather",
             role="tool",
             tool_call_id="call_fi3rafBxxxx6XYcALSfcn",
             success=True,

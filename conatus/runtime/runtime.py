@@ -764,6 +764,7 @@ class Runtime:
             )
         )
         return True, ToolResponseAIMessage(
+            tool_name=action.name,
             tool_call_id=tool_call_id,
             content='{"success": true}',
             success=True,
@@ -994,6 +995,7 @@ class Runtime:
         json_instruction.returns = instruction_results
 
         return json_instruction.execution_successful, ToolResponseAIMessage(
+            tool_name=action_name,
             tool_call_id=tool_call_id,
             content=self.generate_tool_response_content(
                 json_instruction=json_instruction,

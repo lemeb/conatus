@@ -59,7 +59,8 @@ ai_prompt_xxl = AIPrompt(
             role="assistant",
         ),
         ToolResponseAIMessage(
-            content='{"result": 6050}',
+            tool_name="sum_of_two_numbers",
+            content={"result": 6050},
             role="tool",
             tool_call_id="call_QunpyNoScOi4ua77hmTlRUpW",
             success=True,
