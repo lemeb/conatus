@@ -833,6 +833,7 @@ def test_runtime_run_with_good_instructions() -> None:
         {"text": "<<var:str_0>>"},
     )
     assert response == ToolResponseAIMessage(
+        tool_name="echo",
         content={
             "success": True,
             "modified_variables": [
@@ -927,11 +928,10 @@ def test_runtime_process_json_with_assigned_return_variables() -> None:
         },
     )
     assert response == ToolResponseAIMessage(
+        tool_name="echo_with_none_args",
         content={
             "success": True,
-            "modified_variables": [
-                {"name": "str_0", "value": "'hola None'"}
-            ],
+            "modified_variables": [{"name": "str_0", "value": "'hola None'"}],
         },
         tool_call_id=None,
         role="tool",
@@ -972,11 +972,10 @@ def test_runtime_process_json_with_assigned_return_variables() -> None:
         },
     )
     assert response == ToolResponseAIMessage(
+        tool_name="echo_with_none_args",
         content={
             "success": True,
-            "modified_variables": [
-                {"name": "str_0", "value": "'hola None'"}
-            ],
+            "modified_variables": [{"name": "str_0", "value": "'hola None'"}],
         },
         tool_call_id=None,
         role="tool",
@@ -998,11 +997,10 @@ def test_runtime_process_json_with_assigned_return_variables() -> None:
         },
     )
     assert response == ToolResponseAIMessage(
+        tool_name="echo_with_none_args",
         content={
             "success": True,
-            "modified_variables": [
-                {"name": "str_0", "value": "'hola None'"}
-            ],
+            "modified_variables": [{"name": "str_0", "value": "'hola None'"}],
         },
         tool_call_id=None,
         role="tool",
