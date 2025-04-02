@@ -279,6 +279,7 @@ def test_deficient_info_from_signature_missing_required_pos() -> None:
         )
 
 
+@pytest.mark.filterwarnings("ignore:annotation 'debug_mode' is marked as final")
 @pytest.mark.filterwarnings("ignore:typing.NotRequired is not a Python type")
 @pytest.mark.parametrize(
     ("func", "validation_dict"),
@@ -334,6 +335,7 @@ functions_with_superfluous_warnings = [
 ]
 
 
+@pytest.mark.filterwarnings("ignore:annotation 'debug_mode' is marked as final")
 @pytest.mark.parametrize("func", all_fns)
 def test_make_action_from_func(func: Callable[..., ParamType]) -> None:
     """Test that the make_action_from_func function works for all functions."""
