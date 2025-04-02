@@ -38,6 +38,7 @@ non_strict_functions = [
     "write_nested_untyped_product_to_db",
     "function_with_generic_dict",
     "simple_untyped_func",
+    "draw_shapes",
 ]
 
 
@@ -48,8 +49,8 @@ all_functions_copy.remove(variadic_generic_function)  # pyright: ignore[reportUn
 all_functions_copy.remove(process_record)  # pyright: ignore[reportUnknownMemberType]
 
 
-@pytest.mark.filterwarnings("ignore:annotation 'debug_mode'")
 @pytest.mark.parametrize("fn", all_functions_copy)  # pyright: ignore[reportUnknownArgumentType]
+@pytest.mark.filterwarnings("ignore:annotation 'debug_mode'")
 def test_openai_schema_strict(fn: Callable[..., object | None]) -> None:
     """Test the conversion of JSONSchema to OpenAI's schema. (strict)"""
     a = action(fn)
@@ -106,6 +107,7 @@ def test_openai_schema_strict_for_fn_with_no_defs() -> None:
 
 
 @pytest.mark.parametrize("fn", all_functions_copy)  # pyright: ignore[reportUnknownArgumentType]
+@pytest.mark.filterwarnings("ignore:annotation 'debug_mode'")
 def test_openai_schema_non_strict(fn: Callable[..., object | None]) -> None:
     """Test the conversion of JSONSchema to OpenAI's schema. (non-strict)"""
     a = action(fn)
@@ -117,6 +119,7 @@ def test_openai_schema_non_strict(fn: Callable[..., object | None]) -> None:
 
 
 @pytest.mark.parametrize("fn", all_functions_copy)  # pyright: ignore[reportUnknownArgumentType]
+@pytest.mark.filterwarnings("ignore:annotation 'debug_mode'")
 def test_openai_schema_thru_property(fn: Callable[..., object | None]) -> None:
     """Test the conversion of JSONSchema to OpenAI's schema. (thru property)"""
     a = action(fn)
