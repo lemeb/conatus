@@ -27,8 +27,6 @@ implementing the `run` and `arun` methods:
 
 * [`make_prompt`][conatus.agents.ai_interfaces.base.BaseAIInterface.make_prompt]:
     This method is tasked with assembling the prompt for the AI model.
-* [`process_ai_response`][conatus.agents.ai_interfaces.base.BaseAIInterface.process_ai_response]:
-    This method is tasked with processing the response from the AI model.
 
 Implementing these two methods is optional, but encouraged. You might want
 to look at the implementations of the pre-loaded AI interfaces (e.g.
@@ -84,3 +82,5 @@ Other convenience methods are:
     with some filtering if `computer_use_mode` is enabled.
 
 ::: conatus.agents.ai_interfaces.base.BaseAIInterface
+    options:
+        parameter_headings: true

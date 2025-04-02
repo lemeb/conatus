@@ -1,4 +1,4 @@
-
+<!-- markdownlint-disable MD052 -->
 ## [`RuntimeVariable`][conatus.runtime.variable.RuntimeVariable]
 
 [`RuntimeVariable`][conatus.runtime.variable.RuntimeVariable] is a wrapper
@@ -17,8 +17,9 @@ around a variable that offers the following niceties:
     and you can inspect the history of the variable over time through the
     [`repr_at_step`][conatus.runtime.variable.RuntimeVariable.repr_at_step]
     method. Note that this property returns a tuple of text and image
-    representations. (See [Storing variable representations
-    ](#storing-variable-representations) for more details.)
+    representations. (See
+    [Storing variable representations](#storing-variable-representations)
+    for more details.)
 
 ### Storing variable representations
 

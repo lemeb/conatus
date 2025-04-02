@@ -141,6 +141,8 @@ You then end up with a dictionary of action name and a [`BaseModel`
 There's more transformations involved afterwards, but what ends up being sent to
 the LLM looks like this:
 
+<!-- markdownlint-disable MD013 -->
+
 ??? example "Example of JSON schema sent to the LLM"
 
     ```json

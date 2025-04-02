@@ -60,7 +60,6 @@ The tracking of this scheme is done with the [`vars_fallback_counter`
 which is a [`Counter`][collections.Counter] that keeps track of the number
 of variables that have been given a fallback name.
 
-
 ::: conatus.runtime.state.RuntimeState
     options:
         parameter_headings: true
