@@ -41,6 +41,10 @@ class CompletionUsage(Addable):
         usage_was_never_given: Flag to indicate that the usage was never given.
             <br/> This is useful to indicate errors if the usage was not sent
             back by the AI provider.
+        always_override_previous_usage: Flag to indicate that the previous
+            usage should be overridden. In this case, addition will really
+            mean that the previous usage is forgotten and the new usage is
+            used instead.
     """
 
     model_name: str | None = None
@@ -51,6 +55,7 @@ class CompletionUsage(Addable):
     cached_created_tokens: int | None = None
     extra_fields: dict[str, int | None] | None = None
     usage_was_never_given: bool = True
+    always_override_previous_usage: bool = False
 
     @override
     def __add__(self, other: Self | None) -> Self:
@@ -67,6 +72,9 @@ class CompletionUsage(Addable):
         """
         if other is None:
             return self
+
+        if self.always_override_previous_usage:
+            return other
 
         prompt_tokens = self.prompt_tokens + other.prompt_tokens
         completion_tokens = self.completion_tokens + other.completion_tokens
