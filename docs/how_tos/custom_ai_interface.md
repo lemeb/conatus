@@ -98,14 +98,6 @@ class MyAIInterface(BaseAIInterface):
         return self.process_ai_response(raw_response)
 ```
 
-As you can see, the [`make_prompt`
-][conatus.agents.ai_interfaces.base.BaseAIInterface.make_prompt] and the
-[`process_ai_response`
-][conatus.agents.ai_interfaces.base.BaseAIInterface.process_ai_response] methods
-are used to make the prompt and process the response, respectively. These are
-not technically abstract methods, but they will raise a
-[`NotImplementedError`][NotImplementedError] if you don't override them.
-
 ## Preparing the prompt 👍
 
 First, you need to prepare the prompt. This is done in the [`make_prompt`
@@ -211,7 +203,7 @@ prompts prepared. This can be safely passed to the LLM (e.g. [`OpenAIModel`
 
 Now, in this case, we have no guarantee that the response will be in the JSON
 format we want. Therefore, we need to parse the response in the
-`ReflectionAIInterface.process_ai_response` method.
+`process_ai_response` method.
 
 ```python hl_lines="9-22"
 # This CANNOT be run as is.
@@ -238,12 +230,11 @@ class ReflectionAIInterface(BaseAIInterface):
         return raw_response
 ```
 
-As you can see, the [`process_ai_response`
-][conatus.agents.ai_interfaces.base.BaseAIInterface.process_ai_response] checks
-that the response is a valid JSON object. If it is not, it creates a default
-response with the agent continuing to run. In any case, this guarantees that the
-response is in the correct format. Classes that leverage this new AI interface
-can thus assume that the response is in the correct format.
+As you can see, the `process_ai_response` method checks that the response is a
+valid JSON object. If it is not, it creates a default response with the agent
+continuing to run. In any case, this guarantees that the response is in the
+correct format. Classes that leverage this new AI interface can thus assume that
+the response is in the correct format.
 
 ## Putting it all together 👍
 
