@@ -204,20 +204,20 @@ class AnthropicAIModel(BaseAIModel):
         response_log_callback: Callable[[str], None] | None = None,
         **kwargs: ParamType,
     ) -> AIResponse[OutputSchemaType]:
-        """Call the OpenAI model using the standardized prompt and response.
+        """Call the Anthropic model using the standardized prompt and response.
 
         ```python
         from conatus import AIPrompt
-        from conatus.models.open_ai import OpenAIModel
+        from conatus.models.anthropic import AnthropicAIModel
 
-        model = OpenAIModel()
+        model = AnthropicAIModel()
         prompt = AIPrompt("Hello, how are you?")
         response = model.call(prompt)
         ```
 
         Args:
-            prompt: The prompt to send to the OpenAI model.
-            model_config: The configuration to use for the OpenAI model.
+            prompt: The prompt to send to the Anthropic model.
+            model_config: The configuration to use for the Anthropic model.
                 Passing a dictionary is recommended, so that users don't
                 unintentionally re-establish default values.
             printing_mixin_cls: The class to use for printing.
@@ -229,10 +229,10 @@ class AnthropicAIModel(BaseAIModel):
                 callback will be called with the response information (
                 e.g. the response, the model name, the usage, etc.) as a JSON
                 string.
-            **kwargs: Additional arguments to pass to the OpenAI model.
+            **kwargs: Additional arguments to pass to the Anthropic model.
 
         Returns:
-            The response from the OpenAI model.
+            The response from the Anthropic model.
         """
         return run_async(
             self.acall(
@@ -259,14 +259,14 @@ class AnthropicAIModel(BaseAIModel):
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
         **kwargs: ParamType,
     ) -> AIResponse[OutputSchemaType]:
-        """Call the OpenAI model using the standardized prompt and response.
+        """Call the Anthropic model using the standardized prompt and response.
 
         For its async counterpart, see [`acall`
-        ][conatus.models.open_ai.OpenAIModel.acall].
+        ][conatus.models.anthropic.AnthropicAIModel.acall].
 
         Args:
-            prompt: The prompt to send to the OpenAI model.
-            model_config: The configuration to use for the OpenAI model.
+            prompt: The prompt to send to the Anthropic model.
+            model_config: The configuration to use for the Anthropic model.
                 Passing a dictionary is recommended, so that users don't
                 unintentionally re-establish default values.
             printing_mixin_cls: The class to use for printing.
@@ -279,10 +279,10 @@ class AnthropicAIModel(BaseAIModel):
                 e.g. the response, the model name, the usage, etc.) as a JSON
                 string.
             printing_mixin_cls: The class to use for printing.
-            **kwargs: Additional arguments to pass to the OpenAI model.
+            **kwargs: Additional arguments to pass to the Anthropic model.
 
         Returns:
-            The response from the OpenAI model.
+            The response from the Anthropic model.
         """
         args, printing_mixin, config_kwargs = self._prepare_anthropic(
             prompt, model_config, printing_mixin_cls, prompt_log_callback
@@ -319,14 +319,14 @@ class AnthropicAIModel(BaseAIModel):
         response_log_callback_stream: Callable[[str], None] | None = None,
         **kwargs: ParamType,
     ) -> AIResponse[OutputSchemaType]:
-        """Call the OpenAI model using the standardized prompt and response.
+        """Call the Anthropic model using the standardized prompt and response.
 
         For its async counterpart, see [`acall_stream`
-        ][conatus.models.open_ai.OpenAIModel.acall_stream].
+        ][conatus.models.anthropic.AnthropicAIModel.acall_stream].
 
         Args:
-            prompt: The prompt to send to the OpenAI model.
-            model_config: The configuration to use for the OpenAI model.
+            prompt: The prompt to send to the Anthropic model.
+            model_config: The configuration to use for the Anthropic model.
             printing_mixin_cls: The class to use for printing.
             prompt_log_callback: A callback for debugging purposes. This
                 callback will be called with the prompt information (
@@ -338,10 +338,10 @@ class AnthropicAIModel(BaseAIModel):
                 JSON string. Note that this callback is called for each chunk
                 of the response, and figures it out on the backend.
             printing_mixin_cls: The class to use for printing.
-            **kwargs: Additional arguments to pass to the OpenAI model.
+            **kwargs: Additional arguments to pass to the Anthropic model.
 
         Returns:
-            The response from the OpenAI model.
+            The response from the Anthropic model.
         """
         return run_async(
             self.acall_stream(
@@ -368,14 +368,14 @@ class AnthropicAIModel(BaseAIModel):
         response_log_callback_stream: Callable[[str], None] | None = None,
         **kwargs: ParamType,
     ) -> AIResponse[OutputSchemaType]:
-        """Call the OpenAI model using the standardized prompt and response.
+        """Call the Anthropic model using the standardized prompt and response.
 
         For its sync counterpart, see [`call_stream`
-        ][conatus.models.open_ai.OpenAIModel.call_stream].
+        ][conatus.models.anthropic.AnthropicAIModel.call_stream].
 
         Args:
-            prompt: The prompt to send to the OpenAI model.
-            model_config: The configuration to use for the OpenAI model.
+            prompt: The prompt to send to the Anthropic model.
+            model_config: The configuration to use for the Anthropic model.
             printing_mixin_cls: The class to use for printing.
             prompt_log_callback: A callback for debugging purposes. This
                 callback will be called with the prompt information (
@@ -387,10 +387,10 @@ class AnthropicAIModel(BaseAIModel):
                 JSON string. Note that this callback is called for each chunk
                 of the response, and figures it out on the backend.
             printing_mixin_cls: The class to use for printing.
-            **kwargs: Additional arguments to pass to the OpenAI model.
+            **kwargs: Additional arguments to pass to the Anthropic model.
 
         Returns:
-            The response from the OpenAI model.
+            The response from the Anthropic model.
         """
         args, printing_mixin, config_kwargs = self._prepare_anthropic(
             prompt, model_config, printing_mixin_cls, prompt_log_callback
