@@ -16,6 +16,7 @@ from conatus.actions.utils.schema_extraction import (
 )
 from tests.fixtures.raw_functions import (
     all_functions,  # pyright: ignore[reportUnknownVariableType]
+    draw_shapes,
     process_record,
     variadic_generic_function,
 )
@@ -36,7 +37,6 @@ non_strict_functions = [
     "ambiguous_none",
     "update_user_settings",
     "write_nested_untyped_product_to_db",
-    "draw_shapes",
     "function_with_generic_dict",
     "simple_untyped_func",
 ]
@@ -47,6 +47,8 @@ all_functions_copy = all_functions.copy()  # pyright: ignore[reportUnknownVariab
 # Remove the functions that raise superfluous warnings
 all_functions_copy.remove(variadic_generic_function)  # pyright: ignore[reportUnknownMemberType]
 all_functions_copy.remove(process_record)  # pyright: ignore[reportUnknownMemberType]
+# The Final annotation is deprecated in Pydantic 2.11
+all_functions_copy.remove(draw_shapes)  # pyright: ignore[reportUnknownMemberType]
 
 
 @pytest.mark.parametrize("fn", all_functions_copy)  # pyright: ignore[reportUnknownArgumentType]

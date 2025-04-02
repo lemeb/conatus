@@ -1406,14 +1406,14 @@ validation_complex_annotations = OrderedDict(
 def draw_shapes(
     shapes: list[Drawable],
     canvas: ClassVar[Any],  # type: ignore[misc] # pyright: ignore[reportInvalidTypeForm]
-    debug: Final[bool] = False,  # type: ignore[valid-type] # pyright: ignore[reportInvalidTypeForm, reportArgumentType] # noqa: FBT002
+    debug_mode: Final[bool] = False,  # type: ignore[valid-type] # pyright: ignore[reportInvalidTypeForm, reportArgumentType] # noqa: FBT002
 ) -> None:
     """Draw shapes on a canvas.
 
     Args:
         shapes: List of drawable objects to render
         canvas: Drawing surface
-        debug (bool): Enable debug mode
+        debug_mode (bool): Enable debug mode
         scale: Scale factor for shapes (not actually a parameter)
 
     Returns:
@@ -1442,7 +1442,7 @@ validation_draw_shapes = OrderedDict(
                 is_json_serializable=True,
                 json_serializable_subtype=Any,
             ),
-            debug=ParamInfoFromSignature(
+            debug_mode=ParamInfoFromSignature(
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,
                 raw_type_hint=Final[bool],
                 description=None,
@@ -1470,7 +1470,7 @@ validation_draw_shapes = OrderedDict(
                 description="Drawing surface",
                 default_value=...,
             ),
-            debug=ParamInfoFromDocstring(
+            debug_mode=ParamInfoFromDocstring(
                 raw_type_hint="bool",
                 description="Enable debug mode",
                 default_value=False,
@@ -1515,7 +1515,7 @@ validation_draw_shapes = OrderedDict(
                 is_json_serializable=True,
                 json_serializable_subtype=Any,
             ),
-            debug=ParamInfo(
+            debug_mode=ParamInfo(
                 type_hint=Final[bool],
                 type_hint_for_llm="Final[bool]",
                 kind=ParamKind.POSITIONAL_OR_KEYWORD,

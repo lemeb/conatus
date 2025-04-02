@@ -36,7 +36,7 @@ def test_typealiastype_is_properly_handled() -> None:
 
     complex_non_json_serializable_type = TypeAliasType(  # pyright: ignore[reportGeneralTypeIssues]
         "complex_non_json_serializable_type",
-        (pd.Series | pd.DataFrame),  # pyright: ignore[reportMissingTypeArgument]
+        (pd.Series | pd.DataFrame),  # type: ignore[type-arg] # pyright: ignore[reportMissingTypeArgument]
     )
     assert is_json_serializable_type(complex_non_json_serializable_type) == (
         False,

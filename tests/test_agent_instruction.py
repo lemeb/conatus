@@ -634,9 +634,8 @@ def test_runtime_json_instruction_with_assert_false() -> None:
     runtime.state.add_instruction(instruction)
     success, response = runtime.run_json_instruction("assert_false", {})
     assert not success
-    assert (
-        '"stderr": "The action you provided raised the following error'
-        in response.content
+    assert "The action you provided raised the following error" in str(
+        response.content.get("stderr", "")
     )
 
 

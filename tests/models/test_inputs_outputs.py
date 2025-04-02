@@ -670,8 +670,8 @@ def test_prompt_easy_init() -> None:
     tool = next(iter(prompt.tools))
     assert tool.name == example_tool_spec.name
     assert (
-        cast("BaseModel", tool.json_schema_pydantic_model).model_json_schema()  # pyright: ignore[reportInvalidCast]
-        == cast(  # pyright: ignore[reportInvalidCast]
+        cast("BaseModel", tool.json_schema_pydantic_model).model_json_schema()
+        == cast(
             "BaseModel", example_tool_spec.json_schema_pydantic_model
         ).model_json_schema()
     )
