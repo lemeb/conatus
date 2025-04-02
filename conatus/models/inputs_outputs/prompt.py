@@ -61,6 +61,35 @@ class AIToolSpecification:
     json_schema_pydantic_model: type[BaseModel]
     """The JSON schema of the tool, which is a Pydantic model."""
 
+    @override
+    def __eq__(self, other: object) -> bool:
+        """Check if the tool specification is equal to another object.
+
+        Returns:
+            Whether the tool specification is equal to the other object.
+        """
+        if not isinstance(other, AIToolSpecification):
+            return False
+        return (
+            self.name == other.name
+            and self.strict_mode == other.strict_mode
+            and self.json_schema_pydantic_model.model_json_schema()
+            == other.json_schema_pydantic_model.model_json_schema()
+        )
+
+    @override
+    def __hash__(self) -> int:
+        """Hash the tool specification.
+
+        Returns:
+            The hash of the tool specification.
+        """
+        return (
+            hash(self.name)
+            ^ hash(self.json_schema_pydantic_model)
+            ^ (1 if self.strict_mode else 0)
+        )
+
 
 OutputSchemaType = TypeVar("OutputSchemaType", default=None)
 """The type of the payload of the AI prompt. Used for structured outputs."""
