@@ -1,5 +1,7 @@
 ::: conatus.models.base.ModelConfig
 
+::: conatus.models.base.AIModelCallArgs
+
 ## Retrieve an AI model from a name
 
 <!-- markdownlint-disable MD052 -->
