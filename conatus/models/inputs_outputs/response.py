@@ -110,7 +110,7 @@ class AIResponse(Generic[OutputSchemaType]):
     """The unique identifier of the AI response, as given by the AI provider."""
 
     structured_output: OutputSchemaType | None = None
-    """The structued output of the AI response, if any."""
+    """The structured output of the AI response, if any."""
 
     output_schema_was_converted_to_item_object: bool = False
     """Whether the output schema was converted to an item object."""

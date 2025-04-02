@@ -40,7 +40,9 @@
     "mouseup",
     "uids",
     "incompletes",
-    "subclassing"
+    "subclassing",
+    "AIJSON",
+    "genai",
   ],
   "ignorePaths": [
     "package-lock.json",
@@ -92,6 +94,8 @@
     "retrievability",
     "chatcmpl",
     "capsys",
-    "getipython"
+    "getipython",
+    "myclass",
+    "typealiastype",
   ]
 }

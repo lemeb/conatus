@@ -1052,7 +1052,7 @@ class CoffeeShopMenuItemBaseModel(BaseModel):
     price: float
 
 
-coffee_shop_item_basemodel = CoffeeShopMenuItemBaseModel(
+coffee_shop_item_base_model = CoffeeShopMenuItemBaseModel(
     name="latte", price=3.5
 )
 
@@ -1070,7 +1070,7 @@ coffee_shop_item_basemodel = CoffeeShopMenuItemBaseModel(
         ),
         pytest.param(
             CoffeeShopMenuItemBaseModel,
-            coffee_shop_item_basemodel,
+            coffee_shop_item_base_model,
             id="base_model",
         ),
     ],
@@ -1115,7 +1115,7 @@ def test_schema_object_conversion(
             content=[
                 AssistantAIMessageContentToolCallPart(
                     tool_call=AIToolCall(
-                        name="name_shouldnt_matter",
+                        name="name_should_not_matter",
                         returned_arguments='{"name": "latte", "price": 3.5}',
                         could_be_structured_output=True,
                     ),
@@ -1137,7 +1137,7 @@ def test_schema_object_conversion(
             content=[
                 AssistantAIMessageContentToolCallPart(
                     tool_call=AIToolCall(
-                        name="name_shouldnt_matter",
+                        name="name_should_not_matter",
                         returned_arguments='{"name": "latte", "price": 3.5}',
                         could_be_structured_output=False,
                     ),
@@ -1175,7 +1175,7 @@ def test_schema_object_conversion(
         ),
         pytest.param(
             list[CoffeeShopMenuItemBaseModel],
-            [coffee_shop_item_basemodel],
+            [coffee_shop_item_base_model],
             id="base_model",
         ),
     ],
@@ -1220,7 +1220,7 @@ def test_schema_list_conversion(
             content=[
                 AssistantAIMessageContentToolCallPart(
                     tool_call=AIToolCall(
-                        name="name_shouldnt_matter",
+                        name="name_should_not_matter",
                         returned_arguments=(
                             '{"item":[{"name": "latte", "price": 3.5}]}'
                         ),

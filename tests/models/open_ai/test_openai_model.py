@@ -276,7 +276,7 @@ def test_openai_response_model_call_properly_filter_messages() -> None:
     assert loaded_data["config_kwargs"]["previous_response_id"] == "id_00000"
 
 
-def test_openai_cc_model_call_doesnt_filter_messages() -> None:
+def test_openai_cc_model_call_does_not_filter_messages() -> None:
     container: list[str] = []
 
     def prompt_callback(data: str) -> None:

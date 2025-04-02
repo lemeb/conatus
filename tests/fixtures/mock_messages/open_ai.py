@@ -1565,7 +1565,7 @@ content_compliance_base_model_schema_cc: ResponseFormatJSONSchema = (
 )
 
 
-class ContentComplianceasTD(TypedDict):
+class ContentComplianceAsTD(TypedDict):
     """Content compliance. TypedDict version."""
 
     violates: bool
@@ -1579,7 +1579,7 @@ class ContentComplianceasTD(TypedDict):
 content_compliance_td_model_schema_response: ResponseTextConfigParam = {
     "format": {
         "type": "json_schema",
-        "name": "ContentComplianceasTD",
+        "name": "ContentComplianceAsTD",
         "description": "Content compliance. TypedDict version.",
         "schema": {
             "properties": {
@@ -1621,7 +1621,7 @@ content_compliance_td_model_schema_cc: ResponseFormatJSONSchema = (
 
 
 @dataclass
-class ContentComplianceasDC:
+class ContentComplianceAsDC:
     """Content compliance. dataclass version."""
 
     violates: bool
@@ -1635,7 +1635,7 @@ class ContentComplianceasDC:
 content_compliance_dataclass_schema_response: ResponseTextConfigParam = {
     "format": {
         "type": "json_schema",
-        "name": "ContentComplianceasDC",
+        "name": "ContentComplianceAsDC",
         "description": "<No description>",
         "schema": {
             "properties": {
@@ -1677,15 +1677,15 @@ content_compliance_dataclass_list_schema_response: ResponseTextConfigParam = {
         "schema": {
             "properties": {
                 "item": {
-                    "items": {"$ref": "#/$defs/ContentComplianceasDC"},
+                    "items": {"$ref": "#/$defs/ContentComplianceAsDC"},
                     "type": "array",
                 }
             },
             "required": ["item"],
             "type": "object",
             "$defs": {
-                "ContentComplianceasDC": {
-                    "title": "ContentComplianceasDC",
+                "ContentComplianceAsDC": {
+                    "title": "ContentComplianceAsDC",
                     "type": "object",
                     "properties": {
                         "violates": {"title": "Violates", "type": "boolean"},
@@ -1739,7 +1739,7 @@ hi
 
 ## Output schema
 
-{'$defs': {'ViolationCategory': {'enum': ['sexual', 'violence', 'self_harm'], 'title': 'ViolationCategory', 'type': 'string'}}, 'properties': {'violates': {'title': 'Violates', 'type': 'boolean'}, 'violation_categories': {'items': {'$ref': '#/$defs/ViolationCategory'}, 'title': 'Violation Categories', 'type': 'array'}, 'violation_reason': {'title': 'Violation Reason', 'type': 'string'}}, 'required': ['violates', 'violation_categories', 'violation_reason'], 'title': 'ContentComplianceasDC', 'type': 'object'}"""  # noqa: E501
+{'$defs': {'ViolationCategory': {'enum': ['sexual', 'violence', 'self_harm'], 'title': 'ViolationCategory', 'type': 'string'}}, 'properties': {'violates': {'title': 'Violates', 'type': 'boolean'}, 'violation_categories': {'items': {'$ref': '#/$defs/ViolationCategory'}, 'title': 'Violation Categories', 'type': 'array'}, 'violation_reason': {'title': 'Violation Reason', 'type': 'string'}}, 'required': ['violates', 'violation_categories', 'violation_reason'], 'title': 'ContentComplianceAsDC', 'type': 'object'}"""  # noqa: E501
 
 openai_system_message_cc = ChatCompletionSystemMessageParam(
     content="You are a helpful assistant.",
