@@ -767,7 +767,7 @@ class AnthropicConverters:
         """
         return BetaToolResultBlockParam(
             tool_use_id=message.tool_call_id or "",
-            content=message.content,
+            content=message.content_as_string,
             type="tool_result",
             is_error=not message.success,
         )
