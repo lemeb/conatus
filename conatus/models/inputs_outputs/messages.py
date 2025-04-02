@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Literal, cast
@@ -31,6 +32,8 @@ else:  # pragma: no cover
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
+
+    from conatus.utils.common_types import JSONType
 
 
 @dataclass(frozen=True)
@@ -405,7 +408,7 @@ class ToolResponseAIMessage:
             otherwise.
     """
 
-    content: str
+    content: dict[str, JSONType]
     tool_name: str
     tool_call_id: str | None
     success: bool
@@ -439,7 +442,7 @@ class ToolResponseAIMessage:
             )
             + "\n\n"
             + "```json\n"
-            + self.content
+            + self.content_as_string
             + "\n```"
         )
 
@@ -447,6 +450,11 @@ class ToolResponseAIMessage:
     def all_text(self) -> None:
         """Get the text of the tool response message."""
         return None
+
+    @property
+    def content_as_string(self) -> str:
+        """Get the content of the tool response message as a string."""
+        return json.dumps(self.content)
 
 
 AIMessage = (

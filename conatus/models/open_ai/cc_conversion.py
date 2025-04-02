@@ -241,7 +241,7 @@ class OpenAIChatCompletionConverters:
             case ToolResponseAIMessage():
                 return ChatCompletionToolMessageParam(
                     role="tool",
-                    content=message.content,
+                    content=message.content_as_string,
                     # Empty string if no tool call ID
                     # (In general this shouldn't happen unless you)
                     # change AI provider mid-session)

@@ -766,7 +766,7 @@ class Runtime:
         return True, ToolResponseAIMessage(
             tool_name=action.name,
             tool_call_id=tool_call_id,
-            content='{"success": true}',
+            content={"success": True},
             success=True,
         )
 
@@ -776,7 +776,7 @@ class Runtime:
         json_instruction: RuntimeJSONInstruction,
         modified_variables: list[str],
         for_computer_use: bool,
-    ) -> str:
+    ) -> dict[str, JSONType]:
         """Generate the content of the tool response.
 
         If the instruction is for computer use, we will generate a tool
@@ -802,9 +802,12 @@ class Runtime:
                 msg = "Browser not found in the environment variables."
                 raise ValueError(msg)
             browser = cast("SimpleBrowser", browser_variable.value)
-            return browser.llm_image_repr()[1]
+            return {
+                "computer_call_output": browser.llm_image_repr()[1],
+                "success": True,
+            }
 
-        response_content: dict[str, ParamType] = {}
+        response_content: dict[str, JSONType] = {}
         response_content["success"] = json_instruction.execution_successful
         if json_instruction.stdout_output:
             response_content["stdout"] = json_instruction.stdout_output
@@ -823,14 +826,14 @@ class Runtime:
                 }
                 for var in modified_variables
             ]
-        return json.dumps(response_content)
+        return response_content
 
     def _generate_classic_tool_response_content(
         self,
         *,
         json_instruction: RuntimeJSONInstruction,
-        response_content: dict[str, ParamType],
-    ) -> str:
+        response_content: dict[str, JSONType],
+    ) -> dict[str, JSONType]:
         """Generate the content of the tool response for classic tool calls.
 
         The end result should be a JSON object with the following structure:
@@ -854,8 +857,12 @@ class Runtime:
         key = "result" if singleton else "results"
         try:
             vars_values = [self.variables[result].value for result in results]
-            response_content[key] = vars_values[0] if singleton else vars_values
-            return json.dumps(response_content)
+            response_content[key] = cast(
+                "JSONType", vars_values[0] if singleton else vars_values
+            )
+            return cast(
+                "dict[str, JSONType]", json.loads(json.dumps(response_content))
+            )
         except json.JSONDecodeError:
             vars_reprs = [
                 llm_repr(
@@ -864,8 +871,12 @@ class Runtime:
                 )[0]
                 for var in results
             ]
-            response_content[key] = vars_reprs[0] if singleton else vars_reprs
-            return json.dumps(response_content)
+            response_content[key] = cast(
+                "JSONType", vars_reprs[0] if singleton else vars_reprs
+            )
+            return cast(
+                "dict[str, JSONType]", json.loads(json.dumps(response_content))
+            )
 
     def run_json_instruction(
         self,

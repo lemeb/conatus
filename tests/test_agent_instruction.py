@@ -833,13 +833,13 @@ def test_runtime_run_with_good_instructions() -> None:
         {"text": "<<var:str_0>>"},
     )
     assert response == ToolResponseAIMessage(
-        content=(
-            '{"success": true,'
-            ' "modified_variables": ['
-            '{"name": "bool_1", "value": "True"}, '
-            '{"name": "str_1", "value": "\'10\'"}'
-            "]}"
-        ),
+        content={
+            "success": True,
+            "modified_variables": [
+                {"name": "bool_1", "value": "True"},
+                {"name": "str_1", "value": "'10'"},
+            ],
+        },
         tool_call_id=None,
         role="tool",
         for_computer_use=False,
@@ -927,11 +927,12 @@ def test_runtime_process_json_with_assigned_return_variables() -> None:
         },
     )
     assert response == ToolResponseAIMessage(
-        content=(
-            '{"success": true, '
-            '"modified_variables": [{"name": "str_0", "value": '
-            "\"'hola None'\"}]}"
-        ),
+        content={
+            "success": True,
+            "modified_variables": [
+                {"name": "str_0", "value": "'hola None'"}
+            ],
+        },
         tool_call_id=None,
         role="tool",
         for_computer_use=False,
@@ -971,9 +972,12 @@ def test_runtime_process_json_with_assigned_return_variables() -> None:
         },
     )
     assert response == ToolResponseAIMessage(
-        content='{"success": true,'
-        ' "modified_variables": [{"name": "str_0",'
-        ' "value": "\'hola None\'"}]}',
+        content={
+            "success": True,
+            "modified_variables": [
+                {"name": "str_0", "value": "'hola None'"}
+            ],
+        },
         tool_call_id=None,
         role="tool",
         for_computer_use=False,
@@ -994,9 +998,12 @@ def test_runtime_process_json_with_assigned_return_variables() -> None:
         },
     )
     assert response == ToolResponseAIMessage(
-        content='{"success": true, '
-        '"modified_variables": [{"name": "str_0", '
-        '"value": "\'hola None\'"}]}',
+        content={
+            "success": True,
+            "modified_variables": [
+                {"name": "str_0", "value": "'hola None'"}
+            ],
+        },
         tool_call_id=None,
         role="tool",
         for_computer_use=False,

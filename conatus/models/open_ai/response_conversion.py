@@ -189,7 +189,7 @@ class OpenAIResponseConverters:
         return [
             rt.response_input_param.FunctionCallOutput(
                 call_id=message.tool_call_id or "",
-                output=message.content,
+                output=message.content_as_string,
                 type="function_call_output",
                 status="completed",
             )
