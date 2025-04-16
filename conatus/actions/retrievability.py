@@ -102,7 +102,7 @@ class RetrievabilityInstructions:
         """
         import_str = f"from {'.'.join(self.imports)} import {self.qualname}"
         if self.changes != "{}":
-            changes_dict: dict[str, JSONType] = json.loads(self.changes)
+            changes_dict: dict[str, JSONType] = json.loads(self.changes)  # pyright: ignore[reportAny]
             changes_str = (
                 f"{self.qualname} = {self.qualname}."
                 "with_config("
