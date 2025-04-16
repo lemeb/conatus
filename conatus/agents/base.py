@@ -7,7 +7,7 @@ import sys
 from abc import ABC, abstractmethod
 from collections import OrderedDict
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, ClassVar
+from typing import TYPE_CHECKING
 
 from conatus.agents.ai_interfaces.computer_use import ComputerUseAIInterface
 from conatus.agents.ai_interfaces.execution import ExecutionAIInterface
@@ -17,6 +17,11 @@ from conatus.recipes.recipe import Recipe
 from conatus.runtime.state import RuntimeState, RuntimeStateStep
 from conatus.tasks.run import CompleteRunData, RunData
 from conatus.utils.logger import logger
+
+if sys.version_info >= (3, 13):
+    pass  # pyright: ignore[reportUnreachable]
+else:  # pragma: no cover
+    pass
 
 if sys.version_info >= (3, 12):
     from typing import override
@@ -68,19 +73,46 @@ def initialize_ai_interfaces_dictionary(
 # CTUS-68
 
 
-@dataclass
 class BaseAgent(ABC):
     """Abstract agent class."""
 
     definition: TaskDefinition
     config: ConsolidatedTaskConfig
+    ai_interfaces: dict[str, type[BaseAIInterface]]
     mock_responses: list[AIResponse] | None = None
-    ai_interfaces: dict[str, type[BaseAIInterface]] = field(
-        default_factory=lambda: initialize_ai_interfaces_dictionary()
-    )
-    previous_runs: list[RunData] = field(default_factory=list)
+    previous_runs: list[RunData] = field(default_factory=list[RunData])
     model_config: ModelConfig | SimpleDict | None = None
     cost: float = 0.0
+
+    def __init__(
+        self,
+        definition: TaskDefinition,
+        config: ConsolidatedTaskConfig,
+        *,
+        ai_interfaces: dict[str, type[BaseAIInterface]] | None = None,
+        mock_responses: list[AIResponse] | None = None,
+        previous_runs: list[RunData] | None = None,
+        model_config: ModelConfig | SimpleDict | None = None,
+        cost: float | None = None,
+    ) -> None:
+        """Initialize the agent.
+
+        Args:
+            definition: The definition of the task.
+            config: The configuration of the task.
+            ai_interfaces: The AI interfaces.
+            mock_responses: The mock responses.
+            previous_runs: The previous runs.
+            model_config: The model configuration.
+            cost: The cost of the agent.
+        """
+        self.definition = definition
+        self.config = config
+        self.ai_interfaces = ai_interfaces or {}
+        self.mock_responses = mock_responses
+        self.previous_runs = previous_runs or []
+        self.model_config = model_config
+        self.cost = cost or 0.0
 
     def filter_output_variables(
         self, state: RuntimeState
@@ -131,14 +163,9 @@ class BaseAgent(ABC):
         """
 
 
-@dataclass
 class DefaultAgent(BaseAgent):
     """Default agent."""
 
-    ai_interfaces: ClassVar[dict[str, type[BaseAIInterface]]] = {  # type: ignore[misc] # pyright: ignore[reportIncompatibleVariableOverride]
-        "planning": PlanningAIInterface,
-        "execution": ExecutionAIInterface,
-    }
     cost: float = 0.0
 
     @override
@@ -161,7 +188,6 @@ class DefaultAgent(BaseAgent):
             task_config=self.config,
             model_config={
                 "stdout_mode": "preview",
-                "model_name": "openai:o3-mini",
             },
             run_writer=run_writer,
         )
@@ -187,9 +213,11 @@ class DefaultAgent(BaseAgent):
         )
         new_messages: list[ConversationAIMessage] = []
         previous_messages_id: str | None = None
+        execution_ai_response: AIResponse | None = None
         while (not runtime.is_terminated) and (i < max_turns):
             execution_ai_response = execution_ai_interface.run(
                 new_messages=new_messages or None,
+                previous_response=execution_ai_response,
                 previous_messages_id=previous_messages_id,
             )
             run_writer.write(
@@ -199,14 +227,11 @@ class DefaultAgent(BaseAgent):
             )
             if execution_ai_response.cost != -1:
                 self.cost += execution_ai_response.cost
-            _, response = runtime.run(
+            _, tool_responses = runtime.run(
                 execution_ai_response.code_snippets,
                 execution_ai_response.tool_calls,
             )
-            new_messages = [
-                # execution_ai_response.message_received,
-                *response,
-            ]
+            new_messages = [*tool_responses]
             previous_messages_id = execution_ai_response.uid
 
             i += 1
@@ -292,7 +317,7 @@ class CUAgent(BaseAgent):
         )
 
 
-class MockAgent(BaseAgent):
+class MockAgent(DefaultAgent):
     """Mock agent."""
 
     @override
