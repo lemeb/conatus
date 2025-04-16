@@ -11,8 +11,13 @@ from conatus.actions.action import Action
 from conatus.actions.decorators import action
 from conatus.actions.exceptions import OpenAIStrictCastError
 from conatus.actions.json_schema import generate_openai_json_schema
+from conatus.actions.preloaded.browsing import browser_scroll
 from conatus.actions.utils.schema_extraction import (
     generate_pydantic_json_schema_model,
+)
+from tests.fixtures.json_schema import (
+    browser_scroll_json_schema_with_refs,
+    browser_scroll_json_schema_without_refs,
 )
 from tests.fixtures.raw_functions import (
     all_functions,  # pyright: ignore[reportUnknownVariableType]
@@ -181,3 +186,20 @@ def test_json_schema_validation_of_list_data_structure() -> None:
         "items": {"$ref": "#/$defs/CoffeeShopMenuItem"},
         "type": "array",
     }
+
+
+def test_openai_schema_with_refs() -> None:
+    tool_res = generate_openai_json_schema(
+        browser_scroll.pydantic_models.json_schema,
+        strict_mode=True,
+    )
+    assert tool_res == browser_scroll_json_schema_with_refs
+
+
+def test_openai_schema_without_refs() -> None:
+    tool_res = generate_openai_json_schema(
+        browser_scroll.pydantic_models.json_schema,
+        strict_mode=True,
+        remove_refs=True,
+    )
+    assert tool_res == browser_scroll_json_schema_without_refs
