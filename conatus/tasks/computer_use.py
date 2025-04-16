@@ -1,0 +1,58 @@
+"""Tasks related to computer use."""
+
+from __future__ import annotations
+
+import sys
+from typing import TYPE_CHECKING
+
+from conatus.actions.starter_packs import ActionStarterPack, browsing_actions
+from conatus.agents.base import BaseAgent, CUAgent
+from conatus.tasks.base import BaseTask, Ps, R
+from conatus.utils.browser.simple import SimpleBrowser
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:  # pragma: no cover
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
+
+if TYPE_CHECKING:
+    from conatus.io.file import FileWriter
+    from conatus.runtime.runtime import Runtime
+    from conatus.tasks.run import CompleteRunData
+
+
+class SimpleVisibleBrowsingTask(BaseTask[R, Ps]):
+    """A task that uses computer use."""
+
+    agent_cls: type[BaseAgent] = CUAgent
+
+    agent: CUAgent  # pyright: ignore[reportIncompatibleVariableOverride]
+
+    @override
+    def additional_actions(self) -> ActionStarterPack:
+        return browsing_actions
+
+    def _run(self, runtime: Runtime, run_writer: FileWriter) -> CompleteRunData:
+        """Run the task.
+
+        We will use the agent to navigate to a website, and then we will
+        use the mouse to click on a button.
+
+        Args:
+            runtime: The runtime.
+            run_writer: The run writer.
+
+        Returns:
+            The complete run data.
+        """
+        browser = SimpleBrowser(
+            headless=False,
+            config={
+                "context": {
+                    "initial_viewport": (1500, 1500),
+                }
+            },
+        )
+        browser = browser.goto("https://bing.com")
+        _ = runtime.import_variable(browser)
+        return self.agent.run(runtime=runtime, run_writer=run_writer)
