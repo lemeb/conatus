@@ -1,5 +1,7 @@
 """This module contains the classes for the content parts of the AI messages."""
 # ruff: noqa: DOC201
+# Fine to override __add__ with the subtype
+# pyright: reportIncompatibleMethodOverride=false
 
 from __future__ import annotations
 

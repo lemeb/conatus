@@ -1,4 +1,6 @@
 """Data classes for the usage statistics."""
+# Fine to override __add__ with the subtype
+# pyright: reportIncompatibleMethodOverride=false
 
 from __future__ import annotations
 
