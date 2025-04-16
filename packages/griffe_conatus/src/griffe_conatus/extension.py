@@ -8,6 +8,11 @@ from griffe import (
     Class,
     Extension,
     Function,
+    GriffeLoader,
+    Inspector,
+    Module,
+    Object,
+    Visitor,
 )
 
 if TYPE_CHECKING:
@@ -38,8 +43,8 @@ def admonition(name: str) -> str:
     - `{name}` has additional properties and methods that you can use (see
         the [`Action`][conatus.actions.action.Action] documentation for more
         information);
-    - *but* it also means that operations like `issubclass` and `isinstance`
-      will not work as expected.
+    - *but* it also means that operations like [`issubclass`][issubclass] and
+      [`isinstance`][isinstance] will not work as expected.
 """
 
 
@@ -143,6 +148,7 @@ class ConatusExtension(Extension):
                     break
         if is_action:
             func.labels.add("conatus-action")
+            # print(func.__dict__)
             if (docstring := getattr(func, "docstring", None)) is not None:
                 docstring.value = (
                     f"{admonition(func.name)}\n\n{docstring.value}"
@@ -153,6 +159,42 @@ class ConatusExtension(Extension):
         *,
         node: ast.AST | ObjectNode,
         cls: Class,
-        **kwargs: Any,  # noqa: ANN401
+        agent: Visitor | Inspector,
+        **kwargs: Any,
     ) -> None:
+        """Run when a Class has been created.
+
+        Parameters:
+            node: The currently visited node.
+            cls: The class instance.
+            agent: The analysis agent currently running.
+            **kwargs: For forward-compatibility.
+        """
         """Handle classes during Griffe processing."""
+
+    def on_package_loaded(
+        self,
+        *,
+        pkg: Module,
+        loader: GriffeLoader,
+        **kwargs: Any,
+    ) -> None:
+        """Handle package loading."""
+        # print(pkg.name)
+
+    def on_instance(
+        self,
+        *,
+        node: ast.AST | ObjectNode,
+        obj: Object,
+        agent: Visitor | Inspector,
+        **kwargs: Any,
+    ) -> None:
+        """Run when an Object has been created.
+
+        Parameters:
+            node: The currently visited node.
+            obj: The object instance.
+            agent: The analysis agent currently running.
+            **kwargs: For forward-compatibility.
+        """
