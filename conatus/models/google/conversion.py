@@ -1,5 +1,6 @@
-"""Conversion functions for Anthropic."""
+"""Conversion functions for Google."""
 
+import base64
 import json
 from collections.abc import Iterable
 from typing import Literal
@@ -142,11 +143,9 @@ class GoogleConverters:
                         parts.append(types.Part(text=part.text))
                     case UserAIMessageContentImagePart():
                         parts.append(
-                            types.Part(
-                                inline_data=types.Blob(
-                                    data=bytes(part.image_data, "utf-8"),
-                                    mime_type="image/jpeg",
-                                )
+                            types.Part.from_bytes(
+                                data=base64.b64decode(part.image_data),
+                                mime_type="image/jpeg",
                             )
                         )
         return types.Content(
@@ -173,6 +172,7 @@ class GoogleConverters:
             function_definition = generate_openai_json_schema(
                 json_schema_pydantic_model=tool.json_schema_pydantic_model,
                 strict_mode=True,
+                remove_refs=True,
             )
             del function_definition["parameters"]["additionalProperties"]
             function_tools.append(
@@ -205,6 +205,7 @@ class GoogleConverters:
             json_schema_pydantic_model=output_schema,
             strict_mode=strict_mode,
             convert_non_objects_to_objects=True,
+            remove_refs=True,
         )
         return types.SchemaDict(
             **definition["parameters"]  # pyright: ignore[reportArgumentType]

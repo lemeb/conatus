@@ -5,6 +5,7 @@
 # Fine to have private methods with many positional arguments
 # ruff: noqa: PLR0917
 
+import base64
 import json
 import sys
 from collections.abc import AsyncIterator, Callable, Iterable
@@ -307,6 +308,7 @@ class GoogleAIModel(BaseAIModel):
             response, prompt
         )
         printing_mixin.clean_after_receiving()
+        self._refresh_client()
         return ai_response.complete(
             output_schema_was_converted_to_item_object=args.output_schema_was_converted_to_item_object
         )
@@ -417,6 +419,7 @@ class GoogleAIModel(BaseAIModel):
             )
             printing_mixin.write_preview_response(ai_response)
         printing_mixin.clean_after_receiving()
+        self._refresh_client()
         return ai_response.complete(
             output_schema_was_converted_to_item_object=args.output_schema_was_converted_to_item_object
         )
@@ -458,10 +461,30 @@ class GoogleAIModel(BaseAIModel):
         printing_mixin.print_before_sending()
 
         if prompt_log_callback is not None:
+            messages_dump: list[types.ContentDict] = [
+                cast(
+                    "types.ContentDict",  # pyright: ignore[reportInvalidCast]
+                    m.model_dump(),
+                )
+                for m in args.messages
+            ]
+            # NOTE: We're ensuring that bytes are converted to a string
+            # before we use json.dumps
+            for m in messages_dump:
+                # NOTE: Looks ugly, I know. This is because we're navigating
+                # nested types with keys that can be missing or equal to
+                # None; this ensures we don't get KeyErrors or TypeErrors.
+                for part in m.get("parts", []) or []:
+                    inline_data = (part or {}).get("inline_data", {}) or {}
+                    blob_data = inline_data.get("data", None)
+                    if blob_data is not None:
+                        inline_data["data"] = base64.b64encode(  # pyright: ignore[reportGeneralTypeIssues]
+                            blob_data
+                        ).decode()
             prompt_log_callback(
                 json.dumps(
                     {
-                        "messages": [m.model_dump() for m in args.messages],
+                        "messages": messages_dump,
                         "model_name": args.model_config.model_name,
                         "tools": args.tools,
                         "output_schema": args.output_schema,
@@ -544,3 +567,19 @@ class GoogleAIModel(BaseAIModel):
             cast("TypeAdapter[ParamType]", prompt.output_schema_type_adapter),
             strict_mode=False,
         )
+
+    def _refresh_client(self) -> None:
+        """Refresh the client."""
+        del self.client
+        self.client = self.default_client(
+            model_config=self.model_config,
+            api_key=self.get_api_key(),
+        )
+
+    def __del__(self) -> None:
+        """Destructor for the Google GenAI model.
+
+        This is called when the object is deleted.
+        """
+        if hasattr(self, "client") and self.client is not None:  # pyright: ignore[reportUnnecessaryComparison]
+            del self.client
