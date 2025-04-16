@@ -2,6 +2,7 @@
 
 import sys
 from collections.abc import Iterable
+from typing import cast
 
 from pydantic import BaseModel
 
@@ -62,7 +63,10 @@ class XMLAbleBaseModel(BaseModel):
                 case 0:
                     description = str(item)
                 case 1:
-                    attributes = item if isinstance(item, dict) else {}
+                    attributes = cast(
+                        "dict[str, ParamType]",
+                        item if isinstance(item, dict) else {},
+                    )
                 case _:
                     break
         return description, attributes.copy()
