@@ -280,7 +280,7 @@ class Page:
                 break
 
             await asyncio.sleep(dt)
-            dom = new_dom
+            dom = cast("dict[str, Any]", new_dom)  # pyright: ignore[reportExplicitAny]
         logger.info("Loading complete.")
 
     def wait_for_load(self) -> None:
