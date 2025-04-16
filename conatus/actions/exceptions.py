@@ -104,3 +104,7 @@ class ActionParamValidationError(Exception):
 
 class OpenAIStrictCastError(Exception):
     """Error raised when the OpenAI schema is not valid for strict mode."""
+
+
+class JSONSchemaIncorrectRefsError(Exception):
+    """Error raised when the JSON schema has incorrect $ref values."""

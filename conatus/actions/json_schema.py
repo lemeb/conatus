@@ -51,11 +51,14 @@ if the links are broken.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Annotated, Literal, cast, overload
+from typing import TYPE_CHECKING, Annotated, Literal, Self, cast, overload
 
 from pydantic import BaseModel, Discriminator, Field, Tag, TypeAdapter
 
-from conatus.actions.exceptions import OpenAIStrictCastError
+from conatus.actions.exceptions import (
+    JSONSchemaIncorrectRefsError,
+    OpenAIStrictCastError,
+)
 from conatus.actions.utils.function_info_types import NO_DESC
 from conatus.utils.common_types import (
     ConstJSONSchema,
@@ -82,6 +85,18 @@ class AnyPydanticJSON(NoExtraBaseModel):
     title: str | None = None
     description: str | None = None
 
+    def remove_refs(self, defs: dict[str, PropertyPydanticJSON]) -> Self:
+        """Remove references from the JSON schema.
+
+        Args:
+            defs: The definitions of the schema.
+
+        Returns:
+            The JSON schema without references.
+        """
+        _ = defs
+        return self
+
 
 class StringPydanticJSON(NoExtraBaseModel):
     """Pydantic JSON schema for a string.
@@ -107,6 +122,18 @@ class StringPydanticJSON(NoExtraBaseModel):
     pattern: str | None = None
     format: str | None = None
     type_: Literal["string"] = Field(alias="type")
+
+    def remove_refs(self, defs: dict[str, PropertyPydanticJSON]) -> Self:
+        """Remove references from the JSON schema.
+
+        Args:
+            defs: The definitions of the schema.
+
+        Returns:
+            The JSON schema without references.
+        """
+        _ = defs
+        return self
 
 
 class NumberPydanticJSON(NoExtraBaseModel):
@@ -137,6 +164,18 @@ class NumberPydanticJSON(NoExtraBaseModel):
     maximum: int | float | None = None
     minimum: int | float | None = None
 
+    def remove_refs(self, defs: dict[str, PropertyPydanticJSON]) -> Self:
+        """Remove references from the JSON schema.
+
+        Args:
+            defs: The definitions of the schema.
+
+        Returns:
+            The JSON schema without references.
+        """
+        _ = defs
+        return self
+
 
 class BooleanPydanticJSON(NoExtraBaseModel):
     """Pydantic JSON schema for a boolean.
@@ -153,6 +192,18 @@ class BooleanPydanticJSON(NoExtraBaseModel):
     type_: Literal["boolean"] | tuple[Literal["boolean"], Literal["null"]] = (
         Field(alias="type")
     )
+
+    def remove_refs(self, defs: dict[str, PropertyPydanticJSON]) -> Self:
+        """Remove references from the JSON schema.
+
+        Args:
+            defs: The definitions of the schema.
+
+        Returns:
+            The JSON schema without references.
+        """
+        _ = defs
+        return self
 
 
 class ObjectPydanticJSON(NoExtraBaseModel):
@@ -178,6 +229,30 @@ class ObjectPydanticJSON(NoExtraBaseModel):
     )
     default: dict[str, ConstJSONSchema] | None = None
     required: list[str] | None = None
+
+    def remove_refs(self, defs: dict[str, PropertyPydanticJSON]) -> Self:
+        """Remove references from the JSON schema.
+
+        Args:
+            defs: The definitions of the schema.
+
+        Returns:
+            The JSON schema without references.
+        """
+        if isinstance(self.properties, dict):
+            self.properties = {
+                key: prop.remove_refs(defs)
+                for key, prop in self.properties.items()
+            }
+        elif isinstance(self.properties, AnyPydanticJSON):
+            self.properties = self.properties.remove_refs(defs)
+        if self.additional_properties and not isinstance(
+            self.additional_properties, bool
+        ):
+            self.additional_properties = self.additional_properties.remove_refs(
+                defs
+            )
+        return self
 
 
 class ArrayPydanticJSON(NoExtraBaseModel):
@@ -207,6 +282,22 @@ class ArrayPydanticJSON(NoExtraBaseModel):
     unique_items: bool | None = Field(None, alias="uniqueItems")
     type_: Literal["array"] = Field(alias="type")
 
+    def remove_refs(self, defs: dict[str, PropertyPydanticJSON]) -> Self:
+        """Remove references from the JSON schema.
+
+        Args:
+            defs: The definitions of the schema.
+
+        Returns:
+            The JSON schema without references.
+        """
+        self.items = self.items.remove_refs(defs)
+        if self.prefix_items:
+            self.prefix_items = [
+                item.remove_refs(defs) for item in self.prefix_items
+            ]
+        return self
+
 
 class NullPydanticJSON(NoExtraBaseModel):
     """Pydantic JSON schema for a null value.
@@ -222,6 +313,18 @@ class NullPydanticJSON(NoExtraBaseModel):
     description: str | None = None
     type_: Literal["null"] = Field("null", alias="type")
     default: None = None
+
+    def remove_refs(self, defs: dict[str, PropertyPydanticJSON]) -> Self:
+        """Remove references from the JSON schema.
+
+        Args:
+            defs: The definitions of the schema.
+
+        Returns:
+            The JSON schema without references.
+        """
+        _ = defs
+        return self
 
 
 PropertyConstPydanticJSON = (
@@ -252,6 +355,27 @@ class RefPydanticJSON(NoExtraBaseModel):
     ref: str = Field(alias="$ref")
     default: ConstJSONSchema | None = None
 
+    def remove_refs(
+        self, defs: dict[str, PropertyPydanticJSON]
+    ) -> Self | PropertyPydanticJSON:
+        """Remove references from the JSON schema.
+
+        Args:
+            defs: The definitions of the schema.
+
+        Returns:
+            The JSON schema without references.
+
+        Raises:
+            JSONSchemaIncorrectRefsError: If the reference is not found in the
+                definitions.
+        """
+        ref_name = self.ref.split("/")[-1]
+        if ref_name in defs:
+            return defs[ref_name].remove_refs(defs)
+        msg = f"Reference {self.ref} not found in definitions: {defs}"
+        raise JSONSchemaIncorrectRefsError(msg)
+
 
 class AnyOfPydanticJSON(NoExtraBaseModel):
     """Pydantic JSON schema for a union of types.
@@ -267,6 +391,18 @@ class AnyOfPydanticJSON(NoExtraBaseModel):
     description: str | None = None
     any_of: list[PropertyPydanticJSON] = Field(alias="anyOf")
     default: ConstJSONSchema | None = None
+
+    def remove_refs(self, defs: dict[str, PropertyPydanticJSON]) -> Self:
+        """Remove references from the JSON schema.
+
+        Args:
+            defs: The definitions of the schema.
+
+        Returns:
+            The JSON schema without references.
+        """
+        self.any_of = [prop.remove_refs(defs) for prop in self.any_of]
+        return self
 
 
 def get_pyd_json_schema_type(v: dict[str, object] | BaseModel) -> str:  # noqa: PLR0911
@@ -343,6 +479,19 @@ class PydanticJSONSchema(NoExtraBaseModel):
     description: str | None = None
     type_: str = Field(alias="type")
     defs: dict[str, PropertyPydanticJSON] | None = Field(None, alias="$defs")
+
+    def remove_refs(self) -> None:
+        """Remove references from the JSON schema.
+
+        Note this is happening in-place, so the original JSON schema is
+        modified.
+        """
+        defs = self.defs or {}
+        self.properties = {
+            key: prop.remove_refs(defs) for key, prop in self.properties.items()
+        }
+        if self.defs:
+            self.defs = None
 
 
 class OpenAIJSONSchemaParameters(IgnoreExtraBaseModel):
@@ -872,6 +1021,7 @@ def generate_openai_json_schema(
     *,
     strict_mode: bool = False,
     convert_non_objects_to_objects: Literal[False] = False,
+    remove_refs: bool = False,
 ) -> FunctionDefinition: ...
 
 
@@ -881,6 +1031,7 @@ def generate_openai_json_schema(
     *,
     strict_mode: bool = False,
     convert_non_objects_to_objects: Literal[True],
+    remove_refs: bool = False,
 ) -> tuple[FunctionDefinition, bool]: ...
 
 
@@ -889,6 +1040,7 @@ def generate_openai_json_schema(
     *,
     strict_mode: bool = False,
     convert_non_objects_to_objects: bool = False,
+    remove_refs: bool = False,
 ) -> FunctionDefinition | tuple[FunctionDefinition, bool]:
     """Transform the Pydantic JSON Schema into an OpenAI-compatible one.
 
@@ -903,6 +1055,7 @@ def generate_openai_json_schema(
             ][True], the function will convert these non-object JSON schemas
             before validating them. It will also return a boolean indicating
             whether the conversion was necessary.
+        remove_refs: Whether to remove references from the JSON schema.
 
     Returns:
         If `convert_non_objects_to_objects` is [`True`][True], a tuple
@@ -936,6 +1089,9 @@ def generate_openai_json_schema(
     pyd_jsc = PydanticJSONSchema(**json_schema)  # pyright: ignore[reportArgumentType]
     desc = pyd_jsc.description or NO_DESC
     name = pyd_jsc.title.split("JSONSchema")[0]
+
+    if remove_refs:
+        pyd_jsc.remove_refs()
 
     oai_jsc = OpenAIJSONSchema(
         name=name,
