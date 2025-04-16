@@ -53,6 +53,10 @@ _prices_dict: dict[str, ModelPrice] = {
         "prompt_1m": 1.10,
         "completion_1m": 4.40,
     },
+    "gemini-2.5-pro-preview-03-25": {
+        "prompt_1m": 1.25,
+        "completion_1m": 10,
+    },
 }
 
 prices_dict: dict[str, ModelPrice] = _prices_dict

@@ -26,6 +26,7 @@ ModelName = Literal[
     "anthropic:claude-3-5-sonnet-20241022",
     "anthropic:claude-3-5-sonnet-20240620",
     "anthropic:claude-3-5-sonnet-latest",
+    "google:gemini-2.5-pro-preview-03-25",
 ]
 """Known AI model names."""
 
@@ -49,4 +50,5 @@ unclean_model_names_to_model_name: dict[str, ModelName] = {
     "claude-3-5-sonnet-latest": "anthropic:claude-3-5-sonnet-latest",
     "claude-3-5": "anthropic:claude-3-5-sonnet-latest",
     "claude-3-7": "anthropic:claude-3-7-sonnet-latest",
+    "gemini-2.5-pro": "google:gemini-2.5-pro-preview-03-25",
 }
