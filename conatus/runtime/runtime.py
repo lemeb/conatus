@@ -2,6 +2,8 @@
 
 # Fine to have a lot of public methods in Runtime class
 # ruff: noqa: PLR0904
+# Fine to have too many local variables in `run_json_instruction`
+# ruff: noqa: PLR0914
 
 from __future__ import annotations
 
@@ -923,10 +925,35 @@ class Runtime:
             (bool): Whether the action executed successfully.
             (list[ToolResponseAIMessage]): The tool response messages.
         """
-        instruction_arguments, action_arguments = (
-            self.process_json_instruction_arguments(action_name, arguments)
+        # Create an empty JSON instruction that will be populated later.
+        json_instruction = RuntimeJSONInstruction(
+            action_name=action_name,
+            arguments=dict(arguments),
+            returns=[],
         )
-        action, is_termination_action = self.retrieve_action(action_name)
+        self.state.add_instruction(json_instruction)
+
+        try:
+            instruction_arguments, action_arguments = (
+                self.process_json_instruction_arguments(action_name, arguments)
+            )
+            action, is_termination_action = self.retrieve_action(action_name)
+        except Exception as e:  # noqa: BLE001
+            msg = (
+                f"Error processing JSON instruction: {e}.\n"
+                f"Action: {action_name}\n"
+                f"Arguments: {arguments}"
+                f"Most likely, the action is not available in the runtime,"
+                f"or the arguments are not compatible with the action."
+            )
+            return False, ToolResponseAIMessage(
+                tool_name=action_name,
+                tool_call_id=tool_call_id,
+                content={"success": False, "error": msg},
+                success=False,
+            )
+        else:
+            json_instruction.arguments = instruction_arguments
 
         # Specific logic for termination actions.
         if is_termination_action:
@@ -936,14 +963,6 @@ class Runtime:
                 instruction_arguments=instruction_arguments,
                 tool_call_id=tool_call_id,
             )
-
-        # Create an empty JSON instruction that will be populated later.
-        json_instruction = RuntimeJSONInstruction(
-            action_name=action_name,
-            arguments=instruction_arguments,
-            returns=[],
-        )
-        self.state.add_instruction(json_instruction)
 
         # Capture the stdout and stderr of the action.
         # That way, we can return them in the tool response.
