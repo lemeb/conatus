@@ -6,13 +6,13 @@
 from __future__ import annotations
 
 import json
+import sys
 from abc import ABC, abstractmethod
+from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal, LiteralString, cast, overload
+from typing import TYPE_CHECKING, Generic, Literal, cast, overload
 
-from conatus.actions.utils.schema_extraction import (
-    generate_pydantic_json_schema_model,
-)
+from conatus.actions.action import to_snake_case
 from conatus.actions.utils.type_hint_handling import process_typehint
 from conatus.io.file import FileWriter, OutputType
 from conatus.models.config import ModelConfig, ModelConfigTD
@@ -22,7 +22,7 @@ from conatus.models.inputs_outputs.content_parts import (
     UserAIMessageContentTextPart,
 )
 from conatus.models.inputs_outputs.messages import (
-    AIMessage,
+    ConversationAIMessage,
     ToolResponseAIMessage,
 )
 from conatus.models.inputs_outputs.prompt import AIPrompt, AIToolSpecification
@@ -41,9 +41,18 @@ if TYPE_CHECKING:
     from conatus.models.inputs_outputs.response import AIResponse
     from conatus.models.names import ProviderName
     from conatus.runtime.runtime import Runtime
+    from conatus.runtime.state import RuntimeState
     from conatus.runtime.variable import RuntimeVariable
     from conatus.tasks.config import ConsolidatedTaskConfig
     from conatus.tasks.definition import TaskDefinition
+
+
+# TypeVar(..., default=...) is only available in Python 3.13 and later.
+if sys.version_info >= (3, 13):
+    from typing import TypeVar  # pyright: ignore[reportUnreachable]
+else:  # pragma: no cover
+    from typing_extensions import TypeVar
+
 
 THIS_FOLDER: Path = Path(__file__).parent
 TASK_DEFINITION_ACTIONS_EXPLANATION = (
@@ -59,9 +68,37 @@ LAST_STEP_EXPLANATION = (
     THIS_FOLDER.parent / "prompts" / "last_step_explanation.txt"
 ).read_text()
 
+Result = TypeVar("Result", default=None)
 
-class BaseAIInterface(ABC):
+
+@dataclass
+class AIInterfacePayload(Generic[Result]):
+    """The payload of a run of an AI interface."""
+
+    state: RuntimeState
+    """The state of the runtime."""
+
+    cost: float
+    """The cost of the run."""
+
+    finish_reason: AIInterfaceRunFinishReason
+    """The reason the run finished."""
+
+    result: Result
+    """The result of the run."""
+
+
+AIInterfaceRunFinishReason = Literal["max_turns", "terminated", "error"]
+"""The reason the run finished."""
+
+
+class BaseAIInterface(ABC, Generic[Result]):
     """Base class for AI interfaces."""
+
+    # RESULT
+
+    result: AIInterfacePayload[Result]
+    """The result of the AI interface."""
 
     # AI MODEL
 
@@ -107,64 +144,13 @@ class BaseAIInterface(ABC):
     are open, the interface will only use the one that was created last.
     """
 
-    # HISTORY HANDLING
-
-    stores_history: bool
-    """Whether the AI interface stores the history of the conversation.
-
-    If this is `True`, the AI interface will store the history of the
-    conversation and append it to the prompt every time [`run`
-    ][conatus.agents.ai_interfaces.base.BaseAIInterface.run] is invoked.
-
-    In other words, the AI Interface is **stateful** if this is `True`.
-    Otherwise, it is **stateless**.
-
-    In this case, the interface of [`run`
-    ][conatus.agents.ai_interfaces.base.BaseAIInterface.run] should accept an
-    argument called `new_messages` that is a list of [`AIMessage`
-    ][conatus.models.inputs_outputs.messages.AIMessage] objects. These should
-    be appended to the history. But if `new_messages` is None, the [`run`
-    ][conatus.agents.ai_interfaces.base.BaseAIInterface.run] method should
-    re-create a new, original prompt.
-
-    If you write a new custom AI interface, and you omit to mention it in
-    the constructor or the class body, it will default to `False`.
-    """
-
-    run_count: int
-    """The number of times the AI interface has been run.
-
-    This generally means the number of times the [`run`
-    ][conatus.agents.ai_interfaces.base.BaseAIInterface.run] method has been
-    called. If the history needs to be re-created, we reset this counter.
-    """
-
-    history: list[AIMessage] | None
-    """Previous messages to prepend to the prompt.
-
-    This is by no means a mandatory attribute, and is only used if the
-    AI interface is stateful. (See [`stores_history`
-    ][conatus.agents.ai_interfaces.base.BaseAIInterface.stores_history].)
-    """
-
-    tool_responses: list[ToolResponseAIMessage] | None
-    """Tool responses to append to the prompt.
-
-    This is by no means a mandatory attribute. In general, we try to design
-    the conversation and the AI interfaces so that the history of the
-    conversation is not needed.
-    """
-
     # LOGGING
 
     run_writer: FileWriter
     """The writer to use for the AI interface."""
 
     interface_name: str
-    """The name of the AI interface.
-
-    This is used to name the log files that are written by the AI interface.
-    """
+    """The name of the AI interface as written in the log files. """
 
     writes_debug_logs: bool
     """Whether the AI interface writes debug logs.
@@ -172,6 +158,71 @@ class BaseAIInterface(ABC):
     If this is `True`, the AI interface will write debug logs to the
     `debug` folder of the run.
     """
+
+    # HISTORY HANDLING
+
+    prompt_history: list[AIPrompt[ParamType] | AIPrompt[Result]]
+    """The history of prompts, which can be used to track the conversation."""
+
+    response_history: list[AIResponse]
+    """The history of responses, which can be used to track the conversation."""
+
+    run_count: int
+    """The number of times the AI interface has been run."""
+
+    ############################################################################
+    # INITIALIZATION
+    ############################################################################
+
+    def __init__(
+        self,
+        *,
+        runtime: Runtime,
+        task_definition: TaskDefinition,
+        task_config: ConsolidatedTaskConfig,
+        run_writer: FileWriter,
+        model_config: ModelConfig | ModelConfigTD | None = None,
+        computer_use_mode: bool = False,
+        only_keep_one_computer_use_environment: bool = True,
+        interface_name: str | None = None,
+        **kwargs: ParamType,
+    ) -> None:
+        """Initialize the AI interface.
+
+        Args:
+            runtime: The runtime state of the agent.
+            task_definition: The task definition of the agent.
+            task_config: The task configuration of the agent.
+            run_writer: The writer used to log run information.
+            model_config: The configuration for the model.
+            computer_use_mode: Whether to use computer use mode.
+            only_keep_one_computer_use_environment: Whether to only keep one
+                computer use environment.
+            interface_name: The name of the AI interface. Will otherwise be
+                the snake case of the class name.
+            kwargs: Additional parameters for the AI interface.
+        """
+        # We put kwargs in the function signature to allow subclasses to
+        # define additional parameters as they see fit.
+        _ = kwargs
+        self.model = self.retrieve_model(
+            task_config=task_config, model_config=model_config
+        )
+        self.runtime = runtime
+        self.task_definition = task_definition
+        self.task_config = task_config
+        self.computer_use_mode = computer_use_mode
+        self.only_keep_one_computer_use_environment = (
+            only_keep_one_computer_use_environment
+        )
+        self.run_writer = run_writer
+        self.interface_name = (
+            interface_name
+            or getattr(self, "interface_name", None)
+            or to_snake_case(self.__class__.__name__)
+        )
+        self.prompt_history = []
+        self.run_count = 0
 
     def retrieve_model(
         self,
@@ -238,299 +289,209 @@ class BaseAIInterface(ABC):
 
         return OpenAIModel(model_config=model_config)
 
-    def __init__(  # noqa: PLR0913
-        self,
-        *,
-        runtime: Runtime,
-        task_definition: TaskDefinition,
-        task_config: ConsolidatedTaskConfig,
-        run_writer: FileWriter,
-        model_config: ModelConfig | ModelConfigTD | None = None,
-        computer_use_mode: bool = False,
-        only_keep_one_computer_use_environment: bool = True,
-        history: list[AIMessage] | None = None,
-        tool_responses: list[ToolResponseAIMessage] | None = None,
-        interface_name: str | None = None,
-        stores_history: bool | None = None,
-        interface_run_count: int = 0,
-        **kwargs: ParamType,
-    ) -> None:
-        """Initialize the AI interface.
-
-        Args:
-            runtime: The runtime state of the agent.
-            task_definition: The task definition of the agent.
-            task_config: The task configuration of the agent.
-            run_writer: The writer used to log run information.
-            model_config: The configuration for the model.
-            computer_use_mode: Whether to use computer use mode.
-            only_keep_one_computer_use_environment: Whether to only keep one
-                computer use environment.
-            history: Previous messages to prepend to the prompt.
-            tool_responses: Tool responses to append to the prompt.
-            interface_name: The name of the AI interface.
-            stores_history: Whether to store the history of the conversation.
-                This will override any default in this class or subclasses.
-            interface_run_count: The run count of the AI interface.
-                Defaults to 0.
-            kwargs: Additional parameters for the AI interface.
-        """
-        # We put kwargs in the function signature to allow subclasses to
-        # define additional parameters as they see fit.
-        _ = kwargs
-        self.model = self.retrieve_model(
-            task_config=task_config, model_config=model_config
-        )
-        self.runtime = runtime
-        self.task_definition = task_definition
-        self.task_config = task_config
-        self.computer_use_mode = computer_use_mode
-        self.only_keep_one_computer_use_environment = (
-            only_keep_one_computer_use_environment
-        )
-        self.tool_responses = tool_responses
-        self.run_writer = run_writer
-        self.interface_name = (
-            interface_name
-            or getattr(self, "interface_name", None)
-            or "ai_interface"
-        )
-        # By default, the AI interface does not store the history.
-        self.stores_history = (
-            stores_history
-            if stores_history is not None
-            else getattr(self, "stores_history", False)
-        )
-        self.history = history if self.stores_history else None
-        self.run_count = interface_run_count
-
-    @overload
-    def make_prompt(
-        self,
-        *,
-        with_history: Literal[False] = False,
-        new_messages: None = None,
-        previous_response_id: str | None = None,
-    ) -> AIPrompt: ...
-
-    @overload
-    def make_prompt(
-        self,
-        *,
-        with_history: Literal[True],
-        new_messages: list[AIMessage],
-        previous_response_id: str | None = None,
-    ) -> AIPrompt: ...
+    ############################################################################
+    # ABSTRACT METHODS
+    ############################################################################
 
     @abstractmethod
     def make_prompt(
         self,
         *,
-        with_history: bool = False,
-        new_messages: list[AIMessage] | None = None,
-        previous_response_id: str | None = None,
-    ) -> AIPrompt:
+        previous_response: AIResponse | None = None,
+        new_messages: list[ConversationAIMessage] | None = None,
+        previous_messages_id: str | None = None,
+    ) -> AIPrompt[Result]:
         """Make the prompt for the AI interface.
 
-        There are two cases:
+        Other classes can transmit three different arguments:
 
-        * If `with_history` is `False`, the prompt should not include the
-          history.
-        * If `with_history` is `True`, the prompt should include the history,
-          and `new_messages` should be ignored.
-
-        The `new_messages` argument should only be used if the AI interface
-        is stateless. See [`stores_history`
-        ][conatus.agents.ai_interfaces.base.BaseAIInterface.stores_history]
-        for more information.
-
-        If `previous_response_id` is provided, you should generally refrain
-        from using history at all, but only focus on the new messages.
+        * `previous_response`: The previous response received from the AI. It
+            can be `None` if we are, say, at the beginning of the conversation.
+            Note that since the response contains the prompt, we can extract
+            the previous messages from the response.
+        * `new_messages`: The new messages to append to the prompt. Similarly,
+           this can be `None` if we are at the beginning of the conversation.
+        * `previous_messages_id`: The ID of the previous messages. This can be
+          `None` if we are at the beginning of the conversation, and is only
+          supported with stateful AI interfaces.
         """
         ...
 
-    def process_ai_response(self, raw_response: AIResponse) -> AIResponse:
-        """Process the AI response.
+    @abstractmethod
+    def extract_result(
+        self,
+        *,
+        latest_response: AIResponse,
+        latest_prompt: AIPrompt,
+        cost: float,
+        finish_reason: AIInterfaceRunFinishReason,
+    ) -> Result:
+        """Extract the result of the AI interface.
 
-        This is not an abstract method, because we want to leave the option
-        to not implement this method in subclasses. Nevertheless, if you
-        do implement this method, you should return an [`AIResponse`
-        ][conatus.models.inputs_outputs.response.AIResponse] object.
+        This method will only be called if the AI interface is run until
+        completion. We guarantee that you will get a non-`None` value for
+        [`latest_response`
+        ][conatus.agents.ai_interfaces.base.BaseAIInterface.extract_result(latest_response)]
+        and [`latest_prompt`
+        ][conatus.agents.ai_interfaces.base.BaseAIInterface.extract_result(latest_prompt)],
+        although they are the same as [`BaseAIInterface.latest_response`
+        ][conatus.agents.ai_interfaces.base.BaseAIInterface.latest_response]
+        and [`BaseAIInterface.latest_prompt`
+        ][conatus.agents.ai_interfaces.base.BaseAIInterface.latest_prompt].
+
+        You can also rely on the attributes of the class, such as
+        [`BaseAIInterface.runtime`][conatus.agents.ai_interfaces.base.BaseAIInterface.runtime]
+        and [`BaseAIInterface.task_definition`
+        ][conatus.agents.ai_interfaces.base.BaseAIInterface.task_definition].
+
+        Args:
+            latest_response: The latest response received from the AI.
+            latest_prompt: The latest prompt sent to the AI.
+            cost: The cost of the run.
+            finish_reason: The reason the run finished.
+
+        Returns:
+            The processed result.
         """
-        _ = self, raw_response
-        raise NotImplementedError
+        _ = self, latest_response, latest_prompt, cost, finish_reason
+        return cast("Result", None)
+
+    ############################################################################
+    # RUN METHODS
+    ############################################################################
 
     def run(
         self,
         *,
-        new_messages: list[AIMessage] | None = None,
-        previous_response_id: str | None = None,
-    ) -> AIResponse:
-        """Run the AI interface.
+        previous_response: AIResponse | None = None,
+        new_messages: list[ConversationAIMessage] | None = None,
+        previous_messages_id: str | None = None,
+    ) -> AIResponse[Result]:
+        """Run the AI interface one time.
 
         The method is tasked to assemble the prompt, call the model, and
         return an AI response that can be processed by the agent.
 
-        If the AI interface is stateless, the `new_messages` argument
-        should be ignored. See [`stores_history`
-        ][conatus.agents.ai_interfaces.base.BaseAIInterface.stores_history]
-        for more information.
+        !!! note "Handling previous prompts"
+            Note that the `previous_response` argument is optional. If not
+            provided, the AI interface will make a new prompt from scratch.
 
-        !!! warning
-            If the AI interface is stateful, the `new_messages` argument
-            determines whether the history should be appended to the prompt
-            or whether the original prompt should be re-created. If you pass
-            `None` by accident, the history will be lost.
+            If you want the [`BaseAIInterface`
+            ][conatus.agents.ai_interfaces.base.BaseAIInterface] to use its
+            [`response_history`
+            ][conatus.agents.ai_interfaces.base.BaseAIInterface.response_history]
+            attribute automatically, you should use the [`send_new_messages`
+            ][conatus.agents.ai_interfaces.base.BaseAIInterface.send_new_messages]
+            method.
 
         Args:
+            previous_response: The previous response.
             new_messages: The new messages to append to the prompt.
-            previous_response_id: The ID of the last response.
+            previous_messages_id: The ID of the previous messages.
 
         Returns:
             The response from the AI interface.
         """
         return run_async(
             self.arun(
+                previous_response=previous_response,
                 new_messages=new_messages,
-                previous_response_id=previous_response_id,
+                previous_messages_id=previous_messages_id,
             )
         )
 
     async def arun(
         self,
-        new_messages: list[AIMessage] | None = None,
-        previous_response_id: str | None = None,
-    ) -> AIResponse:
+        previous_response: AIResponse | None = None,
+        new_messages: list[ConversationAIMessage] | None = None,
+        previous_messages_id: str | None = None,
+    ) -> AIResponse[Result]:
         """Run the AI interface asynchronously.
 
         For more information, see [`BaseAIInterface.run`
         ][conatus.agents.ai_interfaces.base.BaseAIInterface.run].
 
         Args:
+            previous_response: The previous response.
             new_messages: The new messages to append to the prompt.
-            previous_response_id: The ID of the last response.
+            previous_messages_id: The ID of the previous messages.
 
         Returns:
             The response from the AI interface.
         """
+        stream = self.task_config.stream
         logger.debug("Running interface %s", self.interface_name)
-        if new_messages is None:
-            logger.debug("Making full prompt...")
-            prompt = self.make_prompt()
-            if self.stores_history:
-                logger.debug("Resetting run count and history")
-                self.run_count = 0
-                self.history = list(prompt.messages)
-        else:
-            logger.debug("Making prompt with history...")
-            prompt = self.make_prompt(
-                with_history=True,
-                new_messages=new_messages,
-                previous_response_id=previous_response_id,
-            )
-            self.history = (
-                list(prompt.messages)
-                if self.history is None
-                else [*self.history, *new_messages]
-            )
-        prompt_callback, response_callback = (
+        prompt = self.make_prompt(
+            previous_response=previous_response,
+            new_messages=new_messages,
+            previous_messages_id=previous_messages_id,
+        )
+        self.prompt_history.append(prompt)
+        prompt_callback, response_callback_maybe_stream = (
             self.generate_prompt_response_callbacks(
-                response_callback_expects_chunks=self.task_config.stream
+                response_callback_expects_chunks=stream,
             )
         )
-        raw_response = (
-            await self.model.acall_stream(
-                prompt,
+        if stream:
+            response = await self.model.acall_stream(
+                prompt=prompt,
                 prompt_log_callback=prompt_callback,
-                response_log_callback_stream=response_callback,
+                response_log_callback_stream=response_callback_maybe_stream,
             )
-            if self.task_config.stream
-            else await self.model.acall(
-                prompt,
+        else:
+            response = await self.model.acall(
+                prompt=prompt,
                 prompt_log_callback=prompt_callback,
-                response_log_callback=response_callback,
+                response_log_callback=response_callback_maybe_stream,
             )
-        )
-        self.run_writer.write(
-            data=raw_response.to_markdown(),
-            file_name=(
-                f"{self.interface_name}_{self.get_run_count()}_interaction.md"
-            ),
-            output_type=OutputType.LOG,
-        )
-        if self.stores_history:
-            self.history = self.history or list(prompt.messages)
-            self.history.append(raw_response.message_received)
-
-        if raw_response.message_received.all_text:
+        if response.all_text:
+            logger.info("Message received: %s", response.all_text)
+        if response.code_snippets:
+            logger.info("Code snippets: %s", response.code_snippets)
+        if response.tool_calls:
             logger.info(
-                "Message received: %s",
-                raw_response.message_received.all_text,
-            )
-        if raw_response.code_snippets:
-            logger.info(
-                "Code snippets: %s",
-                raw_response.code_snippets,
-            )
-        if raw_response.tool_calls:
-            logger.info(
-                "Tool calls: %s",
-                ", ".join(
+                "Tool calls: %s, ".join(
                     f"{tool_call.name}: {tool_call.arguments_as_str}"
-                    for tool_call in raw_response.tool_calls
+                    for tool_call in response.tool_calls
                 ),
             )
-
         self.run_count += 1
-        logger.debug("new run count: %s", self.run_count)
-        return raw_response
-        # You can also use `self.process_ai_response(raw_response)` if you
-        # want to process the AI response.
+        return response
 
-    def generate_prompt_response_callbacks(
+    def send_new_messages(
         self,
-        *,
-        response_callback_expects_chunks: bool = False,
-    ) -> tuple[Callable[[str], None], Callable[[str], None]]:
-        """Generate the callbacks for the prompt and response.
+        new_messages: list[ConversationAIMessage],
+        previous_messages_id: str | None = None,
+    ) -> AIResponse[Result]:
+        """Send new messages to the AI interface.
+
+        This method is used to send new messages to the AI interface. It is
+        called by the [`BaseAIInterface.run`
+        ][conatus.agents.ai_interfaces.base.BaseAIInterface.run] method.
 
         Args:
-            response_callback_expects_chunks: Whether the response callback
-                expects chunks.
+            new_messages: The new messages to send to the AI interface.
+            previous_messages_id: The ID of the previous messages.
 
         Returns:
-            (Callable[[str], None]): The callback for the prompt.
-            (Callable[[str], None]): The callback for the response. If
-                `response_callback_expects_chunks` is `True`, the callback
-                will receive chunks of the response. Otherwise, it will receive
-                the final response.
+            The response from the AI interface.
+
+        Raises:
+            ValueError: If no previous prompt is found.
         """
+        if not self.latest_prompt:
+            msg = "No previous prompt found. Please provide a previous prompt."
+            raise ValueError(msg)
+        return self.run(
+            previous_response=self.latest_response,
+            new_messages=new_messages,
+            previous_messages_id=previous_messages_id,
+        )
 
-        def prompt_callback(raw_json_prompt: str) -> None:
-            self.run_writer.write(
-                data=json.dumps(json.loads(raw_json_prompt), indent=2),
-                file_name=(
-                    f"{self.interface_name}_{self.get_run_count()}_prompt.json"
-                ),
-                output_type=OutputType.DEBUG,
-            )
-
-        def response_callback(raw_json_response: str) -> None:
-            ext = "jsonl" if response_callback_expects_chunks else "json"
-            self.run_writer.write(
-                data=raw_json_response + "\n",
-                file_name=(
-                    f"{self.interface_name}_"
-                    f"{self.get_run_count()}_response.{ext}"
-                ),
-                output_type=OutputType.DEBUG,
-                append=response_callback_expects_chunks,
-            )
-
-        return prompt_callback, response_callback
-
-    # CONVENIENCE METHODS
-    # These are methods that can be used to assemble the prompt.
+    ############################################################################
+    # CONVENIENCE XML METHODS
+    # These are used to assemble a prompt.
+    ############################################################################
 
     def get_docstrings_for_all_actions_xml(
         self,
@@ -615,6 +576,43 @@ class BaseAIInterface(ABC):
             + "\n</task_inputs>"
         )
 
+    @overload
+    def get_starting_variables_xml(
+        self,
+        *,
+        include_images: Literal[False] = False,
+    ) -> str: ...
+
+    @overload
+    def get_starting_variables_xml(
+        self,
+        *,
+        include_images: Literal[True],
+    ) -> list[UserAIMessageContentPart]: ...
+
+    def get_starting_variables_xml(
+        self,
+        *,
+        include_images: bool = False,
+    ) -> str | list[UserAIMessageContentPart]:
+        """Get the task definition inputs in XML format.
+
+        Note that unlike [`get_task_inputs_xml`
+        ][conatus.agents.ai_interfaces.base.BaseAIInterface.get_task_inputs_xml]
+        this method will also include the starting variables in the
+        representation.
+
+        Returns:
+            The task inputs in XML format.
+        """
+        starting_variables = self.runtime.state.starting_variables
+        return self._generate_variables_xml(
+            include_images=include_images,
+            include_variables=list(starting_variables.values()),
+            tag_name="user_inputs",
+            get_earliest_value=True,
+        )
+
     def get_task_outputs_xml(self) -> str:
         """Get the task definition outputs in XML format.
 
@@ -697,7 +695,9 @@ class BaseAIInterface(ABC):
         )
 
     @staticmethod
-    def get_one_variable_repr(variable: RuntimeVariable) -> str:
+    def get_one_variable_repr(
+        variable: RuntimeVariable, *, get_earliest_value: bool = False
+    ) -> str:
         """Get the representation of a variable.
 
         We only return the text representation of the variable.
@@ -711,14 +711,21 @@ class BaseAIInterface(ABC):
 
         Args:
             variable: The variable to get the representation of.
+            get_earliest_value: Whether to get the earliest value of the
+                variable.
 
         Returns:
             The representation of the variable.
         """
+        value = (
+            variable.value_repr_history[0][1][0]
+            if get_earliest_value
+            else variable.value_repr[0]
+        )
         return (
             f"* '{variable.name}' of type "
             f"'{process_typehint(variable.type_hint, return_type='str')}'\n"
-            f"repr: {variable.value_repr[0]}"
+            f"repr: {value}"
         )
 
     @overload
@@ -768,14 +775,13 @@ class BaseAIInterface(ABC):
         return self._generate_variables_xml(
             include_images=include_images,
             exclude_variables=exclude_variables,
-            mode="all",
         )
 
     @overload
     def get_modified_variables_xml(
         self,
         *,
-        modified_variables: list[RuntimeVariable],
+        modified_variables: list[RuntimeVariable] | list[str],
         include_images: Literal[False] = False,
     ) -> str: ...
 
@@ -783,14 +789,14 @@ class BaseAIInterface(ABC):
     def get_modified_variables_xml(
         self,
         *,
-        modified_variables: list[RuntimeVariable],
+        modified_variables: list[RuntimeVariable] | list[str],
         include_images: Literal[True],
     ) -> list[UserAIMessageContentPart]: ...
 
     def get_modified_variables_xml(
         self,
         *,
-        modified_variables: list[RuntimeVariable],
+        modified_variables: list[RuntimeVariable] | list[str],
         include_images: bool = False,
     ) -> str | list[UserAIMessageContentPart]:
         """Get the modified variables in XML format.
@@ -817,8 +823,8 @@ class BaseAIInterface(ABC):
         """
         return self._generate_variables_xml(
             include_images=include_images,
-            modified_variables=modified_variables,
-            mode="modified",
+            include_variables=modified_variables,
+            tag_name="modified_variables",
         )
 
     @overload
@@ -826,9 +832,10 @@ class BaseAIInterface(ABC):
         self,
         *,
         include_images: bool = False,
-        modified_variables: None = None,
-        exclude_variables: list[RuntimeVariable] | None = None,
-        mode: Literal["all"],
+        include_variables: None = None,
+        exclude_variables: list[RuntimeVariable] | list[str] | None = None,
+        tag_name: str | None = None,
+        get_earliest_value: bool = False,
     ) -> str | list[UserAIMessageContentPart]: ...
 
     @overload
@@ -836,18 +843,20 @@ class BaseAIInterface(ABC):
         self,
         *,
         include_images: bool = False,
-        modified_variables: list[RuntimeVariable],
+        include_variables: list[RuntimeVariable] | list[str],
         exclude_variables: None = None,
-        mode: Literal["modified"],
+        tag_name: str | None = None,
+        get_earliest_value: bool = False,
     ) -> str | list[UserAIMessageContentPart]: ...
 
     def _generate_variables_xml(
         self,
         *,
-        mode: Literal["all", "modified"],
         include_images: bool = False,
-        modified_variables: list[RuntimeVariable] | None = None,
-        exclude_variables: list[RuntimeVariable] | None = None,
+        include_variables: list[RuntimeVariable] | list[str] | None = None,
+        exclude_variables: list[RuntimeVariable] | list[str] | None = None,
+        tag_name: str | None = None,
+        get_earliest_value: bool = False,
     ) -> str | list[UserAIMessageContentPart]:
         """Generate the variables in XML format.
 
@@ -856,57 +865,52 @@ class BaseAIInterface(ABC):
                 This means that the representation will be a list of
                 [`UserAIMessageContentPart`][conatus.models.inputs_outputs.content_parts.UserAIMessageContentPart]
                 objects, each containing a text part and an image part.
-            modified_variables: The variables to include in the representation.
-                Note that this will only work if `mode` is `"modified"`.
+            include_variables: The variables to include in the representation.
             exclude_variables: The variables to exclude from the representation.
-                Note that this will only work if `mode` is `"all"`.
-            mode: The mode to use to generate the representation.
+            tag_name: The name of the tag to use for the XML representation.
+            get_earliest_value: Whether to get the earliest value of the
+                variable.
 
         Returns:
             The representation of all variables in XML format.
 
         Raises:
-            ValueError: If the mode is `"all"` and `modified_variables` is not
-                `None`.
-            ValueError: If the mode is `"modified"` and `exclude_variables` is
-                not `None`.
-            ValueError: If the mode is `"modified"` and `modified_variables` is
-                `None`.
+            ValueError: If `include_variables` and `exclude_variables` are both
+                provided.
         """
-        if mode == "all" and modified_variables is not None:
-            msg = "`modified_variables` must be `None` if `mode` is `'all'`"
-            raise ValueError(msg)
-        if mode == "modified" and exclude_variables is not None:
-            msg = "`exclude_variables` must be `None` if `mode` is `'modified'`"
-            raise ValueError(msg)
-        if mode == "modified" and modified_variables is None:
-            msg = "`modified_variables` must be a list if `'modified'`"
-            raise ValueError(msg)
+        variables = list(self.runtime.variables.values())
+        tag_name = tag_name or "variables"
 
-        variables = self.runtime.variables.values()
+        include_variables_values, exclude_variables_values = (
+            self._convert_to_values(include_variables),
+            self._convert_to_values(exclude_variables),
+        )
 
-        if mode == "modified":
-            filtered_variables = (
-                (v for v in variables if v in modified_variables)
-                if modified_variables is not None
-                else variables
-            )
-        else:
-            filtered_variables = (
-                (v for v in variables if v not in exclude_variables)
-                if exclude_variables is not None
-                else variables
-            )
+        match include_variables_values, exclude_variables_values:
+            case None, None:
+                filtered_variables = variables
+            case None, list():
+                filtered_variables = [
+                    v for v in variables if v not in exclude_variables_values
+                ]
+            case list(), None:
+                filtered_variables = [
+                    v for v in variables if v in include_variables_values
+                ]
+            case _, _:
+                msg = "Cannot include and exclude variables at the same time."
+                raise ValueError(msg)
 
-        tag_name = "variables" if mode == "all" else "modified_variables"
         top_tag = f"<{tag_name}>\n"
-        bottom_tag: LiteralString = f"\n</{tag_name}>"
+        bottom_tag = f"\n</{tag_name}>"
 
         if not include_images:
             return (
                 top_tag
                 + "\n".join(
-                    BaseAIInterface.get_one_variable_repr(variable)
+                    BaseAIInterface.get_one_variable_repr(
+                        variable, get_earliest_value=get_earliest_value
+                    )
                     for variable in filtered_variables
                 )
                 + bottom_tag
@@ -918,10 +922,18 @@ class BaseAIInterface(ABC):
         for variable in filtered_variables:
             content_parts.append(
                 UserAIMessageContentTextPart(
-                    text=BaseAIInterface.get_one_variable_repr(variable) + "\n"
+                    text=BaseAIInterface.get_one_variable_repr(
+                        variable, get_earliest_value=get_earliest_value
+                    )
+                    + "\n"
                 )
             )
-            if variable.value_repr[1]:
+            image_repr = (
+                variable.value_repr_history[0][1][1]
+                if get_earliest_value
+                else variable.value_repr[1]
+            )
+            if image_repr:
                 content_parts.extend(
                     [
                         UserAIMessageContentTextPart(
@@ -929,7 +941,7 @@ class BaseAIInterface(ABC):
                             linked_to_image=True,
                         ),
                         UserAIMessageContentImagePart(
-                            image_data=variable.value_repr[1],
+                            image_data=image_repr,
                             is_base64=True,
                         ),
                         UserAIMessageContentTextPart(
@@ -939,6 +951,28 @@ class BaseAIInterface(ABC):
                 )
         content_parts.append(UserAIMessageContentTextPart(text=bottom_tag))
         return content_parts
+
+    def _convert_to_values(
+        self, variables: list[RuntimeVariable] | list[str] | None
+    ) -> list[RuntimeVariable] | None:
+        """Ensures that a list of variables is a list of RuntimeVariable.
+
+        Args:
+            variables: The variables to convert. Either a list of
+                [`RuntimeVariable`][conatus.models.runtime.RuntimeVariable] or
+                a list of variable names. Or even `None`.
+
+        Returns:
+            The list of RuntimeVariable.
+        """
+        if variables is None:
+            return None
+        if len(variables) == 0:
+            return []
+        if isinstance(variables[0], str):
+            variables = cast("list[str]", variables)
+            return [self.runtime.variables[name] for name in variables]
+        return cast("list[RuntimeVariable]", variables)
 
     def get_steps_so_far_xml(self, *, include_failed: bool = False) -> str:
         """Get the steps so far in XML format.
@@ -1036,10 +1070,13 @@ class BaseAIInterface(ABC):
         """
         return f"<{tag}>\n{text}\n</{tag}>"
 
+    ############################################################################
+    # CONVENIENCE TOOL METHODS
+    # These are used to create the tool specifications.
+    ############################################################################
+
     def get_tool_specifications(
-        self,
-        *,
-        computer_use_mode: bool | None = None,
+        self, *, computer_use_mode: bool | None = None
     ) -> list[AIToolSpecification]:
         """Get the tool specifications for the agent.
 
@@ -1062,31 +1099,24 @@ class BaseAIInterface(ABC):
         """
         if computer_use_mode is None:
             computer_use_mode = self.computer_use_mode
-        tool_specifications: list[AIToolSpecification] = []
-        available_actions = self.runtime.available_actions
-        formatted_compatibility_matrix = (
-            self.runtime.format_compatibility_matrix_for_json_schema()
+        action_schemas = self.runtime.get_action_json_schemas(
+            computer_use_mode=computer_use_mode
         )
-        for a in available_actions:
-            if computer_use_mode and a.hide_if_computer_use_mode:
-                continue
-            a._pydantic_models.json_schema = (  # pyright: ignore[reportPrivateUsage] # noqa: SLF001
-                generate_pydantic_json_schema_model(
-                    a.function_info,
-                    compatible_variables=formatted_compatibility_matrix.get(
-                        a.name, {}
-                    ),
-                    all_variables=list(self.runtime.variables.keys()),
-                )
-            )
+        tool_specifications: list[AIToolSpecification] = []
+        actions_dict = self.runtime.actions_dict
+        for action_name, action_schema in action_schemas.items():
             tool_specifications.append(
                 AIToolSpecification(
-                    name=a.name,
-                    json_schema_pydantic_model=a.json_schema_pydantic_model,
-                    strict_mode=a.strict_mode,
+                    name=action_name,
+                    json_schema_pydantic_model=action_schema,
+                    strict_mode=actions_dict[action_name].strict_mode,
                 )
             )
         return tool_specifications
+
+    ############################################################################
+    # OTHER CONVENIENCE METHODS
+    ############################################################################
 
     def get_run_count(self) -> int:
         """Get the run count.
@@ -1098,7 +1128,7 @@ class BaseAIInterface(ABC):
 
     def filter_modified_variables(
         self,
-        new_messages: list[AIMessage] | None = None,
+        new_messages: list[ConversationAIMessage] | None = None,
     ) -> list[str]:
         """From a list of messages, extract the names of the modified variables.
 
@@ -1118,3 +1148,59 @@ class BaseAIInterface(ABC):
             if isinstance(message, ToolResponseAIMessage):
                 modified_variables.extend(message.modified_variables or [])
         return modified_variables
+
+    def generate_prompt_response_callbacks(
+        self,
+        *,
+        response_callback_expects_chunks: bool = False,
+    ) -> tuple[Callable[[str], None], Callable[[str], None]]:
+        """Generate the callbacks for the prompt and response.
+
+        Args:
+            response_callback_expects_chunks: Whether the response callback
+                expects chunks.
+
+        Returns:
+            (Callable[[str], None]): The callback for the prompt.
+            (Callable[[str], None]): The callback for the response. If
+                `response_callback_expects_chunks` is `True`, the callback
+                will receive chunks of the response. Otherwise, it will receive
+                the final response.
+        """
+
+        def prompt_callback(raw_json_prompt: str) -> None:
+            self.run_writer.write(
+                data=json.dumps(json.loads(raw_json_prompt), indent=2),
+                file_name=(
+                    f"{self.interface_name}_{self.get_run_count()}_prompt.json"
+                ),
+                output_type=OutputType.DEBUG,
+            )
+
+        def response_callback(raw_json_response: str) -> None:
+            ext = "jsonl" if response_callback_expects_chunks else "json"
+            self.run_writer.write(
+                data=raw_json_response + "\n",
+                file_name=(
+                    f"{self.interface_name}_"
+                    f"{self.get_run_count()}_response.{ext}"
+                ),
+                output_type=OutputType.DEBUG,
+                append=response_callback_expects_chunks,
+            )
+
+        return prompt_callback, response_callback
+
+    ############################################################################
+    # PROPERTIES
+    ############################################################################
+
+    @property
+    def latest_prompt(self) -> AIPrompt[ParamType] | AIPrompt[Result] | None:
+        """The latest prompt."""
+        return self.prompt_history[-1] if self.prompt_history else None
+
+    @property
+    def latest_response(self) -> AIResponse | None:
+        """The latest response."""
+        return self.response_history[-1] if self.response_history else None

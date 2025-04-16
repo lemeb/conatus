@@ -7,13 +7,17 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from conatus.agents.ai_interfaces.base import BaseAIInterface
+from conatus.agents.ai_interfaces.base import (
+    AIInterfaceRunFinishReason,
+    BaseAIInterface,
+)
 from conatus.models.inputs_outputs.content_parts import (
     UserAIMessageContentTextPart,
 )
 from conatus.models.inputs_outputs.messages import (
     AIMessage,
-    DeveloperAIMessage,
+    ConversationAIMessage,
+    SystemAIMessage,
     ToolResponseAIMessage,
     UserAIMessage,
 )
@@ -27,6 +31,7 @@ else:  # pragma: no cover
 if TYPE_CHECKING:
     from conatus.io.file import FileWriter
     from conatus.models.config import ModelConfig, ModelConfigTD
+    from conatus.models.inputs_outputs.response import AIResponse
     from conatus.runtime.runtime import Runtime
     from conatus.tasks.config import ConsolidatedTaskConfig
     from conatus.tasks.definition import TaskDefinition
@@ -36,15 +41,15 @@ THIS_FOLDER: Path = Path(__file__).parent
 CONTEXT_MESSAGE = (
     THIS_FOLDER.parent / "prompts" / "system" / "general_context.txt"
 ).read_text()
-DEVELOPER_MESSAGE = (
+SYSTEM_MESSAGE = (
     THIS_FOLDER.parent / "prompts" / "system" / "execution_dev_message.txt"
 ).read_text()
-CU_DEVELOPER_MESSAGE = (
+CU_SYSTEM_MESSAGE = (
     THIS_FOLDER.parent / "prompts" / "system" / "execution_cu_dev_message.txt"
 ).read_text()
 
 
-class ExecutionAIInterface(BaseAIInterface):
+class ExecutionAIInterface(BaseAIInterface[None]):
     """AI interface for execution.
 
     This is the main AI interface for executing a [`Task`
@@ -65,7 +70,9 @@ class ExecutionAIInterface(BaseAIInterface):
     with this in mind.
     """
 
-    def __init__(
+    interface_name: str = "execution_interface"
+
+    def __init__(  # noqa: PLR0913
         self,
         *,
         runtime: Runtime,
@@ -77,7 +84,9 @@ class ExecutionAIInterface(BaseAIInterface):
         computer_use_mode: bool = False,
         only_keep_one_computer_use_environment: bool = True,
         tool_responses: list[ToolResponseAIMessage] | None = None,
-        previous_messages: list[AIMessage] | None = None,
+        history: list[AIMessage] | None = None,
+        stores_history: bool | None = None,
+        interface_run_count: int = 0,
     ) -> None:
         """Initialize the AI interface.
 
@@ -92,28 +101,55 @@ class ExecutionAIInterface(BaseAIInterface):
             only_keep_one_computer_use_environment: Whether to only keep one
                 computer use environment.
             tool_responses: The tool responses to append to the prompt.
-            previous_messages: The previous messages to prepend to the prompt.
+            history: The history of the conversation.
+            stores_history: Whether to store the history of the conversation.
+            interface_run_count: The run count of the AI interface.
         """
         super().__init__(
             runtime=runtime,
             task_definition=task_definition,
             task_config=task_config,
             model_config=model_config,
-            previous_messages=previous_messages,
+            history=history,
             computer_use_mode=computer_use_mode,
             tool_responses=tool_responses,
             only_keep_one_computer_use_environment=only_keep_one_computer_use_environment,
             run_writer=run_writer,
+            stores_history=stores_history,
+            interface_run_count=interface_run_count,
         )
         self.instructions = instructions
+
+    def make_system_message(self) -> SystemAIMessage:
+        """Make the system message.
+
+        Returns:
+            The system message.
+        """
+        task_definition = self.get_task_definition_xml()
+        instructions_str = (
+            self.custom_xml(self.instructions, tag="instructions")
+            if self.instructions
+            else ""
+        )
+        system_message = (
+            CONTEXT_MESSAGE
+            + "\n\n"
+            + SYSTEM_MESSAGE
+            + "\n\n"
+            + task_definition
+            + "\n\n"
+            + instructions_str
+        )
+        return SystemAIMessage(content=system_message)
 
     @override
     def make_prompt(
         self,
         *,
-        with_history: bool = False,
-        new_messages: list[AIMessage] | None = None,
-        previous_response_id: str | None = None,
+        previous_response: AIResponse | None = None,
+        new_messages: list[ConversationAIMessage] | None = None,
+        previous_messages_id: str | None = None,
     ) -> AIPrompt:
         """Make the prompt for the AI interface.
 
@@ -127,66 +163,67 @@ class ExecutionAIInterface(BaseAIInterface):
         * The latest step taken.
 
         Args:
-            with_history: Whether to use the history of the conversation.
-            new_messages: The new messages to append to the prompt.
-            previous_response_id: The ID of the last response.
+            previous_response: The previous response. If `None`, the AI
+                interface should make a new prompt from scratch.
+            new_messages: The new messages to append to the prompt. If
+                `previous_messages_id` is not provided, the AI interface should
+                append the new messages to the previous prompt.
+            previous_messages_id: The ID of the last response. If provided, the
+                AI interface should not use the history of the messages, but
+                only focus on the new messages.
 
         Returns:
             The prompt for the AI interface.
         """
-        developer_prompt = CONTEXT_MESSAGE + "\n\n" + DEVELOPER_MESSAGE
-        action_docstrings = self.get_docstrings_for_all_actions_xml()
-        task_definition = self.get_task_definition_xml()
+        system_message = self.make_system_message()
+        if new_messages is not None:
+            modified_variables = self.filter_modified_variables(new_messages)
+            variables_repr_messages = self.get_modified_variables_xml(
+                include_images=True,
+                modified_variables=[
+                    var
+                    for var in self.runtime.variables.values()
+                    if var.name in modified_variables
+                ],
+            )
+        else:
+            variables_repr_messages = self.get_all_variables_xml(
+                include_images=True,
+            )
         steps_so_far = self.get_steps_so_far_xml()
         last_step = self.get_last_step_xml()
-        instructions_str = (
-            self.custom_xml(self.instructions, tag="instructions")
-            if self.instructions
-            else ""
-        )
-        user_prompt_part0 = f"{task_definition}\n\n{instructions_str}\n\n"
-        computer_use_config = (
-            self.runtime.make_computer_use_config()
-            if self.computer_use_mode
-            else None
-        )
-        exclude_variables = (
-            computer_use_config["variables_to_hide"]
-            if computer_use_config is not None
-            else None
-        )
-        variables = self.get_all_variables_xml(
-            include_images=True,
-            exclude_variables=exclude_variables,
-        )
-        user_prompt_part1 = (
-            f"{action_docstrings}\n\n{steps_so_far}\n\n{last_step}\n\n"
-        )
-        previous_messages = (
-            [
-                UserAIMessage(
-                    "For your reference, here are"
-                    " your previous reasoning traces and actions"
-                ),
-                *self.history,
+        steps_repr_messages = f"{steps_so_far}\n\n{last_step}\n\n"
+        new_messages = new_messages or []
+        incremental_message = UserAIMessage(
+            content=[
+                *variables_repr_messages,
+                UserAIMessageContentTextPart(text=steps_repr_messages),
             ]
-            if self.history
-            else []
         )
-        tool_responses = self.tool_responses or []
         return AIPrompt(
-            messages=[
-                DeveloperAIMessage(content=developer_prompt),
-                *previous_messages,
-                UserAIMessage(
-                    content=[
-                        UserAIMessageContentTextPart(text=user_prompt_part0),
-                        *variables,
-                        UserAIMessageContentTextPart(text=user_prompt_part1),
-                    ]
-                ),
-                *tool_responses,
-            ],
+            system=system_message,
+            previous_messages=previous_response.conversation_history
+            if previous_response is not None
+            else [],
+            new_messages=[*new_messages, incremental_message],
             tools=self.get_tool_specifications(),
-            computer_use_config=computer_use_config,
+            previous_messages_id=previous_messages_id,
         )
+
+    @override
+    def extract_result(
+        self,
+        *,
+        latest_response: AIResponse,
+        latest_prompt: AIPrompt,
+        cost: float,
+        finish_reason: AIInterfaceRunFinishReason,
+    ) -> None:
+        """Extract the result from the latest response.
+
+        Args:
+            latest_response: The latest response.
+            latest_prompt: The latest prompt.
+            cost: The cost of the latest response.
+            finish_reason: The reason the latest response finished.
+        """

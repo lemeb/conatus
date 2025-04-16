@@ -1,18 +1,25 @@
 """AI interface for planning a task."""
 
+from __future__ import annotations
+
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from conatus.agents.ai_interfaces.base import (
+    AIInterfaceRunFinishReason,
     BaseAIInterface,
 )
-from conatus.models.inputs_outputs.messages import AIMessage
 from conatus.models.inputs_outputs.prompt import AIPrompt
 
 if sys.version_info >= (3, 12):
     from typing import override
 else:  # pragma: no cover
     from typing_extensions import override  # pyright: ignore[reportUnreachable]
+
+if TYPE_CHECKING:
+    from conatus.models.inputs_outputs.messages import ConversationAIMessage
+    from conatus.models.inputs_outputs.response import AIResponse
 
 THIS_FOLDER: Path = Path(__file__).parent
 CONTEXT_MESSAGE = (
@@ -26,7 +33,7 @@ PLANNING_ACTIONS_EXPLANATION = (
 ).read_text()
 
 
-class PlanningAIInterface(BaseAIInterface):
+class PlanningAIInterface(BaseAIInterface[str]):
     """AI interface for planning a task.
 
     The prompt asks the AI to plan the [`Task`][conatus.tasks.default.Task],
@@ -42,10 +49,10 @@ class PlanningAIInterface(BaseAIInterface):
     def make_prompt(
         self,
         *,
-        with_history: bool = False,
-        new_messages: list[AIMessage] | None = None,
-        previous_response_id: str | None = None,
-    ) -> AIPrompt:
+        previous_response: AIResponse | None = None,
+        new_messages: list[ConversationAIMessage] | None = None,
+        previous_messages_id: str | None = None,
+    ) -> AIPrompt[str]:
         """Make the prompt for the AI interface.
 
         The prompt is assembled from the following elements:
@@ -55,14 +62,19 @@ class PlanningAIInterface(BaseAIInterface):
         * The action docstrings.
 
         Args:
-            with_history: Whether to include the history in the prompt.
-            new_messages: The new messages to include in the prompt.
-            previous_response_id: The ID of the previous response.
+            previous_response: The previous response. If `None`, the AI
+                interface should make a new prompt from scratch.
+            new_messages: The new messages to include in the prompt. If
+                `previous_messages_id` is not provided, the AI interface should
+                append the new messages to the previous prompt.
+            previous_messages_id: The ID of the previous response. If provided,
+                the AI interface should not use the history of the messages, but
+                only focus on the new messages.
 
         Returns:
             The prompt for the AI interface.
         """
-        system_prompt = CONTEXT_MESSAGE + "\n\n" + SYSTEM_MESSAGE
+        system_message = CONTEXT_MESSAGE + "\n\n" + SYSTEM_MESSAGE
         action_docstrings = self.get_docstrings_for_all_actions_xml()
         task_definition = self.get_task_definition_xml()
         variables = self.get_all_variables_xml()
@@ -70,6 +82,31 @@ class PlanningAIInterface(BaseAIInterface):
             f"{task_definition}\n\n{variables}\n\n{action_docstrings}\n\n"
         )
         return AIPrompt(
-            user_prompt=user_prompt,
-            system_prompt=system_prompt,
+            user=user_prompt,
+            system=system_message,
         )
+
+    @override
+    def extract_result(
+        self,
+        *,
+        latest_response: AIResponse,
+        latest_prompt: AIPrompt,
+        cost: float,
+        finish_reason: AIInterfaceRunFinishReason,
+    ) -> str:
+        """Extract the result of the AI interface.
+
+        This is not an abstract method, because we want to leave the option
+        to not implement this method in subclasses.
+
+        Returns:
+            The instructions as retrieved by the AI interface.
+
+        Raises:
+            RuntimeError: If the response is `None`.
+        """
+        if self.latest_response is None:
+            msg = "No response to process"
+            raise RuntimeError(msg)
+        return self.latest_response.all_text or ""
