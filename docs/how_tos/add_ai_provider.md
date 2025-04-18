@@ -3,7 +3,9 @@
 Conatus is built to support many AI providers. For now, we support the
 following:
 
-- OpenAI, through [`OpenAIModel`][conatus.models.open_ai.OpenAIModel]
+- OpenAI, through [`OpenAIModel`][conatus.models.open_ai.open_ai.OpenAIModel]
+- Google, through [`GoogleAIModel`][conatus.models.google.google.GoogleAIModel]
+- Anthropic, through [`AnthropicAIModel`][conatus.models.anthropic.anthropic.AnthropicAIModel]
 
 You can add support for a new AI provider by extending the common interface for
 AI models, which is [`BaseAIModel`][conatus.models.base.BaseAIModel]. Note that
@@ -150,6 +152,22 @@ this, and the user does not provide an API key, we will raise an error.
     client when the model is deleted. Otherwise, you might get a variety of
     nasty memory issues.
 
+## Setting default model (or models) 👍
+
+By default, the model will use the model name set in the [`ModelConfig`
+][conatus.models.base.ModelConfig] instance. This means that the default value
+for the [`model_name`][conatus.models.base.ModelConfig.model_name] attribute
+will be used.
+
+Nevertheless, you might want to set different default models for different
+model types. The type alias [`ModelType`][conatus.models.base.ModelType] shows
+the different model types that you can use: `reasoning`, `execution`,
+`computer_use`, and `chat`.
+
+You can override the default model name for a specific model type by
+implementing the [`default_model_name`
+][conatus.models.base.BaseAIModel.default_model_name] method.
+
 ## Calling the AI provider 👍
 
 You will need to implement wrappers around the AI provider's SDK.
@@ -198,7 +216,8 @@ provider's format. It does so by calling two other helper methods:
   provider's format.
 - [`convert_system_message_to_ai_model_format`
   ][conatus.models.base.BaseAIModel.convert_system_message_to_ai_model_format],
-  which converts a [`SystemAIMessage`] to the AI providers's format.
+  which converts a [`SystemAIMessage`][conatus.models.inputs_outputs.messages.SystemAIMessage]
+  to the AI providers's format.
 - [`convert_output_schema_to_ai_model_format`
   ][conatus.models.base.BaseAIModel.convert_output_schema_to_ai_model_format],
   which converts the output schema in the
@@ -278,6 +297,8 @@ Conceptually, putting the pieces together looks like this:
       This is a highly simplified example, but it can be run as is. (We test it
       in our CI/CD.)
 
+<!-- markdownlint-disable MD029 -->
+
 ```python
 import asyncio
 import json
@@ -299,6 +320,7 @@ from conatus.models.inputs_outputs.response import (
     IncompleteAIResponse,
 )
 from conatus.models.printing import AIModelPrintingMixin
+from conatus.models.names import ModelType, ModelName
 
 ################################################################################
 # LOGGING FUNCTIONS
@@ -421,6 +443,15 @@ class MyAIModel(BaseAIModel):
 
     def default_config(self) -> MyAIModelConfig:
         return MyAIModelConfig()
+
+    def default_model_name(self, model_type: ModelType | None) -> ModelName | None:
+        if model_type == "chat":
+            return "my_ai_model:default_chat_model"
+        elif model_type == "execution":
+            return "my_ai_model:default_execution_model"
+        elif model_type == "computer_use":
+            return "my_ai_model:default_computer_use_model"
+        return None
 
     def __del__(self):
         # Close the client when the model is deleted.
@@ -658,49 +689,45 @@ ai_response = model.call(
    `max_tokens` argument to the `max_output_tokens` argument.
 5. This should print this <br>
 
-```json
-{
-  "messages": [
-    {
-      "type": "message",
-      "role": "user",
-      "content": "Hello, world!"
-    }
-  ],
-  "tools": [
-    {
-      "type": "tool",
-      "name": "my_tool",
-      "description": "My tool"
-    }
-  ],
-  "kwargs": {
-    "model": "default_ai_model"
-  }
-}
-```
-
-<!-- markdownlint-disable MD029 -->
+   ```json
+   {
+     "messages": [
+       {
+         "type": "message",
+         "role": "user",
+         "content": "Hello, world!"
+       }
+     ],
+     "tools": [
+       {
+         "type": "tool",
+         "name": "my_tool",
+         "description": "My tool"
+       }
+     ],
+     "kwargs": {
+       "model": "default_ai_model"
+     }
+   }
+   ```
 
 6. This should print this <br>
-<!-- markdownlint-disable MD029 -->
-
-```json
-{
-  "output": [
-    {
-      "type": "message",
-      "role": "assistant",
-      "content": "Hi friend!"
-    }
-  ],
-  "usage": {
-    "prompt_tokens": 10,
-    "output_tokens": 10,
-    "total_tokens": 20
-  }
-}
-```
+   ```json
+   {
+     "output": [
+       {
+         "type": "message",
+         "role": "assistant",
+         "content": "Hi friend!"
+       }
+     ],
+     "usage": {
+       "prompt_tokens": 10,
+       "output_tokens": 10,
+       "total_tokens": 20
+     }
+   }
+   ```
 
 ## Extra features 👍
 
