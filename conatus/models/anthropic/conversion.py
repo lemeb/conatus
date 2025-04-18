@@ -559,16 +559,19 @@ class AnthropicConverters:
     @staticmethod
     def anthropic_usage_to_completion_usage(
         usage: BetaUsage,
+        model_name: Model | None = None,
     ) -> CompletionUsage:
         """Convert an Anthropic usage to a completion usage.
 
         Args:
             usage: The Anthropic usage to convert.
+            model_name: The name of the model that produced the usage.
 
         Returns:
             The completion usage.
         """
         return CompletionUsage(
+            model_name=model_name,
             prompt_tokens=usage.input_tokens,
             completion_tokens=usage.output_tokens,
             total_tokens=usage.input_tokens + usage.output_tokens,
