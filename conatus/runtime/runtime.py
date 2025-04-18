@@ -1,7 +1,5 @@
 """Runtime for the agent."""
 
-# Fine to have a lot of public methods in Runtime class
-# ruff: noqa: PLR0904
 # Fine to have too many local variables in `run_json_instruction`
 # ruff: noqa: PLR0914
 
