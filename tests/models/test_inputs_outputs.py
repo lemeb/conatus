@@ -49,7 +49,6 @@ from conatus.models.inputs_outputs.usage import CompletionUsage
 from conatus.models.open_ai.cc_conversion import (
     OpenAIChatCompletionConverters as OAICCConverters,
 )
-from conatus.models.prices import prices_dict
 from conatus.runtime.variable import RuntimeVariable
 from tests.fixtures.mock_messages.common import (
     ai_prompt_xxl,
@@ -488,8 +487,7 @@ def test_completion_cost() -> None:
         total_tokens=203,
     )
     assert completion_usage.cost == (
-        prices_dict["gpt-4o"]["completion_1m"] * 102 / 1_000_000
-        + prices_dict["gpt-4o"]["prompt_1m"] * 101 / 1_000_000
+        (2.5 * 101) / 1_000_000 + (10.0 * 102) / 1_000_000
     )
 
 
