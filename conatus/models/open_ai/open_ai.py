@@ -84,7 +84,7 @@ if TYPE_CHECKING:
     from conatus._types import AsyncFn, IteratorAsyncFn, ParamType
     from conatus.models.inputs_outputs.messages import SystemAIMessage
     from conatus.models.inputs_outputs.prompt import AIPrompt, OutputSchemaType
-    from conatus.models.names import ProviderName
+    from conatus.models.names import ModelName, ModelType, ProviderName
 
 DEFAULT_OPENAI_MODEL_NAME = "gpt-4o"
 """The default model name.
@@ -403,6 +403,31 @@ class OpenAIModel(BaseAIModel):
         )
         if self.model_config.use_mock:
             self._load_mock_functions()
+
+    @classmethod
+    @override
+    def default_model_name(
+        cls, model_type: ModelType | None
+    ) -> ModelName | None:
+        """Get the default model name for the OpenAI model.
+
+        Args:
+            model_type: The type of model to use.
+
+        Returns:
+            The default model name for the OpenAI model.
+        """
+        if model_type is None:
+            return None
+        match model_type:
+            case "chat":
+                return "openai:gpt-4.1"
+            case "execution":
+                return "openai:o4-mini"
+            case "computer_use":
+                return "openai:computer-use-preview"
+            case "reasoning":
+                return "openai:o3"
 
     @override
     def default_client(

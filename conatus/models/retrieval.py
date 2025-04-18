@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, cast
 
 from conatus.models.names import (
     ModelName,
+    ModelType,
     ProviderName,
     unclean_model_names_to_model_name,
 )
@@ -20,6 +21,8 @@ def get_model_from_provider(
     provider_name: ProviderName,
     model_name: ModelName | None = None,
     model_config: ModelConfig | ModelConfigTD | None = None,
+    *,
+    model_type: ModelType | None = None,
 ) -> BaseAIModel:
     """Get a model from a provider and a name.
 
@@ -35,6 +38,9 @@ def get_model_from_provider(
         provider_name: The name of the provider.
         model_name: The name of the model.
         model_config: The configuration for the model.
+        model_type: The type of model to use. Useful if you need to
+            differentiate between different types of models (e.g. chat,
+            computer use, reasoning).
 
     Returns:
         The model, with the proper provider class
@@ -45,6 +51,8 @@ def get_model_from_provider(
     if provider_name == "openai":
         from conatus.models.open_ai import OpenAIModel
 
+        model_name = model_name or OpenAIModel.default_model_name(model_type)
+
         return OpenAIModel(
             model_name=model_name.split(":")[1] if model_name else None,
             model_config=model_config,
@@ -52,12 +60,18 @@ def get_model_from_provider(
     if provider_name == "anthropic":
         from conatus.models.anthropic import AnthropicAIModel
 
+        model_name = model_name or AnthropicAIModel.default_model_name(
+            model_type
+        )
+
         return AnthropicAIModel(
             model_name=model_name.split(":")[1] if model_name else None,
             model_config=model_config,
         )
     if provider_name == "google":
         from conatus.models.google import GoogleAIModel
+
+        model_name = model_name or GoogleAIModel.default_model_name(model_type)
 
         return GoogleAIModel(
             model_name=model_name.split(":")[1] if model_name else None,

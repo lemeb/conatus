@@ -32,10 +32,10 @@ if TYPE_CHECKING:
     from conatus.io.file import FileWriter
     from conatus.models.config import ModelConfig, ModelConfigTD
     from conatus.models.inputs_outputs.response import AIResponse
+    from conatus.models.names import ModelType
     from conatus.runtime.runtime import Runtime
     from conatus.tasks.config import ConsolidatedTaskConfig
     from conatus.tasks.definition import TaskDefinition
-
 
 THIS_FOLDER: Path = Path(__file__).parent
 CONTEXT_MESSAGE = (
@@ -71,6 +71,8 @@ class ExecutionAIInterface(BaseAIInterface[None]):
     """
 
     interface_name: str = "execution_interface"
+
+    model_type: ModelType | None = "execution"
 
     def __init__(  # noqa: PLR0913
         self,

@@ -26,8 +26,7 @@ if TYPE_CHECKING:
 
     from conatus.models.inputs_outputs.messages import SystemAIMessage
     from conatus.models.inputs_outputs.response import AIResponse
-    from conatus.models.names import ProviderName
-
+    from conatus.models.names import ModelName, ModelType, ProviderName
 
 ClientType: TypeAlias = ParamType
 """Alias for the type of the client.
@@ -262,6 +261,26 @@ class BaseAIModel(ABC):
         # can use it if needed.
         _ = self
         return self.model_config_cls()
+
+    @classmethod
+    def default_model_name(
+        cls, model_type: ModelType | None
+    ) -> ModelName | None:
+        """Get the default model name for the model.
+
+        By default, this method returns `None`, which means that the model
+        will use the default model name for the provider. If you want to
+        customize behavior (e.g. so that the default model name is different
+        for different types of models), you can override this method.
+
+        Args:
+            model_type: The type of model to use.
+
+        Returns:
+            The default model name for the model.
+        """
+        _ = model_type
+        return None
 
     def get_api_key(self) -> str:
         """Get the API key for the model.

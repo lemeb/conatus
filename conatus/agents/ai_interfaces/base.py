@@ -39,7 +39,7 @@ if TYPE_CHECKING:
     from conatus._types import ParamType
     from conatus.models.base import BaseAIModel
     from conatus.models.inputs_outputs.response import AIResponse
-    from conatus.models.names import ProviderName
+    from conatus.models.names import ModelType, ProviderName
     from conatus.runtime.runtime import Runtime
     from conatus.runtime.state import RuntimeState
     from conatus.runtime.variable import RuntimeVariable
@@ -110,6 +110,12 @@ class BaseAIInterface(ABC, Generic[Result]):
 
     model: BaseAIModel
     """The model to use for the AI interface."""
+
+    model_type: ModelType | None
+    """The type of model to use for the AI interface.
+
+    If `None`, the model type will be inferred from the model class.
+    """
 
     # STATE
 
@@ -182,6 +188,7 @@ class BaseAIInterface(ABC, Generic[Result]):
         task_config: ConsolidatedTaskConfig,
         run_writer: FileWriter,
         model_config: ModelConfig | ModelConfigTD | None = None,
+        model_type: ModelType | None = None,
         computer_use_mode: bool = False,
         only_keep_one_computer_use_environment: bool = True,
         interface_name: str | None = None,
@@ -195,6 +202,8 @@ class BaseAIInterface(ABC, Generic[Result]):
             task_config: The task configuration of the agent.
             run_writer: The writer used to log run information.
             model_config: The configuration for the model.
+            model_type: The type of model to use for the AI interface. If
+                `None`, we will attempt to retrieve it from a class attribute.
             computer_use_mode: Whether to use computer use mode.
             only_keep_one_computer_use_environment: Whether to only keep one
                 computer use environment.
@@ -205,8 +214,11 @@ class BaseAIInterface(ABC, Generic[Result]):
         # We put kwargs in the function signature to allow subclasses to
         # define additional parameters as they see fit.
         _ = kwargs
+        model_type = model_type or getattr(self, "model_type", None)
         self.model = self.retrieve_model(
-            task_config=task_config, model_config=model_config
+            task_config=task_config,
+            model_config=model_config,
+            model_type=model_type,
         )
         self.runtime = runtime
         self.task_definition = task_definition
@@ -223,11 +235,13 @@ class BaseAIInterface(ABC, Generic[Result]):
         )
         self.prompt_history = []
         self.run_count = 0
+        self.model_type = model_type
 
     def retrieve_model(
         self,
         task_config: ConsolidatedTaskConfig,
         model_config: ModelConfig | ModelConfigTD | None = None,
+        model_type: ModelType | None = None,
     ) -> BaseAIModel:
         """Retrieve the model for the AI interface.
 
@@ -254,6 +268,9 @@ class BaseAIInterface(ABC, Generic[Result]):
         Args:
             task_config: The task configuration of the agent.
             model_config: The configuration for the model.
+            model_type: The type of model to use. This is useful if you need
+                to differentiate between different types of models. Ignored
+                if the user provides a preferred model.
 
         Returns:
             The model to use for the AI interface.
@@ -271,6 +288,7 @@ class BaseAIInterface(ABC, Generic[Result]):
             return get_model_from_provider(
                 provider_name=cast("ProviderName", preferred_provider),
                 model_config=model_config,
+                model_type=model_type,
             )
 
         if getattr(self, "model_cls", None):

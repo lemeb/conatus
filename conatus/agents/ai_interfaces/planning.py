@@ -20,6 +20,7 @@ else:  # pragma: no cover
 if TYPE_CHECKING:
     from conatus.models.inputs_outputs.messages import ConversationAIMessage
     from conatus.models.inputs_outputs.response import AIResponse
+    from conatus.models.names import ModelType
 
 THIS_FOLDER: Path = Path(__file__).parent
 CONTEXT_MESSAGE = (
@@ -44,6 +45,8 @@ class PlanningAIInterface(BaseAIInterface[str]):
     """
 
     interface_name: str = "planning_interface"
+
+    model_type: ModelType | None = "reasoning"
 
     @override
     def make_prompt(

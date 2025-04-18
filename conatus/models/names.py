@@ -52,3 +52,9 @@ unclean_model_names_to_model_name: dict[str, ModelName] = {
     "claude-3-7": "anthropic:claude-3-7-sonnet-latest",
     "gemini-2.5-pro": "google:gemini-2.5-pro-preview-03-25",
 }
+
+ModelType = Literal["execution", "chat", "computer_use", "reasoning"]
+"""The types of models that can be used.
+
+This is used to determine which model to use for a given task.
+"""
