@@ -369,6 +369,7 @@ class OpenAIModel(BaseAIModel):
         get_default_client_if_not_given: bool = True,
         api_key: str | None = None,
         model_name: str | None = None,
+        model_type: ModelType | None = None,
         uses_chat_completion_api: bool = False,
     ) -> None:
         """Initialize the OpenAI model.
@@ -387,6 +388,9 @@ class OpenAIModel(BaseAIModel):
                 provided, `api_key` will be ignored.
             model_name: The name of the model to use. If not provided, it will
                 be set to the default model name.
+            model_type: The type of model to use. This is used to determine the
+                model name only if `model_name` is not provided. If provided,
+                overrides any model type in the config.
             uses_chat_completion_api: Whether the model uses the Chat
                 Completions API. If not provided, it will be set to `False`.
         """
@@ -395,6 +399,7 @@ class OpenAIModel(BaseAIModel):
             client=client,
             api_key=api_key,
             model_name=model_name,
+            model_type=model_type,
             get_default_client_if_not_given=get_default_client_if_not_given,
         )
         self.uses_chat_completion_api = uses_chat_completion_api

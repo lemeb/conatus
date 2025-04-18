@@ -128,6 +128,7 @@ class BaseAIModel(ABC):
         get_default_client_if_not_given: bool = True,
         api_key: str | None = None,
         model_name: str | None = None,
+        model_type: ModelType | None = None,
         **kwargs: ParamType,
     ) -> None:
         """Initialize the AI model.
@@ -153,6 +154,9 @@ class BaseAIModel(ABC):
                 API key will be discarded.
             model_name: The name of the model to use. If provided, overrides
                 any model name in the config.
+            model_type: The type of model to use. This is used to determine the
+                model name only if `model_name` is not provided. If provided,
+                overrides any model type in the config.
             **kwargs: Additional keyword arguments passed to default_client()
                 when creating a new client.
         """
@@ -165,6 +169,10 @@ class BaseAIModel(ABC):
 
         if model_name is not None:
             self.model_config.model_name = model_name
+        elif model_type is not None:
+            maybe_default_name = self.default_model_name(model_type)
+            if maybe_default_name is not None:
+                self.model_config.model_name = maybe_default_name.split(":")[1]
         if api_key is not None:
             self.model_config.api_key = api_key
         if (

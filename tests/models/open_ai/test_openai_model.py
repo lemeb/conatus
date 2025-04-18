@@ -114,6 +114,21 @@ def test_openai_model_with_config(api_key: str) -> None:
     )
     assert third_model.config.model_name == "computer-use-preview"
 
+def test_openai_model_types_default_model_name() -> None:
+    """Test the OpenAI model types default model name."""
+
+    model = OpenAIModel(model_type="chat")
+    assert model.config.model_name == "gpt-4.1"
+
+    model = OpenAIModel(model_type="execution")
+    assert model.config.model_name == "o4-mini"
+
+    model = OpenAIModel(model_type="computer_use")
+    assert model.config.model_name == "computer-use-preview"
+
+    model = OpenAIModel(model_type="reasoning")
+    assert model.config.model_name == "o3"
+
 
 def test_openai_swaps_tokens_when_o_model(api_key: str) -> None:
     """Test the OpenAI model swaps tokens when o_model is given."""

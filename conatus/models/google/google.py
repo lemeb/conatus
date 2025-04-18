@@ -29,7 +29,7 @@ from conatus.models.inputs_outputs.response import (
     AIResponse,
     IncompleteAIResponse,
 )
-from conatus.models.names import ProviderName
+from conatus.models.names import ModelName, ModelType, ProviderName
 from conatus.models.printing import AIModelPrintingMixin
 from conatus.utils.logger import logger
 from conatus.utils.run_async import run_async
@@ -148,6 +148,7 @@ class GoogleAIModel(BaseAIModel):
         get_default_client_if_not_given: bool = True,
         api_key: str | None = None,
         model_name: str | None = None,
+        model_type: ModelType | None = None,
     ) -> None:
         """Initialize the Google GenAI model.
 
@@ -166,12 +167,16 @@ class GoogleAIModel(BaseAIModel):
                 provided, `api_key` will be ignored.
             model_name: The name of the model to use. If not provided, it will
                 be set to the default model name.
+            model_type: The type of model to use. This is used to determine the
+                model name only if `model_name` is not provided. If provided,
+                overrides any model type in the config.
         """
         super().__init__(
             model_config=model_config,
             client=client,
             api_key=api_key,
             model_name=model_name,
+            model_type=model_type,
             get_default_client_if_not_given=get_default_client_if_not_given,
         )
         logger.info(
@@ -200,6 +205,31 @@ class GoogleAIModel(BaseAIModel):
         """Return the default configuration for the model."""
         return GoogleModelConfig()
 
+    @classmethod
+    @override
+    def default_model_name(
+        cls, model_type: ModelType | None
+    ) -> ModelName | None:
+        """Get the default model name for the Anthropic model.
+
+        Args:
+            model_type: The type of model to use.
+
+        Returns:
+            The default model name for the Anthropic model.
+        """
+        if model_type is None:
+            return None
+        match model_type:
+            case "chat":
+                return "google:gemini-2.5-pro-preview-03-25"
+            case "execution":
+                return "google:gemini-2.5-flash-preview-04-17"
+            case "computer_use":
+                msg = "Google does not support computer use models"
+                raise ValueError(msg)
+            case "reasoning":
+                return "google:gemini-2.5-pro-preview-03-25"
     @override
     def call(  # type: ignore[override]
         self,

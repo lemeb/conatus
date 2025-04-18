@@ -32,7 +32,7 @@ from conatus.models.inputs_outputs.response import (
     AIResponse,
     IncompleteAIResponse,
 )
-from conatus.models.names import ProviderName
+from conatus.models.names import ModelName, ModelType, ProviderName
 from conatus.models.printing import AIModelPrintingMixin
 from conatus.utils.logger import logger
 from conatus.utils.run_async import run_async
@@ -133,6 +133,7 @@ class AnthropicAIModel(BaseAIModel):
         get_default_client_if_not_given: bool = True,
         api_key: str | None = None,
         model_name: str | None = None,
+        model_type: ModelType | None = None,
     ) -> None:
         """Initialize the Anthropic model.
 
@@ -151,12 +152,16 @@ class AnthropicAIModel(BaseAIModel):
                 provided, `api_key` will be ignored.
             model_name: The name of the model to use. If not provided, it will
                 be set to the default model name.
+            model_type: The type of model to use. This is used to determine the
+                model name only if `model_name` is not provided. If provided,
+                overrides any model type in the config.
         """
         super().__init__(
             model_config=model_config,
             client=client,
             api_key=api_key,
             model_name=model_name,
+            model_type=model_type,
             get_default_client_if_not_given=get_default_client_if_not_given,
         )
         logger.info(
@@ -184,6 +189,31 @@ class AnthropicAIModel(BaseAIModel):
     def default_config(self) -> AnthropicModelConfig:
         """Return the default configuration for the model."""
         return AnthropicModelConfig()
+
+    @classmethod
+    @override
+    def default_model_name(
+        cls, model_type: ModelType | None
+    ) -> ModelName | None:
+        """Get the default model name for the Anthropic model.
+
+        Args:
+            model_type: The type of model to use.
+
+        Returns:
+            The default model name for the Anthropic model.
+        """
+        if model_type is None:
+            return None
+        match model_type:
+            case "chat":
+                return "anthropic:claude-3-7-sonnet-latest"
+            case "execution":
+                return "anthropic:claude-3-7-sonnet-latest"
+            case "computer_use":
+                return "anthropic:claude-3-7-sonnet-20250219"
+            case "reasoning":
+                return "anthropic:claude-3-7-sonnet-latest"
 
     def __del__(self) -> None:
         """Delete the model."""
