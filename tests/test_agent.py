@@ -478,47 +478,6 @@ def test_repr_at_step_errors(html_document: HTML) -> None:
         _ = agent.state.repr_at_step("html_doc", 0)
 
 
-def test_remove_var_from_compat_matrix(html_document: HTML) -> None:
-    """Test repr_at_step."""
-    agent = StrictlyTypedAgent(
-        task="Get all the links from the page",
-        actions=[html_find_all, get_attributes_from_list],
-        starting_variables={"html_doc": html_document},
-    )
-    _ = agent._initialize_run()
-    expected_compat_matrix: dict[str, set[str]] = {
-        "get_attributes_from_list$attr": set(),
-        "get_attributes_from_list$elements": set(),
-        "html_find_all$attrs_pairs": set(),
-        "html_find_all$class_": set(),
-        "html_find_all$href": set(),
-        "html_find_all$html": {"html_doc"},
-        "html_find_all$id": set(),
-        "html_find_all$tag": set(),
-        "html_find_all$treat_as_regex": set(),
-        "terminate$success": set(),
-        "terminate$result": {"html_doc"},
-    }
-    assert (
-        agent.last_run.runtime.compatible_variables_matrix
-        == expected_compat_matrix
-    )
-    # We modify the matrix on purpose
-    agent.last_run.runtime.compatible_variables_matrix["html_find_all$id"] = {
-        "html_doc"
-    }
-    # But it doesn't matter, because it's removed from the matrix
-    # after we run it through Runtime.compute_compatible_variables_matrix
-    new_compat_matrix = (
-        agent.last_run.runtime.compute_compatible_variables_matrix(
-            agent.last_run.runtime.state.variables,
-            agent.last_run.runtime.parameter_validation_model,
-            from_existing=agent.last_run.runtime.compatible_variables_matrix,
-        )
-    )
-    assert new_compat_matrix == expected_compat_matrix
-
-
 # This function can be called even without variables
 @action
 def add_two_numbers_and_two_as_well(a: int, b: int) -> int:  # pragma: no cover

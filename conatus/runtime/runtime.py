@@ -797,7 +797,7 @@ class Runtime:
         """
         if for_computer_use:
             browser_variable, _ = self.filter_computer_use_environment_vars()
-            if browser_variable is None:
+            if browser_variable is None:  # pragma: no cover
                 msg = "Browser not found in the environment variables."
                 raise ValueError(msg)
             browser = cast("SimpleBrowser", browser_variable.value)
@@ -862,7 +862,7 @@ class Runtime:
             return cast(
                 "dict[str, JSONType]", json.loads(json.dumps(response_content))
             )
-        except json.JSONDecodeError:
+        except (json.JSONDecodeError, TypeError):
             vars_reprs = [
                 llm_repr(
                     self.variables[var].value,
@@ -1278,7 +1278,7 @@ class Runtime:
                     tool_call_id=tool_call.call_id,
                     for_computer_use=True,
                 )
-            case CUCursorPosition():
+            case CUCursorPosition():  # pragma: no branch
                 return self.run_json_instruction(
                     action_name="browser_cursor_position",
                     arguments={"browser": f"<<var:{env_var.name}>>"},

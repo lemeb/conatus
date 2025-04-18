@@ -330,13 +330,23 @@ we otherwise return:
 
 !!! danger "WIP"
 
-    This section is a work in progress.
+    This section is a work in progress. It should cover (1) the fact that we have to
+    filter the computer use environment vars (because AI providers only care about
+    the computer environment that's given to it) (2) cover the `filter_computer_use_environment_vars`
+    method and the `make_computer_use_config` method. (3) how the tool response
+    differs from other cases (see previous section) (4) talk about the mapping
+    of the `ComputerUseAction` class to the strings of these methods, which
+    correspond to the preloaded actions in `conatus.actions.preloaded`. (5)
+    mention that it's browser only for now.
 
 ## Translate instructions to Python code 🪫
 
 !!! danger "WIP"
 
-    This section is a work in progress.
+    This section is a work in progress. It should cover the various code generation
+    functions and the choices made there (e.g. "step 0 -- no variables imported",
+    the fact that we try to retrieve the type for type hinting, that we try
+    to reconstruct the import statements, etc.)
 
 ## Normalizing the inputs, outputs and starting variables 🪫
 

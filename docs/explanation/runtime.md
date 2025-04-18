@@ -1,4 +1,4 @@
-# Runtime: Executing and Tracking LLM Instructions 🪫
+# Runtime: Executing and Tracking LLM Instructions 👍
 
 The [`Runtime`][conatus.runtime.runtime.Runtime] subsystem is at the heart of
 Conatus. If LLMs are able to give us instructions (e.g. code snippets or tool
@@ -158,7 +158,17 @@ During execution, the runtime captures:
 - **Variable Histories:** Only when a variable’s string representation (as
   provided by its [`RuntimeVariable.value_repr`
   ][conatus.runtime.variable.RuntimeVariable.value_repr]) changes, a new history
-  entry is recorded.
+  entry is recorded. The history is comprised of a tuple of the step number and
+  two representations of the variable: one of text, and one of image. (The latter
+  is especially useful for things like browsers, where you can take screenshots
+  of the current state.)
+  - By default, we use the [`repr`][repr] protocol to get the text
+    representation, and the image is set to `None`. But you can customize the
+    text representation by providing a custom implementation of the
+    [`llm_repr`][conatus.runtime.variable.llm_repr] protocol. If you're curious
+    about customizing the string representation of your variables, or adding an
+    image representation, check out the documentation for the
+    [`RuntimeVariable`][conatus.runtime.variable.RuntimeVariable] class.
 - **Standard Output and Error:** Both stdout and stderr are captured and stored
   within each instruction’s metadata.
 
@@ -339,3 +349,84 @@ print(runtime.state.code())
 # # Step 2
 # terminate(greeting=greeting)
 ```
+
+## Hiding the runtime variables from the LLM 👍
+
+The [`Runtime`][conatus.runtime.runtime.Runtime] is designed to expose the
+variables to the LLM. However, there are scenarios where you want to disable
+this capability and make all tool schemas "classic" (i.e., only JSON-serializable
+parameters): for instance, if you're building a simple ReAct-style agent, and you
+don't want to confuse the LLM with the variables.
+
+!!! warning "Only JSON-serializable methods"
+
+    When `hide_variables_from_ai` is set to `True`, only JSON-serializable
+    methods can be called. This is similar to most traditional AI agent
+    frameworks.
+
+You can control this with the `hide_variables_from_ai` parameter when
+constructing your [`Runtime`][conatus.runtime.runtime.Runtime]:
+
+```python
+from conatus.runtime.runtime import Runtime
+
+runtime = Runtime(hide_variables_from_ai=True)
+```
+
+When this is set:
+
+- Tool calls schemas will not include any variable reference mechanism.
+- The LLM will only be allowed to pass raw values; the tool response will present
+  results similarly.
+- All actions in this mode must use JSON-serializable types exclusively.
+
+## Replay-ability 👍
+
+Because every variable and every instruction (code snippet, tool call, computer
+use action) is tracked in detail—including the representation of variable values
+at every step—Conatus enables robust replay, debugging, and analysis.
+
+You can always obtain a pythonic replay of the session so far through the
+[`RuntimeState.code`][conatus.runtime.state.RuntimeState.code] method.
+
+This will produce code resembling the order and structure of execution, with
+variables and return values corresponding to what happened in the actual run.
+This makes it easy to:
+
+- Debug what happened during a run
+- Share reproducible traces with collaborators
+- Audit LLM behavior in production
+
+You can also inspect the history of any variable over time through the
+[`RuntimeVariable.value_repr_history`][conatus.runtime.variable.RuntimeVariable.value_repr_history]
+attribute.
+
+```python
+from conatus import action
+from conatus.models.inputs_outputs.tool_calls import AIToolCall
+from conatus.runtime.runtime import Runtime
+
+@action
+def add(a: int, b: int) -> int:
+    return a + b
+
+runtime = Runtime(actions=[add])
+
+runtime.run(tool_calls=[AIToolCall(name="add", returned_arguments={"a": 1, "b": 2})])
+
+code = runtime.state.code()
+target_code = """# Step 0 -- No variables imported
+
+# Step 1
+int_0: int = add(a=1, b=2)"""
+assert code == target_code
+
+var = runtime.variables["int_0"]
+assert var.value_repr_history == [(1, ('3', None))]
+```
+
+## Next steps 👍
+
+To deepen your understanding on advanced runtime concepts, such as how
+variable compatibility or tool schemas are generated, and implementation
+choices, check out the [internals page](../internals/runtime.md).

@@ -302,16 +302,19 @@ class RuntimeVariable(ArbitraryBaseModel):
         Returns:
             str: The repr of the variable.
         """  # noqa: E501
-        repr_value_repr_history = [
-            f"({step}, {repr_txt}, {'<b64img_str>' if repr_img else 'None'})"
-            for step, (repr_txt, repr_img) in self.value_repr_history
-        ]
+        repr_value_repr_history = (", ").join(
+            [
+                f"({step}, {repr_txt}, "
+                f"{'<b64img_str>' if repr_img else 'None'})"
+                for step, (repr_txt, repr_img) in self.value_repr_history
+            ]
+        )
         return (
             "RuntimeVariable("
             f"name={self.name}, "
             f"value={self.value_repr[0]}, "
             f"type_hint={self.type_hint}, "
             f"imported={self.imported}, "
-            f"value_repr_history={repr_value_repr_history}"
+            f"value_repr_history=[{repr_value_repr_history}]"
             ")"
         )
