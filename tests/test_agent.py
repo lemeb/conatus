@@ -60,6 +60,7 @@ def test_agent_fails_without_openai_key(html_document: HTML) -> None:
 
     _ = str(os.environ.pop("OPENAI_API_KEY", "none"))
     _ = os.environ.pop("ALWAYS_USE_MOCK", "none")
+    os.environ["TEST_DO_NOT_LOAD_DOTENV"] = "true"
     agent = StrictlyTypedAgent(
         task="Get all the links from the page",
         actions=[html_find_all],
@@ -69,6 +70,7 @@ def test_agent_fails_without_openai_key(html_document: HTML) -> None:
         _ = agent._initialize_run()
 
     os.environ["OPENAI_API_KEY"] = "fake"
+    del os.environ["TEST_DO_NOT_LOAD_DOTENV"]
 
 
 def test_agent_handle_starting_variables(html_document: HTML) -> None:

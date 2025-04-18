@@ -78,9 +78,12 @@ def test_openai_model_get_api_key_fails_no_os_env() -> None:
 
     os.environ["ALWAYS_USE_MOCK"] = "false"
     del os.environ["OPENAI_API_KEY"]
+    os.environ["TEST_DO_NOT_LOAD_DOTENV"] = "true"
 
     with pytest.raises(AIModelAPIKeyMissingError):
         _ = OpenAIModel(model_name="gpt-4o")
+
+    del os.environ["TEST_DO_NOT_LOAD_DOTENV"]
 
 
 def test_openai_model_get_api_key_fails_no_cls_var() -> None:
@@ -113,6 +116,7 @@ def test_openai_model_with_config(api_key: str) -> None:
         model_config={"model_name": "computer-use-preview"}
     )
     assert third_model.config.model_name == "computer-use-preview"
+
 
 def test_openai_model_types_default_model_name() -> None:
     """Test the OpenAI model types default model name."""
