@@ -23,6 +23,7 @@ We do this by storing a few common model names in the `conatus.models.names`
 module.
 
 ::: conatus.models.names.ModelName
+::: conatus.models.names.ModelType
 ::: conatus.models.names.ProviderName
 ::: conatus.models.names.unclean_model_names_to_model_name
 
