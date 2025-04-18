@@ -24,10 +24,19 @@ module.
 
 ::: conatus.models.names.ModelName
 ::: conatus.models.names.ProviderName
+::: conatus.models.names.unclean_model_names_to_model_name
+
+## Retrieve an AI model from a name or provider
+
 ::: conatus.models.retrieval.get_model_from_name
 ::: conatus.models.retrieval.get_model_from_provider
 
 ## Retrieve model prices
 
-::: conatus.models.prices.ModelPrice
-::: conatus.models.prices.prices_dict
+::: conatus.models.prices.calculate_cost
+::: conatus.models.prices.PricingStrategy
+::: conatus.models.prices.FlatPrice
+::: conatus.models.prices.CachedAwarePrice
+::: conatus.models.prices.MultiCachedPrice
+::: conatus.models.prices.TieredPrice
+::: conatus.models.prices.Tier
