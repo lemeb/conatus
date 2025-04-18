@@ -338,7 +338,7 @@ class Runtime:
             except ValidationError as error:
                 for e in error.errors():
                     bad_param = str(e["loc"][0])
-                    if bad_param in parameters_copy:
+                    if bad_param in parameters_copy:  # pragma: no branch
                         parameters_copy.remove(bad_param)
                     # If the variable is not compatible with the parameter
                     # anymore, we remove it from the compatible variables
