@@ -26,7 +26,7 @@ if TYPE_CHECKING:
 
     from conatus.models.inputs_outputs.messages import SystemAIMessage
     from conatus.models.inputs_outputs.response import AIResponse
-    from conatus.models.names import ModelName, ModelType, ProviderName
+    from conatus.models.names import ModelType, ProviderName
 
 ClientType: TypeAlias = ParamType
 """Alias for the type of the client.
@@ -271,9 +271,7 @@ class BaseAIModel(ABC):
         return self.model_config_cls()
 
     @classmethod
-    def default_model_name(
-        cls, model_type: ModelType | None
-    ) -> ModelName | None:
+    def default_model_name(cls, model_type: ModelType | None) -> str | None:
         """Get the default model name for the model.
 
         By default, this method returns `None`, which means that the model
