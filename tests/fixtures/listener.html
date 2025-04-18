@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Listener</title>
+  <style>
+    html, body {height:100%;}
+    body {
+      margin: 0;
+      padding: 0;
+      background: #fff;
+      color: #1a1a1a;
+      font-family: sans-serif;
+      min-height:100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    #history-list {
+      margin: 5vh auto 0 3vw;
+      padding: 0;
+      font-size: 1.05em;
+      list-style: decimal inside;
+      width: 96vw;
+      max-width: 650px;
+      word-break: break-all;
+    }
+    #history-list li {
+      margin-bottom: 2.5px;
+      font-family: monospace;
+      font-size: 1em;
+      background: #f9fafc;
+      border-radius:4px;
+      padding:2.5px 8px;
+      display: block;
+    }
+  </style>
+  <script>
+    (function () {
+      // DRAG LOGIC
+      let isMouseDown = false, dragPending = false, suppressMoveOnce = false, dragFlagActive = false;
+    let contextmenuLock = false;
+    let eventList = [];
+
+    // Time-based multi-click variables
+    let clickCount = 0;
+    let lastClickTime = 0;
+    let clickTimeout = null;
+    const clickInterval = 400;    // ms for double click threshold
+    const tripleInterval = 600;   // ms for triple click threshold (optional)
+
+    function eventName(e) {
+        // Only base event names; don't do double/triple here
+        if (e.type === 'auxclick') {
+            const names = { 1: 'middle', 2: 'right', 3: 'back', 4: 'forward' };
+            return "auxclick" + (e.button in names ? ` [${names[e.button]}]` : "");
+        }
+        if (e.type === "contextmenu") return "right click";
+        if (e.type.startsWith('key')) return e.type + (e.key ? ` [${e.key}]` : "");
+        return e.type;
+    }
+
+    function getXY(e) {
+        if (typeof e.clientX === 'number' && typeof e.clientY === 'number') {
+            return ` (${e.clientX},${e.clientY})`;
+        }
+        return '';
+    }
+
+    function setTitleAndLog({ e, forceTitle = null, isDragRelease = false }) {
+        if (contextmenuLock && e.type !== "mouseup") {
+            eventList.push(`${eventName(e)}${getXY(e)}`);
+            updateHistory();
+            document.title = "right click";
+            return;
+        }
+
+        let emoji = '';
+        let displayName = eventName(e);
+
+        if (isDragRelease || dragFlagActive) {
+            emoji = '🚚 ';
+            displayName = 'drag';
+        }
+        eventList.push(`${emoji}${forceTitle || eventName(e)}${getXY(e)}`);
+        updateHistory();
+
+        if (isDragRelease) {
+            document.title = '🚚 drag';
+            dragFlagActive = true;
+        } else if (dragFlagActive) {
+            document.title = emoji + displayName;
+            dragFlagActive = false;
+        } else {
+            document.title = forceTitle || displayName;
+        }
+    }
+
+    function updateHistory() {
+        const historyList = document.getElementById('history-list');
+        if (historyList) {
+            historyList.innerHTML = eventList.map(e => `<li>${e}</li>`).join('');
+        }
+    }
+
+    // --- Mouse (drag etc) Events ---
+    document.addEventListener('mousedown', e => {
+        // multi-click detection logic for left button only
+        if (e.button === 0) {
+            handleMultiClick(e);
+        } else {
+            setTitleAndLog({ e });
+        }
+
+        isMouseDown = true;
+        dragPending = false;
+        suppressMoveOnce = true;
+    });
+
+    document.addEventListener('mousemove', e => {
+        if (isMouseDown) {
+            if (suppressMoveOnce) {
+                suppressMoveOnce = false;
+                return;
+            }
+            dragPending = true;
+        }
+        setTitleAndLog({ e });
+    });
+
+    document.addEventListener('mouseup', e => {
+        if (contextmenuLock) {
+            contextmenuLock = false;
+            // setTitleAndLog({ e });
+            return;
+        }
+        if (dragPending) {
+            setTitleAndLog({ e, isDragRelease: true });
+        } else {
+            setTitleAndLog({ e });
+        }
+        isMouseDown = false;
+        dragPending = false;
+        suppressMoveOnce = false;
+    });
+
+    // -- Time-based multi-click on mousedown (left button only) --
+    function handleMultiClick(e) {
+        const now = Date.now();
+        if (now - lastClickTime > clickInterval) {
+            clickCount = 0;
+        }
+        lastClickTime = now;
+        clickCount++;
+
+        if (clickTimeout) clearTimeout(clickTimeout);
+
+        clickTimeout = setTimeout(() => {
+            let label = '';
+            if (clickCount === 1) {
+              if (dragPending) {
+                label = 'drag';
+              } else {
+                label = 'left click';
+              }
+            } else if (clickCount === 2) label = 'double click';
+            else if (clickCount >= 3) label = 'triple click';
+            setTitleAndLog({ e, forceTitle: label });
+            clickCount = 0; // reset
+        }, clickCount >= 3 ? tripleInterval : clickInterval);
+    }
+
+    // -- All OTHER tracked events --
+    const trackedEvents = [
+        'auxclick', 'wheel',
+        'keydown', 'keypress', 'keyup', 'click'
+    ];
+    trackedEvents.forEach(evt =>
+        document.addEventListener(evt, e => setTitleAndLog({ e }))
+    );
+
+    document.addEventListener('contextmenu', function (e) {
+        contextmenuLock = true;
+        setTitleAndLog({ e, forceTitle: "right click" });
+    });
+
+    window.addEventListener('DOMContentLoaded', updateHistory);
+})();
+</script>
+</head>
+<body>
+  <ol id="history-list"></ol>
+</body>
+</html>
