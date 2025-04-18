@@ -9,8 +9,6 @@
     * If you're looking for information on the [`AIMessage`
       ][conatus.models.inputs_outputs.messages.AIMessage] classes, see
       [AI messages](./messages.md).
-    * If you're looking for information on content parts, see
-      [Content parts](./content_parts.md).
     * If you're looking for information on the tool call data structures, see
       [Tool calls](./tool_calls.md).
     * If you're looking for information on data structures for streaming
