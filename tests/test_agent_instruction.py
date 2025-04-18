@@ -1073,3 +1073,19 @@ def test_runtime_process_json_with_assigned_return_variables() -> None:
         "# Step 5\n"
         "str_2: str = echo_with_none_args(text_or_none=None)"
     )
+
+
+def test_runtime_hide_variables_from_ai_with_non_json_serializable_param() -> (
+    None
+):
+    @action
+    def non_json_serializable_param(param: object) -> None:
+        """An action with a non-JSON-serializable parameter."""
+        _ = param  # Use the parameter to avoid linter warning
+
+    # This should raise a ValueError because the action has a
+    # non-JSON-serializable parameter
+    with pytest.raises(ValueError, match="not JSON-serializable"):
+        _ = Runtime(
+            actions=[non_json_serializable_param], hide_variables_from_ai=True
+        )
