@@ -1465,8 +1465,10 @@ class Runtime:
         snippets first, and then the tool calls.
 
         If all the code snippets and the tool calls execute successfully,
-        we return `True` and an empty string. Otherwise, we return `False` and
-        the exception info.
+        we return `True` and a list of tool responses. Otherwise, we return
+        `False` and the exception info. Note that the tool responses are
+        returned only if tool calls are provided; if you provide code snippets
+        only, the return value is `True` and an empty list.
 
         # Examples
 
@@ -1476,10 +1478,11 @@ class Runtime:
         from conatus.runtime import Runtime
 
         runtime = Runtime()
-        success = runtime.run(code_snippets=["x = 10"])
+        success, tool_responses = runtime.run(code_snippets=["x = 10"])
 
-        assert success
+        assert success is True
         assert runtime.variables["x"].value == 10
+        assert len(tool_responses) == 0
         ```
 
         ## Handling variables
@@ -1494,7 +1497,7 @@ class Runtime:
             return a + b
 
         runtime = Runtime(actions=[add_two_numbers])
-        success = runtime.run(
+        success, tool_responses = runtime.run(
             code_snippets=["my_number = 10"],
             tool_calls=[
                 AIToolCall(
@@ -1508,7 +1511,11 @@ class Runtime:
             ],
         )
 
-        assert success
+        assert success is True
+        assert tool_responses[0].content["success"] is True
+        assert tool_responses[0].content["modified_variables"] == [
+            {"name": "my_second_number", "value": '12'}
+        ]
         assert runtime.variables["my_number"].value == 10
         assert runtime.variables["my_second_number"].value == 12
         ```
