@@ -1,4 +1,4 @@
-# ruff: noqa: T201, S404, S607, S603
+# ruff: noqa: T201, S404, S607
 import subprocess
 import sys
 from itertools import chain

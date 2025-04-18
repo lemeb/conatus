@@ -134,6 +134,9 @@ ignore = [
 # Fine to use Union / Optional in raw functions, because
 # we want to compare to what's given at runtime
 "tests/fixtures/raw_functions.py" = ["UP007"]
+# Our subprocess is actually safe
+# TODO: remove at ruff 0.12.0
+"tests/incremental.py" = ["S603"]
 
 [tool.ruff.lint.flake8-pytest-style]
 # pytest.fixture -- no parentheses
