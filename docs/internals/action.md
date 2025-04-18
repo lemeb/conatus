@@ -1,6 +1,6 @@
-# Internals: `Action` 🪫
+# Internals: `Action` <!-- 🪫 -->
 
-## Scratchpad 🪫
+## Scratchpad <!-- 🪫 -->
 
 Why are `Action`s different than their equivalents in LangChain / Autogen?
 
@@ -12,9 +12,9 @@ Why are `Action`s different than their equivalents in LangChain / Autogen?
 5. Building blocks of a DSL, essentially
 6. Type checking!
 
-## Vocabulary 🪫
+## Vocabulary <!-- 🪫 -->
 
-### `Action`s can be defined in multiple ways 🪫
+### `Action`s can be defined in multiple ways <!-- 🪫 -->
 
 1. As an `Action` subclass
    - Base case: as a subclass of `Action` directly
@@ -27,9 +27,9 @@ Why are `Action`s different than their equivalents in LangChain / Autogen?
 
 In any case, the result is a class.
 
-## Handling `Action` subclasses 🪫
+## Handling `Action` subclasses <!-- 🪫 -->
 
-### Detecting action functions ✅
+### Detecting action functions <!-- ✅-->
 
 As seen previously, a user can define an action as a subclass of `Action`, which
 enables them to write multiple methods within the class that interact with each
@@ -69,7 +69,7 @@ Afterwards, we'll define the attribute of the `Action` subclass under the name
 were not able to propagate the types of the function properly to the
 aforementioned type-checkers.
 
-### Action function checks ✅
+### Action function checks <!-- ✅-->
 
 We do a few checks on action functions :
 
@@ -94,7 +94,7 @@ We do a few checks on action functions :
    dependent attributes such as `_function_info` will not be computed. This
    essentially means that defining `_action_function` is not allowed.
 
-## Schema extraction ✅
+## Schema extraction <!-- ✅-->
 
 Like other libraries, we need to extract the schema of the function before we
 can pass it to the LLM.
@@ -106,7 +106,7 @@ The schema extraction process is done in three steps:
    parameters.
 3. We reconcile the information from the function signature and the docstring.
 
-### Parsing the function signature ✅
+### Parsing the function signature <!-- ✅-->
 
 Some notes on how we parse the function signature:
 
@@ -141,7 +141,7 @@ Some notes on how we parse the function signature:
 - We store of params and return values in a [`FunctionInfoFromSignature`
   ][conatus.actions.utils.function_info_types.FunctionInfoFromSignature] object.
 
-### Parsing docstrings ✅
+### Parsing docstrings <!-- ✅-->
 
 We use Griffe's docstring parser to extract information from the docstring.
 
@@ -193,7 +193,7 @@ Some notes on how we parse docstrings:
     transform it into an actual type, and we so we default to using the type
     hint in the signature.
 
-### Reconciling the function signature and docstring ✅
+### Reconciling the function signature and docstring <!-- ✅-->
 
 One core assumption of the `Action` function parser is that what is written in
 the function signature (e.g. the type hints) takes precedence over what is
@@ -244,7 +244,7 @@ written in the docstring. [^p]
     For instance, `Annotated[tuple[int, str], *metadata]` will not be treated as
     a tuple, but a single value.
 
-### Type hint for LLM ✅
+### Type hint for LLM <!-- ✅-->
 
 Sometimes, the inferred types are very verbose. This can be a problem if we pass
 these raw types to the LLM:
@@ -255,7 +255,7 @@ these raw types to the LLM:
    very verbose.
 3. The types of some libraries are very verbose as well (e.g. `pandas`).
 
-#### Automated LLM-friendly type hint generation ✅
+#### Automated LLM-friendly type hint generation <!-- ✅-->
 
 To solve this problem, we have implemented [`process_typehint`
 ][conatus.actions.utils.type_hint_handling.process_typehint] to generate a type
@@ -296,7 +296,7 @@ Internally, this function does the following:
 
 It's also a recursive function, so it can handle nested types.
 
-#### Overriding the LLM type hint with the docstring ✅
+#### Overriding the LLM type hint with the docstring <!-- ✅-->
 
 Sometimes, docstrings associate a parameter with a type hint that is distinct,
 and generally more succinct, than the one that is written in the type
@@ -360,11 +360,11 @@ print(complicated_function._function_info.parameters["x"].type_hint_for_llm)
 # 'dict[str, list] | list'
 ```
 
-## Converting to OpenAI's strict JSON Schema format 🪫
+## Converting to OpenAI's strict JSON Schema format <!-- 🪫 -->
 
 TODO
 
-### What is a JSON-serializable type? 🪫
+### What is a JSON-serializable type? <!-- 🪫 -->
 
 One of the core distinguishing features of `Action` is that it allows you to use
 any arbitrary type as a parameter or return value. This is in contrast to
@@ -433,4 +433,4 @@ In [`ParamInfoFromSignature`
 these two pieces of information in the `is_json_serializable` and
 `json_serializable_subtype` attributes, respectively.
 
-## Type checking 🪫
+## Type checking <!-- 🪫 -->

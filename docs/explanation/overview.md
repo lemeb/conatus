@@ -1,4 +1,4 @@
-# Overview 🪫
+# Overview <!-- 🪫 -->
 
 The concept you will most likely interact with is [`Task`
 ][conatus.tasks.default.Task]... XXX
@@ -21,7 +21,7 @@ class MyTask:
     agent_cls = MyAgent
 ```
 
-## Task internals 🪫
+## Task internals <!-- 🪫 -->
 
 - Agent
 - AgentAIInterface
@@ -31,11 +31,11 @@ class MyTask:
 - AgentStep
 - RuntimeVariable
 
-## Action internals 🪫
+## Action internals <!-- 🪫 -->
 
 - Action ...
 - Bonus point: Browser
 
-## Playbook internals 🪫
+## Playbook internals <!-- 🪫 -->
 
 - Playbook ...

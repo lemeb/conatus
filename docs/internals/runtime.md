@@ -1,9 +1,9 @@
-# Runtime internals 🪫
+# Runtime internals <!-- 🪫 -->
 
 This page lists a few topics that detail some implementation choices made in the
 [`Runtime`][conatus.runtime.runtime.Runtime] and its related classes.
 
-## Enabling the LLM to pass variables by reference 👍
+## Enabling the LLM to pass variables by reference <!-- 👍 -->
 
 Traditionally, AI agents pass information to one another through JSON. One
 feature of Conatus is the ability to pass variables by reference. This is
@@ -61,7 +61,7 @@ The way this works is by doing two things:
 3. **Resolve the variable reference**: When the LLM provides a variable
    reference, we resolve it to the actual variable, and return it to the LLM.
 
-### Keeping track of variables compatibility 👍
+### Keeping track of variables compatibility <!-- 👍 -->
 
 One thing we do when initializing a [`Runtime`][conatus.runtime.runtime.Runtime]
 is to compute the so-called **["compatible variables matrix"
@@ -109,7 +109,7 @@ method. This method also updates the
 attribute, which contains information about which actions are available at any
 given time.
 
-### Converting the compatibility matrix to JSON schemas 👍
+### Converting the compatibility matrix to JSON schemas <!-- 👍 -->
 
 Other classes (specifically, [`AIInterface`
 ][conatus.agents.ai_interfaces.base.BaseAIInterface]s) need to have access to
@@ -213,7 +213,7 @@ the LLM looks like this:
     }
     ```
 
-### Resolving the variable reference 👍
+### Resolving the variable reference <!-- 👍 -->
 
 When the LLM provides a variable reference, we resolve it to the actual
 [`RuntimeVariable`][conatus.runtime.state.RuntimeVariable]. This is done by the
@@ -223,7 +223,7 @@ variable that exists in the [`RuntimeState`][conatus.runtime.state.RuntimeState]
 and that it is in the [`compatible_variables_matrix`
 ][conatus.runtime.runtime.Runtime.compatible_variables_matrix].
 
-## Running code and JSON instructions 👍
+## Running code and JSON instructions <!-- 👍 -->
 
 The [`Runtime`][conatus.runtime.runtime.Runtime] class has a [`run`
 ][conatus.runtime.runtime.Runtime.run] method that essentially accepts two
@@ -240,7 +240,7 @@ In other words, this method gives enough flexibility to allow the LLM to provide
 instructions in the form of Python code and JSON instructions. By convention, we
 execute the Python code first, and then the JSON instructions.
 
-### Running the Python code 👍
+### Running the Python code <!-- 👍 -->
 
 The
 [`run_code_instruction`][conatus.runtime.runtime.Runtime.run_code_instruction]
@@ -276,7 +276,7 @@ instructions:
    already in memory and not simply JSON objects. Some variables, in fact,
    cannot be pickled. However, we could add some safeguards in the future.
 
-### Running the JSON instructions 👍
+### Running the JSON instructions <!-- 👍 -->
 
 The
 [`run_json_instruction`][conatus.runtime.runtime.Runtime.run_json_instruction]
@@ -293,7 +293,7 @@ The termination action is a special case: it is not a real action, but a special
 JSON instruction that is used to return a value to the LLM. We handle it
 separately.
 
-## Generating tool responses 🪫
+## Generating tool responses <!-- 🪫 -->
 
 !!! danger "WIP"
 
@@ -326,7 +326,7 @@ we otherwise return:
    JSON-serializable types, the result will be a JSON-serializable type.
    Therefore, the result will be a JSON object.
 
-## Adapting to computer use 🪫
+## Adapting to computer use <!-- 🪫 -->
 
 !!! danger "WIP"
 
@@ -339,7 +339,7 @@ we otherwise return:
     correspond to the preloaded actions in `conatus.actions.preloaded`. (5)
     mention that it's browser only for now.
 
-## Translate instructions to Python code 🪫
+## Translate instructions to Python code <!-- 🪫 -->
 
 !!! danger "WIP"
 
@@ -348,7 +348,7 @@ we otherwise return:
     the fact that we try to retrieve the type for type hinting, that we try
     to reconstruct the import statements, etc.)
 
-## Normalizing the inputs, outputs and starting variables 🪫
+## Normalizing the inputs, outputs and starting variables <!-- 🪫 -->
 
 !!! danger "WIP"
 

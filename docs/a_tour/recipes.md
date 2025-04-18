@@ -1,4 +1,4 @@
-# A tour of Conatus (2/4): Recipes 🚧
+# A tour of Conatus (2/4): Recipes <!-- 🚧 -->
 
 ☝️ **This page is part of [A tour of Conatus](./index.md)**, which explains the
 core concepts of Conatus.
@@ -71,7 +71,7 @@ recipes/malawi-central-bank-forex-rates
 
 One file in particular is crucial: the **Recipefile**.
 
-## The `Recipefile` ✅
+## The `Recipefile` <!-- ✅-->
 
 **The Recipefile is the original source of truth for a recipe.** We take
 inspiration from `Dockerfile`s: everything you need to know should be there.
@@ -118,7 +118,7 @@ Let’s look into the components:
 **👉 Comprehensive information about Recipefiles:
 [Anatomy of a Recipefile](../explanation/recipefile.md)**
 
-## Recipe outputs: the `runs` folder ✅
+## Recipe outputs: the `runs` folder <!-- ✅-->
 
 **Anytime a recipe is executed, it performs a run.** The outputs of that run is
 logged, by default, in the `runs` subfolder. Each run has its own subfolder with
@@ -161,9 +161,9 @@ debugging.
 **👉 If you want to customize the output behavior:
 [Deep Dive: Handling inputs and outputs from recipes](../explanation/recipein_recipeout.md)**
 
-## Executing recipes ✅
+## Executing recipes <!-- ✅-->
 
-### Command line ✅
+### Command line <!-- ✅-->
 
 You can execute recipes via the command line like this:
 
@@ -171,7 +171,7 @@ You can execute recipes via the command line like this:
 conatus execute recipes/malawi-central-bank-forex-rates
 ```
 
-### Python ✅
+### Python <!-- ✅-->
 
 You can execute them via the Python library as well.
 
@@ -200,7 +200,7 @@ recipe.execute()
 **👉 You can modify a recipe by hand:
 [How-To: Manually change your recipe](../how_tos/manual_change.md)**
 
-### \[Sidebar\] How environment-agnostic are recipes? ✅
+### \[Sidebar\] How environment-agnostic are recipes? <!-- ✅-->
 
 As we said, we want recipes to be environment-agnostic:
 
@@ -224,7 +224,7 @@ Protobuf). That would make the developer experience quite constraining.
 
 - It’s possible it’s worth the trade-off. Let’s see!
 
-## Writing Recipes 🚧
+## Writing Recipes <!-- 🚧 -->
 
 **Take a step back**: We've seen how to execute recipes, but that’s not the
 entirety of the life cycle of a recipe.
@@ -283,7 +283,7 @@ internals differ; this is why extending `RecipeWriter` class is important.
 **👉 If you're wondering how to create your own recipe writer (using ARL):
 [Tutorial: Creating a RecipeWriter (using ARL)](../tutorials/creating_recipewriter_arl.md)**
 
-## Wait, are you reinventing Devin? ✅
+## Wait, are you reinventing Devin? <!-- ✅-->
 
 🤔 **Why all this trouble?** If a `Recipe` can be run through any `Executor`,
 why not go with Python? After all, there's a cottage industry of startups

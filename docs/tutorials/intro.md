@@ -1,1 +1,1 @@
-# 5-minute intro to Conatus 🪫
+# 5-minute intro to Conatus <!-- 🪫 -->

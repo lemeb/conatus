@@ -1,4 +1,4 @@
-# A tour of Conatus (4/4): Recipe Auto Write (ARL) 🚧
+# A tour of Conatus (4/4): Recipe Auto Write (ARL) <!-- 🚧 -->
 
 ☝️ **This page is part of [A tour of Conatus](./index.md)**, which explains the
 core concepts of Conatus.
@@ -21,7 +21,7 @@ though? The simplest way is to use **our “batteries-included” Recipe Auto Wr
 
 ![Auto Write Overview](../NarrativeSlides/NarrativeSlides.010.jpeg)
 
-## Using Recipe Auto Write 🚧
+## Using Recipe Auto Write <!-- 🚧 -->
 
 The most basic way to use Auto Write is to pass it the task you want
 accomplished and the actions you want the recipe to use, like this:
@@ -103,7 +103,7 @@ There are many ways in which you pierce under the hood, see how Auto Write
 works, and extend it the way you want. If you don't want to do that, though, you
 can just use Auto Write.
 
-## RAW and `RecipeWriter` 🚧
+## RAW and `RecipeWriter` <!-- 🚧 -->
 
 RAW is bundled in every `RecipeWriter` implementing ARL, or any subclass of
 `ARLRecipeWriter`. You just use it by calling `self.auto_write()`.
@@ -156,13 +156,13 @@ and are free to define your own code-writing logic yourself within the
 
 Link AutoWrite to Recipe
 
-## Auto Write under the hood 🪫
+## Auto Write under the hood <!-- 🪫 -->
 
 We implement Auto Write XXXX
 
 ![Auto Write Overview](../NarrativeSlides/NarrativeSlides.012.jpeg)
 
-### The basic loop 🪫
+### The basic loop <!-- 🪫 -->
 
 Task, Actions, Variables, History (Actions + Messages), State
 
@@ -170,7 +170,7 @@ Task, Actions, Variables, History (Actions + Messages), State
 
 \> In depth: Implementing a custom `ARLAction`
 
-### Active Actions and Passive Actions 🪫
+### Active Actions and Passive Actions <!-- 🪫 -->
 
 (Note: For those familiar, yes, this is a loose re-implementation of a
 reinforcement learning loop.)
@@ -181,6 +181,6 @@ Helper actions are not meant to be logged. They’re here to help the AI think.
 
 ![Active and passive Actions](../NarrativeSlides/NarrativeSlides.013.jpeg)
 
-#### Context 🪫
+#### Context <!-- 🪫 -->
 
 ![How RAW handles context](../NarrativeSlides/NarrativeSlides.014.jpeg)

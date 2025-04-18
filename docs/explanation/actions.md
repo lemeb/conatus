@@ -1,6 +1,6 @@
-# Actions 🪫
+# Actions <!-- 🪫 -->
 
-## tl;dr 🪫
+## tl;dr <!-- 🪫 -->
 
 [`Action`][conatus.actions.action.Action]s are at the core of Conatus. They are
 essentially functions that are exposed to an AI to execute a [`Task`

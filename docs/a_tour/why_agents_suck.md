@@ -1,4 +1,4 @@
-# A tour of Conatus (1/4): Why AI agents suck 🚧
+# A tour of Conatus (1/4): Why AI agents suck <!-- 🚧 -->
 
 ☝️ **This page is part of [A tour of Conatus](./index.md)**, which explains the
 core concepts of Conatus.
@@ -19,7 +19,7 @@ _This document is adapted from
 ["Instructions is All You Need: When LLMs meet DSLs"](https://blog.lemeb.net/articles/24/Instructions-is-All-You-Need),
 which was written by one of the creators of this library._
 
-## The trouble with AI agents 🚧
+## The trouble with AI agents <!-- 🚧 -->
 
 AI agents promise a future where repetitive tasks that are traditionally
 performed manually are automated. But, in the present, these agents are slow,
@@ -29,7 +29,7 @@ Some believe the current failures of AI agents will disappear as LLMs increase
 in size and reliability. We suspect that won’t be sufficient: AI agents, as
 they’re designed today, are conceptually flawed.
 
-### Choose Your Own Adventure (CYOA) agents ✅
+### Choose Your Own Adventure (CYOA) agents <!-- ✅-->
 
 For those familiar, there are two main types of AI agents. We refer to the first
 type as a “Choose Your Own Adventure” agent. One seminal example would be
@@ -53,7 +53,7 @@ useful. Once again, some would say that we just need to wait for better LLMs,
 and that everything will take care of itself. We think that a close scrutiny of
 the failings of CYOA agents reveal a flaw in their design and architecture.
 
-### Evaluating CYOA Agents against a real-world use case 🚧
+### Evaluating CYOA Agents against a real-world use case <!-- 🚧 -->
 
 We'll evaluate these agents against a few different metrics in three buckets:
 trustworthiness, performance, and cost. We'll also try, as much as we can, to
@@ -76,7 +76,7 @@ Writing and maintaining 700 scrapers is a tall order, to say the least. This is
 where AI agents, in theory, could help. How do they fare on our three
 aforementioned categories: trustworthiness, performance, and cost?
 
-#### Trustworthiness ✅
+#### Trustworthiness <!-- ✅-->
 
 It should be obvious why, for such a use case, trustworthiness is critical for
 the AI agent to succeed. You want to make sure that the results yielded by the
@@ -93,7 +93,7 @@ present security issues. How do CYOA agents fare in this case?
   This makes them relatively attractive in terms of safety, because one can have
   formal guarantees about the agent's behavior.
 
-#### Performance 🚧
+#### Performance <!-- 🚧 -->
 
 Once again, here, we're trying to think about performance irrespectively of the
 performance of the underlying LLM.
@@ -105,7 +105,7 @@ performance of the underlying LLM.
   almost every timeXXXX
 - **Speed.**
 
-#### Cost 🪫
+#### Cost <!-- 🪫 -->
 
 To recap:
 
@@ -125,7 +125,7 @@ To recap:
 
 XXXX TRANSITION XXXXX
 
-### The perils of code-generating agents 🚧
+### The perils of code-generating agents <!-- 🚧 -->
 
 There is actually a second type of AI agents: those that generate code (e.g.
 Python) before executing it. Currently, the most ubiquitous code-generating
@@ -139,7 +139,7 @@ Code-generating agents are theoretically more powerful than CYOA agents because
 they are not limited to performing a series of predefined actions. But these
 agents also present significant problems.
 
-#### Trustworthiness 🚧
+#### Trustworthiness <!-- 🚧 -->
 
 First, **code-generating agents do not have enough formal guardrails**. Code
 that is written and executed by AI with little human supervision presents the
@@ -162,7 +162,7 @@ these LLMs are able to produce safe, optimized code on the cheap. Traditional
 programming languages might not be the right tool for agents to code in, as they
 will produce code that is too long for human review.
 
-#### Performance 🚧 <!-- markdownlint-disable no-duplicate-heading -->
+#### Performance <!-- 🚧 --> <!-- markdownlint-disable no-duplicate-heading -->
 
 Secondly, **code-generating agents, like CYOA agents, are inefficient**. Take
 the example of web browsing. Code that is intended to scrape and crawl websites
@@ -171,11 +171,11 @@ boilerplate and unoptimized, not to mention unsafe. And because the first pass
 of code is often rife with error, the process of correcting it through trial and
 error becomes long and costly.
 
-#### Cost 🪫 <!-- markdownlint-disable no-duplicate-heading -->
+#### Cost <!-- 🪫 --> <!-- markdownlint-disable no-duplicate-heading -->
 
 WIP
 
-## The need for a third way 🪫
+## The need for a third way <!-- 🪫 -->
 
 If we recap, we get the following table:
 

@@ -1,11 +1,11 @@
 <!-- markdownlint-disable MD050 -->
 
-# But why...? 👍
+# But why...? <!-- 👍 -->
 
 We made some design choices that might appear dubious. This page documents them,
 and explains the technical trade-offs that lead to them.
 
-## Why is the [`task`][conatus.tasks.decorator.task] decorator so awkward? 👍
+## Why is the [`task`][conatus.tasks.decorator.task] decorator so awkward? <!-- 👍 -->
 
 If you want to define a [`Task`][conatus.tasks.base.BaseTask] through a
 decorator, this is the only way to do it:
@@ -32,7 +32,7 @@ def custom_task_fn2(x: int) -> int:
     ...
 ```
 
-### The problem 👍
+### The problem <!-- 👍 -->
 
 The reason has to do with [`__call__`][object.__call__]. When you use a
 decorator that is a class, either:
@@ -178,7 +178,7 @@ reveal_type(zig_result_passing_none_first)  # Shows: str
 
 4. This is fine though! But not what we want.
 
-### The choice 👍
+### The choice <!-- 👍 -->
 
 This means I've found no way to create a two-headed
 [`__call__`][object.__call__] that plays nice with type inference. This leads to
@@ -195,7 +195,7 @@ the following tradeoff:
   more awkward syntax. Given the importance of keeping a Pythonic aesthetic,
   this is the option we've chosen.
 
-### Considered alternative 👍
+### Considered alternative <!-- 👍 -->
 
 For the record, an alternative considered was one where we split the decorator
 logic between two classes:

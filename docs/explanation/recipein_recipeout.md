@@ -1,8 +1,8 @@
-# Handling inputs and outputs from recipes 🪫
+# Handling inputs and outputs from recipes <!-- 🪫 -->
 
 WIP
 
-## `RecipeOut` 🚧
+## `RecipeOut` <!-- 🚧 -->
 
 A recipe can outputs a lot of things. There are three dimensions to it:
 

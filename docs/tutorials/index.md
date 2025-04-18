@@ -1,3 +1,3 @@
-# Tutorials home 🪫
+# Tutorials home <!-- 🪫 -->
 
 WIP

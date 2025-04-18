@@ -1,4 +1,4 @@
-# A tour of Conatus (3/4): Agent Routine Language (ARL) 🚧
+# A tour of Conatus (3/4): Agent Routine Language (ARL) <!-- 🚧 -->
 
 **This page is part of [A tour of Conatus](./index.md)**, which explains the
 core concepts of Conatus.
@@ -36,7 +36,7 @@ We can derive three design goals:
 
 We think we found it. We call it **Agent Recipe Language (ARL)**.
 
-## The main features of ARL ✅
+## The main features of ARL <!-- ✅-->
 
 ARL looks like this:
 
@@ -86,7 +86,7 @@ Let's go through each feature depicted in this image:
 ARL tries to get closer to natural language, while keeping the formalism and
 deterministic aspect of traditional programming languages.
 
-## ARL, an implicit language ✅
+## ARL, an implicit language <!-- ✅-->
 
 ARL programs are meant to say as little as necessary:
 
@@ -129,7 +129,7 @@ conatus expand recipes/github_trending/code.arl
 **👉 For all the implicit features of ARL:
 [`ARLExpander` Deep Dive](about:blank)**
 
-## ARL Actions ✅
+## ARL Actions <!-- ✅-->
 
 🧱 **Basic bricks**: The essential building block of ARL is an `Action`: a
 modular piece of code that is meant to be called by an AI agent.
@@ -186,7 +186,7 @@ passed automatically.
 **👉 If you want to create your own actions:
 [How-To: Make your custom `Action`](about:blank)**
 
-## \[Sidebar\] Trade-offs and non-goals ✅
+## \[Sidebar\] Trade-offs and non-goals <!-- ✅-->
 
 Over the past decades, as the need to understand the internal workings of the
 computer has declined, computer programming has become far more abstract. We

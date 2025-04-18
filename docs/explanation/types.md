@@ -1,4 +1,4 @@
-# Types and typing 🪫
+# Types and typing <!-- 🪫 -->
 
 WIP
 

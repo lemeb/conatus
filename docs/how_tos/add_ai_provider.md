@@ -1,4 +1,4 @@
-# Add a new AI provider 👍
+# Add a new AI provider <!-- 👍 -->
 
 Conatus is built to support many AI providers. For now, we support the
 following:
@@ -30,7 +30,7 @@ class.
     [`OpenAIModel`][conatus.models.open_ai.OpenAIModel] to see how it was
     implemented.
 
-## Configuration 👍
+## Configuration <!-- 👍 -->
 
 The configuration for an AI model is stored in a [`ModelConfig`
 ][conatus.models.base.ModelConfig] instance.
@@ -56,7 +56,7 @@ You need to implement the [`default_config`
 ][conatus.models.base.BaseAIModel.default_config] method, so that the
 constructor of your model can start with a default configuration.
 
-### Handling missing arguments 👍
+### Handling missing arguments <!-- 👍 -->
 
 Sometimes, you want to distinguish between a missing argument and an argument
 that is set to `None`.
@@ -99,7 +99,7 @@ from openai import NOT_GIVEN as OPENAI_NOT_GIVEN
 timeout: float | type[OPENAI_NOT_GIVEN] | None = OPENAI_NOT_GIVEN
 ```
 
-### Converting the configuration to a dictionary to pass to the AI provider 👍
+### Converting the configuration to a dictionary to pass to the AI provider <!-- 👍 -->
 
 The [`ModelConfig`][conatus.models.base.ModelConfig] class has a [
 `to_kwargs`][conatus.models.base.ModelConfig.to_kwargs] method that converts the
@@ -126,7 +126,7 @@ you're using in your [`ModelConfig`][conatus.models.base.ModelConfig]
 implementation. This will ensure that if an argument has no value, it will not
 be passed to the API call.
 
-## Initializing the client 👍
+## Initializing the client <!-- 👍 -->
 
 We assume that your AI model will need a client to communicate with the AI
 provider. The `__init__` method can optionally take a `client` argument. If the
@@ -152,7 +152,7 @@ this, and the user does not provide an API key, we will raise an error.
     client when the model is deleted. Otherwise, you might get a variety of
     nasty memory issues.
 
-## Setting default model (or models) 👍
+## Setting default model (or models) <!-- 👍 -->
 
 By default, the model will use the model name set in the [`ModelConfig`
 ][conatus.models.base.ModelConfig] instance. This means that the default value
@@ -168,7 +168,7 @@ You can override the default model name for a specific model type by
 implementing the [`default_model_name`
 ][conatus.models.base.BaseAIModel.default_model_name] method.
 
-## Calling the AI provider 👍
+## Calling the AI provider <!-- 👍 -->
 
 You will need to implement wrappers around the AI provider's SDK.
 
@@ -197,7 +197,7 @@ defined through the
 [`prepare_call_args`][conatus.models.base.BaseAIModel.prepare_call_args] method
 (see immediately below).
 
-### Converting the prompt to the AI provider's format 👍
+### Converting the prompt to the AI provider's format <!-- 👍 -->
 
 The [`prepare_call_args`][conatus.models.base.BaseAIModel.prepare_call_args]
 method is a helper method that converts a
@@ -251,7 +251,7 @@ attributes:
   Whether the output schema was converted from a non-object type to an object
   type.
 
-### Logging 👍
+### Logging <!-- 👍 -->
 
 You will note that the [`BaseAIModel`][conatus.models.base.BaseAIModel]'s
 methods relating to calling has two callback arguments: `prompt_log_callback`
@@ -270,7 +270,7 @@ logs to a file system. That interface will define a method with all the settings
 properly configured. What you just need to do is to call that method with the
 JSON representation of the prompt and the response.
 
-### Printing to the terminal 👍
+### Printing to the terminal <!-- 👍 -->
 
 The [`AIModelPrintingMixin`][conatus.models.printing.AIModelPrintingMixin] class
 is a mixin that handles the printing to the terminal. It is used by the
@@ -288,7 +288,7 @@ There are two methods that are useful to you:
   ][conatus.models.base.AIModelPrintingMixin.clean_after_receiving], which will
   be called when the response is complete, and cleans up the terminal.
 
-## Putting everything together 👍
+## Putting everything together <!-- 👍 -->
 
 Conceptually, putting the pieces together looks like this:
 
@@ -729,9 +729,9 @@ ai_response = model.call(
    }
    ```
 
-## Extra features 👍
+## Extra features <!-- 👍 -->
 
-### Handling incomplete AI responses / Streaming 👍
+### Handling incomplete AI responses / Streaming <!-- 👍 -->
 
 If you stream the response from the AI provider, and you want to handle the
 incomplete response (e.g. by displaying it to the user), you can do so by
@@ -783,7 +783,7 @@ ai_response = incomplete_response.complete()
 1. Here, the chunk is a string, but it could be a more complex object that
    contains the number of tokens, the finish reason, etc.
 
-### Printing incomplete AI responses 👍
+### Printing incomplete AI responses <!-- 👍 -->
 
 In practice, this is really useful to display messages to the user as they are
 generated. For this, you will want to use the
@@ -807,7 +807,7 @@ be useful to you:
   ][conatus.models.base.AIModelPrintingMixin.clean_after_receiving], which will
   be called when the response is complete, and cleans up the terminal.
 
-### Dealing with stateful APIs 👍
+### Dealing with stateful APIs <!-- 👍 -->
 
 The previous example has assumed that your AI provider requires you to pass
 every message in the conversation every time you call it. In other words, the AI

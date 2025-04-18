@@ -1,4 +1,4 @@
-# Browser 🪫
+# Browser <!-- 🪫 -->
 
 Conatus has a built-in, first-class browsing utility. We've built to make it
 trivially easy for developers to build actions that require web navigation. And,
@@ -17,7 +17,7 @@ basic functions of web browsing, and takes care of the rest.
 flexibility**, such as opening multiple tabs at the same time. If you're curious
 about how it all works under the hood, look at the Browser class.
 
-## The `Browser` class 🪫
+## The `Browser` class <!-- 🪫 -->
 
 ![Browser hierarchy](../NarrativeSlides/NarrativeSlides.033.jpeg)
 
@@ -69,15 +69,15 @@ browser.click(node, strict=False) # Will click the first node
 browser.click("Select that configuration")
 ```
 
-## BrowserConfig 🪫
+## BrowserConfig <!-- 🪫 -->
 
-### Logging outputs from the browser 🪫
+### Logging outputs from the browser <!-- 🪫 -->
 
-## Browser Internals 🪫
+## Browser Internals <!-- 🪫 -->
 
-### A primer on Playwright 🪫
+### A primer on Playwright <!-- 🪫 -->
 
-### Our architecture 🪫
+### Our architecture <!-- 🪫 -->
 
 ![Browser hierarchy](../NarrativeSlides/NarrativeSlides.032.jpeg)
 

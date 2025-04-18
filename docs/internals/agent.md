@@ -1,6 +1,6 @@
-# Agent 🪫
+# Agent <!-- 🪫 -->
 
-## Available actions check ✅
+## Available actions check <!-- ✅-->
 
 When you [`run`][conatus.agents.Agent.run] the agent, we do a good faith effort
 to ensure that the inputs, outputs, and actions are compatible with one another.

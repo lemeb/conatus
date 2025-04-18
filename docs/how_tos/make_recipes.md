@@ -1,4 +1,4 @@
-# How-To: Make recipes 🪫
+# How-To: Make recipes <!-- 🪫 -->
 
 WIP
 

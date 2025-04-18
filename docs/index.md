@@ -1,4 +1,4 @@
-# Conatus 🪫
+# Conatus  <!-- 🪫 -->
 
 AI agents for grown-ups.
 
@@ -11,7 +11,7 @@ Developing AI agents is frustrating:
 
 Conatus is an attempt to fix all of that.
 
-## Features 🪫
+## Features  <!-- 🪫 -->
 
 :robot: **Tasks, not agents** — Users want to get stuff done. We make it easy
 to define and customize agents, but you shouldn't need to do that most of the
@@ -37,7 +37,7 @@ Conatus allows you to work with almost any existing Python function.
 :lock: **No arbitrary code by default** — This is not Devin. The AI will only
 use the functions given to it, unless you explicitly enable it.
 
-## Example 🪫
+## Example  <!-- 🪫 -->
 
 This code will work as long as you have a valid `OPENAI_API_KEY` in your
 environment:
@@ -93,7 +93,7 @@ assert first_df == second_df
    `hn_stories_df.run(top_n = 3)`, since [`Task.run`
    ][conatus.tasks.default.BaseTask.run] defaults to executing the playbook.
 
-### Run this example in one line ✅
+### Run this example in one line <!-- ✅-->
 
 You can run a modified version of this code with [`uv`](https://docs.astral.sh/uv/).
 It's basically the same code, but it will require your consent before calling
@@ -103,7 +103,7 @@ an AI or writing anything to disk.
 uv run https://docs.conatus-ai.com/hn_stories.py
 ```
 
-## Re-running tasks later 🪫
+## Re-running tasks later  <!-- 🪫 -->
 
 By default, this code will also write the playbook to a folder in the current
 working directory, so you can re-run this later, no LLM required:
@@ -127,7 +127,7 @@ except Exception as e: # (2)!
 
 2. If you encounter an error, you can just ask the LLM to rewrite the playbook.
 
-## Extremely extensible 🪫
+## Extremely extensible  <!-- 🪫 -->
 
 Do you want to create a custom task that guarantees that some specific
 actions are always available, and uses an multi-agent system that periodically
@@ -250,7 +250,7 @@ class BrowserClick(Action):
             return browser.click(node=node)
 ```
 
-## Comparison table 🪫
+## Comparison table  <!-- 🪫 -->
 
 <!-- markdownlint-disable MD013 -->
 | Feature | Conatus | Traditional AI agent frameworks |

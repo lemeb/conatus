@@ -1,4 +1,4 @@
-# Runtime: Executing and Tracking LLM Instructions 👍
+# Runtime: Executing and Tracking LLM Instructions <!-- 👍 -->
 
 The [`Runtime`][conatus.runtime.runtime.Runtime] subsystem is at the heart of
 Conatus. If LLMs are able to give us instructions (e.g. code snippets or tool
@@ -8,7 +8,7 @@ passed back to the LLM to allow for better reasoning, and more. At the end of
 the day, it is essential to create Playbooks to replay a [`Task`
 ][conatus.tasks.default.Task] without needing a LLM.
 
-## Overview 👍
+## Overview <!-- 👍 -->
 
 At a high level, the [`Runtime`][conatus.runtime.runtime.Runtime] subsystem
 consists of several key components:
@@ -37,7 +37,7 @@ consists of several key components:
   parameters and output types are validated, and only those actions whose
   required variables are available are exposed to the LLM.
 
-## Why use [`Runtime`][conatus.runtime.runtime.Runtime]? 👍
+## Why use [`Runtime`][conatus.runtime.runtime.Runtime]? <!-- 👍 -->
 
 - **Dual Instruction Types:** LLMs can issue instructions in two formats. We
   want either to be executed smoothly and consistently.
@@ -66,7 +66,7 @@ consists of several key components:
     Obviously, this is only implemented for JSON / tool call instructions, since
     you can do anything with Python code.
 
-## Initializing the [`Runtime`][conatus.runtime.runtime.Runtime] 👍
+## Initializing the [`Runtime`][conatus.runtime.runtime.Runtime] <!-- 👍 -->
 
 You initialize the [`Runtime`][conatus.runtime.runtime.Runtime] with starting
 variables and a set of actions. The [`Runtime`
@@ -138,7 +138,7 @@ print([(v.name, v.value, v.type_hint) for v in runtime.variables.values()])
 # > [('number', 9009, <class 'int'>), ('string', 'hey ya', <class 'str'>)]
 ```
 
-## Executing Instructions 👍
+## Executing Instructions <!-- 👍 -->
 
 Execution is performed through the [`Runtime.run`
 ][conatus.runtime.runtime.Runtime.run] method. This method takes two lists:
@@ -174,7 +174,7 @@ During execution, the runtime captures:
 
 Let's see a few examples. Click on the (+) buttons to see comments.
 
-### Example 1: Executing instructions and handling variables 👍
+### Example 1: Executing instructions and handling variables <!-- 👍 -->
 
 This examples shows how:
 
@@ -243,7 +243,7 @@ print(runtime.state.code()) # (6)!
 6. If you want to replay the execution, you can use the `code` method of the
    [`RuntimeState`][conatus.runtime.state.RuntimeState].
 
-### Example 2: Capturing the output of a tool call and handling errors 👍
+### Example 2: Capturing the output of a tool call and handling errors <!-- 👍 -->
 
 This example shows how:
 
@@ -310,7 +310,7 @@ print(runtime.state.code(include_failed=True)) # (4)!
    failed instructions in the code, so that we can see which ones failed. (This
    is off by default, and we have to pass `include_failed=True` to the method.)
 
-### Example 3: Terminating the runtime 👍
+### Example 3: Terminating the runtime <!-- 👍 -->
 
 This example shows how to check that the [`Runtime`
 ][conatus.runtime.runtime.Runtime] is terminated. This is useful for
@@ -350,7 +350,7 @@ print(runtime.state.code())
 # terminate(greeting=greeting)
 ```
 
-## Hiding the runtime variables from the LLM 👍
+## Hiding the runtime variables from the LLM <!-- 👍 -->
 
 The [`Runtime`][conatus.runtime.runtime.Runtime] is designed to expose the
 variables to the LLM. However, there are scenarios where you want to disable
@@ -380,7 +380,7 @@ When this is set:
   results similarly.
 - All actions in this mode must use JSON-serializable types exclusively.
 
-## Replay-ability 👍
+## Replay-ability <!-- 👍 -->
 
 Because every variable and every instruction (code snippet, tool call, computer
 use action) is tracked in detail—including the representation of variable values
@@ -425,7 +425,7 @@ var = runtime.variables["int_0"]
 assert var.value_repr_history == [(1, ('3', None))]
 ```
 
-## Next steps 👍
+## Next steps <!-- 👍 -->
 
 To deepen your understanding on advanced runtime concepts, such as how
 variable compatibility or tool schemas are generated, and implementation

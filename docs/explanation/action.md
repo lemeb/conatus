@@ -1,4 +1,4 @@
-# ARL: Actions 🪫
+# ARL: Actions <!-- 🪫 -->
 
 ☝️ **This page explains `Action` as a concept**.
 
@@ -7,7 +7,7 @@
 
 ---
 
-## Table of contents ✅
+## Table of contents <!-- ✅-->
 
 1. Intro: Why AI agents need actions
 2. Quickstart: Converting a function into an `Action`
@@ -31,7 +31,7 @@
    - Errors
    - Resolution of type hints, parameters, signature
 
-## Intro: Why AI Agents need actions ✅
+## Intro: Why AI Agents need actions <!-- ✅-->
 
 _**☝️ Already know how AI agents work? Feel free to skip this section.**_
 
@@ -48,7 +48,7 @@ another. [^1]
     talks about
     [function calling](https://platform.openai.com/docs/guides/function-calling).
 
-### How AI agents use actions ✅
+### How AI agents use actions <!-- ✅-->
 
 No matter the framework, the process typically follows this pattern:
 
@@ -71,7 +71,7 @@ No matter the framework, the process typically follows this pattern:
 6. **...and repeat**: Steps 4 and 5 are repeated until the LLM decides it has
    enough information to complete the task.
 
-### The AI agent sleight of hand ✅
+### The AI agent sleight of hand <!-- ✅-->
 
 As you can see, AI agents rely on a sleight of hand. While it seems that LLMs
 are performing actions, they in fact rely on the runtime to do so. Conceptually,
@@ -90,7 +90,7 @@ its logical conclusion.
    - passthrough mode
 ```
 
-## Quickstart: Converting a function into an `Action` 🪫
+## Quickstart: Converting a function into an `Action` <!-- 🪫 -->
 
 Like in many AI agents framework, the first step is to transform your function
 into a more advanced data type XXXX
@@ -157,9 +157,9 @@ add.pretty_function_info()
 #     - Type hint shown to the LLM: 'int'
 ```
 
-## Overview 🪫
+## Overview <!-- 🪫 -->
 
-### Summary 🪫
+### Summary <!-- 🪫 -->
 
 In Conatus, an `Action` is the fundamental building block of a `Recipe`. It
 essentially is a wrapper around Python functions, to which it adds important
@@ -181,7 +181,7 @@ Nevertheless, creating an `Action` is very easy. In fact, as long as you don't
 care about (3) in the list above, the only thing you have to do is to add
 `@action` decorator to the function you want to pass to the LLM.
 
-### Converting a function into an `Action` 🪫
+### Converting a function into an `Action` <!-- 🪫 -->
 
 The simplest way to convert a function into an `Action` is to use the `@action`
 decorator. If you use it in the most basic way, `@action` will look like it does
@@ -226,7 +226,7 @@ print(search_web.llm_schema())
 # }
 ```
 
-### Using with complex types 🪫
+### Using with complex types <!-- 🪫 -->
 
 A LLM can only communicate with the runtime with text or JSON. This means that
 it can't pass around complex objects like a `Browser` object or a pandas
@@ -274,7 +274,7 @@ assert (row_wise_mean(example_df).values == [1.5, 3.5]).all()
 # runtime.run()
 ```
 
-## Pydantic validation models internals 🪫
+## Pydantic validation models internals <!-- 🪫 -->
 
 - We generate two Pydantic models for the validation of the inputs and outputs
   (`input_models` and `output_models`). These models are meant to be generated
@@ -285,7 +285,7 @@ assert (row_wise_mean(example_df).values == [1.5, 3.5]).all()
   to us. This is generated once at action creation, but is recreated every time
   we tell the LLM it can execute the function (because enum).
 
-## How it's passed to the LLM 🪫
+## How it's passed to the LLM <!-- 🪫 -->
 
 - Strict mode -> Ensures that the output is correct -> If variable is not typed:
   assumed it's a constant "bool, number, str" -> Remove additional properties ->
@@ -293,9 +293,9 @@ assert (row_wise_mean(example_df).values == [1.5, 3.5]).all()
   API. -> Change tuple to List (eventually I'll translate that to a TypedDict)
   -> `dict` that have no set fields will be empty, essentially
 
-## Limitations 🪫
+## Limitations <!-- 🪫 -->
 
-### We make some assumptions about your functions 🪫
+### We make some assumptions about your functions <!-- 🪫 -->
 
 - In particular, we assume that if you mark a value with
   `Annotated[type, metadata]`, and one of the values in metadata is a raw
@@ -330,7 +330,7 @@ Returns:
   (float)
 ```
 
-### Some functions are not accepted 🪫
+### Some functions are not accepted <!-- 🪫 -->
 
 There are some functions that cannot be converted into an `Action`:
 
@@ -348,7 +348,7 @@ NOTE: Like other functions in this file, these methods meant to extract types
 and type hints are not fool-proof. Right now, they are implemented to work with
 a relatively wide amount of cases,
 
-### Function 'transparency' 🪫
+### Function 'transparency' <!-- 🪫 -->
 
 _NOTE: Actually, let's just bite the bullet and only allow class methods, partly
 for design reasons (imagine if we have 100 Browser objects, each with 50
@@ -414,7 +414,7 @@ years_since_action4 = YearsSince.calculate_years_since
 years_since_action4(YearsSince(reference_year=2000), 2024)  # Will return 24
 ```
 
-### `Callable`s are not checked 🪫
+### `Callable`s are not checked <!-- 🪫 -->
 
 If one of the arguments of your function is itself a function (a `Callable`),
 the only 'hard' check that will be performed by Pydantic is that the argument is
@@ -422,7 +422,7 @@ callable. The arguments themselves won't be checked. It's known behavior from
 Pydantic:
 [Pydantic doc](https://docs.pydantic.dev/2.10/api/standard_library_types/#callable)
 
-### Dealing with circular imports 🪫
+### Dealing with circular imports <!-- 🪫 -->
 
 We use Pydantic to perform type-checking on the inputs and outputs of the
 action. This has one main limitation: if you use a forward reference to
@@ -496,7 +496,7 @@ If you're curious, here's why this is happening:
     The exception is if the forward reference matches a type that is accessible
     within the `Action`, but that is basically useless.
 
-### type-checking 🪫
+### type-checking <!-- 🪫 -->
 
 While `Action`s can perform some type-checking at runtime, they don't play well
 with the traditional Python type checkers. If type safety correctness is
@@ -522,7 +522,7 @@ print(result + 2) # Will succeed, even though Pyright and mypy say it's impossib
 # Alternative 1: cast or assert
 # This will ensure that the type checker knows that the result is an int,
 # but it will not prevent potential runtime errors.
-from ty 🪫
+from ty  <!-- 🪫 -->
 ping import cast
 
 result = cast(int, NormalAction(10))
@@ -591,7 +591,7 @@ class ComplexCalculation(
 
 ---
 
-### Goals 🪫
+### Goals <!-- 🪫 -->
 
 - Provide a stable interface in which essentially any arbitrary Python function
   can be transformed to be used smoothly by a LLM and a Conatus script.
@@ -608,18 +608,18 @@ class ComplexCalculation(
   that is JSON serializable, and for the other ones reference a variable known
   to Conatus that is of the correct type.
 
-### Non-goals 🪫
+### Non-goals <!-- 🪫 -->
 
 - Support async functions (for now).
 - Support overloaded functions (for now).
 
-## Background 🪫
+## Background <!-- 🪫 -->
 
-### Context 🪫
+### Context <!-- 🪫 -->
 
-### Existing solutions 🪫
+### Existing solutions <!-- 🪫 -->
 
-### What should be the requirements of the new system 🪫
+### What should be the requirements of the new system <!-- 🪫 -->
 
 ---
 
@@ -691,7 +691,7 @@ Or, to put it graphically:
 
 Let's look at this in detail!
 
-## Why do we need Actions? ✅
+## Why do we need Actions? <!-- ✅-->
 
 One of the key design philosophies in Conatus is that the **behavior of AI**
 **agents needs to be bounded and modularized**. Actions are a key element to
@@ -716,7 +716,7 @@ here to:
 
 **Note**: Soon, a `Recipe` will be able to be an action.
 
-## Defining parameters with `ActionParam` 🪫
+## Defining parameters with `ActionParam` <!-- 🪫 -->
 
 💝 **More wrappers!** `ActionParam`, `ActionIn` and `ActionOut` act as wrappers
 around the input and the output of the action.
@@ -730,9 +730,9 @@ around the input and the output of the action.
 😭 **Do we need these wrappers?** Yes, we do. We're essentially implementing a
 programming language, and these constructs help us do the job of a compiler.
 
-## What are Actions? 🪫
+## What are Actions? <!-- 🪫 -->
 
-### Actions are (kind of) functional 🪫
+### Actions are (kind of) functional <!-- 🪫 -->
 
 `setup()` (and maybe `setup_all()` for all instances of a class)
 

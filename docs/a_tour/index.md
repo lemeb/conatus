@@ -1,4 +1,4 @@
-# A tour of Conatus (1/5): Introduction ✅
+# A tour of Conatus (1/5): Introduction <!-- ✅-->
 
 ☝️ **What is this document for?** This document explains the core concepts of
 Conatus.

@@ -1,4 +1,4 @@
-# Creating a custom AI interface 🪫
+# Creating a custom AI interface <!-- 🪫 -->
 
 Conatus is designed to be extensible, and one way to extend it is to create a
 custom [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface].
@@ -24,7 +24,7 @@ should adjust.
 
 <!-- markdownlint-disable MD013 -->
 
-## The [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface] class 👍
+## The [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface] class <!-- 👍 -->
 
 <!-- markdownlint-enable MD013 -->
 
@@ -43,7 +43,7 @@ But this simplicity is somewhat deceptive.
 
 <!-- markdownlint-disable MD013 -->
 
-### The [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface] attributes 👍
+### The [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface] attributes <!-- 👍 -->
 
 <!-- markdownlint-enable MD013 -->
 
@@ -67,7 +67,7 @@ attributes:
 Together, these attributes allow the AI interface to access the necessary data
 to make the prompt and process the response.
 
-### The `make_prompt` and `process_ai_response` methods 👍
+### The `make_prompt` and `process_ai_response` methods <!-- 👍 -->
 
 Second, even though
 [`run`][conatus.agents.ai_interfaces.base.BaseAIInterface.run] and
@@ -98,7 +98,7 @@ class MyAIInterface(BaseAIInterface):
         return self.process_ai_response(raw_response)
 ```
 
-## Preparing the prompt 👍
+## Preparing the prompt <!-- 👍 -->
 
 First, you need to prepare the prompt. This is done in the [`make_prompt`
 ][conatus.agents.ai_interfaces.base.BaseAIInterface.make_prompt] method.
@@ -120,7 +120,7 @@ prompt = AIPrompt(
 Your only job is to prepare the two string parameters. Let's see how this is
 done in practice.
 
-### Creating a system message for a reflection step 👍
+### Creating a system message for a reflection step <!-- 👍 -->
 
 Let's say that you want to add a reflection step to your agent that does the
 following:
@@ -156,7 +156,7 @@ Please respond in a JSON object with the following fields:
 """
 ```
 
-### Showing the previous steps and the current state 👍
+### Showing the previous steps and the current state <!-- 👍 -->
 
 Next, we need to prepare the user prompt. This will take the previous steps and
 the current state, and format them in a way that is easy for the LLM to
@@ -199,7 +199,7 @@ prompts prepared. This can be safely passed to the LLM (e.g. [`OpenAIModel`
 ][conatus.models.open_ai.OpenAIModel.acall] or [`acall_stream`
 ][conatus.models.open_ai.OpenAIModel.acall_stream] methods).
 
-## Processing the response 👍
+## Processing the response <!-- 👍 -->
 
 Now, in this case, we have no guarantee that the response will be in the JSON
 format we want. Therefore, we need to parse the response in the
@@ -236,7 +236,7 @@ continuing to run. In any case, this guarantees that the response is in the
 correct format. Classes that leverage this new AI interface can thus assume that
 the response is in the correct format.
 
-## Putting it all together 👍
+## Putting it all together <!-- 👍 -->
 
 Now, we can put it all together to create a new AI interface that takes in the
 previous steps and the current state, and decides whether the agent should

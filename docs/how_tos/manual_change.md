@@ -1,3 +1,3 @@
-# How-To: Manually change your recipe 🪫
+# How-To: Manually change your recipe <!-- 🪫 -->
 
 WIP

@@ -1,3 +1,3 @@
-# Tutorial: Create your own executor 🪫
+# Tutorial: Create your own executor <!-- 🪫 -->
 
 WIP
