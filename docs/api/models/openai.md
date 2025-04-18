@@ -27,7 +27,8 @@ computer use.
 
 !!! warning "Don't forget the API key!"
     For the following examples to work, you need to set the `OPENAI_API_KEY`
-    environment variable. Otherwise, you can always pass the API key as an
+    environment variable. We also support `.env` files, so you can use that
+    instead of the environment variable. You can also pass the API key as an
     argument to the constructor.
 
 #### Simple call
@@ -58,6 +59,25 @@ prompt = AIPrompt(
 )
 response = model.call(prompt)
 # > AIResponse(...)
+```
+
+#### Switch between models
+
+```python
+from conatus.models import OpenAIModel
+
+model = OpenAIModel(model_name="gpt-4o-mini")
+response = model.simple_call("What is 2219 times 8393?")
+# > 18 624 067
+
+model = OpenAIModel(model_name="o3-mini")
+response = model.simple_call("What is 2219 times 8393?")
+# > 18 624 067
+
+model = OpenAIModel(model_type="reasoning")
+assert model.model_config.model_name == "o3"
+response = model.simple_call("What is 2219 times 8393?")
+# > 18 624 067
 ```
 
 ### Configuration
