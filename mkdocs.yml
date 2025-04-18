@@ -160,6 +160,8 @@ nav:
         - Screenshot utilities: api/browser/screenshot.md
   - Models:
     - OpenAI: api/models/openai.md
+    - Anthropic: api/models/anthropic.md
+    - Google: api/models/google.md
     - Configuration: api/models/config.md
     - Internals (for developers):
       - Base AI Model: api/models/base.md
