@@ -5,7 +5,8 @@ following:
 
 - OpenAI, through [`OpenAIModel`][conatus.models.open_ai.open_ai.OpenAIModel]
 - Google, through [`GoogleAIModel`][conatus.models.google.google.GoogleAIModel]
-- Anthropic, through [`AnthropicAIModel`][conatus.models.anthropic.anthropic.AnthropicAIModel]
+- Anthropic, through
+  [`AnthropicAIModel`][conatus.models.anthropic.anthropic.AnthropicAIModel]
 
 You can add support for a new AI provider by extending the common interface for
 AI models, which is [`BaseAIModel`][conatus.models.base.BaseAIModel]. Note that
@@ -159,9 +160,9 @@ By default, the model will use the model name set in the [`ModelConfig`
 for the [`model_name`][conatus.models.base.ModelConfig.model_name] attribute
 will be used.
 
-Nevertheless, you might want to set different default models for different
-model types. The type alias [`ModelType`][conatus.models.base.ModelType] shows
-the different model types that you can use: `reasoning`, `execution`,
+Nevertheless, you might want to set different default models for different model
+types. The type alias [`ModelType`][conatus.models.names.ModelType] shows the
+different model types that you can use: `reasoning`, `execution`,
 `computer_use`, and `chat`.
 
 You can override the default model name for a specific model type by
@@ -216,8 +217,9 @@ provider's format. It does so by calling two other helper methods:
   provider's format.
 - [`convert_system_message_to_ai_model_format`
   ][conatus.models.base.BaseAIModel.convert_system_message_to_ai_model_format],
-  which converts a [`SystemAIMessage`][conatus.models.inputs_outputs.messages.SystemAIMessage]
-  to the AI providers's format.
+  which converts a
+  [`SystemAIMessage`][conatus.models.inputs_outputs.messages.SystemAIMessage] to
+  the AI providers's format.
 - [`convert_output_schema_to_ai_model_format`
   ][conatus.models.base.BaseAIModel.convert_output_schema_to_ai_model_format],
   which converts the output schema in the
@@ -319,6 +321,7 @@ from conatus.models.inputs_outputs.response import (
     AIResponse,
     IncompleteAIResponse,
 )
+from conatus.models.inputs_outputs.usage import CompletionUsage
 from conatus.models.printing import AIModelPrintingMixin
 from conatus.models.names import ModelType, ModelName
 
@@ -562,11 +565,25 @@ class MyAIModel(BaseAIModel):
                 message_received=IncompleteAssistantAIMessage(
                     content=response["output"][0]["content"]
                 ),
+                usage=CompletionUsage(
+                    model_name=model_name,
+                    prompt_tokens=response["usage"]["prompt_tokens"],
+                    completion_tokens=response["usage"]["output_tokens"],
+                    total_tokens=response["usage"]["total_tokens"],
+                    usage_was_never_given=False,
+                ),
             )
         return AIResponse(
             prompt=prompt,
             message_received=AssistantAIMessage(
                 content=response["output"][0]["content"]
+            ),
+            usage=CompletionUsage(
+                model_name=model_name,
+                prompt_tokens=response["usage"]["prompt_tokens"],
+                completion_tokens=response["usage"]["output_tokens"],
+                total_tokens=response["usage"]["total_tokens"],
+                usage_was_never_given=False,
             ),
             output_schema_was_converted_to_item_object=output_schema_was_converted_to_item_object,
         )
@@ -691,6 +708,7 @@ ai_response = model.call(
 
    ```json
    {
+     "system": null,
      "messages": [
        {
          "type": "message",
@@ -707,7 +725,8 @@ ai_response = model.call(
      ],
      "kwargs": {
        "model": "default_ai_model"
-     }
+     },
+     "output_schema": null
    }
    ```
 
