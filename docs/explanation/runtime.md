@@ -159,9 +159,9 @@ During execution, the runtime captures:
   provided by its [`RuntimeVariable.value_repr`
   ][conatus.runtime.variable.RuntimeVariable.value_repr]) changes, a new history
   entry is recorded. The history is comprised of a tuple of the step number and
-  two representations of the variable: one of text, and one of image. (The latter
-  is especially useful for things like browsers, where you can take screenshots
-  of the current state.)
+  two representations of the variable: one of text, and one of image. (The
+  latter is especially useful for things like browsers, where you can take
+  screenshots of the current state.)
   - By default, we use the [`repr`][repr] protocol to get the text
     representation, and the image is set to `None`. But you can customize the
     text representation by providing a custom implementation of the
@@ -354,9 +354,9 @@ print(runtime.state.code())
 
 The [`Runtime`][conatus.runtime.runtime.Runtime] is designed to expose the
 variables to the LLM. However, there are scenarios where you want to disable
-this capability and make all tool schemas "classic" (i.e., only JSON-serializable
-parameters): for instance, if you're building a simple ReAct-style agent, and you
-don't want to confuse the LLM with the variables.
+this capability and make all tool schemas "classic" (i.e., only
+JSON-serializable parameters): for instance, if you're building a simple
+ReAct-style agent, and you don't want to confuse the LLM with the variables.
 
 !!! warning "Only JSON-serializable methods"
 
@@ -376,8 +376,8 @@ runtime = Runtime(hide_variables_from_ai=True)
 When this is set:
 
 - Tool calls schemas will not include any variable reference mechanism.
-- The LLM will only be allowed to pass raw values; the tool response will present
-  results similarly.
+- The LLM will only be allowed to pass raw values; the tool response will
+  present results similarly.
 - All actions in this mode must use JSON-serializable types exclusively.
 
 ## Replay-ability <!-- 👍 -->
@@ -427,6 +427,6 @@ assert var.value_repr_history == [(1, ('3', None))]
 
 ## Next steps <!-- 👍 -->
 
-To deepen your understanding on advanced runtime concepts, such as how
-variable compatibility or tool schemas are generated, and implementation
-choices, check out the [internals page](../internals/runtime.md).
+To deepen your understanding on advanced runtime concepts, such as how variable
+compatibility or tool schemas are generated, and implementation choices, check
+out the [internals page](../internals/runtime.md).
