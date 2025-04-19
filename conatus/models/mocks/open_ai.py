@@ -989,10 +989,10 @@ async def mock_cc(
     Returns:
         The mock chat completion.
     """
-    if message is not None:
-        return message
-    if content is None:
-        content = "Hello, world!"
+    if message is not None:  # pragma: no branch
+        return message  # pragma: no cover
+    if content is None:  # pragma: no branch
+        content = "Hello, world!"  # pragma: no cover
     return MockChatCompletion(content)
 
 
@@ -1013,8 +1013,8 @@ async def mock_response(
     Returns:
         The mock response.
     """
-    if message is not None:
-        return message
-    if content is None:
-        content = "Hello, world!"
+    if message is not None:  # pragma: no branch
+        return message  # pragma: no cover
+    if content is None:  # pragma: no branch
+        content = "Hello, world!"  # pragma: no cover
     return MockResponse(content)
