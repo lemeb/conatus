@@ -828,7 +828,7 @@ class CUScroll(CUAction):
             If `None`, the scroll start is at the current mouse position.
         distance_xy: The distance to scroll. <br/>
             If `None`, you should rely on the magnitude.
-        magnitude: The magnitude of the scroll. <br/>
+        magnitude: The **relative** magnitude of the scroll. <br/>
             If `None`, you should rely on the distance.
         direction: The direction of the scroll. <br/>
             If `None`, you should rely on the distance or magnitude.
@@ -836,7 +836,7 @@ class CUScroll(CUAction):
 
     start_xy: tuple[int, int] | None = None
     distance_xy: tuple[int, int] | None = None
-    magnitude: int | None = None
+    magnitude: float | None = None
     direction: Literal["up", "down", "left", "right"] | None = None
     type: Literal["scroll"] = "scroll"
 
