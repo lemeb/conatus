@@ -80,6 +80,7 @@ def impatient_browser_from_action() -> SimpleBrowser:
                 "soft_timeout": 0.5,
                 "time_delta": 0.1,
                 "new_page_timeout": 0.2,
+                "stability_threshold": 0.01,
             }
         },
     )
@@ -347,11 +348,23 @@ def test_browser_bad_scroll(full_browser_current_page: Page) -> None:
 
 impatient_browser = SimpleBrowser(
     headless=True,
-    config={"page": {"soft_timeout": 0.4, "time_delta": 0.1}},
+    config={
+        "page": {
+            "soft_timeout": 0.4,
+            "time_delta": 0.1,
+            "stability_threshold": 0.01,
+        }
+    },
 )
 very_impatient_browser = SimpleBrowser(
     headless=True,
-    config={"page": {"hard_timeout": 0.15, "time_delta": 0.01}},
+    config={
+        "page": {
+            "hard_timeout": 0.15,
+            "time_delta": 0.01,
+            "stability_threshold": 0.01,
+        }
+    },
 )
 
 
