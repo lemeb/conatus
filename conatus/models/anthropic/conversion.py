@@ -501,9 +501,9 @@ class AnthropicConverters:
         for content_part in message.content:
             all_content_parts.extend(
                 self_.anthropic_block_to_assistant_msg_parts(
-                    content_part,
-                    cu_config,
-                    message.model,
+                    block=content_part,
+                    cu_config=cu_config,
+                    model=message.model,
                 )
             )
         return IncompleteAssistantAIMessage(content=all_content_parts)
@@ -862,9 +862,9 @@ class AnthropicConverters:
             case BetaRawContentBlockStartEvent():
                 content_parts.extend(
                     self_.anthropic_block_to_assistant_msg_parts(
-                        chunk.content_block,
-                        prompt.computer_use_config,
-                        model_name,
+                        block=chunk.content_block,
+                        cu_config=prompt.computer_use_config,
+                        model=model_name,
                         index=chunk.index,
                     )
                 )
