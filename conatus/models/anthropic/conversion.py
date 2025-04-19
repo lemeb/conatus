@@ -407,12 +407,16 @@ class AnthropicConverters:
             case BetaToolUseBlock():
                 # If we're pretty sure this is
                 if cu_config is None or not block.name.startswith("computer_"):
+                    if str(block.input) == "{}":
+                        block_input = ""
+                    else:
+                        block_input = str(block.input)
                     return [
                         IncompleteAssistantAIMessageContentToolCallPart(
                             tool_call=IncompleteAIToolCall(
                                 call_id=block.id,
                                 name=block.name,
-                                returned_arguments=str(block.input),
+                                returned_arguments=block_input,
                                 could_be_structured_output=True,
                                 index=index,
                             ),
