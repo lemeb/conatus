@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import os
 import sys
 from abc import ABC, abstractmethod
@@ -327,6 +328,20 @@ class BaseAIModel(ABC):
         This is a convenience property for the `model_config` attribute.
         """
         return self.model_config
+
+    def respawn_client(self) -> None:
+        """Respawn the client.
+
+        This method is used to respawn the client. It is mostly used so that
+        we can refresh the client, which might be associated with an
+        incompatible event loop.
+        """
+        with contextlib.suppress(RuntimeError):
+            del self.client
+        self.client = self.default_client(
+            model_config=self.model_config,
+            api_key=self.model_config.api_key or self.get_api_key(),
+        )
 
     ############################################################################
     # ABSTRACT METHODS
