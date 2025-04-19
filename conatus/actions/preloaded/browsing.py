@@ -213,6 +213,7 @@ def browser_scroll(
     *,
     magnitude_px: int | None = None,
     magnitude_relative: float | None = None,
+    wait_for_load: bool = True,
 ) -> None:
     """Scroll the browser.
 
@@ -225,12 +226,15 @@ def browser_scroll(
         magnitude_px: The magnitude to scroll.
         magnitude_relative: The magnitude to scroll relative to the current
             viewport size.
+        wait_for_load: Whether to wait for the page to load. Defaults to `True`.
+            If you consider the scroll as an significant event, put `True`. If
+            you consider the scroll as a small event, put `False`.
     """
     _ = browser.scroll(
         direction,
         magnitude_px,
         magnitude_relative,
-        wait_for_load=True,
+        wait_for_load=wait_for_load,
     )
 
 
@@ -242,6 +246,7 @@ def browser_scroll_precise(
     *,
     start_x: float | None = None,
     start_y: float | None = None,
+    wait_for_load: bool = True,
 ) -> None:
     """Scroll the browser precisely.
 
@@ -251,13 +256,16 @@ def browser_scroll_precise(
         delta_y: The y coordinate of the scroll distance.
         start_x: The x coordinate to start scrolling from.
         start_y: The y coordinate to start scrolling from.
+        wait_for_load: Whether to wait for the page to load. Defaults to `True`.
+            If you consider the scroll as an significant event, put `True`. If
+            you consider the scroll as a small event, put `False`.
     """
     _ = browser.scroll_precise(
         delta_x,
         delta_y,
         start_x=start_x,
         start_y=start_y,
-        wait_for_load=True,
+        wait_for_load=wait_for_load,
     )
 
 

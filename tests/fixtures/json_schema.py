@@ -43,12 +43,27 @@ browser_scroll_json_schema_with_refs = {
                     {"type": "null"},
                 ],
             },
+            "wait_for_load": {
+                "title": "Wait For Load",
+                "description": (
+                    "(type: bool) Whether to wait for the page to load. "
+                    "Defaults to `True`.\nIf you consider the scroll as an "
+                    "significant event, put `True`. If\nyou consider the "
+                    "scroll as a small event, put `False`. -- Default: True"
+                ),
+                "anyOf": [
+                    {"type": "boolean"},
+                    {"$ref": "#/$defs/wait_for_load_possible_variables"},
+                    {"type": "null"},
+                ],
+            },
         },
         "required": [
             "browser",
             "direction",
             "magnitude_px",
             "magnitude_relative",
+            "wait_for_load",
         ],
         "type": "object",
         "$defs": {
@@ -92,6 +107,16 @@ browser_scroll_json_schema_with_refs = {
                     "You can pass 'magnitude_relative' by reference with a "
                     "formatted reference '<<var:{name}>>' to a variable "
                     "compatible with type 'float | None' among ['test_var0']"
+                ),
+                "enum": ["<<var:test_var0>>"],
+                "type": "string",
+            },
+            "wait_for_load_possible_variables": {
+                "title": "wait_for_load_possible_variables",
+                "description": (
+                    "You can pass 'wait_for_load' by reference with a "
+                    "formatted reference '<<var:{name}>>' to a variable "
+                    "compatible with type 'bool' among ['test_var0']"
                 ),
                 "enum": ["<<var:test_var0>>"],
                 "type": "string",
@@ -186,12 +211,37 @@ browser_scroll_json_schema_without_refs = {
                     {"type": "null"},
                 ],
             },
+            "wait_for_load": {
+                "title": "Wait For Load",
+                "description": (
+                    "(type: bool) Whether to wait for the page to load. "
+                    "Defaults to `True`.\nIf you consider the scroll as an "
+                    "significant event, put `True`. If\nyou consider the "
+                    "scroll as a small event, put `False`. -- Default: True"
+                ),
+                "anyOf": [
+                    {"type": "boolean"},
+                    {
+                        "title": "wait_for_load_possible_variables",
+                        "description": (
+                            "You can pass 'wait_for_load' by reference with "
+                            "a formatted reference '<<var:{name}>>' to a "
+                            "variable compatible with type 'bool' among "
+                            "['test_var0']"
+                        ),
+                        "enum": ["<<var:test_var0>>"],
+                        "type": "string",
+                    },
+                    {"type": "null"},
+                ],
+            },
         },
         "required": [
             "browser",
             "direction",
             "magnitude_px",
             "magnitude_relative",
+            "wait_for_load",
         ],
         "type": "object",
         "additionalProperties": False,
