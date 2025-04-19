@@ -55,6 +55,9 @@ messages:
 ::: conatus.models.inputs_outputs.messages.SystemAIMessage
     options:
         show_root_full_path: false
+::: conatus.models.inputs_outputs.messages.ConversationAIMessage
+    options:
+        show_root_full_path: false
 
 ## Completion usage
 
