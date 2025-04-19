@@ -120,10 +120,7 @@ def test_computer_use_response_format(runtime_with_browser: Runtime) -> None:
     )
 
     # Execute the tool call
-    success, responses = runtime_with_browser.run(
-        code_snippets=[],
-        tool_calls=[tool_call],
-    )
+    success, responses = runtime_with_browser.run(tool_calls=[tool_call])
 
     # Verify the response format
     assert success
@@ -145,10 +142,7 @@ def test_computer_use_wrong_variable(runtime_without_browser: Runtime) -> None:
     )
 
     # Execute the tool call
-    success, responses = runtime_without_browser.run(
-        code_snippets=[],
-        tool_calls=[tool_call],
-    )
+    success, responses = runtime_without_browser.run(tool_calls=[tool_call])
 
     # Verify the response format
     assert success is False
@@ -181,10 +175,7 @@ def test_mouse_clicks(runtime_with_browser: Runtime) -> None:
         call_id="test_left_click",
         xy=(100, 100),
     )
-    success, _ = runtime_with_browser.run(
-        code_snippets=[],
-        tool_calls=[tool_call],
-    )
+    success, _ = runtime_with_browser.run(tool_calls=[tool_call])
     assert success
     assert browser.page_title == "left click"
 
@@ -195,10 +186,7 @@ def test_mouse_clicks(runtime_with_browser: Runtime) -> None:
         call_id="test_right_click",
         xy=(100, 100),
     )
-    success, _ = runtime_with_browser.run(
-        code_snippets=[],
-        tool_calls=[tool_call],
-    )
+    success, _ = runtime_with_browser.run(tool_calls=[tool_call])
     assert success
     assert browser.page_title in {"right click", "auxclick [right]"}
 
@@ -209,10 +197,7 @@ def test_mouse_clicks(runtime_with_browser: Runtime) -> None:
         call_id="test_middle_click",
         xy=(100, 100),
     )
-    success, _ = runtime_with_browser.run(
-        code_snippets=[],
-        tool_calls=[tool_call],
-    )
+    success, _ = runtime_with_browser.run(tool_calls=[tool_call])
     assert success
     assert browser.page_title in {"mouseup", "auxclick [middle]"}
 
@@ -223,10 +208,7 @@ def test_mouse_clicks(runtime_with_browser: Runtime) -> None:
         call_id="test_double_click",
         xy=(100, 100),
     )
-    success, _ = runtime_with_browser.run(
-        code_snippets=[],
-        tool_calls=[tool_call],
-    )
+    success, _ = runtime_with_browser.run(tool_calls=[tool_call])
     assert success
     assert browser.page_title == "double click"
 
@@ -237,10 +219,7 @@ def test_mouse_clicks(runtime_with_browser: Runtime) -> None:
         call_id="test_triple_click",
         xy=(100, 100),
     )
-    success, _ = runtime_with_browser.run(
-        code_snippets=[],
-        tool_calls=[tool_call],
-    )
+    success, _ = runtime_with_browser.run(tool_calls=[tool_call])
     assert success
     assert browser.page_title == "triple click"
 
@@ -260,10 +239,7 @@ def test_back_forward_clicks(runtime_with_browser: Runtime) -> None:
             "browser": "<<var:browser>>",
         },
     )
-    success, _ = runtime_with_browser.run(
-        code_snippets=[],
-        tool_calls=[tool_call],
-    )
+    success, _ = runtime_with_browser.run(tool_calls=[tool_call])
 
     # Test back click
     tool_call = CUBackClick(
@@ -271,10 +247,7 @@ def test_back_forward_clicks(runtime_with_browser: Runtime) -> None:
         environment_variable=browser_var,
         call_id="test_back_click",
     )
-    success, _ = runtime_with_browser.run(
-        code_snippets=[],
-        tool_calls=[tool_call],
-    )
+    success, _ = runtime_with_browser.run(tool_calls=[tool_call])
     assert success is True
     assert browser.page_title == "Listener"
 
@@ -285,10 +258,7 @@ def test_back_forward_clicks(runtime_with_browser: Runtime) -> None:
         call_id="test_forward_click",
         xy=(100, 100),
     )
-    success, _ = runtime_with_browser.run(
-        code_snippets=[],
-        tool_calls=[tool_call],
-    )
+    success, _ = runtime_with_browser.run(tool_calls=[tool_call])
     assert success is True
     assert browser.page_title == "Example Domain"
 
@@ -307,10 +277,7 @@ def test_mouse_up_down(runtime_with_browser: Runtime) -> None:
         call_id="test_mouse_down",
         xy=(100, 100),
     )
-    success, _ = runtime_with_browser.run(
-        code_snippets=[],
-        tool_calls=[tool_call],
-    )
+    success, _ = runtime_with_browser.run(tool_calls=[tool_call])
     assert success is True
     assert browser.page_title in {"mousedown", "mousemove"}
     # Can be mousemove if it's waiting to determine whether it's a click
@@ -322,10 +289,7 @@ def test_mouse_up_down(runtime_with_browser: Runtime) -> None:
         call_id="test_mouse_up",
         xy=(100, 100),
     )
-    success, _ = runtime_with_browser.run(
-        code_snippets=[],
-        tool_calls=[tool_call],
-    )
+    success, _ = runtime_with_browser.run(tool_calls=[tool_call])
     assert success is True
     assert browser.page_title in {"mouseup", "click"}
     # Can be click if it's waiting to determine whether it's a click
@@ -345,10 +309,7 @@ def test_mouse_movement(runtime_with_browser: Runtime) -> None:
         call_id="test_move",
         xy=(200, 200),
     )
-    success, _ = runtime_with_browser.run(
-        code_snippets=[],
-        tool_calls=[tool_call],
-    )
+    success, _ = runtime_with_browser.run(tool_calls=[tool_call])
     assert success is True
     assert browser.page_title == "mousemove"
 
@@ -359,10 +320,7 @@ def test_mouse_movement(runtime_with_browser: Runtime) -> None:
         call_id="test_drag",
         xy=[(100, 100), (200, 200)],
     )
-    success, _ = runtime_with_browser.run(
-        code_snippets=[],
-        tool_calls=[tool_call],
-    )
+    success, _ = runtime_with_browser.run(tool_calls=[tool_call])
     assert success is True
     assert browser.page_title in {"left click", "🚚 drag"}
     # On the screen it should appear as "drag"
@@ -387,10 +345,7 @@ def test_scroll_actions(runtime_with_browser: Runtime) -> None:
         call_id="test_click",
         xy=(100, 100),
     )
-    success, _ = runtime_with_browser.run(
-        code_snippets=[],
-        tool_calls=[tool_call],
-    )
+    success, _ = runtime_with_browser.run(tool_calls=[tool_call])
     assert success is True
     assert browser.page_title == "left click"
 
@@ -402,10 +357,7 @@ def test_scroll_actions(runtime_with_browser: Runtime) -> None:
         direction="up",
         magnitude=0.5,
     )
-    success, _ = runtime_with_browser.run(
-        code_snippets=[],
-        tool_calls=[tool_call],
-    )
+    success, _ = runtime_with_browser.run(tool_calls=[tool_call])
     assert success is True
     assert browser.page_title == "wheel"
 
@@ -416,10 +368,7 @@ def test_scroll_actions(runtime_with_browser: Runtime) -> None:
         call_id="test_precise_scroll",
         distance_xy=(50, 50),
     )
-    success, _ = runtime_with_browser.run(
-        code_snippets=[],
-        tool_calls=[tool_call],
-    )
+    success, _ = runtime_with_browser.run(tool_calls=[tool_call])
     assert success is True
     assert browser.page_title == "wheel"
 
@@ -443,10 +392,7 @@ def test_keyboard_actions(runtime_with_browser: Runtime) -> None:
         call_id="test_keypress",
         keys=["a"],
     )
-    success, _ = runtime_with_browser.run(
-        code_snippets=[],
-        tool_calls=[tool_call],
-    )
+    success, _ = runtime_with_browser.run(tool_calls=[tool_call])
     assert success is True
     assert browser.page_title == "keyup [a]"
 
@@ -458,10 +404,7 @@ def test_keyboard_actions(runtime_with_browser: Runtime) -> None:
         keys=["Shift"],
         duration=0.1,
     )
-    success, _ = runtime_with_browser.run(
-        code_snippets=[],
-        tool_calls=[tool_call],
-    )
+    success, _ = runtime_with_browser.run(tool_calls=[tool_call])
     assert success is True
     assert browser.page_title == "keyup [Shift]"
 
@@ -472,10 +415,7 @@ def test_keyboard_actions(runtime_with_browser: Runtime) -> None:
         call_id="test_type",
         text="Hello World",
     )
-    success, _ = runtime_with_browser.run(
-        code_snippets=[],
-        tool_calls=[tool_call],
-    )
+    success, _ = runtime_with_browser.run(tool_calls=[tool_call])
     assert success is True
     assert browser.page_title == "keyup [d]"
 
@@ -494,10 +434,7 @@ def test_cursor_position(runtime_with_browser: Runtime) -> None:
         environment_variable=browser_var,
         call_id="test_cursor_position",
     )
-    success, responses = runtime_with_browser.run(
-        code_snippets=[],
-        tool_calls=[tool_call],
-    )
+    success, responses = runtime_with_browser.run(tool_calls=[tool_call])
     assert success is True
     assert responses[0].content["success"] is True
     assert "computer_call_output" in responses[0].content
