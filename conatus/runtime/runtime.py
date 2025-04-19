@@ -27,6 +27,7 @@ from conatus.actions.utils.schema_extraction import (
     generate_pydantic_json_schema_model,
 )
 from conatus.models.inputs_outputs.messages import ToolResponseAIMessage
+from conatus.models.inputs_outputs.prompt import AIToolSpecification
 from conatus.models.inputs_outputs.tool_calls import (
     AIToolCall,
     ComputerUseAction,
@@ -1751,3 +1752,40 @@ class Runtime:
                 args_without_variable_references=args_without_variable_references,
             )
         return json_schemas
+
+    def get_tool_specifications(
+        self, *, computer_use_mode: bool = False
+    ) -> list[AIToolSpecification]:
+        """Get the tool specifications for the actions.
+
+        The tool specifications are extracted from the available actions in
+        the runtime.
+
+        Note that if `computer_use_mode` is `True`, the tool specifications
+        skip actions that conflict with the computer use mode, such as
+        browser actions.
+
+        Args:
+            computer_use_mode: Whether to include the computer use actions.
+                If `None`, the computer use mode will be determined by the
+                [`computer_use_mode`
+                ][conatus.agents.ai_interfaces.base.BaseAIInterface.computer_use_mode]
+                attribute of the AI interface.
+
+        Returns:
+            A list of tool specifications.
+        """
+        action_schemas = self.get_action_json_schemas(
+            computer_use_mode=computer_use_mode
+        )
+        tool_specifications: list[AIToolSpecification] = []
+        actions_dict = self.actions_dict
+        for action_name, action_schema in action_schemas.items():
+            tool_specifications.append(
+                AIToolSpecification(
+                    name=action_name,
+                    json_schema_pydantic_model=action_schema,
+                    strict_mode=actions_dict[action_name].strict_mode,
+                )
+            )
+        return tool_specifications

@@ -25,7 +25,6 @@ from conatus.models.inputs_outputs.messages import (
     ConversationAIMessage,
     ToolResponseAIMessage,
 )
-from conatus.models.inputs_outputs.prompt import AIPrompt, AIToolSpecification
 from conatus.models.retrieval import (
     get_model_from_name,
     get_model_from_provider,
@@ -38,6 +37,10 @@ if TYPE_CHECKING:
 
     from conatus._types import ParamType
     from conatus.models.base import BaseAIModel
+    from conatus.models.inputs_outputs.prompt import (
+        AIPrompt,
+        AIToolSpecification,
+    )
     from conatus.models.inputs_outputs.response import AIResponse
     from conatus.models.names import ModelType, ProviderName
     from conatus.runtime.runtime import Runtime
@@ -450,6 +453,7 @@ class BaseAIInterface(ABC, Generic[Result]):
                 response_callback_expects_chunks=stream,
             )
         )
+        self.model.respawn_client()
         if stream:
             response = await self.model.acall_stream(
                 prompt=prompt,
@@ -1117,20 +1121,9 @@ class BaseAIInterface(ABC, Generic[Result]):
         """
         if computer_use_mode is None:
             computer_use_mode = self.computer_use_mode
-        action_schemas = self.runtime.get_action_json_schemas(
+        return self.runtime.get_tool_specifications(
             computer_use_mode=computer_use_mode
         )
-        tool_specifications: list[AIToolSpecification] = []
-        actions_dict = self.runtime.actions_dict
-        for action_name, action_schema in action_schemas.items():
-            tool_specifications.append(
-                AIToolSpecification(
-                    name=action_name,
-                    json_schema_pydantic_model=action_schema,
-                    strict_mode=actions_dict[action_name].strict_mode,
-                )
-            )
-        return tool_specifications
 
     ############################################################################
     # OTHER CONVENIENCE METHODS
