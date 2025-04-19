@@ -9,6 +9,8 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal, TypeAlias
 
+from dotenv import load_dotenv
+
 from conatus._types import CTUS_NOT_GIVEN, ParamType
 from conatus.models.config import ModelConfig, ModelConfigTD
 from conatus.models.inputs_outputs.prompt import AIPrompt, OutputSchemaType
@@ -301,6 +303,8 @@ class BaseAIModel(ABC):
                 environment variables.
             ValueError: If the API key is not set in the class attribute.
         """
+        if os.environ.get("TEST_DO_NOT_LOAD_DOTENV", "false").lower() != "true":
+            _ = load_dotenv()
         if getattr(self, "api_key_env_variable", None) is None:
             msg = (
                 "You need to set the `api_key_env_variable` class attribute "
