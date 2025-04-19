@@ -1,7 +1,5 @@
-"""Anthropic models."""
+"""Google/Gemini models."""
 # pyright: reportIncompatibleVariableOverride=false
-# OK to import private types from Anthropic
-# ruff: noqa: PLC2701
 # Fine to have private methods with many positional arguments
 # ruff: noqa: PLR0917
 
@@ -46,7 +44,7 @@ else:  # pragma: no cover
     )
 
 DEFAULT_GOOGLE_MODEL_NAME = "gemini-2.0-flash"
-"""The default name of the Google Gen AI model to use."""
+"""The default name of the Google GenAI model to use."""
 
 DEFAULT_GOOGLE_MAX_TOKENS = 1024
 """The default maximum number of tokens to generate for Google Genai."""
@@ -210,13 +208,16 @@ class GoogleAIModel(BaseAIModel):
     def default_model_name(
         cls, model_type: ModelType | None
     ) -> ModelName | None:
-        """Get the default model name for the Anthropic model.
+        """Get the default model name for the Google model.
 
         Args:
             model_type: The type of model to use.
 
         Returns:
-            The default model name for the Anthropic model.
+            The default model name for the Google model.
+
+        Raises:
+            ValueError: If the model type is `computer_use`.
         """
         if model_type is None:
             return None
@@ -230,6 +231,7 @@ class GoogleAIModel(BaseAIModel):
                 raise ValueError(msg)
             case "reasoning":
                 return "google:gemini-2.5-pro-preview-03-25"
+
     @override
     def call(  # type: ignore[override]
         self,
