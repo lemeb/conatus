@@ -30,36 +30,46 @@ class CompletionUsage(Addable):
     Note that you can add [`CompletionUsage`
     ][conatus.models.inputs_outputs.usage.CompletionUsage] instances together,
     which is useful for accumulating usage during streaming.
-
-    Attributes:
-        model_name: The model name of the completion usage.
-        prompt_tokens: The prompt tokens of the completion usage.
-        completion_tokens: The completion tokens of the completion usage.
-        cached_used_tokens: The tokens that were resulting from a cache read.
-        cached_created_tokens: The tokens that were resulted in a cache write.
-            Only supported by Anthropic.
-        total_tokens: The total tokens of the completion usage.
-        extra_fields: Extra fields to store additional usage statistics.
-            <br/> These fields need to be addable as well, and we assume that
-            the default value is `0`.
-        usage_was_never_given: Flag to indicate that the usage was never given.
-            <br/> This is useful to indicate errors if the usage was not sent
-            back by the AI provider.
-        always_override_previous_usage: Flag to indicate that the previous
-            usage should be overridden. In this case, addition will really
-            mean that the previous usage is forgotten and the new usage is
-            used instead.
     """
 
     model_name: str | None = None
+    """The name of the model used."""
+
     prompt_tokens: int = 0
+    """The number of tokens in the prompt."""
+
     completion_tokens: int = 0
+    """The number of tokens in the completion."""
+
     total_tokens: int = 0
+    """The total number of tokens."""
+
     cached_used_tokens: int | None = None
+    """The tokens that were resulting from a cache read."""
+
     cached_created_tokens: int | None = None
+    """The tokens that were resulted in a cache write."""
+
     extra_fields: dict[str, int | None] | None = None
+    """Extra fields to store additional usage statistics.
+
+    These fields need to be addable as well, and we assume that
+    the default value is `0`.
+    """
+
     usage_was_never_given: bool = True
+    """Flag to indicate that the usage was never given.
+
+    This is useful to indicate errors if the usage was not sent
+    back by the AI provider.
+    """
+
     always_override_previous_usage: bool = False
+    """Flag to indicate that the previous usage should be overridden.
+
+    In this case, addition will really mean that the previous usage is
+    forgotten and the new usage is used instead.
+    """
 
     @override
     def __add__(self, other: Self | None) -> Self:
