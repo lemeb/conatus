@@ -12,6 +12,7 @@ from conatus.actions.starter_packs import (
 )
 from conatus.agents import Agent
 from conatus.agents.runs import AgentRun
+from conatus.models.inputs_outputs.messages import UserAIMessage
 from conatus.models.inputs_outputs.prompt import AIPrompt
 from conatus.tasks.decorator import task
 from conatus.tasks.default import Task
@@ -24,6 +25,7 @@ __all__ = [
     "AgentRun",
     "Browser",
     "Task",
+    "UserAIMessage",
     "action",
     "browsing_actions",
     "task",
