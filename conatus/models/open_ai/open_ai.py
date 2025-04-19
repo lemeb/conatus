@@ -76,6 +76,7 @@ if TYPE_CHECKING:
         ResponseTextConfigParam,
     )
     from openai.types.responses.tool_param import ToolParam
+    from openai.types.shared_params import Reasoning
     from openai.types.shared_params.response_format_json_schema import (
         ResponseFormatJSONSchema,
     )
@@ -209,12 +210,15 @@ class OpenAIModelResponseSpec(TypedDict, total=False):
             stateful capabilities.
         instructions: The instructions to use. This is used to pass the
             system message to the API.
+        reasoning: The reasoning parameters to use. This is used to pass the
+            reasoning parameters to the API.
     """
 
     max_output_tokens: int | NotGiven
     truncation: Literal["auto", "disabled"] | NotGiven
     previous_response_id: str | NotGiven
     instructions: str | NotGiven
+    reasoning: Reasoning | NotGiven
 
 
 @dataclass
