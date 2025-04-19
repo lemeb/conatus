@@ -173,7 +173,11 @@ class TieredPrice(PricingStrategy):
         Returns:
             Total cost in USD, or -1 if usage was never given.
         """
-        if usage.usage_was_never_given:
+        prompt_tokens_is_zero = usage.prompt_tokens == 0
+        completion_tokens_is_zero = usage.completion_tokens == 0
+        if usage.usage_was_never_given and (
+            prompt_tokens_is_zero and completion_tokens_is_zero
+        ):
             return -1.0
 
         prompt_left: float = usage.prompt_tokens
