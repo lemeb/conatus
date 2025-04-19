@@ -278,7 +278,7 @@ class ConsolidatedTaskConfig:
     For more information, see [`TaskConfig.stream`
     """
 
-    max_turns: int = 10
+    max_turns: int = 20
     """The maximum number of turns to run.
 
     For more information, see [`TaskConfig.max_turns`
