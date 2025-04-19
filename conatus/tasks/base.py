@@ -508,7 +508,6 @@ class BaseTask(ABC, Generic[R, Ps]):
 
         Just treat this is a normal function call.
 
-
         Args:
             *args: The arguments to pass to the task.
             **kwargs: The keyword arguments to pass to the task.
@@ -518,6 +517,30 @@ class BaseTask(ABC, Generic[R, Ps]):
         """
         run_writer = FileWriter()
         logger.debug("Running task %s", self.definition.user_prompt)
+        state, runtime = self.generate_state_and_runtime(*args, **kwargs)
+        state, runtime = self.prepare_state_and_runtime(state, runtime)
+        run_data = self.agent.run(runtime=runtime, run_writer=run_writer)
+        run_data = self.postprocess_run_data(run_data)
+        logger.info("Cost of the task: %s", run_data.cost)
+        self.task_runs.append(run_data)
+        return self.convert_to_output_form(run_data.result)
+
+    def generate_state_and_runtime(
+        self, *args: Ps.args, **kwargs: Ps.kwargs
+    ) -> tuple[RuntimeState, Runtime]:
+        """Generate the state and runtime for the task.
+
+        This method can be overridden by the user in the task class. We split it
+        from the [`run`][conatus.tasks.base.BaseTask.run] method mostly for
+        testing purposes.
+
+        Args:
+            *args: The arguments to pass to the task.
+            **kwargs: The keyword arguments to pass to the task.
+
+        Returns:
+            The state and runtime for the task.
+        """
         extracted_starting_variables = (
             self.extract_starting_variables(*args, **kwargs)
             if not self.definition.inputs_are_predefined
@@ -533,12 +556,7 @@ class BaseTask(ABC, Generic[R, Ps]):
             actions=self.actions,
             config=self.config,
         )
-        state, runtime = self.prepare_state_and_runtime(state, runtime)
-        run_data = self.agent.run(runtime=runtime, run_writer=run_writer)
-        run_data = self.postprocess_run_data(run_data)
-        logger.info("Cost of the task: %s", run_data.cost)
-        self.task_runs.append(run_data)
-        return self.convert_to_output_form(run_data.result)
+        return state, runtime
 
     ############################################################################
     # OVERRIDE-ABLE METHODS
