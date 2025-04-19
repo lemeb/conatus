@@ -186,9 +186,7 @@ class DefaultAgent(BaseAgent):
             runtime=runtime,
             task_definition=self.definition,
             task_config=self.config,
-            model_config={
-                "stdout_mode": "preview",
-            },
+            model_config={"stdout_mode": "preview"},
             run_writer=run_writer,
         )
         instructions_ai_response = planning_ai_interface.run()
@@ -204,7 +202,6 @@ class DefaultAgent(BaseAgent):
             model_config={
                 "stdout_mode": "preview",
                 "truncation": "auto",
-                "model_name": "gpt-4o",
             },
             computer_use_mode=False,
             run_writer=run_writer,
