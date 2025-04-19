@@ -314,7 +314,7 @@ class OpenAIModelConfig(ModelConfig):
                 not_given_sentinel=OAI_NOT_GIVEN,
             )
             if (
-                self.model_name in {"o3-mini", "o1", "o1-mini"}
+                self.model_name in {"o3-mini", "o1", "o1-mini", "o4-mini", "o3"}
                 and "max_tokens" in kwargs_to_pass
             ):
                 kwargs_to_pass["max_completion_tokens"] = kwargs_to_pass[
