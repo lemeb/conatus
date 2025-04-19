@@ -1,6 +1,8 @@
 """Data classes for the usage statistics."""
 # Fine to override __add__ with the subtype
 # pyright: reportIncompatibleMethodOverride=false
+# Fine to have import cycles
+# pyright: reportImportCycles=false
 
 from __future__ import annotations
 
@@ -8,7 +10,7 @@ import sys
 from dataclasses import dataclass
 
 from conatus.models.inputs_outputs.common import Addable
-from conatus.models.prices import prices_dict
+from conatus.models.prices import calculate_cost
 
 if sys.version_info >= (3, 12):
     from typing import override
@@ -118,15 +120,7 @@ class CompletionUsage(Addable):
     @property
     def cost(self) -> float:
         """Get the price of the completion usage."""
-        if self.model_name is None:
-            return -1
-        if self.model_name not in prices_dict:
-            return -1
-        prices = prices_dict[self.model_name]
-        return (
-            prices["prompt_1m"] * self.prompt_tokens / 1_000_000
-            + prices["completion_1m"] * self.completion_tokens / 1_000_000
-        )
+        return calculate_cost(self)
 
     @override
     def __hash__(self) -> int:
