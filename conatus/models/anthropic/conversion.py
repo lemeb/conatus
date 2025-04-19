@@ -532,7 +532,10 @@ class AnthropicConverters:
             finish_reason=AnthropicConverters.anthropic_stop_reason_to_finish_reason(
                 response.stop_reason,
             ),
-            usage=None,
+            usage=AnthropicConverters.anthropic_usage_to_completion_usage(
+                response.usage,
+                model_name=response.model,
+            ),
             uid=response.id,
         )
 
