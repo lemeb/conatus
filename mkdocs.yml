@@ -86,9 +86,11 @@ nav:
   - Recipes: a_tour/recipes.md
   - Agent Routine Language (ARL): a_tour/arl.md
   - Recipe Auto Write (RAW): a_tour/raw.md
-- Concepts and Deep-Dives:
+- Concepts:
   - Overview: explanation/overview.md
   - Runtime: explanation/runtime.md
+  - AI Models: explanation/models.md
+  - AI Messages: explanation/messages.md
   - 'ARL: Actions': explanation/action.md
   - Actions: explanation/actions.md
   - Browser: explanation/browser.md
@@ -106,6 +108,7 @@ nav:
 - Tutorials:
   - Tutorials Home: tutorials/index.md
   - 5-minute intro to Conatus: tutorials/intro.md
+  - Using AI models directly: tutorials/models.md
   - Create a RecipeWriter (ARL): tutorials/creating_recipewriter_arl.md
   - Create a RecipeWriter (Python): tutorials/creating_recipewriter_python.md
   - Create a custom Executor: tutorials/executor.md
