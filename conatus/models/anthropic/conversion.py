@@ -96,7 +96,6 @@ from conatus.models.inputs_outputs.response import (
     IncompleteAIResponse,
 )
 from conatus.models.inputs_outputs.tool_calls import (
-    AIToolCall,
     ComputerUseAction,
     ComputerUseConfig,
     ComputerUseEnvironment,
@@ -363,7 +362,9 @@ class AnthropicConverters:
     def anthropic_block_to_assistant_msg_parts(
         block: BetaContentBlock,
         cu_config: ComputerUseConfig | None = None,
+        *,
         model: Model | None = None,
+        index: int | None = None,
     ) -> list[
         IncompleteAssistantAIMessageContentPart
         | AssistantAIMessageContentToolCallPart
@@ -374,6 +375,7 @@ class AnthropicConverters:
             block: The Anthropic block to convert.
             cu_config: The computer use config to use.
             model: The model that produced the block.
+            index: The index of the block.
 
         Returns:
             The assistant message part.
@@ -406,12 +408,13 @@ class AnthropicConverters:
                 # If we're pretty sure this is
                 if cu_config is None or not block.name.startswith("computer_"):
                     return [
-                        AssistantAIMessageContentToolCallPart(
-                            tool_call=AIToolCall(
+                        IncompleteAssistantAIMessageContentToolCallPart(
+                            tool_call=IncompleteAIToolCall(
                                 call_id=block.id,
                                 name=block.name,
                                 returned_arguments=str(block.input),
                                 could_be_structured_output=True,
+                                index=index,
                             ),
                             uid=block.id,
                         )
@@ -858,6 +861,7 @@ class AnthropicConverters:
                         chunk.content_block,
                         prompt.computer_use_config,
                         model_name,
+                        index=chunk.index,
                     )
                 )
             case BetaRawContentBlockDeltaEvent():
