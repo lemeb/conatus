@@ -6,7 +6,11 @@ from conatus._types import Existing
 from conatus.actions.decorators import action
 from conatus.utils.browser import SimpleBrowser
 from conatus.utils.browser.dom.nodes import DOMNode
-from conatus.utils.browser.page import MouseButton, ScrollDirection
+from conatus.utils.browser.page import (
+    ExtendedMouseButton,
+    MouseButton,
+    ScrollDirection,
+)
 
 
 @action
@@ -97,7 +101,7 @@ def browser_click(
     x: float,
     y: float,
     *,
-    button: MouseButton = "left",
+    button: ExtendedMouseButton = "left",
     click_count: int = 1,
 ) -> None:
     """Click on an element at a given position.
