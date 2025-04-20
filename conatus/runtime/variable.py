@@ -1,8 +1,12 @@
 """Variables in the runtime."""
 
+# Fine to have abstract method in a protocol
+# pyright: reportInvalidAbstractMethod=false
+
 from __future__ import annotations
 
 import sys
+from abc import abstractmethod
 from typing import Protocol, runtime_checkable
 
 # Necessary to import these types for Pydantic
@@ -27,6 +31,7 @@ DEFAULT_MAX_RESULT_REPR_LEN = 2000
 class LLMReprProvider(Protocol):
     """Protocol for objects that can provide a custom repr for the LLM."""
 
+    @abstractmethod
     def llm_repr(self) -> str:
         """Get the repr of the object for the LLM."""
         ...  # pragma: no cover
@@ -36,6 +41,7 @@ class LLMReprProvider(Protocol):
 class LLMImageReprProvider(Protocol):
     """Protocol for objects whose custom repr is an image and a text."""
 
+    @abstractmethod
     def llm_image_repr(self) -> tuple[str, str]:
         """Get the repr of the object for the LLM.
 
