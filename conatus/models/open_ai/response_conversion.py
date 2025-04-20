@@ -135,7 +135,7 @@ class OpenAIResponseConverters:
         )
 
     ###########################################################################
-    # AIPROMPT -> OPENAI FORMAT
+    # AI PROMPT -> OPENAI FORMAT
     ###########################################################################
 
     @staticmethod
@@ -546,7 +546,7 @@ class OpenAIResponseConverters:
         )
 
     ###########################################################################
-    # OPENAI -> AIRESPONSE
+    # OPENAI -> AI RESPONSE
     ###########################################################################
 
     @overload
@@ -973,7 +973,7 @@ class OpenAIResponseConverters:
         return []
 
     ###########################################################################
-    # CHUNK -> INCOMPLETE AIRESPONSE
+    # CHUNK -> INCOMPLETE AI RESPONSE
     ###########################################################################
 
     @staticmethod

@@ -82,7 +82,7 @@ class OpenAIChatCompletionConverters:
     """Conversion functions for OpenAI's ChatCompletion API."""
 
     ###########################################################################
-    # AIPROMPT -> OPENAI FORMAT
+    # AI PROMPT -> OPENAI FORMAT
     ###########################################################################
 
     @staticmethod
@@ -360,7 +360,7 @@ class OpenAIChatCompletionConverters:
         ), conversion_was_necessary
 
     ###########################################################################
-    # OPENAI -> AIRESPONSE
+    # OPENAI -> AI RESPONSE
     ###########################################################################
 
     @staticmethod
@@ -481,7 +481,7 @@ class OpenAIChatCompletionConverters:
         return mapping[finish_reason] if finish_reason else None
 
     ###########################################################################
-    # OPENAI CHUNK -> INCOMPLETE AIRESPONSE
+    # OPENAI CHUNK -> INCOMPLETE AI RESPONSE
     ###########################################################################
 
     @staticmethod
