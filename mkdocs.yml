@@ -168,6 +168,7 @@ nav:
         - Content parts: api/models/content_parts.md
         - Tool calls: api/models/tool_calls.md
         - Streaming data structures: api/models/incompletes.md
+        - Converters: api/models/converters.md
       - Printing AI responses: api/models/printing.md
   - Runtime:
     - Runtime: api/runtime/runtime.md
@@ -180,5 +181,6 @@ nav:
 - Internals:
   - Action: internals/action.md
   - Agent: internals/agent.md
+  - Models: internals/models.md
   - But why...?: internals/but_why.md
   - Runtime: internals/runtime.md
