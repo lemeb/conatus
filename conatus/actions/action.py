@@ -767,12 +767,69 @@ class Action(metaclass=ActionBlueprint):
 
     @property
     def function_info(self) -> FunctionInfo:
-        """The function info of the action."""
+        """The function info of the action.
+
+        ```python
+        from conatus import action
+
+        @action
+        def double(x: int = 0) -> int:
+            \"\"\"Double the input.
+
+            Args:
+                x: The input to double.
+
+            Returns:
+                The double of the input.
+            \"\"\"
+            return x * 2
+
+        print(double.function_info.pretty_print())
+        # Function info:
+        # - Name: 'double'
+        # - Description: 'Double the input.'
+        # - Parameter x:
+        #     - Description: The input to double.
+        #     - Type hint: <class 'int'> (JSON OK)
+        #     -- JSON-serializable subtype: <class 'int'>
+        #     -- Type of type hint: <class 'type'>
+        #     - Type hint shown to the LLM: 'int'
+        #     - Required: True
+        #     - Kind of parameter: POSITIONAL_OR_KEYWORD (1)
+        #     - Default value: 0
+        # - Returns:
+        #     - Description: The double of the input.
+        #     - Type hint: <class 'int'>
+        #     -- Type of type hint: <class 'type'>
+        #     - Type hint shown to the LLM: 'int'
+        ```
+        """  # noqa: D214
         return self._function_info
 
     @property
     def pydantic_models(self) -> FunctionPydanticModels:
-        """The pydantic models of the action."""
+        """The pydantic models of the action.
+
+        The object returned is a [`FunctionPydanticModels`
+        ][conatus.actions.utils.function_info_types.FunctionPydanticModels]
+        instance. From that, you can retrieve the following attributes:
+
+        - [`input_model`
+          ][conatus.actions.utils.function_info_types.FunctionPydanticModels.input_model]:
+          The Pydantic model for the parameters of the action.
+        - [`output_model`
+          ][conatus.actions.utils.function_info_types.FunctionPydanticModels.output_model]:
+          The Pydantic model for the output of the action.
+        - [`json_schema`
+          ][conatus.actions.utils.function_info_types.FunctionPydanticModels.json_schema]:
+          The Pydantic model for the JSON schema of the action.
+        - [`all_fields`
+          ][conatus.actions.utils.function_info_types.FunctionPydanticModels.all_fields]:
+          A dictionary containing all the fields of the action, with their
+          name as the key and a tuple of the type and the [`FieldInfo`
+          ][pydantic.fields.FieldInfo] instance as the value. This is mostly
+          for internal use.
+        """
         return self._pydantic_models
 
     # TODO(lemeb): We might be able to ditch this decorator of either:
