@@ -118,23 +118,24 @@ class AIModelPrintingMixin:
         # We do this in a loop instead of a single call to `sys.stdout.write`
         # because there '\033[0A' is equivalent to '\033[1A', even though
         # there's a difference to us.
-        time.sleep(1) if debug_mode else None
-        for _ in range(self.lines_to_clear - 1):
+        time.sleep(3) if debug_mode else None
+        for _ in range(self.lines_to_clear):
             time.sleep(0.5) if debug_mode else None
             self._stdout_write("\r\033[0A")
         # This is important because otherwise you run of the risk of
         # only cleaning a horizontal part of the terminal.
         # Clear the lines
-        time.sleep(1) if debug_mode else None
-        for _ in range(self.lines_to_clear):
+        time.sleep(3) if debug_mode else None
+        for _ in range(self.lines_to_clear + 1):
             time.sleep(0.5) if debug_mode else None
             self._stdout_write(" " * self.terminal_width + "\n" + "\r")
 
-        time.sleep(1) if debug_mode else None
+        time.sleep(3) if debug_mode else None
         # Move cursor up again
-        for _ in range(self.lines_to_clear):
+        for _ in range(self.lines_to_clear + 1):
             time.sleep(0.5) if debug_mode else None
-            self._stdout_write("\033[0A")
+            self._stdout_write("\r\033[0A")
+        time.sleep(3) if debug_mode else None
 
         self._stdout_flush()
 
