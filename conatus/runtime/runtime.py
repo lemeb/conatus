@@ -1089,7 +1089,7 @@ class Runtime:
                 kwargs["click_count"] = 3
             case CULeftMouseDown():
                 action_name = "browser_mousedown"
-            case CULeftMouseUp():
+            case CULeftMouseUp():  # pragma: no branch
                 action_name = "browser_mouseup"
         return self.run_json_instruction(
             action_name=action_name,
