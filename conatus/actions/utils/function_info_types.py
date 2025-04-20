@@ -184,7 +184,7 @@ class ArgForPrint(ArbitraryBaseModel):
         if self.kind:
             repr_str += f"- {blue('Kind of parameter', colors=colors)}: "
             repr_str += f"{self.kind}\n"
-        if dv := self.default_value:
+        if (dv := self.default_value) is not None:
             default_value = (
                 str(dv)
                 if dv != Ellipsis
