@@ -67,8 +67,8 @@ You can choose to either stream the response or not.
 
 If you want to get the response as a single string, you can use the
 [`call`][conatus.models.base.BaseAIModel.call] method. Otherwise, you can use
-the [`call_stream`][conatus.models.base.BaseAIModel.call_stream] method. In
-both cases, we'll need to create an [`AIPrompt`
+the [`call_stream`][conatus.models.base.BaseAIModel.call_stream] method. In both
+cases, we'll need to create an [`AIPrompt`
 ][conatus.models.inputs_outputs.prompt.AIPrompt] object.
 
 ```python
@@ -84,8 +84,8 @@ response = model.call_stream(prompt)
 print(response.all_text)
 ```
 
-As you can see, in the second case, the response is streamed to the console before
-it disappears. For the rest of the tutorial, we'll use the [`call_stream`
+As you can see, in the second case, the response is streamed to the console
+before it disappears. For the rest of the tutorial, we'll use the [`call_stream`
 ][conatus.models.base.BaseAIModel.call_stream] method.
 
 ### Using tools (functions/actions) in prompts <!-- 👍 -->
