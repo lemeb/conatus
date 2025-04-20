@@ -208,11 +208,11 @@ def add_status(
     for node in tree:
         # We remove any "<!--" markdownlint comment
         node_content_stripped = node.content.split("<!-- m")[0].rstrip()
-        print(node_content_stripped)
         emoji = (
             node_content_stripped.split("<!--")[1].split("-->")[0].rstrip()[-1]
         )
         if emoji not in status_map:
+            print(node_content_stripped)
             print(
                 f"In {file_name} at line {node.line_number}, the heading "
                 f"content {node.content} does not end w/ a status emoji.",
