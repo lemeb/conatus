@@ -692,8 +692,8 @@ def generate_pydantic_json_schema_model(
 
     Unlike the action's [`input_model`
     ][conatus.actions.action.Action.input_model], which is used to validate the
-    inputs and outputs of the action function, the [`json_schema_pydantic_model`
-    ][conatus.actions.action.Action.json_schema_pydantic_model] is used to
+    inputs and outputs of the action function, the [`json_schema`
+    ][conatus.actions.action.Action.json_schema] is used to
     display the JSON schema of the action function in the LLM. The main
     difference here is that arguments whose types are not JSON serializable are
     converted to string references; the role of the LLM is to choose among the

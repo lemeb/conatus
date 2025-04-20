@@ -323,7 +323,7 @@ def action(  # noqa: C901
         )
         try:
             _ = generate_openai_json_schema(
-                instance.json_schema_pydantic_model,
+                instance.json_schema,
                 strict_mode=True,
             )
         except OpenAIStrictCastError as e:
@@ -569,7 +569,7 @@ def termination_action(
     )
     try:
         _ = generate_openai_json_schema(
-            action.json_schema_pydantic_model,
+            action.json_schema,
             strict_mode=True,
         )
     except OpenAIStrictCastError:

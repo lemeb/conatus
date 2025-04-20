@@ -1160,7 +1160,7 @@ class Action(
             The OpenAI schema of the action function.
         """
         return generate_openai_json_schema(
-            self.json_schema_pydantic_model,
+            self.json_schema,
             strict_mode=strict_mode,
         )
 
@@ -1170,8 +1170,22 @@ class Action(
         return self.get_openai_schema(strict_mode=self.strict_mode)
 
     @property
-    def json_schema_pydantic_model(self) -> type[BaseModel]:
-        """The Pydantic model of the action function."""
+    def json_schema(self) -> type[BaseModel]:
+        """The Pydantic model of the JSON schema of the action.
+
+        To print it more fully, you can use Pydantic's `model_json_schema`
+        method:
+
+        ```python
+        from conatus import action
+
+        @action
+        def my_action(x: int) -> int:
+            return x
+
+        print(my_action.json_schema.model_json_schema())
+        ```
+        """
         return self._pydantic_models.json_schema
 
     @property

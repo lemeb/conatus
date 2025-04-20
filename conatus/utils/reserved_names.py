@@ -232,6 +232,7 @@ CONATUS_RESERVED_NAMES: set[str] = {
     "is_action",
     "is_termination_action",
     "json_schema_pydantic_model",
+    "json_schema",
     "name",
     "openai_schema",
     "override_type_hint_for_llm",
