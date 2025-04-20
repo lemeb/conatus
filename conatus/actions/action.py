@@ -87,9 +87,9 @@ def is_action_function(func: Callable[Ps, ParamType]) -> bool:
 
     class MyAction(Action):
 
-            @Action.function
-            def my_action(self, a: int, b: int) -> int:
-                return a + b
+        @Action.function
+        def my_action(self, a: int, b: int) -> int:
+            return a + b
 
     assert is_action_function(MyAction.my_action)  # True
     ```
@@ -563,9 +563,7 @@ def _config_args(
     _ = desc, custom_attr, inplace, strict_mode, override_type_hint_for_llm
 
 
-class Action(
-    metaclass=ActionBlueprint,
-):
+class Action(metaclass=ActionBlueprint):
     """Base class for actions.
 
     !!! warning
