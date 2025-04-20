@@ -43,6 +43,7 @@
     "subclassing",
     "AIJSON",
     "genai",
+    "respawn"
   ],
   "ignorePaths": [
     "package-lock.json",
@@ -97,5 +98,11 @@
     "getipython",
     "myclass",
     "typealiastype",
+    "toolu",
+    "argnames",
+    "argvalues",
+    "auxclick",
+    "mousemove",
+    "keyup"
   ]
 }

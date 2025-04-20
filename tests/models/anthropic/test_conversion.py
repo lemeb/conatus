@@ -76,7 +76,7 @@ def test_anthropic_stream_to_ai_response(filepath: Path) -> None:
     tool = tool_parts[0].tool_call
 
     # Check that the tool call has the expected id, name, and arguments
-    assert tool.call_id == "toolu_01K546T4zbdxw1Y"
+    assert tool.call_id == "toolu_id123"
     assert tool.name == "browser_scroll"
     # The returned_arguments should reconstruct the JSON from the deltas
     # and at least contain the direction and relative magnitude

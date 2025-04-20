@@ -231,7 +231,7 @@ def test_back_forward_clicks(runtime_with_browser: Runtime) -> None:
 
     tool_call: ComputerUseAction | AIToolCall
 
-    # Goto lemonde.html
+    # Goto le_monde.html
     tool_call = AIToolCall(
         name="browser_goto",
         returned_arguments={

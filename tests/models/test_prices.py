@@ -148,7 +148,7 @@ def test_tiered_price(
 
 
 ###############################################################################
-# Edge / Sentinel behaviour
+# Never given usage
 ###############################################################################
 
 
@@ -174,7 +174,7 @@ def test_usage_was_never_given_returns_minus_one() -> None:
 def test_unknown_model_returns_minus_one() -> None:
     """An unregistered model name yields a -1 cost sentinel."""
     usage = CompletionUsage(
-        model_name="somevendor:totally-made-up-model",
+        model_name="some-vendor:totally-made-up-model",
         prompt_tokens=10,
         completion_tokens=10,
         usage_was_never_given=False,
@@ -200,7 +200,7 @@ def test_none_model_returns_minus_one() -> None:
 
 def test_unclean_model_name_mapping() -> None:
     """
-    An 'unclean' model name (e.g. 'gpt-4o') should be normalised internally
+    An 'unclean' model name (e.g. 'gpt-4o') should be normalized internally
     and still resolve to the correct strategy/cost.
     """
     # Same values used in the cached-aware test for an apple-to-apple check
