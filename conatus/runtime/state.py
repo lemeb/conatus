@@ -57,6 +57,8 @@ class RuntimeStateStep:
     step_number: int
     """The step number."""
 
+    # TODO(lemeb): Take into account passive actions
+    # CTUS-73
     def code(self, *, include_failed: bool = False) -> str | None:
         """Get the code of the instructions.
 
