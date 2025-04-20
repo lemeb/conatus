@@ -208,9 +208,16 @@ def add_status(
     for node in tree:
         # We remove any "<!--" markdownlint comment
         node_content_stripped = node.content.split("<!-- m")[0].rstrip()
-        emoji = (
-            node_content_stripped.split("<!--")[1].split("-->")[0].rstrip()[-1]
-        )
+        try:
+            emoji = (
+                node_content_stripped.split("<!--")[1]
+                .split("-->")[0]
+                .rstrip()[-1]
+            )
+        except IndexError as e:
+            print(node_content_stripped)
+            msg = "Error while parsing the emoji."
+            raise ValueError(msg) from e
         if emoji not in status_map:
             print(node_content_stripped)
             print(
