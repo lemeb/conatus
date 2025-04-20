@@ -35,7 +35,7 @@ json_schema = generate_openai_json_schema(pydantic_models.json_schema)
 
 We can generate the JSON Schema in
 "lenient" mode or "strict" mode. The "strict" mode is more restrictive, is
-tailored made for OpenAI's Structured Outputs feature, and guarantees us that
+tailor made for OpenAI's Structured Outputs feature, and guarantees us that
 what will be returned by the LLM corresponds exactly to the specifications
 of the action.
 
