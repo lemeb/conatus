@@ -221,7 +221,7 @@ def custom_config_args(
 
 
 class ConfigTestTypedActionWithCustomWithConfig(ConfigTestTypedAction):
-    with_config = (  # pyright: ignore[reportUnannotatedClassAttribute]
+    with_config = (  # pyright: ignore[reportUnannotatedClassAttribute, reportIncompatibleUnannotatedOverride]
         WithConfigDescriptor(custom_config_args)  # type: ignore[arg-type]
     )
 
