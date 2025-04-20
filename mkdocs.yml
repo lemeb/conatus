@@ -82,30 +82,34 @@ nav:
   - Welcome to Conatus: index.md
 - Concepts:
   - Overview: explanation/overview.md
+  - Actions: explanation/action2.md
   - Runtime: explanation/runtime.md
   - AI Models: explanation/models.md
   - AI Messages: explanation/messages.md
-  - 'ARL: Actions': explanation/action.md
-  - Actions: explanation/actions.md
-  - Browser: explanation/browser.md
-  - Inputs, Logs, and Outputs: explanation/io.md
-  - 'Recipes: Advanced Topics':
+  - Scratch:
+    - 'ARL: Actions': explanation/action.md
+    - Actions: explanation/actions.md
+    - Inputs, Logs, and Outputs: explanation/io.md
     - Recipefile: explanation/recipefile.md
     - Handling Inputs/Outputs: explanation/recipein_recipeout.md
-  - Typing: explanation/types.md
+    - Browser: explanation/browser.md
+    - Typing: explanation/types.md
+
 - How-Tos:
   - How-To Home: how_tos/index.md
-  - Make a Recipe: how_tos/make_recipes.md
-  - Modify a Recipe: how_tos/manual_change.md
   - Add a new AI provider: how_tos/add_ai_provider.md
   - Create a custom AI interface: how_tos/custom_ai_interface.md
+  - Scratch:
+    - Make a Recipe: how_tos/make_recipes.md
+    - Modify a Recipe: how_tos/manual_change.md
 - Tutorials:
   - Tutorials Home: tutorials/index.md
   - 5-minute intro to Conatus: tutorials/intro.md
   - Using AI models directly: tutorials/models.md
-  - Create a RecipeWriter (ARL): tutorials/creating_recipewriter_arl.md
-  - Create a RecipeWriter (Python): tutorials/creating_recipewriter_python.md
-  - Create a custom Executor: tutorials/executor.md
+  - Scratch:
+    - Create a RecipeWriter (ARL): tutorials/creating_recipewriter_arl.md
+    - Create a RecipeWriter (Python): tutorials/creating_recipewriter_python.md
+    - Create a custom Executor: tutorials/executor.md
 - API:
   - API Reference Home: api/index.md
   - Task:
@@ -182,5 +186,5 @@ nav:
   - Action: internals/action.md
   - Agent: internals/agent.md
   - Models: internals/models.md
-  - But why...?: internals/but_why.md
   - Runtime: internals/runtime.md
+  - But why...?: internals/but_why.md
