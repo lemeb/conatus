@@ -95,7 +95,7 @@ from conatus.models.inputs_outputs.messages import UserAIMessage
 
 user_msg = UserAIMessage(content="Summarize this paragraph.")
 anthropic_msg = AnthropicConverters.ai_message_to_anthropic_message(user_msg)
-assert anthropic_msg.role == "user"
+assert anthropic_msg["role"] == "user"
 ```
 
 ### Google (Gemini) <!-- 👍 -->
