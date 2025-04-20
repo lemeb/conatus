@@ -20,7 +20,7 @@ if TYPE_CHECKING:
         IncompleteAIResponse,
     )
 
-DEFAULT_STDOUT_MODE: Literal["normal"] = "normal"
+DEFAULT_STDOUT_MODE: Literal["preview"] = "preview"
 
 
 class AIModelPrintingMixin:

@@ -248,7 +248,7 @@ class OpenAIModelConfig(ModelConfig):
     timeout: float | NotGiven | None = OAI_NOT_GIVEN
     """The timeout to use."""
 
-    stdout_mode: Literal["normal", "preview", "silent"] = "normal"
+    stdout_mode: Literal["normal", "preview", "silent"] = "preview"
     """The stdout mode to use.
 
     There are three different modes:
