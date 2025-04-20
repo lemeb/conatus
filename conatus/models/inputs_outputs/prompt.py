@@ -90,6 +90,19 @@ class AIToolSpecification:
             ^ (1 if self.strict_mode else 0)
         )
 
+    @property
+    def json_schema(self) -> type[BaseModel]:
+        """The JSON schema of the tool.
+
+        Alias to the [`json_schema_pydantic_model`
+        ][conatus.models.inputs_outputs.prompt.AIToolSpecification.json_schema_pydantic_model]
+        property.
+
+        Returns:
+            The JSON schema of the tool.
+        """
+        return self.json_schema_pydantic_model
+
 
 OutputSchemaType = TypeVar("OutputSchemaType", default=None)
 """The type of the payload of the AI prompt. Used for structured outputs."""
