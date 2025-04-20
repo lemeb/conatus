@@ -100,7 +100,7 @@ from openai import NOT_GIVEN as OPENAI_NOT_GIVEN
 timeout: float | type[OPENAI_NOT_GIVEN] | None = OPENAI_NOT_GIVEN
 ```
 
-### Converting the configuration to a dictionary to pass to the AI provider <!-- 👍 -->
+### Converting the configuration to a dictionary <!-- 👍 -->
 
 The [`ModelConfig`][conatus.models.base.ModelConfig] class has a [
 `to_kwargs`][conatus.models.base.ModelConfig.to_kwargs] method that converts the
@@ -731,6 +731,7 @@ ai_response = model.call(
    ```
 
 6. This should print this <br>
+
    ```json
    {
      "output": [

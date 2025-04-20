@@ -41,3 +41,4 @@ module.
 ::: conatus.models.prices.MultiCachedPrice
 ::: conatus.models.prices.TieredPrice
 ::: conatus.models.prices.Tier
+::: conatus.models.prices.REGISTRY

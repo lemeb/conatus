@@ -1,5 +1,8 @@
 # AI Messages: Inputs / Outputs Data Structures <!-- 👍 -->
 
+<!-- markdownlint-disable MD033 -->
+<!-- markdownlint-disable MD051 -->
+
 Because Conatus works across multiple AI providers, it needs to be able to
 represent all AI inputs and outputs. This document covers the _core_ data
 structures for everything you send to the AI model, everything you get back, and
@@ -22,15 +25,19 @@ calls, and usage).
 
 ## Summary of the main data structures <!-- 👍 -->
 
-| Concept                                       | Class(es)                                                                                                                                              | Purpose                                                     |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
-| [Input prompt](#the-input-aiprompt-structure) | [`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt]                                                                                            | The _entire_ user input to an AI model                      |
-| Messages                                      | [`AIMessage`][conatus.models.inputs_outputs.messages.AIMessage], [`UserAIMessage`][conatus.models.inputs_outputs.messages.UserAIMessage], etc.         | Individual utterances, both in and out                      |
-| Content parts                                 | [`UserAIMessageContentPart`][conatus.models.inputs_outputs.content_parts.UserAIMessageContentPart]                                                     | Structure of (possibly multi-media) message content         |
-| Tool calls                                    | [`AIToolCall`][conatus.models.inputs_outputs.tool_calls.AIToolCall], [`ComputerUseAction`][conatus.models.inputs_outputs.tool_calls.ComputerUseAction] | Requests from the AI to execute code (functions, tools)     |
-| Output/response                               | [`AIResponse`][conatus.models.inputs_outputs.response.AIResponse]                                                                                      | Everything the AI model returns (messages, toolcalls, etc.) |
-| Streaming (WIP)                               | [`Incomplete*`](../api/models/incompletes.md)                                                                                                          | For partial/resumable/streamed results                      |
-| Usage/cost                                    | [`CompletionUsage`][conatus.models.inputs_outputs.usage.CompletionUsage]                                                                               | Track tokens, model name, and pricing                       |
+<!-- markdownlint-disable MD013 -->
+
+| Concept                                       | Class(es)                                                                                                                                              | Purpose                                                      |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
+| [Input prompt](#the-input-aiprompt-structure) | [`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt]                                                                                            | The _entire_ user input to an AI model                       |
+| Messages                                      | [`AIMessage`][conatus.models.inputs_outputs.messages.AIMessage], [`UserAIMessage`][conatus.models.inputs_outputs.messages.UserAIMessage], etc.         | Individual utterances, both in and out                       |
+| Content parts                                 | [`UserAIMessageContentPart`][conatus.models.inputs_outputs.content_parts.UserAIMessageContentPart]                                                     | Structure of (possibly multi-media) message content          |
+| Tool calls                                    | [`AIToolCall`][conatus.models.inputs_outputs.tool_calls.AIToolCall], [`ComputerUseAction`][conatus.models.inputs_outputs.tool_calls.ComputerUseAction] | Requests from the AI to execute code (functions, tools)      |
+| Output/response                               | [`AIResponse`][conatus.models.inputs_outputs.response.AIResponse]                                                                                      | Everything the AI model returns (messages, tool calls, etc.) |
+| Streaming (WIP)                               | [`Incomplete*`](../api/models/incompletes.md)                                                                                                          | For partial/resumable/streamed results                       |
+| Usage/cost                                    | [`CompletionUsage`][conatus.models.inputs_outputs.usage.CompletionUsage]                                                                               | Track tokens, model name, and pricing                        |
+
+<!-- markdownlint-enable MD013 -->
 
 !!! warning "Unsupported (for now)"
 
@@ -65,14 +72,17 @@ and (in <span style="color:rgb(56, 92, 153);">**blue**</span>)
 [`AssistantAIMessageContentPart`][conatus.models.inputs_outputs.content_parts.AssistantAIMessageContentPart]
 classes, which are the building blocks of message content.
 
-We will also look at the (in <span style="color:rgb(164, 164, 164);">**gray**</span>)
+We will also look at the (in
+<span style="color:rgb(164, 164, 164);">**gray**</span>)
 [`AIToolCall`][conatus.models.inputs_outputs.tool_calls.AIToolCall] and
 [`ComputerUseAction`][conatus.models.inputs_outputs.tool_calls.ComputerUseAction]
 classes, which are the building blocks of tool calls.
 
 ## The Input: `AIPrompt` Structure <!-- 👍 -->
 
-(Once again, we're talking here about the messages in <span style="color:rgb(158, 70, 92);">**red**</span> in the [image above](#visual-overview).)
+(Once again, we're talking here about the messages in
+<span style="color:rgb(158, 70, 92);">**red**</span> in the
+[image above](#visual-overview).)
 
 The [`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt] class is the
 _single entry point_ for everything you send to the AI model. It is designed to
@@ -82,8 +92,8 @@ be flexible and extensible, handling:
 - System/developer messages (`system`)
 - Tool/function call specifications (`tools`, `actions`). These are converted to
   an [`AIToolSpecification`
-  ][conatus.models.inputs_outputs.prompt.AIToolSpecification] object, which
-  is essentially a wrapper around a pydantic JSON schema.
+  ][conatus.models.inputs_outputs.prompt.AIToolSpecification] object, which is
+  essentially a wrapper around a pydantic JSON schema.
 - Output schemas/structured output formats
 - "Computer use" configuration (for browser or simulated agent interfaces)
 
@@ -123,7 +133,7 @@ output schema with `output_schema`.
 For more information, see [AIPrompt's API
 reference][conatus.models.inputs_outputs.prompt.AIPrompt].
 
-#### Example: Passing actions as tools <!-- 👍 -->
+### Example: Passing actions as tools <!-- 👍 -->
 
 ```python
 from conatus import action, AIPrompt
@@ -139,7 +149,7 @@ prompt = AIPrompt(
 )
 ```
 
-#### Example: Structured output <!-- 👍 -->
+### Example: Structured output <!-- 👍 -->
 
 ```python
 from conatus import AIPrompt
@@ -155,7 +165,7 @@ prompt = AIPrompt(
 )
 ```
 
-#### Example: Conversation history <!-- 👍 -->
+### Example: Conversation history <!-- 👍 -->
 
 ```python
 from conatus import AIPrompt
@@ -180,7 +190,9 @@ reference][conatus.models.inputs_outputs.prompt.AIPrompt].
 
 ## The Output: `AIResponse` Structure <!-- 👍 -->
 
-(Once again, we're talking here about the messages in <span style="color: #006c00;">**green**</span> in the [image above](#visual-overview).)
+(Once again, we're talking here about the messages in
+<span style="color: #006c00;">**green**</span> in the
+[image above](#visual-overview).)
 
 The [`AIResponse`][conatus.models.inputs_outputs.response.AIResponse] class
 encapsulates **everything returned by an AI model call**. This includes:
@@ -225,7 +237,9 @@ reference][conatus.models.inputs_outputs.response.AIResponse].
 
 ## Message Hierarchy (`AIMessage`) <!-- 👍 -->
 
-(Once again, we're talking here about the messages in <span style="color: #006c00;">**green**</span> in the [image above](#visual-overview).)
+(Once again, we're talking here about the messages in
+<span style="color: #006c00;">**green**</span> in the
+[image above](#visual-overview).)
 
 **Messages** are the backbone of any conversation. Conatus represents them via a
 class hierarchy:
@@ -247,8 +261,8 @@ class hierarchy:
   and [tool
   calls][conatus.models.inputs_outputs.content_parts.AssistantAIMessageContentToolCallPart]
 - [`ToolResponseAIMessage`][conatus.models.inputs_outputs.messages.ToolResponseAIMessage]:
-  Results of a tool call execution, which transmits the tool call's output
-  to the AI model.
+  Results of a tool call execution, which transmits the tool call's output to
+  the AI model.
 
 Here's an example of a simple conversation:
 
@@ -260,8 +274,6 @@ m2 = AssistantAIMessage.from_text("Hello. How can I help you?")
 ```
 
 ## Message (Content) Parts <!-- 👍 -->
-
-
 
 Many messages (especially those going to/from models like OpenAI/Anthropic)
 **may contain rich, multi-part content**, not just text:
@@ -275,7 +287,9 @@ Conatus has standardized "content part" classes for both users and assistants.
 
 ### User Message Content Parts <!-- 👍 -->
 
-(Once again, we're talking here about the messages in <span style="color:rgb(184, 116, 26);">**orange**</span> in the [image above](#visual-overview).)
+(Once again, we're talking here about the messages in
+<span style="color:rgb(184, 116, 26);">**orange**</span> in the
+[image above](#visual-overview).)
 
 - [`UserAIMessageContentTextPart`][conatus.models.inputs_outputs.content_parts.UserAIMessageContentTextPart]:
   Text snippet, may be linked to an image
@@ -286,7 +300,10 @@ Conatus has standardized "content part" classes for both users and assistants.
 from conatus import AIPrompt
 from conatus.models import OpenAIModel
 from conatus.models.inputs_outputs.messages import UserAIMessage
-from conatus.models.inputs_outputs.content_parts import UserAIMessageContentTextPart, UserAIMessageContentImagePart
+from conatus.models.inputs_outputs.content_parts import (
+    UserAIMessageContentTextPart,
+    UserAIMessageContentImagePart,
+)
 
 URL = "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg/1280px-Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg"
 
@@ -304,9 +321,12 @@ print(response.all_text)
 
 ### Assistant Message Content Parts <!-- 👍 -->
 
-(Once again, we're talking here about the messages in <span style="color:rgb(56, 92, 153);">**blue**</span> in the [image above](#visual-overview).)
+(Once again, we're talking here about the messages in
+<span style="color:rgb(56, 92, 153);">**blue**</span> in the
+[image above](#visual-overview).)
 
-- [`AssistantAIMessageContentTextPart`][conatus.models.inputs_outputs.content_parts.AssistantAIMessageContentTextPart]: Text snippet
+- [`AssistantAIMessageContentTextPart`][conatus.models.inputs_outputs.content_parts.AssistantAIMessageContentTextPart]:
+  Text snippet
 - [`AssistantAIMessageContentToolCallPart`][conatus.models.inputs_outputs.content_parts.AssistantAIMessageContentToolCallPart]:
   Tool call request
 - [`AssistantAIMessageContentRefusalPart`][conatus.models.inputs_outputs.content_parts.AssistantAIMessageContentRefusalPart]:
@@ -316,10 +336,11 @@ print(response.all_text)
 
 See [Content Parts](../api/models/content_parts.md) for more details.
 
-
 ## Tool Calls <!-- 👍 -->
 
-(Once again, we're talking here about the messages in <span style="color:rgb(164, 164, 164);">**gray**</span> in the [image above](#visual-overview).)
+(Once again, we're talking here about the messages in
+<span style="color:rgb(164, 164, 164);">**gray**</span> in the
+[image above](#visual-overview).)
 
 Tool calls allow the AI to ask the runtime to **invoke a function, perform a
 computer use action, or otherwise call tools**.
@@ -329,9 +350,13 @@ computer use action, or otherwise call tools**.
 [`AIToolCall`][conatus.models.inputs_outputs.tool_calls.AIToolCall] is the
 protocol-agnostic structure:
 
-- [`name`][conatus.models.inputs_outputs.tool_calls.AIToolCall.name]: Function/tool name to call
-- [`returned_arguments`][conatus.models.inputs_outputs.tool_calls.AIToolCall.returned_arguments]: Arguments, which can be passed as a dict or a string.
-- [`call_id`][conatus.models.inputs_outputs.tool_calls.AIToolCall.call_id]: Which needs to be mentioned when we pass back the result of the tool call to the AI model.
+- [`name`][conatus.models.inputs_outputs.tool_calls.AIToolCall.name]:
+  Function/tool name to call
+- [`returned_arguments`][conatus.models.inputs_outputs.tool_calls.AIToolCall.returned_arguments]:
+  Arguments, which can be passed as a dict or a string.
+- [`call_id`][conatus.models.inputs_outputs.tool_calls.AIToolCall.call_id]:
+  Which needs to be mentioned when we pass back the result of the tool call to
+  the AI model.
 
 The arguments are accessible as dict or str via two helper properties:
 
@@ -346,18 +371,23 @@ computer use actions. We unify them under the
 family:
 
 - Simulates clicks, typing, scrolling, screenshots, etc.
-- Each type (e.g., [`CULeftMouseClick`][conatus.models.inputs_outputs.tool_calls.CULeftMouseClick]) is a [`dataclass`][dataclasses.dataclass] with clearly specified
-  fields
+- Each type (e.g.,
+  [`CULeftMouseClick`][conatus.models.inputs_outputs.tool_calls.CULeftMouseClick])
+  is a [`dataclass`][dataclasses.dataclass] with clearly specified fields
 
 Note that these computer use objects are somewhat tightly linked to the
 [`Runtime`][conatus.runtime.runtime.Runtime] class, which is responsible for
-executing tool calls. In particular, the [`ComputerUseAction`][conatus.models.inputs_outputs.tool_calls.ComputerUseAction] objects requires a [`environment_variable`][conatus.models.inputs_outputs.tool_calls.CUAction.environment_variable] argument that refers to a [`RuntimeVariable`][conatus.runtime.variable.RuntimeVariable] object.
+executing tool calls. In particular, the
+[`ComputerUseAction`][conatus.models.inputs_outputs.tool_calls.ComputerUseAction]
+objects requires a
+[`environment_variable`][conatus.models.inputs_outputs.tool_calls.CUAction.environment_variable]
+argument that refers to a
+[`RuntimeVariable`][conatus.runtime.variable.RuntimeVariable] object.
 
 These tool call objects appear in assistant messages as content parts, and may
 show up in responses (and can be passed to the execution/runtime subsystem).
 
 See [Tool Calls](../api/models/tool_calls.md) for more details.
-
 
 ## Usage and Cost Tracking <!-- 👍 -->
 
@@ -366,17 +396,26 @@ Each AI response may have **usage and pricing statistics** attached.
 [`CompletionUsage`][conatus.models.inputs_outputs.usage.CompletionUsage]
 records:
 
-- [`model_name`][conatus.models.inputs_outputs.usage.CompletionUsage.model_name]: The name of the model used
-- [`prompt_tokens`][conatus.models.inputs_outputs.usage.CompletionUsage.prompt_tokens]: The number of tokens in the prompt
-- [`completion_tokens`][conatus.models.inputs_outputs.usage.CompletionUsage.completion_tokens]: The number of tokens in the completion
-- [`total_tokens`][conatus.models.inputs_outputs.usage.CompletionUsage.total_tokens]: The total number of tokens
-- Special fields for cached tokens ([`cached_used_tokens`][conatus.models.inputs_outputs.usage.CompletionUsage.cached_used_tokens], etc.)
+- [`model_name`][conatus.models.inputs_outputs.usage.CompletionUsage.model_name]:
+  The name of the model used
+- [`prompt_tokens`][conatus.models.inputs_outputs.usage.CompletionUsage.prompt_tokens]:
+  The number of tokens in the prompt
+- [`completion_tokens`][conatus.models.inputs_outputs.usage.CompletionUsage.completion_tokens]:
+  The number of tokens in the completion
+- [`total_tokens`][conatus.models.inputs_outputs.usage.CompletionUsage.total_tokens]:
+  The total number of tokens
+- Special fields for cached tokens
+  ([`cached_used_tokens`][conatus.models.inputs_outputs.usage.CompletionUsage.cached_used_tokens],
+  etc.)
 - Extendable extra fields (e.g. reasoning tokens, etc.)
 
-Note that you can add [`CompletionUsage`][conatus.models.inputs_outputs.usage.CompletionUsage] instances together, which is useful for accumulating usage during streaming.
+Note that you can add
+[`CompletionUsage`][conatus.models.inputs_outputs.usage.CompletionUsage]
+instances together, which is useful for accumulating usage during streaming.
 
-Finally, the [`cost`][conatus.models.inputs_outputs.usage.CompletionUsage.cost] property can be used to compute the cost of the response. This requires that
-the model name and prices are present in the `conatus.models.prices` module.
+Finally, the [`cost`][conatus.models.inputs_outputs.usage.CompletionUsage.cost]
+property can be used to compute the cost of the response. This requires that the
+model name and prices are present in the `conatus.models.prices` module.
 
 ## Streaming and Incomplete Structures <!-- 👍 -->
 
@@ -385,7 +424,8 @@ classes.
 
 - You can **add** them together with `+` (e.g., combine chunks of output)
 - Each has a `.complete()` method which "finalizes" an object (for example,
-  turning a partial message into a proper [`AssistantAIMessage`][conatus.models.inputs_outputs.messages.AssistantAIMessage])
+  turning a partial message into a proper
+  [`AssistantAIMessage`][conatus.models.inputs_outputs.messages.AssistantAIMessage])
 - Handles merging text/tool calls smartly.
 
 This protocol is **crucial for implementers writing streaming adapters** for new
@@ -408,5 +448,5 @@ structure and its methods:
 ### Where do I start if I want to implement my own model/provider? <!-- 👍 -->
 
 See [How-To: Add a new AI provider](../how_tos/add_ai_provider.md) and refer to
-the [`BaseAIModel` API docs](../api/models/base.md) for the expected protocols and
-required conversions.
+the [`BaseAIModel` API docs](../api/models/base.md) for the expected protocols
+and required conversions.

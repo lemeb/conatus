@@ -5,7 +5,11 @@
 We made some design choices that might appear dubious. This page documents them,
 and explains the technical trade-offs that lead to them.
 
+<!-- markdownlint-disable MD013 -->
+
 ## Why is the [`task`][conatus.tasks.decorator.task] decorator so awkward? <!-- 👍 -->
+
+<!-- markdownlint-enable MD013 -->
 
 If you want to define a [`Task`][conatus.tasks.base.BaseTask] through a
 decorator, this is the only way to do it:

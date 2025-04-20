@@ -209,7 +209,8 @@ model = OpenAIModel(model_config=OpenAIModelConfig(temperature=0.7))
 assert model.model_config.temperature == 0.7
 
 # Runtime configuration
-# Note: We recommend using a dictionary to avoid unintentionally resetting default values
+# Note: We recommend using a dictionary to avoid unintentionally resetting
+# default values
 response = model.simple_call(
     "What is the world's oldest newspaper still in circulation?",
     model_config={"temperature": 0.9},
