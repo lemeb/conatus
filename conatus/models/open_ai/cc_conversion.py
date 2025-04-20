@@ -81,7 +81,9 @@ if TYPE_CHECKING:
 class OpenAIChatCompletionConverters:
     """Conversion functions for OpenAI's ChatCompletion API."""
 
-    # HELPER METHODS TO PREPARE MODELS BEFORE SENDING TO OPENAI
+    ###########################################################################
+    # AIPROMPT -> OPENAI FORMAT
+    ###########################################################################
 
     @staticmethod
     def assistant_message_to_openai_assistant_message(
@@ -229,7 +231,6 @@ class OpenAIChatCompletionConverters:
 
         Args:
             message: The AI message to convert.
-            model_name: The model name.
 
         Returns:
             The OpenAI message.
@@ -276,6 +277,10 @@ class OpenAIChatCompletionConverters:
             openai_messages.append(converted_message_or_messages)
         return openai_messages
 
+    ###########################################################################
+    # AI PROMPT TOOLS -> OPENAI TOOLS
+    ###########################################################################
+
     @staticmethod
     def ai_prompt_tools_to_openai_tools(
         tools: Iterable[AIToolSpecification] | None,
@@ -312,31 +317,51 @@ class OpenAIChatCompletionConverters:
             )
         return chat_tool_params
 
-    # HELPER METHODS TO CONVERT OPENAI RESPONSE TO OUR STANDARDIZED AI RESPONSE
+    ###########################################################################
+    # OUTPUT SCHEMA -> OPENAI FORMAT
+    ###########################################################################
 
     @staticmethod
-    def openai_finish_reason_to_finish_reason(
-        finish_reason: Literal[
-            "stop", "length", "tool_calls", "content_filter", "function_call"
-        ]
-        | None,
-    ) -> FinishReasons | None:
-        """Convert an OpenAI finish reason to a `FinishReasons`.
+    def convert_output_schema_to_openai_output_schema(
+        output_schema: TypeAdapter[ParamType] | None,
+        *,
+        strict_mode: bool = True,
+    ) -> tuple[ResponseFormatJSONSchema, bool] | tuple[None, Literal[False]]:
+        """Convert an output schema to an OpenAI output schema.
+
+        Essentially, it's just creating a "structured output" JSON schema.
 
         Args:
-            finish_reason: The OpenAI finish reason to convert.
+            output_schema: The output schema to convert.
+            strict_mode: Whether to use strict mode.
 
         Returns:
-            The FinishReasons.
+            If the output schema is not provided, returns None and False.
+                Otherwise, returns the OpenAI output schema and a boolean
+                indicating whether the schema has been converted from a
+                non-object type to an object type.
         """
-        mapping: dict[str, FinishReasons] = {
-            "stop": "stop",
-            "length": "length",
-            "tool_calls": "tool_calls",
-            "content_filter": "content_filter",
-            "function_call": "tool_calls",
-        }
-        return mapping[finish_reason] if finish_reason else None
+        if output_schema is None:
+            return None, False
+        generated_schema, conversion_was_necessary = (
+            generate_structured_output_openai_json_schema(
+                output_schema,
+                strict_mode=strict_mode,
+            )
+        )
+        return ResponseFormatJSONSchema(
+            type="json_schema",
+            json_schema={
+                "name": generated_schema["name"],
+                "description": generated_schema["description"],
+                "schema": generated_schema["schema"],
+                "strict": generated_schema["strict"],
+            },
+        ), conversion_was_necessary
+
+    ###########################################################################
+    # OPENAI -> AIRESPONSE
+    ###########################################################################
 
     @staticmethod
     def openai_response_to_ai_response(
@@ -378,93 +403,6 @@ class OpenAIChatCompletionConverters:
             ),
             uid=raw_response.id,
             output_schema_was_converted_to_item_object=output_schema_was_converted_to_item_object,
-        )
-
-    @staticmethod
-    def openai_chunk_to_ai_response(
-        chunk: ChatCompletionChunk,
-        prompt: AIPrompt[OutputSchemaType],
-        model_name: str | None = None,
-    ) -> IncompleteAIResponse[OutputSchemaType]:
-        """Convert an OpenAI chunk to an IncompleteAIResponse.
-
-        Args:
-            chunk: The OpenAI chunk to convert.
-            prompt: The prompt that was used to generate the chunk.
-            model_name: The model name of the chunk.
-
-        Returns:
-            The IncompleteAIResponse.
-        """
-        return IncompleteAIResponse(
-            prompt=prompt,
-            message_received=(
-                OpenAIChatCompletionConverters.openai_assistant_message_to_assistant_ai_message(
-                    chunk.choices[0].delta
-                )
-                if len(chunk.choices) > 0
-                else IncompleteAssistantAIMessage()
-            ),
-            finish_reason=(
-                OpenAIChatCompletionConverters.openai_finish_reason_to_finish_reason(
-                    chunk.choices[0].finish_reason
-                )
-                if len(chunk.choices) > 0
-                else None
-            ),
-            usage=(
-                OpenAIChatCompletionConverters.openai_usage_to_completion_usage(
-                    chunk.usage,
-                    model_name=model_name,
-                )
-            ),
-        )
-
-    @staticmethod
-    def openai_usage_to_completion_usage(
-        usage: OpenAICompletionUsage | None,
-        model_name: str | None = None,
-    ) -> CompletionUsage:
-        """Convert an OpenAI usage to a CompletionUsage.
-
-        We default to 0 if the usage is None.
-
-        Args:
-            usage: The OpenAI usage to convert to a CompletionUsage.
-            model_name: The model name of the completion usage.
-
-        Returns:
-            The CompletionUsage.
-        """
-        prompt_tokens = usage.prompt_tokens if usage else 0
-        completion_tokens = usage.completion_tokens if usage else 0
-        total_tokens = usage.total_tokens if usage else 0
-        extra_fields: dict[str, int | None] | None = None
-        if usage and (
-            d := usage.completion_tokens_details
-        ):  # pragma: no branch
-            extra_fields = {
-                "accepted_prediction_tokens": d.accepted_prediction_tokens or 0,
-                "rejected_prediction_tokens": d.rejected_prediction_tokens or 0,
-                "reasoning_tokens": d.reasoning_tokens or 0,
-            }
-        if usage and (pd := usage.prompt_tokens_details):  # pragma: no branch
-            extra_fields = extra_fields or {}
-            extra_fields["cached_tokens"] = pd.cached_tokens or 0
-
-        usage_was_never_given = usage is None
-
-        return CompletionUsage(
-            model_name=model_name,
-            prompt_tokens=prompt_tokens,
-            completion_tokens=completion_tokens,
-            total_tokens=total_tokens,
-            cached_used_tokens=(
-                extra_fields.get("cached_tokens") if extra_fields else None
-            ),
-            cached_created_tokens=None,
-            extra_fields=extra_fields,
-            usage_was_never_given=usage_was_never_given,
         )
 
     @staticmethod
@@ -519,39 +457,120 @@ class OpenAIChatCompletionConverters:
         )
 
     @staticmethod
-    def convert_output_schema_to_openai_output_schema(
-        output_schema: TypeAdapter[ParamType] | None,
-        *,
-        strict_mode: bool = True,
-    ) -> tuple[ResponseFormatJSONSchema, bool] | tuple[None, Literal[False]]:
-        """Convert an output schema to an OpenAI output schema.
-
-        Essentially, it's just creating a "structured output" JSON schema.
+    def openai_finish_reason_to_finish_reason(
+        finish_reason: Literal[
+            "stop", "length", "tool_calls", "content_filter", "function_call"
+        ]
+        | None,
+    ) -> FinishReasons | None:
+        """Convert an OpenAI finish reason to a `FinishReasons`.
 
         Args:
-            output_schema: The output schema to convert.
-            strict_mode: Whether to use strict mode.
+            finish_reason: The OpenAI finish reason to convert.
 
         Returns:
-            If the output schema is not provided, returns None and False.
-                Otherwise, returns the OpenAI output schema and a boolean
-                indicating whether the schema has been converted from a
-                non-object type to an object type.
+            The FinishReasons.
         """
-        if output_schema is None:
-            return None, False
-        generated_schema, conversion_was_necessary = (
-            generate_structured_output_openai_json_schema(
-                output_schema,
-                strict_mode=strict_mode,
-            )
+        mapping: dict[str, FinishReasons] = {
+            "stop": "stop",
+            "length": "length",
+            "tool_calls": "tool_calls",
+            "content_filter": "content_filter",
+            "function_call": "tool_calls",
+        }
+        return mapping[finish_reason] if finish_reason else None
+
+    ###########################################################################
+    # OPENAI CHUNK -> INCOMPLETE AIRESPONSE
+    ###########################################################################
+
+    @staticmethod
+    def openai_chunk_to_ai_response(
+        chunk: ChatCompletionChunk,
+        prompt: AIPrompt[OutputSchemaType],
+        model_name: str | None = None,
+    ) -> IncompleteAIResponse[OutputSchemaType]:
+        """Convert an OpenAI chunk to an IncompleteAIResponse.
+
+        Args:
+            chunk: The OpenAI chunk to convert.
+            prompt: The prompt that was used to generate the chunk.
+            model_name: The model name of the chunk.
+
+        Returns:
+            The IncompleteAIResponse.
+        """
+        return IncompleteAIResponse(
+            prompt=prompt,
+            message_received=(
+                OpenAIChatCompletionConverters.openai_assistant_message_to_assistant_ai_message(
+                    chunk.choices[0].delta
+                )
+                if len(chunk.choices) > 0
+                else IncompleteAssistantAIMessage()
+            ),
+            finish_reason=(
+                OpenAIChatCompletionConverters.openai_finish_reason_to_finish_reason(
+                    chunk.choices[0].finish_reason
+                )
+                if len(chunk.choices) > 0
+                else None
+            ),
+            usage=(
+                OpenAIChatCompletionConverters.openai_usage_to_completion_usage(
+                    chunk.usage,
+                    model_name=model_name,
+                )
+            ),
         )
-        return ResponseFormatJSONSchema(
-            type="json_schema",
-            json_schema={
-                "name": generated_schema["name"],
-                "description": generated_schema["description"],
-                "schema": generated_schema["schema"],
-                "strict": generated_schema["strict"],
-            },
-        ), conversion_was_necessary
+
+    ###########################################################################
+    # OPENAI USAGE -> COMPLETION USAGE
+    ###########################################################################
+
+    @staticmethod
+    def openai_usage_to_completion_usage(
+        usage: OpenAICompletionUsage | None,
+        model_name: str | None = None,
+    ) -> CompletionUsage:
+        """Convert an OpenAI usage to a CompletionUsage.
+
+        We default to 0 if the usage is None.
+
+        Args:
+            usage: The OpenAI usage to convert to a CompletionUsage.
+            model_name: The model name of the completion usage.
+
+        Returns:
+            The CompletionUsage.
+        """
+        prompt_tokens = usage.prompt_tokens if usage else 0
+        completion_tokens = usage.completion_tokens if usage else 0
+        total_tokens = usage.total_tokens if usage else 0
+        extra_fields: dict[str, int | None] | None = None
+        if usage and (
+            d := usage.completion_tokens_details
+        ):  # pragma: no branch
+            extra_fields = {
+                "accepted_prediction_tokens": d.accepted_prediction_tokens or 0,
+                "rejected_prediction_tokens": d.rejected_prediction_tokens or 0,
+                "reasoning_tokens": d.reasoning_tokens or 0,
+            }
+        if usage and (pd := usage.prompt_tokens_details):  # pragma: no branch
+            extra_fields = extra_fields or {}
+            extra_fields["cached_tokens"] = pd.cached_tokens or 0
+
+        usage_was_never_given = usage is None
+
+        return CompletionUsage(
+            model_name=model_name,
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+            total_tokens=total_tokens,
+            cached_used_tokens=(
+                extra_fields.get("cached_tokens") if extra_fields else None
+            ),
+            cached_created_tokens=None,
+            extra_fields=extra_fields,
+            usage_was_never_given=usage_was_never_given,
+        )

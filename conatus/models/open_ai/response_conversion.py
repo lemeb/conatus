@@ -105,6 +105,39 @@ ResponseComputerToolCallOutputScreenshotParam = (
 class OpenAIResponseConverters:
     """Conversion functions for OpenAI responses API."""
 
+    ###########################################################################
+    # SYSTEM MESSAGE -> OPENAI FORMAT
+    ###########################################################################
+
+    @staticmethod
+    def system_message_to_openai_message(
+        message: SystemAIMessage,
+        model_name: str | None = None,
+    ) -> rt.EasyInputMessageParam:
+        """Convert a SystemAIMessage to an OpenAI message.
+
+        Args:
+            message: The SystemAIMessage to convert.
+            model_name: The model name of the message.
+
+        Returns:
+            The OpenAI message.
+        """
+        return rt.EasyInputMessageParam(
+            content=message.content,
+            role=(
+                "developer"
+                if str(model_name).startswith("o")
+                or str(model_name) == "computer-use-preview"
+                else "system"
+            ),
+            type="message",
+        )
+
+    ###########################################################################
+    # AIPROMPT -> OPENAI FORMAT
+    ###########################################################################
+
     @staticmethod
     def ai_prompt_messages_to_openai_messages(
         messages: Iterable[ConversationAIMessage],
@@ -132,7 +165,6 @@ class OpenAIResponseConverters:
 
         Args:
             message: The AI message to convert.
-            model_name: The model name of the message.
 
         Returns:
             The OpenAI message.
@@ -147,27 +179,135 @@ class OpenAIResponseConverters:
                 return self_.tool_response_message_to_openai_message(message)
 
     @staticmethod
-    def system_message_to_openai_message(
-        message: SystemAIMessage,
-        model_name: str | None = None,
-    ) -> rt.EasyInputMessageParam:
-        """Convert a SystemAIMessage to an OpenAI message.
+    def assistant_message_to_openai_message(
+        message: AssistantAIMessage,
+    ) -> list[rt.ResponseInputItemParam]:
+        """Convert an AssistantAIMessage to an OpenAI message.
 
         Args:
-            message: The SystemAIMessage to convert.
-            model_name: The model name of the message.
+            message: The AssistantAIMessage to convert.
 
         Returns:
             The OpenAI message.
         """
+        self_ = OpenAIResponseConverters
+        list_of_inputs: list[rt.ResponseInputItemParam] = []
+        for content_part in message.content:
+            match content_part:
+                case AssistantAIMessageContentTextPart():
+                    list_of_inputs.append(
+                        rt.ResponseOutputMessageParam(
+                            content=[
+                                rt.ResponseOutputTextParam(
+                                    text=content_part.text,
+                                    type="output_text",
+                                    annotations=[],
+                                )
+                            ],
+                            role="assistant",
+                            type="message",
+                            id=content_part.uid or "",
+                            status="completed",
+                        )
+                    )
+                case AssistantAIMessageContentRefusalPart():
+                    list_of_inputs.append(
+                        rt.ResponseOutputMessageParam(
+                            content=[
+                                rt.ResponseOutputRefusalParam(
+                                    refusal=content_part.refusal,
+                                    type="refusal",
+                                )
+                            ],
+                            role="assistant",
+                            type="message",
+                            id=content_part.uid or "",
+                            status="completed",
+                        )
+                    )
+                case AssistantAIMessageContentReasoningPart():
+                    list_of_inputs.append(
+                        rt.ResponseReasoningItemParam(
+                            summary=[
+                                rt.response_reasoning_item_param.Summary(
+                                    text=content_part.reasoning,
+                                    type="summary_text",
+                                )
+                            ],
+                            id=content_part.uid or "",
+                            type="reasoning",
+                        )
+                    )
+                # content_part -> AssistantAIMessageContentToolCallPart
+                case AssistantAIMessageContentToolCallPart():  # pragma: no branch # noqa: E501
+                    if isinstance(content_part.tool_call, AIToolCall):
+                        list_of_inputs.append(
+                            rt.response_function_tool_call_param.ResponseFunctionToolCallParam(
+                                call_id=content_part.tool_call.call_id or "",
+                                type="function_call",
+                                id=content_part.uid or "",
+                                arguments=content_part.tool_call.arguments_as_str,
+                                name=content_part.tool_call.name,
+                                status="completed",
+                            )
+                        )
+                    else:
+                        oai_computer_tool_call = self_.computer_tool_call_to_openai_computer_tool_call(  # noqa: E501
+                            content_part.tool_call,
+                            content_part.uid,
+                        )
+                        if oai_computer_tool_call is not None:
+                            list_of_inputs.append(oai_computer_tool_call)
+        return list_of_inputs
+
+    @staticmethod
+    def user_message_to_openai_message(
+        message: UserAIMessage,
+    ) -> rt.EasyInputMessageParam:
+        """Convert a UserAIMessage to an OpenAI message.
+
+        Args:
+            message: The UserAIMessage to convert.
+
+        Returns:
+            The OpenAI message.
+        """
+        content_list: list[ResponseInputContentParam] = []
+        message_content_list = (
+            [message.content]
+            if isinstance(message.content, str)
+            else message.content
+        )
+        for content_part in message_content_list:
+            match content_part:
+                case UserAIMessageContentTextPart():
+                    content_list.append(
+                        rt.ResponseInputTextParam(
+                            text=content_part.text, type="input_text"
+                        )
+                    )
+                case UserAIMessageContentImagePart():
+                    prepend = (
+                        "data:image/jpeg;base64,"
+                        if content_part.is_base64
+                        else ""
+                    )
+                    content_list.append(
+                        rt.ResponseInputImageParam(
+                            image_url=prepend + content_part.image_data,
+                            type="input_image",
+                            detail=content_part.detail or "auto",
+                        )
+                    )
+                case str():  # pragma: no branch
+                    content_list.append(
+                        rt.ResponseInputTextParam(
+                            text=content_part, type="input_text"
+                        )
+                    )
         return rt.EasyInputMessageParam(
-            content=message.content,
-            role=(
-                "developer"
-                if str(model_name).startswith("o")
-                or str(model_name) == "computer-use-preview"
-                else "system"
-            ),
+            content=content_list,
+            role="user",
             type="message",
         )
 
@@ -314,144 +454,279 @@ class OpenAIResponseConverters:
             type="computer_call",
         )
 
-    @staticmethod
-    def assistant_message_to_openai_message(
-        message: AssistantAIMessage,
-    ) -> list[rt.ResponseInputItemParam]:
-        """Convert an AssistantAIMessage to an OpenAI message.
-
-        Args:
-            message: The AssistantAIMessage to convert.
-
-        Returns:
-            The OpenAI message.
-        """
-        self_ = OpenAIResponseConverters
-        list_of_inputs: list[rt.ResponseInputItemParam] = []
-        for content_part in message.content:
-            match content_part:
-                case AssistantAIMessageContentTextPart():
-                    list_of_inputs.append(
-                        rt.ResponseOutputMessageParam(
-                            content=[
-                                rt.ResponseOutputTextParam(
-                                    text=content_part.text,
-                                    type="output_text",
-                                    annotations=[],
-                                )
-                            ],
-                            role="assistant",
-                            type="message",
-                            id=content_part.uid or "",
-                            status="completed",
-                        )
-                    )
-                case AssistantAIMessageContentRefusalPart():
-                    list_of_inputs.append(
-                        rt.ResponseOutputMessageParam(
-                            content=[
-                                rt.ResponseOutputRefusalParam(
-                                    refusal=content_part.refusal,
-                                    type="refusal",
-                                )
-                            ],
-                            role="assistant",
-                            type="message",
-                            id=content_part.uid or "",
-                            status="completed",
-                        )
-                    )
-                case AssistantAIMessageContentReasoningPart():
-                    list_of_inputs.append(
-                        rt.ResponseReasoningItemParam(
-                            summary=[
-                                rt.response_reasoning_item_param.Summary(
-                                    text=content_part.reasoning,
-                                    type="summary_text",
-                                )
-                            ],
-                            id=content_part.uid or "",
-                            type="reasoning",
-                        )
-                    )
-                # content_part -> AssistantAIMessageContentToolCallPart
-                case AssistantAIMessageContentToolCallPart():  # pragma: no branch # noqa: E501
-                    if isinstance(content_part.tool_call, AIToolCall):
-                        list_of_inputs.append(
-                            rt.response_function_tool_call_param.ResponseFunctionToolCallParam(
-                                call_id=content_part.tool_call.call_id or "",
-                                type="function_call",
-                                id=content_part.uid or "",
-                                arguments=content_part.tool_call.arguments_as_str,
-                                name=content_part.tool_call.name,
-                                status="completed",
-                            )
-                        )
-                    else:
-                        oai_computer_tool_call = self_.computer_tool_call_to_openai_computer_tool_call(  # noqa: E501
-                            content_part.tool_call,
-                            content_part.uid,
-                        )
-                        if oai_computer_tool_call is not None:
-                            list_of_inputs.append(oai_computer_tool_call)
-        return list_of_inputs
-
-    @staticmethod
-    def user_message_to_openai_message(
-        message: UserAIMessage,
-    ) -> rt.EasyInputMessageParam:
-        """Convert a UserAIMessage to an OpenAI message.
-
-        Args:
-            message: The UserAIMessage to convert.
-
-        Returns:
-            The OpenAI message.
-        """
-        content_list: list[ResponseInputContentParam] = []
-        message_content_list = (
-            [message.content]
-            if isinstance(message.content, str)
-            else message.content
-        )
-        for content_part in message_content_list:
-            match content_part:
-                case UserAIMessageContentTextPart():
-                    content_list.append(
-                        rt.ResponseInputTextParam(
-                            text=content_part.text, type="input_text"
-                        )
-                    )
-                case UserAIMessageContentImagePart():
-                    prepend = (
-                        "data:image/jpeg;base64,"
-                        if content_part.is_base64
-                        else ""
-                    )
-                    content_list.append(
-                        rt.ResponseInputImageParam(
-                            image_url=prepend + content_part.image_data,
-                            type="input_image",
-                            detail=content_part.detail or "auto",
-                        )
-                    )
-                case str():  # pragma: no branch
-                    content_list.append(
-                        rt.ResponseInputTextParam(
-                            text=content_part, type="input_text"
-                        )
-                    )
-        return rt.EasyInputMessageParam(
-            content=content_list,
-            role="user",
-            type="message",
-        )
-
     class AccidentalComputerCallError(Exception):
         """Raised when OpenAI sends a computer call in `ResponseOutputMessage`.
 
         This is a bug in OpenAI's API, and they will fix it at some point.
         """
+
+    ###########################################################################
+    # TOOLS -> OPENAI FORMAT
+    ###########################################################################
+
+    @staticmethod
+    def ai_prompt_tools_to_openai_tools(
+        prompt: AIPrompt,
+    ) -> list[rt.ToolParam] | None:
+        """Convert an AI prompt tools to OpenAI tools.
+
+        Args:
+            prompt: The AI prompt to convert.
+
+        Returns:
+            The OpenAI tools.
+        """
+        if prompt.tools is None:
+            return None
+        function_tools: list[rt.ToolParam] = []
+        for tool in prompt.tools:
+            function_def = generate_openai_json_schema(
+                json_schema_pydantic_model=tool.json_schema_pydantic_model,
+                strict_mode=tool.strict_mode,
+            )
+            function_tools.append(
+                rt.FunctionToolParam(
+                    name=function_def["name"],
+                    parameters=function_def.get("parameters", {}),
+                    strict=function_def.get("strict", False) or False,
+                    type="function",
+                    description=function_def.get("description", ""),
+                )
+            )
+        if prompt.computer_use_config is not None:
+            function_tools.append(
+                rt.ComputerToolParam(
+                    type="computer_use_preview",
+                    environment=prompt.computer_use_config["environment"],
+                    display_width=prompt.computer_use_config["display_width"],
+                    display_height=prompt.computer_use_config["display_height"],
+                )
+            )
+        return function_tools
+
+    ###########################################################################
+    # OUTPUT SCHEMA -> OPENAI FORMAT
+    ###########################################################################
+
+    @staticmethod
+    def convert_output_schema_to_openai_output_schema(
+        output_schema: TypeAdapter[ParamType] | None,
+        *,
+        strict_mode: bool = True,
+    ) -> tuple[ResponseTextConfigParam, bool] | tuple[None, Literal[False]]:
+        """Convert an output schema to an OpenAI output schema.
+
+        Essentially, it's just creating a "structured output" JSON schema.
+
+        Args:
+            output_schema: The output schema to convert.
+            strict_mode: Whether to use strict mode.
+
+        Returns:
+            If the output schema is not provided, returns None and False.
+                Otherwise, returns the OpenAI output schema and a boolean
+                indicating whether the schema has been converted from a
+                non-object type to an object type.
+        """
+        if output_schema is None:
+            return None, False
+        json_schema, conversion_was_necessary = (
+            generate_structured_output_openai_json_schema(
+                output_schema, strict_mode=strict_mode
+            )
+        )
+        return (
+            ResponseTextConfigParam(
+                format=ResponseFormatTextJSONSchemaConfigParam(
+                    type="json_schema",
+                    **json_schema,
+                ),
+            ),
+            conversion_was_necessary,
+        )
+
+    ###########################################################################
+    # OPENAI -> AIRESPONSE
+    ###########################################################################
+
+    @overload
+    @staticmethod
+    def openai_response_to_ai_response(
+        raw_response: Response,
+        prompt: AIPrompt[OutputSchemaType],
+        model_name: str | None = None,
+        *,
+        return_incomplete: Literal[True],
+        output_schema_was_converted_to_item_object: bool = False,
+    ) -> IncompleteAIResponse[OutputSchemaType]: ...
+
+    @overload
+    @staticmethod
+    def openai_response_to_ai_response(
+        raw_response: Response,
+        prompt: AIPrompt[OutputSchemaType],
+        model_name: str | None = None,
+        *,
+        return_incomplete: Literal[False],
+        output_schema_was_converted_to_item_object: bool = False,
+    ) -> AIResponse[OutputSchemaType]: ...
+
+    @staticmethod
+    def openai_response_to_ai_response(
+        raw_response: Response,
+        prompt: AIPrompt[OutputSchemaType],
+        model_name: str | None = None,
+        *,
+        return_incomplete: bool = False,
+        output_schema_was_converted_to_item_object: bool = False,
+    ) -> AIResponse[OutputSchemaType] | IncompleteAIResponse[OutputSchemaType]:
+        """Convert an OpenAI response to an AIResponse.
+
+        Args:
+            raw_response: The OpenAI response to convert.
+            prompt: The prompt to convert.
+            model_name: The model name of the response.
+            return_incomplete: Whether to return an
+                [`IncompleteAIResponse`][conatus.models.inputs_outputs.response.IncompleteAIResponse]
+                instead of an [`AIResponse`
+                ][conatus.models.inputs_outputs.response.AIResponse]
+            output_schema_was_converted_to_item_object: Whether the output
+                schema was converted to an item object. This will only be
+                honored if the method returns a [`AIResponse`
+                ][conatus.models.inputs_outputs.response.AIResponse].
+
+        Returns:
+            The AIResponse or IncompleteAIResponse.
+        """
+        self_ = OpenAIResponseConverters
+        message_received = (
+            self_.openai_assistant_message_to_assistant_ai_message(
+                raw_response.output,
+                prompt.computer_use_config,
+            )
+        )
+        finish_reason = self_.openai_finish_reason_to_finish_reason(
+            raw_response, message_received
+        )
+        usage = self_.openai_usage_to_completion_usage(
+            raw_response.usage, model_name
+        )
+        if return_incomplete:
+            return IncompleteAIResponse(
+                prompt=prompt,
+                message_received=message_received,
+                finish_reason=finish_reason,
+                usage=usage,
+                uid=raw_response.id,
+            )
+        return AIResponse(
+            prompt=prompt,
+            message_received=message_received.complete(),
+            finish_reason=finish_reason,
+            usage=usage,
+            uid=raw_response.id,
+            output_schema_was_converted_to_item_object=output_schema_was_converted_to_item_object,
+        )
+
+    @staticmethod
+    def openai_assistant_message_to_assistant_ai_message(
+        oai_response: list[rt.ResponseOutputItem],
+        cu_config: ComputerUseConfig | None = None,
+    ) -> IncompleteAssistantAIMessage:
+        """Convert an OpenAI Response to an IncompleteAssistantAIMessage.
+
+        Args:
+            oai_response: The OpenAI response to convert.
+            cu_config: The environment in which the action is executed.
+
+        Returns:
+            The IncompleteAssistantAIMessage.
+        """
+        self_ = OpenAIResponseConverters
+        all_content_parts: list[
+            IncompleteAssistantAIMessageContentPart
+            | AssistantAIMessageContentToolCallPart
+        ] = []
+        for content_part in oai_response:
+            all_content_parts.extend(
+                self_.openai_response_output_item_to_assistant_ai_msg_parts(
+                    content_part,
+                    cu_config,
+                )
+            )
+        refusal = "\n".join(
+            processed_content_part.refusal or ""
+            for processed_content_part in all_content_parts
+            if isinstance(
+                processed_content_part,
+                IncompleteAssistantAIMessageContentRefusalPart,
+            )
+        )
+        return IncompleteAssistantAIMessage(
+            content=all_content_parts,
+            refusal=refusal or None,
+            role="assistant",
+        )
+
+    @staticmethod
+    def openai_finish_reason_to_finish_reason(
+        raw_response: Response,
+        message_received: AssistantAIMessage | IncompleteAssistantAIMessage,
+    ) -> FinishReasons:
+        """Convert an OpenAI finish reason to a FinishReasons.
+
+        Args:
+            raw_response: The OpenAI response to convert.
+            message_received: The assistant message received from the OpenAI
+                response.
+
+        Returns:
+            The FinishReasons.
+        """
+        if len(message_received.tool_call_content_parts_local_execution) > 0:
+            return "tool_calls"
+        if raw_response.incomplete_details is None:
+            return "stop"
+        if raw_response.incomplete_details.reason == "max_output_tokens":
+            return "length"
+        return "content_filter"
+
+    @staticmethod
+    def openai_usage_to_completion_usage(
+        raw_usage: rt.ResponseUsage | None,
+        model_name: str | None = None,
+    ) -> CompletionUsage:
+        """Convert an OpenAI usage to a CompletionUsage.
+
+        Args:
+            raw_usage: The OpenAI usage to convert.
+            model_name: The model name of the completion usage.
+
+        Returns:
+            The CompletionUsage.
+        """
+        prompt_tokens = raw_usage.input_tokens if raw_usage else 0
+        completion_tokens = raw_usage.output_tokens if raw_usage else 0
+        reasoning_tokens = (
+            raw_usage.output_tokens_details.reasoning_tokens
+            if raw_usage
+            else None
+        )
+        cached_used_tokens = (
+            raw_usage.input_tokens_details.cached_tokens if raw_usage else None
+        )
+        total_tokens = raw_usage.total_tokens if raw_usage else 0
+        return CompletionUsage(
+            model_name=model_name,
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+            total_tokens=total_tokens,
+            cached_used_tokens=cached_used_tokens,
+            extra_fields={
+                "reasoning_tokens": reasoning_tokens,
+            },
+            usage_was_never_given=raw_usage is None,
+        )
 
     @staticmethod
     def oai_output_msg_to_assistant_ai_msg_parts(
@@ -697,105 +972,9 @@ class OpenAIResponseConverters:
 
         return []
 
-    @staticmethod
-    def openai_assistant_message_to_assistant_ai_message(
-        oai_response: list[rt.ResponseOutputItem],
-        cu_config: ComputerUseConfig | None = None,
-    ) -> IncompleteAssistantAIMessage:
-        """Convert an OpenAI Response to an IncompleteAssistantAIMessage.
-
-        Args:
-            oai_response: The OpenAI response to convert.
-            cu_config: The environment in which the action is executed.
-
-        Returns:
-            The IncompleteAssistantAIMessage.
-        """
-        self_ = OpenAIResponseConverters
-        all_content_parts: list[
-            IncompleteAssistantAIMessageContentPart
-            | AssistantAIMessageContentToolCallPart
-        ] = []
-        for content_part in oai_response:
-            all_content_parts.extend(
-                self_.openai_response_output_item_to_assistant_ai_msg_parts(
-                    content_part,
-                    cu_config,
-                )
-            )
-        refusal = "\n".join(
-            processed_content_part.refusal or ""
-            for processed_content_part in all_content_parts
-            if isinstance(
-                processed_content_part,
-                IncompleteAssistantAIMessageContentRefusalPart,
-            )
-        )
-        return IncompleteAssistantAIMessage(
-            content=all_content_parts,
-            refusal=refusal or None,
-            role="assistant",
-        )
-
-    @staticmethod
-    def openai_finish_reason_to_finish_reason(
-        raw_response: Response,
-        message_received: AssistantAIMessage | IncompleteAssistantAIMessage,
-    ) -> FinishReasons:
-        """Convert an OpenAI finish reason to a FinishReasons.
-
-        Args:
-            raw_response: The OpenAI response to convert.
-            message_received: The assistant message received from the OpenAI
-                response.
-
-        Returns:
-            The FinishReasons.
-        """
-        if len(message_received.tool_call_content_parts_local_execution) > 0:
-            return "tool_calls"
-        if raw_response.incomplete_details is None:
-            return "stop"
-        if raw_response.incomplete_details.reason == "max_output_tokens":
-            return "length"
-        return "content_filter"
-
-    @staticmethod
-    def openai_usage_to_completion_usage(
-        raw_usage: rt.ResponseUsage | None,
-        model_name: str | None = None,
-    ) -> CompletionUsage:
-        """Convert an OpenAI usage to a CompletionUsage.
-
-        Args:
-            raw_usage: The OpenAI usage to convert.
-            model_name: The model name of the completion usage.
-
-        Returns:
-            The CompletionUsage.
-        """
-        prompt_tokens = raw_usage.input_tokens if raw_usage else 0
-        completion_tokens = raw_usage.output_tokens if raw_usage else 0
-        reasoning_tokens = (
-            raw_usage.output_tokens_details.reasoning_tokens
-            if raw_usage
-            else None
-        )
-        cached_used_tokens = (
-            raw_usage.input_tokens_details.cached_tokens if raw_usage else None
-        )
-        total_tokens = raw_usage.total_tokens if raw_usage else 0
-        return CompletionUsage(
-            model_name=model_name,
-            prompt_tokens=prompt_tokens,
-            completion_tokens=completion_tokens,
-            total_tokens=total_tokens,
-            cached_used_tokens=cached_used_tokens,
-            extra_fields={
-                "reasoning_tokens": reasoning_tokens,
-            },
-            usage_was_never_given=raw_usage is None,
-        )
+    ###########################################################################
+    # CHUNK -> INCOMPLETE AIRESPONSE
+    ###########################################################################
 
     @staticmethod
     def openai_chunk_to_ai_response(
@@ -867,160 +1046,4 @@ class OpenAIResponseConverters:
             ),
             finish_reason=None,
             usage=None,
-        )
-
-    @overload
-    @staticmethod
-    def openai_response_to_ai_response(
-        raw_response: Response,
-        prompt: AIPrompt[OutputSchemaType],
-        model_name: str | None = None,
-        *,
-        return_incomplete: Literal[True],
-        output_schema_was_converted_to_item_object: bool = False,
-    ) -> IncompleteAIResponse[OutputSchemaType]: ...
-
-    @overload
-    @staticmethod
-    def openai_response_to_ai_response(
-        raw_response: Response,
-        prompt: AIPrompt[OutputSchemaType],
-        model_name: str | None = None,
-        *,
-        return_incomplete: Literal[False],
-        output_schema_was_converted_to_item_object: bool = False,
-    ) -> AIResponse[OutputSchemaType]: ...
-
-    @staticmethod
-    def openai_response_to_ai_response(
-        raw_response: Response,
-        prompt: AIPrompt[OutputSchemaType],
-        model_name: str | None = None,
-        *,
-        return_incomplete: bool = False,
-        output_schema_was_converted_to_item_object: bool = False,
-    ) -> AIResponse[OutputSchemaType] | IncompleteAIResponse[OutputSchemaType]:
-        """Convert an OpenAI response to an AIResponse.
-
-        Args:
-            raw_response: The OpenAI response to convert.
-            prompt: The prompt to convert.
-            model_name: The model name of the response.
-            return_incomplete: Whether to return an
-                [`IncompleteAIResponse`][conatus.models.inputs_outputs.response.IncompleteAIResponse]
-                instead of an [`AIResponse`
-                ][conatus.models.inputs_outputs.response.AIResponse]
-            output_schema_was_converted_to_item_object: Whether the output
-                schema was converted to an item object. This will only be
-                honored if the method returns a [`AIResponse`
-                ][conatus.models.inputs_outputs.response.AIResponse].
-
-        Returns:
-            The AIResponse or IncompleteAIResponse.
-        """
-        self_ = OpenAIResponseConverters
-        message_received = (
-            self_.openai_assistant_message_to_assistant_ai_message(
-                raw_response.output,
-                prompt.computer_use_config,
-            )
-        )
-        finish_reason = self_.openai_finish_reason_to_finish_reason(
-            raw_response, message_received
-        )
-        usage = self_.openai_usage_to_completion_usage(
-            raw_response.usage, model_name
-        )
-        if return_incomplete:
-            return IncompleteAIResponse(
-                prompt=prompt,
-                message_received=message_received,
-                finish_reason=finish_reason,
-                usage=usage,
-                uid=raw_response.id,
-            )
-        return AIResponse(
-            prompt=prompt,
-            message_received=message_received.complete(),
-            finish_reason=finish_reason,
-            usage=usage,
-            uid=raw_response.id,
-            output_schema_was_converted_to_item_object=output_schema_was_converted_to_item_object,
-        )
-
-    @staticmethod
-    def ai_prompt_tools_to_openai_tools(
-        prompt: AIPrompt,
-    ) -> list[rt.ToolParam] | None:
-        """Convert an AI prompt tools to OpenAI tools.
-
-        Args:
-            prompt: The AI prompt to convert.
-
-        Returns:
-            The OpenAI tools.
-        """
-        if prompt.tools is None:
-            return None
-        function_tools: list[rt.ToolParam] = []
-        for tool in prompt.tools:
-            function_def = generate_openai_json_schema(
-                json_schema_pydantic_model=tool.json_schema_pydantic_model,
-                strict_mode=tool.strict_mode,
-            )
-            function_tools.append(
-                rt.FunctionToolParam(
-                    name=function_def["name"],
-                    parameters=function_def.get("parameters", {}),
-                    strict=function_def.get("strict", False) or False,
-                    type="function",
-                    description=function_def.get("description", ""),
-                )
-            )
-        if prompt.computer_use_config is not None:
-            function_tools.append(
-                rt.ComputerToolParam(
-                    type="computer_use_preview",
-                    environment=prompt.computer_use_config["environment"],
-                    display_width=prompt.computer_use_config["display_width"],
-                    display_height=prompt.computer_use_config["display_height"],
-                )
-            )
-        return function_tools
-
-    @staticmethod
-    def convert_output_schema_to_openai_output_schema(
-        output_schema: TypeAdapter[ParamType] | None,
-        *,
-        strict_mode: bool = True,
-    ) -> tuple[ResponseTextConfigParam, bool] | tuple[None, Literal[False]]:
-        """Convert an output schema to an OpenAI output schema.
-
-        Essentially, it's just creating a "structured output" JSON schema.
-
-        Args:
-            output_schema: The output schema to convert.
-            strict_mode: Whether to use strict mode.
-
-        Returns:
-            If the output schema is not provided, returns None and False.
-                Otherwise, returns the OpenAI output schema and a boolean
-                indicating whether the schema has been converted from a
-                non-object type to an object type.
-        """
-        if output_schema is None:
-            return None, False
-        json_schema, conversion_was_necessary = (
-            generate_structured_output_openai_json_schema(
-                output_schema, strict_mode=strict_mode
-            )
-        )
-        return (
-            ResponseTextConfigParam(
-                format=ResponseFormatTextJSONSchemaConfigParam(
-                    type="json_schema",
-                    **json_schema,
-                ),
-            ),
-            conversion_was_necessary,
         )
