@@ -1414,21 +1414,21 @@ class Runtime:
         )
 
     def import_variable(
-        self, variable: ParamType, variable_name: str | None = None
+        self, value: ParamType, name: str | None = None
     ) -> RuntimeVariable:
         """Add a variable to the state.
 
         Args:
-            variable: The variable to add.
-            variable_name: The name of the variable. If not provided, we will
+            value: The value to add.
+            name: The name of the variable. If not provided, we will
                 generate a name for the variable.
 
         Returns:
             The variable that was added to the state.
         """
         new_var = self.state.add_result(
-            result=variable,
-            variable_name=variable_name,
+            result=value,
+            variable_name=name,
             imported=True,
         )
         self.update_action_availability_and_compatibility_matrix()
