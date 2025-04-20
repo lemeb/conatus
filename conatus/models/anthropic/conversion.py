@@ -669,7 +669,6 @@ class AnthropicConverters:
 
         Args:
             content_parts: The list of user AI message content parts to convert.
-            cu_config: The computer use config to use.
 
         Returns:
             The list of Anthropic content parts.

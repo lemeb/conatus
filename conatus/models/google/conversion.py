@@ -42,7 +42,7 @@ from conatus.models.inputs_outputs.usage import CompletionUsage
 
 
 class GoogleConverters:
-    """Conversion functions for Anthropic."""
+    """Conversion functions for Google GenAI."""
 
     @staticmethod
     def ai_prompt_to_google_messages(
