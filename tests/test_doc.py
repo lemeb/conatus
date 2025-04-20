@@ -54,10 +54,6 @@ all_files = docs_path.glob("**/*.md")
 # CTUS-23
 
 files_to_exclude = [
-    docs_path / "a_tour" / "arl.md",  # Contains some fake code
-    docs_path / "a_tour" / "action.md",  # Contains some fake code
-    docs_path / "a_tour" / "recipes.md",  # Code not ready
-    docs_path / "a_tour" / "raw.md",  # Code not ready
     docs_path / "explanation" / "action.md",  # Code not ready
     docs_path / "explanation" / "browser.md",  # Code not ready
     docs_path / "index.md",  # Code not ready
