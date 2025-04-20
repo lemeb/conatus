@@ -80,12 +80,6 @@ plugins:
 nav:
 - Get Started:
   - Welcome to Conatus: index.md
-- A Tour:
-  - Introduction: a_tour/index.md
-  - Why Agents Suck: a_tour/why_agents_suck.md
-  - Recipes: a_tour/recipes.md
-  - Agent Routine Language (ARL): a_tour/arl.md
-  - Recipe Auto Write (RAW): a_tour/raw.md
 - Concepts:
   - Overview: explanation/overview.md
   - Runtime: explanation/runtime.md
