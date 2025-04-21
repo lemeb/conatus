@@ -700,6 +700,9 @@ class Runtime:
         results in. Otherwise, we return list of [`None`][None] values of the
         size of the number of results.
 
+        Note that the result will always be a list, even if the action returns a
+        single value.
+
         # Example
 
         ```python
@@ -1465,9 +1468,11 @@ class Runtime:
 
         If all the code snippets and the tool calls execute successfully,
         we return `True` and a list of tool responses. Otherwise, we return
-        `False` and the exception info. Note that the tool responses are
-        returned only if tool calls are provided; if you provide code snippets
-        only, the return value is `True` and an empty list.
+        `False` and a list of tool responses (with the error message). Note that
+        the tool responses are returned only if tool calls are provided; if you
+        provide code snippets only, the return value is `True` and an empty
+        list. Information related to code snippets (e.g. stdout and stderr)
+        should be passed in the next prompt, not the tool responses.
 
         # Examples
 
