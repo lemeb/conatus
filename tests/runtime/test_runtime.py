@@ -146,3 +146,25 @@ def test_remove_var_from_compat_matrix(html_document: HTML) -> None:
         from_existing=runtime.compatible_variables_matrix,
     )
     assert new_compat_matrix == expected_compat_matrix
+
+
+################################################################################
+# ACTION AVAILABILITY TESTS
+################################################################################
+
+
+def test_action_availability(html_document: HTML) -> None:
+    runtime = Runtime(actions=[html_find_all, get_attributes_from_list])
+    assert runtime.action_availability.__dict__ == {
+        "always": [],
+        "sometimes": ["html_find_all", "get_attributes_from_list"],
+        "now": [],
+        "not_now": ["html_find_all", "get_attributes_from_list"],
+    }
+    _ = runtime.import_variable(value=html_document, name="html_doc")
+    assert runtime.action_availability.__dict__ == {
+        "always": [],
+        "sometimes": ["html_find_all", "get_attributes_from_list"],
+        "now": ["html_find_all"],
+        "not_now": ["get_attributes_from_list"],
+    }

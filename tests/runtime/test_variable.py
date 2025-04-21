@@ -1,6 +1,7 @@
 """Test the RuntimeVariable class."""
 
 import os
+from collections import OrderedDict
 from typing import override
 
 import pytest
@@ -11,7 +12,9 @@ from conatus.runtime.variable import (
     LLMImageReprProvider,
     RuntimeVariable,
 )
+from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.tasks.default import Task
+from conatus.utils.errors import InvalidStepNumberError
 
 os.environ["OPENAI_API_KEY"] = "fake"
 
@@ -200,3 +203,92 @@ def test_runtime_variable_repr() -> None:
         ")"
     )
     assert repr(var) == expected_repr
+
+
+################################################################################
+# REPR_AT_STEP TESTS
+################################################################################
+
+
+def test_repr_at_step_latest() -> None:
+    """Test getting the latest value with step=-1."""
+    var = RuntimeVariable("test_var", "initial")
+    _ = var.update("updated", step=1)
+    _ = var.update("final", step=2)
+
+    assert var.repr_at_step(-1) == ("'final'", None)
+
+
+def test_repr_at_step_specific() -> None:
+    """Test getting values at specific steps."""
+    var = RuntimeVariable("test_var", "initial")
+    _ = var.update("updated", step=1)
+    _ = var.update("final", step=2)
+
+    assert var.repr_at_step(0) == ("'initial'", None)
+    assert var.repr_at_step(1) == ("'updated'", None)
+    assert var.repr_at_step(2) == ("'final'", None)
+
+
+def test_repr_at_step_invalid_step() -> None:
+    """Test error cases for invalid step numbers."""
+    var = RuntimeVariable("test_var", "initial")
+
+    with pytest.raises(
+        InvalidStepNumberError,
+        match="Step number must be 0 or more, or -1 for the latest value.",
+    ):
+        _ = var.repr_at_step(-2)
+
+
+def test_repr_at_step_not_defined() -> None:
+    """Test error case when variable wasn't defined at requested step."""
+    var = RuntimeVariable("test_var", "initial", initial_step=1)
+
+    with pytest.raises(InvalidStepNumberError) as exc_info:
+        _ = var.repr_at_step(0)
+
+    assert "The variable was not yet defined at step 0" in str(exc_info.value)
+    assert "Variable history" in str(exc_info.value)
+    assert str([(1, ("'initial'", None))]) in str(exc_info.value)
+
+
+################################################################################
+# RUNTIME STATE REPR_AT_STEP TESTS
+################################################################################
+
+
+def test_runtime_state_repr_at_step() -> None:
+    """Test RuntimeState.repr_at_step with multiple variables and steps."""
+
+    # Create a runtime state with some variables
+    config = ConsolidatedTaskConfig(user_provided_config={})
+    state = RuntimeState(
+        starting_variables=OrderedDict(
+            {
+                "var1": RuntimeVariable("var1", "initial1"),
+                "var2": RuntimeVariable("var2", "initial2"),
+            }
+        ),
+        config=config,
+    )
+
+    # Test initial values
+    assert state.repr_at_step("var1", 0) == ("'initial1'", None)
+    assert state.repr_at_step("var2", 0) == ("'initial2'", None)
+
+    # Update variables and test at new steps
+    state.step_count = 1
+    _ = state.variables["var1"].update("updated1", step=1)
+    _ = state.variables["var2"].update("updated2", step=1)
+
+    assert state.repr_at_step("var1", 1) == ("'updated1'", None)
+    assert state.repr_at_step("var2", 1) == ("'updated2'", None)
+
+    # Test getting latest values with step=-1
+    assert state.repr_at_step("var1", -1) == ("'updated1'", None)
+    assert state.repr_at_step("var2", -1) == ("'updated2'", None)
+
+    # Test error case for non-existent variable
+    with pytest.raises(KeyError):
+        _ = state.repr_at_step("nonexistent", 0)
