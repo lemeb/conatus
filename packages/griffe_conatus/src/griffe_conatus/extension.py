@@ -148,7 +148,7 @@ class ConatusExtension(Extension):
                     break
         if is_action:
             func.labels.add("conatus-action")
-            # print(func.__dict__)
+            # print(func.__dict__) can be used to debug the function
             if (docstring := getattr(func, "docstring", None)) is not None:
                 docstring.value = (
                     f"{admonition(func.name)}\n\n{docstring.value}"
@@ -160,7 +160,7 @@ class ConatusExtension(Extension):
         node: ast.AST | ObjectNode,
         cls: Class,
         agent: Visitor | Inspector,
-        **kwargs: Any,
+        **kwargs: Any,  # noqa: ANN401
     ) -> None:
         """Run when a Class has been created.
 
@@ -177,10 +177,10 @@ class ConatusExtension(Extension):
         *,
         pkg: Module,
         loader: GriffeLoader,
-        **kwargs: Any,
+        **kwargs: Any,  # noqa: ANN401
     ) -> None:
         """Handle package loading."""
-        # print(pkg.name)
+        # print(pkg.name) can be used to debug the package
 
     def on_instance(
         self,
@@ -188,7 +188,7 @@ class ConatusExtension(Extension):
         node: ast.AST | ObjectNode,
         obj: Object,
         agent: Visitor | Inspector,
-        **kwargs: Any,
+        **kwargs: Any,  # noqa: ANN401
     ) -> None:
         """Run when an Object has been created.
 
