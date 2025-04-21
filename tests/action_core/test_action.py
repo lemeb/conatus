@@ -665,8 +665,8 @@ def test_action_function_inference_found_multiple_functions() -> None:
                 Returns:
                     The same integer
                 """
-                _ = self
-                return x
+                _ = self  # pragma: no cover
+                return x  # pragma: no cover
 
             def action_function_4(self, x: int) -> int:
                 """Test action function #4
@@ -677,8 +677,8 @@ def test_action_function_inference_found_multiple_functions() -> None:
                 Returns:
                     The same integer
                 """
-                _ = self
-                return x
+                _ = self  # pragma: no cover
+                return x  # pragma: no cover
 
 
 def test_action_function_inference() -> None:
@@ -694,8 +694,8 @@ def test_action_function_inference() -> None:
             Returns:
                 The same integer
             """
-            _ = self
-            return x
+            _ = self  # pragma: no cover
+            return x  # pragma: no cover
 
     assert (
         ActionTestNoActionFunctionDecorator._action_function
@@ -714,8 +714,8 @@ def test_action_input_model() -> None:
             Returns:
                 The same integer
             """
-            _ = self
-            return x
+            _ = self  # pragma: no cover
+            return x  # pragma: no cover
 
     assert (
         ActionTestInputModel(direct_execute=False).input_model

@@ -9,15 +9,26 @@ from pydantic import TypeAdapter
 
 from conatus.actions.action import Action
 from conatus.actions.decorators import action
-from conatus.actions.exceptions import OpenAIStrictCastError
-from conatus.actions.json_schema import generate_openai_json_schema
-from conatus.actions.preloaded.browsing import browser_scroll
+from conatus.actions.exceptions import (
+    JSONSchemaIncorrectRefsError,
+    OpenAIStrictCastError,
+)
+from conatus.actions.json_schema import (
+    PydanticJSONSchema,
+    generate_openai_json_schema,
+    get_complete_json_schema,
+)
+from conatus.actions.preloaded.browsing import add_nodes_to_set, browser_scroll
 from conatus.actions.utils.schema_extraction import (
     generate_pydantic_json_schema_model,
 )
 from tests.fixtures.json_schema import (
+    add_nodes_to_set_json_schema_with_refs,
+    add_nodes_to_set_json_schema_without_refs,
     browser_scroll_json_schema_with_refs,
     browser_scroll_json_schema_without_refs,
+    mock_fn_json_schema_with_refs,
+    mock_fn_json_schema_without_refs,
 )
 from tests.fixtures.raw_functions import (
     all_functions,  # pyright: ignore[reportUnknownVariableType]
@@ -203,3 +214,164 @@ def test_openai_schema_without_refs() -> None:
         remove_refs=True,
     )
     assert tool_res == browser_scroll_json_schema_without_refs
+
+
+def test_openai_schema_with_refs_add_nodes_to_set() -> None:
+    tool_res = generate_openai_json_schema(
+        add_nodes_to_set.pydantic_models.json_schema,
+        strict_mode=True,
+    )
+    assert tool_res == add_nodes_to_set_json_schema_with_refs
+
+
+def test_openai_schema_without_refs_add_nodes_to_set() -> None:
+    tool_res = generate_openai_json_schema(
+        add_nodes_to_set.pydantic_models.json_schema,
+        strict_mode=False,
+        remove_refs=True,
+    )
+    assert tool_res == add_nodes_to_set_json_schema_without_refs
+
+
+@pytest.fixture
+def mock_fn() -> Callable:  # type: ignore[type-arg]  # pyright: ignore[reportMissingTypeArgument, reportUnknownParameterType]
+    """Mock function.
+
+    Returns:
+        A mock function.
+    """
+
+    class TestTypedDict(TypedDict):
+        x: list[int]
+        y: Any  # pyright: ignore[reportExplicitAny]
+
+    def mock_fn(x: TestTypedDict) -> None:
+        _ = x  # pragma: no cover
+
+    return mock_fn
+
+
+def test_openai_schema_with_dataclass(mock_fn: Callable) -> None:  # type: ignore[type-arg]  # pyright: ignore[reportUnknownParameterType, reportMissingTypeArgument]
+    a = action(mock_fn)  # pyright: ignore[reportUnknownArgumentType, reportUnknownVariableType]
+    tool_res = generate_openai_json_schema(
+        a.pydantic_models.json_schema,
+        strict_mode=False,
+    )
+    assert tool_res == mock_fn_json_schema_with_refs
+
+
+def test_openai_schema_without_refs_mock_fn(mock_fn: Callable) -> None:  # type: ignore[type-arg]  # pyright: ignore[reportUnknownParameterType, reportMissingTypeArgument]
+    a = action(mock_fn)  # pyright: ignore[reportUnknownArgumentType, reportUnknownVariableType]
+    tool_res = generate_openai_json_schema(
+        a.pydantic_models.json_schema,
+        strict_mode=False,
+        remove_refs=True,
+    )
+    assert tool_res == mock_fn_json_schema_without_refs
+
+
+def test_attempt_remove_refs() -> None:
+    class TeaHouseMenuItem(TypedDict):
+        name: str
+        price: float
+
+    schema, _ = get_complete_json_schema(
+        TypeAdapter(list[TeaHouseMenuItem]),
+        convert_non_objects_to_objects=True,
+    )
+    assert "$defs" in schema
+    schema["properties"]["item"]["items"]["$ref"] = "#/$defs/NonExistentDef"
+    pyd_jsc = PydanticJSONSchema(**schema)  # pyright: ignore[reportAny]
+    with pytest.raises(
+        JSONSchemaIncorrectRefsError,
+        match=(
+            r"Reference \#/\$defs/NonExistentDef not found in definitions: "
+            r"\[TeaHouseMenuItem\]"
+        ),
+    ):
+        pyd_jsc.remove_refs()
+
+
+###############################################################################
+# TESTS CONVERSIONS OF TYPE ADAPTERS TO PROPER JSON SCHEMAS
+###############################################################################
+
+
+def test_openai_schema_with_type_adapter() -> None:
+    schema, _ = get_complete_json_schema(
+        TypeAdapter(dict[str, Any]),  # pyright: ignore[reportExplicitAny]
+        convert_non_objects_to_objects=True,
+    )
+    assert schema == {
+        "properties": {
+            "item": {"additionalProperties": True, "type": "object"}
+        },
+        "title": "itemJSONSchema",
+        "type": "object",
+    }
+
+
+def test_openai_schema_with_type_adapter_with_additional_properties_false() -> (
+    None
+):
+    schema, _ = get_complete_json_schema(
+        TypeAdapter(tuple[int, int]),
+        convert_non_objects_to_objects=True,
+    )
+    assert schema == {
+        "type": "object",
+        "title": "itemJSONSchema",
+        "properties": {
+            "item": {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [{"type": "integer"}, {"type": "integer"}],
+                "type": "array",
+            }
+        },
+    }
+    pyd_jsc = PydanticJSONSchema(**schema)  # pyright: ignore[reportAny]
+    pyd_jsc.remove_refs()
+    assert pyd_jsc.model_dump() == {
+        "properties": {
+            "item": {
+                "title": None,
+                "description": None,
+                "items": {"title": None, "description": None},
+                "max_items": 2,
+                "min_items": 2,
+                "prefix_items": [
+                    {
+                        "title": None,
+                        "description": None,
+                        "enum": None,
+                        "default": None,
+                        "type_": "integer",
+                        "exclusive_maximum": None,
+                        "exclusive_minimum": None,
+                        "maximum": None,
+                        "minimum": None,
+                    },
+                    {
+                        "title": None,
+                        "description": None,
+                        "enum": None,
+                        "default": None,
+                        "type_": "integer",
+                        "exclusive_maximum": None,
+                        "exclusive_minimum": None,
+                        "maximum": None,
+                        "minimum": None,
+                    },
+                ],
+                "default": None,
+                "unique_items": None,
+                "type_": "array",
+            }
+        },
+        "required": None,
+        "title": "itemJSONSchema",
+        "description": None,
+        "type_": "object",
+        "defs": None,
+    }

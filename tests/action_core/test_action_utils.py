@@ -620,7 +620,7 @@ def print_hello(user_name: str) -> str:
     Returns:
         The string "Hello, {user_name}!".
     """
-    return f"Hello, {user_name}!"
+    return f"Hello, {user_name}!"  # pragma: no cover
 
 
 def test_docstring() -> None:
@@ -633,7 +633,7 @@ def test_docstring() -> None:
 
 @action
 def print_hello_no_desc() -> str:
-    return "Hello, world!"
+    return "Hello, world!"  # pragma: no cover
 
 
 print_hello_no_desc_docstring = """Name: 'print_hello_no_desc'
@@ -652,7 +652,7 @@ def test_docstring_no_desc() -> None:
 
 @action
 def no_returns() -> None:
-    pass
+    pass  # pragma: no cover
 
 
 no_returns_docstring = """Returns
@@ -672,7 +672,7 @@ def multiple_returns_with_desc() -> tuple[int, str]:
         (int): The integer 1.
         (str): The string "hello".
     """
-    return 1, "hello"
+    return 1, "hello"  # pragma: no cover
 
 
 multiple_returns_with_desc_docstring = """Description
@@ -689,7 +689,7 @@ Returns
 
 @action
 def multiple_returns_no_desc() -> tuple[int, str]:
-    return 1, "hello"
+    return 1, "hello"  # pragma: no cover
 
 
 multiple_returns_no_desc_docstring = """Returns
@@ -714,7 +714,7 @@ def test_docstring_multiple_returns_no_desc() -> None:
 
 @action
 def default_values(a: int = 1, b: str = "hello") -> None:
-    _ = a, b
+    _ = a, b  # pragma: no cover
 
 
 default_values_docstring = """Parameters

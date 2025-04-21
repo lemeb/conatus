@@ -22,10 +22,12 @@ from conatus.actions.utils.function_info_types import (
     ReturnInfoFromSignature,
 )
 from conatus.actions.utils.schema_extraction import (
+    extract_function_info,
     generate_pydantic_models,
     info_from_signature,
     reconcile_info,
 )
+from conatus.utils.errors import PassiveActionCannotReturnError
 from tests.fixtures.raw_functions import (
     ActionTest3,
     FunctionWithTupleArg,
@@ -521,3 +523,47 @@ def test_optional_existing_or_int_makes_json_serializable() -> None:
         ),
         "title": "Existing Var",
     }
+
+
+def test_passive_action_return_validation() -> None:
+    """Test that passive actions can only return None or Any."""
+
+    def passive_action_with_return() -> int:
+        """A passive action that returns an int.
+
+        Returns:
+            int: The return value.
+        """
+        return 42  # pragma: no cover
+
+    def passive_action_with_none_return() -> None:
+        """A passive action that returns None."""
+        return  # pragma: no cover
+
+    def passive_action_with_any_return() -> Any:  # noqa: ANN401 # pyright: ignore[reportExplicitAny, reportAny]
+        """A passive action that returns Any.
+
+        Returns:
+            Any: The return value.
+        """
+        return None  # pragma: no cover
+
+    # Test that a passive action with a non-None/Any return type raises an error
+    with pytest.raises(PassiveActionCannotReturnError):
+        _ = extract_function_info(
+            passive_action_with_return,
+            is_action_function=False,
+            passive=True,
+        )
+
+    # Test that passive actions with None or Any return types work fine
+    _ = extract_function_info(
+        passive_action_with_none_return,
+        is_action_function=False,
+        passive=True,
+    )
+    _ = extract_function_info(
+        passive_action_with_any_return,
+        is_action_function=False,
+        passive=True,
+    )
