@@ -133,7 +133,7 @@ def test_openai_model_types_default_model_name() -> None:
     model = OpenAIModel(model_type="reasoning")
     assert model.config.model_name == "o3"
 
-    model = OpenAIModel(model_type="somethingelse")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType]
+    model = OpenAIModel(model_type="something_else")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType]
     assert model.config.model_name == "gpt-4o"
 
 

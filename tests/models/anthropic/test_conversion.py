@@ -108,7 +108,7 @@ def string_schema() -> TypeAdapter[ParamType]:
 
 
 ################################################################################
-# ANTHROPIC CUTOOL TO COMPUTER TOOL CALL CONVERSIONS
+# ANTHROPIC CU TOOL TO COMPUTER TOOL CALL CONVERSIONS
 ################################################################################
 
 
