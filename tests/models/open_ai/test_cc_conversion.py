@@ -44,6 +44,10 @@ from tests.fixtures.mock_messages.open_ai import (
     original_prompt_no_tool_calls,
 )
 
+###############################################################################
+# FIXTURES
+###############################################################################
+
 
 @pytest.fixture
 def system_message() -> SystemAIMessage:
@@ -51,6 +55,11 @@ def system_message() -> SystemAIMessage:
     return SystemAIMessage(
         content="You are a helpful assistant.",
     )
+
+
+###############################################################################
+# TESTS CONVERSIONS OF CONATUS MESSAGES TO OPENAI MESSAGES
+###############################################################################
 
 
 def test_system_message_is_properly_converted(
@@ -128,6 +137,56 @@ def test_openai_response_is_properly_converted_no_tool_calls_cc() -> None:
     )
 
 
+###############################################################################
+# TESTS CONVERSIONS OF AI PROMPT MESSAGES TO OPENAI MESSAGES
+###############################################################################
+
+
+def test_openai_prompt_with_image_is_properly_converted() -> None:
+    """Test the openai prompt with image is properly converted."""
+    assert (
+        OAICCConverters.ai_prompt_messages_to_openai_messages(
+            openai_prompt_with_image.messages
+        )
+        == converted_openai_prompt_with_image_cc
+    )
+
+
+def test_openai_prompt_with_tool_response_is_properly_converted() -> None:
+    """Test the openai prompt with tool response is properly converted."""
+    assert (
+        OAICCConverters.ai_prompt_messages_to_openai_messages(
+            openai_prompt_with_tool_response.messages
+        )
+        == converted_openai_prompt_with_tool_response_cc
+    )
+
+
+def test_openai_prompt_with_reasoning_is_properly_converted() -> None:
+    """Test the openai prompt with reasoning is properly converted."""
+    assert (
+        OAICCConverters.ai_prompt_messages_to_openai_messages(
+            openai_prompt_with_reasoning.messages
+        )
+        == converted_openai_prompt_with_reasoning_cc
+    )
+
+
+def test_openai_prompt_with_system_msg_is_properly_converted() -> None:
+    """Test the openai prompt with system prompt is properly converted."""
+    assert (
+        OAICCConverters.ai_prompt_messages_to_openai_messages(
+            openai_prompt_with_simple_message.messages
+        )
+        == converted_openai_prompt_with_system_message_cc
+    )
+
+
+###############################################################################
+# TESTS CONVERSIONS OF OPENAI ASSISTANT MESSAGES TO ASSISTANT AI MESSAGES
+###############################################################################
+
+
 def test_add_incomplete_assistant_ai_message_cc() -> None:
     tool_calls_assistant_msg = (
         OAICCConverters.openai_assistant_message_to_assistant_ai_message(
@@ -182,44 +241,9 @@ def test_add_incomplete_ai_response_cc() -> None:
     assert response.messages_sent == AIPrompt().messages
 
 
-def test_openai_prompt_with_image_is_properly_converted() -> None:
-    """Test the openai prompt with image is properly converted."""
-    assert (
-        OAICCConverters.ai_prompt_messages_to_openai_messages(
-            openai_prompt_with_image.messages
-        )
-        == converted_openai_prompt_with_image_cc
-    )
-
-
-def test_openai_prompt_with_tool_response_is_properly_converted() -> None:
-    """Test the openai prompt with tool response is properly converted."""
-    assert (
-        OAICCConverters.ai_prompt_messages_to_openai_messages(
-            openai_prompt_with_tool_response.messages
-        )
-        == converted_openai_prompt_with_tool_response_cc
-    )
-
-
-def test_openai_prompt_with_reasoning_is_properly_converted() -> None:
-    """Test the openai prompt with reasoning is properly converted."""
-    assert (
-        OAICCConverters.ai_prompt_messages_to_openai_messages(
-            openai_prompt_with_reasoning.messages
-        )
-        == converted_openai_prompt_with_reasoning_cc
-    )
-
-
-def test_openai_prompt_with_system_msg_is_properly_converted() -> None:
-    """Test the openai prompt with system prompt is properly converted."""
-    assert (
-        OAICCConverters.ai_prompt_messages_to_openai_messages(
-            openai_prompt_with_simple_message.messages
-        )
-        == converted_openai_prompt_with_system_message_cc
-    )
+###############################################################################
+# TESTS CONVERSIONS OF OUTPUT SCHEMA TO OPENAI OUTPUT SCHEMA
+###############################################################################
 
 
 @pytest.fixture

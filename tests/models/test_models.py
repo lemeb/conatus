@@ -42,6 +42,11 @@ def test_model_no_config() -> None:
     del os.environ["OPENAI_API_KEY"]
 
 
+###############################################################################
+# TESTS GETTING MODELS FROM PROVIDERS / NAMES
+###############################################################################
+
+
 def test_model_names_incorrect() -> None:
     with pytest.raises(ValueError, match="Unknown provider name: noexist"):
         _ = get_model_from_provider(provider_name="noexist")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType]

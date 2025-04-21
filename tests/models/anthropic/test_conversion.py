@@ -18,6 +18,10 @@ from conatus.models.inputs_outputs.messages import AssistantAIMessage
 from conatus.models.inputs_outputs.prompt import AIPrompt
 from conatus.models.inputs_outputs.response import IncompleteAIResponse
 
+################################################################################
+# FIXTURES
+################################################################################
+
 FIXTURE = (
     Path(__file__).parent.parent.parent
     / "fixtures"

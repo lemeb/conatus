@@ -72,6 +72,10 @@ from tests.fixtures.mock_messages.open_ai import (
 if TYPE_CHECKING:
     from conatus.utils.common_types import JSONType
 
+###############################################################################
+# AI PROMPT MESSAGES -> OPENAI PROMPT MESSAGES
+###############################################################################
+
 
 def test_ai_prompt_messages_are_properly_converted() -> None:
     """Test that the AI prompt messages are properly converted."""
@@ -178,6 +182,11 @@ def test_openai_prompt_with_image_is_properly_converted() -> None:
     )
 
 
+###############################################################################
+# OPENAI RESPONSE -> AI RESPONSE
+###############################################################################
+
+
 def test_openai_response_with_reasoning_is_properly_converted() -> None:
     """Test the openai response with reasoning is properly converted."""
     assert (
@@ -213,6 +222,11 @@ def test_openai_response_with_reasoning_is_properly_converted() -> None:
         )
         == "content_filter"
     )
+
+
+###############################################################################
+# COMPUTER USE ACTION -> OPENAI COMPUTER USE ACTION
+###############################################################################
 
 
 @pytest.fixture
@@ -548,6 +562,9 @@ def test_openai_click_to_computer_use_action(
         call_id="call_click_rev",
         xy=(150, 250),
     )
+###############################################################################
+# OPENAI -> COMPUTER USE ACTION
+###############################################################################
 
 
 def _create_openai_computer_tool_call(
@@ -761,6 +778,11 @@ def test_openai_wait_to_computer_use_action(
     )
 
 
+###############################################################################
+# TOOLS -> OPENAI TOOLS
+###############################################################################
+
+
 @pytest.fixture
 def dummy_tools() -> list[AIToolSpecification]:
     return [
@@ -810,6 +832,11 @@ def test_tools_to_openai_tools_with_computer_use_config(
     )
     openai_tools = OAIRConverters.ai_prompt_tools_to_openai_tools(prompt)
     assert openai_tools == OPENAI_TOOLS_RESPONSE1
+
+
+###############################################################################
+# OUTPUT SCHEMA -> OPENAI OUTPUT SCHEMA
+###############################################################################
 
 
 @pytest.fixture

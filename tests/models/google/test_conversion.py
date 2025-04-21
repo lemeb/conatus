@@ -23,6 +23,10 @@ from tests.fixtures.google import (
     start_music_impl,
 )
 
+################################################################################
+# FIXTURES
+################################################################################
+
 
 @pytest.fixture
 def conv0_prompt() -> AIPrompt:
@@ -34,9 +38,12 @@ def conv0_prompt() -> AIPrompt:
     )
 
 
-def test_google_converters_ai_prompt_to_google_messages(
-    conv0_prompt: AIPrompt,
-) -> None:
+################################################################################
+# AI PROMPT TO GOOGLE MESSAGES
+################################################################################
+
+
+def test_ai_prompt_to_google_messages(conv0_prompt: AIPrompt) -> None:
     """Test the conversion of a Conatus prompt to Google GenAI messages."""
     messages = GoogleConverters.ai_prompt_to_google_messages(
         conv0_prompt.messages
@@ -45,12 +52,15 @@ def test_google_converters_ai_prompt_to_google_messages(
     assert messages_as_dicts == google_conv_0_call_args["messages"]
 
 
-def test_google_converters_ai_prompt_tools_to_google_tools(
-    conv0_prompt: AIPrompt,
-) -> None:
+def test_ai_prompt_tools_to_google_tools(conv0_prompt: AIPrompt) -> None:
     """Test the conversion of a Conatus prompt to Google GenAI tools."""
     tools = GoogleConverters.ai_prompt_tools_to_google_tools(conv0_prompt)
     assert tools == google_conv_0_call_args["tools"]
+
+
+################################################################################
+# GOOGLE RESPONSE TO AI RESPONSE
+################################################################################
 
 
 def test_google_converters_response_to_ai_response(
