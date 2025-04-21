@@ -54,7 +54,9 @@ def get_model_from_provider(
         model_name = model_name or OpenAIModel.default_model_name(model_type)
 
         return OpenAIModel(
-            model_name=model_name.split(":")[1] if model_name else None,
+            model_name=model_name.split(":")[1]
+            if (model_name and ":" in model_name)
+            else model_name,
             model_config=model_config,
         )
     if provider_name == "anthropic":
@@ -65,7 +67,9 @@ def get_model_from_provider(
         )
 
         return AnthropicAIModel(
-            model_name=model_name.split(":")[1] if model_name else None,
+            model_name=model_name.split(":")[1]
+            if (model_name and ":" in model_name)
+            else model_name,
             model_config=model_config,
         )
     if provider_name == "google":
@@ -74,7 +78,9 @@ def get_model_from_provider(
         model_name = model_name or GoogleAIModel.default_model_name(model_type)
 
         return GoogleAIModel(
-            model_name=model_name.split(":")[1] if model_name else None,
+            model_name=model_name.split(":")[1]
+            if (model_name and ":" in model_name)
+            else model_name,
             model_config=model_config,
         )
     msg = f"Unknown provider name: {provider_name}"
