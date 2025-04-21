@@ -1,0 +1,257 @@
+[
+    {
+        "message": {
+            "content": [],
+            "id": "msg_01B",
+            "model": "claude-3-7-sonnet-20250219",
+            "role": "assistant",
+            "stop_reason": null,
+            "stop_sequence": null,
+            "type": "message",
+            "usage": {
+                "cache_creation_input_tokens": 0,
+                "cache_read_input_tokens": 0,
+                "input_tokens": 44,
+                "output_tokens": 5
+            }
+        },
+        "type": "message_start"
+    },
+    {
+        "content_block": {
+            "signature": "",
+            "thinking": "",
+            "type": "thinking"
+        },
+        "index": 0,
+        "type": "content_block_start"
+    },
+    {
+        "delta": {
+            "thinking": "To calculate 27",
+            "type": "thinking_delta"
+        },
+        "index": 0,
+        "type": "content_block_delta"
+    },
+    {
+        "delta": {
+            "thinking": " * 43, I'll multiply these numbers",
+            "type": "thinking_delta"
+        },
+        "index": 0,
+        "type": "content_block_delta"
+    },
+    {
+        "delta": {
+            "thinking": ".\\n\\nI can do this by breaking it down:\\n27 ",
+            "type": "thinking_delta"
+        },
+        "index": 0,
+        "type": "content_block_delta"
+    },
+    {
+        "delta": {
+            "thinking": "* 43 = (20 + 7)",
+            "type": "thinking_delta"
+        },
+        "index": 0,
+        "type": "content_block_delta"
+    },
+    {
+        "delta": {
+            "thinking": " * 43\\n        = 20 * 43 +",
+            "type": "thinking_delta"
+        },
+        "index": 0,
+        "type": "content_block_delta"
+    },
+    {
+        "delta": {
+            "thinking": " 7 * 43\\n        = ",
+            "type": "thinking_delta"
+        },
+        "index": 0,
+        "type": "content_block_delta"
+    },
+    {
+        "delta": {
+            "thinking": "860 + 301\\n        = 1161\\n\\nLet",
+            "type": "thinking_delta"
+        },
+        "index": 0,
+        "type": "content_block_delta"
+    },
+    {
+        "delta": {
+            "thinking": " me verify this by doing the multiplication directly:",
+            "type": "thinking_delta"
+        },
+        "index": 0,
+        "type": "content_block_delta"
+    },
+    {
+        "delta": {
+            "thinking": "\\n\\n    27\\n  \\u00d7 43\\n  ",
+            "type": "thinking_delta"
+        },
+        "index": 0,
+        "type": "content_block_delta"
+    },
+    {
+        "delta": {
+            "thinking": "----\\n    81  (3 \\u00d7",
+            "type": "thinking_delta"
+        },
+        "index": 0,
+        "type": "content_block_delta"
+    },
+    {
+        "delta": {
+            "thinking": " 27)\\n   840  (40",
+            "type": "thinking_delta"
+        },
+        "index": 0,
+        "type": "content_block_delta"
+    },
+    {
+        "delta": {
+            "thinking": " \\u00d7 27)\\n  ----",
+            "type": "thinking_delta"
+        },
+        "index": 0,
+        "type": "content_block_delta"
+    },
+    {
+        "delta": {
+            "signature": "Er_signature_0",
+            "type": "signature_delta"
+        },
+        "index": 0,
+        "type": "content_block_delta"
+    },
+    {
+        "index": 0,
+        "type": "content_block_stop"
+    },
+    {
+        "content_block": {
+            "signature": "",
+            "thinking": "",
+            "type": "thinking"
+        },
+        "index": 1,
+        "type": "content_block_start"
+    },
+
+    {
+        "delta": {
+            "thinking": "\\n  1161\\n\\nThe answer is 1161",
+            "type": "thinking_delta"
+        },
+        "index": 1,
+        "type": "content_block_delta"
+    },
+    {
+        "delta": {
+            "thinking": ".",
+            "type": "thinking_delta"
+        },
+        "index": 1,
+        "type": "content_block_delta"
+    },
+    {
+        "delta": {
+            "signature": "Er_signature_1",
+            "type": "signature_delta"
+        },
+        "index": 1,
+        "type": "content_block_delta"
+    },
+    {
+        "index": 1,
+        "type": "content_block_stop"
+    },
+    {
+        "content_block": {
+            "citations": null,
+            "text": "",
+            "type": "text"
+        },
+        "index": 2,
+        "type": "content_block_start"
+    },
+    {
+        "delta": {
+            "text": "To calculate 27 \\u00d7 43:\\n\\n    27\\n  \\u00d7 ",
+            "type": "text_delta"
+        },
+        "index": 2,
+        "type": "content_block_delta"
+    },
+    {
+        "delta": {
+            "text": "43\\n  ----\\n    81  (",
+            "type": "text_delta"
+        },
+        "index": 2,
+        "type": "content_block_delta"
+    },
+    {
+        "delta": {
+            "text": "3 \\u00d7 27)\\n   840  ",
+            "type": "text_delta"
+        },
+        "index": 2,
+        "type": "content_block_delta"
+    },
+    {
+        "delta": {
+            "text": "(40 \\u00d7 27)\\n  ",
+            "type": "text_delta"
+        },
+        "index": 2,
+        "type": "content_block_delta"
+    },
+    {
+        "delta": {
+            "text": "----\\n  1161\\n\\nTherefore, 27",
+            "type": "text_delta"
+        },
+        "index": 2,
+        "type": "content_block_delta"
+    },
+    {
+        "delta": {
+            "text": " \\u00d7 43 = 1,",
+            "type": "text_delta"
+        },
+        "index": 2,
+        "type": "content_block_delta"
+    },
+    {
+        "delta": {
+            "text": "161",
+            "type": "text_delta"
+        },
+        "index": 2,
+        "type": "content_block_delta"
+    },
+    {
+        "index": 2,
+        "type": "content_block_stop"
+    },
+    {
+        "delta": {
+            "stop_reason": "end_turn",
+            "stop_sequence": null
+        },
+        "type": "message_delta",
+        "usage": {
+            "output_tokens": 214
+        }
+    },
+    {
+        "type": "message_stop"
+    }
+]

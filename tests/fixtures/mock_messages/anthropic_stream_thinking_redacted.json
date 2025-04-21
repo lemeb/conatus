@@ -1,0 +1,118 @@
+[
+    {
+        "message": {
+            "content": [],
+            "id": "msg_01P",
+            "model": "claude-3-7-sonnet-20250219",
+            "role": "assistant",
+            "stop_reason": null,
+            "stop_sequence": null,
+            "type": "message",
+            "usage": {
+                "cache_creation_input_tokens": 0,
+                "cache_read_input_tokens": 0,
+                "input_tokens": 92,
+                "output_tokens": 141
+            }
+        },
+        "type": "message_start"
+    },
+    {
+        "content_block": {
+            "data": "redacted_id_0",
+            "type": "redacted_thinking"
+        },
+        "index": 0,
+        "type": "content_block_start"
+    },
+    {
+        "index": 0,
+        "type": "content_block_stop"
+    },
+    {
+        "content_block": {
+            "data": "redacted_id_1",
+            "type": "redacted_thinking"
+        },
+        "index": 1,
+        "type": "content_block_start"
+    },
+    {
+        "index": 1,
+        "type": "content_block_stop"
+    },
+    {
+        "content_block": {
+            "citations": null,
+            "text": "",
+            "type": "text"
+        },
+        "index": 2,
+        "type": "content_block_start"
+    },
+    {
+        "delta": {
+            "text": "I notice you've sent what appears to be some kind of comman",
+            "type": "text_delta"
+        },
+        "index": 2,
+        "type": "content_block_delta"
+    },
+    {
+        "delta": {
+            "text": "d or trigger string. However, I don't have any",
+            "type": "text_delta"
+        },
+        "index": 2,
+        "type": "content_block_delta"
+    },
+    {
+        "delta": {
+            "text": " special functions that respond to such commands. \\n\\nIf",
+            "type": "text_delta"
+        },
+        "index": 2,
+        "type": "content_block_delta"
+    },
+    {
+        "delta": {
+            "text": " you have a question or need assistance with something,",
+            "type": "text_delta"
+        },
+        "index": 2,
+        "type": "content_block_delta"
+    },
+    {
+        "delta": {
+            "text": " I'd be happy to help in a normal conversation. What",
+            "type": "text_delta"
+        },
+        "index": 2,
+        "type": "content_block_delta"
+    },
+    {
+        "delta": {
+            "text": " would you like to discuss today?",
+            "type": "text_delta"
+        },
+        "index": 2,
+        "type": "content_block_delta"
+    },
+    {
+        "index": 2,
+        "type": "content_block_stop"
+    },
+    {
+        "delta": {
+            "stop_reason": "end_turn",
+            "stop_sequence": null
+        },
+        "type": "message_delta",
+        "usage": {
+            "output_tokens": 269
+        }
+    },
+    {
+        "type": "message_stop"
+    }
+]
