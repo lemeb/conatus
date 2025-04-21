@@ -43,7 +43,8 @@
     "subclassing",
     "AIJSON",
     "genai",
-    "respawn"
+    "respawn",
+    "agentic"
   ],
   "ignorePaths": [
     "package-lock.json",

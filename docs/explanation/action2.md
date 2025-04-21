@@ -1,3 +1,5 @@
+<!-- markdownlint-disable MD041 -->
+
 ## Why [`Action`][conatus.actions.action.Action]s? <!-- 👍-->
 
 AI agents require tools to interact with the world, and so AI agents frameworks
@@ -10,7 +12,7 @@ features:
   normal function. And, of course, you get type checking and validation for
   free.
 - **Works with virtually ANY Python function**: Traditional agent frameworks
-  require functions to have paramters that are JSON-serializable, but
+  require functions to have parameters that are JSON-serializable, but
   [`Action`][conatus.actions.action.Action]s can work with any Python function.
   When paired with a [`Runtime`][conatus.runtime.runtime.Runtime], you can
   really turbocharge your agent's capabilities.
@@ -29,6 +31,8 @@ All of this, in turns, enables you to build agentic systems that are:
   the codebase, and can be used in different contexts.
 
 ### Function transparency <!-- 👍-->
+
+<!-- markdownlint-disable MD013 -->
 
 Every action is fundamentally "just" a Python function, with its arguments,
 docstring, and return value. If you decorate a function with
@@ -54,11 +58,13 @@ except ActionParamValidationError as e:
 
 1. You should get something like this:
 
-   ```
+   ```txt
    Pydantic rejected the input arguments. The arguments are correctly passed, but the values are not compatible with the expected types.
     - Input arguments: OrderedDict({'x': 'not an int'})
     - Errors: [{'type': 'int_parsing', 'loc': ('x',), 'msg': 'Input should be a valid integer, unable to parse string as an integer', 'input': 'not an int', 'url': 'https://errors.pydantic.dev/2.11/v/int_parsing'}]
    ```
+
+<!-- markdownlint-enable MD013 -->
 
 This means:
 
@@ -91,43 +97,50 @@ def print_df(df: pd.DataFrame):
     print(df)
 
 print_df(pd.DataFrame({"a": [1, 2, 3]}))
-print_df.json_schema.model_json_schema() # (1)!
+print_df.json_schema.model_json_schema()
 ```
 
-1. You should get something like this:
-```json
-{
-  "$defs": {
-    "df_possible_variables": {
-      "description": "You can pass 'df' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'pandas.DataFrame' among ['test_var0']",
-      "enum": ["<<var:test_var0>>"],
-      "title": "df_possible_variables",
-      "type": "string"
-    },
-    "possible_return_assignment": {
-      "enum": ["test_var0"],
-      "title": "possible_return_assignment",
-      "type": "string"
+You should get something like this:
+
+<!-- markdownlint-disable MD013 -->
+
+??? info "JSON Schema"
+
+    ```json
+    {
+      "$defs": {
+        "df_possible_variables": {
+          "description": "You can pass 'df' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'pandas.DataFrame' among ['test_var0']",
+          "enum": ["<<var:test_var0>>"],
+          "title": "df_possible_variables",
+          "type": "string"
+        },
+        "possible_return_assignment": {
+          "enum": ["test_var0"],
+          "title": "possible_return_assignment",
+          "type": "string"
+        }
+      },
+      "properties": {
+        "df": {
+          "$ref": "#/$defs/df_possible_variables",
+          "description": "(type: pandas.DataFrame) <No description>"
+        },
+        "return": {
+          "anyOf": [
+            { "$ref": "#/$defs/possible_return_assignment" },
+            { "type": "null" }
+          ],
+          "description": "If you want this action to assign the return value to a variable, pass the name of the variable in this `return` parameter. If you pass a null value, we will create a new variable automatically.\nThis is OPTIONAL. Only use it if it makes sense."
+        }
+      },
+      "required": ["df", "return"],
+      "title": "print_dfJSONSchema",
+      "type": "object"
     }
-  },
-  "properties": {
-    "df": {
-      "$ref": "#/$defs/df_possible_variables",
-      "description": "(type: pandas.DataFrame) <No description>"
-    },
-    "return": {
-      "anyOf": [
-        { "$ref": "#/$defs/possible_return_assignment" },
-        { "type": "null" }
-      ],
-      "description": "If you want this action to assign the return value to a variable, pass the name of the variable in this `return` parameter. If you pass a null value, we will create a new variable automatically.\nThis is OPTIONAL. Only use it if it makes sense."
-    }
-  },
-  "required": ["df", "return"],
-  "title": "print_dfJSONSchema",
-  "type": "object"
-}
-```
+    ```
+
+<!-- markdownlint-enable MD013 -->
 
 As you can see by clicking on (+), the schema allows the LLM to pass a pandas
 `DataFrame` by reference.
@@ -156,43 +169,50 @@ assert runtime.get_tool_specifications() == []
 runtime.import_variable(name="df1", value=pd.DataFrame({"a": [1, 2, 3]}))
 
 # Now we have a tool specification
-print(runtime.get_tool_specifications()[0].json_schema.model_json_schema()) # (1)!
+print(runtime.get_tool_specifications()[0].json_schema.model_json_schema())
 ```
 
-1. You should get something like this:
-```json
-{
-  "$defs": {
-    "df_possible_variables": {
-      "description": "You can pass 'df' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'pandas.DataFrame' among ['df1']",
-      "enum": ["<<var:df1>>"],
-      "title": "df_possible_variables",
-      "type": "string"
-    },
-    "possible_return_assignment": {
-      "enum": ["df1"],
-      "title": "possible_return_assignment",
-      "type": "string"
+You should get something like this:
+
+<!-- markdownlint-disable MD013 -->
+
+??? info "JSON Schema"
+
+    ```json
+    {
+      "$defs": {
+        "df_possible_variables": {
+          "description": "You can pass 'df' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'pandas.DataFrame' among ['df1']",
+          "enum": ["<<var:df1>>"],
+          "title": "df_possible_variables",
+          "type": "string"
+        },
+        "possible_return_assignment": {
+          "enum": ["df1"],
+          "title": "possible_return_assignment",
+          "type": "string"
+        }
+      },
+      "properties": {
+        "df": {
+          "$ref": "#/$defs/df_possible_variables",
+          "description": "(type: pandas.DataFrame) <No description>"
+        },
+        "return": {
+          "anyOf": [
+            { "$ref": "#/$defs/possible_return_assignment" },
+            { "type": "null" }
+          ],
+          "description": "If you want this action to assign the return value to a variable, pass the name of the variable in this `return` parameter. If you pass a null value, we will create a new variable automatically.\nThis is OPTIONAL. Only use it if it makes sense."
+        }
+      },
+      "required": ["df", "return"],
+      "title": "print_dfJSONSchema",
+      "type": "object"
     }
-  },
-  "properties": {
-    "df": {
-      "$ref": "#/$defs/df_possible_variables",
-      "description": "(type: pandas.DataFrame) <No description>"
-    },
-    "return": {
-      "anyOf": [
-        { "$ref": "#/$defs/possible_return_assignment" },
-        { "type": "null" }
-      ],
-      "description": "If you want this action to assign the return value to a variable, pass the name of the variable in this `return` parameter. If you pass a null value, we will create a new variable automatically.\nThis is OPTIONAL. Only use it if it makes sense."
-    }
-  },
-  "required": ["df", "return"],
-  "title": "print_dfJSONSchema",
-  "type": "object"
-}
-```
+    ```
+
+<!-- markdownlint-enable MD013 -->
 
 ### Schema extraction <!-- 👍-->
 
@@ -282,9 +302,13 @@ def browser_goto(browser: SimpleBrowser, url: str) -> None:
 
 !!! warning "The update works on the object passed"
 
-    The `force_update_on` argument works by tracking the [`id`][id] of the object passed as an argument. In practice, it means that we only look at the object that was passed to the action as an argument. This means that you should there are a few caveats:
+    The `force_update_on` argument works by tracking the [`id`][id] of the
+    object passed as an argument. In practice, it means that we only look at the
+    object that was passed to the action as an argument. This means that you
+    should there are a few caveats:
 
-    - Simple objects (e.g., strings, numbers, booleans) are passed by value, and so their [`id`][id] is not tracked.
+    - Simple objects (e.g., strings, numbers, booleans) are passed by value,
+      and so their [`id`][id] is not tracked.
     - Re-assignments will not be reflected in the variable's value history. If
       you assign another object to the same variable name, we will not detect
       that new object as a modification of the variable.
@@ -337,7 +361,7 @@ actions** for agent use.
 ### Why Starter packs? <!-- 👍-->
 
 - Reduce boilerplate when specifying many standard actions (e.g., for browsers).
-- Easily re-use, extend, or combine common toolsets.
+- Easily re-use, extend, or combine common tool sets.
 - All methods (`+`, `-`, `len()`, etc.) behave as expected.
 - Starter packs can be passed anywhere a list of actions is expected.
 

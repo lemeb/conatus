@@ -379,43 +379,50 @@ assert runtime.get_tool_specifications() == []
 runtime.import_variable(name="df1", value=pd.DataFrame({"a": [1, 2, 3]}))
 
 # Now we have a tool specification
-print(runtime.get_tool_specifications()[0].json_schema.model_json_schema()) # (1)!
+print(runtime.get_tool_specifications()[0].json_schema.model_json_schema())
 ```
 
-1. You should get something like this:
-  ```json
-  {
-    "$defs": {
-      "df_possible_variables": {
-        "description": "You can pass 'df' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'pandas.DataFrame' among ['df1']",
-        "enum": ["<<var:df1>>"],
-        "title": "df_possible_variables",
-        "type": "string"
+You should get something like this:
+
+<!-- markdownlint-disable MD013 -->
+
+??? info "JSON Schema"
+
+    ```json
+    {
+      "$defs": {
+        "df_possible_variables": {
+          "description": "You can pass 'df' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'pandas.DataFrame' among ['df1']",
+          "enum": ["<<var:df1>>"],
+          "title": "df_possible_variables",
+          "type": "string"
+        },
+        "possible_return_assignment": {
+          "enum": ["df1"],
+          "title": "possible_return_assignment",
+          "type": "string"
+        }
       },
-      "possible_return_assignment": {
-        "enum": ["df1"],
-        "title": "possible_return_assignment",
-        "type": "string"
-      }
-    },
-    "properties": {
-      "df": {
-        "$ref": "#/$defs/df_possible_variables",
-        "description": "(type: pandas.DataFrame) <No description>"
+      "properties": {
+        "df": {
+          "$ref": "#/$defs/df_possible_variables",
+          "description": "(type: pandas.DataFrame) <No description>"
+        },
+        "return": {
+          "anyOf": [
+            { "$ref": "#/$defs/possible_return_assignment" },
+            { "type": "null" }
+          ],
+          "description": "If you want this action to assign the return value to a variable, pass the name of the variable in this `return` parameter. If you pass a null value, we will create a new variable automatically.\nThis is OPTIONAL. Only use it if it makes sense."
+        }
       },
-      "return": {
-        "anyOf": [
-          { "$ref": "#/$defs/possible_return_assignment" },
-          { "type": "null" }
-        ],
-        "description": "If you want this action to assign the return value to a variable, pass the name of the variable in this `return` parameter. If you pass a null value, we will create a new variable automatically.\nThis is OPTIONAL. Only use it if it makes sense."
-      }
-    },
-    "required": ["df", "return"],
-    "title": "print_dfJSONSchema",
-    "type": "object"
-  }
-  ```
+      "required": ["df", "return"],
+      "title": "print_dfJSONSchema",
+      "type": "object"
+    }
+    ```
+
+<!-- markdownlint-enable MD013 -->
 
 This ensures that the LLM only sees actions that it can actually use, reducing
 the chance of errors and making the interface more intuitive.
@@ -430,9 +437,9 @@ ReAct-style agent, and you don't want to confuse the LLM with the variables.
 
 !!! warning "Only JSON-serializable methods"
 
-    When `hide_variables_from_ai` is set to `True`, only JSON-serializable
-    methods can be called. This is similar to most traditional AI agent
-    frameworks. This will be the case for _all_ actions in the runtime.
+When `hide_variables_from_ai` is set to `True`, only JSON-serializable methods
+can be called. This is similar to most traditional AI agent frameworks. This
+will be the case for _all_ actions in the runtime.
 
 You can control this with the `hide_variables_from_ai` parameter when
 constructing your [`Runtime`][conatus.runtime.runtime.Runtime]:

@@ -52,7 +52,11 @@ Actions solve these problems by providing:
 - **Runtime tracking**: Every invocation can be recorded, for debugging or
   replay.
 
+<!-- markdownlint-disable MD013 -->
+
 #### How are Actions different from regular functions, LangChain Tools, or Autogen tools? <!-- 👍-->
+
+<!-- markdownlint-enable MD013 -->
 
 - **Plain Python functions**: Are not tracked, checked, or described in a way an
   LLM can use or discover reliably.
