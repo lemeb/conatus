@@ -321,7 +321,7 @@ def reconcile_return(
     implied_doc_str = ", ".join(
         [str(return_info.raw_type_hint) for return_info in return_doc]
     )
-    if passive and implied_sig_str not in {"None", "Any"}:
+    if passive and implied_sig_str not in {"None", "typing.Any", "Any"}:
         msg = (
             "Passive actions cannot return anything. "
             "The return value %s is incorrect"
