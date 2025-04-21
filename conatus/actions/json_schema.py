@@ -51,7 +51,7 @@ if the links are broken.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Annotated, Literal, Self, cast, overload
+from typing import TYPE_CHECKING, Annotated, Any, Literal, Self, cast, overload
 
 from pydantic import BaseModel, Discriminator, Field, Tag, TypeAdapter
 
@@ -1068,28 +1068,13 @@ def generate_openai_json_schema(
             [`False`][False] otherwise. Otherwise, the OpenAI-compatible
             JSON schema.
     """
-    if isinstance(json_schema_pydantic_model, TypeAdapter):
-        json_schema = json_schema_pydantic_model.json_schema()
-    else:
-        json_schema = json_schema_pydantic_model.model_json_schema()
-
-    conversion_was_necessary = False
-    # If we get a JSON schema (say, from a TypeAdapter) that is not already
-    # an object, we need to wrap it in an object.
-    if json_schema.get("type") != "object" and convert_non_objects_to_objects:
-        old_json_schema = json_schema.copy()
-        json_schema = {
-            "type": "object",
-            "title": "itemJSONSchema",
-            "properties": {"item": old_json_schema},
-        }
-        if "$defs" in old_json_schema:
-            defs = old_json_schema.pop("$defs")
-            json_schema["$defs"] = defs
-        conversion_was_necessary = True
+    json_schema, conversion_was_necessary = get_complete_json_schema(
+        json_schema_pydantic_model,
+        convert_non_objects_to_objects=convert_non_objects_to_objects,
+    )
 
     # Validation of the Pydantic model before the transformation to a dict
-    pyd_jsc = PydanticJSONSchema(**json_schema)  # pyright: ignore[reportArgumentType]
+    pyd_jsc = PydanticJSONSchema(**json_schema)
     desc = pyd_jsc.description or NO_DESC
     name = pyd_jsc.title.split("JSONSchema")[0]
 
@@ -1117,6 +1102,51 @@ def generate_openai_json_schema(
     if convert_non_objects_to_objects:
         return fn_def, conversion_was_necessary
     return fn_def
+
+
+def get_complete_json_schema(
+    json_schema_pydantic_model: type[BaseModel] | TypeAdapter[ParamType],
+    *,
+    convert_non_objects_to_objects: bool = False,
+) -> tuple[dict[str, Any], bool]:  # pyright: ignore[reportExplicitAny]
+    """Get the complete JSON schema for a Pydantic model.
+
+    Args:
+        json_schema_pydantic_model: The Pydantic model (or TypeAdapter)
+            representing the JSON schema of the action.
+        convert_non_objects_to_objects: Flag to allow the conversion of non-
+            object JSON schemas to object JSON schemas. This is only relevant
+            for [`TypeAdapter`][pydantic.TypeAdapter]s, which can sometimes
+            generate JSON schemas for lists, strings, etc.
+
+    Returns:
+        (dict[str, Any]): The complete JSON schema.
+        (bool): Whether the schema was converted to an item object.
+    """
+    if isinstance(json_schema_pydantic_model, TypeAdapter):
+        json_schema = json_schema_pydantic_model.json_schema()
+    else:
+        json_schema = json_schema_pydantic_model.model_json_schema()
+
+    conversion_was_necessary = False
+    # If we get a JSON schema (say, from a TypeAdapter) that is not already
+    # an object, we need to wrap it in an object.
+    if (
+        json_schema.get("type") != "object"
+        or json_schema.get("additionalProperties", None) is not None
+    ) and convert_non_objects_to_objects:
+        old_json_schema = json_schema.copy()
+        json_schema = {
+            "type": "object",
+            "title": "itemJSONSchema",
+            "properties": {"item": old_json_schema},
+        }
+        if "$defs" in old_json_schema:
+            defs = old_json_schema.pop("$defs")
+            json_schema["$defs"] = defs
+        conversion_was_necessary = True
+
+    return json_schema, conversion_was_necessary
 
 
 def generate_structured_output_openai_json_schema(
