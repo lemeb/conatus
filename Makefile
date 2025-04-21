@@ -158,6 +158,7 @@ check-strict-file-prep: ## Prepare config for strict file check
 		echo "Error: FILE parameter is required (e.g., make check-strict-file FILE=path/to/file)"; \
 		exit 1; \
 	fi
+	@mkdir -p scratch
 	@cp pyproject.toml scratch/pyproject.toml
 	@cat ruff-strict.toml >> scratch/pyproject.toml
 
