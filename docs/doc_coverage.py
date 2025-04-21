@@ -1,16 +1,321 @@
 """Docs helper to calculate the coverage of the documentation."""
+
 # mypy: ignore-errors
+from __future__ import annotations
 
 import json
 import os
-from collections.abc import Sequence
+from collections.abc import Sequence  # noqa: TC003
 from enum import Enum
 from pathlib import Path
-from typing import Any
+from typing import Literal, Self
 
-import mistletoe
-from mistletoe.ast_renderer import AstRenderer
-from pydantic import BaseModel
+import mistletoe  # pyright: ignore[reportMissingTypeStubs]
+from mistletoe.ast_renderer import (  # pyright: ignore[reportMissingTypeStubs]
+    AstRenderer,
+)
+from pydantic import BaseModel, Field, ValidationError
+
+DEBUG = False
+
+# ──────────────────────────────
+# Inline / leaf-level elements
+# ──────────────────────────────
+
+
+class MTRawText(BaseModel):
+    """Raw text fragment."""
+
+    type_: Literal["RawText"] = Field("RawText", alias="type")
+    content: str
+
+    def get_content(self) -> str:
+        """Get the content of the text.
+
+        Returns:
+            The content of the text.
+        """
+        return self.content
+
+
+class MTEscapeSequence(BaseModel):
+    """Escape sequence."""
+
+    type_: Literal["EscapeSequence"] = Field("EscapeSequence", alias="type")
+    children: Sequence[MTRawText | Self]
+
+    def get_content(self) -> str:
+        """Get the content of the escape sequence.
+
+        Returns:
+            The content of the escape sequence.
+        """
+        return "".join([child.get_content() for child in self.children])
+
+
+class MTLineBreak(BaseModel):
+    """A hard/soft line break."""
+
+    type_: Literal["LineBreak"] = Field("LineBreak", alias="type")
+    content: str
+    soft: bool
+
+    def get_content(self) -> str:
+        """Get the content of the line break.
+
+        Returns:
+            The content of the line break.
+        """
+        return self.content
+
+
+class MTThematicBreak(BaseModel):
+    """A thematic break (horizontal rule)."""
+
+    type_: Literal["ThematicBreak"] = Field("ThematicBreak", alias="type")
+    line_number: int
+
+    def get_content(self) -> str:
+        """Get the content of the thematic break.
+
+        Returns:
+            The content of the thematic break.
+        """
+        _ = self
+        return ""
+
+
+class MTInlineCode(BaseModel):
+    """Inline ``code`` span."""
+
+    type_: Literal["InlineCode"] = Field("InlineCode", alias="type")
+    children: Sequence[MTRawText]
+
+    def get_content(self) -> str:
+        """Get the content of the inline code.
+
+        Returns:
+            The content of the inline code.
+        """
+        return "".join([child.get_content() for child in self.children])
+
+
+class MTEmphasis(BaseModel):
+    """*Italic / emphasis* span."""
+
+    type_: Literal["Emphasis"] = Field("Emphasis", alias="type")
+    children: Sequence[
+        MTRawText | MTInlineCode | MTLink | MTLineBreak | MTStrong
+    ]
+
+    def get_content(self) -> str:
+        """Get the content of the emphasis.
+
+        Returns:
+            The content of the emphasis.
+        """
+        return "".join([child.get_content() for child in self.children])
+
+
+class MTStrong(BaseModel):
+    """**Strong / bold** span."""
+
+    type_: Literal["Strong"] = Field("Strong", alias="type")
+    children: Sequence[
+        MTRawText | MTInlineCode | MTEmphasis | MTLineBreak | MTLink
+    ]
+
+    def get_content(self) -> str:
+        """Get the content of the strong.
+
+        Returns:
+            The content of the strong.
+        """
+        return "".join([child.get_content() for child in self.children])
+
+
+class MTLink(BaseModel):
+    """Hyper-link."""
+
+    type_: Literal["Link"] = Field("Link", alias="type")
+    target: str
+    title: str
+    children: Sequence[MTRawText | MTInlineCode | MTEmphasis | MTStrong]
+
+    def get_content(self) -> str:
+        """Get the content of the link.
+
+        Returns:
+            The content of the link.
+        """
+        return "".join([child.get_content() for child in self.children])
+
+
+_ = MTEmphasis.model_rebuild()
+_ = MTStrong.model_rebuild()
+_ = MTLink.model_rebuild()
+
+
+class MTImage(BaseModel):
+    """Inline image."""
+
+    type_: Literal["Image"] = Field("Image", alias="type")
+    src: str
+    title: str
+    children: Sequence[MTRawText]
+
+
+# ──────────────────────────────
+# Block-level elements
+# ──────────────────────────────
+
+
+class MTParagraph(BaseModel):
+    """Paragraph of inline elements."""
+
+    type_: Literal["Paragraph"] = Field("Paragraph", alias="type")
+    line_number: int
+    children: Sequence[
+        MTRawText
+        | MTLineBreak
+        | MTEmphasis
+        | MTStrong
+        | MTInlineCode
+        | MTLink
+        | MTImage
+        | MTEscapeSequence
+    ]
+
+
+class MTHeading(BaseModel):
+    """ATX heading (#, ## …)."""
+
+    type_: Literal["Heading"] = Field("Heading", alias="type")
+    level: int
+    line_number: int
+    children: Sequence[
+        MTRawText
+        | MTInlineCode
+        | MTEmphasis
+        | MTStrong
+        | MTLink
+        | MTEscapeSequence
+    ]
+
+    def get_content(self) -> str:
+        """Get the content of the heading.
+
+        Returns:
+            The content of the heading.
+        """
+        return "".join([child.get_content() for child in self.children])
+
+
+class MTBlockCode(BaseModel):
+    """Indented (four-space) or fenced code block (`BlockCode`)."""
+
+    type_: Literal["BlockCode"] = Field("BlockCode", alias="type")
+    line_number: int
+    language: str
+    children: Sequence[MTRawText]
+
+
+class MTCodeFence(BaseModel):
+    """```lang … ``` fenced code block (`CodeFence`)."""
+
+    type_: Literal["CodeFence"] = Field("CodeFence", alias="type")
+    line_number: int
+    language: str
+    children: Sequence[MTRawText]
+
+
+# ──────────────────────────────
+# Lists
+# ──────────────────────────────
+
+
+class MTListItem(BaseModel):
+    """Bullet / ordered list item."""
+
+    type_: Literal["ListItem"] = Field("ListItem", alias="type")
+    line_number: int
+    leader: str  # e.g. '-', '*', '1.'
+    indentation: int  # leading spaces
+    prepend: int  # spaces after the leader
+    loose: bool
+    children: Sequence[
+        MTParagraph | MTList | MTCodeFence
+    ]  # sample AST only shows paragraphs
+
+
+class MTList(BaseModel):
+    """Bullet or ordered list."""
+
+    type_: Literal["List"] = Field("List", alias="type")
+    line_number: int
+    loose: bool
+    start: int | None
+    children: Sequence[MTListItem]
+
+
+_ = MTListItem.model_rebuild()
+
+
+# ──────────────────────────────
+# Tables
+# ──────────────────────────────
+
+
+class MTTableCell(BaseModel):
+    """A single table cell."""
+
+    type_: Literal["TableCell"] = Field("TableCell", alias="type")
+    line_number: int
+    align: str | None
+    children: Sequence[
+        MTRawText | MTInlineCode | MTLink | MTEmphasis | MTStrong | MTLineBreak
+    ]
+
+
+class MTTableRow(BaseModel):
+    """A row inside a table."""
+
+    type_: Literal["TableRow"] = Field("TableRow", alias="type")
+    line_number: int
+    row_align: Sequence[str | None]
+    children: Sequence[MTTableCell]
+
+
+class MTTable(BaseModel):
+    """Complete table."""
+
+    type_: Literal["Table"] = Field("Table", alias="type")
+    line_number: int
+    column_align: Sequence[str | None]
+    header: MTTableRow
+    children: Sequence[MTTableRow]
+
+
+# ──────────────────────────────
+# Root document
+# ──────────────────────────────
+
+
+class MTDocument(BaseModel):
+    """Full mistletoe AST root."""
+
+    type_: Literal["Document"] = Field("Document", alias="type")
+    line_number: int
+    footnotes: dict[str, str]
+    children: Sequence[
+        MTHeading
+        | MTParagraph
+        | MTBlockCode
+        | MTTable
+        | MTCodeFence
+        | MTList
+        | MTThematicBreak
+    ]
 
 
 class SectionStatus(Enum):
@@ -67,7 +372,7 @@ status_map: dict[str, SectionStatus] = {
 }
 
 
-def get_files(directory: Path) -> set[Path]:
+def get_files(directory: Path) -> list[Path]:
     """Get all the .md files in the docs directory.
 
     We exclude the API directory, because it's not really
@@ -81,15 +386,16 @@ def get_files(directory: Path) -> set[Path]:
     -------
         Sequence[str]: A list of all the .md files in the directory.
     """
-    return {
+    set_files = {
         Path(root) / filename
         for root, _, filenames in os.walk(directory)
         for filename in filenames
         if filename.endswith(".md") and "api" not in root
     }
+    return sorted(set_files)
 
 
-def preprocess_heading(heading: dict[str, Any]) -> BaseMdHeading:
+def preprocess_heading(heading: MTHeading) -> BaseMdHeading:
     """Preprocess a heading parsed by mistletoe to simplify its content.
 
     This also frees the 'children' key.
@@ -103,20 +409,11 @@ def preprocess_heading(heading: dict[str, Any]) -> BaseMdHeading:
     -------
         BaseMdHeading: A simplified heading.
     """
-    heading["content"] = "".join(
-        [
-            (
-                child["content"]
-                if "content" in child
-                else "".join(
-                    [sub_child["content"] for sub_child in child["children"]],
-                )
-            )
-            for child in heading["children"]
-        ],
-    ).strip()
-    heading["children"] = None
-    return BaseMdHeading(**heading)
+    return BaseMdHeading(
+        level=heading.level,
+        line_number=heading.line_number,
+        content=heading.get_content().strip(),
+    )
 
 
 def add_children(
@@ -135,11 +432,6 @@ def add_children(
     -------
         Sequence[MdHeadingWithChildren]: A list of headings with their children.
     """
-
-    def recurse_print(string: str) -> None:
-        """Print a string with the level of the recursion."""
-        print("  " * level + string)
-
     if len(flat_headings_obj) == 1:
         return [
             MdHeadingWithChildren(
@@ -189,7 +481,7 @@ def add_children(
 
 def add_status(
     tree: Sequence[MdHeadingWithChildren | BaseMdHeading],
-) -> Sequence[MdHeadingWithStatus]:
+) -> list[MdHeadingWithStatus]:
     """Add the status to each heading in the tree.
 
     Args:
@@ -204,7 +496,7 @@ def add_status(
     ------
         ValueError: if no emoji was detected.
     """
-    new_tree = []
+    new_tree: list[MdHeadingWithStatus] = []
     for node in tree:
         # We remove any "<!--" markdownlint comment
         node_content_stripped = node.content.split("<!-- m")[0].rstrip()
@@ -226,7 +518,7 @@ def add_status(
             )
             err_msg = "No emoji detected"
             raise ValueError(err_msg)
-        new_children = (
+        new_children: list[MdHeadingWithStatus] = (
             add_status(node.children)
             if isinstance(node, MdHeadingWithChildren)
             else []
@@ -261,7 +553,7 @@ def calculate_scores(
     ------
         TypeError: if the tree is not of type `MdHeadingWithStatus`.
     """
-    new_tree = []
+    new_tree: list[MdHeadingWithScore] = []
 
     for node in tree:
         if not isinstance(node, MdHeadingWithStatus):
@@ -353,7 +645,7 @@ def print_scores(
         ------
             TypeError: If a node is not of `MdHeadingScore` or `FileScore`.
         """
-        new_tree = []
+        new_tree: list[MdHeadingWithScore | FileScore] = []
         for node in tree:
             if (not isinstance(node, MdHeadingWithScore)) and (
                 not isinstance(node, FileScore)
@@ -435,47 +727,42 @@ def print_scores(
         )
 
 
-def process_heading(heading: dict[str, Any]) -> BaseMdHeading:
-    """Convert a heading parsed by mistletoe to a MdHeading object.
-
-    Returns:
-    -------
-        The heading with the level, the line number, and the heading content.
-
-    Raises:
-    ------
-        ValueError: if no emoji is detected.
-    """
-    emoji = heading["content"][-1]
-    if emoji not in status_map:
-        print(
-            f"In {file_name} at line {heading['line_number']}, the heading "
-            f"content {heading['content']} does not end w/ a status emoji.",
-        )
-        err_msg = "No emoji detected"
-        raise ValueError(err_msg)
-    heading["status"] = status_map[emoji]
-    return BaseMdHeading(
-        level=heading["level"],
-        line_number=heading["line_number"],
-        content=heading["content"],
-    )
-
-
 directory_of_this_file = Path(__file__).parent
 
 md_files = get_files(directory_of_this_file)
-file_scores_list = []
+file_scores_list: list[FileScore] = []
+
 for file_name in md_files:
+    print(f"Processing {file_name}")
     with Path.open(file_name) as file:
         raw = file.read()
-    ast = json.loads(
+    ast = json.loads(  # pyright: ignore[reportAny]
         mistletoe.markdown(  # pyright: ignore[reportUnknownMemberType]
             raw,
             AstRenderer,  # pyright: ignore[reportArgumentType]
         ),
     )
-    headings_dicts = filter(lambda c: c["type"] == "Heading", ast["children"])
+    # If debug, we test the model validation on each step
+    if DEBUG:
+        try:
+            for i in range(len(ast["children"])):  # pyright: ignore[reportAny]
+                tmp_ast = {  # pyright: ignore[reportUnknownVariableType]
+                    "children": ast["children"][:i],
+                    "line_number": 0,
+                    "type": "Document",
+                    "footnotes": {},
+                }
+                tmp_ast_new = MTDocument.model_validate(tmp_ast)
+        except ValidationError as e:
+            print(ast)  # pyright: ignore[reportAny]
+            print(e)
+            breakpoint()  # noqa: T100
+    ast_new = MTDocument.model_validate(ast)
+    headings_dicts: list[MTHeading] = [
+        heading
+        for heading in ast_new.children
+        if isinstance(heading, MTHeading)
+    ]
     flat_headings_obj = list(map(preprocess_heading, headings_dicts))
     headings_tree = add_children(flat_headings_obj)
     headings_tree_w_status = add_status(headings_tree)
