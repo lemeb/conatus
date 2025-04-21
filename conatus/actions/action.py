@@ -1274,7 +1274,7 @@ class Action(metaclass=ActionBlueprint):
     ) -> str | None:
         """Generate a warning message if the action is not retrievable.
 
-        Useful when are creating an [`Agent`][conatus.agents.default.Agent]
+        Useful when are creating an [`Agent`][conatus.agents.Agent]
         and want to display the warnings then.
 
         Args:
