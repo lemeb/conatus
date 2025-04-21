@@ -25,6 +25,10 @@ from conatus.models.inputs_outputs.tool_calls import (
 )
 from conatus.runtime.variable import RuntimeVariable
 
+################################################################################
+# TEST SAFE AS DICT
+################################################################################
+
 
 def test_cu_left_mouse_down_safe_asdict() -> None:
     """Test CULeftMouseDown safe_asdict method."""
@@ -254,6 +258,11 @@ def test_cu_cursor_position_safe_asdict() -> None:
     assert result == {"type": "cursor_position"}
 
 
+################################################################################
+# TEST PROPERTIES
+################################################################################
+
+
 def test_cu_action_properties() -> None:
     """Test CUAction properties using CULeftMouseClick as an example."""
     action = CULeftMouseClick(
@@ -293,6 +302,11 @@ def test_cu_action_properties() -> None:
     assert action.returned_arguments == str(
         {"xy": (100, 200), "type": "left_mouse_click"}
     )
+
+
+################################################################################
+# TEST TRY PARSE JSON ARGUMENTS
+################################################################################
 
 
 def test_try_parse_json_arguments_valid_json(
