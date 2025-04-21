@@ -344,3 +344,14 @@ def test_conversion_of_output_schema_to_openai_output_schema_dataclass_list(
 
     assert attempted_schema == content_compliance_dataclass_list_schema_cc
     assert conversion_was_necessary is True
+
+
+def test_conversion_of_none_output_schema() -> None:
+    """Test the conversion of none output schema."""
+    attempted_schema, conversion_was_necessary = (
+        OAICCConverters.convert_output_schema_to_openai_output_schema(
+            None, strict_mode=True
+        )
+    )
+    assert attempted_schema is None
+    assert conversion_was_necessary is False

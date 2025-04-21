@@ -589,6 +589,7 @@ def _create_openai_computer_tool_call(
     )
 
 
+
 def test_openai_double_click_to_computer_use_action(
     dummy_cu_config: ComputerUseConfig,
 ) -> None:
@@ -942,3 +943,14 @@ def test_conversion_of_output_schema_to_openai_output_schema_dataclass_list(
 
     assert attempted_schema == content_compliance_dataclass_list_schema_response
     assert conversion_was_necessary is True
+
+
+def test_conversion_of_none_output_schema() -> None:
+    """Test the conversion of none output schema."""
+    attempted_schema, conversion_was_necessary = (
+        OAIRConverters.convert_output_schema_to_openai_output_schema(
+            None, strict_mode=True
+        )
+    )
+    assert attempted_schema is None
+    assert conversion_was_necessary is False
