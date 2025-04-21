@@ -92,7 +92,10 @@ class CompletionUsage(Addable):
 
         prompt_tokens = self.prompt_tokens + other.prompt_tokens
         completion_tokens = self.completion_tokens + other.completion_tokens
-        total_tokens = self.total_tokens + other.total_tokens
+        total_tokens = max(
+            self.total_tokens + other.total_tokens,
+            prompt_tokens + completion_tokens,
+        )
         usage_was_never_given = (
             self.usage_was_never_given or other.usage_was_never_given
         )
