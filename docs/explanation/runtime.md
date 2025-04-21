@@ -352,11 +352,12 @@ print(runtime.state.code())
 
 ## Getting tool specifications <!-- 👍 -->
 
-The [`Runtime.get_tool_specifications`][conatus.runtime.runtime.Runtime.get_tool_specifications]
+The
+[`Runtime.get_tool_specifications`][conatus.runtime.runtime.Runtime.get_tool_specifications]
 method generates the JSON schemas for actions that can be passed to the LLM.
 
-What makes it "smart" is that it only exposes actions that can actually
-be called given the current state of the runtime. For example, if you have an
+What makes it "smart" is that it only exposes actions that can actually be
+called given the current state of the runtime. For example, if you have an
 action that requires a pandas DataFrame but no compatible variables are
 available, that action won't be included in the tool specifications:
 
@@ -382,7 +383,6 @@ print(runtime.get_tool_specifications()[0].json_schema.model_json_schema()) # (1
 ```
 
 1. You should get something like this:
-
   ```json
   {
     "$defs": {
@@ -405,8 +405,8 @@ print(runtime.get_tool_specifications()[0].json_schema.model_json_schema()) # (1
       },
       "return": {
         "anyOf": [
-          {"$ref": "#/$defs/possible_return_assignment"},
-          {"type": "null"}
+          { "$ref": "#/$defs/possible_return_assignment" },
+          { "type": "null" }
         ],
         "description": "If you want this action to assign the return value to a variable, pass the name of the variable in this `return` parameter. If you pass a null value, we will create a new variable automatically.\nThis is OPTIONAL. Only use it if it makes sense."
       }
@@ -453,8 +453,8 @@ When this is set:
 ## Replay-ability <!-- 👍 -->
 
 Because every variable and every instruction (code snippet, tool call, computer
-use action) is tracked in detail, including the representation of variable values
-at every step, Conatus enables robust replay, debugging, and analysis.
+use action) is tracked in detail, including the representation of variable
+values at every step, Conatus enables robust replay, debugging, and analysis.
 
 You can always obtain a pythonic replay of the session so far through the
 [`RuntimeState.code`][conatus.runtime.state.RuntimeState.code] method.
