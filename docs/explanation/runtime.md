@@ -350,6 +350,76 @@ print(runtime.state.code())
 # terminate(greeting=greeting)
 ```
 
+## Getting tool specifications <!-- 👍 -->
+
+The [`Runtime.get_tool_specifications`][conatus.runtime.runtime.Runtime.get_tool_specifications]
+method generates the JSON schemas for actions that can be passed to the LLM.
+
+What makes it "smart" is that it only exposes actions that can actually
+be called given the current state of the runtime. For example, if you have an
+action that requires a pandas DataFrame but no compatible variables are
+available, that action won't be included in the tool specifications:
+
+```python
+from conatus import action
+import pandas as pd
+from conatus.runtime import Runtime
+
+@action
+def print_df(df: pd.DataFrame):
+    print(df)
+
+runtime = Runtime(actions=[print_df])
+
+# No tool specifications yet, because no compatible variables are available
+assert runtime.get_tool_specifications() == []
+
+# Import a variable
+runtime.import_variable(name="df1", value=pd.DataFrame({"a": [1, 2, 3]}))
+
+# Now we have a tool specification
+print(runtime.get_tool_specifications()[0].json_schema.model_json_schema()) # (1)!
+```
+
+1. You should get something like this:
+
+  ```json
+  {
+    "$defs": {
+      "df_possible_variables": {
+        "description": "You can pass 'df' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'pandas.DataFrame' among ['df1']",
+        "enum": ["<<var:df1>>"],
+        "title": "df_possible_variables",
+        "type": "string"
+      },
+      "possible_return_assignment": {
+        "enum": ["df1"],
+        "title": "possible_return_assignment",
+        "type": "string"
+      }
+    },
+    "properties": {
+      "df": {
+        "$ref": "#/$defs/df_possible_variables",
+        "description": "(type: pandas.DataFrame) <No description>"
+      },
+      "return": {
+        "anyOf": [
+          {"$ref": "#/$defs/possible_return_assignment"},
+          {"type": "null"}
+        ],
+        "description": "If you want this action to assign the return value to a variable, pass the name of the variable in this `return` parameter. If you pass a null value, we will create a new variable automatically.\nThis is OPTIONAL. Only use it if it makes sense."
+      }
+    },
+    "required": ["df", "return"],
+    "title": "print_dfJSONSchema",
+    "type": "object"
+  }
+  ```
+
+This ensures that the LLM only sees actions that it can actually use, reducing
+the chance of errors and making the interface more intuitive.
+
 ## Hiding the runtime variables from the LLM <!-- 👍 -->
 
 The [`Runtime`][conatus.runtime.runtime.Runtime] is designed to expose the
@@ -362,7 +432,7 @@ ReAct-style agent, and you don't want to confuse the LLM with the variables.
 
     When `hide_variables_from_ai` is set to `True`, only JSON-serializable
     methods can be called. This is similar to most traditional AI agent
-    frameworks.
+    frameworks. This will be the case for _all_ actions in the runtime.
 
 You can control this with the `hide_variables_from_ai` parameter when
 constructing your [`Runtime`][conatus.runtime.runtime.Runtime]:
@@ -383,8 +453,8 @@ When this is set:
 ## Replay-ability <!-- 👍 -->
 
 Because every variable and every instruction (code snippet, tool call, computer
-use action) is tracked in detail—including the representation of variable values
-at every step—Conatus enables robust replay, debugging, and analysis.
+use action) is tracked in detail, including the representation of variable values
+at every step, Conatus enables robust replay, debugging, and analysis.
 
 You can always obtain a pythonic replay of the session so far through the
 [`RuntimeState.code`][conatus.runtime.state.RuntimeState.code] method.
