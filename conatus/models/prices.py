@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+from abc import abstractmethod
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
@@ -23,7 +24,8 @@ if TYPE_CHECKING:
 class PricingStrategy(Protocol):
     """Defines the interface for pricing strategies."""
 
-    def cost(self, usage: CompletionUsage) -> float:
+    @abstractmethod
+    def cost(self, usage: CompletionUsage) -> float:  # pyright: ignore[reportInvalidAbstractMethod]
         """Compute the price of a single CompletionUsage.
 
         Args:
@@ -33,7 +35,6 @@ class PricingStrategy(Protocol):
             Price in USD. Returns -1 when the model is unknown or
                 `usage.usage_was_never_given` is True.
         """
-        raise NotImplementedError
 
 
 ################################################################################
