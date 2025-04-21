@@ -68,7 +68,7 @@ class GoogleConverters:
                     google_messages.append(
                         self_.assistant_ai_message_to_google_msg(message)
                     )
-                case ToolResponseAIMessage():
+                case ToolResponseAIMessage():  # pragma: no branch
                     google_messages.append(
                         types.Content(
                             role="user",
@@ -114,7 +114,7 @@ class GoogleConverters:
                     )
                 case AssistantAIMessageContentReasoningPart():
                     parts.append(types.Part(text=part.reasoning, thought=True))
-                case AssistantAIMessageContentRefusalPart():
+                case AssistantAIMessageContentRefusalPart():  # pragma: no branch # noqa: E501
                     pass
         return types.Content(
             role="model",
@@ -141,7 +141,7 @@ class GoogleConverters:
                 match part:
                     case UserAIMessageContentTextPart():
                         parts.append(types.Part(text=part.text))
-                    case UserAIMessageContentImagePart():
+                    case UserAIMessageContentImagePart():  # pragma: no branch
                         parts.append(
                             types.Part.from_bytes(
                                 data=base64.b64decode(part.image_data),

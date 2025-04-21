@@ -288,8 +288,8 @@ class BaseAIModel(ABC):
         Returns:
             The default model name for the model.
         """
-        _ = model_type
-        return None
+        _ = model_type  # pragma: no cover
+        return None  # pragma: no cover
 
     def get_api_key(self) -> str:
         """Get the API key for the model.

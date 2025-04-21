@@ -355,7 +355,7 @@ class AnthropicConverters:
                 )
             case AnthropicWait():
                 return CUWait(duration=tool_call.input.duration, **kwargs)
-            case AnthropicScreenshot():
+            case AnthropicScreenshot():  # pragma: no branch
                 return CUScreenshot(**kwargs)
 
     @staticmethod
@@ -404,7 +404,7 @@ class AnthropicConverters:
                         model_name=model,
                     )
                 ]
-            case BetaToolUseBlock():
+            case BetaToolUseBlock():  # pragma: no branch
                 # If we're pretty sure this is
                 if cu_config is None or not block.name.startswith("computer_"):
                     if str(block.input) == "{}":
@@ -471,8 +471,9 @@ class AnthropicConverters:
                     reasoning=delta.thinking,
                     uid=None,
                     model_name=model_name,
+                    index=index,
                 )
-            case BetaSignatureDelta():
+            case BetaSignatureDelta():  # pragma: no branch
                 return IncompleteAssistantAIMessageContentReasoningPart(
                     reasoning=None,
                     uid=delta.signature,
@@ -629,7 +630,7 @@ class AnthropicConverters:
                 return self_.user_ai_message_to_anthropic_message(message)
             case AssistantAIMessage():
                 return self_.assistant_ai_message_to_anthropic_message(message)
-            case ToolResponseAIMessage():
+            case ToolResponseAIMessage():  # pragma: no branch
                 return BetaMessageParam(
                     content=[
                         self_.tool_response_ai_message_to_anthropic_message(
@@ -683,7 +684,7 @@ class AnthropicConverters:
                             type="text",
                         )
                     )
-                case UserAIMessageContentImagePart():
+                case UserAIMessageContentImagePart():  # pragma: no branch
                     if content_part.is_base64:
                         new_content_parts.append(
                             BetaImageBlockParam(
@@ -747,7 +748,7 @@ class AnthropicConverters:
                             type="text",
                         )
                     )
-                case AssistantAIMessageContentReasoningPart():
+                case AssistantAIMessageContentReasoningPart():  # pragma: no branch # noqa: E501
                     if content_part.is_redacted:
                         new_content_parts.append(
                             BetaRedactedThinkingBlockParam(
@@ -878,7 +879,7 @@ class AnthropicConverters:
                 )
                 if content_part is not None:
                     content_parts.append(content_part)
-            case BetaRawContentBlockStopEvent():
+            case BetaRawContentBlockStopEvent():  # pragma: no branch
                 return None
 
         return IncompleteAIResponse(

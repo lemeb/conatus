@@ -28,7 +28,7 @@ from conatus.models.inputs_outputs.messages import (
 )
 
 # TypeVar(..., default=...) is only available in Python 3.13 and later.
-if sys.version_info >= (3, 13):
+if sys.version_info >= (3, 13):  # pragma: no cover
     from typing import TypeVar  # pyright: ignore[reportUnreachable]
 else:  # pragma: no cover
     from typing_extensions import TypeVar

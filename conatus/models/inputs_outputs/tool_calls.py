@@ -100,7 +100,7 @@ def try_parse_json_arguments(
     try:
         return cast("dict[str, JSONType]", json.loads(returned_arguments))
     except json.JSONDecodeError:
-        if not suppress_warnings:  # pragma: no cover
+        if not suppress_warnings:
             logger.warning(
                 "Could not parse arguments %s as JSON, trying as Python dict.",
                 returned_arguments,

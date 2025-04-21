@@ -115,7 +115,7 @@ class CompletionUsage(Addable):
                             extra_fields[field] = rhs_value
                         case (int(), None):
                             extra_fields[field] = lhs_value
-                        case (int(), int()):
+                        case (int(), int()):  # pragma: no branch
                             extra_fields[field] = lhs_value + rhs_value
 
         return type(self)(

@@ -7,9 +7,9 @@ try:
     from conatus.models.open_ai import OpenAIModel
 
     __all__ += ["OpenAIModel"]
-except ModuleNotFoundError:
+except ModuleNotFoundError:  # pragma: no cover
     # Only swallow if it's the OpenAI client library that's missing
     pass
-except ImportError:
+except ImportError:  # pragma: no cover
     # Any other import-time problem (typo, syntax error, circular) bubbles up
     raise

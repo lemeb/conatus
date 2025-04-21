@@ -256,7 +256,9 @@ class OpenAIResponseConverters:
                             content_part.tool_call,
                             content_part.uid,
                         )
-                        if oai_computer_tool_call is not None:
+                        if (
+                            oai_computer_tool_call is not None
+                        ):  # pragma: no branch
                             list_of_inputs.append(oai_computer_tool_call)
         return list_of_inputs
 
@@ -440,7 +442,7 @@ class OpenAIResponseConverters:
                     text=tool_call.text,
                     type="type",
                 )
-            case CUWait():
+            case CUWait():  # pragma: no branch
                 action = oai_cu_param.ActionWait(
                     type="wait",
                 )
@@ -753,7 +755,7 @@ class OpenAIResponseConverters:
         if (
             oai_output_msg.content is None  # pyright: ignore[reportUnnecessaryComparison]
             and oai_output_msg.type == "computer_call"
-        ):
+        ):  # pragma: no cover
             raise OpenAIResponseConverters.AccidentalComputerCallError  # pyright: ignore[reportUnreachable]
         for content_part in oai_output_msg.content:
             match content_part:
@@ -812,7 +814,7 @@ class OpenAIResponseConverters:
                 return CUMiddleClick(xy=(action.x, action.y), **kwargs)
             case "back":
                 return CUBackClick(xy=(action.x, action.y), **kwargs)
-            case "forward":
+            case "forward":  # pragma: no branch
                 return CUForwardClick(xy=(action.x, action.y), **kwargs)
 
     @staticmethod
@@ -873,7 +875,7 @@ class OpenAIResponseConverters:
                 )
             case oai_cu_action.ActionType():
                 return CUType(text=action.text, **kwargs)
-            case oai_cu_action.ActionWait():
+            case oai_cu_action.ActionWait():  # pragma: no branch
                 return CUWait(**kwargs)
 
     @staticmethod
@@ -907,7 +909,9 @@ class OpenAIResponseConverters:
                     return self_.oai_output_msg_to_assistant_ai_msg_parts(
                         oai_output_item
                     )
-                except OpenAIResponseConverters.AccidentalComputerCallError:
+                except (
+                    OpenAIResponseConverters.AccidentalComputerCallError
+                ):  # pragma: no cover
                     logger.warning(
                         "OpenAI returned a computer call in a "
                         "`ResponseOutputMessage` object. This means that the "
@@ -1036,7 +1040,7 @@ class OpenAIResponseConverters:
                     type="text",
                     uid=chunk.item_id,
                 )
-            case _:  # pragma: no cover
+            case _:  # pragma: no branch
                 return None
         return IncompleteAIResponse(
             prompt=prompt,
