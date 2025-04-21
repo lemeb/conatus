@@ -141,7 +141,7 @@ ruff-format: ## Run ruff formatter
 	@$(ACTIVATE_COMMAND) && ruff format .
 
 mypy-check: ## Run mypy checks
-	@$(ACTIVATE_COMMAND) && mypy --check-untyped-defs --strict . --ignore-missing-imports
+	@$(ACTIVATE_COMMAND) && mypy --check-untyped-defs --strict conatus/ tests/ --ignore-missing-imports
 
 .PHONY: check
 check: ruff-check ruff-format mypy-check ## Run basic code quality checks in parallel
