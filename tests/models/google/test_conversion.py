@@ -1,9 +1,13 @@
 """Testing the conversion of Conatus messages to Google GenAI messages."""
 
+# Fine not to have perfect docstrings here, as this is a test file.
+# ruff: noqa: DOC201
 from typing import TYPE_CHECKING
 
 import pytest
-from google.genai import types  # pyright: ignore[reportMissingTypeStubs]
+from google.genai import (  # type: ignore[import-untyped] # pyright: ignore[reportMissingTypeStubs]
+    types,
+)
 from pydantic import BaseModel, TypeAdapter
 
 from conatus.models.google.conversion import GoogleConverters
@@ -165,7 +169,9 @@ def test_user_ai_message_to_google_msg() -> None:
     assert result.parts[0].inline_data.mime_type == "image/jpeg"
 
     # Test with mixed content
-    parts = [
+    parts: list[
+        UserAIMessageContentTextPart | UserAIMessageContentImagePart
+    ] = [
         UserAIMessageContentTextPart(text="Look at this image:"),
         UserAIMessageContentImagePart(
             image_data="iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y6LZf8AAAAASUVORK5CYII=",
@@ -229,7 +235,7 @@ def test_convert_output_schema_to_google_tool() -> None:
         name: str
         age: int
 
-    schema_adapter: TypeAdapter[ParamType] = TypeAdapter(TestSchema)  # type: ignore[assignment]
+    schema_adapter: TypeAdapter[ParamType] = TypeAdapter(TestSchema)
     schema, conversion_was_necessary = (
         GoogleConverters.convert_output_schema_to_google_tool(schema_adapter)
     )
@@ -265,7 +271,7 @@ def test_convert_output_schema_to_google_tool_strict_mode() -> None:
         name: str
         age: int
 
-    schema_adapter: TypeAdapter[ParamType] = TypeAdapter(TestSchema)  # type: ignore[assignment]
+    schema_adapter: TypeAdapter[ParamType] = TypeAdapter(TestSchema)
     schema, conversion_was_necessary = (
         GoogleConverters.convert_output_schema_to_google_tool(
             schema_adapter, strict_mode=True
@@ -446,12 +452,12 @@ def test_goog_response_to_assistant_msg_function_call_validation() -> None:
 def test_google_response_to_ai_response_with_prompt_feedback() -> None:
     """Test conversion of Google response with prompt feedback to AIResponse."""
     # Create a response with prompt feedback
-    prompt_feedback = types.GenerateContentResponsePromptFeedback(  # type: ignore[attr-defined]
-        block_reason=types.BlockedReason.SAFETY,  # type: ignore[attr-defined]
+    prompt_feedback = types.GenerateContentResponsePromptFeedback(
+        block_reason=types.BlockedReason.SAFETY,
         safety_ratings=[
-            types.SafetyRating(  # type: ignore[attr-defined]
-                category=types.HarmCategory.HARM_CATEGORY_HATE_SPEECH,  # type: ignore[attr-defined]
-                probability=types.HarmProbability.HIGH,  # type: ignore[attr-defined]
+            types.SafetyRating(
+                category=types.HarmCategory.HARM_CATEGORY_HATE_SPEECH,
+                probability=types.HarmProbability.HIGH,
             )
         ],
     )

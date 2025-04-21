@@ -1,4 +1,6 @@
 """Tests for the OpenAI chat completion conversion."""
+# Fine not to have perfect docstrings here, as this is a test file.
+# ruff: noqa: DOC201
 
 import pytest
 
@@ -261,7 +263,7 @@ def test_conversion_of_output_schema_to_openai_output_schema(
     """Test the conversion of output schema to openai output schema."""
     attempted_schema, conversion_was_necessary = (
         OAICCConverters.convert_output_schema_to_openai_output_schema(
-            prompt_with_output_schema_base_model.output_schema_type_adapter,  # pyright: ignore[reportArgumentType]
+            prompt_with_output_schema_base_model.output_schema_type_adapter,  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
             strict_mode=True,
         )
     )
@@ -285,7 +287,7 @@ def test_conversion_of_output_schema_to_openai_output_schema_td(
     """Test the conversion of output schema to openai output schema."""
     attempted_schema, conversion_was_necessary = (
         OAICCConverters.convert_output_schema_to_openai_output_schema(
-            prompt_with_output_schema_td.output_schema_type_adapter,  # pyright: ignore[reportArgumentType]
+            prompt_with_output_schema_td.output_schema_type_adapter,  # type: ignore[arg-type] # pyright: ignore[reportArgumentType]
             strict_mode=True,
         )
     )
@@ -309,7 +311,7 @@ def test_conversion_of_output_schema_to_openai_output_schema_dataclass(
     """Test the conversion of output schema to openai output schema."""
     attempted_schema, conversion_was_necessary = (
         OAICCConverters.convert_output_schema_to_openai_output_schema(
-            prompt_with_output_schema_dataclass.output_schema_type_adapter,  # pyright: ignore[reportArgumentType]
+            prompt_with_output_schema_dataclass.output_schema_type_adapter,  # type: ignore[arg-type] # pyright: ignore[reportArgumentType]
             strict_mode=True,
         )
     )
@@ -337,7 +339,7 @@ def test_conversion_of_output_schema_to_openai_output_schema_dataclass_list(
     """Test the conversion of output schema to openai output schema."""
     attempted_schema, conversion_was_necessary = (
         OAICCConverters.convert_output_schema_to_openai_output_schema(
-            prompt_with_output_schema_dataclass_list.output_schema_type_adapter,  # pyright: ignore[reportArgumentType]
+            prompt_with_output_schema_dataclass_list.output_schema_type_adapter,  # type: ignore[arg-type] # pyright: ignore[reportArgumentType]
             strict_mode=True,
         )
     )

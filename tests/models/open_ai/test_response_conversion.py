@@ -1,5 +1,7 @@
 """Tests for the OpenAI Responses API."""
 
+# Fine not to have perfect docstrings here, as this is a test file.
+# ruff: noqa: DOC201
 import json
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
@@ -284,7 +286,7 @@ def test_openai_response_output_item_to_assistant_ai_msg_unknown_type() -> None:
         status="completed",
     )
     # Monkey patch the type to be unknown
-    oai_output_item.__dict__["type"] = "unknown_type"  # type: ignore[attr-defined]
+    oai_output_item.__dict__["type"] = "unknown_type"
 
     # This should return an empty list
     result = (
@@ -465,7 +467,7 @@ def test_left_mouse_click_to_openai(dummy_cu_config: ComputerUseConfig) -> None:
     result = OAIRConverters.computer_tool_call_to_openai_computer_tool_call(
         action, uid
     )
-    assert result == {
+    assert result == {  # type: ignore[comparison-overlap]
         "action": {"button": "left", "type": "click", "x": 100, "y": 200},
         "call_id": "call_click",
         "id": "uid_click",
@@ -518,7 +520,7 @@ def test_left_mouse_double_click_to_openai(
     result = OAIRConverters.computer_tool_call_to_openai_computer_tool_call(
         action, uid
     )
-    assert result == {
+    assert result == {  # type: ignore[comparison-overlap]
         "action": {"type": "double_click", "x": 120, "y": 220},
         "call_id": "call_d_click",
         "id": "uid_d_click",
@@ -546,7 +548,7 @@ def test_right_mouse_click_to_openai(
     result = OAIRConverters.computer_tool_call_to_openai_computer_tool_call(
         action, uid
     )
-    assert result == {
+    assert result == {  # type: ignore[comparison-overlap]
         "action": {"button": "right", "type": "click", "x": 130, "y": 230},
         "call_id": "call_right_click",
         "id": "uid_right_click",
@@ -572,7 +574,7 @@ def test_back_click_to_openai(dummy_cu_config: ComputerUseConfig) -> None:
     result = OAIRConverters.computer_tool_call_to_openai_computer_tool_call(
         action, uid
     )
-    assert result == {
+    assert result == {  # type: ignore[comparison-overlap]
         "action": {"button": "back", "type": "click", "x": 100, "y": 200},
         "call_id": "call_back_click",
         "id": "uid_back_click",
@@ -598,7 +600,7 @@ def test_forward_click_to_openai(dummy_cu_config: ComputerUseConfig) -> None:
     result = OAIRConverters.computer_tool_call_to_openai_computer_tool_call(
         action, uid
     )
-    assert result == {
+    assert result == {  # type: ignore[comparison-overlap]
         "action": {"button": "forward", "type": "click", "x": 20, "y": 40},
         "call_id": "call_forward_click",
         "id": "uid_forward_click",
@@ -624,7 +626,7 @@ def test_middle_click_to_openai(dummy_cu_config: ComputerUseConfig) -> None:
     result = OAIRConverters.computer_tool_call_to_openai_computer_tool_call(
         action, uid
     )
-    assert result == {
+    assert result == {  # type: ignore[comparison-overlap]
         "action": {"button": "wheel", "type": "click", "x": 30, "y": 50},
         "call_id": "call_middle_click",
         "id": "uid_middle_click",
@@ -650,7 +652,7 @@ def test_drag_to_openai(dummy_cu_config: ComputerUseConfig) -> None:
     result = OAIRConverters.computer_tool_call_to_openai_computer_tool_call(
         action, uid
     )
-    assert result == {
+    assert result == {  # type: ignore[comparison-overlap]
         "action": {
             "path": [{"x": 10, "y": 20}, {"x": 30, "y": 40}],
             "type": "drag",
@@ -679,7 +681,7 @@ def test_keypress_to_openai(dummy_cu_config: ComputerUseConfig) -> None:
     result = OAIRConverters.computer_tool_call_to_openai_computer_tool_call(
         action, uid
     )
-    assert result == {
+    assert result == {  # type: ignore[comparison-overlap]
         "action": {"keys": ["ctrl", "c"], "type": "keypress"},
         "call_id": "call_key",
         "id": "uid_key",
@@ -705,7 +707,7 @@ def test_move_to_openai(dummy_cu_config: ComputerUseConfig) -> None:
     result = OAIRConverters.computer_tool_call_to_openai_computer_tool_call(
         action, uid
     )
-    assert result == {
+    assert result == {  # type: ignore[comparison-overlap]
         "action": {"x": 300, "y": 400, "type": "move"},
         "call_id": "call_move",
         "id": "uid_move",
@@ -730,7 +732,7 @@ def test_screenshot_to_openai(dummy_cu_config: ComputerUseConfig) -> None:
     result = OAIRConverters.computer_tool_call_to_openai_computer_tool_call(
         action, uid
     )
-    assert result == {
+    assert result == {  # type: ignore[comparison-overlap]
         "action": {"type": "screenshot"},
         "call_id": "call_ss",
         "id": "uid_ss",
@@ -759,7 +761,7 @@ def test_scroll_to_openai(dummy_cu_config: ComputerUseConfig) -> None:
     result = OAIRConverters.computer_tool_call_to_openai_computer_tool_call(
         action, uid
     )
-    assert result == {
+    assert result == {  # type: ignore[comparison-overlap]
         "action": {
             "x": 50,
             "y": 60,
@@ -791,7 +793,7 @@ def test_type_to_openai(dummy_cu_config: ComputerUseConfig) -> None:
     result = OAIRConverters.computer_tool_call_to_openai_computer_tool_call(
         action, uid
     )
-    assert result == {
+    assert result == {  # type: ignore[comparison-overlap]
         "action": {"text": "hello", "type": "type"},
         "call_id": "call_type",
         "id": "uid_type",
@@ -817,7 +819,7 @@ def test_wait_to_openai(dummy_cu_config: ComputerUseConfig) -> None:
     result = OAIRConverters.computer_tool_call_to_openai_computer_tool_call(
         action, uid
     )
-    assert result == {
+    assert result == {  # type: ignore[comparison-overlap]
         "action": {"type": "wait"},
         "call_id": "call_wait",
         "id": "uid_wait",
@@ -1257,7 +1259,7 @@ def test_conversion_of_output_schema_to_openai_output_schema(
     """Test the conversion of output schema to openai output schema."""
     attempted_schema, conversion_was_necessary = (
         OAIRConverters.convert_output_schema_to_openai_output_schema(
-            prompt_with_output_schema_base_model.output_schema_type_adapter,  # pyright: ignore[reportArgumentType]
+            prompt_with_output_schema_base_model.output_schema_type_adapter,  # type: ignore[arg-type] # pyright: ignore[reportArgumentType]
             strict_mode=True,
         )
     )
@@ -1281,7 +1283,7 @@ def test_conversion_of_output_schema_to_openai_output_schema_td(
     """Test the conversion of output schema to openai output schema."""
     attempted_schema, conversion_was_necessary = (
         OAIRConverters.convert_output_schema_to_openai_output_schema(
-            prompt_with_output_schema_td.output_schema_type_adapter,  # pyright: ignore[reportArgumentType]
+            prompt_with_output_schema_td.output_schema_type_adapter,  # type: ignore[arg-type] # pyright: ignore[reportArgumentType]
             strict_mode=True,
         )
     )
@@ -1305,7 +1307,7 @@ def test_conversion_of_output_schema_to_openai_output_schema_dataclass(
     """Test the conversion of output schema to openai output schema."""
     attempted_schema, conversion_was_necessary = (
         OAIRConverters.convert_output_schema_to_openai_output_schema(
-            prompt_with_output_schema_dataclass.output_schema_type_adapter,  # pyright: ignore[reportArgumentType]
+            prompt_with_output_schema_dataclass.output_schema_type_adapter,  # type: ignore[arg-type] # pyright: ignore[reportArgumentType]
             strict_mode=True,
         )
     )
@@ -1338,7 +1340,7 @@ def test_conversion_of_output_schema_to_openai_output_schema_dataclass_list(
     """Test the conversion of output schema to openai output schema."""
     attempted_schema, conversion_was_necessary = (
         OAIRConverters.convert_output_schema_to_openai_output_schema(
-            prompt_with_output_schema_dataclass_list.output_schema_type_adapter,  # pyright: ignore[reportArgumentType]
+            prompt_with_output_schema_dataclass_list.output_schema_type_adapter,  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
             strict_mode=True,
         )
     )

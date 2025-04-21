@@ -1,4 +1,6 @@
 """Tests for Anthropic conversion."""
+# Fine not to have perfect docstrings
+# ruff: noqa: DOC201
 
 import json
 from pathlib import Path
@@ -73,6 +75,13 @@ SIMPLE_FIXTURE = (
     / "anthropic_stream.json"
 )
 
+
+@pytest.fixture
+def simple_fixture_path() -> Path:
+    """Fixture for the simple Anthropic stream JSON file."""
+    return SIMPLE_FIXTURE
+
+
 THINKING_FIXTURE = (
     Path(__file__).parent.parent.parent
     / "fixtures"
@@ -80,12 +89,25 @@ THINKING_FIXTURE = (
     / "anthropic_stream_thinking.json"
 )
 
+
+@pytest.fixture
+def thinking_fixture_path() -> Path:
+    """Fixture for the Anthropic stream JSON file with thinking."""
+    return THINKING_FIXTURE
+
+
 REDACTED_THINKING_FIXTURE = (
     Path(__file__).parent.parent.parent
     / "fixtures"
     / "mock_messages"
     / "anthropic_stream_thinking_redacted.json"
 )
+
+
+@pytest.fixture
+def redacted_thinking_fixture_path() -> Path:
+    """Fixture for the Anthropic stream JSON file with redacted thinking."""
+    return REDACTED_THINKING_FIXTURE
 
 
 @pytest.fixture
@@ -472,11 +494,11 @@ def test_anthropic_cu_mouse_up_conversion(
 ################################################################################
 
 
-def test_anthropic_stream_to_ai_response(
-    filepath: Path = SIMPLE_FIXTURE,
-) -> None:
+def test_anthropic_stream_to_ai_response(simple_fixture_path: Path) -> None:
     # Load the raw JSON stream events
-    events: list[BetaRawMessageStreamEvent] = json.loads(filepath.read_text())  # pyright: ignore[reportAny]
+    events: list[BetaRawMessageStreamEvent] = json.loads(  # pyright: ignore[reportAny]
+        simple_fixture_path.read_text()
+    )
 
     # Build an empty prompt
     # (the converter only needs the .computer_use_config field)
@@ -536,12 +558,14 @@ def test_anthropic_stream_to_ai_response(
 
 
 def test_anthropic_stream_to_ai_response_thinking(
-    filepath: Path = THINKING_FIXTURE,
+    thinking_fixture_path: Path,
 ) -> None:
     model = "claude-3-7-sonnet-20250219"
     prompt = AIPrompt(user="test")
 
-    events: list[BetaRawMessageStreamEvent] = json.loads(filepath.read_text())  # pyright: ignore[reportAny]
+    events: list[BetaRawMessageStreamEvent] = json.loads(  # pyright: ignore[reportAny]
+        thinking_fixture_path.read_text()
+    )
 
     # Build an empty prompt
     # (the converter only needs the .computer_use_config field)
@@ -565,13 +589,15 @@ def test_anthropic_stream_to_ai_response_thinking(
 
 
 def test_anthropic_stream_to_ai_response_thinking_redacted(
-    filepath: Path = REDACTED_THINKING_FIXTURE,
+    redacted_thinking_fixture_path: Path,
 ) -> None:
     model = "claude-3-7-sonnet-20250219"
     prompt = AIPrompt(user="test")
 
     # Load the raw JSON stream events
-    events: list[BetaRawMessageStreamEvent] = json.loads(filepath.read_text())  # pyright: ignore[reportAny]
+    events: list[BetaRawMessageStreamEvent] = json.loads(  # pyright: ignore[reportAny]
+        redacted_thinking_fixture_path.read_text()
+    )
 
     # Build an empty prompt
     # (the converter only needs the .computer_use_config field)
@@ -778,7 +804,7 @@ def test_anthropic_block_to_assistant_msg_parts_empty_tool_use() -> None:
     assert isinstance(parts[0], IncompleteAssistantAIMessageContentToolCallPart)
     assert parts[0].tool_call.call_id == "toolu_123"
     assert parts[0].tool_call.name == "some_tool"
-    assert parts[0].tool_call.returned_arguments == ""
+    assert not parts[0].tool_call.returned_arguments
     assert parts[0].uid == "toolu_123"
 
 
@@ -815,7 +841,9 @@ def test_ai_prompt_to_anthropic_messages() -> None:
     """Test conversion of AI prompt to Anthropic messages."""
 
     # Create a conversation with different message types
-    messages = [
+    messages: list[
+        UserAIMessage | AssistantAIMessage | ToolResponseAIMessage
+    ] = [
         UserAIMessage(content="Hello!"),
         AssistantAIMessage(
             content=[AssistantAIMessageContentTextPart(text="Hi!")]
@@ -930,7 +958,9 @@ def test_user_ai_message_to_anthropic_message() -> None:
 
 def test_user_ai_msg_content_parts_to_anthropic_content_parts() -> None:
     """Test conversion of user AI msg parts to Anthropic content parts."""
-    content_parts = [
+    content_parts: list[
+        UserAIMessageContentImagePart | UserAIMessageContentTextPart
+    ] = [
         UserAIMessageContentTextPart(text="Hello!"),
         UserAIMessageContentImagePart(image_data="base64data", is_base64=True),
         UserAIMessageContentImagePart(
