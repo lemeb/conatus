@@ -4,7 +4,7 @@ from collections import OrderedDict
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
-from typing import TYPE_CHECKING, TypedDict, cast
+from typing import TYPE_CHECKING, Literal, TypedDict, cast
 
 from openai.types import CompletionUsage as OpenAICompletionUsage
 from openai.types import Reasoning, ResponseFormatText
@@ -87,10 +87,18 @@ from conatus.models.inputs_outputs.prompt import AIPrompt, AIToolSpecification
 from conatus.models.inputs_outputs.response import (
     AIResponse,
 )
-from conatus.models.inputs_outputs.tool_calls import AIToolCall
+from conatus.models.inputs_outputs.tool_calls import AIToolCall, CUScroll
 from conatus.models.inputs_outputs.usage import CompletionUsage
+from conatus.runtime.variable import RuntimeVariable
 
 if TYPE_CHECKING:
+    from openai.types.responses.response_computer_tool_call_param import (
+        ResponseComputerToolCallParam,
+    )
+    from openai.types.responses.response_function_tool_call_param import (
+        ResponseFunctionToolCallParam,
+    )
+
     from conatus.utils.common_types import JSONType
 
 
@@ -949,104 +957,168 @@ converted_openai_prompt_with_tool_response_cc = [
     },
 ]
 
-openai_prompt_with_tool_response_response = AIPrompt(
-    messages=[
-        UserAIMessage(
-            content="what's the weather in Panama today",
-            role="user",
-        ),
-        AssistantAIMessage(
-            content=[
-                AssistantAIMessageContentReasoningPart(
-                    reasoning="Using tool to get weather in Panama",
-                    type="reasoning",
-                    uid="rs_67d22e3369488190xxxxx06e38826f1b41563",
-                ),
-                AssistantAIMessageContentToolCallPart(
-                    tool_call=AIToolCall(
-                        call_id="call_fi3rafBxxxx6XYcALSfcn",
-                        name="get_weather",
-                        returned_arguments='{"location":"Panama","unit":"c"}',
+
+def make_openai_prompt_with_tool_response_response(
+    tool_call_type: Literal["function", "computer_use"],
+) -> AIPrompt:
+    """Make an OpenAI prompt with tool response response."""
+    tool_call = (
+        AIToolCall(
+            call_id="call_fi3rafBxxxx6XYcALSfcn",
+            name="get_weather",
+            returned_arguments='{"location":"Panama","unit":"c"}',
+        )
+        if tool_call_type == "function"
+        else CUScroll(
+            environment="browser",
+            environment_variable=RuntimeVariable(
+                name="dummy",
+                value="dummy",
+            ),
+            start_xy=(100, 100),
+            distance_xy=(200, 200),
+            call_id="call_fi3rafBxxxx6XYcALSfcn",
+        )
+    )
+    return AIPrompt(
+        messages=[
+            UserAIMessage(
+                content="what's the weather in Panama today",
+                role="user",
+            ),
+            AssistantAIMessage(
+                content=[
+                    AssistantAIMessageContentReasoningPart(
+                        reasoning="Using tool to get weather in Panama",
+                        type="reasoning",
+                        uid="rs_67d22e3369488190xxxxx06e38826f1b41563",
                     ),
-                    uid="fc_67d22bfe0xxxxxe6bb6c59f2a5e9",
-                ),
-            ],
-            refusal=None,
-            role="assistant",
-        ),
-        ToolResponseAIMessage(
-            tool_name="get_weather",
-            content={"weather": 20, "comment": "cloudy"},
-            role="tool",
-            tool_call_id="call_fi3rafBxxxx6XYcALSfcn",
-            success=True,
-        ),
-        AssistantAIMessage(
-            content=[
-                AssistantAIMessageContentTextPart(
-                    text=(
-                        "The weather in Panama today is cloudy"
-                        " with a temperature of 20°C."
+                    AssistantAIMessageContentToolCallPart(
+                        tool_call=tool_call,
+                        uid="fc_67d22bfe0xxxxxe6bb6c59f2a5e9",
                     ),
-                    type="text",
-                    uid="msg_67d22cce83xxxxxe61671f09e6bb6c59f2a5e9",
-                ),
-            ],
-            refusal=None,
-        ),
-    ]
+                ],
+                refusal=None,
+                role="assistant",
+            ),
+            ToolResponseAIMessage(
+                tool_name="get_weather",
+                content={"weather": 20, "comment": "cloudy"},
+                role="tool",
+                tool_call_id="call_fi3rafBxxxx6XYcALSfcn",
+                success=True,
+            ),
+            AssistantAIMessage(
+                content=[
+                    AssistantAIMessageContentTextPart(
+                        text=(
+                            "The weather in Panama today is cloudy"
+                            " with a temperature of 20°C."
+                        ),
+                        type="text",
+                        uid="msg_67d22cce83xxxxxe61671f09e6bb6c59f2a5e9",
+                    ),
+                ],
+                refusal=None,
+            ),
+        ]
+    )
+
+
+openai_prompt_with_tool_response_response = (
+    make_openai_prompt_with_tool_response_response(tool_call_type="function")
 )
-converted_openai_prompt_with_tool_response_response: list[
-    ResponseInputItemParam
-] = [
-    {
-        "role": "user",
-        "content": [
-            {"type": "input_text", "text": "what's the weather in Panama today"}
-        ],
-        "type": "message",
-    },
-    {
-        "type": "reasoning",
-        "summary": [
-            {
-                "type": "summary_text",
-                "text": "Using tool to get weather in Panama",
-            }
-        ],
-        "id": "rs_67d22e3369488190xxxxx06e38826f1b41563",
-    },
-    {
+
+openai_prompt_with_tool_response_computer_use_response = (
+    make_openai_prompt_with_tool_response_response(
+        tool_call_type="computer_use"
+    )
+)
+
+
+def make_openai_prompt_with_tool_response_response_cc(
+    tool_call_type: Literal["function", "computer_use"],
+) -> list[ResponseInputItemParam]:
+    """Make a converted OpenAI prompt with tool response response."""
+    fn_tool_call: ResponseFunctionToolCallParam = {
         "type": "function_call",
         "call_id": "call_fi3rafBxxxx6XYcALSfcn",
         "name": "get_weather",
         "arguments": '{"location":"Panama","unit":"c"}',
         "id": "fc_67d22bfe0xxxxxe6bb6c59f2a5e9",
         "status": "completed",
-    },
-    {
-        "type": "function_call_output",
+    }
+    cu_tool_call: ResponseComputerToolCallParam = {
+        "type": "computer_call",
         "call_id": "call_fi3rafBxxxx6XYcALSfcn",
-        "output": '{"weather": 20, "comment": "cloudy"}',
+        "id": "fc_67d22bfe0xxxxxe6bb6c59f2a5e9",
         "status": "completed",
-    },
-    {
-        "role": "assistant",
-        "content": [
-            {
-                "annotations": [],
-                "type": "output_text",
-                "text": (
-                    "The weather in Panama today is cloudy"
-                    " with a temperature of 20°C."
-                ),
-            }
-        ],
-        "id": "msg_67d22cce83xxxxxe61671f09e6bb6c59f2a5e9",
-        "status": "completed",
-        "type": "message",
-    },
-]
+        "action": {
+            "type": "scroll",
+            "scroll_x": 200,
+            "scroll_y": 200,
+            "x": 100,
+            "y": 100,
+        },
+        "pending_safety_checks": [],
+    }
+    tool_call = fn_tool_call if tool_call_type == "function" else cu_tool_call
+    return [
+        {
+            "role": "user",
+            "content": [
+                {
+                    "type": "input_text",
+                    "text": "what's the weather in Panama today",
+                }
+            ],
+            "type": "message",
+        },
+        {
+            "type": "reasoning",
+            "summary": [
+                {
+                    "type": "summary_text",
+                    "text": "Using tool to get weather in Panama",
+                }
+            ],
+            "id": "rs_67d22e3369488190xxxxx06e38826f1b41563",
+        },
+        tool_call,
+        {
+            "type": "function_call_output",
+            "call_id": "call_fi3rafBxxxx6XYcALSfcn",
+            "output": '{"weather": 20, "comment": "cloudy"}',
+            "status": "completed",
+        },
+        {
+            "role": "assistant",
+            "content": [
+                {
+                    "annotations": [],
+                    "type": "output_text",
+                    "text": (
+                        "The weather in Panama today is cloudy"
+                        " with a temperature of 20°C."
+                    ),
+                }
+            ],
+            "id": "msg_67d22cce83xxxxxe61671f09e6bb6c59f2a5e9",
+            "status": "completed",
+            "type": "message",
+        },
+    ]
+
+
+converted_openai_prompt_with_tool_response_response: list[
+    ResponseInputItemParam
+] = make_openai_prompt_with_tool_response_response_cc(tool_call_type="function")
+
+converted_openai_prompt_with_tool_response_computer_use_response: list[
+    ResponseInputItemParam
+] = make_openai_prompt_with_tool_response_response_cc(
+    tool_call_type="computer_use"
+)
 
 openai_prompt_with_reasoning = AIPrompt(
     messages=[

@@ -19,8 +19,18 @@ from openai.types.responses.response_computer_tool_call import (
     ActionWait,
     ResponseComputerToolCall,
 )
+from openai.types.responses.response_file_search_tool_call import (
+    ResponseFileSearchToolCall,
+)
+from openai.types.responses.response_function_web_search import (
+    ResponseFunctionWebSearch,
+)
 
 from conatus.actions.preloaded.browsing import browser_start
+from conatus.models.inputs_outputs.content_parts import (
+    AssistantAIMessageContentToolCallPart,
+    IncompleteAssistantAIMessageContentToolCallPart,
+)
 from conatus.models.inputs_outputs.messages import (
     SystemAIMessage,
     UserAIMessage,
@@ -28,13 +38,17 @@ from conatus.models.inputs_outputs.messages import (
 from conatus.models.inputs_outputs.prompt import AIPrompt, AIToolSpecification
 from conatus.models.inputs_outputs.tool_calls import (
     ComputerUseConfig,
+    CUBackClick,
+    CUCursorPosition,
     CUDrag,
+    CUForwardClick,
     CUKeypress,
     CULeftMouseClick,
     CULeftMouseDoubleClick,
     CULeftMouseDown,
     CULeftMouseTripleClick,
     CULeftMouseUp,
+    CUMiddleClick,
     CUMove,
     CURightClick,
     CUScreenshot,
@@ -58,12 +72,14 @@ from tests.fixtures.mock_messages.open_ai import (
     converted_ai_message_response,
     converted_openai_prompt_with_image_response,
     converted_openai_prompt_with_refusal_response,
+    converted_openai_prompt_with_tool_response_computer_use_response,
     converted_openai_prompt_with_tool_response_response,
     mock_response_with_reasoning,
     mock_response_with_tool_calls_after_processing_response,
     mock_response_with_tool_calls_response,
     openai_prompt_with_image,
     openai_prompt_with_refusal,
+    openai_prompt_with_tool_response_computer_use_response,
     openai_prompt_with_tool_response_response,
     openai_user_messages_response,
     original_prompt,
@@ -172,6 +188,16 @@ def test_openai_prompt_with_tool_response_is_properly_converted() -> None:
     )
 
 
+def test_openai_prompt_with_tool_response_cua_is_properly_converted() -> None:
+    """Test the openai prompt with tool response (CUA) is properly converted."""
+    assert (
+        OAIRConverters.ai_prompt_messages_to_openai_messages(
+            openai_prompt_with_tool_response_computer_use_response.messages
+        )
+        == converted_openai_prompt_with_tool_response_computer_use_response
+    )
+
+
 def test_openai_prompt_with_image_is_properly_converted() -> None:
     """Test the openai prompt with image is properly converted."""
     assert (
@@ -222,6 +248,185 @@ def test_openai_response_with_reasoning_is_properly_converted() -> None:
         )
         == "content_filter"
     )
+
+
+################################################################################
+# OPENAI RESPONSE OUTPUT ITEM TO ASSISTANT AI MSG PARTS
+################################################################################
+
+
+def test_openai_response_output_item_to_assistant_ai_msg_file_search() -> None:
+    """Test handling of ResponseFileSearchToolCall."""
+    # Create a ResponseFileSearchToolCall
+    oai_output_item = ResponseFileSearchToolCall(
+        id="test_id",
+        type="file_search_call",
+        queries=[],
+        status="completed",
+    )
+
+    # This should return an empty list
+    result = (
+        OAIRConverters.openai_response_output_item_to_assistant_ai_msg_parts(
+            oai_output_item
+        )
+    )
+    assert result == []
+
+
+def test_openai_response_output_item_to_assistant_ai_msg_unknown_type() -> None:
+    """Test handling of unknown response output item type."""
+    # Create a ResponseFileSearchToolCall with an unknown type
+    oai_output_item = ResponseFileSearchToolCall(
+        id="test_id",
+        type="file_search_call",
+        queries=[],
+        status="completed",
+    )
+    # Monkey patch the type to be unknown
+    oai_output_item.__dict__["type"] = "unknown_type"  # type: ignore[attr-defined]
+
+    # This should return an empty list
+    result = (
+        OAIRConverters.openai_response_output_item_to_assistant_ai_msg_parts(
+            oai_output_item
+        )
+    )
+    assert result == []
+
+
+def test_openai_response_output_item_to_assistant_ai_msg_web_search() -> None:
+    """Test handling of ResponseFunctionWebSearch."""
+    # Create a ResponseFunctionWebSearch
+    oai_output_item = ResponseFunctionWebSearch(
+        id="test_id",
+        type="web_search_call",
+        status="completed",
+    )
+
+    # This should return a list with one
+    # IncompleteAssistantAIMessageContentToolCallPart
+    result = (
+        OAIRConverters.openai_response_output_item_to_assistant_ai_msg_parts(
+            oai_output_item
+        )
+    )
+
+    assert len(result) == 1
+    assert isinstance(
+        result[0], IncompleteAssistantAIMessageContentToolCallPart
+    )
+    assert result[0].uid == "test_id"
+    assert result[0].tool_call.name == "openai$web_search"
+    assert result[0].tool_call.call_id is None
+    assert result[0].tool_call.returned_arguments is None
+    assert result[0].tool_call.requires_local_execution is False
+
+
+def test_openai_response_output_item_to_assistant_ai_msg_cua_no_config() -> (
+    None
+):
+    """Test handling of ResponseComputerToolCall without config raises error."""
+    # Create a ResponseComputerToolCall
+    oai_output_item = ResponseComputerToolCall(
+        id="test_id",
+        type="computer_call",
+        action=ActionClick(button="left", type="click", x=100, y=200),
+        call_id="call_click",
+        pending_safety_checks=[],
+        status="completed",
+    )
+
+    # This should raise a ValueError since cu_config is required
+    with pytest.raises(
+        ValueError,
+        match="Environment is required to execute computer tool calls",
+    ):
+        _ = OAIRConverters.openai_response_output_item_to_assistant_ai_msg_parts(  # noqa: E501
+            oai_output_item
+        )
+
+
+def test_openai_response_output_item_to_assistant_ai_msg_cua_click() -> None:
+    """Test handling of ResponseComputerToolCall with click action."""
+    # Create a ResponseComputerToolCall with click action
+    oai_output_item = ResponseComputerToolCall(
+        id="test_id",
+        type="computer_call",
+        action=ActionClick(button="left", type="click", x=100, y=200),
+        call_id="call_click",
+        pending_safety_checks=[],
+        status="completed",
+    )
+
+    # Create a dummy computer use config
+    cu_config: ComputerUseConfig = {
+        "display_width": 1920,
+        "display_height": 1080,
+        "display_number": 0,
+        "variables_to_hide": [],
+        "environment": "browser",
+        "environment_variable": RuntimeVariable(
+            name="dummy_var", value="dummy_value"
+        ),
+    }
+
+    # This should return a list with one AssistantAIMessageContentToolCallPart
+    result = (
+        OAIRConverters.openai_response_output_item_to_assistant_ai_msg_parts(
+            oai_output_item,
+            cu_config=cu_config,
+        )
+    )
+
+    assert len(result) == 1
+    assert isinstance(result[0], AssistantAIMessageContentToolCallPart)
+    assert result[0].uid == "test_id"
+    tool_call = result[0].tool_call
+    assert isinstance(tool_call, CULeftMouseClick)
+    assert tool_call.xy == (100, 200)
+    assert tool_call.call_id == "call_click"
+
+
+def test_openai_response_output_item_to_assistant_ai_msg_cua_move() -> None:
+    """Test handling of ResponseComputerToolCall with move action."""
+    # Create a ResponseComputerToolCall with move action
+    oai_output_item = ResponseComputerToolCall(
+        id="test_id",
+        type="computer_call",
+        action=ActionMove(x=300, y=400, type="move"),
+        call_id="call_move",
+        pending_safety_checks=[],
+        status="completed",
+    )
+
+    # Create a dummy computer use config
+    cu_config: ComputerUseConfig = {
+        "display_width": 1920,
+        "display_height": 1080,
+        "display_number": 0,
+        "variables_to_hide": [],
+        "environment": "browser",
+        "environment_variable": RuntimeVariable(
+            name="dummy_var", value="dummy_value"
+        ),
+    }
+
+    # This should return a list with one AssistantAIMessageContentToolCallPart
+    result = (
+        OAIRConverters.openai_response_output_item_to_assistant_ai_msg_parts(
+            oai_output_item,
+            cu_config=cu_config,
+        )
+    )
+
+    assert len(result) == 1
+    assert isinstance(result[0], AssistantAIMessageContentToolCallPart)
+    assert result[0].uid == "test_id"
+    tool_call = result[0].tool_call
+    assert isinstance(tool_call, CUMove)
+    assert tool_call.xy == (300, 400)
+    assert tool_call.call_id == "call_move"
 
 
 ###############################################################################
@@ -345,6 +550,84 @@ def test_right_mouse_click_to_openai(
         "action": {"button": "right", "type": "click", "x": 130, "y": 230},
         "call_id": "call_right_click",
         "id": "uid_right_click",
+        "pending_safety_checks": [],
+        "status": "completed",
+        "type": "computer_call",
+    }
+
+
+def test_back_click_to_openai(dummy_cu_config: ComputerUseConfig) -> None:
+    """Test conversion of a back click to an OpenAI tool call.
+
+    Args:
+        dummy_cu_config: A dummy computer use configuration.
+    """
+    action = CUBackClick(
+        environment=dummy_cu_config["environment"],
+        environment_variable=dummy_cu_config["environment_variable"],
+        call_id="call_back_click",
+        xy=(100, 200),
+    )
+    uid = "uid_back_click"
+    result = OAIRConverters.computer_tool_call_to_openai_computer_tool_call(
+        action, uid
+    )
+    assert result == {
+        "action": {"button": "back", "type": "click", "x": 100, "y": 200},
+        "call_id": "call_back_click",
+        "id": "uid_back_click",
+        "pending_safety_checks": [],
+        "status": "completed",
+        "type": "computer_call",
+    }
+
+
+def test_forward_click_to_openai(dummy_cu_config: ComputerUseConfig) -> None:
+    """Test conversion of a forward click to an OpenAI tool call.
+
+    Args:
+        dummy_cu_config: A dummy computer use configuration.
+    """
+    action = CUForwardClick(
+        environment=dummy_cu_config["environment"],
+        environment_variable=dummy_cu_config["environment_variable"],
+        call_id="call_forward_click",
+        xy=(20, 40),
+    )
+    uid = "uid_forward_click"
+    result = OAIRConverters.computer_tool_call_to_openai_computer_tool_call(
+        action, uid
+    )
+    assert result == {
+        "action": {"button": "forward", "type": "click", "x": 20, "y": 40},
+        "call_id": "call_forward_click",
+        "id": "uid_forward_click",
+        "pending_safety_checks": [],
+        "status": "completed",
+        "type": "computer_call",
+    }
+
+
+def test_middle_click_to_openai(dummy_cu_config: ComputerUseConfig) -> None:
+    """Test conversion of a middle click to an OpenAI tool call.
+
+    Args:
+        dummy_cu_config: A dummy computer use configuration.
+    """
+    action = CUMiddleClick(
+        environment=dummy_cu_config["environment"],
+        environment_variable=dummy_cu_config["environment_variable"],
+        call_id="call_middle_click",
+        xy=(30, 50),
+    )
+    uid = "uid_middle_click"
+    result = OAIRConverters.computer_tool_call_to_openai_computer_tool_call(
+        action, uid
+    )
+    assert result == {
+        "action": {"button": "wheel", "type": "click", "x": 30, "y": 50},
+        "call_id": "call_middle_click",
+        "id": "uid_middle_click",
         "pending_safety_checks": [],
         "status": "completed",
         "type": "computer_call",
@@ -544,24 +827,24 @@ def test_wait_to_openai(dummy_cu_config: ComputerUseConfig) -> None:
     }
 
 
-def test_openai_click_to_computer_use_action(
-    dummy_cu_config: ComputerUseConfig,
-) -> None:
-    """Test conversion of an OpenAI click to a computer use action.
+def test_cursor_position_to_openai(dummy_cu_config: ComputerUseConfig) -> None:
+    """Test conversion of a cursor position action to an OpenAI tool call.
 
     Args:
         dummy_cu_config: A dummy computer use configuration.
     """
-    openai_click = ActionClick(button="left", type="click", x=150, y=250)
-    action = OAIRConverters.openai_computer_tool_click_to_computer_use_action(
-        openai_click, dummy_cu_config, "call_click_rev"
-    )
-    assert action == CULeftMouseClick(
+    action = CUCursorPosition(
         environment=dummy_cu_config["environment"],
         environment_variable=dummy_cu_config["environment_variable"],
-        call_id="call_click_rev",
-        xy=(150, 250),
+        call_id="call_cursor_position",
     )
+    uid = "uid_cursor_position"
+    result = OAIRConverters.computer_tool_call_to_openai_computer_tool_call(
+        action, uid
+    )
+    assert result is None
+
+
 ###############################################################################
 # OPENAI -> COMPUTER USE ACTION
 ###############################################################################
@@ -588,6 +871,125 @@ def _create_openai_computer_tool_call(
         type="computer_call",
     )
 
+
+def test_openai_left_click_to_computer_use_action(
+    dummy_cu_config: ComputerUseConfig,
+) -> None:
+    """Test conversion of an OpenAI click to a computer use action.
+
+    Args:
+        dummy_cu_config: A dummy computer use configuration.
+    """
+    action = OAIRConverters.openai_computer_tool_call_to_computer_tool_call(
+        _create_openai_computer_tool_call(
+            ActionClick(button="left", type="click", x=150, y=250),
+            "click",
+        ),
+        dummy_cu_config,
+        "call_click_rev",
+    )
+    assert action == CULeftMouseClick(
+        environment=dummy_cu_config["environment"],
+        environment_variable=dummy_cu_config["environment_variable"],
+        call_id="call_click_rev",
+        xy=(150, 250),
+    )
+
+
+def test_openai_right_click_to_computer_use_action(
+    dummy_cu_config: ComputerUseConfig,
+) -> None:
+    """Test conversion of an OpenAI right click to a computer use action.
+
+    Args:
+        dummy_cu_config: A dummy computer use configuration.
+    """
+    action = OAIRConverters.openai_computer_tool_call_to_computer_tool_call(
+        _create_openai_computer_tool_call(
+            ActionClick(button="right", type="click", x=150, y=250),
+            "click",
+        ),
+        dummy_cu_config,
+        "call_click_rev",
+    )
+    assert action == CURightClick(
+        environment=dummy_cu_config["environment"],
+        environment_variable=dummy_cu_config["environment_variable"],
+        call_id="call_click_rev",
+        xy=(150, 250),
+    )
+
+
+def test_openai_middle_click_to_computer_use_action(
+    dummy_cu_config: ComputerUseConfig,
+) -> None:
+    """Test conversion of an OpenAI middle click to a computer use action.
+
+    Args:
+        dummy_cu_config: A dummy computer use configuration.
+    """
+    action = OAIRConverters.openai_computer_tool_call_to_computer_tool_call(
+        _create_openai_computer_tool_call(
+            ActionClick(button="wheel", type="click", x=150, y=250),
+            "click",
+        ),
+        dummy_cu_config,
+        "call_click_rev",
+    )
+    assert action == CUMiddleClick(
+        environment=dummy_cu_config["environment"],
+        environment_variable=dummy_cu_config["environment_variable"],
+        call_id="call_click_rev",
+        xy=(150, 250),
+    )
+
+
+def test_openai_back_click_to_computer_use_action(
+    dummy_cu_config: ComputerUseConfig,
+) -> None:
+    """Test conversion of an OpenAI back click to a computer use action.
+
+    Args:
+        dummy_cu_config: A dummy computer use configuration.
+    """
+    action = OAIRConverters.openai_computer_tool_call_to_computer_tool_call(
+        _create_openai_computer_tool_call(
+            ActionClick(button="back", type="click", x=150, y=250),
+            "click",
+        ),
+        dummy_cu_config,
+        "call_click_rev",
+    )
+    assert action == CUBackClick(
+        environment=dummy_cu_config["environment"],
+        environment_variable=dummy_cu_config["environment_variable"],
+        call_id="call_click_rev",
+        xy=(150, 250),
+    )
+
+
+def test_openai_forward_click_to_computer_use_action(
+    dummy_cu_config: ComputerUseConfig,
+) -> None:
+    """Test conversion of an OpenAI forward click to a computer use action.
+
+    Args:
+        dummy_cu_config: A dummy computer use configuration.
+    """
+    action = OAIRConverters.openai_computer_tool_call_to_computer_tool_call(
+        _create_openai_computer_tool_call(
+            ActionClick(button="forward", type="click", x=150, y=250),
+            "click",
+        ),
+        dummy_cu_config,
+        "call_click_rev",
+    )
+    assert action == CUForwardClick(
+        environment=dummy_cu_config["environment"],
+        environment_variable=dummy_cu_config["environment_variable"],
+        call_id="call_click_rev",
+        xy=(150, 250),
+    )
 
 
 def test_openai_double_click_to_computer_use_action(
