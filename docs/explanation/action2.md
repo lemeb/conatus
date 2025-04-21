@@ -227,6 +227,15 @@ def browser_goto(browser: SimpleBrowser, url: str) -> None:
     _ = browser.goto(url)
 ```
 
+!!! warning "The update works on the object passed"
+
+    The `force_update_on` argument works by tracking the [`id`][id] of the object passed as an argument. In practice, it means that we only look at the object that was passed to the action as an argument. This means that you should there are a few caveats:
+
+    - Simple objects (e.g., strings, numbers, booleans) are passed by value, and so their [`id`][id] is not tracked.
+    - Re-assignments will not be reflected in the variable's value history. If
+      you assign another object to the same variable name, we will not detect
+      that new object as a modification of the variable.
+
 
 ### Passive vs Active actions <!-- 🪫 -->
 
