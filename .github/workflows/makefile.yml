@@ -22,7 +22,7 @@ jobs:
       run: make install-dev
 
     - name: Run check
-      run: make check
+      run: make check-strict-all
 
     - name: Run tests
       run: make test-all
