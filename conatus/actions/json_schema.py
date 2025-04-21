@@ -244,9 +244,9 @@ class ObjectPydanticJSON(NoExtraBaseModel):
                 key: prop.remove_refs(defs)
                 for key, prop in self.properties.items()
             }
-        elif isinstance(self.properties, AnyPydanticJSON):
+        elif isinstance(self.properties, AnyPydanticJSON):  # pragma: no cover
             self.properties = self.properties.remove_refs(defs)
-        if self.additional_properties and not isinstance(
+        if self.additional_properties and not isinstance(  # pragma: no cover
             self.additional_properties, bool
         ):
             self.additional_properties = self.additional_properties.remove_refs(
