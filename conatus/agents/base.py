@@ -15,6 +15,7 @@ from conatus.agents.ai_interfaces.planning import PlanningAIInterface
 from conatus.io.file import FileWriter, OutputType
 from conatus.recipes.recipe import Recipe
 from conatus.runtime.state import RuntimeState, RuntimeStateStep
+from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.tasks.run import CompleteRunData, RunData
 from conatus.utils.logger import logger
 
@@ -40,7 +41,6 @@ if TYPE_CHECKING:
     from conatus.models.inputs_outputs.response import AIResponse
     from conatus.runtime.runtime import Runtime
     from conatus.runtime.variable import RuntimeVariable
-    from conatus.tasks.config import ConsolidatedTaskConfig
     from conatus.tasks.definition import TaskDefinition
 
 
@@ -87,7 +87,7 @@ class BaseAgent(ABC):
     def __init__(
         self,
         definition: TaskDefinition,
-        config: ConsolidatedTaskConfig,
+        config: ConsolidatedTaskConfig | None = None,
         *,
         ai_interfaces: dict[str, type[BaseAIInterface]] | None = None,
         mock_responses: list[AIResponse] | None = None,
@@ -107,7 +107,7 @@ class BaseAgent(ABC):
             cost: The cost of the agent.
         """
         self.definition = definition
-        self.config = config
+        self.config = config or ConsolidatedTaskConfig(user_provided_config={})
         self.ai_interfaces = ai_interfaces or {}
         self.mock_responses = mock_responses
         self.previous_runs = previous_runs or []
