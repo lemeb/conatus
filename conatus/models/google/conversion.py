@@ -197,7 +197,8 @@ class GoogleConverters:
             strict_mode: Whether to use strict mode.
 
         Returns:
-            The converted tool.
+            A tuple of the converted tool and a boolean indicating whether
+                the conversion was necessary.
         """
         if output_schema is None:
             return None, False
