@@ -448,11 +448,9 @@ class MyAIModel(BaseAIModel):
         return MyAIModelConfig()
 
     def default_model_name(self, model_type: ModelType | None) -> ModelName | None:
-        if model_type == "chat":
-            return "my_ai_model:default_chat_model"
-        elif model_type == "execution":
-            return "my_ai_model:default_execution_model"
-        elif model_type == "computer_use":
+        # Let's say we only deviate from the default model name for the
+        # computer_use model.
+        if model_type == "computer_use":
             return "my_ai_model:default_computer_use_model"
         return None
 
