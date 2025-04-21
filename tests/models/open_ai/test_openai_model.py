@@ -121,6 +121,8 @@ def test_openai_model_with_config(api_key: str) -> None:
 def test_openai_model_types_default_model_name() -> None:
     """Test the OpenAI model types default model name."""
 
+    os.environ["OPENAI_API_KEY"] = "fake"
+
     model = OpenAIModel(model_type="chat")
     assert model.config.model_name == "gpt-4.1"
 
@@ -135,6 +137,8 @@ def test_openai_model_types_default_model_name() -> None:
 
     model = OpenAIModel(model_type="something_else")  # type: ignore[arg-type] # pyright: ignore[reportArgumentType]
     assert model.config.model_name == "gpt-4o"
+
+    del os.environ["OPENAI_API_KEY"]
 
 
 def test_openai_swaps_tokens_when_o_model(api_key: str) -> None:

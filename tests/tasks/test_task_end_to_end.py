@@ -117,6 +117,7 @@ def test_task_end_to_end(
     give_me_the_weather_task: BaseTask[str, [str, str, str]],
 ) -> None:
     os.environ["ALWAYS_USE_MOCK"] = "true"
+    os.environ["OPENAI_API_KEY"] = "fake"
 
     res = cast(  # type: ignore[redundant-cast]
         "str",
@@ -128,11 +129,14 @@ def test_task_end_to_end(
     )
     assert res == FINAL_MSG
 
+    del os.environ["OPENAI_API_KEY"]
+
 
 def test_task_end_to_end_works_with__call__(
     give_me_the_weather_task: BaseTask[str, [str, str, str]],
 ) -> None:
     os.environ["ALWAYS_USE_MOCK"] = "true"
+    os.environ["OPENAI_API_KEY"] = "fake"
     res = cast(
         "str",
         give_me_the_weather_task(  # type: ignore[call-overload]
@@ -142,12 +146,14 @@ def test_task_end_to_end_works_with__call__(
         ),
     )
     assert res == FINAL_MSG
+    del os.environ["OPENAI_API_KEY"]
 
 
 def test_task_end_to_end_works_with_cls_decorator(
     give_me_the_weather_task_with_cls_decorator: Task[str, [str, str, str]],
 ) -> None:
     os.environ["ALWAYS_USE_MOCK"] = "true"
+    os.environ["OPENAI_API_KEY"] = "fake"
     res = cast(  # type: ignore[redundant-cast]
         "str",
         give_me_the_weather_task_with_cls_decorator.run(  # type: ignore[call-arg]
@@ -157,12 +163,14 @@ def test_task_end_to_end_works_with_cls_decorator(
         ),
     )
     assert res == FINAL_MSG
+    del os.environ["OPENAI_API_KEY"]
 
 
 def test_task_end_to_end_works_with_cls_decorator_and__call__(
     give_me_the_weather_task_with_cls_decorator: Task[str, [str, str, str]],
 ) -> None:
     os.environ["ALWAYS_USE_MOCK"] = "true"
+    os.environ["OPENAI_API_KEY"] = "fake"
     res = cast(
         "str",
         give_me_the_weather_task_with_cls_decorator(  # type: ignore[call-overload]
@@ -172,11 +180,12 @@ def test_task_end_to_end_works_with_cls_decorator_and__call__(
         ),
     )
     assert res == FINAL_MSG
+    del os.environ["OPENAI_API_KEY"]
 
 
 def test_task_end_to_end_no_decorator() -> None:
     os.environ["ALWAYS_USE_MOCK"] = "true"
-
+    os.environ["OPENAI_API_KEY"] = "fake"
     give_me_the_weather = Task(  # type: ignore[var-annotated]
         description="the llm should try to answer in the right language",
         name="give_me_the_weather",
@@ -190,11 +199,12 @@ def test_task_end_to_end_no_decorator() -> None:
         country_of_origin="USA",
     )
     assert res == FINAL_MSG
+    del os.environ["OPENAI_API_KEY"]
 
 
 def test_task_end_to_end_no_decorator_with_list() -> None:
     os.environ["ALWAYS_USE_MOCK"] = "true"
-
+    os.environ["OPENAI_API_KEY"] = "fake"
     give_me_the_weather = Task(  # type: ignore[var-annotated] # pyright: ignore[reportUnknownVariableType]
         description="the llm should try to answer in the right language",
         name="give_me_the_weather",
@@ -208,11 +218,12 @@ def test_task_end_to_end_no_decorator_with_list() -> None:
         country_of_origin="USA",
     )
     assert res == (FINAL_MSG,)
+    del os.environ["OPENAI_API_KEY"]
 
 
 def test_task_end_to_end_no_decorator_with_dict() -> None:
     os.environ["ALWAYS_USE_MOCK"] = "true"
-
+    os.environ["OPENAI_API_KEY"] = "fake"
     # NOTE: We're cheating here a little bit because we stick to what we
     # get from the mock responses, but oh well...
 
@@ -229,6 +240,7 @@ def test_task_end_to_end_no_decorator_with_dict() -> None:
         country_of_origin="USA",
     )
     assert res == {"result": FINAL_MSG}
+    del os.environ["OPENAI_API_KEY"]
 
 
 if __name__ == "__main__":
