@@ -606,19 +606,15 @@ class AnthropicConverters:
         Returns:
             The list of Anthropic messages.
         """
-        anthropic_messages: list[BetaMessageParam] = []
-        for message in messages:
-            anthropic_message = (
-                AnthropicConverters.ai_message_to_anthropic_message(message)
-            )
-            if anthropic_message is not None:
-                anthropic_messages.append(anthropic_message)
-        return anthropic_messages
+        return [
+            AnthropicConverters.ai_message_to_anthropic_message(message)
+            for message in messages
+        ]
 
     @staticmethod
     def ai_message_to_anthropic_message(
         message: ConversationAIMessage,
-    ) -> BetaMessageParam | None:
+    ) -> BetaMessageParam:
         """Convert an AI message to an Anthropic message.
 
         Args:
