@@ -250,11 +250,21 @@ class IncompleteAssistantAIMessage(Incomplete[AssistantAIMessage]):
     ) -> bool:
         # Doing this to make the code more readable
         text_part = IncompleteAssistantAIMessageContentTextPart
+        reasoning_part = IncompleteAssistantAIMessageContentReasoningPart
         tool_call_part = IncompleteAssistantAIMessageContentToolCallPart
         if isinstance(left_side_message, text_part) and isinstance(
             right_side_message, text_part
         ):
             return True
+        if isinstance(left_side_message, reasoning_part) and isinstance(
+            right_side_message, reasoning_part
+        ):
+            lhs_idx = left_side_message.index
+            rhs_idx = right_side_message.index
+            lhs_idx_none, rhs_idx_none = lhs_idx is None, rhs_idx is None
+            if lhs_idx_none or rhs_idx_none:
+                return True
+            return lhs_idx == rhs_idx
         if isinstance(left_side_message, tool_call_part) and isinstance(
             right_side_message, tool_call_part
         ):

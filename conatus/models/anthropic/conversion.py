@@ -394,6 +394,7 @@ class AnthropicConverters:
                         reasoning=block.thinking,
                         uid=block.signature,
                         model_name=model,
+                        index=index,
                     )
                 ]
             case BetaRedactedThinkingBlock():
@@ -402,6 +403,7 @@ class AnthropicConverters:
                         reasoning=block.data,
                         is_redacted=True,
                         model_name=model,
+                        index=index,
                     )
                 ]
             case BetaToolUseBlock():  # pragma: no branch
@@ -478,6 +480,7 @@ class AnthropicConverters:
                     reasoning=None,
                     uid=delta.signature,
                     model_name=model_name,
+                    index=index,
                 )
 
     @staticmethod

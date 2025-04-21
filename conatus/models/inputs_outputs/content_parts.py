@@ -365,6 +365,8 @@ class AssistantAIMessageContentReasoningPart:
         is_redacted: Whether the reasoning is redacted. Supported by Anthropic.
         model_name: The name of the model that produced the reasoning. This is
             important when switching between models.
+        index: The index of the assistant message content part. <br/> This is
+            useful when streaming. Supported by Anthropic and OpenAI.
         type: The type of the assistant message content part. Always
             `"reasoning"`.
     """
@@ -373,6 +375,7 @@ class AssistantAIMessageContentReasoningPart:
     uid: str | None = None
     is_redacted: bool = False
     model_name: str | None = None
+    index: int | None = None
     type: Literal["reasoning"] = "reasoning"
 
     def to_markdown(self) -> str:
@@ -398,6 +401,8 @@ class IncompleteAssistantAIMessageContentReasoningPart(
         is_redacted: Whether the reasoning is redacted. Supported by Anthropic.
         model_name: The name of the model that produced the reasoning. This is
             important when switching between models.
+        index: The index of the assistant message content part. <br/> This is
+            useful when streaming. Supported by Anthropic and OpenAI.
         type: The type of the assistant message content part. Always
             `"reasoning"`.
     """
@@ -406,12 +411,18 @@ class IncompleteAssistantAIMessageContentReasoningPart(
     uid: str | None = None
     is_redacted: bool = False
     model_name: str | None = None
+    index: int | None = None
     type: Literal["reasoning"] = "reasoning"
 
     @override
     def __add__(self, other: Self | None) -> Self:
         if other is None:
             return self
+        if self.index is None or other.index is None:
+            pass
+        elif self.index != other.index:
+            msg = f"Index mismatch: {self.index} != {other.index}"
+            raise ValueError(msg)
         return type(self)(
             reasoning=merge_str_none_args(
                 left=self.reasoning,
@@ -429,6 +440,7 @@ class IncompleteAssistantAIMessageContentReasoningPart(
                 right=other.model_name,
                 concatenate_if_equal=False,
             ),
+            index=self.index,
         )
 
     @override
@@ -439,6 +451,7 @@ class IncompleteAssistantAIMessageContentReasoningPart(
             uid=self.uid,
             is_redacted=self.is_redacted,
             model_name=self.model_name,
+            index=self.index,
         )
 
 
