@@ -148,6 +148,38 @@ def test_tiered_price(
 
 
 ###############################################################################
+# Usage with zero tokens
+###############################################################################
+
+
+def test_usage_with_zero_is_minus_one() -> None:
+    """A usage with zero tokens is -1 if `usage_was_never_given` is True."""
+    usage = CompletionUsage(
+        model_name="google:gemini-2.5-pro-preview-03-25",
+        prompt_tokens=0,
+        completion_tokens=0,
+    )
+    assert calculate_cost(usage) == -1.0
+
+
+def test_usage_has_minus_one_lower_bound() -> None:
+    """A usage with zero tokens is -1 if `usage_was_never_given` is True."""
+    usage = CompletionUsage(
+        model_name="google:gemini-2.5-pro-preview-03-25",
+        prompt_tokens=0,
+        completion_tokens=0,
+    )
+    assert calculate_cost(usage) == -1.0
+    usage2 = CompletionUsage(
+        model_name="google:gemini-2.5-pro-preview-03-25",
+        prompt_tokens=0,
+        completion_tokens=0,
+    )
+    assert calculate_cost(usage2) == -1.0
+    assert calculate_cost(usage + usage2) == -1.0
+
+
+###############################################################################
 # Never given usage
 ###############################################################################
 

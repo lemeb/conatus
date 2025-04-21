@@ -89,3 +89,34 @@ def test_get_model_from_unclean_name() -> None:
 def test_get_model_from_incorrect_name_fails() -> None:
     with pytest.raises(ValueError, match="Unknown model name: m0d3l"):
         _ = get_model_from_name("m0d3l")
+
+
+def test_get_model_from_provider_openai() -> None:
+    os.environ["OPENAI_API_KEY"] = "sk-proj-1234567890"
+    assert (
+        get_model_from_provider(
+            provider_name="openai", model_name="openai:gpt-4o"
+        ).config.model_name
+        == "gpt-4o"
+    )
+    del os.environ["OPENAI_API_KEY"]
+
+
+def test_get_model_from_provider_google() -> None:
+    os.environ["GOOGLE_API_KEY"] = "sk-proj-1234567890"
+    assert (
+        get_model_from_provider(
+            provider_name="google", model_name="google:gemini-2.0-flash"
+        ).config.model_name
+        == "gemini-2.0-flash"
+    )
+    del os.environ["GOOGLE_API_KEY"]
+
+
+def test_get_model_from_name_google() -> None:
+    os.environ["GOOGLE_API_KEY"] = "sk-proj-1234567890"
+    assert (
+        get_model_from_name("google:gemini-2.0-flash").config.model_name
+        == "gemini-2.0-flash"
+    )
+    del os.environ["GOOGLE_API_KEY"]
