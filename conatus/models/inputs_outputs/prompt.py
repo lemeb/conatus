@@ -86,7 +86,7 @@ class AIToolSpecification:
         """
         return (
             hash(self.name)
-            ^ hash(self.json_schema_pydantic_model)
+            ^ hash(str(self.json_schema_pydantic_model.model_json_schema()))
             ^ (1 if self.strict_mode else 0)
         )
 
