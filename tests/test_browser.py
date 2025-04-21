@@ -1,5 +1,6 @@
 import logging
 import os
+from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 import pytest
@@ -48,7 +49,12 @@ logger = logging.getLogger("conatus")
 
 _ = load_dotenv()
 
-test_url = "https://example.com/"
+TESTS_FOLDER = Path(__file__).parent
+LISTENER_HTML = TESTS_FOLDER / "fixtures" / "listener.html"
+EXAMPLE_COM_HTML: Path = TESTS_FOLDER / "fixtures" / "example_com.html"
+HN_JOBS_HTML: Path = TESTS_FOLDER / "fixtures" / "hn_jobs.html"
+
+test_url = f"file://{EXAMPLE_COM_HTML}"
 test_url_title = "Example Domain"
 test_url_with_inputs = "https://inputtypes.com/"
 
@@ -64,11 +70,13 @@ def browser_from_action() -> SimpleBrowser:
 
 
 @pytest.fixture
-def browser_from_action_with_url(
-    browser_from_action: SimpleBrowser,
-) -> SimpleBrowser:
-    browser_goto(browser_from_action, test_url)
-    return browser_from_action
+def browser_from_action_with_url() -> SimpleBrowser:
+    return browser_start(headless=True, url=test_url)
+
+
+@pytest.fixture
+def browser_with_nodes() -> SimpleBrowser:
+    return SimpleBrowser(config={"step": {"draw_boxes": True}})
 
 
 @pytest.fixture
