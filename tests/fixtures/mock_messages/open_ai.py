@@ -1,4 +1,6 @@
 # pyright: reportPrivateUsage=false
+# Fine to not have docstrings that are perfect
+# ruff: noqa: DOC201
 import json
 from collections import OrderedDict
 from dataclasses import dataclass
