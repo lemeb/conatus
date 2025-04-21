@@ -986,6 +986,7 @@ class Action(metaclass=ActionBlueprint):
         """
         for var_name in self.force_update_on:
             logger.debug("Force updating variable '%s'", var_name)
+            logger.debug("Parsed kwargs: %s", parsed_kwargs)
             if var_name in parsed_kwargs:
                 self.force_variable_update(parsed_kwargs[var_name])
                 logger.debug("Variable '%s' updated", var_name)
@@ -1462,6 +1463,7 @@ class Action(metaclass=ActionBlueprint):
         if self.runtime_state is None:
             return
         variable_id = id(variable)
+        variable_exists = False
         for var in self.runtime_state.variables.values():
             if id(var.value) == variable_id:
                 logger.debug(
@@ -1469,12 +1471,15 @@ class Action(metaclass=ActionBlueprint):
                     var.name,
                     variable,
                 )
+                variable_exists = True
                 _ = var.update(
                     value=variable,
                     step=self.runtime_state.step_count,
                     skip_if_equal=False,
                 )
                 self.runtime_state.pending_variable_updates.append(var.name)
+        if not variable_exists:
+            _ = self.runtime_state.add_result(result=variable)
 
     def check_params(
         self, *args: ParamType, **kwargs: ParamType
