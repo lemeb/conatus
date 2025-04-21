@@ -373,7 +373,10 @@ class RefPydanticJSON(NoExtraBaseModel):
         ref_name = self.ref.split("/")[-1]
         if ref_name in defs:
             return defs[ref_name].remove_refs(defs)
-        msg = f"Reference {self.ref} not found in definitions: {defs}"
+        msg = (
+            f"Reference {self.ref} not found in definitions: "
+            f"[{', '.join(defs.keys())}]"
+        )
         raise JSONSchemaIncorrectRefsError(msg)
 
 
