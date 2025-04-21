@@ -238,14 +238,14 @@ WIP
 
 Sometimes, you want an action that marks the end of the agent's run (like a `return` in a regular function).  The [`terminate`][conatus.actions.preloaded.standard_actions.terminate] action is a special case:
 
-- It expects the run’s outputs as arguments.
+- It expects the run's outputs as arguments.
 - It sets a termination sentinel in the runtime so the agent stops.
 
 ### Retrievability / With Config <!-- 🪫 -->
 
 WIP
 
-You can tweak metadata, type hint handling, "strict mode" enforcement, etc.—either at definition time or dynamically:
+You can tweak metadata, type hint handling, "strict mode" enforcement, etc. — either at definition time or dynamically:
 
 ```python
 ## Override type hint for LLM schema (uses docstring not annotation)
@@ -255,7 +255,7 @@ You can tweak metadata, type hint handling, "strict mode" enforcement, etc.—ei
 # fetch_headlines3 = fetch_headlines.with_config(desc="Get news by topic")
 ```
 
-Actions can optionally be **retrievable**—that is, they can be exported into a recipe and re-imported elsewhere. This is tracked in [`retrievability_info`][conatus.actions.action.Action.retrievability_info].
+Actions can optionally be **retrievable** — that is, they can be exported into a recipe and re-imported elsewhere. This is tracked in [`retrievability_info`][conatus.actions.action.Action.retrievability_info].
 
 If you want to turn a run into a reproducible recipe, ensure your actions are retrievable.  
 (For more: [`get_maybe_recipe_retrievability_warnings`] and [`get_maybe_recipe_retrievability_instructions`]).

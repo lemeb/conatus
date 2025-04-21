@@ -77,7 +77,7 @@ As you can see, AI agents rely on a sleight of hand. While it seems that LLMs
 are performing actions, they in fact rely on the runtime to do so. Conceptually,
 executing an action is akin to calling a function in traditional programming.
 
-In this setup, the AI agent behaves like a programming language: it’s “calling”
+In this setup, the AI agent behaves like a programming language: it's “calling”
 functions it has access to, using them to manipulate information, store results,
 and iterate until it achieves the desired outcome. `ARL` pushes this concept to
 its logical conclusion.

@@ -71,7 +71,7 @@ consists of several key components:
 You initialize the [`Runtime`][conatus.runtime.runtime.Runtime] with starting
 variables and a set of actions. The [`Runtime`
 ][conatus.runtime.runtime.Runtime] supports multiple input formats for the
-starting variables—singletons, lists, or dictionaries—and automatically
+starting variables (singletons, lists, or dictionaries) and automatically
 normalizes them.
 
 === "Initializing with a dictionary"
@@ -145,7 +145,7 @@ Execution is performed through the [`Runtime.run`
 
 - **Code Snippets:** Executed first via [`RuntimePythonInstruction`
   ][conatus.runtime.instruction.RuntimePythonInstruction]. All variables in the
-  runtime are passed to Python’s exec function, and changes to variables are
+  runtime are passed to Python's exec function, and changes to variables are
   tracked.
 
 - **Tool Calls:** Executed second via [`RuntimeJSONInstruction`
@@ -155,7 +155,7 @@ Execution is performed through the [`Runtime.run`
 
 During execution, the runtime captures:
 
-- **Variable Histories:** Only when a variable’s string representation (as
+- **Variable Histories:** Only when a variable's string representation (as
   provided by its [`RuntimeVariable.value_repr`
   ][conatus.runtime.variable.RuntimeVariable.value_repr]) changes, a new history
   entry is recorded. The history is comprised of a tuple of the step number and
@@ -170,7 +170,7 @@ During execution, the runtime captures:
     image representation, check out the documentation for the
     [`RuntimeVariable`][conatus.runtime.variable.RuntimeVariable] class.
 - **Standard Output and Error:** Both stdout and stderr are captured and stored
-  within each instruction’s metadata.
+  within each instruction's metadata.
 
 Let's see a few examples. Click on the (+) buttons to see comments.
 
