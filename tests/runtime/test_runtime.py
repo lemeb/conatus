@@ -63,6 +63,12 @@ def echo_with_none_args(text_or_none: str | None, text: str = "hola") -> str:
     return f"{text} {text_or_none}"
 
 
+def test_echo_with_none_args() -> None:
+    """Test the echo action."""
+    assert echo_with_none_args("Hello, world!") == "hola Hello, world!"
+    assert echo_with_none_args(None) == "hola None"
+
+
 def test_runtime_actions_property(sample_runtime: Runtime) -> None:
     assert sample_runtime.actions == [echo]
 
@@ -89,7 +95,7 @@ def test_runtime_hide_variables_from_ai_with_non_json_serializable_param() -> (
     None
 ):
     @action
-    def non_json_serializable_param(param: object) -> None:
+    def non_json_serializable_param(param: object) -> None:  # pragma: no cover
         """An action with a non-JSON-serializable parameter."""
         _ = param  # Use the parameter to avoid linter warning
 
