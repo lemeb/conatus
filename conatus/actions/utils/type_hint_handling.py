@@ -732,14 +732,11 @@ def _handle_annotated(
     type_hint_str = "Annotated["
     for arg in results:
         type_hint_str += f"{arg}, "
-    type_hint_str = (
+    return (
         type_hint_str[:-2] + "]"
         if type_hint_str[-2:] == ", "
         else type_hint_str + "]"
     )
-    if requires_existing:
-        type_hint_str += " (only existing variables)"
-    return type_hint_str
 
 
 def _handle_union(
