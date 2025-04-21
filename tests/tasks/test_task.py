@@ -14,7 +14,7 @@ from conatus.actions.preloaded.html_actions import (
 )
 from conatus.actions.preloaded.html_helpers import HTML
 from conatus.actions.starter_packs import browsing_actions
-from conatus.agents.base import DefaultAgent, MockAgent
+from conatus.agents.base import Agent, MockAgent
 from conatus.models.inputs_outputs.response import MockAIResponse
 from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.base import BaseTask, Ps, R
@@ -391,8 +391,8 @@ def test_strictly_typed_task_is_same_as_task() -> None:
 
 
 def test_task_with_specific_agent_cls() -> None:
-    task = Task(description="", name="", agent_cls=DefaultAgent)  # pyright: ignore[reportUnknownVariableType]
-    assert task.agent_cls is DefaultAgent
+    task = Task(description="", name="", agent_cls=Agent)  # pyright: ignore[reportUnknownVariableType]
+    assert task.agent_cls is Agent
 
 
 def test_task_agent_cls_not_instance() -> None:

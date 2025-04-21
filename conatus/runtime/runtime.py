@@ -126,7 +126,7 @@ class ActionAvailability(BaseModel):
 
 
 class Runtime:
-    """Runtime for [`Agent`][conatus.agents.default.Agent]s.
+    """Runtime for [`Agent`][conatus.agents.Agent]s.
 
     A [`Runtime`][conatus.runtime.runtime.Runtime] is used to:
 
@@ -368,8 +368,8 @@ class Runtime:
            pass the success status as raw boolean value.
 
         This, in turn, is used to generate the OpenAI JSON schemas for the
-        actions. For more information, see [`get_openai_schemas`
-        ][conatus.agents.ai_interface.AIInterface.get_openai_schemas].
+        actions. For more information, see [`get_tool_specifications`
+        ][conatus.agents.ai_interfaces.base.BaseAIInterface.get_tool_specifications].
 
         Returns:
             The formatted compatibility matrix.

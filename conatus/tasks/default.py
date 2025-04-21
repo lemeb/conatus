@@ -6,7 +6,7 @@ from __future__ import annotations
 import sys
 from typing import TYPE_CHECKING, cast, overload
 
-from conatus.agents.base import DefaultAgent, MockAgent
+from conatus.agents.base import Agent, MockAgent
 from conatus.tasks.base import (
     R2,
     BaseTask,
@@ -32,9 +32,9 @@ else:  # pragma: no cover
 class Task(BaseTask[R, Ps]):
     """Default [`Task`][conatus.tasks.default.Task] implementation."""
 
-    agent_cls: type[DefaultAgent] = DefaultAgent
+    agent_cls: type[Agent] = Agent
 
-    agent: DefaultAgent
+    agent: Agent
 
     def _run(self, runtime: Runtime, run_writer: FileWriter) -> CompleteRunData:
         """Run the task.
@@ -86,9 +86,9 @@ class Task(BaseTask[R, Ps]):
 class StrictlyTypedTask(StrictlyTypedBaseTask[R, Ps]):
     """A strictly typed [`Task`][conatus.tasks.default.Task] implementation."""
 
-    agent_cls: type[DefaultAgent] = DefaultAgent
+    agent_cls: type[Agent] = Agent
 
-    agent: DefaultAgent
+    agent: Agent
 
     def _run(
         self,

@@ -163,7 +163,7 @@ class BaseAgent(ABC):
         """
 
 
-class DefaultAgent(BaseAgent):
+class Agent(BaseAgent):
     """Default agent."""
 
     cost: float = 0.0
@@ -314,7 +314,7 @@ class CUAgent(BaseAgent):
         )
 
 
-class MockAgent(DefaultAgent):
+class MockAgent(Agent):
     """Mock agent."""
 
     @override

@@ -20,7 +20,7 @@ def check_name_is_not_reserved(
     set on the class. But if you want to do modifications before the
     class is created, you can call this function directly.
 
-    # For inputs and outputs of [`Agent`][conatus.agents.Agent]
+    # For inputs and outputs of [`Agent`][conatus.agents.base.BaseAgent]
 
     This function will be called when the inputs and outputs are
     normalized.

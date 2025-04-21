@@ -42,8 +42,7 @@ def attempt_to_cast_to_int(value: str) -> int | Literal[False]:
 class RuntimeStateStep:
     """Step taken by the agent.
 
-    During the lifecycle of an [agent run
-    ][conatus.agents.runs.base.BaseAgentRun],
+    During the lifecycle of an [`Runtime`][conatus.runtime.runtime.Runtime],
     the agent can take multiple steps. We tend to think of each step as a
     single action taken by the agent, but this is not the case: a single step
     can contain multiple instructions. AI providers, in particular, offer

@@ -12,7 +12,7 @@ agent and the LLM. They are responsible for formatting the prompt and processing
 the response, but not for executing the actions.
 
 This is very useful when we need to create an [`Agent`
-][conatus.agents.default.Agent] that executes a [`Task`
+][conatus.agents.base.Agent] that executes a [`Task`
 ][conatus.tasks.default.Task] in multiple steps. For instance, you might want
 to start by planning the steps of the task, and then execute them one by one.
 This requires two different prompts; this is where the AI interfaces come in
