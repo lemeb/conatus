@@ -806,7 +806,7 @@ class Runtime:
                 raise ValueError(msg)
             browser = cast("SimpleBrowser", browser_variable.value)
             return {
-                "computer_call_output": browser.llm_image_repr()[1],
+                "computer_use_output": browser.llm_image_repr()[1],
                 "success": True,
             }
 

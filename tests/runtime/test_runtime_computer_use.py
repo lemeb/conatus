@@ -127,9 +127,9 @@ def test_computer_use_response_format(runtime_with_browser: Runtime) -> None:
     assert len(responses) == 1
     response = responses[0]
     assert isinstance(response, ToolResponseAIMessage)
-    assert response.content.keys() == {"computer_call_output", "success"}
+    assert response.content.keys() == {"computer_use_output", "success"}
     assert response.content["success"] is True
-    assert response.content["computer_call_output"]
+    assert response.content["computer_use_output"]
 
 
 def test_computer_use_wrong_variable(runtime_without_browser: Runtime) -> None:
@@ -437,7 +437,7 @@ def test_cursor_position(runtime_with_browser: Runtime) -> None:
     success, responses = runtime_with_browser.run(tool_calls=[tool_call])
     assert success is True
     assert responses[0].content["success"] is True
-    assert "computer_call_output" in responses[0].content
+    assert "computer_use_output" in responses[0].content
 
 
 ################################################################################
