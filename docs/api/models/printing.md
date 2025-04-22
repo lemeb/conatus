@@ -15,6 +15,7 @@ The mixin offers three modes:
   from the AI model as it being received.
 * `silent`: We don't display anything to the standard output. Useful in
   scripts.
+* `non_tty`: If the standard output is not a terminal, we use this mode.
 
 ## Screen casts
 

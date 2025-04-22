@@ -117,8 +117,9 @@ method. For instance:
 * The `api_key` attribute is not meant to be passed in the call method,
     because it's meant to be set in the client.
 
-* The `stdout_mode` attribute is not meant to be passed in the call method,
-    because it's meant to be set in the printing mix-in.
+* The [`stdout_mode`][conatus.models.base.ModelConfig.stdout_mode] attribute
+    is not meant to be passed in the call method, because it's meant to be set
+    in the printing mix-in.
 
 In order to distinguish between the two, you can define a [`TypedDict`
 ][typing.TypedDict] that matches the arguments expected by the provider
