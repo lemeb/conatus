@@ -285,7 +285,10 @@ class ConsolidatedTaskConfig:
     ][conatus.tasks.config.TaskConfig.max_turns].
     """
 
-    def __init__(self, user_provided_config: TaskConfig) -> None:
+    def __init__(
+        self,
+        user_provided_config: TaskConfig | None = None,
+    ) -> None:
         """Initialize the configuration.
 
         Initialize the configuration with the user-provided values.
@@ -293,6 +296,8 @@ class ConsolidatedTaskConfig:
         Args:
             user_provided_config: The user-provided configuration.
         """
+        if user_provided_config is None:
+            user_provided_config = {}
         for k, v in user_provided_config.items():
             setattr(self, k, v)
         self.user_provided = user_provided_config
