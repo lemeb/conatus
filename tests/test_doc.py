@@ -298,4 +298,5 @@ for _, member in member_codeblocks:
 def test_member(b_and_m: tuple[list[str], type]) -> None:
     blocks, _ = b_and_m
     for block in blocks:
+        os.environ["ALWAYS_USE_MOCK"] = "true"
         exec_python(block)
