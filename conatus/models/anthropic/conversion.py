@@ -407,8 +407,7 @@ class AnthropicConverters:
                     )
                 ]
             case BetaToolUseBlock():  # pragma: no branch
-                # If we're pretty sure this is
-                if cu_config is None or not block.name.startswith("computer_"):
+                if cu_config is None or block.name != "computer":
                     if str(block.input) == "{}":
                         block_input = ""
                     else:
@@ -777,9 +776,27 @@ class AnthropicConverters:
         Returns:
             The Anthropic message.
         """
+        if not message.for_computer_use:
+            return BetaToolResultBlockParam(
+                tool_use_id=message.tool_call_id or "",
+                content=message.content_as_string,
+                type="tool_result",
+                is_error=not message.success,
+            )
         return BetaToolResultBlockParam(
             tool_use_id=message.tool_call_id or "",
-            content=message.content_as_string,
+            content=[
+                BetaImageBlockParam(
+                    source=BetaBase64ImageSourceParam(
+                        data=str(
+                            message.content.get("computer_use_output", "")
+                        ),
+                        media_type="image/jpeg",
+                        type="base64",
+                    ),
+                    type="image",
+                )
+            ],
             type="tool_result",
             is_error=not message.success,
         )

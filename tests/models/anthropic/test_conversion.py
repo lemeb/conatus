@@ -814,7 +814,7 @@ def test_anthropic_block_to_assistant_msg_parts_computer_tool_use(
     """Test conversion of computer tool use block to assistant message parts."""
     block = BetaToolUseBlock(
         id="toolu_123",
-        name="computer_20250124",
+        name="computer",
         type="tool_use",
         input={"action": "left_click", "coordinate": [100, 200]},
     )
