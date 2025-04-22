@@ -249,16 +249,22 @@ class OpenAIModelConfig(ModelConfig):
     """The timeout to use."""
 
     stdout_mode: Literal["normal", "preview", "silent"] = "preview"
-    """The stdout mode to use.
+    """The mode to use for the standard output.
 
-    There are three different modes:
-        - `'normal'`: Notify the user that we're waiting for a response,
-            and then that we're receiving the response.
-        - `'preview'`: Preview the response with a fancy output that
-            updates as the response is received. Only works if the
-            response is a stream. If `preview` is set and the response
-            is not a stream, it will default to `'normal'`.
-        - `'silent'`: Do not print anything to the standard output.
+    - `'normal'`: Notify the user that we're waiting for a response, and then
+        that we're receiving the response, displaying the number of chunks
+        received so far.
+
+    - `'preview'`: Preview the response with a fancy output that updates as the
+        response chunks are received. Only works if the response is a stream. If
+       `preview` is set and the response is not a stream, it will default
+        to `'normal'`.
+
+    - `'silent'`: Do not print anything to the standard output.
+
+    Note that if we detect that we are running in a non TTY environment, we
+    will use a special mode called `'non_tty'`, unless the user asked for
+    `'silent'`.
     """
 
     truncation: Literal["auto", "disabled"] = "auto"

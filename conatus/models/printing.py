@@ -26,8 +26,26 @@ DEFAULT_STDOUT_MODE: Literal["preview"] = "preview"
 class AIModelPrintingMixin:
     """Mixin for printing messages during the AI model call."""
 
-    stdout_mode: Literal["silent", "preview", "normal"] = DEFAULT_STDOUT_MODE
-    """The mode for printing the messages."""
+    stdout_mode: Literal["silent", "preview", "normal", "non_tty"] = (
+        DEFAULT_STDOUT_MODE
+    )
+    """The mode for printing the messages.
+
+    - `'normal'`: Notify the user that we're waiting for a response, and then
+        that we're receiving the response, displaying the number of chunks
+        received so far.
+
+    - `'preview'`: Preview the response with a fancy output that updates as the
+        response chunks are received. Only works if the response is a stream. If
+       `preview` is set and the response is not a stream, it will default
+        to `'normal'`.
+
+    - `'silent'`: Do not print anything to the standard output.
+
+    Note that if we detect that we are running in a non TTY environment, we
+    will use a special mode called `'non_tty'`, unless the user asked for
+    `'silent'`.
+    """
 
     model_name: str
     """The name of the model."""

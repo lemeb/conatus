@@ -107,14 +107,19 @@ class ModelConfig:
     """The mode to use for the standard output.
 
     - `'normal'`: Notify the user that we're waiting for a response, and then
-        that we're receiving the response.
+        that we're receiving the response, displaying the number of chunks
+        received so far.
 
-    - `'preview'`: Preview the response with a fancy output that updates as them
-        response is received. Only works if the response is a stream. If
+    - `'preview'`: Preview the response with a fancy output that updates as the
+        response chunks are received. Only works if the response is a stream. If
        `preview` is set and the response is not a stream, it will default
         to `'normal'`.
 
     - `'silent'`: Do not print anything to the standard output.
+
+    Note that if we detect that we are running in a non TTY environment, we
+    will use a special mode called `'non_tty'`, unless the user asked for
+    `'silent'`.
     """
 
     temperature: OptionalArg[float] = CTUS_NOT_GIVEN
