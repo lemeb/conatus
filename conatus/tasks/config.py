@@ -6,7 +6,7 @@ import sys
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from conatus.runtime.variable import (
+from conatus.utils.common_constants import (
     DEFAULT_MAX_RESULT_REPR_LEN,
     DEFAULT_MAX_STR_REPR_LEN_PER_VARIABLE,
 )

@@ -11,6 +11,7 @@ from typing import Protocol, runtime_checkable
 
 # Necessary to import these types for Pydantic
 from conatus._types import ParamType, TypeOfType  # noqa: TC001
+from conatus.utils.common_constants import DEFAULT_MAX_STR_REPR_LEN_PER_VARIABLE
 from conatus.utils.common_types import ArbitraryBaseModel
 from conatus.utils.errors import InvalidStepNumberError
 
@@ -18,13 +19,6 @@ if sys.version_info >= (3, 12):
     from typing import override
 else:  # pragma: no cover
     from typing_extensions import override  # pyright: ignore[reportUnreachable]
-
-
-DEFAULT_MAX_STR_REPR_LEN_PER_VARIABLE = 300
-"""The default maximum length of the repr of a variable."""
-
-DEFAULT_MAX_RESULT_REPR_LEN = 2000
-"""The default maximum length of the repr of a result."""
 
 
 @runtime_checkable
