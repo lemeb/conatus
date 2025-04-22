@@ -104,8 +104,12 @@ class AIToolSpecification:
         return self.json_schema_pydantic_model
 
 
-OutputSchemaType = TypeVar("OutputSchemaType", default=None)
-"""The type of the payload of the AI prompt. Used for structured outputs."""
+OutputSchemaType = TypeVar("OutputSchemaType", default=str)
+"""The type of the payload of the AI prompt. Used for structured outputs.
+
+Default to [`str`][str] because we can always extract the text from the
+response.
+"""
 
 
 class AIPrompt(Generic[OutputSchemaType]):
