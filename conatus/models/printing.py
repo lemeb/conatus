@@ -280,7 +280,11 @@ class AIModelPrintingMixin:
         Args:
             response: The response to write.
         """
-        if self.stdout_mode == "non_tty" and self._no_chunks_received:
+        # NOTE: In general, all tests will never run in a non-TTY environment,
+        # so we ignore this coverage.
+        if (
+            self.stdout_mode == "non_tty" and self._no_chunks_received
+        ):  # pragma: no cover
             self._stdout_write(
                 grey("\rThe AI is responding, hang tight... "),
                 flush=True,
