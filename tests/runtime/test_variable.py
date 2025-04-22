@@ -236,7 +236,7 @@ def test_repr_at_step_invalid_step() -> None:
 
     with pytest.raises(
         InvalidStepNumberError,
-        match="Step number must be 0 or more, or -1 for the latest value.",
+        match=r"Step number must be 0 or more, or -1 for the latest value.",
     ):
         _ = var.repr_at_step(-2)
 
