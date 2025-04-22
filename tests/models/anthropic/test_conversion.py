@@ -1081,6 +1081,38 @@ def test_tool_response_ai_message_to_anthropic_message() -> None:
     }
 
 
+def test_tool_response_ai_message_to_anthropic_message_computer_use() -> None:
+    """Test conversion of tool response to Anthropic message for CU."""
+    # Test computer use output response
+    message = ToolResponseAIMessage(
+        tool_name="computer",
+        tool_call_id="toolu_123",
+        content={"computer_use_output": "base64_image_data"},
+        success=True,
+        for_computer_use=True,
+    )
+    converted = (
+        AnthropicConverters.tool_response_ai_message_to_anthropic_message(
+            message
+        )
+    )
+    assert converted == {
+        "tool_use_id": "toolu_123",
+        "content": [
+            {
+                "source": {
+                    "data": "base64_image_data",
+                    "media_type": "image/jpeg",
+                    "type": "base64",
+                },
+                "type": "image",
+            }
+        ],
+        "type": "tool_result",
+        "is_error": False,
+    }
+
+
 ################################################################################
 # TOOLS TO ANTHROPIC TOOLS CONVERSION
 ################################################################################
