@@ -196,7 +196,7 @@ class AIModelPrintingMixin:
         # If the last print was too recent, we don't print again
         now: datetime = datetime.now(timezone.utc)
 
-        if self.i > 1 and (
+        if self.i > 2 and (  # noqa: PLR2004
             self.last_print_ts + self.delta_between_prints > now
         ):
             return None
