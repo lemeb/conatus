@@ -785,18 +785,30 @@ class Page:
         translations = {
             "space": " ",
             "enter": "Enter",
-            "ENTER": "Enter",
             "backspace": "Backspace",
-            "BACKSPACE": "Backspace",
             "tab": "Tab",
-            "TAB": "Tab",
             "shift": "Shift",
-            "SHIFT": "Shift",
+            "control": "Control",
             "ctrl": "Control",
-            "CTRL": "Control",
+            "return": "Enter",
+            "meta": "Meta",
+            "command": "Meta",
+            "cmd": "Meta",
+            "alt": "Alt",
+            "option": "Alt",
+            "delete": "Delete",
+            "esc": "Escape",
+            "escape": "Escape",
+            "up": "ArrowUp",
+            "down": "ArrowDown",
+            "left": "ArrowLeft",
+            "right": "ArrowRight",
+            "home": "Home",
+            "end": "End",
+            "pageup": "PageUp",
         }
-        if key in translations:
-            return translations[key]
+        if key.lower() in translations:
+            return translations[key.lower()]
         return key
 
     async def keypress_async(
