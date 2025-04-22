@@ -8,7 +8,7 @@ import os
 import sys
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Literal, TypeAlias
+from typing import TYPE_CHECKING, Literal, TypeAlias, overload
 
 from dotenv import load_dotenv
 
@@ -369,6 +369,30 @@ class BaseAIModel(ABC):
         """
         raise NotImplementedError
 
+    @overload
+    def call(
+        self,
+        prompt: AIPrompt,
+        model_config: ModelConfig | ModelConfigTD | None = None,
+        *,
+        printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
+        prompt_log_callback: Callable[[str], None] | None = None,
+        response_log_callback_stream: Callable[[str], None] | None = None,
+        **kwargs: ParamType,
+    ) -> AIResponse: ...
+
+    @overload
+    def call(
+        self,
+        prompt: AIPrompt[OutputSchemaType],
+        model_config: ModelConfig | ModelConfigTD | None = None,
+        *,
+        printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
+        prompt_log_callback: Callable[[str], None] | None = None,
+        response_log_callback_stream: Callable[[str], None] | None = None,
+        **kwargs: ParamType,
+    ) -> AIResponse[OutputSchemaType]: ...
+
     @abstractmethod
     def call(
         self,
@@ -417,7 +441,19 @@ class BaseAIModel(ABC):
         """
         raise NotImplementedError  # pragma: no cover
 
-    @abstractmethod
+    @overload
+    async def acall(
+        self,
+        prompt: AIPrompt,
+        model_config: ModelConfig | ModelConfigTD | None = None,
+        *,
+        printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
+        prompt_log_callback: Callable[[str], None] | None = None,
+        response_log_callback: Callable[[str], None] | None = None,
+        **kwargs: ParamType,
+    ) -> AIResponse: ...
+
+    @overload
     async def acall(
         self,
         prompt: AIPrompt[OutputSchemaType],
@@ -427,7 +463,19 @@ class BaseAIModel(ABC):
         prompt_log_callback: Callable[[str], None] | None = None,
         response_log_callback: Callable[[str], None] | None = None,
         **kwargs: ParamType,
-    ) -> AIResponse[OutputSchemaType]:  # pragma: no cover
+    ) -> AIResponse[OutputSchemaType]: ...
+
+    @abstractmethod
+    async def acall(
+        self,
+        prompt: AIPrompt[OutputSchemaType] | AIPrompt,
+        model_config: ModelConfig | ModelConfigTD | None = None,
+        *,
+        printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
+        prompt_log_callback: Callable[[str], None] | None = None,
+        response_log_callback: Callable[[str], None] | None = None,
+        **kwargs: ParamType,
+    ) -> AIResponse[OutputSchemaType] | AIResponse:  # pragma: no cover
         """Call the AI model asynchronously.
 
         See [`call`][conatus.models.base.BaseAIModel.call] for more details.
@@ -451,7 +499,19 @@ class BaseAIModel(ABC):
         """
         raise NotImplementedError
 
-    @abstractmethod
+    @overload
+    def call_stream(
+        self,
+        prompt: AIPrompt,
+        model_config: ModelConfig | ModelConfigTD | None = None,
+        *,
+        printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
+        prompt_log_callback: Callable[[str], None] | None = None,
+        response_log_callback_stream: Callable[[str], None] | None = None,
+        **kwargs: ParamType,
+    ) -> AIResponse: ...
+
+    @overload
     def call_stream(
         self,
         prompt: AIPrompt[OutputSchemaType],
@@ -461,7 +521,19 @@ class BaseAIModel(ABC):
         prompt_log_callback: Callable[[str], None] | None = None,
         response_log_callback_stream: Callable[[str], None] | None = None,
         **kwargs: ParamType,
-    ) -> AIResponse[OutputSchemaType]:
+    ) -> AIResponse[OutputSchemaType]: ...
+
+    @abstractmethod
+    def call_stream(
+        self,
+        prompt: AIPrompt[OutputSchemaType] | AIPrompt,
+        model_config: ModelConfig | ModelConfigTD | None = None,
+        *,
+        printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
+        prompt_log_callback: Callable[[str], None] | None = None,
+        response_log_callback_stream: Callable[[str], None] | None = None,
+        **kwargs: ParamType,
+    ) -> AIResponse[OutputSchemaType] | AIResponse:
         """Call the AI model and stream the response.
 
         This method is meant to be overridden by subclasses.
@@ -486,7 +558,19 @@ class BaseAIModel(ABC):
         """
         raise NotImplementedError  # pragma: no cover
 
-    @abstractmethod
+    @overload
+    async def acall_stream(
+        self,
+        prompt: AIPrompt,
+        model_config: ModelConfig | ModelConfigTD | None = None,
+        *,
+        printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
+        prompt_log_callback: Callable[[str], None] | None = None,
+        response_log_callback_stream: Callable[[str], None] | None = None,
+        **kwargs: ParamType,
+    ) -> AIResponse: ...
+
+    @overload
     async def acall_stream(
         self,
         prompt: AIPrompt[OutputSchemaType],
@@ -496,7 +580,19 @@ class BaseAIModel(ABC):
         prompt_log_callback: Callable[[str], None] | None = None,
         response_log_callback_stream: Callable[[str], None] | None = None,
         **kwargs: ParamType,
-    ) -> AIResponse[OutputSchemaType]:  # pragma: no cover
+    ) -> AIResponse[OutputSchemaType]: ...
+
+    @abstractmethod
+    async def acall_stream(
+        self,
+        prompt: AIPrompt[OutputSchemaType] | AIPrompt,
+        model_config: ModelConfig | ModelConfigTD | None = None,
+        *,
+        printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
+        prompt_log_callback: Callable[[str], None] | None = None,
+        response_log_callback_stream: Callable[[str], None] | None = None,
+        **kwargs: ParamType,
+    ) -> AIResponse[OutputSchemaType] | AIResponse:  # pragma: no cover
         """Call the AI model and stream the response.
 
         This method is meant to be overridden by subclasses.
