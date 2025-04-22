@@ -101,6 +101,23 @@ class AIResponse(Generic[OutputSchemaType]):
     that yet.
     """
 
+    structured_output: OutputSchemaType | None = None
+    """The structured output of the AI response, if any.
+
+    It can have three possible values:
+
+    * [`None`][None]: No structured output was found.
+    * [`OutputSchemaType`
+      ][conatus.models.inputs_outputs.prompt.OutputSchemaType]:
+      The structured output was found in the text of the message received.
+    * [`str`][str]: No output schema was provided, so we just return the text
+      of the message received.
+
+    If you want to get a result without that returns either the structured
+    output or the text of the message received, you can use the [`result`
+    ][conatus.models.inputs_outputs.response.AIResponse.result] property.
+    """
+
     finish_reason: FinishReasons | None = None
     """The reason the model stopped generating tokens."""
 
@@ -109,9 +126,6 @@ class AIResponse(Generic[OutputSchemaType]):
 
     uid: str | None = None
     """The unique identifier of the AI response, as given by the AI provider."""
-
-    structured_output: OutputSchemaType | None = None
-    """The structured output of the AI response, if any."""
 
     output_schema_was_converted_to_item_object: bool = False
     """Whether the output schema was converted to an item object."""
@@ -125,8 +139,12 @@ class AIResponse(Generic[OutputSchemaType]):
             ValueError: If the structured output is `None` after validation.
                 This should not happen.
         """
-        # No output schema, no structured output
+        # No output schema, the structured output is the text of the message
+        # received.
         if self.prompt.output_schema is None:
+            self.structured_output = cast(
+                "OutputSchemaType", self.message_received.all_text
+            )
             return
 
         # If we encounter this flag, it means that the output schema was
@@ -341,6 +359,20 @@ class AIResponse(Generic[OutputSchemaType]):
         we return `-1`.
         """
         return self.usage.cost if self.usage else -1
+
+    @property
+    def result(self) -> OutputSchemaType | str:
+        """Get the result of the AI response.
+
+        Unlike the [`structured_output`
+        ][conatus.models.inputs_outputs.response.AIResponse.structured_output]
+        attribute, this property will never return `None`. If the structured
+        output is not available, we return the text of the message received.
+
+        Returns:
+            The result of the AI response.
+        """
+        return self.structured_output or self.message_received.all_text
 
     def to_markdown(
         self,
