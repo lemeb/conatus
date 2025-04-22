@@ -304,7 +304,10 @@ class BaseAIModel(ABC):
                 environment variables.
             ValueError: If the API key is not set in the class attribute.
         """
-        if os.environ.get("TEST_DO_NOT_LOAD_DOTENV", "false").lower() != "true":
+        do_load_dotenv = (
+            os.environ.get("TEST_DO_NOT_LOAD_DOTENV", "false").lower() != "true"
+        )
+        if do_load_dotenv and ("PYTEST_CURRENT_TEST" not in os.environ):
             _ = load_dotenv()
         if getattr(self, "api_key_env_variable", None) is None:
             msg = (
@@ -338,6 +341,14 @@ class BaseAIModel(ABC):
         """
         with contextlib.suppress(RuntimeError):
             del self.client
+        if (
+            os.environ.get("ALWAYS_USE_MOCK", "false").lower() == "true"
+            or self.model_config.use_mock
+        ):
+            self.model_config.use_mock = True
+            logger.info("Using mock client for %s", self.__class__.__name__)
+            self.client = None
+            return
         self.client = self.default_client(
             model_config=self.model_config,
             api_key=self.model_config.api_key or self.get_api_key(),
