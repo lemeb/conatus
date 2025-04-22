@@ -1132,7 +1132,6 @@ class Runtime:
                     "delta_y": delta_y,
                     "start_x": start_x,
                     "start_y": start_y,
-                    "wait_for_load": True,
                     "return": env_var.name,
                 },
                 tool_call_id=tool_call.call_id,
@@ -1147,7 +1146,6 @@ class Runtime:
                 "browser": f"<<var:{env_var.name}>>",
                 "direction": direction,
                 "magnitude_relative": magnitude,
-                "wait_for_load": True,
                 "return": env_var.name,
             },
             tool_call_id=tool_call.call_id,
@@ -1235,7 +1233,6 @@ class Runtime:
                         "browser": f"<<var:{env_var.name}>>",
                         "x": x,
                         "y": y,
-                        "wait_for_load": True,
                         "return": env_var.name,
                     },
                     tool_call_id=tool_call.call_id,
@@ -1247,7 +1244,6 @@ class Runtime:
                     arguments={
                         "browser": f"<<var:{env_var.name}>>",
                         "path": tool_call.xy,  # type: ignore[dict-item] # pyright: ignore[reportArgumentType]
-                        "wait_for_load": True,
                         "return": env_var.name,
                     },
                     tool_call_id=tool_call.call_id,
@@ -1261,7 +1257,6 @@ class Runtime:
                     arguments={
                         "browser": f"<<var:{env_var.name}>>",
                         "keys": tool_call.keys,  # type: ignore[dict-item]  # pyright: ignore[reportArgumentType]
-                        "wait_for_load": True,
                         "duration": tool_call.duration
                         if isinstance(tool_call, CUKeypressHold)
                         else 0,
@@ -1276,7 +1271,6 @@ class Runtime:
                     arguments={
                         "browser": f"<<var:{env_var.name}>>",
                         "text": tool_call.text,
-                        "wait_for_load": True,
                         "return": env_var.name,
                     },
                     tool_call_id=tool_call.call_id,

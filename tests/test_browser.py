@@ -189,18 +189,15 @@ def test_browser_from_action_try_actions(
     browser_drag(
         impatient_browser_from_action,
         path=[(100, 100), (200, 200), (300, 300)],
-        wait_for_load=False,
     )
     browser_mouse_move(
         impatient_browser_from_action,
         x=100,
         y=100,
-        wait_for_load=False,
     )
     browser_keypress(
         impatient_browser_from_action,
         keys=["ENTER"],
-        wait_for_load=False,
     )
     browser_scroll(
         impatient_browser_from_action,
@@ -215,7 +212,6 @@ def test_browser_from_action_try_actions(
     browser_type(
         impatient_browser_from_action,
         text="Hello, World!",
-        wait_for_load=False,
     )
 
 

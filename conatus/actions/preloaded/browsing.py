@@ -170,8 +170,6 @@ def browser_mouse_move(
     browser: SimpleBrowser,
     x: float,
     y: float,
-    *,
-    wait_for_load: bool = True,
 ) -> None:
     """Move the mouse to a given position.
 
@@ -179,31 +177,22 @@ def browser_mouse_move(
         browser: The browser to use.
         x: The x coordinate of the element to click.
         y: The y coordinate of the element to click.
-        wait_for_load: Whether to wait for the page to load. Defaults to `True`.
-            If you consider the mouse move as an significant event, put
-            `True`. If you consider the mouse move as a small event, put
-            `False`.
     """
-    _ = browser.mouse_move(x, y, wait_for_load=wait_for_load)
+    _ = browser.mouse_move(x, y, wait_for_load=True)
 
 
 @action(hide_if_computer_use_mode=True, force_update_on="browser")
 def browser_drag(
     browser: SimpleBrowser,
     path: list[tuple[float, float]],
-    *,
-    wait_for_load: bool = True,
 ) -> None:
     """Drag the mouse.
 
     Args:
         browser: The browser to use.
         path: The path to drag the mouse to.
-        wait_for_load: Whether to wait for the page to load. Defaults to `True`.
-            If you consider the drag as an significant event, put `True`. If
-            you consider the drag as a small event, put `False`.
     """
-    _ = browser.drag(path, wait_for_load=wait_for_load)
+    _ = browser.drag(path, wait_for_load=True)
 
 
 @action(hide_if_computer_use_mode=True, force_update_on="browser")
@@ -213,7 +202,6 @@ def browser_scroll(
     *,
     magnitude_px: int | None = None,
     magnitude_relative: float | None = None,
-    wait_for_load: bool = True,
 ) -> None:
     """Scroll the browser.
 
@@ -226,15 +214,12 @@ def browser_scroll(
         magnitude_px: The magnitude to scroll.
         magnitude_relative: The magnitude to scroll relative to the current
             viewport size.
-        wait_for_load: Whether to wait for the page to load. Defaults to `True`.
-            If you consider the scroll as an significant event, put `True`. If
-            you consider the scroll as a small event, put `False`.
     """
     _ = browser.scroll(
         direction,
         magnitude_px,
         magnitude_relative,
-        wait_for_load=wait_for_load,
+        wait_for_load=True,
     )
 
 
@@ -246,7 +231,6 @@ def browser_scroll_precise(
     *,
     start_x: float | None = None,
     start_y: float | None = None,
-    wait_for_load: bool = True,
 ) -> None:
     """Scroll the browser precisely.
 
@@ -256,16 +240,13 @@ def browser_scroll_precise(
         delta_y: The y coordinate of the scroll distance.
         start_x: The x coordinate to start scrolling from.
         start_y: The y coordinate to start scrolling from.
-        wait_for_load: Whether to wait for the page to load. Defaults to `True`.
-            If you consider the scroll as an significant event, put `True`. If
-            you consider the scroll as a small event, put `False`.
     """
     _ = browser.scroll_precise(
         delta_x,
         delta_y,
         start_x=start_x,
         start_y=start_y,
-        wait_for_load=wait_for_load,
+        wait_for_load=True,
     )
 
 
@@ -275,7 +256,6 @@ def browser_keypress(
     keys: list[str],
     *,
     duration: float = 0,
-    wait_for_load: bool = True,
 ) -> None:
     """Press keys into the page.
 
@@ -283,30 +263,22 @@ def browser_keypress(
         browser: The browser to use.
         keys: The keys to press.
         duration: The duration to hold the key.
-        wait_for_load: Whether to wait for the page to load. Defaults to `True`.
-            If you consider the keypress as an significant event, put `True`. If
-            you consider the keypress as a small event, put `False`.
     """
-    _ = browser.keypress(keys, duration, wait_for_load=wait_for_load)
+    _ = browser.keypress(keys, duration, wait_for_load=True)
 
 
 @action(hide_if_computer_use_mode=True, force_update_on="browser")
 def browser_type(
     browser: SimpleBrowser,
     text: str,
-    *,
-    wait_for_load: bool = True,
 ) -> None:
     """Type text into the page.
 
     Args:
         browser: The browser to use.
         text: The text to type.
-        wait_for_load: Whether to wait for the page to load. Defaults to `True`.
-            If you consider the type as an significant event, put `True`. If
-            you consider the type as a small event, put `False`.
     """
-    _ = browser.type(text, wait_for_load=wait_for_load)
+    _ = browser.type(text, wait_for_load=True)
 
 
 @action(force_update_on="browser")
