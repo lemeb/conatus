@@ -573,8 +573,8 @@ class MyAIModel(BaseAIModel):
             )
         return AIResponse(
             prompt=prompt,
-            message_received=AssistantAIMessage(
-                content=response["output"][0]["content"]
+            message_received=AssistantAIMessage.from_text(
+                response["output"][0]["content"]
             ),
             usage=CompletionUsage(
                 model_name=model_name,
