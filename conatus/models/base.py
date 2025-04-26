@@ -307,8 +307,10 @@ class BaseAIModel(ABC):
         do_load_dotenv = (
             os.environ.get("TEST_DO_NOT_LOAD_DOTENV", "false").lower() != "true"
         )
-        if do_load_dotenv and ("PYTEST_CURRENT_TEST" not in os.environ):
-            _ = load_dotenv()
+        if do_load_dotenv and (
+            "PYTEST_CURRENT_TEST" not in os.environ
+        ):  # pragma: no branch
+            _ = load_dotenv()  # pragma: no cover
         if getattr(self, "api_key_env_variable", None) is None:
             msg = (
                 "You need to set the `api_key_env_variable` class attribute "
@@ -341,15 +343,16 @@ class BaseAIModel(ABC):
         """
         with contextlib.suppress(RuntimeError):
             del self.client
+        # We only cover this part in testing
         if (
             os.environ.get("ALWAYS_USE_MOCK", "false").lower() == "true"
             or self.model_config.use_mock
-        ):
+        ):  # pragma: no branch
             self.model_config.use_mock = True
             logger.info("Using mock client for %s", self.__class__.__name__)
             self.client = None
             return
-        self.client = self.default_client(
+        self.client = self.default_client(  # pragma: no cover
             model_config=self.model_config,
             api_key=self.model_config.api_key or self.get_api_key(),
         )
