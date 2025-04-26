@@ -76,3 +76,4 @@ messages:
 ::: conatus.models.inputs_outputs.prompt.AIToolSpecification
 ::: conatus.models.inputs_outputs.response.AIResponse
 ::: conatus.models.inputs_outputs.response.FinishReasons
+::: conatus.models.inputs_outputs.prompt.OutputSchemaType
