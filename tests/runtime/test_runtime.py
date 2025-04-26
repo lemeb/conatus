@@ -161,6 +161,11 @@ def test_action_availability(html_document: HTML) -> None:
         "now": [],
         "not_now": ["html_find_all", "get_attributes_from_list"],
     }
+    assert runtime.available_actions == []
+    assert runtime.unavailable_actions == [
+        html_find_all,
+        get_attributes_from_list,
+    ]
     _ = runtime.import_variable(value=html_document, name="html_doc")
     assert runtime.action_availability.__dict__ == {
         "always": [],
@@ -168,3 +173,5 @@ def test_action_availability(html_document: HTML) -> None:
         "now": ["html_find_all"],
         "not_now": ["get_attributes_from_list"],
     }
+    assert runtime.available_actions == [html_find_all]
+    assert runtime.unavailable_actions == [get_attributes_from_list]
