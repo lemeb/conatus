@@ -1,4 +1,5 @@
 """AI interface for a simple computer use loop."""
+# pyright: reportImportCycles=false
 
 from __future__ import annotations
 
@@ -6,10 +7,7 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from conatus.agents.ai_interfaces.base import (
-    AIInterfaceRunFinishReason,
-    BaseAIInterface,
-)
+from conatus.agents.ai_interfaces.execution import ExecutionAIInterface
 from conatus.models.inputs_outputs.content_parts import (
     UserAIMessageContentTextPart,
 )
@@ -27,7 +25,9 @@ else:  # pragma: no cover
     from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 if TYPE_CHECKING:
+    from conatus.agents.ai_interfaces.base import AIInterfaceRunFinishReason
     from conatus.models.inputs_outputs.response import AIResponse
+    from conatus.models.names import ModelType
 
 THIS_FOLDER: Path = Path(__file__).parent
 CONTEXT_MESSAGE = (
@@ -41,35 +41,45 @@ CU_SYSTEM_MESSAGE = (
 ).read_text()
 
 
-class ComputerUseAIInterface(BaseAIInterface[None]):
-    """AI interface for a simple computer use loop."""
+class ComputerUseAIInterface(ExecutionAIInterface):
+    """AI interface using native computer use abilities."""
 
-    stores_history: bool = True
     interface_name: str = "computer_use"
+    model_type: ModelType | None = "computer_use"
+    _tool_response_buffer: list[ToolResponseAIMessage]
+    finish_reason: AIInterfaceRunFinishReason | None
+    computer_use_mode: bool = True
+    only_keep_one_computer_use_environment: bool = True
+    max_turns: int = 30
 
-    def make_first_prompt(self) -> list[ConversationAIMessage]:
-        """Make the first prompt for the AI interface.
+    # NOTE: Streaming does not work well with the computer use mode.
+    stream: bool = False
 
-        Returns:
-            The first prompt for the AI interface.
-        """
+    ############################################################################
+    # OVERRIDES
+    ############################################################################
+
+    @override
+    def make_first_prompt(
+        self,
+        *,
+        conversation_history: list[ConversationAIMessage],
+        conversation_history_id: str | None,
+        conversation_history_system_message: SystemAIMessage | None,
+    ) -> AIPrompt:
         action_docstrings = self.get_docstrings_for_all_actions_xml(
             computer_use_mode=True
         )
-        computer_use_config = (
-            self.runtime.make_computer_use_config()
-            if self.computer_use_mode
-            else None
-        )
-        exclude_variables = (
-            computer_use_config["variables_to_hide"]
-            if computer_use_config is not None
-            else None
-        )
+        computer_use_config = self.runtime.make_computer_use_config()
+        if computer_use_config is None:
+            msg = "No computer use environment found."
+            raise ValueError(msg)
+
+        exclude_variables = computer_use_config["variables_to_hide"]
         variables = self.get_all_variables_xml(
             include_images=True, exclude_variables=exclude_variables
         )
-        return [
+        messages = [
             UserAIMessage(
                 content=[
                     UserAIMessageContentTextPart(text=action_docstrings),
@@ -77,8 +87,44 @@ class ComputerUseAIInterface(BaseAIInterface[None]):
                 ]
             )
         ]
+        return AIPrompt(
+            system=self._get_system_message(),
+            previous_messages=conversation_history,
+            new_messages=messages,
+            tools=self.get_tool_specifications(computer_use_mode=True),
+            computer_use_config=computer_use_config,
+            # NOTE: OpenAI does not support the previous_messages_id parameter
+            # for the computer use mode.
+            previous_messages_id=None,
+        )
 
-    def make_incremental_message(
+    @override
+    def make_new_prompt(
+        self,
+        *,
+        conversation_history: list[ConversationAIMessage],
+        conversation_history_id: str | None,
+        conversation_history_system_message: SystemAIMessage | None,
+        previous_response: AIResponse | None,
+        new_messages: list[ConversationAIMessage],
+    ) -> AIPrompt:
+        incremental_message = self._make_incremental_message_cu(new_messages)
+        return AIPrompt(
+            system=self._get_system_message(),
+            previous_messages=conversation_history,
+            new_messages=[incremental_message],
+            tools=self.get_tool_specifications(computer_use_mode=True),
+            computer_use_config=self.runtime.make_computer_use_config(),
+            # NOTE: OpenAI does not support the previous_messages_id parameter
+            # for the computer use mode.
+            previous_messages_id=None,
+        )
+
+    ############################################################################
+    # HELPER METHODS
+    ############################################################################
+
+    def _make_incremental_message_cu(
         self, new_messages: list[ConversationAIMessage]
     ) -> UserAIMessage:
         """Make incremental message that displays the modified variables.
@@ -104,7 +150,7 @@ class ComputerUseAIInterface(BaseAIInterface[None]):
             ]
         )
 
-    def get_system_message(self) -> SystemAIMessage:
+    def _get_system_message(self) -> SystemAIMessage:
         """Get the system message.
 
         Returns:
@@ -119,75 +165,3 @@ class ComputerUseAIInterface(BaseAIInterface[None]):
                 + self.get_task_definition_xml()
             )
         )
-
-    @override
-    def make_prompt(
-        self,
-        *,
-        previous_response: AIResponse | None = None,
-        new_messages: list[ConversationAIMessage] | None = None,
-        previous_messages_id: str | None = None,
-    ) -> AIPrompt:
-        """Make the prompt for the AI interface.
-
-        Args:
-            previous_response: The previous response. If `None`, the AI
-                interface should make a new prompt from scratch.
-            new_messages: The new messages to include in the prompt. If
-                `previous_messages_id` is not provided, the AI interface should
-                append the new messages to the previous prompt.
-            previous_messages_id: The ID of the last response. If provided, the
-                AI interface should not use the history of the messages, but
-                only focus on the new messages.
-
-        Returns:
-            The prompt that will be sent to the [`BaseAIModel`
-                ][conatus.models.ai_models.base.BaseAIModel].
-        """
-        system_message = self.get_system_message()
-        if (
-            (previous_response is None)
-            and (new_messages is None)
-            and (previous_messages_id is None)
-        ):
-            return AIPrompt(
-                system=system_message,
-                messages=self.make_first_prompt(),
-                tools=self.get_tool_specifications(),
-                computer_use_config=self.runtime.make_computer_use_config(),
-                previous_messages_id=previous_messages_id,
-            )
-        history = (
-            previous_response.conversation_history
-            if previous_response is not None
-            else []
-        )
-        new_messages = new_messages or []
-        new_messages.append(self.make_incremental_message(new_messages))
-
-        return AIPrompt(
-            system=self.get_system_message(),
-            previous_messages=history,
-            new_messages=new_messages,
-            tools=self.get_tool_specifications(),
-            computer_use_config=self.runtime.make_computer_use_config(),
-            previous_messages_id=previous_messages_id,
-        )
-
-    @override
-    def extract_result(
-        self,
-        *,
-        latest_response: AIResponse,
-        latest_prompt: AIPrompt,
-        cost: float,
-        finish_reason: AIInterfaceRunFinishReason,
-    ) -> None:
-        """Extract the result from the latest response.
-
-        Args:
-            latest_response: The latest response.
-            latest_prompt: The latest prompt.
-            cost: The cost of the latest response.
-            finish_reason: The reason the latest response finished.
-        """

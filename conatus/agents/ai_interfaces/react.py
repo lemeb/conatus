@@ -4,49 +4,95 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING
 
-from conatus.agents.ai_interfaces.base import BaseAIInterface
+from conatus.agents.ai_interfaces.execution import ExecutionAIInterface
 from conatus.models.inputs_outputs.messages import (
     ConversationAIMessage,
     SystemAIMessage,
 )
 from conatus.models.inputs_outputs.prompt import AIPrompt
-from conatus.utils.logger import logger
-from conatus.utils.run_async import run_async
 
 if sys.version_info >= (3, 12):
-    from typing import TypedDict, override
+    from typing import override
 else:  # pragma: no cover
     from typing_extensions import (  # pyright: ignore[reportUnreachable]
-        TypedDict,
         override,
     )
 
 if TYPE_CHECKING:
+    from conatus._types import ParamType
+    from conatus.io.file import FileWriter
+    from conatus.models.config import ModelConfig, ModelConfigTD
     from conatus.models.inputs_outputs.response import AIResponse
-    from conatus.runtime.state import RuntimeState
+    from conatus.models.names import ModelType
+    from conatus.runtime.runtime import Runtime
+    from conatus.tasks.config import ConsolidatedTaskConfig
+    from conatus.tasks.definition import TaskDefinition
 
 THIS_FOLDER: Path = Path(__file__).parent
 CONTEXT_MESSAGE = (
     THIS_FOLDER.parent / "prompts" / "system" / "react_dev_message.txt"
 ).read_text()
 
-AIInterfaceRunFinishReason = Literal["max_turns", "terminated", "error"]
 
-
-class AIInterfaceRunResult(TypedDict):
-    """The result of a run of an AI interface."""
-
-    state: RuntimeState
-    cost: float
-    finish_reason: AIInterfaceRunFinishReason
-
-
-class ReactAIInterface(BaseAIInterface[None]):
+class ReactAIInterface(ExecutionAIInterface):
     """Simple, React-style AI interface."""
 
     interface_name: str = "react_interface"
+
+    def __init__(  # noqa: PLR0913
+        self,
+        *,
+        runtime: Runtime,
+        task_definition: TaskDefinition,
+        task_config: ConsolidatedTaskConfig,
+        run_writer: FileWriter,
+        model_config: ModelConfig | ModelConfigTD | None = None,
+        model_type: ModelType | None = None,
+        computer_use_mode: bool = False,
+        only_keep_one_computer_use_environment: bool = True,
+        interface_name: str | None = None,
+        max_turns: int | None = None,
+        instructions: str | None = None,
+        **kwargs: ParamType,
+    ) -> None:
+        """Initialize the AI interface.
+
+        Args:
+            runtime: The runtime state of the agent.
+            task_definition: The task definition of the agent.
+            task_config: The task configuration of the agent.
+            run_writer: The writer used to log run information.
+            model_config: The configuration for the model.
+            model_type: The type of model to use for the AI interface. If
+                `None`, we will attempt to retrieve it from a class attribute.
+            computer_use_mode: Whether to use computer use mode.
+            only_keep_one_computer_use_environment: Whether to only keep one
+                computer use environment.
+            interface_name: The name of the AI interface. Will otherwise be
+                the snake case of the class name.
+            max_turns: The maximum number of turns the AI interface can take.
+                Defaults to 1, but can be overridden by the subclass or the
+                user in the constructor.
+            instructions: The instructions for the AI interface.
+            kwargs: Additional parameters for the AI interface.
+        """
+        runtime.hide_variables_from_ai = True
+        super().__init__(
+            runtime=runtime,
+            task_definition=task_definition,
+            task_config=task_config,
+            run_writer=run_writer,
+            model_config=model_config,
+            model_type=model_type,
+            computer_use_mode=computer_use_mode,
+            only_keep_one_computer_use_environment=only_keep_one_computer_use_environment,
+            interface_name=interface_name,
+            max_turns=max_turns,
+            instructions=instructions,
+            **kwargs,
+        )
 
     def make_system_message(self) -> SystemAIMessage:
         """Make the system message for the AI interface.
@@ -73,111 +119,78 @@ class ReactAIInterface(BaseAIInterface[None]):
         )
 
     @override
-    def make_prompt(
+    def make_first_prompt(
         self,
         *,
-        previous_response: AIResponse | None = None,
-        new_messages: list[ConversationAIMessage] | None = None,
-        previous_messages_id: str | None = None,
+        conversation_history: list[ConversationAIMessage],
+        conversation_history_id: str | None,
+        conversation_history_system_message: SystemAIMessage | None,
     ) -> AIPrompt:
-        """Make the prompt for the AI interface.
+        """Make the first prompt for the AI interface.
+
+        This method is used to make the first prompt for the AI interface.
+        It is called by the [`BaseAIInterface.run`
+        ][conatus.agents.ai_interfaces.base.BaseAIInterface.run] method.
 
         Args:
-            previous_response: The previous response. If `None`, the AI
-                interface should make a new prompt from scratch.
-            new_messages: The new messages to include in the prompt. If
-                `previous_messages_id` is not provided, the AI interface should
-                append the new messages to the previous prompt.
-            previous_messages_id: The ID of the last response. If provided, the
-                AI interface should not use the history of the messages, but
-                only focus on the new messages.
+            conversation_history: The conversation history.
+            conversation_history_id: The ID of the conversation history.
+            conversation_history_system_message: The system message of the
+                conversation history.
 
         Returns:
-            The prompt that will be sent to the [`BaseAIModel`
-                ][conatus.models.ai_models.base.BaseAIModel].
+            The first prompt for the AI interface.
         """
         system_message = self.make_system_message()
         return AIPrompt(
             system=system_message,
-            previous_messages=(
-                previous_response.conversation_history
-                if previous_response is not None
-                else []
+            previous_messages=conversation_history,
+            new_messages=[],
+            previous_messages_id=conversation_history_id,
+            tools=self.get_tool_specifications(
+                computer_use_mode=self.computer_use_mode
             ),
-            new_messages=(list(new_messages) if new_messages else []),
-            previous_messages_id=previous_messages_id,
-            tools=self.get_tool_specifications(),
-        )
-
-    def run_until_done(
-        self, max_turns: int | None = None
-    ) -> AIInterfaceRunResult:
-        """Run the AI interface until it is done.
-
-        This is a blocking call.
-
-        Returns:
-            The result of the run.
-        """
-        return run_async(self.arun_until_done(max_turns))
-
-    async def arun_until_done(
-        self, max_turns: int | None = None
-    ) -> AIInterfaceRunResult:
-        """Run the AI interface until it is done.
-
-        Args:
-            max_turns: The maximum number of turns to run the AI interface.
-                If `None`, the AI interface will rely on the `max_turns`
-                parameter in the task configuration.
-
-        Returns:
-            The state of the runtime and a boolean indicating whether the
-            runtime was terminated.
-        """
-        cost: float = 0.0
-        new_messages: list[ConversationAIMessage] = []
-        previous_messages_id: str | None = None
-        max_turns = max_turns or self.task_config.max_turns
-        finish_reason: AIInterfaceRunFinishReason = "terminated"
-        i = 0
-        while not self.runtime.is_terminated:
-            logger.info("Turn %d", i)
-            ai_response = await self.arun(
-                previous_response=self.latest_response,
-                new_messages=new_messages or None,
-                previous_messages_id=previous_messages_id,
-            )
-            if ai_response.cost != -1:
-                cost += ai_response.cost
-            _, responses = self.runtime.run(
-                ai_response.code_snippets,
-                ai_response.tool_calls,
-            )
-            new_messages = [*responses]
-            previous_messages_id = ai_response.uid
-            i += 1
-            if i >= max_turns:
-                finish_reason = "max_turns"
-                break
-        return AIInterfaceRunResult(
-            state=self.runtime.state, cost=cost, finish_reason=finish_reason
         )
 
     @override
-    def extract_result(
+    def make_new_prompt(
         self,
         *,
-        latest_response: AIResponse,
-        latest_prompt: AIPrompt,
-        cost: float,
-        finish_reason: AIInterfaceRunFinishReason,
-    ) -> None:
-        """Extract the result from the latest response.
+        conversation_history: list[ConversationAIMessage],
+        conversation_history_id: str | None,
+        conversation_history_system_message: SystemAIMessage | None,
+        previous_response: AIResponse | None,
+        new_messages: list[ConversationAIMessage],
+    ) -> AIPrompt:
+        """Make a new prompt for the AI interface.
+
+        This method is used to make a new prompt for the AI interface.
+        It is called by the [`BaseAIInterface.run`
+        ][conatus.agents.ai_interfaces.base.BaseAIInterface.run] method.
 
         Args:
-            latest_response: The latest response.
-            latest_prompt: The latest prompt.
-            cost: The cost of the latest response.
-            finish_reason: The reason the latest response finished.
+            conversation_history: The conversation history.
+            conversation_history_id: The ID of the conversation history.
+            conversation_history_system_message: The system message of the
+                conversation history.
+            previous_response: The previous response received from the AI.
+                Normally, if you just care about the conversation history, you
+                can ignore this. It's useful to retrieve things like structured
+                outputs, cost, etc.
+            new_messages: The new messages to send to the AI. Similarly, they
+                should be naturally be added to the conversation history, but
+                if there is specific processing you need to do, that variable
+                allows you to distinguish them specifically.
+
+        Returns:
+            The new prompt for the AI interface.
         """
+        return AIPrompt(
+            system=conversation_history_system_message,
+            previous_messages=conversation_history,
+            new_messages=new_messages,
+            previous_messages_id=conversation_history_id,
+            tools=self.get_tool_specifications(
+                computer_use_mode=self.computer_use_mode
+            ),
+        )

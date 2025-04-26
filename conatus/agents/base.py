@@ -6,7 +6,7 @@ from __future__ import annotations
 import sys
 from abc import ABC, abstractmethod
 from collections import OrderedDict
-from dataclasses import dataclass, field
+from dataclasses import field
 from typing import TYPE_CHECKING
 
 from conatus.agents.ai_interfaces.computer_use import ComputerUseAIInterface
@@ -37,7 +37,6 @@ if TYPE_CHECKING:
     from conatus._types import SimpleDict
     from conatus.agents.ai_interfaces.base import BaseAIInterface
     from conatus.models.config import ModelConfig
-    from conatus.models.inputs_outputs.messages import ConversationAIMessage
     from conatus.models.inputs_outputs.response import AIResponse
     from conatus.runtime.runtime import Runtime
     from conatus.runtime.variable import RuntimeVariable
@@ -186,57 +185,29 @@ class Agent(BaseAgent):
             runtime=runtime,
             task_definition=self.definition,
             task_config=self.config,
-            model_config={"stdout_mode": "preview"},
             run_writer=run_writer,
         )
-        instructions_ai_response = planning_ai_interface.run()
-        if instructions_ai_response.cost != -1:
-            self.cost += instructions_ai_response.cost
-        i = 0
-        max_turns = self.config.max_turns
+        planning_payload = planning_ai_interface.run()
+        if planning_payload.cost != -1:
+            self.cost += planning_payload.cost
         execution_ai_interface = ExecutionAIInterface(
             runtime=runtime,
             task_definition=self.definition,
             task_config=self.config,
-            instructions=instructions_ai_response.message_received.all_text,
-            model_config={
-                "stdout_mode": "preview",
-                "truncation": "auto",
-            },
+            instructions=planning_payload.result,
             computer_use_mode=False,
             run_writer=run_writer,
-            stores_history=True,
-            interface_run_count=i,
         )
-        new_messages: list[ConversationAIMessage] = []
-        previous_messages_id: str | None = None
-        execution_ai_response: AIResponse | None = None
-        while (not runtime.is_terminated) and (i < max_turns):
-            execution_ai_response = execution_ai_interface.run(
-                new_messages=new_messages or None,
-                previous_response=execution_ai_response,
-                previous_messages_id=previous_messages_id,
-            )
-            run_writer.write(
-                data=execution_ai_response.to_markdown(),
-                file_name=f"execution_ai_interaction_{i}.txt",
-                output_type=OutputType.LOG,
-            )
-            if execution_ai_response.cost != -1:
-                self.cost += execution_ai_response.cost
-            _, tool_responses = runtime.run(
-                execution_ai_response.code_snippets,
-                execution_ai_response.tool_calls,
-            )
-            new_messages = [*tool_responses]
-            previous_messages_id = execution_ai_response.uid
+        execution_payload = execution_ai_interface.run()
+        if execution_payload.cost != -1:
+            self.cost += execution_payload.cost
 
-            i += 1
-        results = self.filter_output_variables(runtime.state)
+        final_state = execution_payload.state
+        results = self.filter_output_variables(final_state)
         complete_run_data = CompleteRunData(
             result=OrderedDict(results),
             recipe=Recipe(
-                steps=list[RuntimeStateStep](runtime.state.steps.values()),
+                steps=list[RuntimeStateStep](final_state.steps.values()),
                 actions=runtime.actions,
             ),
             complete=True,
@@ -253,11 +224,10 @@ class Agent(BaseAgent):
         return complete_run_data
 
 
-@dataclass
 class CUAgent(BaseAgent):
     """Computer use agent."""
 
-    cost: float = 0.0
+    cost: float
 
     @override
     def run(self, runtime: Runtime, run_writer: FileWriter) -> CompleteRunData:
@@ -275,33 +245,12 @@ class CUAgent(BaseAgent):
             runtime=runtime,
             task_definition=self.definition,
             task_config=self.config,
-            model_config={
-                "stdout_mode": "preview",
-                "model_name": "o1",
-                "max_tokens": 10000,
-                "truncation": "auto",
-            },
-            computer_use_mode=False,
-            only_keep_one_computer_use_environment=False,
+            model_config={"stdout_mode": "preview"},
             run_writer=run_writer,
-            stores_history=False,
         )
-        max_turns = 10
-        responses_list: list[ConversationAIMessage] = []
-        previous_messages_id: str | None = None
-        i = 0
-        while (not runtime.is_terminated) and (i < max_turns):
-            cu_response = cu_interface.run(
-                new_messages=responses_list or None,
-                previous_messages_id=previous_messages_id,
-            )
-            _, responses = runtime.run(
-                cu_response.code_snippets, cu_response.tool_calls
-            )
-            previous_messages_id = cu_response.uid
-            responses_list = [*responses]
-            i += 1
-            self.cost += cu_response.cost
+        cu_payload = cu_interface.run()
+        if cu_payload.cost != -1:
+            self.cost += cu_payload.cost
         results = self.filter_output_variables(runtime.state)
         return CompleteRunData(
             result=OrderedDict(results),

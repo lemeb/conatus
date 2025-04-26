@@ -7,7 +7,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from conatus.agents.ai_interfaces.base import (
-    AIInterfaceRunFinishReason,
     BaseAIInterface,
 )
 from conatus.models.inputs_outputs.prompt import AIPrompt
@@ -18,7 +17,12 @@ else:  # pragma: no cover
     from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 if TYPE_CHECKING:
-    from conatus.models.inputs_outputs.messages import ConversationAIMessage
+    from collections.abc import Collection
+
+    from conatus.models.inputs_outputs.messages import (
+        ConversationAIMessage,
+        SystemAIMessage,
+    )
     from conatus.models.inputs_outputs.response import AIResponse
     from conatus.models.names import ModelType
 
@@ -34,7 +38,7 @@ PLANNING_ACTIONS_EXPLANATION = (
 ).read_text()
 
 
-class PlanningAIInterface(BaseAIInterface[str]):
+class PlanningAIInterface(BaseAIInterface):
     """AI interface for planning a task.
 
     The prompt asks the AI to plan the [`Task`][conatus.tasks.default.Task],
@@ -42,6 +46,60 @@ class PlanningAIInterface(BaseAIInterface[str]):
     be used by the [`ExecutionAIInterface`
     ][conatus.agents.ai_interfaces.execution.ExecutionAIInterface] to execute
     the task.
+
+    A few notes:
+
+    1. We will use, when possible, reasoning models to plan the task. For more
+       information on which model is selected for each provider, see the
+       [`default_model_name`
+       ][conatus.models.base.BaseAIModel.default_model_name] implementation
+       for [OpenAI
+       ][conatus.models.open_ai.open_ai.OpenAIModel.default_model_name],
+       [Anthropic
+       ][conatus.models.anthropic.anthropic.AnthropicAIModel.default_model_name],
+       and [Google
+       ][conatus.models.google.google.GoogleAIModel.default_model_name].
+
+    2. The prompt is assembled from the following elements:
+
+       * The task definition.
+       * The variables (which, for now, do not include images).
+       * The action docstrings (since they will not be given as tool schemas).
+
+    3. We do not expect any structured output from the AI, so the payload
+       returned by the [`run`
+       ][conatus.agents.ai_interfaces.base.BaseAIInterface.run] method will
+       have a string result.
+
+    ```python
+    from conatus import task, browsing_actions
+    from conatus.io.file import FileWriter
+    from conatus.agents.ai_interfaces.planning import PlanningAIInterface
+
+    @task(actions=[browsing_actions])
+    def get_hn_headlines_for_day(year: int, month: int, day: int) -> list[str]:
+        \"\"\"Get the Hacker News headlines for a given day.\"\"\"
+        pass
+
+    # Let's just create a runtime for this example
+    state, runtime = (
+        get_hn_headlines_for_day.generate_state_and_runtime(2024, 10, 4)
+    )
+
+    # Let's create the AI interface
+    ai_interface = PlanningAIInterface(
+        runtime=runtime,
+        task_definition=get_hn_headlines_for_day.definition,
+        task_config=get_hn_headlines_for_day.config,
+        run_writer=FileWriter(),
+    )
+
+    # Let's run the AI interface
+    payload = ai_interface.run()
+    print(payload.result)
+    # > "1. PLAN A -- a. I would first start a browser..."
+    ```
+
     """
 
     interface_name: str = "planning_interface"
@@ -52,10 +110,12 @@ class PlanningAIInterface(BaseAIInterface[str]):
     def make_prompt(
         self,
         *,
+        conversation_history: Collection[ConversationAIMessage] = (),
+        conversation_history_id: str | None = None,
+        conversation_history_system_message: SystemAIMessage | None = None,
         previous_response: AIResponse | None = None,
         new_messages: list[ConversationAIMessage] | None = None,
-        previous_messages_id: str | None = None,
-    ) -> AIPrompt[str]:
+    ) -> AIPrompt:
         """Make the prompt for the AI interface.
 
         The prompt is assembled from the following elements:
@@ -65,14 +125,12 @@ class PlanningAIInterface(BaseAIInterface[str]):
         * The action docstrings.
 
         Args:
-            previous_response: The previous response. If `None`, the AI
-                interface should make a new prompt from scratch.
-            new_messages: The new messages to include in the prompt. If
-                `previous_messages_id` is not provided, the AI interface should
-                append the new messages to the previous prompt.
-            previous_messages_id: The ID of the previous response. If provided,
-                the AI interface should not use the history of the messages, but
-                only focus on the new messages.
+            conversation_history: The conversation history.
+            conversation_history_id: The conversation history ID.
+            conversation_history_system_message: The conversation history's
+                system message.
+            previous_response: The previous response.
+            new_messages: The new messages.
 
         Returns:
             The prompt for the AI interface.
@@ -88,28 +146,3 @@ class PlanningAIInterface(BaseAIInterface[str]):
             user=user_prompt,
             system=system_message,
         )
-
-    @override
-    def extract_result(
-        self,
-        *,
-        latest_response: AIResponse,
-        latest_prompt: AIPrompt,
-        cost: float,
-        finish_reason: AIInterfaceRunFinishReason,
-    ) -> str:
-        """Extract the result of the AI interface.
-
-        This is not an abstract method, because we want to leave the option
-        to not implement this method in subclasses.
-
-        Returns:
-            The instructions as retrieved by the AI interface.
-
-        Raises:
-            RuntimeError: If the response is `None`.
-        """
-        if self.latest_response is None:
-            msg = "No response to process"
-            raise RuntimeError(msg)
-        return self.latest_response.all_text or ""
