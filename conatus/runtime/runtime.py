@@ -1711,18 +1711,34 @@ class Runtime:
         )
 
     def get_action_json_schemas(
-        self, *, computer_use_mode: bool = False
+        self,
+        *,
+        computer_use_mode: bool = False,
+        hide_variables_from_ai: bool | None = None,
     ) -> dict[str, type[BaseModel]]:
         """Get the JSON schemas for the actions.
 
         Args:
-            computer_use_mode: Whether to get the JSON schemas for the
-                computer use mode.
+            computer_use_mode: Flag to indicate whether we are in computer use
+                mode. If this set to `True`, we will
+                skip actions that are not compatible with the computer use mode
+                (e.g. browser actions).
+            hide_variables_from_ai: Whether to hide the variables from the AI.
+                If `True`, we will skip [`Action`][conatus.actions.Action]s
+                that have a return type that cannot be serialized to JSON, and
+                for the actions that can, we will disallow the use of
+                variables in the parameters.
 
         Returns:
             A dictionary of action names and their JSON schemas.
         """
         available_actions = self.available_actions
+
+        hide_variables_from_ai = (
+            hide_variables_from_ai
+            if hide_variables_from_ai is not None
+            else self.hide_variables_from_ai
+        )
 
         # We ensure here that is `self.hide_variables_from_ai` is `True`, we
         # do not pass any variables to the LLM, so that it does not see them.
@@ -1753,7 +1769,10 @@ class Runtime:
         return json_schemas
 
     def get_tool_specifications(
-        self, *, computer_use_mode: bool = False
+        self,
+        *,
+        computer_use_mode: bool = False,
+        hide_variables_from_ai: bool | None = None,
     ) -> list[AIToolSpecification]:
         """Get the tool specifications for the actions.
 
@@ -1766,16 +1785,21 @@ class Runtime:
 
         Args:
             computer_use_mode: Whether to include the computer use actions.
-                If `None`, the computer use mode will be determined by the
-                [`computer_use_mode`
-                ][conatus.agents.ai_interfaces.base.BaseAIInterface.computer_use_mode]
-                attribute of the AI interface.
+                If this set to `True`, we will
+                skip actions that conflict with the computer use mode, such as
+                browser actions.
+            hide_variables_from_ai: Whether to hide the variables from the AI.
+                If `True`, we will skip [`Action`][conatus.actions.Action]s
+                that have a return type that cannot be serialized to JSON, and
+                for the actions that can, we will disallow the use of
+                variables in the parameters.
 
         Returns:
             A list of tool specifications.
         """
         action_schemas = self.get_action_json_schemas(
-            computer_use_mode=computer_use_mode
+            computer_use_mode=computer_use_mode,
+            hide_variables_from_ai=hide_variables_from_ai,
         )
         tool_specifications: list[AIToolSpecification] = []
         actions_dict = self.actions_dict
