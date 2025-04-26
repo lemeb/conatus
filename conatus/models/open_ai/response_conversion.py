@@ -1040,18 +1040,13 @@ class OpenAIResponseConverters:
                     type="text",
                     uid=chunk.item_id,
                 )
-            case rt.ResponseAudioDeltaEvent():  # pragma: no cover
-                # NOTE: Bug on OpenAI's end.
-                # https://github.com/openai/openai-python/issues/2311
-                if chunk.type == "response.reasoning_summary_text.delta":  # type: ignore[comparison-overlap] # pyright: ignore[reportUnnecessaryComparison]
-                    content_part = (
-                        IncompleteAssistantAIMessageContentReasoningPart(  # pyright: ignore[reportUnreachable]
-                            reasoning=chunk.delta,
-                            type="reasoning",
-                            uid=chunk.item_id,
-                            index=chunk.output_index,
-                        )
-                    )
+            case rt.ResponseReasoningSummaryTextDeltaEvent():
+                content_part = IncompleteAssistantAIMessageContentReasoningPart(
+                    reasoning=chunk.delta,
+                    type="reasoning",
+                    uid=chunk.item_id,
+                    index=chunk.output_index,
+                )
             case _:  # pragma: no branch
                 return None
         return IncompleteAIResponse(
