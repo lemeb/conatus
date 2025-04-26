@@ -2,8 +2,9 @@
 
 ## Available actions check <!-- ✅-->
 
-When you [`run`][conatus.agents.base.BaseAgent.run] the agent, we do a good faith effort
-to ensure that the inputs, outputs, and actions are compatible with one another.
+When you [`run`][conatus.agents.base.BaseAgent.run] the agent, we do a good
+faith effort to ensure that the inputs, outputs, and actions are compatible with
+one another.
 
 This, for instance, will not run:
 

@@ -45,7 +45,7 @@ AIResponse
 This includes:
 
 - Detecting the provider and model variant (see
-  [model‑name retrieval logic](#model-name-retrieval-logic-))
+  [model‑name retrieval logic](#model-name-retrieval-and-normalization-logic))
 - Building the provider-native payload (conversion functions for messages,
   tools, schemas, etc.)
 - Executing the API call (with logging/printing)
@@ -266,7 +266,7 @@ assert cost > 0
     decentralized structure in the future, where each provider can declare its
     names, pricing, etc. within their own package.
 
-## Model-name retrieval and normalization logic <!-- 👍 -->
+## Model name retrieval and normalization logic <!-- 👍 -->
 
 Conatus provides helpers to resolve _fuzzy_ or shorthand model names to
 canonical names. This allows users to type "gpt-4o", "claude-3-7" or
