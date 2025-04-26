@@ -159,7 +159,7 @@ original_prompt = AIPrompt(
             name="terminate",
             json_schema_pydantic_model=terminate(
                 expected_outputs=OrderedDict(
-                    output_str_0=str,
+                    output_str_0=(str, "The first output of the action.")
                 )
             )._pydantic_models.json_schema,
             strict_mode=True,
