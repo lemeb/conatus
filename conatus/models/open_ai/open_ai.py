@@ -16,6 +16,7 @@ from openai import AsyncOpenAI, NotGiven
 from openai.types.responses.response_completed_event import (
     ResponseCompletedEvent,
 )
+from openai.types.shared_params import Reasoning
 from pydantic_core import PydanticSerializationError
 
 from conatus.models._utils import recursive_dict
@@ -76,7 +77,6 @@ if TYPE_CHECKING:
         ResponseTextConfigParam,
     )
     from openai.types.responses.tool_param import ToolParam
-    from openai.types.shared_params import Reasoning
     from openai.types.shared_params.response_format_json_schema import (
         ResponseFormatJSONSchema,
     )
@@ -316,6 +316,18 @@ class OpenAIModelConfig(ModelConfig):
     Note that if it passed, we will NOT call the OpenAI API.
     """
 
+    reasoning_effort: Literal["low", "medium", "high"] | None = None
+    """The reasoning effort to use.
+
+    Only used if the model name is a reasoning model.
+    """
+
+    reasoning_summary: Literal["auto", "concise", "detailed"] | None = None
+    """The reasoning summary to use.
+
+    Only used if the model name is a reasoning model.
+    """
+
     @overload
     def get_kwargs(self, api_used: Literal["cc"]) -> OpenAIModelCCSpec: ...
 
@@ -358,7 +370,16 @@ class OpenAIModelConfig(ModelConfig):
                     "previous_messages_id": "previous_response_id",
                 },
             )
-
+            # Creating the reasoning dictionary
+            reasoning_effort_not_none = self.reasoning_effort is not None
+            reasoning_summary_not_none = self.reasoning_summary is not None
+            if reasoning_effort_not_none or reasoning_summary_not_none:
+                reasoning_dict = Reasoning()
+                if reasoning_effort_not_none:
+                    reasoning_dict["effort"] = self.reasoning_effort
+                if reasoning_summary_not_none:
+                    reasoning_dict["summary"] = self.reasoning_summary
+                kwargs_to_pass["reasoning"] = reasoning_dict
         return kwargs_to_pass
 
 
@@ -1048,6 +1069,11 @@ class OpenAIModel(BaseAIModel):
             computer_use_mode=prompt.computer_use_config is not None,
             previous_messages_id=prompt.previous_messages_id,
         )
+        if (
+            args.model_config.model_name in _REASONING_MODEL_NAMES
+            and args.model_config.reasoning_summary is None
+        ):
+            args.model_config.reasoning_summary = "detailed"
         config_kwargs = args.model_config.get_kwargs("response")
         config_kwargs, args.messages = (
             self._account_for_system_message_response(
