@@ -18,6 +18,7 @@ else:  # pragma: no cover
 if TYPE_CHECKING:
     from conatus.io.file import FileWriter
     from conatus.runtime.runtime import Runtime
+    from conatus.runtime.state import RuntimeState
     from conatus.tasks.run import CompleteRunData
 
 
@@ -32,6 +33,33 @@ class SimpleVisibleBrowsingTask(BaseTask[R, Ps]):
     def additional_actions(self) -> ActionStarterPack:
         return browsing_actions
 
+    @override
+    def prepare_state_and_runtime(
+        self, state: RuntimeState, runtime: Runtime
+    ) -> tuple[RuntimeState, Runtime]:
+        """Prepare the state and runtime for the task.
+
+        This method can be overridden by the user in the task class.
+
+        Args:
+            state: The state of the agent.
+            runtime: The runtime of the agent.
+
+        Returns:
+            The state and runtime of the agent.
+        """
+        browser = SimpleBrowser(
+            headless=False,
+            config={
+                "context": {
+                    "initial_viewport": (1500, 1500),
+                }
+            },
+        )
+        browser = browser.goto("https://bing.com")
+        _ = runtime.import_variable(browser)
+        return state, runtime
+
     def _run(self, runtime: Runtime, run_writer: FileWriter) -> CompleteRunData:
         """Run the task.
 
@@ -45,14 +73,4 @@ class SimpleVisibleBrowsingTask(BaseTask[R, Ps]):
         Returns:
             The complete run data.
         """
-        browser = SimpleBrowser(
-            headless=False,
-            config={
-                "context": {
-                    "initial_viewport": (1500, 1500),
-                }
-            },
-        )
-        browser = browser.goto("https://bing.com")
-        _ = runtime.import_variable(browser)
         return self.agent.run(runtime=runtime, run_writer=run_writer)
