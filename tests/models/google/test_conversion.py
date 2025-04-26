@@ -5,9 +5,7 @@
 from typing import TYPE_CHECKING
 
 import pytest
-from google.genai import (  # type: ignore[import-untyped] # pyright: ignore[reportMissingTypeStubs]
-    types,
-)
+from google.genai import types
 from pydantic import BaseModel, TypeAdapter
 
 from conatus.models.google.conversion import GoogleConverters
@@ -315,7 +313,7 @@ def test_google_converters_response_to_ai_response_stream() -> None:
     response = IncompleteAIResponse(prompt=google_conv1_prompt)
     for chunk in google_conv1_stream_response:
         response += GoogleConverters.google_response_to_ai_response(
-            types.GenerateContentResponse(**chunk),  # pyright: ignore[reportArgumentType]
+            types.GenerateContentResponse(**chunk),  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
             google_conv1_prompt,
         )
     assert response.complete() == google_conv1_ai_response
@@ -326,7 +324,7 @@ def test_converters_response_to_ai_response_stream_output_schema() -> None:
     response = IncompleteAIResponse(prompt=google_conv2_ai_prompt)
     for chunk in google_conv2_raw_response_stream:
         response += GoogleConverters.google_response_to_ai_response(
-            types.GenerateContentResponse(**chunk),  # pyright: ignore[reportArgumentType]
+            types.GenerateContentResponse(**chunk),  # type: ignore[arg-type] # pyright: ignore[reportArgumentType]
             google_conv2_ai_prompt,
         )
     r = response.complete(output_schema_was_converted_to_item_object=True)

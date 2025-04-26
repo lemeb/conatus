@@ -3,9 +3,7 @@
 import json
 from dataclasses import dataclass
 
-from google.genai import (  # type: ignore[import-untyped] # pyright: ignore[reportMissingTypeStubs]
-    types,
-)
+from google.genai import types
 
 from conatus.models.inputs_outputs.content_parts import (
     AssistantAIMessageContentTextPart,
@@ -268,7 +266,7 @@ google_conv_0_raw_response = {
     "parsed": None,
 }
 google_conv_0_raw_response_as_bm = types.GenerateContentResponse(
-    **google_conv_0_raw_response  # pyright: ignore[reportArgumentType]
+    **google_conv_0_raw_response  # type: ignore[arg-type] # pyright: ignore[reportArgumentType]
 )
 
 google_conv_0_ai_response = AIResponse(

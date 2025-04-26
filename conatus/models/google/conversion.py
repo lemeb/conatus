@@ -5,9 +5,7 @@ import json
 from collections.abc import Iterable
 from typing import Literal
 
-from google.genai import (  # type: ignore[import-untyped] # pyright: ignore[reportMissingTypeStubs]
-    types,
-)
+from google.genai import types
 from pydantic import TypeAdapter
 
 from conatus._types import ParamType
@@ -179,7 +177,7 @@ class GoogleConverters:
                 types.FunctionDeclarationDict(
                     name=function_definition["name"],
                     description=function_definition["description"],
-                    parameters=function_definition["parameters"],  # pyright: ignore[reportArgumentType]
+                    parameters=function_definition["parameters"],  # type: ignore[typeddict-item]  # pyright: ignore[reportArgumentType]
                 )
             )
         return function_tools
@@ -209,7 +207,7 @@ class GoogleConverters:
             remove_refs=True,
         )
         return types.SchemaDict(
-            **definition["parameters"]  # pyright: ignore[reportArgumentType]
+            **definition["parameters"]  # type: ignore[typeddict-item]  # pyright: ignore[reportArgumentType]
         ), conversion_was_necessary
 
     @staticmethod

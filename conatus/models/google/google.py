@@ -10,12 +10,8 @@ from collections.abc import AsyncIterator, Callable, Iterable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Literal, cast
 
-from google import (  # type: ignore[import-untyped] # pyright: ignore[reportMissingTypeStubs]
-    genai,
-)
-from google.genai import (  # type: ignore[import-untyped] # pyright: ignore[reportMissingTypeStubs]
-    types,
-)
+from google import genai
+from google.genai import types
 
 from conatus._types import ParamType
 from conatus.models.base import AIModelCallArgs, BaseAIModel
@@ -331,8 +327,8 @@ class GoogleAIModel(BaseAIModel):
         )
         response = await self.client.aio.models.generate_content(
             model=args.model_config.model_name,
-            contents=list(args.messages),
-            config=types.GenerateContentConfigDict(**config_kwargs),  # pyright: ignore[reportArgumentType]
+            contents=list(args.messages),  # type: ignore[arg-type]
+            config=types.GenerateContentConfigDict(**config_kwargs),  # type: ignore[typeddict-item] # pyright: ignore[reportArgumentType]
         )
         if response_log_callback is not None:
             response_log_callback(response.model_dump_json())
@@ -437,10 +433,10 @@ class GoogleAIModel(BaseAIModel):
         )
         response_stream: AsyncIterator[
             types.GenerateContentResponse
-        ] = await self.client.aio.models.generate_content_stream(  # pyright: ignore[reportAssignmentType]
+        ] = await self.client.aio.models.generate_content_stream(
             model=args.model_config.model_name,
-            contents=list(args.messages),
-            config=types.GenerateContentConfigDict(**config_kwargs),  # pyright: ignore[reportArgumentType]
+            contents=list(args.messages),  # type: ignore[arg-type]
+            config=types.GenerateContentConfigDict(**config_kwargs),  # type: ignore[typeddict-item] # pyright: ignore[reportArgumentType]
         )
         ai_response = IncompleteAIResponse(prompt=prompt)
         async for chunk in response_stream:
@@ -510,7 +506,7 @@ class GoogleAIModel(BaseAIModel):
                     inline_data = (part or {}).get("inline_data", {}) or {}
                     blob_data = inline_data.get("data", None)
                     if blob_data is not None:
-                        inline_data["data"] = base64.b64encode(  # pyright: ignore[reportGeneralTypeIssues]
+                        inline_data["data"] = base64.b64encode(  # type: ignore[typeddict-item]  # pyright: ignore[reportGeneralTypeIssues]
                             blob_data
                         ).decode()
             prompt_log_callback(
