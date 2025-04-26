@@ -7,7 +7,8 @@ import shutil
 import sys
 import time
 from datetime import datetime, timedelta, timezone
-from typing import TYPE_CHECKING, Any, Literal
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, Literal, TypedDict
 
 from conatus.utils.printshop import grey
 
@@ -23,6 +24,19 @@ if TYPE_CHECKING:
     )
 
 DEFAULT_STDOUT_MODE: Literal["preview"] = "preview"
+
+
+class DisplayParams(TypedDict):
+    """Type definition for display parameters."""
+
+    start_idx: int
+    msg_content_lines_len: int
+    new_lines_to_clear: int
+    pp_tool_calls: str
+    total_tokens: int
+
+
+_MIN_CHUNKS_BEFORE_PRINTING_PREVIEW = 2
 
 
 class AIModelPrintingMixin:
@@ -73,14 +87,20 @@ class AIModelPrintingMixin:
     delta_between_prints: timedelta
     """The time delta between prints."""
 
+    debug_mode: bool = False
+    """Whether to run in debug mode."""
+
     def __init__(
         self,
         config: ModelConfig,
+        *,
+        debug_mode: bool | None = None,
     ) -> None:
         """Initialize the printing mixin.
 
         Args:
             config: The configuration for the model.
+            debug_mode: Whether to run in debug mode.
         """
         self.stdout_mode = config.stdout_mode or self.stdout_mode
         # If the output is not a terminal, we don't use ANSI codes
@@ -101,6 +121,21 @@ class AIModelPrintingMixin:
         self._no_chunks_received: bool = True
         self.last_print_ts = datetime.now(timezone.utc)
         self.delta_between_prints = timedelta(milliseconds=50)
+        self.debug_mode = (
+            debug_mode
+            if debug_mode is not None
+            else getattr(self, "debug_mode", False)
+        )
+        if not self.debug_mode:
+            return
+
+        # Initialize the debug buffer to write to debug.txt
+        with Path("debug.txt").open("w", encoding="utf-8") as f:
+            _ = f.write(
+                "=== Debug Log Started ===\n"
+                f"Is stdout a tty? {sys.stdout.isatty()}\n"
+                f"Terminal size: {self.terminal_width}x{self.terminal_height}\n"
+            )
 
     ############################################################################
     # CONVENIENCE METHODS
@@ -193,29 +228,71 @@ class AIModelPrintingMixin:
         """
         self.i += 1
 
-        # If the last print was too recent, we don't print again
-        now: datetime = datetime.now(timezone.utc)
-
-        if self.i > 2 and (  # noqa: PLR2004
-            self.last_print_ts + self.delta_between_prints > now
-        ):
+        # If not enough time has passed since last print, skip this update
+        if not self._should_update_preview():
             return None
-
-        self.last_print_ts = now
 
         # If we're not in preview mode, we will write something simpler
         if self.stdout_mode != "preview":
             return self._write_non_preview_response()
 
+        # Prepare the message content for display
         max_len = self.terminal_width - 15
-
-        # Prepare content
-        message_content = (response.message_received.all_text or " ").replace(
-            "\n", "\\n"
+        message_content_lines = self._prepare_message_content_lines(
+            response, max_len
         )
 
+        # Calculate display parameters
+        display_params = self._calculate_display_parameters(
+            message_content_lines, response, max_len
+        )
+
+        # Update the display - explicitly cast to int to avoid type errors
+        new_lines_to_clear: int = display_params["new_lines_to_clear"]
+        self._update_terminal_cursor(new_lines_to_clear)
+        self._write_message_content(message_content_lines, display_params)
+
+        # Update lines to clear for next time
+        self.lines_to_clear = new_lines_to_clear - 1
+
+        return None
+
+    def _should_update_preview(self) -> bool:
+        """Determine whether we should update the preview.
+
+        We update the preview if we have received more than 2 chunks, and if
+        enough time has passed since the last update.
+
+        Returns:
+            bool: Whether we should update the preview.
+        """
+        now: datetime = datetime.now(timezone.utc)
+        if self.i > _MIN_CHUNKS_BEFORE_PRINTING_PREVIEW and (
+            self.last_print_ts + self.delta_between_prints > now
+        ):
+            return False
+        self.last_print_ts = now
+        return True
+
+    def _prepare_message_content_lines(
+        self,
+        response: IncompleteAIResponse[Any] | AIResponse[Any],  # pyright: ignore[reportExplicitAny]
+        max_len: int,
+    ) -> list[str]:
+        """Split message content into displayable lines.
+
+        Args:
+            response: The response to split.
+            max_len: The maximum length of a line.
+
+        Returns:
+            list[str]: The list of lines.
+        """
+        _ = self
+        response_text = response.message_received.all_text or " "
+        message_content = response_text.replace("\n", "\\n")
+
         # Split message_content every `max_len` characters, or until a newline
-        # is encountered.
         message_content_lines: list[str] = []
         pointer = 0
         while True:
@@ -237,9 +314,30 @@ class AIModelPrintingMixin:
             if pointer >= len(message_content):
                 break
 
+        return message_content_lines
+
+    def _calculate_display_parameters(
+        self,
+        message_content_lines: list[str],
+        response: IncompleteAIResponse[Any] | AIResponse[Any],  # pyright: ignore[reportExplicitAny]
+        max_len: int,
+    ) -> DisplayParams:
+        """Calculate parameters needed for display.
+
+        Args:
+            message_content_lines: The lines of the message content.
+            response: The response to calculate the display parameters for.
+            max_len: The maximum length of a line.
+
+        Returns:
+            DisplayParams: The display parameters.
+        """
         msg_content_lines_len = len(message_content_lines)
         lines_msg_content_to_print = min(
-            msg_content_lines_len, self.terminal_height - 3
+            msg_content_lines_len, self.terminal_height - 4
+        )
+        start_idx = max(
+            1, (msg_content_lines_len - lines_msg_content_to_print) + 1
         )
 
         new_lines_to_clear = 3 + lines_msg_content_to_print
@@ -248,31 +346,85 @@ class AIModelPrintingMixin:
         ).replace("\n", " ")[:max_len]
         total_tokens = getattr(response.usage, "total_tokens", 0)
 
-        # Move the cursor up
+        if self.debug_mode:
+            self.write_debug(
+                f"Message content lines len: {msg_content_lines_len}\n"
+                f"Lines msg content to print: {lines_msg_content_to_print}\n"
+                f"Lines to clear: {self.lines_to_clear}\n"
+                f"New lines to clear: {new_lines_to_clear}\n"
+                f"Range: {start_idx} to {msg_content_lines_len - 1}\n"
+            )
+
+        return {
+            "start_idx": start_idx,
+            "msg_content_lines_len": msg_content_lines_len,
+            "new_lines_to_clear": new_lines_to_clear,
+            "pp_tool_calls": pp_tool_calls,
+            "total_tokens": total_tokens,
+        }
+
+    def _update_terminal_cursor(self, new_lines_to_clear: int) -> None:
+        """Position the cursor for writing new content."""
         if self.i > 1:
-            self._stdout_write(f"\033[{self.lines_to_clear - 1}A\r")
+            self._stdout_write(f"\033[{self.lines_to_clear}A\r")
             for _ in range(new_lines_to_clear):
                 self._stdout_write(" " * self.terminal_width + "\n")
             self._stdout_write(f"\033[{new_lines_to_clear}A")
         else:
             self._stdout_write("\r")  # move cursor up 1 line
 
-        # Write content
-        self._stdout_write(" " * self.terminal_width + "\r")  # clear line 1
-        self._stdout_write(grey(f"Message: {message_content_lines[0]}\n"))
-        start_idx = msg_content_lines_len - lines_msg_content_to_print
+    def _write_message_content(
+        self, message_content_lines: list[str], display_params: DisplayParams
+    ) -> None:
+        """Write the message content to stdout."""
+        lines_printed = 0
+
+        # Write the first line of content
+        text = (
+            " " * self.terminal_width
+            + "\r"
+            + grey(f"Message: {message_content_lines[0]}\n")
+        )
+        self._stdout_write(text)
+        lines_printed += 1
+
+        # Write subsequent lines of content
+        start_idx = display_params["start_idx"]
+        msg_content_lines_len = display_params["msg_content_lines_len"]
         for j in range(start_idx, msg_content_lines_len):
-            self._stdout_write(" " * self.terminal_width + "\r")
-            self._stdout_write(grey(f"         {message_content_lines[j]}\n"))
+            text = (
+                " " * self.terminal_width
+                + "\r"
+                + grey(f"         {message_content_lines[j]}\n")
+            )
+            self._stdout_write(text)
+            lines_printed += 1
 
-        self._stdout_write(" " * self.terminal_width + "\r")  # clear line 2
-        self._stdout_write(grey(f"Tool calls: {pp_tool_calls}\n"))
+        # Write tool calls
+        pp_tool_calls = display_params["pp_tool_calls"]
+        self._stdout_write(
+            " " * self.terminal_width
+            + "\r"
+            + grey(f"Tool calls: {pp_tool_calls}\n")
+        )
+        lines_printed += 1
 
-        self._stdout_write(" " * self.terminal_width + "\r")  # clear line 3
-        self._stdout_write(grey(f"Total tokens: {total_tokens}"), flush=True)
+        # Write token usage
+        total_tokens = display_params["total_tokens"]
+        text = (
+            " " * self.terminal_width
+            + "\r"
+            + grey(f"Total tokens: {total_tokens}\n")
+        )
+        self._stdout_write(text)
+        lines_printed += 1
 
-        self.lines_to_clear = new_lines_to_clear
-        return None
+        if self.debug_mode:
+            new_lines_to_clear = display_params["new_lines_to_clear"]
+            self.write_debug(
+                f"Lines printed: {lines_printed}\n"
+                f"Lines to clear: {new_lines_to_clear}\n"
+            )
 
     def _write_non_preview_response(self) -> None:
         """Write the non preview response.
@@ -305,7 +457,7 @@ class AIModelPrintingMixin:
         self._no_chunks_received = True
         self.i = 0
         if self.stdout_mode not in {"silent", "non_tty"}:
-            self._clean_preview_response()
+            self._clean_preview_response(debug_mode=self.debug_mode)
 
     ############################################################################
     # INTERNAL METHODS
@@ -373,3 +525,13 @@ class AIModelPrintingMixin:
                 f"{tool_call.name}({tool_call.returned_arguments}"
             ) + ("..." if i == len(tool_call_content_parts) - 1 else ")")
         return tool_calls_str
+
+    def write_debug(self, message: str) -> None:
+        """Write debug information to the debug buffer.
+
+        Args:
+            message: The debug message to write.
+        """
+        with Path("debug.txt").open("a", encoding="utf-8") as f:
+            _ = f.write(f"[{self.i}] {message}\n")
+            f.flush()
