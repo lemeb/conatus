@@ -13,9 +13,11 @@ from anthropic.types.beta.beta_image_block_param import BetaImageBlockParam
 from anthropic.types.beta.beta_input_json_delta import BetaInputJSONDelta
 from anthropic.types.beta.beta_message import BetaMessage
 from anthropic.types.beta.beta_message_param import BetaMessageParam
+from anthropic.types.beta.beta_raw_content_block_delta import (
+    BetaRawContentBlockDelta,
+)
 from anthropic.types.beta.beta_raw_content_block_delta_event import (
     BetaRawContentBlockDeltaEvent,
-    Delta,
 )
 from anthropic.types.beta.beta_raw_content_block_start_event import (
     BetaRawContentBlockStartEvent,
@@ -435,7 +437,7 @@ class AnthropicConverters:
 
     @staticmethod
     def anthropic_delta_to_assistant_msg_parts(
-        delta: Delta,
+        delta: BetaRawContentBlockDelta,
         index: int,
         model_name: Model | None = None,
     ) -> IncompleteAssistantAIMessageContentPart | None:
