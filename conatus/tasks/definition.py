@@ -53,8 +53,13 @@ class TaskDefinition:
     property to get the actions as an [`OrderedDict`][collections.OrderedDict].
     """
 
-    inputs_with_positions: OrderedDict[str, tuple[TypeOfType, ParamKind, bool]]
-    """The input specifications of the task with their positions.
+    inputs_with_positions: OrderedDict[
+        str, tuple[TypeOfType, ParamKind, bool, str]
+    ]
+    """The input specifications of the task.
+
+    We say "with positions" because the inputs are stored in an
+    OrderedDict.
 
     The structure of the dictionary is as follows:
     ```python
@@ -105,11 +110,15 @@ class TaskDefinition:
     If the inputs are not predefined, this is set to `None`.
     """
 
-    outputs: OrderedDict[str, TypeOfType]
+    outputs_with_positions: OrderedDict[str, tuple[TypeOfType, str]]
     """The outputs of the task.
 
+    We say "with positions" because the outputs are stored in an
+    OrderedDict.
+
     These are the outputs that are expected by the task, as passed in the
-    constructor.
+    constructor. We store the type of the output and the description of the
+    output.
     """
 
     outputs_form: ExpectedOutputForm | None
@@ -139,6 +148,22 @@ class TaskDefinition:
                 key: self.inputs_with_positions[key][0]
                 for key in self.inputs_with_positions
             }
+        )
+
+    @property
+    def outputs(self) -> OrderedDict[str, TypeOfType]:
+        """The outputs of the task."""
+        return OrderedDict(
+            {
+                key: self.outputs_with_positions[key][0]
+                for key in self.outputs_with_positions
+            }
+        )
+
+    @outputs.setter
+    def outputs(self, value: OrderedDict[str, TypeOfType]) -> None:
+        self.outputs_with_positions = OrderedDict(
+            {key: (value[key], "") for key in value}
         )
 
     @property

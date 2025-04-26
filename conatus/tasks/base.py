@@ -62,18 +62,21 @@ class ProcessedInputsOutputs(TypedDict):
     ][conatus.tasks.base.BaseTask].
     """
 
-    inputs_with_positions: OrderedDict[str, tuple[TypeOfType, ParamKind, bool]]
+    inputs_with_positions: OrderedDict[
+        str, tuple[TypeOfType, ParamKind, bool, str]
+    ]
     """The normalized inputs of the task.
 
     The structure of the dictionary is as follows:
     ```python
     {
-        "input_name": (input_type, ParamKind, is_required),
+        "input_name": (input_type, ParamKind, is_required, description),
     }
     ```
     Where `input_type` is the type of the input, `ParamKind` is the kind of
-    the input (positional, keyword, or positional-only), and `is_required` is
-    a boolean indicating whether the input is required.
+    the input (positional, keyword, or positional-only), `is_required` is
+    a boolean indicating whether the input is required, and `description` is
+    the description of the input.
     """
 
     inputs_are_predefined: bool
@@ -82,8 +85,18 @@ class ProcessedInputsOutputs(TypedDict):
     inputs_form: ExpectedInputForm
     """The form of the inputs of the task (singleton, list, or dictionary)."""
 
-    outputs: OrderedDict[str, TypeOfType]
-    """The normalized outputs of the task."""
+    outputs_with_positions: OrderedDict[str, tuple[TypeOfType, str]]
+    """The normalized outputs of the task.
+
+    The structure of the dictionary is as follows:
+    ```python
+    {
+        "output_name": (output_type, description),
+    }
+    ```
+    Where `output_type` is the type of the output, and `description` is the
+    description of the output.
+    """
 
     outputs_form: ExpectedOutputForm
     """The form of the outputs of the task (singleton, list, or dictionary)."""
@@ -739,7 +752,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         )
         all_actions = self._add_termination_action(
             existing_actions=all_actions,
-            expected_outputs=processed_inputs_outputs.get("outputs"),  # type: ignore[arg-type]
+            expected_outputs=processed_inputs_outputs["outputs_with_positions"],
         )
         return TaskDefinition(
             name=name,
@@ -757,8 +770,8 @@ class BaseTask(ABC, Generic[R, Ps]):
         name: str,
         description: str,
         all_actions: list[Action],
-        inputs: OrderedDict[str, tuple[TypeOfType, ParamKind, bool]],
-        outputs: OrderedDict[str, TypeOfType],
+        inputs: OrderedDict[str, tuple[TypeOfType, ParamKind, bool, str]],
+        outputs: OrderedDict[str, tuple[TypeOfType, str]],
         user_provided_actions_keys: list[str],
     ) -> TaskDefinition:
         """Initialize the task definition if processed via a decorator.
@@ -789,7 +802,7 @@ class BaseTask(ABC, Generic[R, Ps]):
             inputs_form=None,
             inputs_are_predefined=False,
             predefined_inputs=None,
-            outputs=outputs,
+            outputs_with_positions=outputs,
             outputs_form=None,
         )
 
@@ -861,7 +874,12 @@ class BaseTask(ABC, Generic[R, Ps]):
             inputs_with_positions=inputs_with_positions,
             inputs_are_predefined=inputs_are_predefined,
             inputs_form=inputs_form,
-            outputs=normalized_outputs,
+            outputs_with_positions=OrderedDict(
+                {
+                    name: (output_type, "")
+                    for name, output_type in normalized_outputs.items()
+                }
+            ),
             outputs_form=outputs_form,
             predefined_inputs=predefined_inputs,
         )
@@ -870,7 +888,7 @@ class BaseTask(ABC, Generic[R, Ps]):
     def _get_inputs_with_positions(
         inputs: OrderedDict[str, TypeOfType],
         inputs_form: ExpectedInputForm,
-    ) -> OrderedDict[str, tuple[TypeOfType, ParamKind, bool]]:
+    ) -> OrderedDict[str, tuple[TypeOfType, ParamKind, bool, str]]:
         """Get the inputs with their positions.
 
         Args:
@@ -888,7 +906,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         }
         return OrderedDict(
             {
-                input_name: (input_type, kind_mapping[inputs_form], True)
+                input_name: (input_type, kind_mapping[inputs_form], True, "")
                 for input_name, input_type in inputs.items()
             }
         )
@@ -992,14 +1010,16 @@ class BaseTask(ABC, Generic[R, Ps]):
     @staticmethod
     def _add_termination_action(
         existing_actions: list[Action],
-        expected_outputs: OrderedDict[str, TypeOfType],
+        expected_outputs: OrderedDict[str, tuple[TypeOfType, str]],
     ) -> list[Action]:
         """Add the termination action to the list of actions.
 
         Args:
             existing_actions: The list of actions to which we will add the
                 termination action.
-            expected_outputs: The expected outputs of the task.
+            expected_outputs: The expected outputs of the task. The keys are
+                the names of the outputs, and the values are a tuple
+                containing the type of the output and its description.
 
         Returns:
             The list of actions with the termination action added.
@@ -1223,7 +1243,7 @@ class BaseTask(ABC, Generic[R, Ps]):
             self.add_additional_and_default_actions(
                 user_provided_actions=processed_user_provided_actions,
             ),
-            expected_outputs=self.definition.outputs,
+            expected_outputs=self.definition.outputs_with_positions,
         )
         actions_as_dict = OrderedDict(
             {action.name: action for action in all_actions}
@@ -1492,30 +1512,38 @@ def parse_callable_for_task(
 ) -> tuple[
     str,
     str,
-    OrderedDict[str, tuple[TypeOfType, ParamKind, bool]],
-    OrderedDict[str, TypeOfType],
+    OrderedDict[str, tuple[TypeOfType, ParamKind, bool, str]],
+    OrderedDict[str, tuple[TypeOfType, str]],
 ]:
     """Parse the callable for the task.
 
     Returns:
         (str): The name of the task.
         (str): The description of the task.
-        (dict[str, tuple[TypeOfType, ParamKind, bool]]): The inputs of the task
-            with their type, kind (positional, keyword, or positional-only),
-            and whether they are required.
+        (dict[str, tuple[TypeOfType, ParamKind, bool, str]]): The inputs of the
+            task with their type, kind (positional, keyword, or
+            positional-only), whether they are required, and the description
+            of the parameter.
         (dict[str, TypeOfType]): The outputs of the task.
     """
     function_info = extract_function_info(fn)
-    outputs: OrderedDict[str, TypeOfType]
+    outputs: OrderedDict[str, tuple[TypeOfType, str]]
     if not isinstance(function_info.returns, list):
         if function_info.returns.type_hint in {None, NoneType}:
-            outputs = OrderedDict[str, TypeOfType]()
+            outputs = OrderedDict[str, tuple[TypeOfType, str]]()
         elif function_info.returns.type_hint == Any:
-            outputs = OrderedDict({"result": Any})
+            outputs = OrderedDict({"result": (Any, "The result of the task.")})
         else:
-            outputs = OrderedDict({"result": function_info.returns.type_hint})
+            outputs = OrderedDict(
+                {
+                    "result": (
+                        function_info.returns.type_hint,
+                        function_info.returns.description or "",
+                    )
+                }
+            )
     else:
-        outputs = cast(
+        raw_outputs = cast(
             "OrderedDict[str, TypeOfType]",
             RuntimeState._process_list(  # noqa: SLF001 # pyright: ignore[reportPrivateUsage]
                 in_or_outputs=[
@@ -1526,12 +1554,21 @@ def parse_callable_for_task(
                 expected_input_types=None,
             )[0],
         )
+        outputs = OrderedDict(
+            {
+                name: (output_type, return_info.description or "")
+                for (name, output_type), return_info in zip(
+                    raw_outputs.items(), function_info.returns, strict=True
+                )
+            }
+        )
     inputs = OrderedDict(
         {
             param_name: (
                 param_info.type_hint,
                 param_info.kind,
                 param_info.is_required,
+                param_info.description or "<no description>",
             )
             for param_name, param_info in function_info.parameters.items()
         }

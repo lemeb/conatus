@@ -322,7 +322,9 @@ from conatus.actions.preloaded.standard_actions import terminate
 from conatus.runtime.runtime import Runtime
 
 # Creating a termination action that expects a "greeting" variable.
-termination_action = terminate(expected_outputs={"greeting": str})
+termination_action = terminate(
+  expected_outputs={"greeting": (str, "The greeting to use.")}
+)
 runtime = Runtime(actions=[termination_action])
 assert not runtime.is_terminated
 

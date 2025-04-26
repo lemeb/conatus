@@ -514,7 +514,7 @@ def typeify(
 
 def termination_action(
     action: Action,
-    expected_outputs: OrderedDict[str, TypeOfType],
+    expected_outputs: OrderedDict[str, tuple[TypeOfType, str]],
 ) -> Action:
     """Decorator to mark an action as a termination action.
 
@@ -527,37 +527,34 @@ def termination_action(
     Args:
         action: The action to mark as a termination action.
         expected_outputs: The expected outputs of the run (or recipe). The
-            keys are the names of the outputs, and the values are the types
-            of the outputs. The inputs of the action will be replaced by these
-            outputs.
+            keys are the names of the outputs, and the values are a tuple
+            containing the type of the output and its description. The inputs
+            of the action will be replaced by these outputs.
 
     Returns:
         The action with the inputs replaced by the expected outputs.
     """
     new_params: OrderedDict[str, ParamInfo] = OrderedDict()
     expected_outputs = expected_outputs.copy()
-    expected_outputs["success"] = bool
-    for name, type_ in expected_outputs.items():
+    expected_outputs["success"] = (
+        bool,
+        "Whether the execution was successful. This will not be "
+        "passed to the user.",
+    )
+    for name, (type_, description) in expected_outputs.items():
         is_json_serializable, json_serializable_subtype = (
             is_json_serializable_type(type_)
         )
         new_params[name] = ParamInfo(
             type_hint=type_,
             type_hint_for_llm=process_typehint(type_, return_type="str"),
-            # TODO(lemeb): Add the ability to provide a description
-            # and a default values for recipe / runs outputs.
-            # CTUS-51
-            description="",
+            description=description,
             default_value=...,
             kind=ParamKind.POSITIONAL_OR_KEYWORD,
             is_required=True,
             is_json_serializable=is_json_serializable,
             json_serializable_subtype=json_serializable_subtype,
         )
-    new_params["success"].description = (
-        "(bool) Whether the execution was successful. This will not be "
-        "passed to the user."
-    )
     action.is_termination_action = True
     action._function_info.parameters = new_params
     action.always_available, action.discriminator_keys = (

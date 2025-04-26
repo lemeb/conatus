@@ -580,7 +580,7 @@ class BaseAIInterface(ABC, Generic[Result]):
 
         ```plaintext
         <task_inputs>
-        * 'user_name' of type '<class 'str'>'
+        * 'user_name' of type '<class 'str'>' (The name of the user)
         [... More inputs ...]
         </task_inputs>
         ```
@@ -593,7 +593,13 @@ class BaseAIInterface(ABC, Generic[Result]):
             + "\n".join(
                 f"* '{name}' of type "
                 f"'{process_typehint(type_hint, return_type='str')}'"
-                for name, type_hint in self.task_definition.inputs.items()
+                f" ({description})"
+                for name, (
+                    type_hint,
+                    _,
+                    _,
+                    description,
+                ) in self.task_definition.inputs_with_positions.items()
             )
             + "\n</task_inputs>"
         )
@@ -642,7 +648,7 @@ class BaseAIInterface(ABC, Generic[Result]):
 
         ```plaintext
         <task_outputs>
-        * 'result' of type '<class 'str'>'
+        * 'result' of type '<class 'str'>' (The result of the task)
         </task_outputs>
         ```
 
@@ -654,7 +660,11 @@ class BaseAIInterface(ABC, Generic[Result]):
             + "\n".join(
                 f"* '{name}' of type "
                 f"'{process_typehint(type_hint, return_type='str')}'"
-                for name, type_hint in self.task_definition.outputs.items()
+                f" ({description})"
+                for name, (
+                    type_hint,
+                    description,
+                ) in self.task_definition.outputs_with_positions.items()
             )
             + "\n</task_outputs>"
         )

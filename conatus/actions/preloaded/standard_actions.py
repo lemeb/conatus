@@ -63,7 +63,9 @@ class Terminate(TypedAction[[tuple[ParamType]], None]):
             self.runtime_state.termination_sentinel = True
 
 
-def terminate(expected_outputs: OrderedDict[str, TypeOfType]) -> Action:
+def terminate(
+    expected_outputs: OrderedDict[str, tuple[TypeOfType, str]],
+) -> Action:
     """Get an 'terminate' action that expects specific outputs.
 
     This function enables an [`Agent`][conatus.agents.Agent] to
@@ -74,7 +76,9 @@ def terminate(expected_outputs: OrderedDict[str, TypeOfType]) -> Action:
     statement.
 
     Args:
-        expected_outputs: The expected outputs of the program.
+        expected_outputs: The expected outputs of the program. The keys are
+            the names of the outputs, and the values are a tuple containing
+            the type of the output and its description.
 
     Returns:
         (Action): the Action
