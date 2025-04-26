@@ -113,6 +113,6 @@ assert var.value_repr == ("123... (truncated)", None)
 
 ## Default maximum lengths
 
-::: conatus.runtime.variable.DEFAULT_MAX_STR_REPR_LEN_PER_VARIABLE
+::: conatus.utils.common_constants.DEFAULT_MAX_STR_REPR_LEN_PER_VARIABLE
 
-::: conatus.runtime.variable.DEFAULT_MAX_RESULT_REPR_LEN
+::: conatus.utils.common_constants.DEFAULT_MAX_RESULT_REPR_LEN
