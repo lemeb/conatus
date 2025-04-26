@@ -117,6 +117,28 @@ By default, we do not set a timeout value, and defer to the API's default.
 DEFAULT_OPENAI_USE_MOCK = False
 """The default use mock value."""
 
+_REASONING_MODEL_NAMES = {
+    "o4-mini",
+    "o4-mini-2025-04-16",
+    "o3",
+    "o3-2025-04-16",
+    "o3-mini",
+    "o3-mini-2025-01-31",
+    "o1",
+    "o1-2024-12-17",
+    "o1-preview",
+    "o1-preview-2024-09-12",
+    "o1-mini",
+    "o1-mini-2024-09-12",
+}
+
+_NO_IMAGE_INPUT_MODEL_NAMES = {
+    "o3-mini",
+    "o3-mini-2025-01-31",
+    "o1-mini",
+    "o1-mini-2024-09-12",
+}
+
 
 @dataclass
 class OpenAIModelResponseCallArgs(AIModelCallArgs):
@@ -320,7 +342,7 @@ class OpenAIModelConfig(ModelConfig):
                 not_given_sentinel=OAI_NOT_GIVEN,
             )
             if (
-                self.model_name in {"o3-mini", "o1", "o1-mini", "o4-mini", "o3"}
+                self.model_name in _REASONING_MODEL_NAMES
                 and "max_tokens" in kwargs_to_pass
             ):
                 kwargs_to_pass["max_completion_tokens"] = kwargs_to_pass[
@@ -1183,7 +1205,7 @@ class OpenAIModel(BaseAIModel):
         )
         messages = (
             prompt.remove_image_content_parts(messages_to_convert)
-            if config.model_name in {"o1-mini", "o3-mini"}
+            if config.model_name in _NO_IMAGE_INPUT_MODEL_NAMES
             else messages_to_convert
         )
         if self.uses_chat_completion_api:
