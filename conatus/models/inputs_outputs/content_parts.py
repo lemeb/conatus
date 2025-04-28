@@ -132,6 +132,11 @@ class AssistantAIMessageContentTextPart:
         """Get the text of the assistant message content part."""
         return self.text
 
+    @property
+    def all_text_including_reasoning(self) -> str:
+        """Get the text of the assistant message content part."""
+        return self.text
+
 
 @dataclass(frozen=True)
 class IncompleteAssistantAIMessageContentTextPart(
@@ -225,6 +230,11 @@ class AssistantAIMessageContentToolCallPart:
         """Get the text of the tool call."""
         return None
 
+    @property
+    def all_text_including_reasoning(self) -> None:
+        """Get the text of the tool call."""
+        return None
+
     def complete(self) -> Self:
         """Convert an incomplete tool call to a complete tool call.
 
@@ -302,6 +312,11 @@ class AssistantAIMessageContentRefusalPart:
 
     @property
     def all_text(self) -> str:
+        """Get the text of the refusal."""
+        return self.refusal
+
+    @property
+    def all_text_including_reasoning(self) -> str:
         """Get the text of the refusal."""
         return self.refusal
 
@@ -383,8 +398,19 @@ class AssistantAIMessageContentReasoningPart:
         return f"### Reasoning\n\n{self.reasoning}"
 
     @property
-    def all_text(self) -> str:
-        """Get the text of the reasoning."""
+    def all_text(self) -> None:
+        """Get the text of the reasoning.
+
+        By default, we don't include the reasoning in the text.
+        """
+        return None
+
+    @property
+    def all_text_including_reasoning(self) -> str:
+        """Get the text of the reasoning.
+
+        By default, we don't include the reasoning in the text.
+        """
         return self.reasoning
 
 

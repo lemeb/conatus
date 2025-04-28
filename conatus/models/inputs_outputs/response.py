@@ -348,10 +348,21 @@ class AIResponse(Generic[OutputSchemaType]):
     def all_text(self) -> str | None:
         """Get all the text from the assistant message.
 
+        Note that this does not include the reasoning.
+
         Returns:
             The text from the assistant message.
         """
         return self.message_received.all_text
+
+    @property
+    def all_text_including_reasoning(self) -> str | None:
+        """Get all the text from the assistant message, including the reasoning.
+
+        Returns:
+            The text from the assistant message.
+        """
+        return self.message_received.all_text_including_reasoning
 
     @property
     def cost(self) -> float:

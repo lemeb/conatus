@@ -146,9 +146,18 @@ class AssistantAIMessage:
 
     @property
     def all_text(self) -> str:
-        """Get all the text from the assistant message."""
+        """Get all the text from the assistant message, without reasoning."""
         return "\n".join(
             part.all_text for part in self.content if part.all_text is not None
+        )
+
+    @property
+    def all_text_including_reasoning(self) -> str:
+        """Get all the text from the assistant message, including reasoning."""
+        return "\n".join(
+            part.all_text_including_reasoning
+            for part in self.content
+            if part.all_text_including_reasoning is not None
         )
 
     def to_markdown(self) -> str:
