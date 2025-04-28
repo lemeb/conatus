@@ -73,6 +73,7 @@ class PlanningAIInterface(BaseAIInterfaceWithRuntime):
     from conatus import task, browsing_actions
     from conatus.io.file import FileWriter
     from conatus.agents.ai_interfaces.planning import PlanningAIInterface
+    from conatus.utils.callable_parsing.runtime import generate_state_and_runtime
 
     @task(actions=[browsing_actions])
     def get_hn_headlines_for_day(year: int, month: int, day: int) -> list[str]:
@@ -80,8 +81,9 @@ class PlanningAIInterface(BaseAIInterfaceWithRuntime):
         pass
 
     # Let's just create a runtime for this example
-    state, runtime = (
-        get_hn_headlines_for_day.generate_state_and_runtime(2024, 10, 4)
+    state, runtime = generate_state_and_runtime(
+        task=get_hn_headlines_for_day,
+        args=[2024, 10, 4],
     )
 
     # Let's create the AI interface
@@ -98,7 +100,7 @@ class PlanningAIInterface(BaseAIInterfaceWithRuntime):
     # > "1. PLAN A -- a. I would first start a browser..."
     ```
 
-    """
+    """  # noqa: E501
 
     interface_name: str = "planning_interface"
 
