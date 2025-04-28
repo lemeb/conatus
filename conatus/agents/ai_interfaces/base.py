@@ -230,9 +230,6 @@ class SimpleBaseAIInterface(Generic[Result]):
             model_config: The configuration for the model.
             model_type: The type of model to use for the AI interface. If
                 `None`, we will attempt to retrieve it from a class attribute.
-            computer_use_mode: Whether to use computer use mode.
-            only_keep_one_computer_use_environment: Whether to only keep one
-                computer use environment.
             interface_name: The name of the AI interface. Will otherwise be
                 the snake case of the class name.
             max_turns: The maximum number of turns the AI interface can take.
@@ -480,7 +477,9 @@ class SimpleBaseAIInterface(Generic[Result]):
             response: The response from the AI.
 
         Returns:
-            The new messages after a turn of the conversation.
+            The new messages after a turn of the conversation. (Do not
+                include the response from the AI, as it will be automatically
+                added to the conversation history.)
         """
         _ = self, response
         return []
