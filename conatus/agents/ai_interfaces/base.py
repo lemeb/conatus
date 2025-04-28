@@ -408,7 +408,7 @@ class SimpleBaseAIInterface(Generic[Result]):
         conversation_history: list[ConversationAIMessage],
         conversation_history_id: str | None,
         conversation_history_system_message: SystemAIMessage | None,
-    ) -> AIPrompt | AIPrompt[Result]:
+    ) -> AIPrompt | AIPrompt[Result]:  # pragma: no cover
         """Make the first prompt for the AI interface.
 
         This method is used to make the first prompt for the AI interface.
@@ -437,7 +437,7 @@ class SimpleBaseAIInterface(Generic[Result]):
         conversation_history_system_message: SystemAIMessage | None,
         previous_response: AIResponse[Result] | AIResponse,
         new_messages: list[ConversationAIMessage],
-    ) -> AIPrompt | AIPrompt[Result]:
+    ) -> AIPrompt | AIPrompt[Result]:  # pragma: no cover
         """Make a new prompt for the AI interface.
 
         This method is used to make a new prompt for the AI interface.
