@@ -149,7 +149,9 @@ class BaseAgent(ABC):
         return candidate_output_variables
 
     @abstractmethod
-    def run(self, runtime: Runtime, run_writer: FileWriter) -> CompleteRunData:
+    def run(
+        self, runtime: Runtime, run_writer: FileWriter | None
+    ) -> CompleteRunData:
         """Run the agent.
 
         Args:
@@ -168,7 +170,9 @@ class Agent(BaseAgent):
     cost: float = 0.0
 
     @override
-    def run(self, runtime: Runtime, run_writer: FileWriter) -> CompleteRunData:
+    def run(
+        self, runtime: Runtime, run_writer: FileWriter | None
+    ) -> CompleteRunData:
         """Run the agent.
 
         Args:
@@ -230,7 +234,9 @@ class CUAgent(BaseAgent):
     cost: float
 
     @override
-    def run(self, runtime: Runtime, run_writer: FileWriter) -> CompleteRunData:
+    def run(
+        self, runtime: Runtime, run_writer: FileWriter | None
+    ) -> CompleteRunData:
         """Run the agent.
 
         Args:
@@ -267,7 +273,9 @@ class MockAgent(Agent):
     """Mock agent."""
 
     @override
-    def run(self, runtime: Runtime, run_writer: FileWriter) -> CompleteRunData:
+    def run(
+        self, runtime: Runtime, run_writer: FileWriter | None
+    ) -> CompleteRunData:
         """Run the agent.
 
         Args:

@@ -142,8 +142,11 @@ class SimpleBaseAIInterface(Generic[Result]):
     # LOGGING ATTRIBUTES
     ############################################################################
 
-    run_writer: FileWriter
-    """The writer to use for the AI interface."""
+    run_writer: FileWriter | None
+    """The writer to use for the AI interface.
+
+    If `None`, no logging will be done.
+    """
 
     interface_name: str
     """The name of the AI interface as written in the log files. """
@@ -250,7 +253,7 @@ class SimpleBaseAIInterface(Generic[Result]):
             model_config=model_config,
             model_type=model_type,
         )
-        self.run_writer = run_writer or FileWriter()
+        self.run_writer = run_writer
         self.interface_name = (
             interface_name
             or getattr(self, "interface_name", None)
@@ -748,11 +751,12 @@ class SimpleBaseAIInterface(Generic[Result]):
         self.prompt_history.append(prompt)
         self.response_history.append(response)
         self.cost += response.cost
-        self.run_writer.write(
-            data=response.to_markdown(),
-            file_name=f"{self.interface_name}_{self.turn_count}.md",
-            output_type=OutputType.LOG,
-        )
+        if self.run_writer:
+            self.run_writer.write(
+                data=response.to_markdown(),
+                file_name=f"{self.interface_name}_{self.turn_count}.md",
+                output_type=OutputType.LOG,
+            )
 
     ############################################################################
     # CONVENIENCE METHODS
@@ -778,24 +782,26 @@ class SimpleBaseAIInterface(Generic[Result]):
         """
 
         def prompt_callback(raw_json_prompt: str) -> None:
-            self.run_writer.write(
-                data=json.dumps(json.loads(raw_json_prompt), indent=2),
-                file_name=(
-                    f"{self.interface_name}_{self.turn_count}_prompt.json"
-                ),
-                output_type=OutputType.DEBUG,
-            )
+            if self.run_writer:
+                self.run_writer.write(
+                    data=json.dumps(json.loads(raw_json_prompt), indent=2),
+                    file_name=(
+                        f"{self.interface_name}_{self.turn_count}_prompt.json"
+                    ),
+                    output_type=OutputType.DEBUG,
+                )
 
         def response_callback(raw_json_response: str) -> None:
             ext = "jsonl" if response_callback_expects_chunks else "json"
-            self.run_writer.write(
-                data=raw_json_response + "\n",
-                file_name=(
-                    f"{self.interface_name}_{self.turn_count}_response.{ext}"
-                ),
-                output_type=OutputType.DEBUG,
-                append=response_callback_expects_chunks,
-            )
+            if self.run_writer:
+                self.run_writer.write(
+                    data=raw_json_response + "\n",
+                    file_name=(
+                        f"{self.interface_name}_{self.turn_count}_response.{ext}"
+                    ),
+                    output_type=OutputType.DEBUG,
+                    append=response_callback_expects_chunks,
+                )
 
         return prompt_callback, response_callback
 
@@ -940,7 +946,7 @@ class BaseAIInterface(SimpleBaseAIInterface[Result], ABC):
         runtime: Runtime,
         task_definition: TaskDefinition,
         task_config: ConsolidatedTaskConfig,
-        run_writer: FileWriter,
+        run_writer: FileWriter | None = None,
         model_config: ModelConfig | ModelConfigTD | None = None,
         model_type: ModelType | None = None,
         computer_use_mode: bool | None = None,
@@ -955,7 +961,8 @@ class BaseAIInterface(SimpleBaseAIInterface[Result], ABC):
             runtime: The runtime state of the agent.
             task_definition: The task definition of the agent.
             task_config: The task configuration of the agent.
-            run_writer: The writer used to log run information.
+            run_writer: The writer used to log run information. If `None`,
+                no logging will be done.
             model_config: The configuration for the model.
             model_type: The type of model to use for the AI interface. If
                 `None`, we will attempt to retrieve it from a class attribute.

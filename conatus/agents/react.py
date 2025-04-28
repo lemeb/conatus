@@ -39,7 +39,9 @@ class ReactAgent(Agent):
     cost: float = 0.0
 
     @override
-    def run(self, runtime: Runtime, run_writer: FileWriter) -> CompleteRunData:
+    def run(
+        self, runtime: Runtime, run_writer: FileWriter | None
+    ) -> CompleteRunData:
         """Run the agent.
 
         Args:

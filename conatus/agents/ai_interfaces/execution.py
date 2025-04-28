@@ -94,7 +94,7 @@ class ExecutionAIInterface(BaseAIInterface):
         runtime: Runtime,
         task_definition: TaskDefinition,
         task_config: ConsolidatedTaskConfig,
-        run_writer: FileWriter,
+        run_writer: FileWriter | None = None,
         model_config: ModelConfig | ModelConfigTD | None = None,
         model_type: ModelType | None = None,
         computer_use_mode: bool = False,
@@ -110,7 +110,8 @@ class ExecutionAIInterface(BaseAIInterface):
             runtime: The runtime state of the agent.
             task_definition: The task definition of the agent.
             task_config: The task configuration of the agent.
-            run_writer: The writer used to log run information.
+            run_writer: The writer used to log run information. If `None`,
+                no logging will be done.
             model_config: The configuration for the model.
             model_type: The type of model to use for the AI interface. If
                 `None`, we will attempt to retrieve it from a class attribute.

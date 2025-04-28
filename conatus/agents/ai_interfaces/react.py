@@ -47,7 +47,7 @@ class ReactAIInterface(ExecutionAIInterface):
         runtime: Runtime,
         task_definition: TaskDefinition,
         task_config: ConsolidatedTaskConfig,
-        run_writer: FileWriter,
+        run_writer: FileWriter | None = None,
         model_config: ModelConfig | ModelConfigTD | None = None,
         model_type: ModelType | None = None,
         computer_use_mode: bool = False,
