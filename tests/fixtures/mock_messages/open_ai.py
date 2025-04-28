@@ -2,11 +2,12 @@
 # Fine to not have docstrings that are perfect
 # ruff: noqa: DOC201
 import json
+import sys
 from collections import OrderedDict
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal, TypedDict, cast
+from typing import TYPE_CHECKING, Literal, cast
 
 from openai.types import CompletionUsage as OpenAICompletionUsage
 from openai.types import Reasoning, ResponseFormatText
@@ -102,6 +103,14 @@ if TYPE_CHECKING:
     )
 
     from conatus.utils.common_types import JSONType
+
+
+if sys.version_info >= (3, 12):
+    from typing import TypedDict
+else:  # pragma: no cover
+    from typing_extensions import (  # pyright: ignore[reportUnreachable]
+        TypedDict,
+    )
 
 
 @action

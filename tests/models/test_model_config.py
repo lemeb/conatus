@@ -6,12 +6,19 @@
 from __future__ import annotations
 
 import secrets
-from typing import TypedDict
+import sys
 
 import pytest
 
 from conatus._types import CTUS_NOT_GIVEN
 from conatus.models.config import ModelConfig, ModelConfigTD
+
+if sys.version_info >= (3, 12):
+    from typing import TypedDict
+else:  # pragma: no cover
+    from typing_extensions import (  # pyright: ignore[reportUnreachable]
+        TypedDict,
+    )
 
 
 @pytest.fixture

@@ -8,9 +8,16 @@ import sys
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Literal, TypedDict
+from typing import TYPE_CHECKING, Any, Literal
 
 from conatus.utils.printshop import grey
+
+if sys.version_info >= (3, 12):
+    from typing import TypedDict
+else:  # pragma: no cover
+    from typing_extensions import (  # pyright: ignore[reportUnreachable]
+        TypedDict,
+    )
 
 if TYPE_CHECKING:
     from conatus.models.config import ModelConfig

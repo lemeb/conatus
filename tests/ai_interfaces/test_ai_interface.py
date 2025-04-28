@@ -1,9 +1,9 @@
 """Tests the BaseAIInterface class."""
 
 import os
+import sys
 from collections.abc import Collection
 from dataclasses import dataclass
-from typing import override
 
 from conatus import AIPrompt
 from conatus.agents.ai_interfaces.base import (
@@ -16,6 +16,11 @@ from conatus.models.inputs_outputs.messages import (
 from conatus.models.inputs_outputs.response import AIResponse
 from conatus.models.names import ModelType
 from conatus.models.open_ai.open_ai import OpenAIModel
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:  # pragma: no cover
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 
 def test_custom_simple_ai_interface() -> None:

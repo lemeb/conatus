@@ -12,7 +12,6 @@ from typing import (
     TYPE_CHECKING,
     Generic,
     Literal,
-    TypedDict,
     cast,
 )
 
@@ -41,9 +40,12 @@ from conatus.models.inputs_outputs.tool_calls import (
 from conatus.utils.common_processing import extract_code_blocks
 
 if sys.version_info >= (3, 12):
-    from typing import override
+    from typing import TypedDict, override
 else:  # pragma: no cover
-    from typing_extensions import override  # pyright: ignore[reportUnreachable]
+    from typing_extensions import (  # pyright: ignore[reportUnreachable]
+        TypedDict,
+        override,
+    )
 
 if sys.version_info >= (3, 11):
     from typing import Self

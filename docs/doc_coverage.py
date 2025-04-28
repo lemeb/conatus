@@ -5,16 +5,22 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from collections.abc import Sequence  # noqa: TC003
 from enum import Enum
 from pathlib import Path
-from typing import Literal, Self
+from typing import Literal
 
 import mistletoe  # pyright: ignore[reportMissingTypeStubs]
 from mistletoe.ast_renderer import (  # pyright: ignore[reportMissingTypeStubs]
     AstRenderer,
 )
 from pydantic import BaseModel, Field, ValidationError
+
+if sys.version_info >= (3, 11):
+    from typing import Self
+else:  # pragma: no cover
+    from typing_extensions import Self  # pyright: ignore[reportUnreachable]
 
 DEBUG = False
 
@@ -756,7 +762,6 @@ for file_name in md_files:
         except ValidationError as e:
             print(ast)  # pyright: ignore[reportAny]
             print(e)
-            breakpoint()  # noqa: T100
     ast_new = MTDocument.model_validate(ast)
     headings_dicts: list[MTHeading] = [
         heading

@@ -1,8 +1,8 @@
 """Test the RuntimeVariable class."""
 
 import os
+import sys
 from collections import OrderedDict
-from typing import override
 
 import pytest
 
@@ -15,6 +15,11 @@ from conatus.runtime.variable import (
 from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.tasks.default import Task
 from conatus.utils.errors import InvalidStepNumberError
+
+if sys.version_info >= (3, 12):
+    from typing import override
+else:  # pragma: no cover
+    from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 os.environ["OPENAI_API_KEY"] = "fake"
 

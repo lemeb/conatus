@@ -2,6 +2,7 @@
 
 # Fine not to have perfect docstrings here, as this is a test file.
 # ruff: noqa: DOC201
+import sys
 from typing import TYPE_CHECKING
 
 import pytest
@@ -316,7 +317,10 @@ def test_google_converters_response_to_ai_response_stream() -> None:
             types.GenerateContentResponse(**chunk),  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
             google_conv1_prompt,
         )
-    assert response.complete() == google_conv1_ai_response
+    # NOTE: We only test after 3.12 since there are slight differences in the
+    # way that enums are printed.
+    if sys.version_info >= (3, 12):  # pragma: no branch
+        assert response.complete() == google_conv1_ai_response
 
 
 def test_converters_response_to_ai_response_stream_output_schema() -> None:

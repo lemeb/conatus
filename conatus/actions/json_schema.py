@@ -51,9 +51,15 @@ if the links are broken.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Annotated, Any, Literal, Self, cast, overload
+import sys
+from typing import TYPE_CHECKING, Annotated, Any, Literal, cast, overload
 
 from pydantic import BaseModel, Discriminator, Field, Tag, TypeAdapter
+
+if sys.version_info >= (3, 11):
+    from typing import Self
+else:  # pragma: no cover
+    from typing_extensions import Self  # pyright: ignore[reportUnreachable]
 
 from conatus.actions.exceptions import (
     JSONSchemaIncorrectRefsError,
