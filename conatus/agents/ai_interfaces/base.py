@@ -704,7 +704,6 @@ class SimpleBaseAIInterface(Generic[Result]):
                 response_callback_expects_chunks=self.stream,
             )
         )
-        self.model.respawn_client()
         if self.stream:
             response = await self.model.acall_stream(
                 prompt=prompt,
