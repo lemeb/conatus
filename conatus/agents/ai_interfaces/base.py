@@ -28,7 +28,6 @@ from conatus.models.inputs_outputs.messages import (
     SystemAIMessage,
     ToolResponseAIMessage,
 )
-from conatus.models.inputs_outputs.prompt import AIPrompt
 from conatus.models.retrieval import (
     get_model_from_name,
     get_model_from_provider,
@@ -42,7 +41,10 @@ if TYPE_CHECKING:
 
     from conatus._types import ParamType
     from conatus.models.base import BaseAIModel
-    from conatus.models.inputs_outputs.prompt import AIToolSpecification
+    from conatus.models.inputs_outputs.prompt import (
+        AIPrompt,
+        AIToolSpecification,
+    )
     from conatus.models.inputs_outputs.response import AIResponse
     from conatus.models.names import ModelType, ProviderName
     from conatus.runtime.runtime import Runtime
@@ -816,82 +818,6 @@ class SimpleBaseAIInterface(Generic[Result]):
     def latest_response(self) -> AIResponse[Result] | AIResponse | None:
         """The latest response."""
         return self.response_history[-1] if self.response_history else None
-
-
-class PlainAIInterface(SimpleBaseAIInterface[Result]):
-    """An AI interface designed for very simple interactions."""
-
-    interface_name: str = "plain"
-
-    user_prompt: str
-    """The user prompt for the AI interface."""
-
-    system_prompt: str | None = None
-    """The system prompt for the AI interface."""
-
-    output_schema: type[Result] | None = None
-    """The output schema for the AI interface."""
-
-    def __init__(
-        self,
-        *,
-        user_prompt: str,
-        system_prompt: str | None = None,
-        output_schema: type[Result] | None = None,
-        task_config: ConsolidatedTaskConfig | None = None,
-        run_writer: FileWriter | None = None,
-        model_config: ModelConfig | ModelConfigTD | None = None,
-        model_type: ModelType | None = None,
-        interface_name: str | None = None,
-        max_turns: int | None = None,
-        **kwargs: ParamType,
-    ) -> None:
-        """Initialize the AI interface.
-
-        Args:
-            user_prompt: The user prompt for the AI interface.
-            system_prompt: The system prompt for the AI interface.
-            output_schema: The output schema for the AI interface.
-            task_config: The task configuration for the AI interface.
-            run_writer: The writer used to log run information.
-            model_config: The configuration for the model.
-            model_type: The type of model to use for the AI interface. If
-                `None`, we will attempt to retrieve it from a class attribute.
-            interface_name: The name of the AI interface. Will otherwise be
-                the snake case of the class name.
-            max_turns: The maximum number of turns the AI interface can take.
-                Defaults to 1, but can be overridden by the subclass or the
-                user in the constructor.
-            kwargs: Additional parameters for the AI interface.
-        """
-        super().__init__(
-            task_config=task_config,
-            run_writer=run_writer,
-            model_config=model_config,
-            model_type=model_type,
-            interface_name=interface_name,
-            max_turns=max_turns,
-            **kwargs,
-        )
-        self.user_prompt = user_prompt
-        self.system_prompt = system_prompt
-        self.output_schema = output_schema
-
-    @override
-    def make_prompt(
-        self,
-        *,
-        conversation_history: Collection[ConversationAIMessage] = (),
-        conversation_history_id: str | None = None,
-        conversation_history_system_message: SystemAIMessage | None = None,
-        previous_response: AIResponse[Result] | AIResponse | None = None,
-        new_messages: list[ConversationAIMessage] | None = None,
-    ) -> AIPrompt | AIPrompt[Result]:
-        return AIPrompt(
-            system=self.system_prompt,
-            user=self.user_prompt,
-            output_schema=self.output_schema,
-        )
 
 
 class BaseAIInterface(SimpleBaseAIInterface[Result], ABC):
