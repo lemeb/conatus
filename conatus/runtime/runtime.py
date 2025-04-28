@@ -369,7 +369,7 @@ class Runtime:
 
         This, in turn, is used to generate the OpenAI JSON schemas for the
         actions. For more information, see [`get_tool_specifications`
-        ][conatus.agents.ai_interfaces.base.BaseAIInterface.get_tool_specifications].
+        ][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime.get_tool_specifications].
 
         Returns:
             The formatted compatibility matrix.

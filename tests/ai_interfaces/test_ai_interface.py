@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 from conatus import AIPrompt
 from conatus.agents.ai_interfaces.base import (
-    SimpleBaseAIInterface,
+    BaseAIInterface,
 )
 from conatus.models.inputs_outputs.messages import (
     ConversationAIMessage,
@@ -33,9 +33,7 @@ def test_custom_simple_ai_interface() -> None:
         name: str
         six_month_price_prediction: float
 
-    class StockPredictionAIInterface(
-        SimpleBaseAIInterface[list[StockPrediction]]
-    ):
+    class StockPredictionAIInterface(BaseAIInterface[list[StockPrediction]]):
         interface_name: str = "stock_prediction_interface"
         model_type: ModelType | None = "chat"
 

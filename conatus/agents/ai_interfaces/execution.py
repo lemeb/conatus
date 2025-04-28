@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 
 from conatus.agents.ai_interfaces.base import (
     AIInterfaceRunFinishReason,
-    BaseAIInterface,
+    BaseAIInterfaceWithRuntime,
 )
 from conatus.models.inputs_outputs.content_parts import (
     UserAIMessageContentPart,
@@ -50,7 +50,7 @@ CU_SYSTEM_MESSAGE = (
 ).read_text()
 
 
-class ExecutionAIInterface(BaseAIInterface):
+class ExecutionAIInterface(BaseAIInterfaceWithRuntime):
     """AI interface for execution.
 
     This is the main AI interface for executing a [`Task`

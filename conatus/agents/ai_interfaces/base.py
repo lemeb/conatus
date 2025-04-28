@@ -52,7 +52,6 @@ if TYPE_CHECKING:
     from conatus.runtime.variable import RuntimeVariable
     from conatus.tasks.definition import TaskDefinition
 
-
 # TypeVar(..., default=...) is only available in Python 3.13 and later.
 if sys.version_info >= (3, 13):
     from typing import TypeVar  # pyright: ignore[reportUnreachable]
@@ -84,7 +83,7 @@ IntermediateResult = TypeVar("IntermediateResult", default=str)
 
 
 @dataclass
-class SimpleAIInterfacePayload(Generic[Result]):
+class AIInterfacePayload(Generic[Result]):
     """The payload of a run of a simple AI interface."""
 
     cost: float
@@ -101,11 +100,11 @@ class SimpleAIInterfacePayload(Generic[Result]):
 
 
 @dataclass
-class AIInterfacePayload(SimpleAIInterfacePayload[Result]):
+class AIInterfaceWithRuntimePayload(AIInterfacePayload[Result]):
     """The payload of a run of an AI interface.
 
-    The only difference between this and the [`SimpleAIInterfacePayload`
-    ][conatus.agents.ai_interfaces.base.SimpleAIInterfacePayload] is that
+    The only difference between this and the [`AIInterfacePayload`
+    ][conatus.agents.ai_interfaces.base.AIInterfacePayload] is that
     this one contains the [`RuntimeState`][conatus.runtime.state.RuntimeState]
     object, which contains the state of the runtime.
     """
@@ -118,7 +117,7 @@ AIInterfaceRunFinishReason = Literal["max_turns", "terminated", "error"]
 """The reason the run finished."""
 
 
-class SimpleBaseAIInterface(Generic[Result]):
+class BaseAIInterface(Generic[Result]):
     """Base class for AI interfaces that are not linked to tasks or runtimes."""
 
     ############################################################################
@@ -537,13 +536,12 @@ class SimpleBaseAIInterface(Generic[Result]):
         conversation_history: Collection[ConversationAIMessage] = (),
         conversation_history_id: str | None = None,
         conversation_history_system_message: SystemAIMessage | None = None,
-    ) -> SimpleAIInterfacePayload[Result]:
+    ) -> AIInterfacePayload[Result]:
         """Run the AI interface.
 
         This method abstracts away the logic of interacting with the
         [AI models][conatus.models.base.BaseAIModel], and returns a
-        [`SimpleAIInterfacePayload`
-        ][conatus.agents.ai_interfaces.base.SimpleAIInterfacePayload]
+        [`AIInterfacePayload`][conatus.agents.ai_interfaces.base.AIInterfacePayload]
         from which the [`Agent`][conatus.agents.base.Agent] can extract
         the result, the cost of the interactions, etc.
 
@@ -578,7 +576,7 @@ class SimpleBaseAIInterface(Generic[Result]):
         conversation_history: Collection[ConversationAIMessage] = (),
         conversation_history_id: str | None = None,
         conversation_history_system_message: SystemAIMessage | None = None,
-    ) -> SimpleAIInterfacePayload[Result]:
+    ) -> AIInterfacePayload[Result]:
         """Run the AI interface asynchronously.
 
         For more information, see [`BaseAIInterface.run`
@@ -616,7 +614,7 @@ class SimpleBaseAIInterface(Generic[Result]):
                 new_messages=new_messages,
             )
 
-        return SimpleAIInterfacePayload[Result](
+        return AIInterfacePayload[Result](
             cost=self.cost,
             finish_reason=self.finish_reason,
             result=self.extract_result(
@@ -820,7 +818,7 @@ class SimpleBaseAIInterface(Generic[Result]):
         return self.response_history[-1] if self.response_history else None
 
 
-class BaseAIInterface(SimpleBaseAIInterface[Result], ABC):
+class BaseAIInterfaceWithRuntime(BaseAIInterface[Result], ABC):
     """Base class for AI interfaces that are linked to tasks or runtimes."""
 
     ############################################################################
@@ -936,7 +934,7 @@ class BaseAIInterface(SimpleBaseAIInterface[Result], ABC):
         conversation_history: Collection[ConversationAIMessage] = (),
         conversation_history_id: str | None = None,
         conversation_history_system_message: SystemAIMessage | None = None,
-    ) -> AIInterfacePayload[Result]:
+    ) -> AIInterfaceWithRuntimePayload[Result]:
         """Run the AI interface.
 
         Args:
@@ -962,7 +960,7 @@ class BaseAIInterface(SimpleBaseAIInterface[Result], ABC):
         conversation_history: Collection[ConversationAIMessage] = (),
         conversation_history_id: str | None = None,
         conversation_history_system_message: SystemAIMessage | None = None,
-    ) -> AIInterfacePayload[Result]:
+    ) -> AIInterfaceWithRuntimePayload[Result]:
         """Run the AI interface.
 
         Args:
@@ -979,7 +977,7 @@ class BaseAIInterface(SimpleBaseAIInterface[Result], ABC):
             conversation_history_id=conversation_history_id,
             conversation_history_system_message=conversation_history_system_message,
         )
-        return AIInterfacePayload[Result](
+        return AIInterfaceWithRuntimePayload[Result](
             cost=simple_payload.cost,
             finish_reason=simple_payload.finish_reason,
             result=simple_payload.result,
@@ -1008,7 +1006,7 @@ class BaseAIInterface(SimpleBaseAIInterface[Result], ABC):
             computer_use_mode: Whether to include the computer use actions.
                 If `None`, the computer use mode will be determined by the
                 [`computer_use_mode`
-                ][conatus.agents.ai_interfaces.base.BaseAIInterface.computer_use_mode]
+                ][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime.computer_use_mode]
                 attribute of the AI interface. If this set to `True`, we will
                 skip actions that are not compatible with the computer use mode
                 (e.g. browser actions).
@@ -1088,7 +1086,7 @@ class BaseAIInterface(SimpleBaseAIInterface[Result], ABC):
             computer_use_mode: Whether to include the computer use actions.
                 If `None`, the computer use mode will be determined by the
                 [`computer_use_mode`
-                ][conatus.agents.ai_interfaces.base.BaseAIInterface.computer_use_mode]
+                ][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime.computer_use_mode]
                 attribute of the AI interface.
 
         Returns:
@@ -1165,7 +1163,7 @@ class BaseAIInterface(SimpleBaseAIInterface[Result], ABC):
         """Get the task definition inputs in XML format.
 
         Note that unlike [`get_task_inputs_xml`
-        ][conatus.agents.ai_interfaces.base.BaseAIInterface.get_task_inputs_xml]
+        ][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime.get_task_inputs_xml]
         this method will also include the starting variables in the
         representation.
 
@@ -1479,7 +1477,7 @@ class BaseAIInterface(SimpleBaseAIInterface[Result], ABC):
             return (
                 top_tag
                 + "\n".join(
-                    BaseAIInterface.get_one_variable_repr(
+                    BaseAIInterfaceWithRuntime.get_one_variable_repr(
                         variable, get_earliest_value=get_earliest_value
                     )
                     for variable in filtered_variables
@@ -1493,7 +1491,7 @@ class BaseAIInterface(SimpleBaseAIInterface[Result], ABC):
         for variable in filtered_variables:
             content_parts.append(
                 UserAIMessageContentTextPart(
-                    text=BaseAIInterface.get_one_variable_repr(
+                    text=BaseAIInterfaceWithRuntime.get_one_variable_repr(
                         variable, get_earliest_value=get_earliest_value
                     )
                     + "\n"
