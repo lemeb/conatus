@@ -58,6 +58,11 @@ class ExecutionAIInterface(BaseAIInterfaceWithRuntime):
     code snippets or tool calls, and adds some preamble to help the AI
     understand the task.
 
+    One notable aspect of this AI interface is that you can pass `instructions`
+    to the constructor. These instructions are used to help the AI understand
+    the task. This is useful if you've already planned the steps of the task,
+    and you want to give that information to the AI.
+
     For more information, look at the `agents/prompts/execution_dev_message.txt`
     file, which contains the developer message that is added to the prompt.
     """

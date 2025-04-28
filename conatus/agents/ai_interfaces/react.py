@@ -37,7 +37,19 @@ CONTEXT_MESSAGE = (
 
 
 class ReactAIInterface(ExecutionAIInterface):
-    """Simple, React-style AI interface."""
+    """Simple, ReAct-style AI interface.
+
+    It requires a [`Runtime`][conatus.runtime.Runtime] object, a
+    [`TaskDefinition`][conatus.tasks.definition.TaskDefinition] and a
+    [`TaskConfig`][conatus.tasks.config.TaskConfig] object to be passed to the
+    constructor.
+
+    One notable aspect of this AI interface is that it forces the
+    [`Runtime`][conatus.runtime.Runtime] object to hide variables from the AI.
+    This means that (1) only actions with JSON-serializable arguments are
+    supported, and (2) the AI will not be able to see the variables that are
+    not part of the task.
+    """
 
     interface_name: str = "react_interface"
 
