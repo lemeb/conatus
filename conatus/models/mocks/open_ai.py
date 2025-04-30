@@ -25,7 +25,10 @@ from openai.types.completion_usage import (
     CompletionTokensDetails,
     PromptTokensDetails,
 )
-from openai.types.responses import ResponseOutputItemAddedEvent
+from openai.types.responses import (
+    ResponseOutputItemAddedEvent,
+    ResponseReasoningSummaryPartAddedEvent,
+)
 from openai.types.responses.function_tool import FunctionTool
 from openai.types.responses.response import Response
 from openai.types.responses.response_completed_event import (
@@ -61,6 +64,21 @@ from openai.types.responses.response_output_text import (
 )
 from openai.types.responses.response_reasoning_item import (
     ResponseReasoningItem,
+)
+from openai.types.responses.response_reasoning_summary_part_added_event import (
+    Part as PartAdded,
+)
+from openai.types.responses.response_reasoning_summary_part_done_event import (
+    Part as PartDone,
+)
+from openai.types.responses.response_reasoning_summary_part_done_event import (
+    ResponseReasoningSummaryPartDoneEvent,
+)
+from openai.types.responses.response_reasoning_summary_text_delta_event import (
+    ResponseReasoningSummaryTextDeltaEvent,
+)
+from openai.types.responses.response_reasoning_summary_text_done_event import (
+    ResponseReasoningSummaryTextDoneEvent,
 )
 from openai.types.responses.response_stream_event import ResponseStreamEvent
 from openai.types.responses.response_text_config import ResponseTextConfig
@@ -585,6 +603,44 @@ def create_mock_response_stream_events() -> list[ResponseStreamEvent]:
             ),
             output_index=0,
             type="response.output_item.added",
+        ),
+        ResponseReasoningSummaryPartAddedEvent(
+            item_id="rs_67d233e09e588190985186bfcdd1",
+            output_index=0,
+            part=PartAdded(text="", type="summary_text"),
+            summary_index=0,
+            type="response.reasoning_summary_part.added",
+        ),
+        ResponseReasoningSummaryTextDeltaEvent(
+            delta="**Expl",
+            item_id="rs_67d233e09e588190985186bfcdd1",
+            output_index=0,
+            summary_index=0,
+            type="response.reasoning_summary_text.delta",
+        ),
+        ResponseReasoningSummaryTextDeltaEvent(
+            delta="aining ",
+            item_id="rs_67d233e09e588190985186bfcdd1",
+            output_index=0,
+            summary_index=0,
+            type="response.reasoning_summary_text.delta",
+        ),
+        ResponseReasoningSummaryTextDoneEvent(
+            item_id="rs_67d233e09e588190985186bfcdd1",
+            output_index=0,
+            summary_index=0,
+            text="**Explaining ",
+            type="response.reasoning_summary_text.done",
+        ),
+        ResponseReasoningSummaryPartDoneEvent(
+            item_id="rs_67d233e09e588190985186bfcdd1",
+            output_index=0,
+            part=PartDone(
+                text="**Explaining ",
+                type="summary_text",
+            ),
+            summary_index=0,
+            type="response.reasoning_summary_part.done",
         ),
         ResponseOutputItemDoneEvent(
             item=ResponseReasoningItem(
