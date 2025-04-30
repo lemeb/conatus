@@ -518,7 +518,7 @@ class SimpleBrowser:
             is not set.
         """
         viewport_size = self.page.pw_page.viewport_size
-        if viewport_size is None:
+        if viewport_size is None:  # pragma: no cover
             return None
         return viewport_size["width"]
 
@@ -531,7 +531,7 @@ class SimpleBrowser:
             is not set.
         """
         viewport_size = self.page.pw_page.viewport_size
-        if viewport_size is None:
+        if viewport_size is None:  # pragma: no cover
             return None
         return viewport_size["height"]
 
