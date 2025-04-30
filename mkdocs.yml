@@ -86,6 +86,7 @@ nav:
   - Runtime: explanation/runtime.md
   - AI Models: explanation/models.md
   - AI Messages: explanation/messages.md
+  - AI Interfaces: explanation/ai_interfaces.md
   - Scratch:
     - 'ARL: Actions': explanation/action.md
     - Actions: explanation/actions.md
@@ -110,6 +111,9 @@ nav:
     - Create a RecipeWriter (ARL): tutorials/creating_recipewriter_arl.md
     - Create a RecipeWriter (Python): tutorials/creating_recipewriter_python.md
     - Create a custom Executor: tutorials/executor.md
+- Examples:
+  - Examples Home: examples/index.md
+  - ReAct-style agent: examples/react.md
 - API:
   - API Reference Home: api/index.md
   - Task:
@@ -178,9 +182,15 @@ nav:
   - Internal utilities:
     - Common types: api/internal/common_types.md
     - Types: api/internal/types.md
+    - IO: api/internal/io.md
+    - Parsing callables: api/internals/callable_parsing.md
 - Internals:
-  - Action: internals/action.md
   - Agent: internals/agent.md
+  - AI Interfaces: internals/ai_interfaces.md
+  - Action: internals/action.md
   - Models: internals/models.md
   - Runtime: internals/runtime.md
   - But why...?: internals/but_why.md
+
+hooks:
+  - "docs/.hooks/main.py"
