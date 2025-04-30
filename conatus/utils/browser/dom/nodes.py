@@ -397,6 +397,14 @@ class DOMNode(BaseModel):
         """
         return hash(self.uid)
 
+    @property
+    def class_names(self) -> list[str]:
+        """Get the class names of the node.
+
+        Returns:
+            list[str]: The class names of the node.
+        """
+        return self.attributes.get("class", "").split(" ")
 
 class NodeRef(BaseModel):
     """Edited representation of a node in the HTML.
