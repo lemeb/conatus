@@ -250,6 +250,8 @@ class Page:
         logger.debug(
             f"Hard timeout: {self.config.page.hard_timeout}s; "
             f"Soft timeout: {self.config.page.soft_timeout}s; "
+            f"Hard timeout: {self.config.page.hard_timeout}s; "
+            f"Stability threshold: {self.config.page.stability_threshold}s"
             f"Time delta: {dt * 1000}ms; "
             f"iterations: {iterations}"
         )
@@ -271,12 +273,14 @@ class Page:
                 },
             )
             if new_dom == dom:
+                logger.debug(f"Page is stable, adding {dt}s to the clock...")
                 stable_time += dt
             else:
                 stable_time = 0
                 logger.debug("DOM changed, resetting the clock...")
 
             if stable_time >= self.config.page.stability_threshold:
+                logger.debug("Page is stable, breaking.")
                 break
 
             await asyncio.sleep(dt)
