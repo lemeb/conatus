@@ -9,6 +9,7 @@ clicking a button, etc.
 
 import logging
 
+from PIL import Image
 from playwright.async_api import Page as PWPage
 
 from conatus.utils.browser.artifacts import StepArtifacts
@@ -57,9 +58,7 @@ class Step:
     last_step_n: int
     input_click_nodes: dict[int, NodeInputClick]
 
-    async def _finish_init(
-        self,
-    ) -> None:
+    async def _finish_init(self) -> None:
         """Finishes the initialization of the step."""
         step_n = self.last_step_n + 1
         # Calling this method means we will create a new CDPSession
@@ -75,7 +74,11 @@ class Step:
             self.input_click_nodes = get_input_click_nodes(
                 self.input_elements, self.clickable_elements
             )
-        s_shot, s_shot_b64 = await get_screenshots_async(self.pw_page)
+        if self.config.step.take_screenshots:
+            s_shot, s_shot_b64 = await get_screenshots_async(self.pw_page)
+        else:
+            s_shot = Image.new("RGB", (1, 1), (255, 255, 255))
+            s_shot_b64 = ""
         self.nodes = processed_dom.nodes
         self.page_title = processed_dom.page_title
         self.page_url = processed_dom.page_url

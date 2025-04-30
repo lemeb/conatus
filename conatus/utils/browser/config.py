@@ -53,6 +53,7 @@ else:  # pragma: no cover
 
 
 DEFAULT_DRAW_BOXES = False
+DEFAULT_TAKE_SCREENSHOTS = True
 DEFAULT_SAVE_SCREENSHOT = False
 DEFAULT_SAVE_SCREENSHOT_B64 = False
 DEFAULT_SAVE_HTML = False
@@ -64,13 +65,17 @@ class StepConfig(BaseModel):
     Attributes:
         draw_boxes: Whether to draw boxes around the nodes that can be clicked,
             is inputable, or can be interacted with.
-        save_screenshot: Whether to save a screenshot of the page.
+        take_screenshots: Whether to take screenshots of the page. Defaults to
+            `True`, but you can set it to `False` for performance gains.
+        save_screenshot: Whether to save a screenshot of the page. Will not
+            take effect if `take_screenshots` is `False`.
         save_screenshot_b64: Whether to save a base64 encoded screenshot of the
-            page.
+            page. Will not take effect if `take_screenshots` is `False`.
         save_html: Whether to save the HTML of the page.
     """
 
     draw_boxes: bool = DEFAULT_DRAW_BOXES
+    take_screenshots: bool = DEFAULT_TAKE_SCREENSHOTS
     save_screenshot: bool = DEFAULT_SAVE_SCREENSHOT
     save_screenshot_b64: bool = DEFAULT_SAVE_SCREENSHOT_B64
     save_html: bool = DEFAULT_SAVE_HTML
@@ -82,13 +87,17 @@ class StepConfigTD(TypedDict, total=False):
     Attributes:
         draw_boxes: Whether to draw boxes around the nodes that can be clicked,
             inputable, or can be interacted with.
-        save_screenshot: Whether to save a screenshot of the page.
+        take_screenshots: Whether to take screenshots of the page. Defaults to
+            `True`, but you can set it to `False` for performance gains.
+        save_screenshot: Whether to save a screenshot of the page. Will not
+            take effect if `take_screenshots` is `False`.
         save_screenshot_b64: Whether to save a base64 encoded screenshot of the
-            page.
+            page. Will not take effect if `take_screenshots` is `False`.
         save_html: Whether to save the HTML of the page.
     """
 
     draw_boxes: bool
+    take_screenshots: bool
     save_screenshot: bool
     save_screenshot_b64: bool
     save_html: bool
