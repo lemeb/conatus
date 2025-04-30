@@ -10,6 +10,7 @@ from .actions.starter_packs import (
     browsing_actions,
     visible_browsing_actions,
 )
+from .agents.base import Agent
 from .models.inputs_outputs.messages import UserAIMessage
 from .models.inputs_outputs.prompt import AIPrompt
 from .tasks.decorator import task
@@ -19,6 +20,7 @@ from .utils.browser import Browser
 __all__ = [
     "AIPrompt",
     "Action",
+    "Agent",
     "Browser",
     "Task",
     "UserAIMessage",
