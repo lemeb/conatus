@@ -8,7 +8,6 @@ from typing import TYPE_CHECKING
 
 from conatus.agents.ai_interfaces.planning import PlanningAIInterface
 from conatus.agents.ai_interfaces.react import ReactAIInterface
-from conatus.io.file import FileWriter, OutputType
 from conatus.agents.base import Agent, Ps, R
 from conatus.recipes.recipe import Recipe
 from conatus.runtime.state import RuntimeStateStep
@@ -30,6 +29,7 @@ else:  # pragma: no cover
 # CTUS-53
 
 if TYPE_CHECKING:
+    from conatus.io.file import FileWriter
     from conatus.runtime.runtime import Runtime
 
 
@@ -77,7 +77,7 @@ class ReactAgent(Agent[R, Ps]):
 
         final_state = execution_payload.state
         results = self.filter_output_variables(final_state)
-        complete_run_data = CompleteRunData(
+        return CompleteRunData(
             result=OrderedDict(results),
             recipe=Recipe(
                 steps=list[RuntimeStateStep](final_state.steps.values()),
@@ -86,12 +86,3 @@ class ReactAgent(Agent[R, Ps]):
             complete=True,
             cost=self.cost,
         )
-        recipe_code = complete_run_data.recipe.to_code(self.definition)
-        if recipe_code is None:
-            return complete_run_data
-        run_writer.write(
-            data=recipe_code,
-            file_name="recipe.py",
-            output_type=OutputType.OUT,
-        )
-        return complete_run_data

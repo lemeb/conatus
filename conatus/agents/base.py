@@ -13,13 +13,14 @@ from conatus._types import ParamType
 from conatus.agents.ai_interfaces.computer_use import ComputerUseAIInterface
 from conatus.agents.ai_interfaces.execution import ExecutionAIInterface
 from conatus.agents.ai_interfaces.planning import PlanningAIInterface
-from conatus.io.file import FileWriter, OutputType
 from conatus.recipes.recipe import Recipe
 from conatus.runtime.state import RuntimeState, RuntimeStateStep
 from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.tasks.run import CompleteRunData, RunData
 from conatus.utils.logger import logger
 
+if TYPE_CHECKING:
+    from conatus.io.file import FileWriter
 # TypeVar(..., default=...) is only available in Python 3.13 and later.
 if sys.version_info >= (3, 13):
     from typing import ParamSpec, TypeVar  # pyright: ignore[reportUnreachable]
@@ -234,7 +235,7 @@ class Agent(BaseAgent[R, Ps]):
 
         final_state = execution_payload.state
         results = self.filter_output_variables(final_state)
-        complete_run_data = CompleteRunData(
+        return CompleteRunData(
             result=OrderedDict(results),
             recipe=Recipe(
                 steps=list[RuntimeStateStep](final_state.steps.values()),
@@ -243,15 +244,6 @@ class Agent(BaseAgent[R, Ps]):
             complete=True,
             cost=self.cost,
         )
-        recipe_code = complete_run_data.recipe.to_code(self.definition)
-        if recipe_code is None:
-            return complete_run_data
-        run_writer.write(
-            data=recipe_code,
-            file_name="recipe.py",
-            output_type=OutputType.OUT,
-        )
-        return complete_run_data
 
 
 class CUAgent(BaseAgent[R, Ps]):
