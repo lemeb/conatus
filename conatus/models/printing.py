@@ -43,6 +43,7 @@ class DisplayParams(TypedDict):
 
 
 _MIN_CHUNKS_BEFORE_PRINTING_PREVIEW = 2
+_MIN_LEN_BEFORE_PRINTING_PREVIEW = 5
 
 
 class AIModelPrintingMixin:
@@ -234,8 +235,9 @@ class AIModelPrintingMixin:
         """
         self.i += 1
 
+        response_text = response.message_received.all_text or " "
         # If not enough time has passed since last print, skip this update
-        if not self._should_update_preview():
+        if not self._should_update_preview(response_text):
             return None
 
         # If we're not in preview mode, we will write something simpler
@@ -263,22 +265,26 @@ class AIModelPrintingMixin:
 
         return None
 
-    def _should_update_preview(self) -> bool:
+    def _should_update_preview(self, response_text: str) -> bool:
         """Determine whether we should update the preview.
 
         We update the preview if we have received more than 2 chunks, and if
         enough time has passed since the last update.
 
         Returns:
+            response_text: The text to check.
             bool: Whether we should update the preview.
         """
         now: datetime = datetime.now(timezone.utc)
-        if self.i > _MIN_CHUNKS_BEFORE_PRINTING_PREVIEW and (
-            self.last_print_ts + self.delta_between_prints > now
-        ):
-            return False
-        self.last_print_ts = now
-        return True
+        over_min_chunks = self.i > _MIN_CHUNKS_BEFORE_PRINTING_PREVIEW
+        enough_time_passed = (
+            self.last_print_ts + self.delta_between_prints
+        ) < now
+        min_len_reached = len(response_text) > _MIN_LEN_BEFORE_PRINTING_PREVIEW
+        if over_min_chunks or enough_time_passed or min_len_reached:
+            self.last_print_ts = now
+            return True
+        return False
 
     def _prepare_message_content_lines(
         self,
