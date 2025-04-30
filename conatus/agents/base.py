@@ -7,8 +7,9 @@ import sys
 from abc import ABC, abstractmethod
 from collections import OrderedDict
 from dataclasses import field
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Generic
 
+from conatus._types import ParamType
 from conatus.agents.ai_interfaces.computer_use import ComputerUseAIInterface
 from conatus.agents.ai_interfaces.execution import ExecutionAIInterface
 from conatus.agents.ai_interfaces.planning import PlanningAIInterface
@@ -19,16 +20,41 @@ from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.tasks.run import CompleteRunData, RunData
 from conatus.utils.logger import logger
 
+# TypeVar(..., default=...) is only available in Python 3.13 and later.
 if sys.version_info >= (3, 13):
-    pass  # pyright: ignore[reportUnreachable]
+    from typing import ParamSpec, TypeVar  # pyright: ignore[reportUnreachable]
 else:  # pragma: no cover
-    pass
+    from typing_extensions import ParamSpec, TypeVar
+
 
 if sys.version_info >= (3, 12):
     from typing import override
 else:  # pragma: no cover
     from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
+
+Ps = ParamSpec("Ps", default=...)
+"""Type variable for the task parameters (or inputs)."""
+
+R = TypeVar("R", bound=ParamType, default=str)
+"""Type variable for the task result."""
+
+Ps2 = ParamSpec("Ps2")
+"""Type variable for the task parameters (or inputs).
+
+This type variable is used when the user creates a task with [`from_function`
+][conatus.tasks.base.BaseTask.from_function], while [`Ps`
+][conatus.tasks.base.Ps] is used when the user creates a task with the
+constructor.
+"""
+
+R2 = TypeVar("R2", bound=ParamType)
+"""Type variable for the task result.
+
+This type variable is used when the user creates a task with [`from_function`
+][conatus.tasks.base.BaseTask.from_function], while [`R`][conatus.tasks.base.R]
+is used when the user creates a task with the constructor.
+"""
 
 # TODO(lemeb): Use `type` keyword argument when Python 3.11 is deprecated.
 # CTUS-53
@@ -72,7 +98,7 @@ def initialize_ai_interfaces_dictionary(
 # CTUS-68
 
 
-class BaseAgent(ABC):
+class BaseAgent(ABC, Generic[R, Ps]):
     """Abstract agent class."""
 
     definition: TaskDefinition
@@ -164,7 +190,7 @@ class BaseAgent(ABC):
         """
 
 
-class Agent(BaseAgent):
+class Agent(BaseAgent[R, Ps]):
     """Default agent."""
 
     cost: float = 0.0
@@ -228,7 +254,7 @@ class Agent(BaseAgent):
         return complete_run_data
 
 
-class CUAgent(BaseAgent):
+class CUAgent(BaseAgent[R, Ps]):
     """Computer use agent."""
 
     cost: float
@@ -269,7 +295,7 @@ class CUAgent(BaseAgent):
         )
 
 
-class MockAgent(Agent):
+class MockAgent(Agent[R, Ps]):
     """Mock agent."""
 
     @override

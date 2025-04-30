@@ -32,9 +32,9 @@ else:  # pragma: no cover
 class Task(BaseTask[R, Ps]):
     """Default [`Task`][conatus.tasks.default.Task] implementation."""
 
-    agent_cls: type[Agent] = Agent
+    agent_cls: type[Agent[R, Ps]] = Agent[R, Ps]
 
-    agent: Agent
+    agent: Agent[R, Ps]
 
     def _run(self, runtime: Runtime, run_writer: FileWriter) -> CompleteRunData:
         """Run the task.
@@ -86,9 +86,9 @@ class Task(BaseTask[R, Ps]):
 class StrictlyTypedTask(StrictlyTypedBaseTask[R, Ps]):
     """A strictly typed [`Task`][conatus.tasks.default.Task] implementation."""
 
-    agent_cls: type[Agent] = Agent
+    agent_cls: type[Agent[R, Ps]] = Agent[R, Ps]
 
-    agent: Agent
+    agent: Agent[R, Ps]
 
     def _run(
         self,
@@ -111,9 +111,9 @@ class StrictlyTypedTask(StrictlyTypedBaseTask[R, Ps]):
 class MockTask(Task[R, Ps]):
     """A mock [`Task`][conatus.tasks.default.Task] implementation."""
 
-    agent_cls: type[MockAgent] = MockAgent
+    agent_cls: type[MockAgent[R, Ps]] = MockAgent[R, Ps]
 
-    agent: MockAgent
+    agent: MockAgent[R, Ps]
 
     @override
     def _run(self, runtime: Runtime, run_writer: FileWriter) -> CompleteRunData:

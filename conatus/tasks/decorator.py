@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, overload
+from typing import TYPE_CHECKING, cast, overload
 
 from conatus.tasks.default import Task
 
@@ -60,7 +60,7 @@ def task(
     *,
     using: type[BaseTask[ParamType, ...]] = Task,
     actions: Sequence[RawAction] | ActionStarterPack | None = None,
-    agent_cls: type[BaseAgent] | None = None,
+    agent_cls: type[BaseAgent[ParamType, ...]] | None = None,
     config: TaskConfig | None = None,
 ) -> Callable[[Callable[Ps, R]], BaseTask[R, Ps]]: ...
 
@@ -75,7 +75,7 @@ def task(
     *,
     using: type[BaseTask[ParamType, ...]] = Task,
     actions: Sequence[RawAction] | ActionStarterPack | None = None,
-    agent_cls: type[BaseAgent] | None = None,
+    agent_cls: type[BaseAgent[ParamType, ...]] | None = None,
     config: TaskConfig | None = None,
 ) -> BaseTask[R, Ps]: ...
 
@@ -85,7 +85,7 @@ def task(
     *,
     using: type[BaseTask[ParamType, ...]] = Task,
     actions: Sequence[RawAction] | ActionStarterPack | None = None,
-    agent_cls: type[BaseAgent] | None = None,
+    agent_cls: type[BaseAgent[ParamType, ...]] | None = None,
     config: TaskConfig | None = None,
 ) -> BaseTask[R, Ps] | Callable[[Callable[Ps, R]], BaseTask[R, Ps]]:
     """Create a [`Task`][conatus.tasks.default.Task] from a function.
@@ -112,7 +112,7 @@ def task(
         return using.from_function(
             fn,
             actions=actions,
-            agent_cls=agent_cls,
+            agent_cls=cast("type[BaseAgent[R, Ps]]", agent_cls),
             config=config,
         )
 

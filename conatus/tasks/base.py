@@ -202,10 +202,10 @@ class BaseTask(ABC, Generic[R, Ps]):
     task_runs: list[RunData]
     """The runs of the task."""
 
-    agent_cls: type[BaseAgent]
+    agent_cls: type[BaseAgent[R, Ps]]
     """The class of the agent to use for the task."""
 
-    agent: BaseAgent
+    agent: BaseAgent[R, Ps]
     """The agent to use for the task."""
 
     # Internal attributes
@@ -258,7 +258,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         actions: Sequence[RawAction] | ActionStarterPack | None = None,
         config: TaskConfig | None = None,
         model_config: ModelConfig | SimpleDict | None = None,
-        agent_cls: type[BaseAgent] | None = None,
+        agent_cls: type[BaseAgent[R, Ps]] | None = None,
         starting_variables: None = None,
         mock_responses: None = None,
         description: None = None,
@@ -286,7 +286,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         | None = None,
         config: TaskConfig | None = None,
         model_config: ModelConfig | SimpleDict | None = None,
-        agent_cls: type[BaseAgent] | None = None,
+        agent_cls: type[BaseAgent[R, Ps]] | None = None,
         mock_responses: list[AIResponse] | None = None,
     ) -> None: ...
 
@@ -309,7 +309,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         | None = None,
         config: TaskConfig | None = None,
         model_config: ModelConfig | SimpleDict | None = None,
-        agent_cls: type[BaseAgent] | None = None,
+        agent_cls: type[BaseAgent[R, Ps]] | None = None,
         mock_responses: list[AIResponse] | None = None,
     ) -> None: ...
 
@@ -328,7 +328,7 @@ class BaseTask(ABC, Generic[R, Ps]):
         | None = None,
         config: TaskConfig | None = None,
         model_config: ModelConfig | SimpleDict | None = None,
-        agent_cls: type[BaseAgent] | None = None,
+        agent_cls: type[BaseAgent[R, Ps]] | None = None,
         mock_responses: list[AIResponse] | None = None,
     ) -> None:
         """Initialize the task.
@@ -418,7 +418,7 @@ class BaseTask(ABC, Generic[R, Ps]):
                 actions=actions,
                 config=config,
                 model_config=model_config,
-                agent_cls=agent_cls,
+                agent_cls=agent_cls,  # type: ignore[arg-type] # pyright: ignore[reportArgumentType]
             )
             if any([inputs, outputs, starting_variables]):
                 msg = (

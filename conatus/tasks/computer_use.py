@@ -25,9 +25,9 @@ if TYPE_CHECKING:
 class SimpleVisibleBrowsingTask(BaseTask[R, Ps]):
     """A task that uses computer use."""
 
-    agent_cls: type[BaseAgent] = CUAgent
+    agent_cls: type[BaseAgent[R, Ps]] = CUAgent  # pyright: ignore[reportIncompatibleVariableOverride]
 
-    agent: CUAgent  # pyright: ignore[reportIncompatibleVariableOverride]
+    agent: CUAgent[R, Ps]  # pyright: ignore[reportIncompatibleVariableOverride]
 
     @override
     def additional_actions(self) -> ActionStarterPack:

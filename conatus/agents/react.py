@@ -8,8 +8,8 @@ from typing import TYPE_CHECKING
 
 from conatus.agents.ai_interfaces.planning import PlanningAIInterface
 from conatus.agents.ai_interfaces.react import ReactAIInterface
-from conatus.agents.base import Agent
 from conatus.io.file import FileWriter, OutputType
+from conatus.agents.base import Agent, Ps, R
 from conatus.recipes.recipe import Recipe
 from conatus.runtime.state import RuntimeStateStep
 from conatus.tasks.run import CompleteRunData
@@ -33,7 +33,7 @@ if TYPE_CHECKING:
     from conatus.runtime.runtime import Runtime
 
 
-class ReactAgent(Agent):
+class ReactAgent(Agent[R, Ps]):
     """Simple, React-style agent."""
 
     cost: float = 0.0
