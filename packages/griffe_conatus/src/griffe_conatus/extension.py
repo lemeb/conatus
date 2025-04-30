@@ -102,27 +102,27 @@ class ConatusExtension(Extension):
             # @action
             # def ...
             getattr(dec.value, "name", None)
-            in [
+            in {
                 "action",
                 "_privileged_action",
-            ]
+            }
             # @action(...)
             # def ...
             or (
                 getattr(getattr(dec.value, "function", None), "name", None)
-                in ["action", "_privileged_action"]
+                in {"action", "_privileged_action"}
             )
             # @Action.function
             # def ...
             or (
                 any(
-                    val.name in ["Action", "TypedAction"]
+                    val.name in {"Action", "TypedAction"}
                     for val in getattr(dec.value, "values", [])
                 )
             )
             or (
                 any(
-                    val.name in ["Action", "TypedAction"]
+                    val.name in {"Action", "TypedAction"}
                     for val in getattr(
                         getattr(dec.value, "function", None), "values", []
                     )
