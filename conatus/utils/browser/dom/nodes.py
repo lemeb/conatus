@@ -29,11 +29,12 @@ The three classes are :
 
 from __future__ import annotations
 
+import random
 import sys
 import uuid
 from enum import IntEnum
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, computed_field
 
 from conatus.utils.browser.dom.html_elements import VOID_ELEMENTS
 
@@ -199,7 +200,6 @@ class DOMNode(BaseModel):
     children: list[DOMNode]
     llm_id: int | None
     node_ref: NodeRef
-    uid: str = Field(default_factory=lambda: str(uuid.uuid4()), exclude=True)
 
     # Inherited from ChromeDOMNodeData
     node_type: NodeTypeEnum
@@ -212,6 +212,48 @@ class DOMNode(BaseModel):
     option_selected: bool
     offset_rects: BoundsType | None
     scroll_rects: BoundsType | None
+
+    uid_: str | None = None
+
+    @computed_field
+    @property
+    def uid(self) -> str:
+        """Unique identifier for the node.
+
+        Returns:
+            str: The unique identifier for the node.
+        """
+        seed = (
+            hash(self.identifying_attributes)
+            ^ hash(self.node_name)
+            ^ hash(self.node_value)
+            ^ hash(tuple(self.attributes.items()))
+            ^ hash(self.input_value)
+            ^ hash(self.input_checked)
+            ^ hash(self.bounds)
+            ^ hash(self.center)
+            ^ hash(self.node_ref)
+        )
+        random.seed(seed)
+        # Reference: https://nathanielknight.ca/articles/consistent_random_uuids_in_python.html
+        self.uid_ = str(
+            uuid.UUID(
+                bytes=bytes(random.getrandbits(8) for _ in range(16)), version=4
+            )
+        )
+        return self.uid_
+
+    @uid.setter
+    def uid(self, value: str) -> None:
+        """Set the unique identifier for the node.
+
+        This is used to set the unique identifier for the node when
+        loading from YAML.
+
+        Args:
+            value: The unique identifier for the node.
+        """
+        self._uid = value
 
     # TODO(lemeb): Add tag_type and potential other interesting things
     # to the DOMNode for easier processing
