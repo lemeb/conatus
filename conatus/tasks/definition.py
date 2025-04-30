@@ -140,6 +140,14 @@ class TaskDefinition:
     keyword outputs.
     """
 
+    flatten_output_to_string: bool = False
+    """Whether to flatten the output to a string.
+
+    This is set to `True` if the user initializes an agent without decorating
+    a function, and does not specify the `outputs` parameter in the
+    constructor.
+    """
+
     @property
     def inputs(self) -> OrderedDict[str, TypeOfType]:
         """The inputs of the task."""
