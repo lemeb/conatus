@@ -202,8 +202,8 @@ test-verbose: ## Run verbose tests
 
 .PHONY: test-all
 test-all: check-dotenv ## Run all tests with coverage
-	@$(UV) run coverage run -m pytest --log-cli-level=2
-	@$(UV) run coverage html --show-contexts
+	@$(UV) run --all-groups coverage run -m pytest --log-cli-level=2
+	@$(UV) run --all-groups coverage html --show-contexts
 
 .PHONY: test-all-versions
 test-all-versions: check-dotenv ## Run all tests with coverage for all supported Python versions
