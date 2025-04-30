@@ -133,11 +133,13 @@ class AIModelPrintingMixin:
             if debug_mode is not None
             else getattr(self, "debug_mode", False)
         )
-        if not self.debug_mode:
+        if not self.debug_mode:  # pragma: no branch
             return
 
         # Initialize the debug buffer to write to debug.txt
-        with Path("debug.txt").open("w", encoding="utf-8") as f:
+        with Path("debug.txt").open(
+            "w", encoding="utf-8"
+        ) as f:  # pragma: no cover
             _ = f.write(
                 "=== Debug Log Started ===\n"
                 f"Is stdout a tty? {sys.stdout.isatty()}\n"
@@ -358,7 +360,7 @@ class AIModelPrintingMixin:
         ).replace("\n", " ")[:max_len]
         total_tokens = getattr(response.usage, "total_tokens", 0)
 
-        if self.debug_mode:
+        if self.debug_mode:  # pragma: no cover
             self.write_debug(
                 f"Message content lines len: {msg_content_lines_len}\n"
                 f"Lines msg content to print: {lines_msg_content_to_print}\n"
@@ -431,7 +433,7 @@ class AIModelPrintingMixin:
         self._stdout_write(text)
         lines_printed += 1
 
-        if self.debug_mode:
+        if self.debug_mode:  # pragma: no cover
             new_lines_to_clear = display_params["new_lines_to_clear"]
             self.write_debug(
                 f"Lines printed: {lines_printed}\n"
@@ -544,6 +546,8 @@ class AIModelPrintingMixin:
         Args:
             message: The debug message to write.
         """
-        with Path("debug.txt").open("a", encoding="utf-8") as f:
+        with Path("debug.txt").open(
+            "a", encoding="utf-8"
+        ) as f:  # pragma: no cover
             _ = f.write(f"[{self.i}] {message}\n")
             f.flush()
