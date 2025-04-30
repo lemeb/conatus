@@ -272,7 +272,7 @@ class DOMNode(BaseModel):
         Args:
             value: The unique identifier for the node.
         """
-        self._uid = value
+        self.uid_ = value
 
     # TODO(lemeb): Add tag_type and potential other interesting things
     # to the DOMNode for easier processing
