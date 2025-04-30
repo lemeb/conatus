@@ -406,6 +406,18 @@ class DOMNode(BaseModel):
         """
         return self.attributes.get("class", "").split(" ")
 
+    @override
+    def __eq__(self, other: DOMNode | object) -> bool:
+        """Check if the node is equal to another node.
+
+        Returns:
+            bool: Whether the node is equal to another node.
+        """
+        if not isinstance(other, DOMNode):
+            return False
+        return self.uid == other.uid
+
+
 class NodeRef(BaseModel):
     """Edited representation of a node in the HTML.
 
