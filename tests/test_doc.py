@@ -61,11 +61,11 @@ files_to_exclude = [
 ]
 files_that_need_memory = [docs_path / "explanation" / "browser.md"]
 
-files_that_need_memory_with_exclusions = set(files_that_need_memory) - set(
-    files_to_exclude
+files_that_need_memory_with_exclusions = sorted(
+    set(files_that_need_memory) - set(files_to_exclude)
 )
 
-files_that_dont_need_memory = (
+files_that_dont_need_memory = sorted(
     set(all_files) - set(files_to_exclude) - set(files_that_need_memory)
 )
 

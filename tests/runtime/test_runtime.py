@@ -1,5 +1,7 @@
 """Various tests for the Runtime class."""
 
+from typing import TYPE_CHECKING, cast
+
 import pytest
 
 from conatus import action
@@ -11,7 +13,12 @@ from conatus.actions.preloaded.html_helpers import HTML
 from conatus.runtime.runtime import Runtime
 from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
 from conatus.tasks.default import Task
+from conatus.utils.callable_parsing.runtime import generate_state_and_runtime
 from tests.utils import fixtures_folder
+
+if TYPE_CHECKING:
+    from conatus._types import ParamType
+    from conatus.tasks.base import BaseTask
 
 ################################################################################
 # FIXTURES
@@ -134,7 +141,9 @@ def test_remove_var_from_compat_matrix(html_document: HTML) -> None:
         "terminate$success": set(),
         "terminate$result": {"html_doc"},
     }
-    _, runtime = task.generate_state_and_runtime()
+    _, runtime = generate_state_and_runtime(
+        task=cast("BaseTask[ParamType, ...]", task)
+    )
     assert runtime.compatible_variables_matrix == expected_compat_matrix
     # We modify the matrix on purpose
     runtime.compatible_variables_matrix["html_find_all$id"] = {"html_doc"}

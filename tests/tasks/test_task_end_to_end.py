@@ -79,7 +79,7 @@ def give_me_the_weather_task() -> BaseTask[str, [str, str, str]]:
         Returns:
             (str): The weather for the given location.
         """
-        _ = location, language, country_of_origin
+        _ = location, language, country_of_origin  # pragma: no cover
 
     return give_me_the_weather
 
@@ -108,7 +108,7 @@ def give_me_the_weather_task_with_cls_decorator() -> Task[str, [str, str, str]]:
         Returns:
             (str): The weather for the given location.
         """
-        _ = location, language, country_of_origin
+        _ = location, language, country_of_origin  # pragma: no cover
 
     return give_me_the_weather2
 

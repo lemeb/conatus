@@ -99,6 +99,7 @@ def browser_config_dict_full() -> BrowserCfgFull:
             "save_screenshot": True,
             "save_screenshot_b64": True,
             "save_html": True,
+            "take_screenshots": True,
         },
     }
 

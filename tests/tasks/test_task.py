@@ -20,6 +20,10 @@ from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.base import BaseTask, Ps, R
 from conatus.tasks.decorator import task
 from conatus.tasks.default import StrictlyTypedTask, Task
+from conatus.utils.callable_parsing.parse_inputs import (
+    extract_starting_variables,
+)
+from conatus.utils.callable_parsing.parse_outputs import convert_to_output_form
 from conatus.utils.errors import EmptyActionListError, WrongArgsToAgentRunError
 from tests.utils import fixtures_folder
 
@@ -78,14 +82,15 @@ def test_task_handle_tuple_outputs() -> None:
     assert task.definition.outputs_form == "singleton"
     assert task.definition.inputs == OrderedDict({"str_0": str})
     assert task.definition.outputs == OrderedDict({"result": tuple[str, float]})
-    assert task.convert_to_output_form(
+    assert convert_to_output_form(
+        task.definition,
         {
             "result": RuntimeVariable(
                 name="result",
                 value=("2+2", 4.0),
                 imported=True,
             )
-        }
+        },
     ) == ("2+2", 4.0)
 
 
@@ -103,7 +108,8 @@ def test_task_handle_list_outputs() -> None:
     assert task.definition.outputs == OrderedDict(
         {"output_str_0": str, "output_float_0": float}
     )
-    assert task.convert_to_output_form(
+    assert convert_to_output_form(
+        task.definition,
         {
             "output_str_0": RuntimeVariable(
                 name="output_str_0",
@@ -115,7 +121,7 @@ def test_task_handle_list_outputs() -> None:
                 value=4.0,
                 imported=True,
             ),
-        }
+        },
     ) == ("2+2", 4.0)
 
 
@@ -124,7 +130,13 @@ def test_task_handle_none_outputs() -> None:
         description="Get all the links from the page",
         name="",
     )
-    assert task.convert_to_output_form({}) is None
+    assert (
+        convert_to_output_form(
+            task.definition,
+            {},
+        )
+        is None
+    )
 
 
 def test_task_handle_inputs_as_list() -> None:
@@ -392,12 +404,12 @@ def test_strictly_typed_task_is_same_as_task() -> None:
 
 def test_task_with_specific_agent_cls() -> None:
     task = Task(description="", name="", agent_cls=Agent)  # pyright: ignore[reportUnknownVariableType]
-    assert task.agent_cls is Agent
+    assert task.agent_cls is Agent  # pyright: ignore[reportUnknownMemberType]
 
 
 def test_task_agent_cls_not_instance() -> None:
     task_0 = Task(description="", name="")  # pyright: ignore[reportUnknownVariableType]
-    agent = task_0.agent
+    agent = task_0.agent  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
     with pytest.raises(
         TypeError,
         match="The 'agent_cls' parameter must be a class, not an instance",
@@ -474,7 +486,13 @@ def test_task_with_no_inputs(task_with_no_inputs: Task[list[str], []]) -> None:
 def test_task_with_no_inputs_succeeds_with_no_input(
     task_with_no_inputs: Task[list[str], []],
 ) -> None:
-    assert task_with_no_inputs.extract_starting_variables() == OrderedDict()
+    assert (
+        extract_starting_variables(
+            task_with_no_inputs.definition,
+            task_with_no_inputs.config,
+        )
+        == OrderedDict()
+    )
 
 
 def test_task_with_no_inputs_fails_with_singleton(
@@ -485,7 +503,11 @@ def test_task_with_no_inputs_fails_with_singleton(
         WrongArgsToAgentRunError,
         match="You provided inputs, but the agent does not expect",
     ):
-        _ = task_with_no_inputs.extract_starting_variables(html_document)
+        _ = extract_starting_variables(
+            task_with_no_inputs.definition,
+            task_with_no_inputs.config,
+            html_document,
+        )
 
 
 def test_task_with_no_inputs_fails_with_list(
@@ -496,8 +518,11 @@ def test_task_with_no_inputs_fails_with_list(
         WrongArgsToAgentRunError,
         match="You provided inputs, but the agent does not expect",
     ):
-        _ = task_with_no_inputs.extract_starting_variables(
-            html_document, html_document
+        _ = extract_starting_variables(
+            task_with_no_inputs.definition,
+            task_with_no_inputs.config,
+            html_document,
+            html_document,
         )
 
 
@@ -509,8 +534,11 @@ def test_task_with_no_inputs_fails_with_dict(
         WrongArgsToAgentRunError,
         match="You provided inputs, but the agent does not expect",
     ):
-        _ = task_with_no_inputs.extract_starting_variables(
-            html_doc=html_document, str_doc="hello"
+        _ = extract_starting_variables(
+            task_with_no_inputs.definition,
+            task_with_no_inputs.config,
+            html_doc=html_document,
+            str_doc="hello",
         )
 
 
@@ -545,8 +573,10 @@ def test_extract_starting_variable_singleton(
     task_with_singleton_inputs: Task[list[str], [HTML]],
     html_document: HTML,
 ) -> None:
-    assert task_with_singleton_inputs.extract_starting_variables(
-        html_document
+    assert extract_starting_variables(
+        task_with_singleton_inputs.definition,
+        task_with_singleton_inputs.config,
+        html_document,
     ) == OrderedDict(
         {
             "html_0": RuntimeVariable(
@@ -563,7 +593,10 @@ def test_extract_starting_variable_singleton_fails_with_no_input(
         WrongArgsToAgentRunError,
         match="You provided no inputs, but the agent expects one",
     ):
-        _ = task_with_singleton_inputs.extract_starting_variables()
+        _ = extract_starting_variables(
+            task_with_singleton_inputs.definition,
+            task_with_singleton_inputs.config,
+        )
 
 
 def test_extract_starting_variable_singleton_fails_with_list(
@@ -574,8 +607,11 @@ def test_extract_starting_variable_singleton_fails_with_list(
         WrongArgsToAgentRunError,
         match="You provided more than one input, but the agent",
     ):
-        _ = task_with_singleton_inputs.extract_starting_variables(
-            html_document, html_document
+        _ = extract_starting_variables(
+            task_with_singleton_inputs.definition,
+            task_with_singleton_inputs.config,
+            html_document,
+            html_document,
         )
 
 
@@ -587,8 +623,10 @@ def test_extract_starting_variable_singleton_fails_with_kwarg(
         WrongArgsToAgentRunError,
         match="Your agent expects one input, whose auto-generated name",
     ):
-        _ = task_with_singleton_inputs.extract_starting_variables(
-            html_doc=html_document
+        _ = extract_starting_variables(
+            task_with_singleton_inputs.definition,
+            task_with_singleton_inputs.config,
+            html_doc=html_document,
         )
 
 
@@ -596,8 +634,10 @@ def test_extract_starting_variable_singleton_works_with_kwarg_with_right_name(
     task_with_singleton_inputs: Task[list[str], [HTML]],
     html_document: HTML,
 ) -> None:
-    assert task_with_singleton_inputs.extract_starting_variables(
-        html_0=html_document
+    assert extract_starting_variables(
+        task_with_singleton_inputs.definition,
+        task_with_singleton_inputs.config,
+        html_0=html_document,
     ) == OrderedDict(
         {
             "html_0": RuntimeVariable(
@@ -611,8 +651,11 @@ def test_extract_starting_variable_list(
     task_with_list_inputs: Task[list[str], [HTML, str]],
     html_document: HTML,
 ) -> None:
-    assert task_with_list_inputs.extract_starting_variables(
-        html_document, "hello"
+    assert extract_starting_variables(
+        task_with_list_inputs.definition,
+        task_with_list_inputs.config,
+        html_document,
+        "hello",
     ) == OrderedDict(
         {
             "html_0": RuntimeVariable(
@@ -636,8 +679,11 @@ def test_extract_starting_variable_list_fails_with_dict(
             " a list of inputs"
         ),
     ):
-        _ = task_with_list_inputs.extract_starting_variables(
-            html_doc=html_document, str_doc="hello"
+        _ = extract_starting_variables(
+            task_with_list_inputs.definition,
+            task_with_list_inputs.config,
+            html_doc=html_document,
+            str_doc="hello",
         )
 
 
@@ -649,8 +695,11 @@ def test_extract_starting_variable_dict_fails_with_list(
         WrongArgsToAgentRunError,
         match="The inputs you provided do not match the expected inputs",
     ):
-        _ = task_with_dict_inputs.extract_starting_variables(
-            html_document, "hello"
+        _ = extract_starting_variables(
+            task_with_dict_inputs.definition,
+            task_with_dict_inputs.config,
+            html_document,
+            "hello",
         )
 
 
@@ -658,8 +707,11 @@ def test_extract_starting_variable_dict(
     task_with_dict_inputs: Task[list[str], [HTML, str]],
     html_document: HTML,
 ) -> None:
-    assert task_with_dict_inputs.extract_starting_variables(
-        html_doc=html_document, str_doc="hello"
+    assert extract_starting_variables(
+        task_with_dict_inputs.definition,
+        task_with_dict_inputs.config,
+        html_doc=html_document,
+        str_doc="hello",
     ) == OrderedDict(
         {
             "html_doc": RuntimeVariable(
@@ -680,8 +732,11 @@ def test_task_with_predefined_singleton_inputs_fails_with_list(
         WrongArgsToAgentRunError,
         match="The inputs you provided do not match the expected inputs",
     ):
-        _ = task_with_predefined_singleton_inputs.extract_starting_variables(
-            html_doc=html_document, str_doc="hello"
+        _ = extract_starting_variables(
+            task_with_predefined_singleton_inputs.definition,
+            task_with_predefined_singleton_inputs.config,
+            html_doc=html_document,
+            str_doc="hello",
         )
 
 
@@ -751,8 +806,12 @@ def test_predefined_list_inputs_fail_with_extra_args(
             "expected number of inputs"
         ),
     ):
-        _ = task_with_predefined_list_inputs.extract_starting_variables(
-            html_document, "hello", 2020
+        _ = extract_starting_variables(
+            task_with_predefined_list_inputs.definition,
+            task_with_predefined_list_inputs.config,
+            html_document,
+            "hello",
+            2020,
         )
 
 

@@ -31,6 +31,7 @@ import pandas as pd
 from pandas import DataFrame
 from pydantic import BaseModel, Field, PositiveInt, SkipValidation, constr
 
+from conatus._types import ParamType
 from conatus.actions.action import Action
 from conatus.actions.utils.function_info_types import (
     FunctionInfo,
@@ -84,7 +85,7 @@ class UserProfile(TypedDict):
 # Cell 2: Base classes and types
 @runtime_checkable
 class Drawable(Protocol):
-    def draw(self) -> None: ...
+    def draw(self) -> None: ...  # pragma: no branch
 
 
 class Shape:
@@ -667,7 +668,7 @@ def transform_data(
     transformer: Callable[[Any], Any],
     columns: list[str] | None = None,
 ) -> pd.DataFrame:
-    df = data.value
+    df = data
     if columns:
         return transformer(df[columns])  # type: ignore[no-any-return]
     return transformer(df)  # type: ignore[no-any-return]
@@ -764,9 +765,9 @@ def transform_data2(
     transformer: Callable[[Any], Any],
     columns: list[str] | None = None,
 ) -> "pd.DataFrame":
-    df = data.value
+    df = data
     if columns:
-        return transformer(df[columns])  # type: ignore[no-any-return]
+        return transformer(df[columns])  # type: ignore[index, no-any-return]
     return transformer(df)  # type: ignore[no-any-return]
 
 
@@ -869,7 +870,7 @@ def analyze_numeric_data(
         operation: The operation to perform on the data.
 
     Returns:
-        threshold (T): The threshold value used.
+        result (T): The result of the operation.
         data (np.ndarray): The filtered data based on the threshold.
     """
     arr = np.array(data)
@@ -878,8 +879,8 @@ def analyze_numeric_data(
     elif operation == "max":
         result = np.max(arr)
     else:
-        result = np.min(arr)  # noqa: F841
-    return threshold, arr[arr > threshold]
+        result = np.min(arr)
+    return result, arr[arr > threshold]
 
 
 validation_analyze_numeric_data = OrderedDict(
@@ -940,9 +941,9 @@ validation_analyze_numeric_data = OrderedDict(
         ),
         returns=[
             ReturnInfoFromDocstring(
-                name="threshold",
+                name="result",
                 raw_type_hint="T",
-                description="The threshold value used.",
+                description="The result of the operation.",
             ),
             ReturnInfoFromDocstring(
                 name="data",
@@ -990,7 +991,7 @@ validation_analyze_numeric_data = OrderedDict(
             ReturnInfo(
                 type_hint=T,
                 type_hint_for_llm="~T",
-                description="threshold: The threshold value used.",
+                description="result: The result of the operation.",
             ),
             ReturnInfo(
                 type_hint=np.ndarray,
@@ -2066,6 +2067,11 @@ class ActionTest3(Action):
     """Test action class #3"""
 
     logs: list[tuple[str, int]]
+
+    def __init__(self, *args: ParamType, **kwargs: ParamType) -> None:
+        """Initialize the action class."""
+        _ = args, kwargs
+        self.logs = []
 
     @Action.function
     def add_record_and_return_average(self, record: tuple[str, int]) -> float:

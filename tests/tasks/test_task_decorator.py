@@ -1,15 +1,19 @@
 """Test the task decorator."""
+# Fine to import the private _types.ParamType
+# ruff: noqa: PLC2701
 
 from collections import OrderedDict
 from typing import Any
 
 import pytest
 
+from conatus._types import ParamType
 from conatus.actions.preloaded.html_actions import html_find_all
 from conatus.agents.base import MockAgent
 from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.decorator import task
 from conatus.tasks.default import MockTask, StrictlyTypedTask, Task
+from conatus.utils.callable_parsing.parse_outputs import convert_to_output_form
 
 
 def test_task_decorator() -> None:
@@ -101,12 +105,13 @@ def test_task_decorator_with_none_outputs() -> None:
 
     assert task_with_none_outputs.outputs == {}
     assert (
-        task_with_none_outputs.convert_to_output_form(
+        convert_to_output_form(
+            task_with_none_outputs.definition,
             {
                 "success": RuntimeVariable(
                     name="success", value=True, imported=True
                 )
-            }
+            },
         )
         is None
     )
@@ -120,12 +125,13 @@ def test_task_decorator_with_any_outputs() -> None:
     value = "10"
     assert task_with_any_outputs.outputs == {"result": Any}
     assert (
-        task_with_any_outputs.convert_to_output_form(
+        convert_to_output_form(
+            task_with_any_outputs.definition,
             {
                 "result": RuntimeVariable(
                     name="result", value=value, imported=True
                 )
-            }
+            },
         )
         is value
     )
@@ -143,14 +149,15 @@ def test_task_decorator_with_outputs_fails_with_wrong_return_value() -> None:
             r"but it is not present in the results."
         ),
     ):
-        _ = task_with_outputs.convert_to_output_form(
+        _ = convert_to_output_form(
+            task_with_outputs.definition,
             {
                 "output_int_0": RuntimeVariable(
                     name="output_int_0",
                     value=1,
                     imported=True,
                 ),
-            }
+            },
         )
 
 
@@ -176,10 +183,10 @@ def test_task_decorator_with_paren_correct_handles_generic() -> None:
         pass  # pragma: no cover
 
     assert type(mock_task) is MockTask
-    assert type(mock_task.agent) is MockAgent
+    assert type(mock_task.agent) is MockAgent  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType]
 
 
-class MockAgent2(MockAgent):
+class MockAgent2(MockAgent[ParamType, ...]):
     pass
 
 
@@ -190,7 +197,7 @@ def test_task_decorator_manual_correct_handles_generic() -> None:
     mock_task_task = MockTask(mock_task)
     assert type(mock_task_task) is MockTask
 
-    mock_task_task = MockTask(mock_task, agent_cls=MockAgent2)
+    mock_task_task = MockTask(mock_task, agent_cls=MockAgent2)  # type: ignore[arg-type]
     assert type(mock_task_task) is MockTask
     assert type(mock_task_task.agent) is MockAgent2
 

@@ -20,13 +20,15 @@ from conatus.runtime.instruction import (
     RuntimePythonInstruction,
 )
 from conatus.runtime.runtime import Runtime
-from conatus.runtime.state import RuntimeState, RuntimeStateStep
+from conatus.runtime.state import RuntimeStateStep
 from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
 from conatus.tasks.default import Task
+from conatus.utils.callable_parsing.runtime import generate_state_and_runtime
 from conatus.utils.errors import AvailableActionNotFoundError
 
 if TYPE_CHECKING:
+    from conatus._types import ParamType
     from conatus.utils.common_types import JSONType
 
 os.environ["OPENAI_API_KEY"] = "fake"
@@ -332,7 +334,9 @@ def test_runtime_for_task_step_python_call() -> None:
 def test_runtime_for_task_add_result(simplest_task: Task[None, []]) -> None:
     agent = simplest_task
     value = 10
-    state, _ = agent.generate_state_and_runtime()
+    state, _ = generate_state_and_runtime(
+        task=cast("Task[ParamType, ...]", agent)
+    )
     _ = state.add_result(value)
     assert state.variables.keys() == {"int_0"}
     assert state.variables["int_0"].value == value
@@ -359,7 +363,9 @@ def test_runtime_for_task_add_json_instruction(
     simplest_task: Task[None, []],
 ) -> None:
     agent = simplest_task
-    state, _ = agent.generate_state_and_runtime()
+    state, _ = generate_state_and_runtime(
+        task=cast("Task[ParamType, ...]", agent)
+    )
     state.step_count += 1
     state.add_instruction(
         RuntimeJSONInstruction(
@@ -389,7 +395,9 @@ def test_runtime_for_task_add_json_instruction_and_print_as_python_call(
     simplest_task: Task[None, []],
 ) -> None:
     agent = simplest_task
-    state, _ = agent.generate_state_and_runtime()
+    state, _ = generate_state_and_runtime(
+        task=cast("Task[ParamType, ...]", agent)
+    )
     state.step_count += 1
     state.add_instruction(
         RuntimeJSONInstruction(
@@ -430,7 +438,9 @@ def test_runtime_for_task_add_json_instruction_and_get_last_step(
     simplest_task: Task[None, []],
 ) -> None:
     agent = simplest_task
-    state, _ = agent.generate_state_and_runtime()
+    state, _ = generate_state_and_runtime(
+        task=cast("Task[ParamType, ...]", agent)
+    )
     state.step_count += 1
     state.add_instruction(
         RuntimeJSONInstruction(
@@ -483,7 +493,10 @@ def test_runtime_for_task_add_json_instruction_and_get_last_step(
 def test_runtime_for_task_add_python_instruction(
     simplest_task: Task[None, []],
 ) -> None:
-    state, _ = simplest_task.generate_state_and_runtime()
+    agent = simplest_task
+    state, _ = generate_state_and_runtime(
+        task=cast("Task[ParamType, ...]", agent)
+    )
     state.step_count += 1
     state.add_python_instruction(
         "print('hello')",
@@ -497,7 +510,10 @@ def test_runtime_for_task_add_python_instruction(
 def test_runtime_for_task_add_generic_instruction(
     simplest_task: Task[None, []],
 ) -> None:
-    state, _ = simplest_task.generate_state_and_runtime()
+    agent = simplest_task
+    state, _ = generate_state_and_runtime(
+        task=cast("Task[ParamType, ...]", agent)
+    )
     state.step_count += 1
     json_instruction = RuntimeJSONInstruction(
         action_name="simple_callable",
@@ -535,7 +551,9 @@ def test_runtime_for_task_add_instruction_with_imports() -> None:
             "value": 10,
         },
     )
-    state, _ = task_with_starting_variables.generate_state_and_runtime()
+    state, _ = generate_state_and_runtime(
+        task=cast("Task[ParamType, ...]", task_with_starting_variables)
+    )
     state.step_count += 1
     json_instruction = RuntimeJSONInstruction(
         action_name="simple_callable",
@@ -588,11 +606,12 @@ def test_runtime_for_task_instruction_with_variables_passed_at_runtime() -> (
         actions=[action(simple_callable)],
         inputs={"df": pd.DataFrame, "dict_str": OrderedDict[str, str]},
     )
-    state, _ = task_with_starting_variables.generate_state_and_runtime(  # type: ignore[call-arg] # pyright: ignore[reportUnknownVariableType]
-        df=pd.DataFrame({"a": [1, 2, 3], "b": [4, 5, 6]}),  # pyright: ignore[reportCallIssue]
-        dict_str=OrderedDict([("a", "1"), ("b", "2")]),
+    state, _ = generate_state_and_runtime(
+        definition=task_with_starting_variables.definition,
+        config=task_with_starting_variables.config,
+        df=pd.DataFrame({"a": [1, 2, 3], "b": [4, 5, 6]}),
+        dict_str=OrderedDict({"a": "1", "b": "2"}),
     )
-    state = cast("RuntimeState", state)  # type: ignore[redundant-cast]
     state.step_count += 1
     json_instruction = RuntimeJSONInstruction(
         action_name="simple_callable",
@@ -631,8 +650,9 @@ def test_runtime_for_task_instruction_with_variables_passed_at_runtime() -> (
 def test_runtime_for_task_no_instructions(
     simplest_task: Task[None, []],
 ) -> None:
-    agent = simplest_task
-    state, _ = agent.generate_state_and_runtime()
+    state, _ = generate_state_and_runtime(
+        task=cast("Task[ParamType, ...]", simplest_task)
+    )
     assert state.last_step == RuntimeStateStep(
         instructions=[],
         step_number=0,

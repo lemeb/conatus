@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>simple_with_node</title>
+    <style>
+        /* Basic styling to make the absolute positioning work relative to the body */
+        body {
+            position: relative; /* Needed for absolute positioning of children */
+            min-height: 200px; /* Ensure body has some height */
+        }
+
+        #myButton {
+            position: absolute;
+            top: 50px;    /* Y coordinate of top-left corner */
+            left: 50px;   /* X coordinate of top-left corner */
+            width: 100px; /* 150px (right X) - 50px (left X) */
+            height: 100px;/* 150px (bottom Y) - 50px (top Y) */
+            cursor: pointer; /* Indicate it's clickable */
+        }
+    </style>
+</head>
+<body>
+
+    <button id="myButton" onclick="openSuperSimple()">
+        Click Me
+    </button>
+
+    <script>
+        function openSuperSimple() {
+            // Opens 'super_simple.html' in a new browser tab (_blank)
+            // Assumes 'super_simple.html' is in the same directory
+            window.open('super_simple.html', '_blank');
+        }
+    </script>
+
+</body>
+</html>
