@@ -249,7 +249,7 @@ class AIModelPrintingMixin:
         # Prepare the message content for display
         max_len = self.terminal_width - 15
         message_content_lines = self._prepare_message_content_lines(
-            response, max_len
+            response_text, max_len
         )
 
         # Calculate display parameters
@@ -290,20 +290,19 @@ class AIModelPrintingMixin:
 
     def _prepare_message_content_lines(
         self,
-        response: IncompleteAIResponse[Any] | AIResponse[Any],  # pyright: ignore[reportExplicitAny]
+        response_text: str,
         max_len: int,
     ) -> list[str]:
         """Split message content into displayable lines.
 
         Args:
-            response: The response to split.
+            response_text: The text to split.
             max_len: The maximum length of a line.
 
         Returns:
             list[str]: The list of lines.
         """
         _ = self
-        response_text = response.message_received.all_text or " "
         message_content = response_text.replace("\n", "\\n")
 
         # Split message_content every `max_len` characters, or until a newline
