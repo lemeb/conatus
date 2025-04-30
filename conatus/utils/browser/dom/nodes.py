@@ -299,7 +299,9 @@ class DOMNode(BaseModel):
 
         identifying_attributes: dict[str, str] = (
             self.identifying_attributes.model_dump(
-                exclude_none=True, by_alias=True
+                exclude_none=True,
+                by_alias=True,
+                exclude={"node_name", "uid", "uid_"},
             )
         )
         attr_str = " ".join(

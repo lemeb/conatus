@@ -329,12 +329,15 @@ def html_description_for_llm(all_nodes: dict[int, NodeInputClick]) -> str:
     """
     s = ""
     for i, node in all_nodes.items():
+        attrs_exc = {"_uid", "uid", "node_name"}
+        identifying_attributes = node["node"].identifying_attributes
+        attrs_json = identifying_attributes.model_dump_json(exclude=attrs_exc)
         s += (
             f"<node id={i} clickable={node['is_clickable']}"
             f" inputable={node['is_input']}>\n"
             f"- ID: {node['node'].attributes.get('id', 'N/A')}\n"
             f"- On Click: {node['node'].attributes.get('onclick', 'N/A')}\n"
-            f"- Attributes: {node['node'].identifying_attributes}\n"
+            f"- Attributes: {attrs_json}\n"
             f"- HTML: {node['node']!r}\n"
             "------\n"
         )
