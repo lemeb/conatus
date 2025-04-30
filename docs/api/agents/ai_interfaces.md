@@ -7,32 +7,63 @@
     to the [Base AI interface][conatus.agents.ai_interfaces.base.BaseAIInterface]
     section.
 
-The AI interfaces are the classes that handle the interaction between the
-agent and the LLM. They are responsible for formatting the prompt and processing
-the response, but not for executing the actions.
+The AI interfaces are the classes that handle a conversation between the
+[`Agent`][conatus.agents.base.Agent] and the LLM. Here, conversation can mean
+a single turn, or multiple turns. This abstracted away by the [`run`
+][conatus.agents.ai_interfaces.base.BaseAIInterface.run]
+and [`arun`][conatus.agents.ai_interfaces.base.BaseAIInterface.arun] methods:
+you just need to pass a list of messages, and the AI interface will take care
+of the rest.
 
-This is very useful when we need to create an [`Agent`
-][conatus.agents.base.Agent] that executes a [`Task`
-][conatus.tasks.default.Task] in multiple steps. For instance, you might want
-to start by planning the steps of the task, and then execute them one by one.
-This requires two different prompts; this is where the AI interfaces come in
-handy.
+Ultimately, the AI interface will return an [`AIInterfacePayload`
+][conatus.agents.ai_interfaces.base.AIInterfacePayload] object, which contains
+the response from the LLM, the cost, and the finish reason. Through its
+[`result`][conatus.agents.ai_interfaces.base.AIInterfacePayload.result]
+attribute, it can also contain a specific structured output schema.
+
+### Why is this useful?
+
+When we need to create an [`Agent`][conatus.agents.base.Agent] that executes
+a [`Task`][conatus.tasks.default.Task] in multiple steps, we need to use two
+different prompts. For instance, you might want to start by planning the steps
+of the task, and then execute them one by one. This requires two different
+prompts; this is where the AI interfaces come in handy.
 
 In this section, we will see the pre-loaded AI interfaces that come with
-Conatus. If you need to create your own AI interface, you can extend the
-[`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface]
-class.
+Conatus:
 
-## Planning AI interface
+* [**`PlainAIInterface`**][conatus.agents.ai_interfaces.plain.PlainAIInterface], which is a simple AI interface that can be used for very simple interactions.
+* [**`ReactAIInterface`**][conatus.agents.ai_interfaces.react.ReactAIInterface], which is a ReAct-style AI interface that can be used to execute a [`Task`][conatus.tasks.default.Task].
+* [**`PlanningAIInterface`**][conatus.agents.ai_interfaces.planning.PlanningAIInterface], which connects to a [`Runtime`][conatus.runtime.Runtime] object, and is used to plan the steps of a [`Task`][conatus.tasks.default.Task].
+* [**`ExecutionAIInterface`**][conatus.agents.ai_interfaces.execution.ExecutionAIInterface], which also connects to a [`Runtime`][conatus.runtime.Runtime] object, and is used to execute the steps of a [`Task`][conatus.tasks.default.Task].
+* [**`ComputerUseAIInterface`**][conatus.agents.ai_interfaces.computer_use.ComputerUseAIInterface], which is used to leverage the computer-use abilities of LLMs.
+
+If you need to create your own AI interface, you can extend the
+[`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface]
+class. For more information, see the [Base AI interface API
+][conatus.agents.ai_interfaces.base.BaseAIInterface] section, or the
+[How-to on custom AI interfaces](../../how_tos/custom_ai_interface.md)
+section.
+
+::: conatus.agents.ai_interfaces.plain.PlainAIInterface
+    options:
+        members:
+            - arun
+            - run
+
+
+::: conatus.agents.ai_interfaces.react.ReactAIInterface
+    options:
+        members:
+            - arun
+            - run
 
 ::: conatus.agents.ai_interfaces.planning.PlanningAIInterface
     options:
         members:
             - arun
             - run
-            - make_prompt
 
-## Execution AI interface
 
 ::: conatus.agents.ai_interfaces.execution.ExecutionAIInterface
     options:
@@ -40,4 +71,10 @@ class.
             - instructions
             - arun
             - run
-            - make_prompt
+
+
+::: conatus.agents.ai_interfaces.computer_use.ComputerUseAIInterface
+    options:
+        members:
+            - arun
+            - run

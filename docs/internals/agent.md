@@ -24,10 +24,6 @@ task = Task(
   outputs={"page": HTML, "links": list[str]},
   starting_variables=None,
 )
-
-agent = Agent(definition=task.definition)
-
-# agent.run() will raise an error
 ```
 
 We know this because :

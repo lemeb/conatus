@@ -5,14 +5,18 @@ custom [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface].
 
 AI interfaces are the classes that handle the interaction between the agent and
 the LLM. Another way to think of them is as a way to add a step to your agent.
-In essence, they are a glorified prompt constructor.
+In essence, they are a glorified prompt constructor and conversation manager.
 
 Pre-loaded AI interfaces include:
 
 - [`PlanningAIInterface`][conatus.agents.ai_interfaces.planning.PlanningAIInterface],
-  which is used to plan the task.
+  which is used to plan the task;
 - [`ExecutionAIInterface`][conatus.agents.ai_interfaces.execution.ExecutionAIInterface],
-  which is used to execute the task.
+  which is used to execute the task;
+- [`ReactAIInterface`][conatus.agents.ai_interfaces.react.ReactAIInterface],
+  which is used to implement the ReAct framework;
+- or even [`PlainAIInterface`][conatus.agents.ai_interfaces.plain.PlainAIInterface],
+  which is used to implement very simple conversations.
 
 But you can also create your own AI interfaces. This is useful if you want to
 add a step to your agent that takes in the previous steps and the final answer,
@@ -29,74 +33,45 @@ should adjust.
 <!-- markdownlint-enable MD013 -->
 
 The [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface] class
-is the abstract base class for all AI interfaces. It defines two methods that
-you need to implement:
+is the abstract base class for all AI interfaces. It really only exposes two
+methods:
 
 - [`run`][conatus.agents.ai_interfaces.base.BaseAIInterface.run]: This method
   takes no arguments, and returns an
-  [`AIResponse`][conatus.models.inputs_outputs.response.AIResponse].
-- [`arun`][conatus.agents.ai_interfaces.base.BaseAIInterface.arun]: This method
-  takes no arguments, and returns an asynchronous [`AIResponse`
-  ][conatus.models.inputs_outputs.response.AIResponse].
+  [`AIInterfacePayload`][conatus.agents.ai_interfaces.base.AIInterfacePayload],
+  containing the result of the AI interface, the cost, the finish reason,
+  the response from the LLM, and potentially a structured output.
+- [`arun`][conatus.agents.ai_interfaces.base.BaseAIInterface.arun]: The
+  asynchronous version of the [`run`][conatus.agents.ai_interfaces.base.BaseAIInterface.run]
+  method.
 
-But this simplicity is somewhat deceptive.
+In reality, these methods implement a loop that relies on a few other methods,
+including [`make_prompt`][conatus.agents.ai_interfaces.base.BaseAIInterface.make_prompt],
+[`should_continue`][conatus.agents.ai_interfaces.base.BaseAIInterface.should_continue],
+[`make_new_messages`][conatus.agents.ai_interfaces.base.BaseAIInterface.make_new_messages],
+and [`extract_result`][conatus.agents.ai_interfaces.base.BaseAIInterface.extract_result].
 
-<!-- markdownlint-disable MD013 -->
+!!! info "More details"
 
-### The [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface] attributes <!-- 👍 -->
+    For more details on how the loop works, see the [AI interfaces
+    documentation](../api/agents/base_ai_interface.md#the-base-ai-interface-contract).
 
-<!-- markdownlint-enable MD013 -->
+### [`BaseAIInterfaceWithRuntime`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime] vs [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface] <!-- 👍 -->
 
-First, the two aforementioned methods heavily rely on the data passed to the
-constructor of the AI interface. This constructor helps expose the following
-attributes:
+Another wrinkle to keep in mind is that there are two concrete implementations
+of the [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface]
+class:
 
-- [`task_definition`][conatus.agents.ai_interfaces.base.BaseAIInterface.task_definition]:
-  The definition of the task, which is a
-  [`TaskDefinition`][conatus.tasks.definition.TaskDefinition] object.
-- [`task_config`][conatus.agents.ai_interfaces.base.BaseAIInterface.task_config]:
-  The configuration of the task, which is a
-  [`TaskConfig`][conatus.tasks.config.TaskConfig] object.
-- [`model`][conatus.agents.ai_interfaces.base.BaseAIInterface.model]: The model
-  to use for the AI interface, which is a
-  [`BaseAIModel`][conatus.models.base.BaseAIModel] object.
-- [`runtime`][conatus.agents.ai_interfaces.base.BaseAIInterface.runtime]: The
-  runtime of the agent, which is a [`Runtime`][conatus.runtime.runtime.Runtime]
-  object.
+- [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface],
+  which does not have a runtime;
+- [`BaseAIInterfaceWithRuntime`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime],
+  which is linked to a [`Runtime`][conatus.runtime.runtime.Runtime].
 
-Together, these attributes allow the AI interface to access the necessary data
-to make the prompt and process the response.
-
-### The `make_prompt` and `process_ai_response` methods <!-- 👍 -->
-
-Second, even though
-[`run`][conatus.agents.ai_interfaces.base.BaseAIInterface.run] and
-[`arun`][conatus.agents.ai_interfaces.base.BaseAIInterface.arun] are abstract
-methods, they have a "canonical" implementation that you can use as a template
-to create your own AI interface. This canonical implementation is defined as
-follows:
-
-```python hl_lines="9-19"
-# This code CANNOT be run as is, since it relies on the `make_prompt` and
-# `process_ai_response` methods, which are not implemented.
-from conatus.agents.ai_interfaces.base import BaseAIInterface
-from conatus.models.inputs_outputs.response import AIResponse
-from conatus.utils.run_async import run_async
-
-class MyAIInterface(BaseAIInterface):
-
-    def run(self) -> AIResponse:
-        return run_async(self.arun())
-
-    async def arun(self) -> AIResponse:
-        prompt = self.make_prompt()
-        raw_response = await (
-            self.model.acall_stream(prompt)
-            if self.task_config.stream
-            else self.model.acall(prompt)
-        )
-        return self.process_ai_response(raw_response)
-```
+Here, we will focus on the [`BaseAIInterfaceWithRuntime`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime]
+class, since we need to communicate to the AI information such as previous
+steps, the task definition, etc. Note, however, that the lessons you will learn
+here will apply to the [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface]
+class as well.
 
 ## Preparing the prompt <!-- 👍 -->
 
@@ -144,13 +119,13 @@ the outputs as specified. Therefore, we want this task to be accomplished in a
 way that is repeatable. The starting variables in the environment section are
 essentially just an example of the inputs of the function.
 
-Given the following steps and the current state, decide whether the agent should
-continue or not. If it should continue, add instructions on how to adjust its
-behavior.
+Given the following steps and the current state, decide whether you think that
+the agent has accomplished the task. If it has, return `False`. If it has not,
+return `True` and add instructions on how to adjust the agent's behavior.
 
 Please respond in a JSON object with the following fields:
-* `should_continue`: Whether the agent should continue or not. Should be a
-  boolean.
+* `has_accomplished_task`: Whether the agent has accomplished the task or not.
+  Should be a boolean.
 * `instructions`: Instructions on how to adjust the agent's behavior. Should be
   a string.
 """
@@ -167,28 +142,49 @@ Thankfully, the
 several methods that help with this.
 
 For instance, the [`get_steps_so_far_xml`
-][conatus.agents.ai_interfaces.base.BaseAIInterface.get_steps_so_far_xml] method
-returns the previous steps in XML format, which is easy for the LLM to
+][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime.get_steps_so_far_xml]
+method returns the previous steps in XML format, which is easy for the LLM to
 understand.
 
 We could do something like this:
 
-```python hl_lines="9-16"
+```python hl_lines="30-37"
 # This CANNOT be run as is.
-from conatus import AIPrompt
-from conatus.agents.ai_interfaces.base import BaseAIInterface
+from collections.abc import Collection
+from dataclasses import dataclass
 
-class ReflectionAIInterface(BaseAIInterface):
+from conatus.agents.ai_interfaces.base import BaseAIInterfaceWithRuntime
+from conatus.models.inputs_outputs.prompt import AIPrompt
+from conatus.models.inputs_outputs.messages import ConversationAIMessage, SystemAIMessage
+from conatus.models.inputs_outputs.response import AIResponse
+
+@dataclass
+class ReflectionPayload:
+    has_accomplished_task: bool
+    instructions: str
+
+class ReflectionAIInterface(BaseAIInterfaceWithRuntime[ReflectionPayload]):
 
     # ...
 
-    def make_prompt(self) -> AIPrompt:
+    def make_prompt(
+        self,
+        *,
+        conversation_history: Collection[ConversationAIMessage] = (),
+        conversation_history_id: str | None = None,
+        conversation_history_system_message: SystemAIMessage | None = None,
+        previous_response: AIResponse[ReflectionPayload]
+        | AIResponse
+        | None = None,
+        new_messages: list[ConversationAIMessage] | None = None,
+    ) -> AIPrompt[ReflectionPayload]:
         task_definition = self.get_task_definition_xml()
         steps_so_far = self.get_steps_so_far_xml()
         variables = self.get_all_variables_xml()
         return AIPrompt(
             system=system_message,
-            user_prompt=f"{task_definition}\n\n{steps_so_far}\n\n{variables}",
+            user=f"{task_definition}\n\n{steps_so_far}\n\n{variables}",
+            output_schema=ReflectionPayload,
         )
 ```
 
@@ -199,42 +195,64 @@ prompts prepared. This can be safely passed to the LLM (e.g. [`OpenAIModel`
 ][conatus.models.open_ai.OpenAIModel.acall] or [`acall_stream`
 ][conatus.models.open_ai.OpenAIModel.acall_stream] methods).
 
-## Processing the response <!-- 👍 -->
+You'll note that we also passed an `output_schema` to the [`AIPrompt`
+][conatus.models.inputs_outputs.prompt.AIPrompt] object. This is because we
+want to validate the response from the LLM. If the response is not in the correct
+format, the LLM will be asked to fix it.
 
-Now, in this case, we have no guarantee that the response will be in the JSON
-format we want. Therefore, we need to parse the response in the
-`process_ai_response` method.
+## Determine whether to continue or not <!-- 👍 -->
 
-```python hl_lines="9-22"
+By default, the [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface]
+class will stop after one turn. But you can change the behavior by overriding the
+[`should_continue`][conatus.agents.ai_interfaces.base.BaseAIInterface.should_continue]
+method.
+
+For instance, let's say that we will require the instructions, if they are given,
+to be longer than 100 characters; otherwise, we ask the LLM to fix it.
+
+```python hl_lines="20-41"
 # This CANNOT be run as is.
-from conatus.agents.ai_interfaces.base import BaseAIInterface
+from dataclasses import dataclass
+from typing import Literal
+
+from conatus.agents.ai_interfaces.base import BaseAIInterfaceWithRuntime
+from conatus.models.inputs_outputs.messages import ConversationAIMessage, UserAIMessage
 from conatus.models.inputs_outputs.response import AIResponse
 
-class ReflectionAIInterface(BaseAIInterface):
+@dataclass
+class ReflectionPayload:
+    has_accomplished_task: bool
+    instructions: str
+
+class ReflectionAIInterface(BaseAIInterfaceWithRuntime[ReflectionPayload]):
 
     # ...
 
-    def process_ai_response(self, raw_response: AIResponse) -> AIResponse:
-        try:
-            raw_instructions = json.loads(raw_response.message_received.all_text)
-            instructions = {
-                "should_continue": raw_instructions.get("should_continue", True),
-                "instructions": raw_instructions.get("instructions", ""),
-            }
-        except json.JSONDecodeError:
-            instructions = {"should_continue": True, "instructions": ""}
+    continuation_reason: Literal["wrong_format", "too_short"] | None = None
 
-        raw_response.message_received = AIMessage.from_text(
-            json.dumps(instructions)
-        )
-        return raw_response
+    def should_continue(self, response: AIResponse[ReflectionPayload]) -> bool:
+        if response.structured_output is None:
+            self.continuation_reason = "wrong_format"
+            return False
+        # If we don't need to look at the instructions,
+        # we can stop the conversation here.
+        if response.structured_output.has_accomplished_task:
+            return False
+        # If the instructions are not long enough, we ask the LLM to fix it.
+        if len(response.structured_output.instructions) <= 100:
+            self.continuation_reason = "too_short"
+            return True
+        return False
+
+    async def make_new_messages(
+        self, response: AIResponse[ReflectionPayload] | AIResponse
+    ) -> list[ConversationAIMessage]:
+        if self.continuation_reason == "wrong_format":
+            return [UserAIMessage("Instructions not in correct format.")]
+        if self.continuation_reason == "too_short":
+            return [UserAIMessage("Instructions too short.")]
+        return []
 ```
-
-As you can see, the `process_ai_response` method checks that the response is a
-valid JSON object. If it is not, it creates a default response with the agent
-continuing to run. In any case, this guarantees that the response is in the
-correct format. Classes that leverage this new AI interface can thus assume that
-the response is in the correct format.
 
 ## Putting it all together <!-- 👍 -->
 
@@ -242,14 +260,31 @@ Now, we can put it all together to create a new AI interface that takes in the
 previous steps and the current state, and decides whether the agent should
 continue or not.
 
-```python
-import json
-import random
+At the end of the script, you can see how to use the AI interface. Here, the
+AI should tell us that we're not done yet.
 
-from conatus import task, action, AIPrompt
-from conatus.agents.ai_interfaces.base import BaseAIInterface
+```python
+from collections.abc import Collection
+from dataclasses import dataclass
+from typing import Literal
+
+from conatus import browsing_actions, task
+from conatus.agents.ai_interfaces.base import BaseAIInterfaceWithRuntime
+from conatus.models.inputs_outputs.messages import (
+    ConversationAIMessage,
+    SystemAIMessage,
+    UserAIMessage,
+)
+from conatus.models.inputs_outputs.prompt import AIPrompt
 from conatus.models.inputs_outputs.response import AIResponse
-from conatus.utils.run_async import run_async
+from conatus.runtime.runtime import Runtime
+from conatus.io.file import FileWriter
+
+@dataclass
+class ReflectionPayload:
+    has_accomplished_task: bool
+    instructions: str
+
 
 system_message = """
 You are part of a state of the art multi-agent system that executes task for
@@ -262,52 +297,84 @@ the outputs as specified. Therefore, we want this task to be accomplished in a
 way that is repeatable. The starting variables in the environment section are
 essentially just an example of the inputs of the function.
 
-Given the following steps and the current state, decide whether the agent should
-continue or not. If it should continue, add instructions on how to adjust its
-behavior.
+Given the following steps and the current state, decide whether you think that
+the agent has accomplished the task. If it has, return `False`. If it has not,
+return `True` and add instructions on how to adjust the agent's behavior.
 
 Please respond in a JSON object with the following fields:
-* `should_continue`: Whether the agent should continue or not. Should be a
-  boolean.
+* `has_accomplished_task`: Whether the agent has accomplished the task or not.
+  Should be a boolean.
 * `instructions`: Instructions on how to adjust the agent's behavior. Should be
   a string.
 """
 
-class ReflectionAIInterface(BaseAIInterface):
 
-    def make_prompt(self) -> AIPrompt:
+class ReflectionAIInterface(BaseAIInterfaceWithRuntime[ReflectionPayload]):
+    continuation_reason: Literal["wrong_format", "too_short"] | None = None
+
+    def make_prompt(
+        self,
+        *,
+        conversation_history: Collection[ConversationAIMessage] = (),
+        conversation_history_id: str | None = None,
+        conversation_history_system_message: SystemAIMessage | None = None,
+        previous_response: AIResponse[ReflectionPayload]
+        | AIResponse
+        | None = None,
+        new_messages: list[ConversationAIMessage] | None = None,
+    ) -> AIPrompt[ReflectionPayload]:
         task_definition = self.get_task_definition_xml()
         steps_so_far = self.get_steps_so_far_xml()
         variables = self.get_all_variables_xml()
         return AIPrompt(
             system=system_message,
             user=f"{task_definition}\n\n{steps_so_far}\n\n{variables}",
+            output_schema=ReflectionPayload,
         )
 
-    def process_ai_response(self, raw_response: AIResponse) -> AIResponse:
-        try:
-            raw_instructions = json.loads(raw_response.message_received.all_text)
-            instructions = {
-                "should_continue": raw_instructions.get("should_continue", True),
-                "instructions": raw_instructions.get("instructions", ""),
-            }
-        except json.JSONDecodeError:
-            instructions = {"should_continue": True, "instructions": ""}
+    def should_continue(self, response: AIResponse[ReflectionPayload]) -> bool:
+        if response.structured_output is None:
+            self.continuation_reason = "wrong_format"
+            return False
+        # If we don't need to look at the instructions,
+        # we can stop the conversation here.
+        if response.structured_output.has_accomplished_task:
+            return False
+        # If the instructions are not long enough, we ask the LLM to fix it.
+        if len(response.structured_output.instructions) <= 100:
+            self.continuation_reason = "too_short"
+            return True
+        return False
 
-        raw_response.message_received = AIMessage.from_text(
-            json.dumps(instructions)
-        )
-        return raw_response
+    async def make_new_messages(
+        self, response: AIResponse[ReflectionPayload] | AIResponse
+    ) -> list[ConversationAIMessage]:
+        if self.continuation_reason == "wrong_format":
+            return [UserAIMessage("Instructions not in correct format.")]
+        if self.continuation_reason == "too_short":
+            return [UserAIMessage("Instructions too short.")]
+        return []
 
-    def run(self) -> AIResponse:
-        return run_async(self.arun())
 
-    async def arun(self) -> AIResponse:
-        prompt = self.make_prompt()
-        raw_response = (
-            await self.model.acall_stream(prompt)
-            if self.task_config.stream
-            else await self.model.acall(prompt)
-        )
-        return self.process_ai_response(raw_response)
+@task(actions=[browsing_actions])
+def get_random_wikipedia_article() -> str:
+    """Navigate to Wikipedia and get a random article.
+
+    Returns:
+        The URL of the random Wikipedia article.
+    """
+
+
+ai_interface = ReflectionAIInterface(
+    runtime=Runtime(actions=browsing_actions.actions),
+    task_definition=get_random_wikipedia_article.definition,
+    task_config=get_random_wikipedia_article.config,
+    run_writer=FileWriter(),
+)
+
+print(ai_interface.run().result)
+# > ReflectionPayload(
+# >    has_accomplished_task=False,
+# >    instructions="The agent has not accomplished the task yet...."
+# > )
 ```
