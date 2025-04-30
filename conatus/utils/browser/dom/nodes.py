@@ -333,6 +333,15 @@ class DOMNode(BaseModel):
             + (" " * indent + close_tag)
         )
 
+    @override
+    def __str__(self) -> str:
+        """Return a string representation of the node.
+
+        Returns:
+            str: The string representation of the node.
+        """
+        return self.__repr__()
+
     def on_screen(self, screen_bounds: BoundsType) -> bool:
         """Check if the node (or one of its children) is on screen.
 
