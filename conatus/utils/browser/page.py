@@ -699,10 +699,7 @@ class Page:
         )
 
     async def drag_async(
-        self,
-        path: list[tuple[float, float]],
-        *,
-        wait_for_load: bool = True,
+        self, path: list[tuple[float, float]], *, wait_for_load: bool = True
     ) -> None:
         """Drag the mouse.
 
@@ -727,10 +724,7 @@ class Page:
             self.last_step = await Step.init_async(self.pw_page, self.config)
 
     def drag(
-        self,
-        path: list[tuple[float, float]],
-        *,
-        wait_for_load: bool = True,
+        self, path: list[tuple[float, float]], *, wait_for_load: bool = True
     ) -> None:
         """Drag the mouse.
 
@@ -764,14 +758,17 @@ class Page:
             await self.wait_for_load_async()
             self.last_step = await Step.init_async(self.pw_page, self.config)
 
-    def type(self, text: str) -> None:
+    def type(self, text: str, *, wait_for_load: bool = True) -> None:
         """Type text into the page.
 
         Args:
             text: The text to type.
+            wait_for_load: Whether to wait for the page to load. Defaults to
+                `True`. Put `False` if you want to don't consider the type
+                action as part of a new step.
         """
         run_async(
-            self.type_async(text),
+            self.type_async(text, wait_for_load=wait_for_load),
             loop=self.pw_page._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
         )
 
