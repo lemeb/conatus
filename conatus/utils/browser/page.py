@@ -372,6 +372,10 @@ class Page:
             await self.pw_page.mouse.down(button=button)
         elif event == "up":
             await self.pw_page.mouse.up(button=button)
+        else:
+            msg = f"Invalid event: {event}. Must be 'down' or 'up'."
+            logger.error(msg)  # pyright: ignore[reportUnreachable]
+            raise ValueError(msg)
         if wait_for_load:
             await self.wait_for_load_async()
             self.last_step = await Step.init_async(self.pw_page, self.config)
@@ -653,11 +657,18 @@ class Page:
             wait_for_load: Whether to wait for the page to load. Defaults to
                 `True`. Put `False` if you want to don't consider the back or
                 forward action as part of a new step.
+
+        Raises:
+            ValueError: if the direction is invalid.
         """
         if direction == "back":
             maybe_response = await self.pw_page.go_back()
         elif direction == "forward":
             maybe_response = await self.pw_page.go_forward()
+        else:
+            msg = f"Invalid direction: {direction}."  # pyright: ignore[reportUnreachable]
+            logger.error(msg)
+            raise ValueError(msg)
         if maybe_response is not None and wait_for_load:
             await self.wait_for_load_async()
             self.last_step = await Step.init_async(self.pw_page, self.config)
