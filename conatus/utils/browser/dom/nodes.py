@@ -106,6 +106,25 @@ class DOMNodeAttributes(BaseModel):
     aria_label: str | None = Field(alias="aria-label", default=None)
     node_name: str | None = None
 
+    @override
+    def __hash__(self) -> int:
+        """Hash the node.
+
+        We use the `uid` field to hash the node.
+
+        Returns:
+            int: The hash of the node.
+        """
+        return (
+            hash(self.href)
+            ^ hash(self.class_name)
+            ^ hash(self.type)
+            ^ hash(self.name)
+            ^ hash(self.value)
+            ^ hash(self.aria_label)
+            ^ hash(self.node_name)
+        )
+
 
 class DOMNode(BaseModel):
     """Node in the DOM.
@@ -407,3 +426,21 @@ class NodeRef(BaseModel):
     bounds: BoundsType | None
     center: tuple[int, int] | None
     onclick: str | None
+
+    @override
+    def __hash__(self) -> int:
+        """Hash the node.
+
+        We use the `uid` field to hash the node.
+
+        Returns:
+            int: The hash of the node.
+        """
+        return (
+            hash(self.href)
+            ^ hash(self.class_name)
+            ^ hash(self.type)
+            ^ hash(self.bounds)
+            ^ hash(self.center)
+            ^ hash(self.onclick)
+        )
