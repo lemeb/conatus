@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 import shutil
 import sys
 import time
@@ -114,7 +113,7 @@ class AIModelPrintingMixin:
         if not sys.stdout.isatty() and config.stdout_mode != "silent":
             self.stdout_mode = (
                 "non_tty"
-                if os.environ.get("ALWAYS_USE_MOCK", "false") == "true"
+                if not config.use_mock
                 else (config.stdout_mode or "normal")
             )
         if isinstance(config.model_name, str):
