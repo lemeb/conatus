@@ -16,8 +16,6 @@
 
 ::: conatus.tasks.base.RawAction
 
-::: conatus.tasks.base.ProcessedInputsOutputs
-
 ::: conatus.tasks.base.StrictlyTypedBaseTask
     options:
         inherited_members: False
