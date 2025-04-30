@@ -234,7 +234,7 @@ class DOMNode(BaseModel):
 
     uid_: str | None = None
 
-    @computed_field
+    @computed_field  # type: ignore[prop-decorator]
     @property
     def uid(self) -> str:
         """Unique identifier for the node.
