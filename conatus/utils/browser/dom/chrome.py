@@ -875,11 +875,21 @@ class ChromeDOM(BaseModel):
             val = self.strings[att2] if att2 >= 0 else ""
             attributes[self.strings[att1]] = val
         identifying_attributes = DOMNodeAttributes(
+            node_name=node_name,
             **{
                 k: v
                 for k, v in attributes.items()
-                if k in {"id", "class", "name", "type", "value", "href"}
-            }
+                if k
+                in {
+                    "id",
+                    "class",
+                    "name",
+                    "type",
+                    "value",
+                    "href",
+                    "aria-label",
+                }
+            },
         )
         if index in layout_index:
             bounds_tmp = self.layout.bounds[layout_index[index]]

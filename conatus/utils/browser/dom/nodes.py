@@ -102,6 +102,8 @@ class DOMNodeAttributes(BaseModel):
     type: str | None = None
     name: str | None = None
     value: str | None = None
+    aria_label: str | None = Field(alias="aria-label", default=None)
+    node_name: str | None = None
 
 
 class DOMNode(BaseModel):
