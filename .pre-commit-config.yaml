@@ -33,6 +33,9 @@ repos:
     stages: [pre-commit]
   - id: ruff-format
     stages: [pre-commit]
+    args: [--check]
+  - id: ruff-format
+    stages: [pre-commit]
 # - repo: https://github.com/RobertCraigie/pyright-python
 #   rev: v1.1.389
 #   hooks:
