@@ -13,6 +13,7 @@
 
 ## The Base AI Interface "contract"
 
+<!-- markdownlint-disable MD052 -->
 The general idea of an AI interface is to abstract the conversation between
 the agent and the LLM. You give it a list of messages, and it will return a
 [payload][conatus.agents.ai_interfaces.base.AIInterfacePayload] object, which
@@ -20,42 +21,55 @@ contains the response from the LLM, the cost, the finish reason, and potentially
 a structured output. This is useful if you want to create a multi-step agent:
 you can have an AI interface for the planning step, and another one for the
 execution step.
+<!-- markdownlint-enable MD052 -->
 
+<!-- markdownlint-disable MD013 -->
 ### Anatomy of the [`run`][conatus.agents.ai_interfaces.base.BaseAIInterface.run] method
+<!-- markdownlint-enable MD013 -->
 
 The [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface]
 class exposes two methods:
 
 * [`run`][conatus.agents.ai_interfaces.base.BaseAIInterface.run]: This method
-    takes a list of [`ConversationAIMessage`][conatus.models.inputs_outputs.messages.ConversationAIMessage]
-    objects, and returns an [`AIInterfacePayload`][conatus.agents.ai_interfaces.base.AIInterfacePayload]
+    takes a list of
+    [`ConversationAIMessage`][conatus.models.inputs_outputs.messages.ConversationAIMessage]
+    objects, and returns an
+    [`AIInterfacePayload`][conatus.agents.ai_interfaces.base.AIInterfacePayload]
     object.
 * [`arun`][conatus.agents.ai_interfaces.base.BaseAIInterface.arun]: This method
-    is the asynchronous version of the [`run`][conatus.agents.ai_interfaces.base.BaseAIInterface.run]
-    method. It takes the same arguments as the [`run`][conatus.agents.ai_interfaces.base.BaseAIInterface.run]
+    is the asynchronous version of the
+    [`run`][conatus.agents.ai_interfaces.base.BaseAIInterface.run]
+    method. It takes the same arguments as the
+    [`run`][conatus.agents.ai_interfaces.base.BaseAIInterface.run]
     method.
-
 
 In practice, these two functions essentially follow a loop with (roughly) the following
 steps:
-
-1. The interface makes a prompt with [`make_prompt`][conatus.agents.ai_interfaces.base.BaseAIInterface.make_prompt].
-
-  * If this is the first turn of the conversation, the interface will use the
-    [`make_first_prompt`][conatus.agents.ai_interfaces.base.BaseAIInterface.make_first_prompt] method.
-  * Otherwise, it will use the [`make_new_prompt`][conatus.agents.ai_interfaces.base.BaseAIInterface.make_new_prompt] method.
-
-2. The interface calls the model with the [prompt][conatus.models.inputs_outputs.prompt.AIPrompt], and gets a [response][conatus.models.inputs_outputs.response.AIResponse].
-3. That response is sent to the [`should_continue`][conatus.agents.ai_interfaces.base.BaseAIInterface.should_continue]
+<!-- markdownlint-disable MD052 -->
+1. The interface makes a prompt with
+   [`make_prompt`][conatus.agents.ai_interfaces.base.BaseAIInterface.make_prompt].
+   1. If this is the first turn of the conversation, the interface will use the
+     [`make_first_prompt`][conatus.agents.ai_interfaces.base.BaseAIInterface.make_first_prompt]
+     method.
+   2. Otherwise, it will use the
+     [`make_new_prompt`][conatus.agents.ai_interfaces.base.BaseAIInterface.make_new_prompt]
+     method.
+2. The interface calls the model with the
+   [prompt][conatus.models.inputs_outputs.prompt.AIPrompt], and gets a
+   [response][conatus.models.inputs_outputs.response.AIResponse].
+3. That response is sent to the
+   [`should_continue`][conatus.agents.ai_interfaces.base.BaseAIInterface.should_continue]
    method to see if the conversation should continue.
 4. If it should, the interface creates new conversation messages with
-   [`make_new_messages`][conatus.agents.ai_interfaces.base.BaseAIInterface.make_new_messages]. This is particularly useful if you need to generate
+   [`make_new_messages`][conatus.agents.ai_interfaces.base.BaseAIInterface.make_new_messages].
+   This is particularly useful if you need to generate
    tool response messages. These new messages are added to the conversation
    history, and we are back to step 1.
-5. If the conversation should not continue, the interface creates a payload with
-   the response, the cost, and the finish reason. It uses the [`extract_result`][conatus.agents.ai_interfaces.base.BaseAIInterface.extract_result]
+5. If the conversation should not continue, the interface creates a payload
+   with the response, the cost, and the finish reason.
+   It uses the [`extract_result`][conatus.agents.ai_interfaces.base.BaseAIInterface.extract_result]
    method to extract the structured output from the response, if any.
-
+<!-- markdownlint-enable MD052 -->
 ### The methods to override
 
 As you can see, as a developer, you can choose to override the following
@@ -74,7 +88,7 @@ methods:
 * [**`extract_result`**][conatus.agents.ai_interfaces.base.BaseAIInterface.extract_result]:
     This method is tasked with extracting the structured output from the response.
 
-!!! warning "You need to implement either `make_prompt` or `make_first_prompt` and `make_new_prompt`"
+!!! warning "Implement `make_prompt` or `make_first_prompt` + `make_new_prompt`"
 
     [`make_prompt`
     ][conatus.agents.ai_interfaces.base.BaseAIInterface.make_prompt], if not
@@ -87,8 +101,15 @@ methods:
 
     This means you have a choice:
 
-    * Implement [`make_prompt`][conatus.agents.ai_interfaces.base.BaseAIInterface.make_prompt] and leave the other methods empty. This means that you will have to determine whether this is the first turn of the conversation or not, and assemble the prompt accordingly.
-    * Implement [`make_first_prompt`][conatus.agents.ai_interfaces.base.BaseAIInterface.make_first_prompt] and [`make_new_prompt`][conatus.agents.ai_interfaces.base.BaseAIInterface.make_new_prompt] and leave [`make_prompt`][conatus.agents.ai_interfaces.base.BaseAIInterface.make_prompt] empty.
+    * Implement
+      [`make_prompt`][conatus.agents.ai_interfaces.base.BaseAIInterface.make_prompt]
+      and leave the other methods empty. This means that you will have to
+      determine whether this is the first turn of the conversation or not,
+      and assemble the prompt accordingly.
+    * Implement [`make_first_prompt`][conatus.agents.ai_interfaces.base.BaseAIInterface.make_first_prompt]
+     and [`make_new_prompt`][conatus.agents.ai_interfaces.base.BaseAIInterface.make_new_prompt]
+     and leave [`make_prompt`][conatus.agents.ai_interfaces.base.BaseAIInterface.make_prompt]
+     empty.
 
 ## The AI Interface Payload
 
@@ -106,18 +127,30 @@ attribute, it can also contain a specific structured output schema.
 ## Hooking up the AI interface to a [`Runtime`][conatus.runtime.Runtime]
 
 So far, we have seen the [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface]
-class, which is the base class for all AI interfaces. The [`BaseAIInterfaceWithRuntime`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime]
+class, which is the base class for all AI interfaces.
+The [`BaseAIInterfaceWithRuntime`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime]
 class is the base class for all AI interfaces that are linked to a
 [`Runtime`][conatus.runtime.Runtime].
 
 There are a few differences between the two classes:
 
-* The [`BaseAIInterfaceWithRuntime`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime] needs a [`Runtime`][conatus.runtime.Runtime] object, which is passed to the constructor. It also expects a [`TaskDefinition`][conatus.tasks.definition.TaskDefinition] and a [`TaskConfig`][conatus.tasks.config.TaskConfig] object, since they are generally used together.
-* It exposes a long list of convenience methods to generate XML-like prompts. This is very useful to communicate with the LLM about the task and the variables. (See more below.)
-* It returns a [`AIInterfaceWithRuntimePayload`][conatus.agents.ai_interfaces.base.AIInterfaceWithRuntimePayload] object, which contains not only the response from the LLM, the cost, the finish reason, and the structured output, but also the current state of the [`Runtime`][conatus.runtime.Runtime].
+* The [`BaseAIInterfaceWithRuntime`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime]
+needs a [`Runtime`][conatus.runtime.Runtime] object, which is passed to the
+constructor. It also expects a
+[`TaskDefinition`][conatus.tasks.definition.TaskDefinition] and a
+[`TaskConfig`][conatus.tasks.config.TaskConfig] object, since they are generally
+used together.
+* It exposes a long list of convenience methods to generate XML-like prompts.
+This is very useful to communicate with the LLM about the task and the
+variables. (See more below.)
+* It returns a [`AIInterfaceWithRuntimePayload`][conatus.agents.ai_interfaces.base.AIInterfaceWithRuntimePayload]
+object, which contains not only the response from the LLM, the cost,
+the finish reason, and the structured output, but also the current state
+of the [`Runtime`][conatus.runtime.Runtime].
 
-
+<!-- markdownlint-disable MD013 -->
 ### The [`AIInterfaceWithRuntimePayload`][conatus.agents.ai_interfaces.base.AIInterfaceWithRuntimePayload] class
+<!-- markdownlint-enable MD013 -->
 
 ::: conatus.agents.ai_interfaces.base.AIInterfaceWithRuntimePayload
     options:

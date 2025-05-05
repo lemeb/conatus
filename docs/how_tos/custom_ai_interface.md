@@ -59,7 +59,11 @@ and
     For more details on how the loop works, see the [AI interfaces
     documentation](../api/agents/base_ai_interface.md#the-base-ai-interface-contract).
 
+<!-- markdownlint-disable MD013 -->
+
 ### [`BaseAIInterfaceWithRuntime`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime] vs [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface] <!-- 👍 -->
+
+<!-- markdownlint-enable MD013 -->
 
 Another wrinkle to keep in mind is that there are two concrete implementations
 of the [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface]

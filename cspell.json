@@ -104,6 +104,10 @@
     "argvalues",
     "auxclick",
     "mousemove",
-    "keyup"
+    "movedown",
+    "keyup",
+    "trafilatura",
+    "Transfermarkt",
+    "xdist",
   ]
 }

@@ -1,5 +1,3 @@
-# AI Interfaces
-
 !!! info "For end-users"
     This section is addressed to end-users who want to use the AI interfaces.
 
@@ -32,25 +30,35 @@ prompts; this is where the AI interfaces come in handy.
 In this section, we will see the pre-loaded AI interfaces that come with
 Conatus:
 
-* [**`PlainAIInterface`**][conatus.agents.ai_interfaces.plain.PlainAIInterface], which is a simple AI interface that can be used for very simple interactions.
-* [**`ReactAIInterface`**][conatus.agents.ai_interfaces.react.ReactAIInterface], which is a ReAct-style AI interface that can be used to execute a [`Task`][conatus.tasks.default.Task].
-* [**`PlanningAIInterface`**][conatus.agents.ai_interfaces.planning.PlanningAIInterface], which connects to a [`Runtime`][conatus.runtime.Runtime] object, and is used to plan the steps of a [`Task`][conatus.tasks.default.Task].
-* [**`ExecutionAIInterface`**][conatus.agents.ai_interfaces.execution.ExecutionAIInterface], which also connects to a [`Runtime`][conatus.runtime.Runtime] object, and is used to execute the steps of a [`Task`][conatus.tasks.default.Task].
-* [**`ComputerUseAIInterface`**][conatus.agents.ai_interfaces.computer_use.ComputerUseAIInterface], which is used to leverage the computer-use abilities of LLMs.
+* [**`PlainAIInterface`**][conatus.agents.ai_interfaces.plain.PlainAIInterface],
+which is a simple AI interface that can be used for very simple interactions.
+* [**`ReactAIInterface`**][conatus.agents.ai_interfaces.react.ReactAIInterface],
+which is a ReAct-style AI interface that can be used to execute a
+[`Task`][conatus.tasks.default.Task].
+* [**`PlanningAIInterface`**][conatus.agents.ai_interfaces.planning.PlanningAIInterface],
+which connects to a [`Runtime`][conatus.runtime.Runtime] object, and is used
+to plan the steps of a [`Task`][conatus.tasks.default.Task].
+* [**`ExecutionAIInterface`**][conatus.agents.ai_interfaces.execution.ExecutionAIInterface],
+which also connects to a [`Runtime`][conatus.runtime.Runtime] object,
+and is used to execute the steps of a [`Task`][conatus.tasks.default.Task].
+* [**`ComputerUseAIInterface`**
+][conatus.agents.ai_interfaces.computer_use.ComputerUseAIInterface],
+which is used to leverage the computer-use abilities of LLMs.
 
+<!-- markdownlint-disable MD052 -->
 If you need to create your own AI interface, you can extend the
 [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface]
 class. For more information, see the [Base AI interface API
 ][conatus.agents.ai_interfaces.base.BaseAIInterface] section, or the
 [How-to on custom AI interfaces](../../how_tos/custom_ai_interface.md)
 section.
+<!-- markdownlint-enable MD052 -->
 
 ::: conatus.agents.ai_interfaces.plain.PlainAIInterface
     options:
         members:
             - arun
             - run
-
 
 ::: conatus.agents.ai_interfaces.react.ReactAIInterface
     options:
@@ -64,14 +72,12 @@ section.
             - arun
             - run
 
-
 ::: conatus.agents.ai_interfaces.execution.ExecutionAIInterface
     options:
         members:
             - instructions
             - arun
             - run
-
 
 ::: conatus.agents.ai_interfaces.computer_use.ComputerUseAIInterface
     options:

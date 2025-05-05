@@ -1,3 +1,5 @@
+<!-- markdownlint-disable MD041 -->
+
 !!! warning "Work in progress"
 
     This page is a work in progress. Generally speaking, you should be able
@@ -7,6 +9,8 @@
     * [**Base AI interfaces API reference**](../api/agents/base_ai_interface.md)
     * [**How-to: create a custom AI interface**](../how_tos/custom_ai_interface.md)
     * [**Concept page: AI interfaces**](../explanation/ai_interfaces.md)
+
+<!-- markdownlint-enable MD041 -->
 
 ## Prompt assembly helpers and variable/image representation <!-- 👍 -->
 
@@ -40,7 +44,11 @@ The choice of XML is motivated by the fact that AI labs have found it to be an
 For more detail on these methods, see their respective docstrings in
 [`BaseAIInterfaceWithRuntime`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime].
 
+<!-- markdownlint-disable MD013 -->
+
 ## Conversation loop: turn handling, streaming vs. non-streaming, logging <!-- 👍 -->
+
+<!-- markdownlint-enable MD013 -->
 
 Every AI interface follows a managed **turn-based loop** orchestrated primarily
 via [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface]. This
@@ -89,7 +97,11 @@ At a high level, the loop operates as follows (see
    object, which is returned from the
    [`arun`][conatus.agents.ai_interfaces.base.BaseAIInterface.arun] method.
 
+<!-- markdownlint-disable MD013 -->
+
 ## Relationship with Runtime: new-message handling and tool-response buffering <!-- 👍 -->
+
+<!-- markdownlint-enable MD013 -->
 
 For interfaces that are tied to a [`Runtime`][conatus.runtime.Runtime], message
 handling extends beyond pure conversation:
@@ -101,7 +113,7 @@ handling extends beyond pure conversation:
   method.
 - **Buffering responses:** Responses from tool execution (e.g., instances of
   [`ToolResponseAIMessage`][conatus.models.inputs_outputs.messages.ToolResponseAIMessage])
-  aree buffered in the interface during
+  are buffered in the interface during
   [`should_continue`][conatus.agents.ai_interfaces.base.BaseAIInterface.should_continue],
   and then retrieved in
   [`make_new_messages`][conatus.agents.ai_interfaces.base.BaseAIInterface.make_new_messages]

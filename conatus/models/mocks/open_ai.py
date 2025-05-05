@@ -612,14 +612,14 @@ def create_mock_response_stream_events() -> list[ResponseStreamEvent]:
             type="response.reasoning_summary_part.added",
         ),
         ResponseReasoningSummaryTextDeltaEvent(
-            delta="**Expl",
+            delta="**Explain",
             item_id="rs_67d233e09e588190985186bfcdd1",
             output_index=0,
             summary_index=0,
             type="response.reasoning_summary_text.delta",
         ),
         ResponseReasoningSummaryTextDeltaEvent(
-            delta="aining ",
+            delta="ing ",
             item_id="rs_67d233e09e588190985186bfcdd1",
             output_index=0,
             summary_index=0,

@@ -51,11 +51,17 @@ reasoning and action patterns:
 
     There are actually two underlying classes for AI interfaces:
 
-    * [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface]: The base class for all AI interfaces. It contains the core logic for managing the conversation and the prompt.
-    * [`BaseAIInterfaceWithRuntime`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime]: The base class for all AI interfaces that are linked to a [`Runtime`][conatus.runtime.Runtime]. It contains the core logic for managing the conversation and the prompt, plus the ability to show the state of the runtime.
+    * [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface]:
+      The base class for all AI interfaces. It contains the core logic for
+      managing the conversation and the prompt.
+    * [`BaseAIInterfaceWithRuntime`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime]
+      : The base class for all AI interfaces that are
+      linked to a [`Runtime`][conatus.runtime.Runtime]. It contains the core
+      logic for managing the conversation and the prompt, plus the ability
+      to show the state of the runtime.
 
-    Most of the time, you will not have to deal with these classes directly. But the
-    aforementioned, built-in interfaces inherit from them.
+    Most of the time, you will not have to deal with these classes directly.
+    But the aforementioned, built-in interfaces inherit from them.
 
 ## The conversation loop of an AI interface <!-- 👍 -->
 
@@ -86,8 +92,8 @@ Here's the typical lifecycle of the
    [`make_new_messages`][conatus.agents.ai_interfaces.base.BaseAIInterface.make_new_messages]
    method.
 5. **Returning the result**: Once finished, it returns a
-   [payload](#ai-interface-payloads) with the result, cost, finish reason,
-   and—as needed—full runtime state.
+   [payload](./ai_interfaces.md#ai-interface-payloads) with the result, cost,
+   finish reason, and—as needed—full runtime state.
 
 ## AI interface payloads <!-- 👍 -->
 
