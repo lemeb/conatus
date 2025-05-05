@@ -15,7 +15,8 @@ Pre-loaded AI interfaces include:
   which is used to execute the task;
 - [`ReactAIInterface`][conatus.agents.ai_interfaces.react.ReactAIInterface],
   which is used to implement the ReAct framework;
-- or even [`PlainAIInterface`][conatus.agents.ai_interfaces.plain.PlainAIInterface],
+- or even
+  [`PlainAIInterface`][conatus.agents.ai_interfaces.plain.PlainAIInterface],
   which is used to implement very simple conversations.
 
 But you can also create your own AI interfaces. This is useful if you want to
@@ -39,17 +40,19 @@ methods:
 - [`run`][conatus.agents.ai_interfaces.base.BaseAIInterface.run]: This method
   takes no arguments, and returns an
   [`AIInterfacePayload`][conatus.agents.ai_interfaces.base.AIInterfacePayload],
-  containing the result of the AI interface, the cost, the finish reason,
-  the response from the LLM, and potentially a structured output.
+  containing the result of the AI interface, the cost, the finish reason, the
+  response from the LLM, and potentially a structured output.
 - [`arun`][conatus.agents.ai_interfaces.base.BaseAIInterface.arun]: The
-  asynchronous version of the [`run`][conatus.agents.ai_interfaces.base.BaseAIInterface.run]
-  method.
+  asynchronous version of the
+  [`run`][conatus.agents.ai_interfaces.base.BaseAIInterface.run] method.
 
 In reality, these methods implement a loop that relies on a few other methods,
-including [`make_prompt`][conatus.agents.ai_interfaces.base.BaseAIInterface.make_prompt],
+including
+[`make_prompt`][conatus.agents.ai_interfaces.base.BaseAIInterface.make_prompt],
 [`should_continue`][conatus.agents.ai_interfaces.base.BaseAIInterface.should_continue],
 [`make_new_messages`][conatus.agents.ai_interfaces.base.BaseAIInterface.make_new_messages],
-and [`extract_result`][conatus.agents.ai_interfaces.base.BaseAIInterface.extract_result].
+and
+[`extract_result`][conatus.agents.ai_interfaces.base.BaseAIInterface.extract_result].
 
 !!! info "More details"
 
@@ -62,16 +65,18 @@ Another wrinkle to keep in mind is that there are two concrete implementations
 of the [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface]
 class:
 
-- [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface],
-  which does not have a runtime;
+- [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface], which
+  does not have a runtime;
 - [`BaseAIInterfaceWithRuntime`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime],
   which is linked to a [`Runtime`][conatus.runtime.runtime.Runtime].
 
-Here, we will focus on the [`BaseAIInterfaceWithRuntime`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime]
+Here, we will focus on the
+[`BaseAIInterfaceWithRuntime`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime]
 class, since we need to communicate to the AI information such as previous
 steps, the task definition, etc. Note, however, that the lessons you will learn
-here will apply to the [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface]
-class as well.
+here will apply to the
+[`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface] class as
+well.
 
 ## Preparing the prompt <!-- 👍 -->
 
@@ -196,19 +201,20 @@ prompts prepared. This can be safely passed to the LLM (e.g. [`OpenAIModel`
 ][conatus.models.open_ai.OpenAIModel.acall_stream] methods).
 
 You'll note that we also passed an `output_schema` to the [`AIPrompt`
-][conatus.models.inputs_outputs.prompt.AIPrompt] object. This is because we
-want to validate the response from the LLM. If the response is not in the correct
+][conatus.models.inputs_outputs.prompt.AIPrompt] object. This is because we want
+to validate the response from the LLM. If the response is not in the correct
 format, the LLM will be asked to fix it.
 
 ## Determine whether to continue or not <!-- 👍 -->
 
-By default, the [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface]
-class will stop after one turn. But you can change the behavior by overriding the
+By default, the
+[`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface] class
+will stop after one turn. But you can change the behavior by overriding the
 [`should_continue`][conatus.agents.ai_interfaces.base.BaseAIInterface.should_continue]
 method.
 
-For instance, let's say that we will require the instructions, if they are given,
-to be longer than 100 characters; otherwise, we ask the LLM to fix it.
+For instance, let's say that we will require the instructions, if they are
+given, to be longer than 100 characters; otherwise, we ask the LLM to fix it.
 
 ```python hl_lines="20-41"
 # This CANNOT be run as is.
@@ -260,8 +266,8 @@ Now, we can put it all together to create a new AI interface that takes in the
 previous steps and the current state, and decides whether the agent should
 continue or not.
 
-At the end of the script, you can see how to use the AI interface. Here, the
-AI should tell us that we're not done yet.
+At the end of the script, you can see how to use the AI interface. Here, the AI
+should tell us that we're not done yet.
 
 ```python
 from collections.abc import Collection
