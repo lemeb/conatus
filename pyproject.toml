@@ -10,7 +10,7 @@ version = "0.0.1"
 dependencies = [
   "pydantic>=2",
   "griffe>=1.5",
-  "openai>=1.58",
+  "openai>=1.76",
   "python-dotenv>=1.1.0",
   "typing-extensions>=4.13.2",
   "playwright>=1.35",
@@ -23,8 +23,8 @@ requires-python = ">=3.10"
 
 # AI providers
 anthropic = ["anthropic>=0.49.0"]
-google = ["google-genai>=1.8.0"]
-openai = ["openai>=1.58"]
+google = ["google-genai>=1.12.0"]
+openai = ["openai>=1.76"]
 
 pandas = ["pandas>=2", "pandas-stubs>=2.2.3.241009"]
 html = [
