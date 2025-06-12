@@ -270,9 +270,9 @@ playwright-deps-ubuntu: ## Install Playwright Ubuntu dependencies
         libx264-dev
 
 playwright-install: check-venv ## Install Playwright and its dependencies
-	@if ! command -v playwright >/dev/null 2>&1; then \
+	@if ! command -v uv run playwright >/dev/null 2>&1; then \
 		echo "Warning: playwright command not found. Please install playwright first:"; \
-		echo "  pip install playwright"; \
+		echo "  uv add playwright"; \
 	else \
 		$(ACTIVATE_COMMAND) && \
 		playwright install --with-deps || \
