@@ -22,8 +22,10 @@ LATEST_STABLE_PYTHON_VERSION := $(shell uv python list | grep -E 'cpython-3\.[0-
 INCLUDES_PLAYWRIGHT := True
 
 # Define common tool paths
-UV := uv
 NPX := npx --yes
+UV := uv
+# Ensure uv is in the PATH
+export PATH := $(HOME)/.local/bin:$(PATH)
 
 # Define directory patterns for cleaning
 CLEANUP_PATTERNS := __pycache__/ *.pyc *.pyo *.pyd .coverage htmlcov/ .pytest_cache/
