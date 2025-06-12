@@ -23,7 +23,7 @@ jobs:
           echo ${{ secrets.DOTENV_FILE }} >> .env
 
     - name: Install dependencies
-      run: make install-dev
+      run: make install-all
 
     - name: Run check
       run: make check-strict-all
