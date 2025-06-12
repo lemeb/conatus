@@ -408,7 +408,7 @@ class AnthropicConverters:
                         index=index,
                     )
                 ]
-            case BetaToolUseBlock():  # pragma: no branch
+            case BetaToolUseBlock():
                 if cu_config is None or block.name != "computer":
                     if str(block.input) == "{}":
                         block_input = ""
@@ -434,6 +434,9 @@ class AnthropicConverters:
                         uid=block.id,
                     )
                 ]
+            case _:  # pragma: no branch
+                msg = "Server-side search is not supported in Conatus."
+                raise NotImplementedError(msg)
 
     @staticmethod
     def anthropic_delta_to_assistant_msg_parts(
