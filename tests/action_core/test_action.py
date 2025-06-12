@@ -184,8 +184,8 @@ def test_action_origin_type() -> None:
 def test_action_fn_decorator_properly_sets_name() -> None:
     """Test that the decorator properly sets the name of the function"""
     action = ActionTest0(direct_execute=False)
-    assert action.action_function_0.__is_action_function  # type: ignore[attr-defined] # pyright: ignore[reportFunctionMemberAccess, reportAny]
-    assert ActionTest0.action_function_0.__is_action_function  # type: ignore[attr-defined] # pyright: ignore[reportFunctionMemberAccess, reportAny]
+    assert getattr(action.action_function_0, "__is_action_function", False)
+    assert getattr(ActionTest0.action_function_0, "__is_action_function", False)
 
 
 def test_action_function_decorator_with_parentheses() -> None:
@@ -215,8 +215,10 @@ def test_action_changes_are_tracked() -> None:
 def test_action_fn_decorator_with_parentheses_properly_sets_name() -> None:
     """Test that the decorator properly sets the name of the function"""
     action = ActionTest1(direct_execute=False)
-    assert action.multiply_and_count.__is_action_function  # type: ignore[attr-defined] # pyright: ignore[reportFunctionMemberAccess, reportAny]
-    assert ActionTest1.multiply_and_count.__is_action_function  # type: ignore[attr-defined] # pyright: ignore[reportFunctionMemberAccess, reportAny]
+    assert getattr(action.multiply_and_count, "__is_action_function", False)
+    assert getattr(
+        ActionTest1.multiply_and_count, "__is_action_function", False
+    )
     assert ActionTest1._action_function == ActionTest1.multiply_and_count
 
 
@@ -231,8 +233,8 @@ def test_typed_action_function_decorator() -> None:
 def test_typed_action_fn_decorator_properly_sets_name() -> None:
     """Test that the decorator properly sets the name of the function"""
     action = ActionTest2(direct_execute=False)
-    assert action.action_function_2.__is_action_function  # type: ignore[attr-defined] # pyright: ignore[reportFunctionMemberAccess, reportAny]
-    assert ActionTest2.action_function_2.__is_action_function  # type: ignore[attr-defined] # pyright: ignore[reportFunctionMemberAccess, reportAny]
+    assert getattr(action.action_function_2, "__is_action_function", False)
+    assert getattr(ActionTest2.action_function_2, "__is_action_function", False)
     assert ActionTest2._action_function == ActionTest2.action_function_2  # type: ignore[misc]
 
 
