@@ -60,10 +60,7 @@ if TYPE_CHECKING:
 
 
 FinishReasons = Literal[
-    "stop",
-    "length",
-    "tool_calls",
-    "content_filter",
+    "stop", "length", "tool_calls", "content_filter", "timeout"
 ]
 """Possible reasons for a model to finish generating tokens.
 

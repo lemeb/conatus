@@ -545,9 +545,14 @@ class AnthropicConverters:
         )
 
     @staticmethod
-    def anthropic_stop_reason_to_finish_reason(
+    def anthropic_stop_reason_to_finish_reason(  # noqa: PLR0911
         stop_reason: Literal[
-            "end_turn", "max_tokens", "stop_sequence", "tool_use"
+            "end_turn",
+            "max_tokens",
+            "stop_sequence",
+            "tool_use",
+            "pause_turn",
+            "refusal",
         ]
         | None,
     ) -> FinishReasons | None:
@@ -568,7 +573,11 @@ class AnthropicConverters:
                 return "stop"
             case "tool_use":
                 return "tool_calls"
-            case _:
+            case "pause_turn":
+                return "timeout"
+            case "refusal":
+                return "content_filter"
+            case None:  # pragma: no cover
                 return None
 
     @staticmethod
