@@ -79,6 +79,14 @@ dev = [
   "currencyconverter>=0.18.5",
 ]
 
+[tool.hatch.build.targets.wheel]
+# collapse your source tree so that `conatus/` is shipped as-is,
+# including non-.py files like py.typed
+packages = ["conatus"] # ← will include conatus/py.typed in the wheel
+
+[tool.hatch.build.targets.sdist]
+# include the py.typed file in your source distribution
+artifacts = ["conatus/py.typed"] # semantically the same as `include`
 
 [tool.uv]
 prerelease = "explicit"
