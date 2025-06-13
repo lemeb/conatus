@@ -231,7 +231,7 @@ md-check: prettier-md markdownlint-md ## Check markdown files in parallel
 #########################################################################
 
 .PHONY: doc doc-serve
-doc: check-npx ## Build documentation
+doc: check-npx check-uv ## Build documentation
 	make md-check & \
 	make spell-check & \
 	wait && \
