@@ -54,11 +54,11 @@ reasoning and action patterns:
     * [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface]:
       The base class for all AI interfaces. It contains the core logic for
       managing the conversation and the prompt.
-    * [`BaseAIInterfaceWithRuntime`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime]
+    * [`BaseAIInterfaceWithTask`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask]
       : The base class for all AI interfaces that are
-      linked to a [`Runtime`][conatus.runtime.Runtime]. It contains the core
-      logic for managing the conversation and the prompt, plus the ability
-      to show the state of the runtime.
+      linked to a [`Task`][conatus.tasks.default.Task]. It contains some extra
+      methods that are useful for dealing with tasks (e.g. displaying the
+      expected inputs and outputs).
 
     Most of the time, you will not have to deal with these classes directly.
     But the aforementioned, built-in interfaces inherit from them.
@@ -114,7 +114,7 @@ payload. Each of these payload will contain the following information:
 For some AI interfaces (e.g.
 [`ExecutionAIInterface`][conatus.agents.ai_interfaces.execution.ExecutionAIInterface]),
 the payload will also contain a
-[`state`][conatus.agents.ai_interfaces.base.AIInterfaceWithRuntimePayload.state]
+[`state`][conatus.agents.ai_interfaces.base.AIInterfacePayload.state]
 attribute, which contains the state of the [`Runtime`][conatus.runtime.Runtime].
 
 ## Example: structured output via PlainAIInterface <!-- 👍 -->

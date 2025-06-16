@@ -17,32 +17,32 @@
 A major feature of AI interfaces in Conatus is the ability to _precisely_
 construct context-rich prompts—often in semi-structured XML—using helpers
 provided by
-[`BaseAIInterfaceWithRuntime`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime].
+[`BaseAIInterfaceWithTask`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask].
 
 ### The XML-construction methods <!-- 👍 -->
 
 You frequently encounter `.get_*_xml()` methods, each returning structured text
 or token-part representations describing some facet of the task or environment:
 
-- [`get_task_definition_xml`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime.get_task_definition_xml]:
+- [`get_task_definition_xml`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask.get_task_definition_xml]:
   Wraps the full user-defined task, expected inputs/outputs, etc.
-- [`get_all_variables_xml`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime.get_all_variables_xml]:
+- [`get_all_variables_xml`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask.get_all_variables_xml]:
   Lists all variables in the current runtime state, including optional image
   parts if `include_images=True`.
-- [`get_steps_so_far_xml`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime.get_steps_so_far_xml]:
+- [`get_steps_so_far_xml`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask.get_steps_so_far_xml]:
   Returns a code-style log of execution history up to this point.
-- [`get_last_step_xml`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime.get_last_step_xml]:
+- [`get_last_step_xml`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask.get_last_step_xml]:
   Information on the most recent step, including code and output.
-- [`get_docstrings_for_all_actions_xml`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime.get_docstrings_for_all_actions_xml]:
+- [`get_docstrings_for_all_actions_xml`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask.get_docstrings_for_all_actions_xml]:
   Details every action available, formatted (by default) for XML.
-- [`get_modified_variables_xml`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime.get_modified_variables_xml]:
+- [`get_modified_variables_xml`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask.get_modified_variables_xml]:
   Isolates only the variables recently modified (often after tool calls).
 
 The choice of XML is motivated by the fact that AI labs have found it to be an
 [effective way to structure LLM prompts](https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/use-xml-tags).
 
 For more detail on these methods, see their respective docstrings in
-[`BaseAIInterfaceWithRuntime`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime].
+[`BaseAIInterfaceWithTask`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask].
 
 <!-- markdownlint-disable MD013 -->
 
@@ -149,7 +149,7 @@ computer-use actions_ (browsing, clicking, scrolling, etc.).
   browser at a time"…)
 - Sets `computer_use_mode=True` so:
   - Only computer-use compatible tools/actions are exposed (see
-    [`get_tool_specifications`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime.get_tool_specifications])
+    [`get_tool_specifications`][conatus.agents.ai_interfaces.base.BaseAIInterface.get_tool_specifications])
   - The prompt assembly includes richer _perception_ (images, environment state)
     in messages
 - The computer use models require that only _one_ computer-use environment (e.g.

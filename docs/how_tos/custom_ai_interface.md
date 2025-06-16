@@ -61,7 +61,7 @@ and
 
 <!-- markdownlint-disable MD013 -->
 
-### [`BaseAIInterfaceWithRuntime`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime] vs [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface] <!-- 👍 -->
+### [`BaseAIInterfaceWithTask`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask] vs [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface] <!-- 👍 -->
 
 <!-- markdownlint-enable MD013 -->
 
@@ -70,12 +70,12 @@ of the [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface]
 class:
 
 - [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface], which
-  does not have a runtime;
-- [`BaseAIInterfaceWithRuntime`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime],
-  which is linked to a [`Runtime`][conatus.runtime.runtime.Runtime].
+  does not have a task;
+- [`BaseAIInterfaceWithTask`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask],
+  which is linked to a [`Task`][conatus.tasks.default.Task].
 
 Here, we will focus on the
-[`BaseAIInterfaceWithRuntime`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime]
+[`BaseAIInterfaceWithTask`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask]
 class, since we need to communicate to the AI information such as previous
 steps, the task definition, etc. Note, however, that the lessons you will learn
 here will apply to the
@@ -151,7 +151,7 @@ Thankfully, the
 several methods that help with this.
 
 For instance, the [`get_steps_so_far_xml`
-][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime.get_steps_so_far_xml]
+][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask.get_steps_so_far_xml]
 method returns the previous steps in XML format, which is easy for the LLM to
 understand.
 
@@ -162,7 +162,7 @@ We could do something like this:
 from collections.abc import Collection
 from dataclasses import dataclass
 
-from conatus.agents.ai_interfaces.base import BaseAIInterfaceWithRuntime
+from conatus.agents.ai_interfaces.base import BaseAIInterfaceWithTask
 from conatus.models.inputs_outputs.prompt import AIPrompt
 from conatus.models.inputs_outputs.messages import ConversationAIMessage, SystemAIMessage
 from conatus.models.inputs_outputs.response import AIResponse
@@ -172,7 +172,7 @@ class ReflectionPayload:
     has_accomplished_task: bool
     instructions: str
 
-class ReflectionAIInterface(BaseAIInterfaceWithRuntime[ReflectionPayload]):
+class ReflectionAIInterface(BaseAIInterfaceWithTask[ReflectionPayload]):
 
     # ...
 
@@ -225,7 +225,7 @@ given, to be longer than 100 characters; otherwise, we ask the LLM to fix it.
 from dataclasses import dataclass
 from typing import Literal
 
-from conatus.agents.ai_interfaces.base import BaseAIInterfaceWithRuntime
+from conatus.agents.ai_interfaces.base import BaseAIInterfaceWithTask
 from conatus.models.inputs_outputs.messages import ConversationAIMessage, UserAIMessage
 from conatus.models.inputs_outputs.response import AIResponse
 
@@ -234,7 +234,7 @@ class ReflectionPayload:
     has_accomplished_task: bool
     instructions: str
 
-class ReflectionAIInterface(BaseAIInterfaceWithRuntime[ReflectionPayload]):
+class ReflectionAIInterface(BaseAIInterfaceWithTask[ReflectionPayload]):
 
     # ...
 
@@ -279,7 +279,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from conatus import browsing_actions, task
-from conatus.agents.ai_interfaces.base import BaseAIInterfaceWithRuntime
+from conatus.agents.ai_interfaces.base import BaseAIInterfaceWithTask
 from conatus.models.inputs_outputs.messages import (
     ConversationAIMessage,
     SystemAIMessage,
@@ -319,7 +319,7 @@ Please respond in a JSON object with the following fields:
 """
 
 
-class ReflectionAIInterface(BaseAIInterfaceWithRuntime[ReflectionPayload]):
+class ReflectionAIInterface(BaseAIInterfaceWithTask[ReflectionPayload]):
     continuation_reason: Literal["wrong_format", "too_short"] | None = None
 
     def make_prompt(
