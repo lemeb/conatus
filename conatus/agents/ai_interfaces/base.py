@@ -217,6 +217,30 @@ class BaseAIInterface(Generic[Result]):
     """The runtime of the agent."""
 
     ############################################################################
+    # COMPUTER USE MODE ATTRIBUTES
+    ############################################################################
+
+    computer_use_mode: bool
+    """Whether the AI interface uses computer use actions.
+
+    If this is `True`, the interface will do the following:
+
+    * It will only show the tool calls that are compatible with the computer-use
+      action.
+    * It will use a computer use model (`openai:computer-use-preview` for now).
+    * It will strive to keep the reasoning traces and pass it back to the
+      conversation.
+    """
+
+    only_keep_one_computer_use_environment: bool
+    """Whether to only keep one computer use environment.
+
+    If this is `True`, the interface will only keep one computer use
+    environment at a time. This means that, if for example, multiple browsers
+    are open, the interface will only use the one that was created last.
+    """
+
+    ############################################################################
     # INITIALIZATION
     ############################################################################
 
@@ -234,6 +258,8 @@ class BaseAIInterface(Generic[Result]):
         | Sequence[RawAction]
         | ActionStarterPack
         | None = None,
+        computer_use_mode: bool | None = None,
+        only_keep_one_computer_use_environment: bool | None = None,
         **kwargs: ParamType,
     ) -> None:
         """Initialize the AI interface.
@@ -251,6 +277,11 @@ class BaseAIInterface(Generic[Result]):
             runtime: The runtime of the agent.
             actions: The actions of the agent. Note that this is only used if
                 the runtime is not provided.
+            computer_use_mode: Whether to use computer use mode. Defaults to
+                `False`, unless a subclass overrides this.
+            only_keep_one_computer_use_environment: Whether to only keep one
+                computer use environment. Defaults to `True`, unless a subclass
+                overrides this.
             kwargs: Additional parameters for the AI interface.
         """
         # We put kwargs in the function signature to allow subclasses to
@@ -284,6 +315,16 @@ class BaseAIInterface(Generic[Result]):
         self.conversation_history_id = None
         self.system_message = None
         self.cost = 0
+        self.computer_use_mode = (
+            computer_use_mode
+            if computer_use_mode is not None
+            else getattr(self, "computer_use_mode", False)
+        )
+        self.only_keep_one_computer_use_environment = (
+            only_keep_one_computer_use_environment
+            if only_keep_one_computer_use_environment is not None
+            else getattr(self, "only_keep_one_computer_use_environment", True)
+        )
 
     @staticmethod
     def retrieve_model(
@@ -849,30 +890,6 @@ class BaseAIInterfaceWithRuntime(BaseAIInterface[Result], ABC):
     """The task configuration of the agent."""
 
     ############################################################################
-    # COMPUTER USE MODE ATTRIBUTES
-    ############################################################################
-
-    computer_use_mode: bool
-    """Whether the AI interface uses computer use actions.
-
-    If this is `True`, the interface will do the following:
-
-    * It will only show the tool calls that are compatible with the computer-use
-      action.
-    * It will use a computer use model (`openai:computer-use-preview` for now).
-    * It will strive to keep the reasoning traces and pass it back to the
-      conversation.
-    """
-
-    only_keep_one_computer_use_environment: bool
-    """Whether to only keep one computer use environment.
-
-    If this is `True`, the interface will only keep one computer use
-    environment at a time. This means that, if for example, multiple browsers
-    are open, the interface will only use the one that was created last.
-    """
-
-    ############################################################################
     # INITIALIZATION
     ############################################################################
 
@@ -922,20 +939,13 @@ class BaseAIInterfaceWithRuntime(BaseAIInterface[Result], ABC):
             interface_name=interface_name,
             max_turns=max_turns,
             runtime=runtime,
+            actions=None,
+            computer_use_mode=computer_use_mode,
+            only_keep_one_computer_use_environment=only_keep_one_computer_use_environment,
             **kwargs,
         )
         self.task_definition = task_definition
         self.task_config = task_config
-        self.computer_use_mode = (
-            computer_use_mode
-            if computer_use_mode is not None
-            else getattr(self, "computer_use_mode", False)
-        )
-        self.only_keep_one_computer_use_environment = (
-            only_keep_one_computer_use_environment
-            if only_keep_one_computer_use_environment is not None
-            else getattr(self, "only_keep_one_computer_use_environment", True)
-        )
 
     ############################################################################
     # OVERLOADING
