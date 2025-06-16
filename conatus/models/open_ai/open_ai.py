@@ -54,7 +54,6 @@ else:  # pragma: no cover
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
 
-    from openai.types import ChatModel
     from openai.types.chat import (
         ChatCompletionMessageParam,
         ChatCompletionToolParam,
@@ -845,7 +844,7 @@ class OpenAIModel(BaseAIModel):
         else:  # pragma: no cover
             response_stream = await self.client.chat.completions.create(  # type: ignore[call-overload]
                 messages=args.messages,
-                model=cast("ChatModel | str", args.model_config.model_name),
+                model=args.model_config.model_name,
                 tools=cast("Iterable[ChatCompletionToolParam]", args.tools)
                 or OAI_NOT_GIVEN,
                 stream=True,

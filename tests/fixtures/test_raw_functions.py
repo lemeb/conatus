@@ -19,7 +19,7 @@ from .raw_functions import (
     Shape,
     UserProfile,
     UserSettings,
-    analyze_numeric_data,  # pyright: ignore[reportUnknownVariableType]
+    analyze_numeric_data,
     base_transformer,
     batch_process,
     calculate_score,  # pyright: ignore[reportUnknownVariableType]
@@ -215,21 +215,21 @@ def test_analyze_numeric_data() -> None:
     expected_max = np.max(data)  # pyright: ignore[reportAny]
     expected_min = np.min(data)  # pyright: ignore[reportAny]
 
-    result, data_over_threshold = analyze_numeric_data(data, threshold)  # pyright: ignore[reportUnknownVariableType]
+    result, data_over_threshold = analyze_numeric_data(data, threshold)
     assert result == expected_mean
-    assert np.array_equal(data_over_threshold, expected_data_over_threshold)  # pyright: ignore[reportUnknownArgumentType]
+    assert np.array_equal(data_over_threshold, expected_data_over_threshold)
 
-    result, data_over_threshold = analyze_numeric_data(data, threshold, "mean")  # pyright: ignore[reportUnknownVariableType]
+    result, data_over_threshold = analyze_numeric_data(data, threshold, "mean")
     assert result == expected_mean
-    assert np.array_equal(data_over_threshold, expected_data_over_threshold)  # pyright: ignore[reportUnknownArgumentType]
+    assert np.array_equal(data_over_threshold, expected_data_over_threshold)
 
-    result, data_over_threshold = analyze_numeric_data(data, threshold, "max")  # pyright: ignore[reportUnknownVariableType]
+    result, data_over_threshold = analyze_numeric_data(data, threshold, "max")
     assert result == expected_max
-    assert np.array_equal(data_over_threshold, expected_data_over_threshold)  # pyright: ignore[reportUnknownArgumentType]
+    assert np.array_equal(data_over_threshold, expected_data_over_threshold)
 
-    result, data_over_threshold = analyze_numeric_data(data, threshold, "min")  # pyright: ignore[reportUnknownVariableType]
+    result, data_over_threshold = analyze_numeric_data(data, threshold, "min")
     assert result == expected_min
-    assert np.array_equal(data_over_threshold, expected_data_over_threshold)  # pyright: ignore[reportUnknownArgumentType]
+    assert np.array_equal(data_over_threshold, expected_data_over_threshold)
 
 
 def test_empty_items_returns_success() -> None:
@@ -322,17 +322,17 @@ def test_pipeline_without_postprocessor(sample_df: pd.DataFrame) -> None:
     def preprocessor(df: pd.DataFrame) -> pd.DataFrame:
         calls.append("pre")
         # multiply x by 2
-        return df.assign(x=df["x"] * 2)  # pyright: ignore[reportUnknownMemberType]
+        return df.assign(x=df["x"] * 2)
 
     def transformer1(df: pd.DataFrame) -> pd.DataFrame:
         calls.append("t1")
         # add 1 to x
-        return df.assign(x=df["x"] + 1)  # pyright: ignore[reportUnknownMemberType]
+        return df.assign(x=df["x"] + 1)  # pyright: ignore[reportUnknownArgumentType]
 
     def transformer2(df: pd.DataFrame) -> pd.DataFrame:
         calls.append("t2")
         # subtract 3 from x
-        return df.assign(x=df["x"] - 3)  # pyright: ignore[reportUnknownMemberType]
+        return df.assign(x=df["x"] - 3)
 
     pipeline = create_pipeline(
         preprocessor=preprocessor,
@@ -344,7 +344,7 @@ def test_pipeline_without_postprocessor(sample_df: pd.DataFrame) -> None:
 
     # pipeline should return a DataFrame
     assert isinstance(out, pd.DataFrame)
-    expected = ((sample_df["x"] * 2) + 1) - 3  # pyright: ignore[reportUnknownVariableType]
+    expected = ((sample_df["x"] * 2) + 1) - 3
     pd.testing.assert_series_equal(out["x"], expected)  # pyright: ignore[reportUnknownMemberType]
 
     # ensure each stage was called exactly once, in order
@@ -361,12 +361,12 @@ def test_pipeline_with_postprocessor(sample_df: pd.DataFrame) -> None:
     def transformer(df: pd.DataFrame) -> pd.DataFrame:
         calls.append("tf")
         # create new column y = x^2
-        return df.assign(y=df["x"] ** 2)  # pyright: ignore[reportUnknownMemberType]
+        return df.assign(y=df["x"] ** 2)  # pyright: ignore[reportUnknownArgumentType]
 
     def postprocessor(df: pd.DataFrame) -> dict[str, Any]:  # pyright: ignore[reportExplicitAny]
         calls.append("post")
         # return summary stats
-        return {"sum_x": int(df["x"].sum()), "sum_y": int(df["y"].sum())}  # pyright: ignore[reportUnknownMemberType, reportAny]
+        return {"sum_x": int(df["x"].sum()), "sum_y": int(df["y"].sum())}  # pyright: ignore[reportAny]
 
     pipeline = create_pipeline(
         preprocessor=preprocessor,
@@ -380,8 +380,8 @@ def test_pipeline_with_postprocessor(sample_df: pd.DataFrame) -> None:
     assert isinstance(out, dict)
     # verify sums
     assert out == {
-        "sum_x": int(sample_df["x"].sum()),  # pyright: ignore[reportUnknownMemberType, reportAny]
-        "sum_y": int((sample_df["x"] ** 2).sum()),  # pyright: ignore[reportUnknownMemberType, reportAny]
+        "sum_x": int(sample_df["x"].sum()),  # pyright: ignore[reportAny]
+        "sum_y": int((sample_df["x"] ** 2).sum()),  # pyright: ignore[reportAny]
     }
 
     # all three stages were called
