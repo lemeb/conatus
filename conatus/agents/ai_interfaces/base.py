@@ -199,6 +199,13 @@ class BaseAIInterface(Generic[Result]):
     constructor.
     """
 
+    stop_if_no_tool_calls: bool
+    """Whether to stop the run if no tool calls are made.
+
+    If `True`, the run will stop if no tool calls are made. Otherwise, we send
+    an empty tool response to the AI.
+    """
+
     cost: float
     """The cost of the run so far."""
 
@@ -251,7 +258,7 @@ class BaseAIInterface(Generic[Result]):
     # INITIALIZATION
     ############################################################################
 
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
         *,
         task_config: ConsolidatedTaskConfig | None = None,
@@ -267,6 +274,7 @@ class BaseAIInterface(Generic[Result]):
         | None = None,
         computer_use_mode: bool | None = None,
         only_keep_one_computer_use_environment: bool | None = None,
+        stop_if_no_tool_calls: bool = True,
         **kwargs: ParamType,
     ) -> None:
         """Initialize the AI interface.
@@ -289,6 +297,8 @@ class BaseAIInterface(Generic[Result]):
             only_keep_one_computer_use_environment: Whether to only keep one
                 computer use environment. Defaults to `True`, unless a subclass
                 overrides this.
+            stop_if_no_tool_calls: Whether to stop the run if no tool calls are
+                made. Defaults to `True`.
             kwargs: Additional parameters for the AI interface.
         """
         # We put kwargs in the function signature to allow subclasses to
@@ -333,6 +343,7 @@ class BaseAIInterface(Generic[Result]):
             else getattr(self, "only_keep_one_computer_use_environment", True)
         )
         self._tool_response_buffer = []
+        self.stop_if_no_tool_calls = stop_if_no_tool_calls
 
     @staticmethod
     def retrieve_model(
@@ -592,6 +603,10 @@ class BaseAIInterface(Generic[Result]):
             response.code_snippets,
             response.tool_calls,
         )
+        if not tool_responses and self.stop_if_no_tool_calls:
+            self.finish_reason = "no_tool_calls"
+            return False
+
         self._tool_response_buffer = [*tool_responses]
         if self.runtime.is_terminated:
             self.finish_reason = "runtime_terminated"
@@ -942,7 +957,7 @@ class BaseAIInterfaceWithTask(BaseAIInterface[Result], ABC):
     # INITIALIZATION
     ############################################################################
 
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
         *,
         runtime: Runtime,
@@ -955,6 +970,7 @@ class BaseAIInterfaceWithTask(BaseAIInterface[Result], ABC):
         only_keep_one_computer_use_environment: bool | None = None,
         interface_name: str | None = None,
         max_turns: int | None = None,
+        stop_if_no_tool_calls: bool = False,
         **kwargs: ParamType,
     ) -> None:
         """Initialize the AI interface.
@@ -978,6 +994,8 @@ class BaseAIInterfaceWithTask(BaseAIInterface[Result], ABC):
             max_turns: The maximum number of turns the AI interface can take.
                 Defaults to 1, but can be overridden by the subclass or the
                 user in the constructor.
+            stop_if_no_tool_calls: Whether to stop the run if no tool calls are
+                made. Defaults to `False`.
             kwargs: Additional parameters for the AI interface.
         """
         super().__init__(
@@ -991,6 +1009,7 @@ class BaseAIInterfaceWithTask(BaseAIInterface[Result], ABC):
             actions=None,
             computer_use_mode=computer_use_mode,
             only_keep_one_computer_use_environment=only_keep_one_computer_use_environment,
+            stop_if_no_tool_calls=stop_if_no_tool_calls,
             **kwargs,
         )
         self.task_definition = task_definition
