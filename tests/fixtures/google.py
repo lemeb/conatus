@@ -144,6 +144,7 @@ google_conv_0_call_args = {
                     "function_call": None,
                     "function_response": None,
                     "inline_data": None,
+                    "thought_signature": None,
                     "text": google_conv_0_user,
                 }
             ],
