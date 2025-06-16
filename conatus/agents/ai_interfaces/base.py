@@ -915,8 +915,8 @@ class BaseAIInterface(Generic[Result]):
         return self.response_history[-1] if self.response_history else None
 
 
-class BaseAIInterfaceWithRuntime(BaseAIInterface[Result], ABC):
-    """Base class for AI interfaces that are linked to tasks or runtimes."""
+class BaseAIInterfaceWithTask(BaseAIInterface[Result], ABC):
+    """Base class for AI interfaces that are linked to tasks."""
 
     ############################################################################
     # TASK ATTRIBUTES
@@ -986,7 +986,6 @@ class BaseAIInterfaceWithRuntime(BaseAIInterface[Result], ABC):
         self.task_definition = task_definition
         self.task_config = task_config
 
-
     ############################################################################
     # CONVENIENCE METHODS
     ############################################################################
@@ -1024,7 +1023,7 @@ class BaseAIInterfaceWithRuntime(BaseAIInterface[Result], ABC):
         *,
         computer_use_mode: bool | None = None,
     ) -> str:
-        """Get the docstrings for the actions in XML format.
+        """Get the docstrings for the task's actions in XML format.
 
         You should retrieve something of the like:
 
@@ -1053,7 +1052,7 @@ class BaseAIInterfaceWithRuntime(BaseAIInterface[Result], ABC):
             computer_use_mode: Whether to include the computer use actions.
                 If `None`, the computer use mode will be determined by the
                 [`computer_use_mode`
-                ][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime.computer_use_mode]
+                ][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask.computer_use_mode]
                 attribute of the AI interface.
 
         Returns:
@@ -1130,7 +1129,7 @@ class BaseAIInterfaceWithRuntime(BaseAIInterface[Result], ABC):
         """Get the task definition inputs in XML format.
 
         Note that unlike [`get_task_inputs_xml`
-        ][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime.get_task_inputs_xml]
+        ][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask.get_task_inputs_xml]
         this method will also include the starting variables in the
         representation.
 
@@ -1444,7 +1443,7 @@ class BaseAIInterfaceWithRuntime(BaseAIInterface[Result], ABC):
             return (
                 top_tag
                 + "\n".join(
-                    BaseAIInterfaceWithRuntime.get_one_variable_repr(
+                    BaseAIInterfaceWithTask.get_one_variable_repr(
                         variable, get_earliest_value=get_earliest_value
                     )
                     for variable in filtered_variables
@@ -1458,7 +1457,7 @@ class BaseAIInterfaceWithRuntime(BaseAIInterface[Result], ABC):
         for variable in filtered_variables:
             content_parts.append(
                 UserAIMessageContentTextPart(
-                    text=BaseAIInterfaceWithRuntime.get_one_variable_repr(
+                    text=BaseAIInterfaceWithTask.get_one_variable_repr(
                         variable, get_earliest_value=get_earliest_value
                     )
                     + "\n"
