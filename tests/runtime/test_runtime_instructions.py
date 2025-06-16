@@ -671,7 +671,7 @@ def test_runtime_for_task_no_instructions(
 
 def test_runtime_run_code_is_correct_even_with_failed_instructions() -> None:
     runtime: Runtime = Runtime(
-        actions=[multiply_all_values_by_2, two_as_string_or_int],
+        actions=[multiply_all_values_by_2, two_as_string_or_int],  # type: ignore[arg-type]
         config=ConsolidatedTaskConfig(TaskConfig()),
         expected_input_types=OrderedDict({"df": pd.DataFrame}),
         starting_variables={"df": pd.DataFrame({"a": [1, 2, 3]})},
@@ -770,7 +770,10 @@ def test_runtime_run_json_instruction_with_assert_false() -> None:
 
 
 def test_runtime_run() -> None:
-    runtime = Runtime(actions=[echo, assert_false], config=TaskConfig())
+    runtime = Runtime(
+        actions=[echo, assert_false],  # type: ignore[arg-type]
+        config=TaskConfig(),
+    )
     success, _ = runtime.run(
         code_snippets=["new_var = str(10)"],
         tool_calls=[
@@ -817,7 +820,10 @@ def test_runtime_run() -> None:
 
 
 def test_runtime_run_with_bad_code_snippet() -> None:
-    runtime = Runtime(actions=[echo, assert_false], config=TaskConfig())
+    runtime = Runtime(
+        actions=[echo, assert_false],  # type: ignore[arg-type]
+        config=TaskConfig(),
+    )
     runtime.state.step_count += 1
     success, _ = runtime.run(
         code_snippets=["assert False"],
@@ -827,7 +833,10 @@ def test_runtime_run_with_bad_code_snippet() -> None:
 
 
 def test_runtime_run_with_good_instructions() -> None:
-    runtime = Runtime(actions=[echo, assert_false], config=TaskConfig())
+    runtime = Runtime(
+        actions=[echo, assert_false],  # type: ignore[arg-type]
+        config=TaskConfig(),
+    )
     success, _ = runtime.run(
         code_snippets=["new_var = str(10)"],
         tool_calls=[

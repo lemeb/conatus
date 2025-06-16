@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 import traceback
 from collections import OrderedDict
-from collections.abc import Collection, Mapping
+from collections.abc import Collection, Mapping, Sequence
 from contextlib import (
     redirect_stderr,
     redirect_stdout,
@@ -59,6 +59,7 @@ from conatus.runtime.state import RuntimeState
 from conatus.runtime.variable import RuntimeVariable, llm_repr
 from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
 from conatus.utils.browser import SimpleBrowser
+from conatus.utils.callable_parsing.actions import process_user_provided_actions
 from conatus.utils.common_types import JSONType, cfg_all_types
 from conatus.utils.errors import AvailableActionNotFoundError
 from conatus.utils.logger import logger
@@ -66,8 +67,9 @@ from conatus.utils.logger import logger
 if TYPE_CHECKING:
     from pydantic.fields import FieldInfo
 
-    from conatus._types import ParamType, TypeOfType
+    from conatus._types import ParamType, RawAction, TypeOfType
     from conatus.actions.action import Action
+    from conatus.actions.starter_packs import ActionStarterPack
 
 # NOTE: Maybe worth splitting into a general runtime for the agent and a
 # sub-runtime that actions get access to?
@@ -1560,7 +1562,9 @@ class Runtime:
         | Mapping[str, ParamType]
         | OrderedDict[str, RuntimeVariable]
         | None = None,
-        actions: Collection[Action] = (),
+        actions: Collection[Action]
+        | Sequence[RawAction]
+        | ActionStarterPack = (),
         config: ConsolidatedTaskConfig | TaskConfig | None = None,
         expected_input_types: OrderedDict[str, TypeOfType]
         | Mapping[str, TypeOfType]
@@ -1588,7 +1592,10 @@ class Runtime:
                 return type that cannot be serialized to JSON.
         """
         self.hide_variables_from_ai = hide_variables_from_ai
-        actions_dict = {action.name: action for action in actions}
+        processed_actions = process_user_provided_actions(
+            actions, accepts_empty_actions_parameter=True
+        )
+        actions_dict = {action.name: action for action in processed_actions}
         config = config or TaskConfig()
         if not isinstance(config, ConsolidatedTaskConfig):
             config = ConsolidatedTaskConfig(user_provided_config=config)
@@ -1601,7 +1608,7 @@ class Runtime:
                 else None
             ),
         )
-        for action in actions:
+        for action in processed_actions:
             action.add_runtime_state(state)
         parameter_validation_model = self.create_parameter_validation_model(
             actions_dict

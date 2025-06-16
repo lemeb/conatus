@@ -82,8 +82,12 @@ normalizes them.
     # Define starting variables (can be a dict, list, or singleton)
     starting_vars = {"ten": 10, "ten_as_string": "10"}
 
+    # Define actions
+    def add(a: int, b: int) -> int:
+        return a + b
+
     # Initialize the runtime with actions and starting variables.
-    runtime = Runtime(starting_variables=starting_vars)
+    runtime = Runtime(starting_variables=starting_vars, actions=[add])
 
     print([(v.name, v.value, v.type_hint) for v in runtime.variables.values()])
     # > [('ten', 10, <class 'int'>), ('ten_as_string', '10', <class 'str'>)]
@@ -97,8 +101,12 @@ normalizes them.
     # Define starting variables (can be a dict, list, or singleton)
     starting_vars = [9009, "10"]
 
+    # Define actions
+    def add(a: int, b: int) -> int:
+        return a + b
+
     # Initialize the runtime with actions and starting variables.
-    runtime = Runtime(starting_variables=starting_vars)
+    runtime = Runtime(starting_variables=starting_vars, actions=[add])
 
     # The variables are named automatically, based on their type.
     print([(v.name, v.value, v.type_hint) for v in runtime.variables.values()])
@@ -191,11 +199,9 @@ This examples shows how:
     we will automatically generate a name for the variable.
 
 ```python
-from conatus import action
 from conatus.runtime.runtime import Runtime
 from conatus.models.inputs_outputs.tool_calls import AIToolCall
 
-@action # (1)!
 def echo_twice(text: str) -> str:
     return f"{text} {text}"
 
@@ -260,11 +266,9 @@ This example shows how:
   instructions.
 
 ```python
-from conatus import action
 from conatus.runtime.runtime import Runtime
 from conatus.models.inputs_outputs.tool_calls import AIToolCall
 
-@action # (1)!
 def assert_false() -> None:
     assert False
 
@@ -364,11 +368,9 @@ action that requires a pandas DataFrame but no compatible variables are
 available, that action won't be included in the tool specifications:
 
 ```python
-from conatus import action
 import pandas as pd
 from conatus.runtime import Runtime
 
-@action
 def print_df(df: pd.DataFrame):
     print(df)
 
@@ -481,11 +483,9 @@ You can also inspect the history of any variable over time through the
 attribute.
 
 ```python
-from conatus import action
 from conatus.models.inputs_outputs.tool_calls import AIToolCall
 from conatus.runtime.runtime import Runtime
 
-@action
 def add(a: int, b: int) -> int:
     return a + b
 
