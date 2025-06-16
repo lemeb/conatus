@@ -103,8 +103,18 @@ class AIInterfacePayload(Generic[Result]):
     """The state of the runtime."""
 
 
-AIInterfaceRunFinishReason = Literal["max_turns", "terminated", "error"]
-"""The reason the run finished."""
+AIInterfaceRunFinishReason = Literal[
+    "max_turns", "runtime_terminated", "error", "no_tool_calls"
+]
+"""The reason the run finished.
+
+* `max_turns`: The run reached the maxiumum, pre-defined number of turns.
+* `runtime_terminated`: The runtime was terminated (presumably because the
+  agent called `terminate`).
+* `error`: An error occurred.
+* `no_tool_calls`: The run finished without any tool calls. This might mean
+   that we're expecting some additional input from the user.
+"""
 
 
 class BaseAIInterface(Generic[Result]):
@@ -584,7 +594,7 @@ class BaseAIInterface(Generic[Result]):
         )
         self._tool_response_buffer = [*tool_responses]
         if self.runtime.is_terminated:
-            self.finish_reason = "terminated"
+            self.finish_reason = "runtime_terminated"
             return False
 
         if self.turn_count < self.max_turns:
