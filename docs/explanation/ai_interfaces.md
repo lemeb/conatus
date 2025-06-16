@@ -58,7 +58,8 @@ reasoning and action patterns:
       : The base class for all AI interfaces that are
       linked to a [`Task`][conatus.tasks.default.Task]. It contains some extra
       methods that are useful for dealing with tasks (e.g. displaying the
-      expected inputs and outputs).
+      expected inputs and outputs). It also continues the run if no tool calls
+      are made, essentially forcing the AI to call the `terminate` action.
 
     Most of the time, you will not have to deal with these classes directly.
     But the aforementioned, built-in interfaces inherit from them.

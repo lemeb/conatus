@@ -141,7 +141,11 @@ expects a
 * It exposes a long list of convenience methods to generate XML-like prompts.
 This is very useful to communicate with the LLM about the task and the
 variables. (See more below.)
-
+* While the [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface]
+  will stop the run if no tool calls are made, the
+  [`BaseAIInterfaceWithTask`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask]
+  will not stop the run by default, but essentially coerce the AI to properly
+  call the `terminate` action.
 
 ### XML Convenience methods
 
