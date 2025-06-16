@@ -124,41 +124,28 @@ attribute, it can also contain a specific structured output schema.
 
 ::: conatus.agents.ai_interfaces.base.BaseAIInterface
 
-## Hooking up the AI interface to a [`Runtime`][conatus.runtime.Runtime]
+## Hooking up the AI interface to a [`Task`][conatus.tasks.Task]
 
 So far, we have seen the [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface]
 class, which is the base class for all AI interfaces.
-The [`BaseAIInterfaceWithRuntime`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime]
+The [`BaseAIInterfaceWithTask`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask]
 class is the base class for all AI interfaces that are linked to a
-[`Runtime`][conatus.runtime.Runtime].
+[`Task`][conatus.tasks.Task].
 
 There are a few differences between the two classes:
 
-* The [`BaseAIInterfaceWithRuntime`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime]
-needs a [`Runtime`][conatus.runtime.Runtime] object, which is passed to the
-constructor. It also expects a
+* The [`BaseAIInterfaceWithTask`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask]
+expects a
 [`TaskDefinition`][conatus.tasks.definition.TaskDefinition] and a
-[`TaskConfig`][conatus.tasks.config.TaskConfig] object, since they are generally
-used together.
+[`TaskConfig`][conatus.tasks.config.TaskConfig] object.
 * It exposes a long list of convenience methods to generate XML-like prompts.
 This is very useful to communicate with the LLM about the task and the
 variables. (See more below.)
-* It returns a [`AIInterfaceWithRuntimePayload`][conatus.agents.ai_interfaces.base.AIInterfaceWithRuntimePayload]
-object, which contains not only the response from the LLM, the cost,
-the finish reason, and the structured output, but also the current state
-of the [`Runtime`][conatus.runtime.Runtime].
 
-<!-- markdownlint-disable MD013 -->
-### The [`AIInterfaceWithRuntimePayload`][conatus.agents.ai_interfaces.base.AIInterfaceWithRuntimePayload] class
-<!-- markdownlint-enable MD013 -->
-
-::: conatus.agents.ai_interfaces.base.AIInterfaceWithRuntimePayload
-    options:
-        inherited_members: false
 
 ### XML Convenience methods
 
-The [`BaseAIInterfaceWithRuntime`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime]
+The [`BaseAIInterfaceWithTask`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask]
 class provides a few convenience methods to generate XML-like prompts.
 
 !!! note "Not necessarily valid XML"
@@ -167,38 +154,38 @@ class provides a few convenience methods to generate XML-like prompts.
 
 These methods are:
 
-* [**`get_docstrings_for_all_actions_xml`**][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime.get_docstrings_for_all_actions_xml]:
+* [**`get_docstrings_for_all_actions_xml`**][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask.get_docstrings_for_all_actions_xml]:
     Get the docstrings for all actions in XML format.
-* [**`get_task_inputs_xml`**][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime.get_task_inputs_xml]:
+* [**`get_task_inputs_xml`**][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask.get_task_inputs_xml]:
     Get the task inputs in XML format.
-* [**`get_task_outputs_xml`**][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime.get_task_outputs_xml]:
+* [**`get_task_outputs_xml`**][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask.get_task_outputs_xml]:
     Get the task outputs in XML format.
-* [**`get_task_description_xml`**][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime.get_task_description_xml]:
+* [**`get_task_description_xml`**][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask.get_task_description_xml]:
     Get the task description in XML format.
-* [**`get_task_definition_xml`**][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime.get_task_definition_xml]:
+* [**`get_task_definition_xml`**][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask.get_task_definition_xml]:
     Get the task definition in XML format (which is really just the task
     description, the task inputs, and the task outputs).
-* [**`get_all_variables_xml`**][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime.get_all_variables_xml]:
+* [**`get_all_variables_xml`**][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask.get_all_variables_xml]:
     Get all variables in XML format.
-* [**`get_steps_so_far_xml`**][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime.get_steps_so_far_xml]:
+* [**`get_steps_so_far_xml`**][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask.get_steps_so_far_xml]:
     Get the steps so far in XML format (including pseudocode).
-* [**`get_last_step_xml`**][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime.get_last_step_xml]:
+* [**`get_last_step_xml`**][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask.get_last_step_xml]:
     Get the last step in XML format.
 
 You can use the [`custom_xml`
-][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime.custom_xml]
+][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask.custom_xml]
 method to generate XML-like prompts for your own needs.
 
 ### Other convenience methods
 
 Other convenience methods are:
 
-* [`get_one_variable_repr`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime.get_one_variable_repr]:
+* [`get_one_variable_repr`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask.get_one_variable_repr]:
     Get a string representation of a single variable.
-* [`get_tool_specifications`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime.get_tool_specifications]:
+* [`get_tool_specifications`][conatus.agents.ai_interfaces.base.BaseAIInterface.get_tool_specifications]:
     Get the tool specifications from the [`Runtime`][conatus.runtime.Runtime],
     with some filtering if `computer_use_mode` is enabled.
 
-::: conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime
+::: conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask
     options:
         inherited_members: false
