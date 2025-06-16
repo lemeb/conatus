@@ -497,6 +497,7 @@ def create_mock_response_stream_events() -> list[ResponseStreamEvent]:
     )
     return [
         ResponseCreatedEvent(
+            sequence_number=0,
             response=Response(
                 id="resp_67d233de28748190a5bd09e5",
                 created_at=1741829086.0,
@@ -546,6 +547,7 @@ def create_mock_response_stream_events() -> list[ResponseStreamEvent]:
             type="response.created",
         ),
         ResponseInProgressEvent(
+            sequence_number=1,
             response=Response(
                 id="resp_67d233de28748190a5bd09e5",
                 created_at=1741829086.0,
@@ -595,6 +597,7 @@ def create_mock_response_stream_events() -> list[ResponseStreamEvent]:
             type="response.in_progress",
         ),
         ResponseOutputItemAddedEvent(
+            sequence_number=2,
             item=ResponseReasoningItem(
                 id="rs_67d233e09e588190985186bfcdd1",
                 summary=[],
@@ -605,6 +608,7 @@ def create_mock_response_stream_events() -> list[ResponseStreamEvent]:
             type="response.output_item.added",
         ),
         ResponseReasoningSummaryPartAddedEvent(
+            sequence_number=3,
             item_id="rs_67d233e09e588190985186bfcdd1",
             output_index=0,
             part=PartAdded(text="", type="summary_text"),
@@ -612,6 +616,7 @@ def create_mock_response_stream_events() -> list[ResponseStreamEvent]:
             type="response.reasoning_summary_part.added",
         ),
         ResponseReasoningSummaryTextDeltaEvent(
+            sequence_number=4,
             delta="**Explain",
             item_id="rs_67d233e09e588190985186bfcdd1",
             output_index=0,
@@ -619,6 +624,7 @@ def create_mock_response_stream_events() -> list[ResponseStreamEvent]:
             type="response.reasoning_summary_text.delta",
         ),
         ResponseReasoningSummaryTextDeltaEvent(
+            sequence_number=5,
             delta="ing ",
             item_id="rs_67d233e09e588190985186bfcdd1",
             output_index=0,
@@ -626,6 +632,7 @@ def create_mock_response_stream_events() -> list[ResponseStreamEvent]:
             type="response.reasoning_summary_text.delta",
         ),
         ResponseReasoningSummaryTextDoneEvent(
+            sequence_number=6,
             item_id="rs_67d233e09e588190985186bfcdd1",
             output_index=0,
             summary_index=0,
@@ -633,6 +640,7 @@ def create_mock_response_stream_events() -> list[ResponseStreamEvent]:
             type="response.reasoning_summary_text.done",
         ),
         ResponseReasoningSummaryPartDoneEvent(
+            sequence_number=7,
             item_id="rs_67d233e09e588190985186bfcdd1",
             output_index=0,
             part=PartDone(
@@ -643,6 +651,7 @@ def create_mock_response_stream_events() -> list[ResponseStreamEvent]:
             type="response.reasoning_summary_part.done",
         ),
         ResponseOutputItemDoneEvent(
+            sequence_number=8,
             item=ResponseReasoningItem(
                 id="rs_67d233e09e588190985186bfcdd1",
                 summary=[],
@@ -653,6 +662,7 @@ def create_mock_response_stream_events() -> list[ResponseStreamEvent]:
             type="response.output_item.done",
         ),
         ResponseOutputItemAddedEvent(
+            sequence_number=9,
             item=ResponseOutputMessage(
                 id="msg_67d24d8abb1c8190bb67d4b",
                 content=[],
@@ -664,6 +674,7 @@ def create_mock_response_stream_events() -> list[ResponseStreamEvent]:
             type="response.output_item.added",
         ),
         ResponseContentPartAddedEvent(
+            sequence_number=10,
             content_index=0,
             item_id="msg_67d24d8abb1c8190bb67d4b",
             output_index=1,
@@ -673,6 +684,7 @@ def create_mock_response_stream_events() -> list[ResponseStreamEvent]:
             type="response.content_part.added",
         ),
         ResponseTextDeltaEvent(
+            sequence_number=11,
             content_index=0,
             delta="I'll",
             item_id="msg_67d24d8abb1c8190bb67d4b",
@@ -680,6 +692,7 @@ def create_mock_response_stream_events() -> list[ResponseStreamEvent]:
             type="response.output_text.delta",
         ),
         ResponseTextDeltaEvent(
+            sequence_number=12,
             content_index=0,
             delta=" check the current weather for you in Panama.",
             item_id="msg_67d24d8abb1c8190bb67d4b",
@@ -687,6 +700,7 @@ def create_mock_response_stream_events() -> list[ResponseStreamEvent]:
             type="response.output_text.delta",
         ),
         ResponseTextDoneEvent(
+            sequence_number=13,
             content_index=0,
             item_id="msg_67d24d8abb1c8190bb67d4b",
             output_index=1,
@@ -694,6 +708,7 @@ def create_mock_response_stream_events() -> list[ResponseStreamEvent]:
             type="response.output_text.done",
         ),
         ResponseContentPartDoneEvent(
+            sequence_number=14,
             content_index=0,
             item_id="msg_67d24d8abb1c8190bb67d4b",
             output_index=1,
@@ -705,6 +720,7 @@ def create_mock_response_stream_events() -> list[ResponseStreamEvent]:
             type="response.content_part.done",
         ),
         ResponseOutputItemDoneEvent(
+            sequence_number=15,
             item=ResponseOutputMessage(
                 id="msg_67d24d8abb1c8190bb67d4b",
                 content=[
@@ -724,6 +740,7 @@ def create_mock_response_stream_events() -> list[ResponseStreamEvent]:
             type="response.output_item.done",
         ),
         ResponseOutputItemAddedEvent(
+            sequence_number=16,
             item=ResponseFunctionToolCall(
                 id=first_tool_call_uid,
                 arguments=first_tool_call_arguments,
@@ -736,24 +753,28 @@ def create_mock_response_stream_events() -> list[ResponseStreamEvent]:
             type="response.output_item.added",
         ),
         ResponseFunctionCallArgumentsDeltaEvent(
+            sequence_number=17,
             delta=first_tool_call_arguments[:20],
             item_id=first_tool_call_uid,
             output_index=2,
             type="response.function_call_arguments.delta",
         ),
         ResponseFunctionCallArgumentsDeltaEvent(
+            sequence_number=18,
             delta=first_tool_call_arguments[20:],
             item_id=first_tool_call_uid,
             output_index=2,
             type="response.function_call_arguments.delta",
         ),
         ResponseFunctionCallArgumentsDoneEvent(
+            sequence_number=19,
             arguments=first_tool_call_arguments,
             item_id=first_tool_call_uid,
             output_index=2,
             type="response.function_call_arguments.done",
         ),
         ResponseOutputItemDoneEvent(
+            sequence_number=20,
             item=ResponseFunctionToolCall(
                 id=first_tool_call_uid,
                 arguments=first_tool_call_arguments,
@@ -766,6 +787,7 @@ def create_mock_response_stream_events() -> list[ResponseStreamEvent]:
             type="response.output_item.done",
         ),
         ResponseOutputItemAddedEvent(
+            sequence_number=21,
             item=ResponseFunctionToolCall(
                 id=second_tool_call_uid,
                 arguments=second_tool_call_arguments,
@@ -778,24 +800,28 @@ def create_mock_response_stream_events() -> list[ResponseStreamEvent]:
             type="response.output_item.added",
         ),
         ResponseFunctionCallArgumentsDeltaEvent(
+            sequence_number=22,
             delta=second_tool_call_arguments[:20],
             item_id=second_tool_call_uid,
             output_index=3,
             type="response.function_call_arguments.delta",
         ),
         ResponseFunctionCallArgumentsDeltaEvent(
+            sequence_number=23,
             delta=second_tool_call_arguments[20:],
             item_id=second_tool_call_uid,
             output_index=3,
             type="response.function_call_arguments.delta",
         ),
         ResponseFunctionCallArgumentsDoneEvent(
+            sequence_number=24,
             arguments=second_tool_call_arguments,
             item_id=second_tool_call_uid,
             output_index=3,
             type="response.function_call_arguments.done",
         ),
         ResponseOutputItemDoneEvent(
+            sequence_number=25,
             item=ResponseFunctionToolCall(
                 id=second_tool_call_uid,
                 arguments=second_tool_call_arguments,
@@ -808,6 +834,7 @@ def create_mock_response_stream_events() -> list[ResponseStreamEvent]:
             type="response.output_item.done",
         ),
         ResponseOutputItemAddedEvent(
+            sequence_number=26,
             item=ResponseFunctionToolCall(
                 id=third_tool_call_uid,
                 arguments=third_tool_call_arguments,
@@ -820,24 +847,28 @@ def create_mock_response_stream_events() -> list[ResponseStreamEvent]:
             type="response.output_item.added",
         ),
         ResponseFunctionCallArgumentsDeltaEvent(
+            sequence_number=27,
             delta=third_tool_call_arguments[:20],
             item_id=third_tool_call_uid,
             output_index=4,
             type="response.function_call_arguments.delta",
         ),
         ResponseFunctionCallArgumentsDeltaEvent(
+            sequence_number=28,
             delta=third_tool_call_arguments[20:],
             item_id=third_tool_call_uid,
             output_index=4,
             type="response.function_call_arguments.delta",
         ),
         ResponseFunctionCallArgumentsDoneEvent(
+            sequence_number=29,
             arguments=third_tool_call_arguments,
             item_id=third_tool_call_uid,
             output_index=4,
             type="response.function_call_arguments.done",
         ),
         ResponseOutputItemDoneEvent(
+            sequence_number=30,
             item=ResponseFunctionToolCall(
                 id=third_tool_call_uid,
                 arguments=third_tool_call_arguments,
@@ -850,6 +881,7 @@ def create_mock_response_stream_events() -> list[ResponseStreamEvent]:
             type="response.output_item.done",
         ),
         ResponseCompletedEvent(
+            sequence_number=31,
             response=Response(
                 id="resp_67d233de28748190a5bd09e5",
                 created_at=1741829000.0,
