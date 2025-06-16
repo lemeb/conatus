@@ -523,7 +523,7 @@ pandas = [
 requires-dist = [
     { name = "griffe", specifier = ">=1.5" },
     { name = "nest-asyncio", specifier = ">=1.6.0" },
-    { name = "openai", specifier = ">=1.76" },
+    { name = "openai", specifier = ">=1.86" },
     { name = "pillow", specifier = ">=10" },
     { name = "playwright", specifier = ">=1.35" },
     { name = "pydantic", specifier = ">=2" },
@@ -561,7 +561,7 @@ dev = [
     { name = "types-pyyaml", specifier = ">=6.0.12.20250402" },
     { name = "types-requests", specifier = ">=2.32.0.20241016" },
 ]
-google = [{ name = "google-genai", specifier = ">=1.12.0" }]
+google = [{ name = "google-genai", specifier = ">=1.20.0" }]
 html = [
     { name = "beautifulsoup4", specifier = ">=4" },
     { name = "httpx", specifier = ">=0.27.2" },
@@ -574,7 +574,7 @@ langchain = [
     { name = "langchain-google-community", specifier = ">=2" },
     { name = "langchain-openai", specifier = ">=0.2" },
 ]
-openai = [{ name = "openai", specifier = ">=1.76" }]
+openai = [{ name = "openai", specifier = ">=1.86" }]
 pandas = [
     { name = "pandas", specifier = ">=2" },
     { name = "pandas-stubs", specifier = ">=2.2.3.241009" },
