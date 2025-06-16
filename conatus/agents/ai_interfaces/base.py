@@ -60,9 +60,9 @@ else:  # pragma: no cover
     from typing_extensions import TypeVar
 
 if sys.version_info >= (3, 12):
-    from typing import override
+    pass
 else:  # pragma: no cover
-    from typing_extensions import override  # pyright: ignore[reportUnreachable]
+    pass  # pyright: ignore[reportUnreachable]
 
 
 THIS_FOLDER: Path = Path(__file__).parent
@@ -98,17 +98,6 @@ class AIInterfacePayload(Generic[Result]):
 
     response: AIResponse[Result] | AIResponse
     """The response from the AI interface."""
-
-
-@dataclass
-class AIInterfaceWithRuntimePayload(AIInterfacePayload[Result]):
-    """The payload of a run of an AI interface.
-
-    The only difference between this and the [`AIInterfacePayload`
-    ][conatus.agents.ai_interfaces.base.AIInterfacePayload] is that
-    this one contains the [`RuntimeState`][conatus.runtime.state.RuntimeState]
-    object, which contains the state of the runtime.
-    """
 
     state: RuntimeState
     """The state of the runtime."""
@@ -681,6 +670,7 @@ class BaseAIInterface(Generic[Result]):
                 finish_reason=self.finish_reason,
             ),
             response=response,
+            state=self.runtime.state,
         )
 
     async def _run_first_turn(
@@ -977,67 +967,6 @@ class BaseAIInterfaceWithRuntime(BaseAIInterface[Result], ABC):
         self.task_definition = task_definition
         self.task_config = task_config
 
-    ############################################################################
-    # OVERLOADING
-    ############################################################################
-
-    @override
-    def run(
-        self,
-        *,
-        conversation_history: Collection[ConversationAIMessage] = (),
-        conversation_history_id: str | None = None,
-        conversation_history_system_message: SystemAIMessage | None = None,
-    ) -> AIInterfaceWithRuntimePayload[Result]:
-        """Run the AI interface.
-
-        Args:
-            conversation_history: The conversation history.
-            conversation_history_id: The conversation history ID.
-            conversation_history_system_message: The conversation history's
-                system message.
-
-        Returns:
-            The payload of the run.
-        """
-        return run_async(
-            self.arun(
-                conversation_history=conversation_history,
-                conversation_history_id=conversation_history_id,
-                conversation_history_system_message=conversation_history_system_message,
-            ),
-        )
-
-    @override
-    async def arun(
-        self,
-        conversation_history: Collection[ConversationAIMessage] = (),
-        conversation_history_id: str | None = None,
-        conversation_history_system_message: SystemAIMessage | None = None,
-    ) -> AIInterfaceWithRuntimePayload[Result]:
-        """Run the AI interface.
-
-        Args:
-            conversation_history: The conversation history.
-            conversation_history_id: The conversation history ID.
-            conversation_history_system_message: The conversation history's
-                system message.
-
-        Returns:
-            The payload of the run.
-        """
-        simple_payload = await super().arun(
-            conversation_history=conversation_history,
-            conversation_history_id=conversation_history_id,
-            conversation_history_system_message=conversation_history_system_message,
-        )
-        return AIInterfaceWithRuntimePayload[Result](
-            cost=simple_payload.cost,
-            finish_reason=simple_payload.finish_reason,
-            result=simple_payload.result,
-            response=simple_payload.response,
-            state=self.runtime.state,
-        )
 
     ############################################################################
     # CONVENIENCE METHODS
