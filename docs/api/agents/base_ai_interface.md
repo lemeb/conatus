@@ -124,13 +124,13 @@ attribute, it can also contain a specific structured output schema.
 
 ::: conatus.agents.ai_interfaces.base.BaseAIInterface
 
-## Hooking up the AI interface to a [`Task`][conatus.tasks.Task]
+## Hooking up the AI interface to a [`Task`][conatus.tasks.default.Task]
 
 So far, we have seen the [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface]
 class, which is the base class for all AI interfaces.
 The [`BaseAIInterfaceWithTask`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask]
 class is the base class for all AI interfaces that are linked to a
-[`Task`][conatus.tasks.Task].
+[`Task`][conatus.tasks.default.Task].
 
 There are a few differences between the two classes:
 
