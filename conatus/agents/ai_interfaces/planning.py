@@ -6,7 +6,9 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from conatus.agents.ai_interfaces.base import BaseAIInterfaceWithRuntime
+from conatus.agents.ai_interfaces.base import (
+    BaseAIInterfaceWithTask,
+)
 from conatus.models.inputs_outputs.prompt import AIPrompt
 
 if sys.version_info >= (3, 12):
@@ -36,7 +38,7 @@ PLANNING_ACTIONS_EXPLANATION = (
 ).read_text()
 
 
-class PlanningAIInterface(BaseAIInterfaceWithRuntime):
+class PlanningAIInterface(BaseAIInterfaceWithTask):
     """AI interface for planning a task.
 
     The prompt asks the AI to plan the [`Task`][conatus.tasks.default.Task],
