@@ -114,8 +114,8 @@ payload. Each of these payload will contain the following information:
 For some AI interfaces (e.g.
 [`ExecutionAIInterface`][conatus.agents.ai_interfaces.execution.ExecutionAIInterface]),
 the payload will also contain a
-[`state`][conatus.agents.ai_interfaces.base.AIInterfacePayload.state]
-attribute, which contains the state of the [`Runtime`][conatus.runtime.Runtime].
+[`state`][conatus.agents.ai_interfaces.base.AIInterfacePayload.state] attribute,
+which contains the state of the [`Runtime`][conatus.runtime.Runtime].
 
 ## Example: structured output via PlainAIInterface <!-- 👍 -->
 
