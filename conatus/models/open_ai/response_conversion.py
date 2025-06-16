@@ -13,6 +13,13 @@ from openai.types.responses import (
 from openai.types.responses.response_format_text_json_schema_config_param import (  # noqa: E501
     ResponseFormatTextJSONSchemaConfigParam,
 )
+from openai.types.responses.response_output_item import (
+    ImageGenerationCall,
+    LocalShellCall,
+    McpApprovalRequest,
+    McpCall,
+    McpListTools,
+)
 from openai.types.responses.response_text_config_param import (
     ResponseTextConfigParam,
 )
@@ -920,8 +927,6 @@ class OpenAIResponseConverters:
                         "ignoring it."
                     )
                     return []
-            case rt.ResponseFileSearchToolCall():
-                pass
             case rt.ResponseFunctionToolCall():
                 return [
                     IncompleteAssistantAIMessageContentToolCallPart(
@@ -973,6 +978,16 @@ class OpenAIResponseConverters:
                         uid=oai_output_item.id,
                     )
                 ]
+            case (
+                ImageGenerationCall()
+                | rt.ResponseFileSearchToolCall()
+                | rt.ResponseCodeInterpreterToolCall()
+                | LocalShellCall()
+                | McpCall()
+                | McpListTools()
+                | McpApprovalRequest()
+            ):  # pragma: no branch
+                pass
 
         return []
 
