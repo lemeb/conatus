@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Generic, Literal, cast, overload
 
-from conatus.actions.action import to_snake_case
+from conatus.actions.action import Action, to_snake_case
 from conatus.actions.utils.type_hint_handling import process_typehint
 from conatus.io.file import FileWriter, OutputType
 from conatus.models.config import ModelConfig, ModelConfigTD
@@ -32,14 +32,16 @@ from conatus.models.retrieval import (
     get_model_from_name,
     get_model_from_provider,
 )
+from conatus.runtime.runtime import Runtime
 from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.utils.logger import logger
 from conatus.utils.run_async import run_async
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Collection
+    from collections.abc import Callable, Collection, Sequence
 
-    from conatus._types import ParamType
+    from conatus._types import ParamType, RawAction
+    from conatus.actions.starter_packs import ActionStarterPack
     from conatus.models.base import BaseAIModel
     from conatus.models.inputs_outputs.prompt import (
         AIPrompt,
@@ -47,7 +49,6 @@ if TYPE_CHECKING:
     )
     from conatus.models.inputs_outputs.response import AIResponse
     from conatus.models.names import ModelType, ProviderName
-    from conatus.runtime.runtime import Runtime
     from conatus.runtime.state import RuntimeState
     from conatus.runtime.variable import RuntimeVariable
     from conatus.tasks.definition import TaskDefinition
@@ -209,6 +210,13 @@ class BaseAIInterface(Generic[Result]):
     """
 
     ############################################################################
+    # RUNTIME ATTRIBUTES
+    ############################################################################
+
+    runtime: Runtime
+    """The runtime of the agent."""
+
+    ############################################################################
     # INITIALIZATION
     ############################################################################
 
@@ -221,6 +229,11 @@ class BaseAIInterface(Generic[Result]):
         model_type: ModelType | None = None,
         interface_name: str | None = None,
         max_turns: int | None = None,
+        runtime: Runtime | None = None,
+        actions: Collection[Action]
+        | Sequence[RawAction]
+        | ActionStarterPack
+        | None = None,
         **kwargs: ParamType,
     ) -> None:
         """Initialize the AI interface.
@@ -235,6 +248,9 @@ class BaseAIInterface(Generic[Result]):
                 the snake case of the class name.
             max_turns: The maximum number of turns the AI interface can take.
                 Defaults to 1, or whatever is the class attribute.
+            runtime: The runtime of the agent.
+            actions: The actions of the agent. Note that this is only used if
+                the runtime is not provided.
             kwargs: Additional parameters for the AI interface.
         """
         # We put kwargs in the function signature to allow subclasses to
@@ -257,6 +273,7 @@ class BaseAIInterface(Generic[Result]):
             or getattr(self, "interface_name", None)
             or to_snake_case(self.__class__.__name__)
         )
+        self.runtime = runtime or Runtime(actions=actions or [])
         self.prompt_history = []
         self.response_history = []
         self.turn_count = 0
@@ -822,11 +839,8 @@ class BaseAIInterfaceWithRuntime(BaseAIInterface[Result], ABC):
     """Base class for AI interfaces that are linked to tasks or runtimes."""
 
     ############################################################################
-    # TASK AND RUNTIME ATTRIBUTES
+    # TASK ATTRIBUTES
     ############################################################################
-
-    runtime: Runtime
-    """The runtime state of the agent."""
 
     task_definition: TaskDefinition
     """The task definition of the agent."""
@@ -907,9 +921,9 @@ class BaseAIInterfaceWithRuntime(BaseAIInterface[Result], ABC):
             model_type=model_type,
             interface_name=interface_name,
             max_turns=max_turns,
+            runtime=runtime,
             **kwargs,
         )
-        self.runtime = runtime
         self.task_definition = task_definition
         self.task_config = task_config
         self.computer_use_mode = (
