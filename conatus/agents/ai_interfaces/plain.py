@@ -106,6 +106,10 @@ class PlainAIInterface(BaseAIInterface[Result]):
             model_type=model_type,
             interface_name=interface_name,
             max_turns=max_turns,
+            runtime=None,
+            actions=(),
+            computer_use_mode=None,
+            only_keep_one_computer_use_environment=None,
             **kwargs,
         )
         self.user_prompt = user_prompt
