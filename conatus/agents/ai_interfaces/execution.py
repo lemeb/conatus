@@ -79,12 +79,6 @@ class ExecutionAIInterface(BaseAIInterfaceWithRuntime):
     finish_reason: AIInterfaceRunFinishReason | None
 
     _tool_response_buffer: list[ToolResponseAIMessage]
-    """The buffer of tool responses.
-
-    Since we generate tool responses during the `should_continue` method,
-    and then return them in the `make_new_messages` method, we need to buffer
-    them so that we can return them in the `make_new_messages` method.
-    """
 
     interface_name: str = "execution_interface"
 
@@ -145,7 +139,6 @@ class ExecutionAIInterface(BaseAIInterfaceWithRuntime):
             **kwargs,
         )
         self.instructions = instructions
-        self._tool_response_buffer = []
 
     ############################################################################
     # OVERRIDES
@@ -203,31 +196,6 @@ class ExecutionAIInterface(BaseAIInterfaceWithRuntime):
             tools=self.get_tool_specifications(),
             previous_messages_id=conversation_history_id,
         )
-
-    @override
-    def should_continue(self, response: AIResponse) -> bool:
-        """Check if the AI interface should continue.
-
-        Returns:
-            Whether the AI interface should continue.
-        """
-        _, tool_responses = self.runtime.run(
-            response.code_snippets,
-            response.tool_calls,
-        )
-        self._tool_response_buffer = [*tool_responses]
-        if self.runtime.is_terminated:
-            self.finish_reason = "terminated"
-            return False
-        return super().should_continue(response=response)
-
-    @override
-    async def make_new_messages(
-        self, response: AIResponse
-    ) -> list[ConversationAIMessage]:
-        tool_responses = self._tool_response_buffer
-        self._tool_response_buffer = []
-        return [*tool_responses]
 
     ############################################################################
     # HELPER METHODS
