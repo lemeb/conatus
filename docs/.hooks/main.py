@@ -65,7 +65,9 @@ def sub_example(m: re.Match[str]) -> str:
     # remove any lines beginning with '# ruff:'
     content = re.sub(r"^# ruff:.*$", "", content, flags=re.MULTILINE)
     # remove any lines beginning with '# pyright:'
-    return re.sub(r"^# pyright:.*$", "", content, flags=re.MULTILINE)
+    content = re.sub(r"^# pyright:.*$", "", content, flags=re.MULTILINE)
+    # remove any lines beginning with '# mypy:'
+    return re.sub(r"^# mypy:.*$", "", content, flags=re.MULTILINE)
 
 
 def replace_uv_python_run(markdown: str) -> str:
