@@ -205,6 +205,14 @@ class BaseAIInterface(Generic[Result]):
     runtime: Runtime
     """The runtime of the agent."""
 
+    _tool_response_buffer: list[ToolResponseAIMessage]
+    """The buffer of tool responses.
+
+    Since we generate tool responses during the `should_continue` method,
+    and then return them in the `make_new_messages` method, we need to buffer
+    them so that we can return them in the `make_new_messages` method.
+    """
+
     ############################################################################
     # COMPUTER USE MODE ATTRIBUTES
     ############################################################################
@@ -314,6 +322,7 @@ class BaseAIInterface(Generic[Result]):
             if only_keep_one_computer_use_environment is not None
             else getattr(self, "only_keep_one_computer_use_environment", True)
         )
+        self._tool_response_buffer = []
 
     @staticmethod
     def retrieve_model(
@@ -529,8 +538,10 @@ class BaseAIInterface(Generic[Result]):
                 include the response from the AI, as it will be automatically
                 added to the conversation history.)
         """
-        _ = self, response
-        return []
+        _ = response
+        tool_responses = self._tool_response_buffer
+        self._tool_response_buffer = []
+        return [*tool_responses]
 
     def extract_result(
         self,
@@ -567,7 +578,15 @@ class BaseAIInterface(Generic[Result]):
         Returns:
             Whether the AI interface should continue.
         """
-        _ = response
+        _, tool_responses = self.runtime.run(
+            response.code_snippets,
+            response.tool_calls,
+        )
+        self._tool_response_buffer = [*tool_responses]
+        if self.runtime.is_terminated:
+            self.finish_reason = "terminated"
+            return False
+
         if self.turn_count < self.max_turns:
             return True
         self.finish_reason = "max_turns"
