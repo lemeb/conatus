@@ -43,7 +43,7 @@ def runtime_with_browser(browser: SimpleBrowser) -> Runtime:
 
     return Runtime(
         starting_variables={"browser": browser},
-        actions=[browser_do_nothing, browser_goto],  # type: ignore[arg-type]
+        actions=[browser_do_nothing, browser_goto],
     )
 
 
