@@ -313,7 +313,7 @@ class RuntimeState:
             (str): The processed type string.
         """
         if kind_of_in_outputs == "starting_variables":
-            type_str = type(cast("ParamType", var)).__name__.lower()
+            type_str = type(cast("ParamType", var)).__name__.lower()  # type: ignore[redundant-cast]
         elif var is None:
             type_str = "none"
         else:
@@ -432,7 +432,7 @@ class RuntimeState:
                 )
                 normalized_values[v_name] = RuntimeVariable(
                     name=v_name,
-                    value=cast("ParamType", var),
+                    value=cast("ParamType", var),  # type: ignore[redundant-cast]
                     imported=True,
                     max_var_repr_len=max_var_repr_len,
                     initial_step=0,

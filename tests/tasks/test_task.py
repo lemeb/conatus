@@ -40,13 +40,13 @@ def html_document() -> HTML:
 
 
 def test_task_can_be_instantiated() -> None:
-    task = Task("", name="")  # type: ignore[var-annotated] # pyright: ignore[reportUnknownVariableType]
+    task = Task("", name="")  # pyright: ignore[reportUnknownVariableType]
     assert not task.description
     assert not task.definition.user_prompt
 
 
 def test_task_description_is_immutable() -> None:
-    task = Task("", name="")  # type: ignore[var-annotated] # pyright: ignore[reportUnknownVariableType]
+    task = Task("", name="")  # pyright: ignore[reportUnknownVariableType]
     with pytest.raises(AttributeError):
         task.description = "new description"  # type: ignore[misc] # pyright: ignore[reportAttributeAccessIssue]
 

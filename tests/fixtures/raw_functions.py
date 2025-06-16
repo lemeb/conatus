@@ -858,10 +858,10 @@ validation_transform_data2 = OrderedDict(
 
 # Function 4: Type variables and unions with numpy
 def analyze_numeric_data(
-    data: list[T] | np.ndarray,  # type: ignore[type-arg]
+    data: list[T] | np.ndarray,
     threshold: T,
     operation: Literal["mean", "max", "min"] = "mean",
-) -> tuple[T, np.ndarray]:  # type: ignore[type-arg]
+) -> tuple[T, np.ndarray]:
     """Analyze numeric data based on a threshold and operation.
 
     Args:
@@ -915,7 +915,7 @@ validation_analyze_numeric_data = OrderedDict(
             ),
         ),
         returns=ReturnInfoFromSignature(
-            raw_type_hint=tuple[T, np.ndarray],  # type: ignore[type-arg, valid-type]
+            raw_type_hint=tuple[T, np.ndarray],  # type: ignore[valid-type]
             # pyright: ignore[reportGeneralTypeIssues]
             description=None,
         ),

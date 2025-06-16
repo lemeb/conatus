@@ -219,7 +219,7 @@ def _reconcile_one_return(
         type_hint = return_sig.raw_type_hint
     else:
         type_hint = get_args(return_sig.raw_type_hint)[i]  # pyright: ignore[reportAny]
-    type_hint = cast("ParamType", type_hint)
+    type_hint = cast("ParamType", type_hint)  # type: ignore[redundant-cast]
     # Type hints for LLM: keep the signature unless overridden
     type_hint_for_llm = (
         process_typehint(return_doc.raw_type_hint, return_type="str")
