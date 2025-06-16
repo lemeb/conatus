@@ -163,7 +163,9 @@ def test_remove_var_from_compat_matrix(html_document: HTML) -> None:
 
 
 def test_action_availability(html_document: HTML) -> None:
-    runtime = Runtime(actions=[html_find_all, get_attributes_from_list])
+    runtime = Runtime(
+        actions=[html_find_all, get_attributes_from_list],  # type: ignore[arg-type]
+    )
     assert runtime.action_availability.__dict__ == {
         "always": [],
         "sometimes": ["html_find_all", "get_attributes_from_list"],

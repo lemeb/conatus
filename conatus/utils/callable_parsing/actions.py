@@ -13,7 +13,7 @@ from conatus.utils.logger import logger
 
 if TYPE_CHECKING:
     from collections import OrderedDict
-    from collections.abc import Sequence
+    from collections.abc import Collection, Sequence
 
     from conatus._types import RawAction, TypeOfType
     from conatus.actions.action import Action
@@ -40,7 +40,9 @@ def add_termination_action(
 
 
 def process_user_provided_actions(
-    user_provided_actions: Sequence[RawAction] | ActionStarterPack,
+    user_provided_actions: Collection[RawAction]
+    | Sequence[RawAction]
+    | ActionStarterPack,
     *,
     accepts_empty_actions_parameter: bool,
 ) -> list[Action]:
