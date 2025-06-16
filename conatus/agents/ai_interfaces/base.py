@@ -818,6 +818,36 @@ class BaseAIInterface(Generic[Result]):
     # CONVENIENCE METHODS
     ############################################################################
 
+    def get_tool_specifications(
+        self, *, computer_use_mode: bool | None = None
+    ) -> list[AIToolSpecification]:
+        """Get the tool specifications for the agent.
+
+        The tool specifications are extracted from the available actions in
+        the runtime.
+
+        Note that if `computer_use_mode` is `True`, the tool specifications
+        skip actions that conflict with the computer use mode, such as
+        browser actions.
+
+        Args:
+            computer_use_mode: Whether to include the computer use actions.
+                If `None`, the computer use mode will be determined by the
+                [`computer_use_mode`
+                ][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask.computer_use_mode]
+                attribute of the AI interface. If this set to `True`, we will
+                skip actions that are not compatible with the computer use mode
+                (e.g. browser actions).
+
+        Returns:
+            A list of tool specifications.
+        """
+        if computer_use_mode is None:
+            computer_use_mode = self.computer_use_mode
+        return self.runtime.get_tool_specifications(
+            computer_use_mode=computer_use_mode
+        )
+
     def generate_prompt_response_callbacks(
         self,
         *,
@@ -1010,42 +1040,7 @@ class BaseAIInterfaceWithRuntime(BaseAIInterface[Result], ABC):
         )
 
     ############################################################################
-    # CONVENIENCE TOOL METHODS
-    # These are used to create the tool specifications.
-    ############################################################################
-
-    def get_tool_specifications(
-        self, *, computer_use_mode: bool | None = None
-    ) -> list[AIToolSpecification]:
-        """Get the tool specifications for the agent.
-
-        The tool specifications are extracted from the available actions in
-        the runtime.
-
-        Note that if `computer_use_mode` is `True`, the tool specifications
-        skip actions that conflict with the computer use mode, such as
-        browser actions.
-
-        Args:
-            computer_use_mode: Whether to include the computer use actions.
-                If `None`, the computer use mode will be determined by the
-                [`computer_use_mode`
-                ][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithRuntime.computer_use_mode]
-                attribute of the AI interface. If this set to `True`, we will
-                skip actions that are not compatible with the computer use mode
-                (e.g. browser actions).
-
-        Returns:
-            A list of tool specifications.
-        """
-        if computer_use_mode is None:
-            computer_use_mode = self.computer_use_mode
-        return self.runtime.get_tool_specifications(
-            computer_use_mode=computer_use_mode
-        )
-
-    ############################################################################
-    # OTHER CONVENIENCE METHODS
+    # CONVENIENCE METHODS
     ############################################################################
 
     def filter_modified_variables(
