@@ -129,7 +129,22 @@ class PlainAIInterface(BaseAIInterface[Result]):
         self.output_schema = output_schema
 
     @override
-    def make_prompt(
+    def make_first_prompt(
+        self,
+        *,
+        conversation_history: Collection[ConversationAIMessage] = (),
+        conversation_history_id: str | None = None,
+        conversation_history_system_message: SystemAIMessage | None = None,
+    ) -> AIPrompt | AIPrompt[Result]:
+        return AIPrompt(
+            system=self.system_prompt,
+            user=self.user_prompt,
+            output_schema=self.output_schema,
+            tools=self.get_tool_specifications(),
+        )
+
+    @override
+    def make_new_prompt(
         self,
         *,
         conversation_history: Collection[ConversationAIMessage] = (),
@@ -140,7 +155,9 @@ class PlainAIInterface(BaseAIInterface[Result]):
     ) -> AIPrompt | AIPrompt[Result]:
         return AIPrompt(
             system=self.system_prompt,
-            user=self.user_prompt,
+            previous_messages=conversation_history,
+            new_messages=new_messages or [],
             output_schema=self.output_schema,
             tools=self.get_tool_specifications(),
+            previous_messages_id=conversation_history_id,
         )
