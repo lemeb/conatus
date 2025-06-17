@@ -116,6 +116,9 @@ AIInterfaceRunFinishReason = Literal[
    that we're expecting some additional input from the user.
 """
 
+DEFAULT_MAX_TURNS = 25
+"""The default maximum number of turns for an AI interface."""
+
 
 class BaseAIInterface(Generic[Result]):
     """Base class for AI interfaces that are not linked to tasks or runtimes."""
@@ -195,7 +198,7 @@ class BaseAIInterface(Generic[Result]):
     max_turns: int
     """The maximum number of turns the AI interface can take.
 
-    Defaults to 1, but can be overridden by the subclass or the user in the
+    Defaults to 25, but can be overridden by the subclass or the user in the
     constructor.
     """
 
@@ -288,7 +291,7 @@ class BaseAIInterface(Generic[Result]):
             interface_name: The name of the AI interface. Will otherwise be
                 the snake case of the class name.
             max_turns: The maximum number of turns the AI interface can take.
-                Defaults to 1, or whatever is the class attribute.
+                Defaults to 25, or whatever is the class attribute.
             runtime: The runtime of the agent.
             actions: The actions of the agent. Note that this is only used if
                 the runtime is not provided.
@@ -325,7 +328,9 @@ class BaseAIInterface(Generic[Result]):
         self.prompt_history = []
         self.response_history = []
         self.turn_count = 0
-        self.max_turns = max_turns or int(getattr(self, "max_turns", 1))
+        self.max_turns = max_turns or int(
+            getattr(self, "max_turns", DEFAULT_MAX_TURNS)
+        )
         self.model_type = model_type
         self.finish_reason = None
         self.conversation_history = []
@@ -590,7 +595,7 @@ class BaseAIInterface(Generic[Result]):
     ) -> bool:
         """Whether the AI interface should continue.
 
-        By default, the AI interface will stop after one AI model call,
+        By default, the AI interface will stop after twenty-five AI model calls,
         but this method can be overridden to change this behavior.
 
         Args:
