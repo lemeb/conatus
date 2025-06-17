@@ -37,7 +37,7 @@ intended by the LLM.
 !!! note "How to deactivate this feature"
 
     This feature is activated by default. You can deactivate it by setting the
-    [`hide_variables_from_ai`][conatus.runtime.runtime.Runtime.hide_variables_from_ai]
+    [`hide_from_ai`][conatus.runtime.runtime.Runtime.hide_from_ai]
     attribute of the [`Runtime`][conatus.runtime.runtime.Runtime] to
     [`True`][True].
 
@@ -314,14 +314,14 @@ That tool response content contains the following:
    any. This includes variables that were created.
 
 If the
-[`hide_variables_from_ai`][conatus.runtime.runtime.Runtime.hide_variables_from_ai]
+[`hide_from_ai`][conatus.runtime.runtime.Runtime.hide_from_ai]
 attribute of the [`Runtime`][conatus.runtime.runtime.Runtime] is [`True`][True],
 we otherwise return:
 
 1. `success`: Whether the tool call was successful.
 2. `result` (or `results` if there are multiple): The result of the tool call.
-   Since setting [`hide_variables_from_ai`
-   ][conatus.runtime.runtime.Runtime.hide_variables_from_ai] means that we can
+   Since setting [`hide_from_ai`
+   ][conatus.runtime.runtime.Runtime.hide_from_ai] means that we can
    only call [`actions`][conatus.runtime.runtime.Runtime.actions] with
    JSON-serializable types, the result will be a JSON-serializable type.
    Therefore, the result will be a JSON object.
