@@ -1,9 +1,11 @@
 """AI interfaces for very simple interactions."""
 
 import sys
-from collections.abc import Collection
+from collections.abc import Collection, Sequence
 
-from conatus._types import ParamType
+from conatus._types import ParamType, RawAction
+from conatus.actions.action import Action
+from conatus.actions.starter_packs import ActionStarterPack
 from conatus.agents.ai_interfaces.base import BaseAIInterface, Result
 from conatus.io.file import FileWriter
 from conatus.models.config import ModelConfig, ModelConfigTD
@@ -67,7 +69,7 @@ class PlainAIInterface(BaseAIInterface[Result]):
     output_schema: type[Result] | None = None
     """The output schema for the AI interface."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
         *,
         user_prompt: str,
@@ -79,6 +81,11 @@ class PlainAIInterface(BaseAIInterface[Result]):
         model_type: ModelType | None = None,
         interface_name: str | None = None,
         max_turns: int | None = None,
+        actions: Collection[Action]
+        | Sequence[RawAction]
+        | ActionStarterPack
+        | None = None,
+        stop_if_no_tool_calls: bool = True,
         **kwargs: ParamType,
     ) -> None:
         """Initialize the AI interface.
@@ -94,9 +101,12 @@ class PlainAIInterface(BaseAIInterface[Result]):
                 `None`, we will attempt to retrieve it from a class attribute.
             interface_name: The name of the AI interface. Will otherwise be
                 the snake case of the class name.
+            actions: The actions to use for the AI interface.
             max_turns: The maximum number of turns the AI interface can take.
                 Defaults to 1, but can be overridden by the subclass or the
                 user in the constructor.
+            stop_if_no_tool_calls: Whether to stop the run if no tool calls are
+                made. Defaults to `True`.
             kwargs: Additional parameters for the AI interface.
         """
         super().__init__(
@@ -107,9 +117,10 @@ class PlainAIInterface(BaseAIInterface[Result]):
             interface_name=interface_name,
             max_turns=max_turns,
             runtime=None,
-            actions=(),
+            actions=actions,
             computer_use_mode=None,
             only_keep_one_computer_use_environment=None,
+            stop_if_no_tool_calls=stop_if_no_tool_calls,
             **kwargs,
         )
         self.user_prompt = user_prompt
@@ -130,4 +141,5 @@ class PlainAIInterface(BaseAIInterface[Result]):
             system=self.system_prompt,
             user=self.user_prompt,
             output_schema=self.output_schema,
+            tools=self.get_tool_specifications(),
         )
