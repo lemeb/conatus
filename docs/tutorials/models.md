@@ -130,7 +130,7 @@ def multiply(a: int, b: int) -> int:
     return a * b
 
 model = OpenAIModel()
-runtime = Runtime(actions=[multiply], hide_variables_from_ai=True)
+runtime = Runtime(actions=[multiply], hide_from_ai=True)
 
 prompt = AIPrompt(
     user="What is 23 times 19?",

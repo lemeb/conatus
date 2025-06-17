@@ -100,9 +100,9 @@ def test_generate_tool_response_content_with_modified_variables() -> None:
 
 
 def test_generate_tool_response_content_with_hide_variables() -> None:
-    """Test that variables are hidden when hide_variables_from_ai is True."""
-    # Create a runtime instance with hide_variables_from_ai=True
-    runtime = Runtime(hide_variables_from_ai=True)
+    """Test that variables are hidden when hide_from_ai is True."""
+    # Create a runtime instance with hide=True
+    runtime = Runtime(hide_from_ai=True)
 
     # Add a variable to the runtime
     var = RuntimeVariable(name="test_var", value="test_value")
@@ -132,8 +132,8 @@ def test_generate_tool_response_content_with_hide_variables() -> None:
 
 def test_classic_tool_response_content_with_non_json_serializable() -> None:
     """Test that non-JSON-serializable values are handled correctly."""
-    # Create a runtime instance with hide_variables_from_ai=True
-    runtime = Runtime(hide_variables_from_ai=True)
+    # Create a runtime instance with hide_from_ai=True
+    runtime = Runtime(hide_from_ai=True)
 
     # Create a non-JSON-serializable value (a function)
     def test_func() -> Literal["test"]:

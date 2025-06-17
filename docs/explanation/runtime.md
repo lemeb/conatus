@@ -441,17 +441,17 @@ ReAct-style agent, and you don't want to confuse the LLM with the variables.
 
 !!! warning "Only JSON-serializable methods"
 
-When `hide_variables_from_ai` is set to `True`, only JSON-serializable methods
+When `hide_from_ai` is set to `True`, only JSON-serializable methods
 can be called. This is similar to most traditional AI agent frameworks. This
 will be the case for _all_ actions in the runtime.
 
-You can control this with the `hide_variables_from_ai` parameter when
+You can control this with the `hide_from_ai` parameter when
 constructing your [`Runtime`][conatus.runtime.runtime.Runtime]:
 
 ```python
 from conatus.runtime.runtime import Runtime
 
-runtime = Runtime(hide_variables_from_ai=True)
+runtime = Runtime(hide_from_ai=True)
 ```
 
 When this is set:

@@ -185,10 +185,20 @@ class Runtime:
     ][conatus.tasks.config.ConsolidatedTaskConfig].
     """
 
-    hide_variables_from_ai: bool
-    """Whether to hide the variables from the AI.
+    hide_from_ai: bool
+    """Whether to hide the runtime from the AI.
 
-    If `True`, references to variables will be omitted whenever possible.
+    When a [`Task`][conatus.tasks.default.Task] is being accomplished, we want
+    the AI to be able to see the state of the runtime, so that it can use the
+    variables to accomplish the task.
+
+    However, there are scenarios where you want to hide the runtime from the AI,
+    for instance if you're building a simple ReAct-style agent, and you don't
+    want to confuse the LLM with the variables.
+
+    If `True`:
+
+    * References to variables will be omitted whenever possible.
     * Tool responses will be more traditional, where no mentions of modified
       variables are made.
     * The JSON schemas for the actions will not offer the possibility to pass
@@ -231,7 +241,7 @@ class Runtime:
             for field_name, (field_type, field_info) in fields.items():
                 id_field = f"{action_name}${field_name}"
                 all_fields_all_actions[id_field] = (field_type, field_info)
-                if self.hide_variables_from_ai and (
+                if self.hide_from_ai and (
                     not action.function_info.parameters[
                         field_name
                     ].is_json_serializable
@@ -818,7 +828,7 @@ class Runtime:
             response_content["stdout"] = json_instruction.stdout_output
         if json_instruction.stderr_output:
             response_content["stderr"] = json_instruction.stderr_output
-        if self.hide_variables_from_ai:
+        if self.hide_from_ai:
             return self._generate_classic_tool_response_content(
                 json_instruction=json_instruction,
                 response_content=response_content,
@@ -1569,7 +1579,7 @@ class Runtime:
         expected_input_types: OrderedDict[str, TypeOfType]
         | Mapping[str, TypeOfType]
         | None = None,
-        hide_variables_from_ai: bool = False,
+        hide_from_ai: bool = False,
     ) -> None:
         """Initialize the Runtime.
 
@@ -1587,11 +1597,11 @@ class Runtime:
                 variable names and their types. If provided, we will use this
                 dictionary to compare the types of the starting variables with
                 the expected input types.
-            hide_variables_from_ai: Whether to hide the variables from the AI.
+            hide_from_ai: Whether to hide the runtime from the AI.
                 Note that this only works if no actions have any parameter or
                 return type that cannot be serialized to JSON.
         """
-        self.hide_variables_from_ai = hide_variables_from_ai
+        self.hide_from_ai = hide_from_ai
         processed_actions = process_user_provided_actions(
             actions, accepts_empty_actions_parameter=True
         )
@@ -1721,7 +1731,7 @@ class Runtime:
         self,
         *,
         computer_use_mode: bool = False,
-        hide_variables_from_ai: bool | None = None,
+        hide_from_ai: bool | None = None,
     ) -> dict[str, type[BaseModel]]:
         """Get the JSON schemas for the actions.
 
@@ -1730,7 +1740,7 @@ class Runtime:
                 mode. If this set to `True`, we will
                 skip actions that are not compatible with the computer use mode
                 (e.g. browser actions).
-            hide_variables_from_ai: Whether to hide the variables from the AI.
+            hide_from_ai: Whether to hide the runtime from the AI.
                 If `True`, we will skip [`Action`][conatus.actions.Action]s
                 that have a return type that cannot be serialized to JSON, and
                 for the actions that can, we will disallow the use of
@@ -1741,22 +1751,18 @@ class Runtime:
         """
         available_actions = self.available_actions
 
-        hide_variables_from_ai = (
-            hide_variables_from_ai
-            if hide_variables_from_ai is not None
-            else self.hide_variables_from_ai
+        hide_from_ai = (
+            hide_from_ai if hide_from_ai is not None else self.hide_from_ai
         )
 
-        # We ensure here that is `self.hide_variables_from_ai` is `True`, we
+        # We ensure here that is `self.hide_from_ai` is `True`, we
         # do not pass any variables to the LLM, so that it does not see them.
         compat_matrix = (
             {}
-            if self.hide_variables_from_ai
+            if self.hide_from_ai
             else self.format_compatibility_matrix_for_json_schema()
         )
-        all_variables = (
-            [] if self.hide_variables_from_ai else list(self.variables.keys())
-        )
+        all_variables = [] if self.hide_from_ai else list(self.variables.keys())
 
         json_schemas: dict[str, type[BaseModel]] = {}
         for a in available_actions:
@@ -1779,7 +1785,7 @@ class Runtime:
         self,
         *,
         computer_use_mode: bool = False,
-        hide_variables_from_ai: bool | None = None,
+        hide_from_ai: bool | None = None,
     ) -> list[AIToolSpecification]:
         """Get the tool specifications for the actions.
 
@@ -1795,7 +1801,7 @@ class Runtime:
                 If this set to `True`, we will
                 skip actions that conflict with the computer use mode, such as
                 browser actions.
-            hide_variables_from_ai: Whether to hide the variables from the AI.
+            hide_from_ai: Whether to hide the runtime from the AI.
                 If `True`, we will skip [`Action`][conatus.actions.Action]s
                 that have a return type that cannot be serialized to JSON, and
                 for the actions that can, we will disallow the use of
@@ -1806,7 +1812,7 @@ class Runtime:
         """
         action_schemas = self.get_action_json_schemas(
             computer_use_mode=computer_use_mode,
-            hide_variables_from_ai=hide_variables_from_ai,
+            hide_from_ai=hide_from_ai,
         )
         tool_specifications: list[AIToolSpecification] = []
         actions_dict = self.actions_dict
