@@ -93,7 +93,7 @@ class ReactAIInterface(ExecutionAIInterface):
                 made. Defaults to `False`.
             kwargs: Additional parameters for the AI interface.
         """
-        runtime.hide_variables_from_ai = True
+        runtime.hide_from_ai = True
         super().__init__(
             runtime=runtime,
             task_definition=task_definition,

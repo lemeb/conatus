@@ -242,7 +242,7 @@ def multiply_two_numbers(a: int, b: int) -> int:
 
 def use_prompt_and_runtime() -> None:
     model = OpenAIModel()
-    runtime = Runtime(actions=[multiply_two_numbers], hide_variables_from_ai=True)
+    runtime = Runtime(actions=[multiply_two_numbers], hide_from_ai=True)
 
     original_prompt = AIPrompt( # (1)!
         user="What is 2219 times 8393?",

@@ -98,9 +98,7 @@ def test_runtime_can_be_instantiated_with_task_config() -> None:
 ################################################################################
 
 
-def test_runtime_hide_variables_from_ai_with_non_json_serializable_param() -> (
-    None
-):
+def test_runtime_hide_from_ai_with_non_json_serializable_param() -> None:
     @action
     def non_json_serializable_param(param: object) -> None:  # pragma: no cover
         """An action with a non-JSON-serializable parameter."""
@@ -109,9 +107,7 @@ def test_runtime_hide_variables_from_ai_with_non_json_serializable_param() -> (
     # This should raise a ValueError because the action has a
     # non-JSON-serializable parameter
     with pytest.raises(ValueError, match="not JSON-serializable"):
-        _ = Runtime(
-            actions=[non_json_serializable_param], hide_variables_from_ai=True
-        )
+        _ = Runtime(actions=[non_json_serializable_param], hide_from_ai=True)
 
 
 ################################################################################
