@@ -101,6 +101,7 @@ class ExecutionAIInterface(BaseAIInterfaceWithTask):
         interface_name: str | None = None,
         max_turns: int | None = None,
         instructions: str | None = None,
+        stop_if_no_tool_calls: bool = False,
         **kwargs: ParamType,
     ) -> None:
         """Initialize the AI interface.
@@ -123,6 +124,8 @@ class ExecutionAIInterface(BaseAIInterfaceWithTask):
                 Defaults to 1, but can be overridden by the subclass or the
                 user in the constructor.
             instructions: The instructions for the AI interface.
+            stop_if_no_tool_calls: Whether to stop the run if no tool calls are
+                made. Defaults to `False`.
             kwargs: Additional parameters for the AI interface.
         """
         super().__init__(
@@ -136,6 +139,7 @@ class ExecutionAIInterface(BaseAIInterfaceWithTask):
             only_keep_one_computer_use_environment=only_keep_one_computer_use_environment,
             interface_name=interface_name,
             max_turns=max_turns or self.DEFAULT_MAX_TURNS,
+            stop_if_no_tool_calls=stop_if_no_tool_calls,
             **kwargs,
         )
         self.instructions = instructions

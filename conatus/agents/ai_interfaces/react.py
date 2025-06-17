@@ -67,6 +67,7 @@ class ReactAIInterface(ExecutionAIInterface):
         interface_name: str | None = None,
         max_turns: int | None = None,
         instructions: str | None = None,
+        stop_if_no_tool_calls: bool = False,
         **kwargs: ParamType,
     ) -> None:
         """Initialize the AI interface.
@@ -88,6 +89,8 @@ class ReactAIInterface(ExecutionAIInterface):
                 Defaults to 1, but can be overridden by the subclass or the
                 user in the constructor.
             instructions: The instructions for the AI interface.
+            stop_if_no_tool_calls: Whether to stop the run if no tool calls are
+                made. Defaults to `False`.
             kwargs: Additional parameters for the AI interface.
         """
         runtime.hide_variables_from_ai = True
@@ -103,6 +106,7 @@ class ReactAIInterface(ExecutionAIInterface):
             interface_name=interface_name,
             max_turns=max_turns,
             instructions=instructions,
+            stop_if_no_tool_calls=stop_if_no_tool_calls,
             **kwargs,
         )
 
