@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 from conatus import AIPrompt
 from conatus.agents.ai_interfaces.base import (
+    DEFAULT_MAX_TURNS,
     BaseAIInterface,
 )
 from conatus.models.inputs_outputs.messages import (
@@ -70,7 +71,7 @@ def test_custom_simple_ai_interface() -> None:
         f"openai:{interface.model.model_config.model_name}"
         == OpenAIModel.default_model_name("chat")
     )
-    assert interface.max_turns == 1
+    assert interface.max_turns == DEFAULT_MAX_TURNS
     assert interface.cost == 0
     assert interface.stream is True
 
