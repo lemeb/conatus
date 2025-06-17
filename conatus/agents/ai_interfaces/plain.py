@@ -121,6 +121,7 @@ class PlainAIInterface(BaseAIInterface[Result]):
             computer_use_mode=None,
             only_keep_one_computer_use_environment=None,
             stop_if_no_tool_calls=stop_if_no_tool_calls,
+            hide_runtime_from_ai=True,
             **kwargs,
         )
         self.user_prompt = user_prompt

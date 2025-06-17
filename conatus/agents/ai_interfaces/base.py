@@ -225,6 +225,12 @@ class BaseAIInterface(Generic[Result]):
     runtime: Runtime
     """The runtime of the agent."""
 
+    hide_runtime_from_ai: bool
+    """Whether to hide the runtime from the AI.
+
+    If `True`, the runtime will not be shown to the AI.
+    """
+
     _tool_response_buffer: list[ToolResponseAIMessage]
     """The buffer of tool responses.
 
@@ -271,6 +277,7 @@ class BaseAIInterface(Generic[Result]):
         interface_name: str | None = None,
         max_turns: int | None = None,
         runtime: Runtime | None = None,
+        hide_runtime_from_ai: bool | None = None,
         actions: Collection[Action]
         | Sequence[RawAction]
         | ActionStarterPack
@@ -293,6 +300,9 @@ class BaseAIInterface(Generic[Result]):
             max_turns: The maximum number of turns the AI interface can take.
                 Defaults to 25, or whatever is the class attribute.
             runtime: The runtime of the agent.
+            hide_runtime_from_ai: Whether to hide the runtime from the AI.
+                Defaults to `True` for normal AI interfaces, and `False` for
+                [`BaseAIInterfaceWithTask`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask]s.
             actions: The actions of the agent. Note that this is only used if
                 the runtime is not provided.
             computer_use_mode: Whether to use computer use mode. Defaults to
@@ -324,7 +334,14 @@ class BaseAIInterface(Generic[Result]):
             or getattr(self, "interface_name", None)
             or to_snake_case(self.__class__.__name__)
         )
-        self.runtime = runtime or Runtime(actions=actions or [])
+        self.hide_runtime_from_ai = (
+            hide_runtime_from_ai
+            if hide_runtime_from_ai is not None
+            else getattr(self, "hide_runtime_from_ai", True)
+        )
+        self.runtime = runtime or Runtime(
+            actions=actions or [], hide_from_ai=self.hide_runtime_from_ai
+        )
         self.prompt_history = []
         self.response_history = []
         self.turn_count = 0
@@ -1015,6 +1032,7 @@ class BaseAIInterfaceWithTask(BaseAIInterface[Result], ABC):
             computer_use_mode=computer_use_mode,
             only_keep_one_computer_use_environment=only_keep_one_computer_use_environment,
             stop_if_no_tool_calls=stop_if_no_tool_calls,
+            hide_runtime_from_ai=False,
             **kwargs,
         )
         self.task_definition = task_definition
