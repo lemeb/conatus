@@ -14,7 +14,6 @@ At a high level, the [`Runtime`][conatus.runtime.runtime.Runtime] subsystem
 consists of several key components:
 
 - **Variables and State:**
-
   - [`RuntimeVariable`][conatus.runtime.variable.RuntimeVariable] wraps each
     value, storing its history (based on its string representation) and type.
   - [`RuntimeState`][conatus.runtime.state.RuntimeState] holds the current set
@@ -24,7 +23,6 @@ consists of several key components:
 
 - **Instructions:** The system records every instruction the LLM provides, using
   two formats:
-
   - JSON instructions (tool calls) are captured by [`RuntimeJSONInstruction`
     ][conatus.runtime.instruction.RuntimeJSONInstruction]. These instructions
     come with structured arguments and return types.
@@ -441,12 +439,12 @@ ReAct-style agent, and you don't want to confuse the LLM with the variables.
 
 !!! warning "Only JSON-serializable methods"
 
-When `hide_from_ai` is set to `True`, only JSON-serializable methods
-can be called. This is similar to most traditional AI agent frameworks. This
-will be the case for _all_ actions in the runtime.
+When `hide_from_ai` is set to `True`, only JSON-serializable methods can be
+called. This is similar to most traditional AI agent frameworks. This will be
+the case for _all_ actions in the runtime.
 
-You can control this with the `hide_from_ai` parameter when
-constructing your [`Runtime`][conatus.runtime.runtime.Runtime]:
+You can control this with the `hide_from_ai` parameter when constructing your
+[`Runtime`][conatus.runtime.runtime.Runtime]:
 
 ```python
 from conatus.runtime.runtime import Runtime

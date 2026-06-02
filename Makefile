@@ -31,7 +31,7 @@ export PATH := $(HOME)/.local/bin:$(PATH)
 CLEANUP_PATTERNS := __pycache__/ *.pyc *.pyo *.pyd .coverage htmlcov/ .pytest_cache/
 
 # Define patterns to exclude from spell checking
-SPELLCHECK_EXCLUDE_PATTERNS := site/ scratch/ runs/
+SPELLCHECK_EXCLUDE_PATTERNS := site/ scratch/ runs/ .claude/ demo/
 
 # Define patterns to exclude from "fast" testing
 # Needs to be written in a way that pytest understands
@@ -41,7 +41,7 @@ PYTEST_EXCLUDE_PATTERNS := "not test_browser and not test_doc"
 # Markdownlint exclude patterns
 # Needs to be written in a way that markdownlint understands
 # (e.g. "\#.venv" "\#scratch" "\#runs")
-MDLINT_EXCLUDE_PATTERNS := "\#.venv" "\#scratch" "\#runs"
+MDLINT_EXCLUDE_PATTERNS := "\#.venv" "\#scratch" "\#runs" "\#.claude" "\#demo"
 
 # Default target
 .DEFAULT_GOAL := help

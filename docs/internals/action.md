@@ -160,7 +160,6 @@ Some notes on how we parse docstrings:
     parameter. We always use the type hint in the function signature. If there
     is no type hint in the signature, we will infer that the type is `Any`. [^g]
 - **Returns**:
-
   - If you return multiple items (e.g. `tuple[int, str]`), you can write one
     line per item.
   - Griffe expects a specific format for the `Returns` section. You can have

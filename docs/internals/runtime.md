@@ -313,18 +313,17 @@ That tool response content contains the following:
 4. `modified_variables`: The variables that were modified by the tool call, if
    any. This includes variables that were created.
 
-If the
-[`hide_from_ai`][conatus.runtime.runtime.Runtime.hide_from_ai]
-attribute of the [`Runtime`][conatus.runtime.runtime.Runtime] is [`True`][True],
-we otherwise return:
+If the [`hide_from_ai`][conatus.runtime.runtime.Runtime.hide_from_ai] attribute
+of the [`Runtime`][conatus.runtime.runtime.Runtime] is [`True`][True], we
+otherwise return:
 
 1. `success`: Whether the tool call was successful.
 2. `result` (or `results` if there are multiple): The result of the tool call.
-   Since setting [`hide_from_ai`
-   ][conatus.runtime.runtime.Runtime.hide_from_ai] means that we can
-   only call [`actions`][conatus.runtime.runtime.Runtime.actions] with
-   JSON-serializable types, the result will be a JSON-serializable type.
-   Therefore, the result will be a JSON object.
+   Since setting [`hide_from_ai` ][conatus.runtime.runtime.Runtime.hide_from_ai]
+   means that we can only call
+   [`actions`][conatus.runtime.runtime.Runtime.actions] with JSON-serializable
+   types, the result will be a JSON-serializable type. Therefore, the result
+   will be a JSON object.
 
 ## Adapting to computer use <!-- 🪫 -->
 
