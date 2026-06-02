@@ -19,12 +19,18 @@ else:  # pragma: no cover
 if TYPE_CHECKING:
     from collections.abc import Collection
 
+    from conatus._types import ParamType
+    from conatus.io.file import FileWriter
+    from conatus.models.config import ModelConfig, ModelConfigTD
     from conatus.models.inputs_outputs.messages import (
         ConversationAIMessage,
         SystemAIMessage,
     )
     from conatus.models.inputs_outputs.response import AIResponse
     from conatus.models.names import ModelType
+    from conatus.runtime.runtime import Runtime
+    from conatus.tasks.config import ConsolidatedTaskConfig
+    from conatus.tasks.definition import TaskDefinition
 
 THIS_FOLDER: Path = Path(__file__).parent
 CONTEXT_MESSAGE = (
@@ -107,6 +113,70 @@ class PlanningAIInterface(BaseAIInterfaceWithTask):
     interface_name: str = "planning_interface"
 
     model_type: ModelType | None = "reasoning"
+
+    def __init__(  # noqa: PLR0913
+        self,
+        *,
+        runtime: Runtime,
+        task_definition: TaskDefinition,
+        task_config: ConsolidatedTaskConfig,
+        run_writer: FileWriter | None = None,
+        model_config: ModelConfig | ModelConfigTD | None = None,
+        model_type: ModelType | None = None,
+        computer_use_mode: bool = False,
+        only_keep_one_computer_use_environment: bool = True,
+        interface_name: str | None = None,
+        max_turns: int | None = None,
+        stop_if_no_tool_calls: bool = True,
+        **kwargs: ParamType,
+    ) -> None:
+        """Initialize the planning interface.
+
+        Planning is **one-shot**: it emits a single plan (text, with no tool
+        calls), so the run must stop as soon as a turn makes no tool call.
+        Hence `stop_if_no_tool_calls` defaults to `True` here -- unlike the
+        execution-oriented base default (`False`), which is correct for the
+        execution loop (a reasoning turn may legitimately make no tool call
+        mid-run) but would otherwise loop planning all the way to `max_turns`,
+        re-emitting the same plan dozens of times.
+
+        Args:
+            runtime: The runtime state of the agent.
+            task_definition: The task definition of the agent.
+            task_config: The task configuration of the agent.
+            run_writer: The writer used to log run information.
+            model_config: The configuration for the model.
+            model_type: The type of model to use. If `None`, taken from the
+                class attribute (`"reasoning"` for planning).
+            computer_use_mode: Whether to use computer use mode.
+            only_keep_one_computer_use_environment: Whether to only keep one
+                computer use environment.
+            interface_name: The name of the AI interface.
+            max_turns: The maximum number of turns. With one-shot planning this
+                is a safety cap only; the run stops after the first plan.
+            stop_if_no_tool_calls: Whether to stop when a turn makes no tool
+                call. Defaults to `True` for planning (see above).
+            kwargs: Additional parameters for the AI interface.
+        """
+        # TODO(lemeb): use the provider finish/stop reason, not this heuristic.
+        # CTUS-74
+        # `stop_if_no_tool_calls` only infers "done" from the absence of tool
+        # calls; the robust signal is the provider's own finish/stop reason
+        # (OpenAI `finish_reason`, Anthropic `stop_reason`, etc.).
+        super().__init__(
+            runtime=runtime,
+            task_definition=task_definition,
+            task_config=task_config,
+            run_writer=run_writer,
+            model_config=model_config,
+            model_type=model_type,
+            computer_use_mode=computer_use_mode,
+            only_keep_one_computer_use_environment=only_keep_one_computer_use_environment,
+            interface_name=interface_name,
+            max_turns=max_turns,
+            stop_if_no_tool_calls=stop_if_no_tool_calls,
+            **kwargs,
+        )
 
     @override
     def make_prompt(
