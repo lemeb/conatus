@@ -45,15 +45,17 @@ def test_cached_aware_price() -> None:
         model_name="gpt-4o",
         prompt_tokens=1_000,
         completion_tokens=2_000,
-        cached_used_tokens=500,
-        cached_created_tokens=500,
+        cached_used_tokens=400,
         usage_was_never_given=False,
     )
-    # Strategy parameters taken from REGISTRY in prices.py
+    # Strategy parameters taken from REGISTRY in prices.py. 400 of the 1_000
+    # input tokens were cache reads: billed at the (cheaper) cache rate
+    # *instead of* the full prompt rate -- not on top of it. The other 600 are
+    # billed at the full prompt rate.
     expected = (
-        2.50 * 1_000 / 1_000_000  # prompt
+        2.50 * (1_000 - 400) / 1_000_000  # non-cached prompt
         + 10.00 * 2_000 / 1_000_000  # completion
-        + 1.25 * (500 + 500) / 1_000_000  # cached
+        + 1.25 * 400 / 1_000_000  # cached reads, discounted
     )
     assert _isclose(calculate_cost(usage), expected)
 

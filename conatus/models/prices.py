@@ -94,8 +94,12 @@ class CachedAwarePrice(PricingStrategy):
         cached_tokens = (usage.cached_used_tokens or 0) + (
             usage.cached_created_tokens or 0
         )
+        # `prompt_tokens` is the *total* input; cached tokens are a subset of
+        # it. Cached tokens are billed at the (discounted) cache rate *instead
+        # of* the full prompt rate -- not in addition to it.
+        non_cached_prompt_tokens = max(usage.prompt_tokens - cached_tokens, 0)
         return (
-            self.prompt_per_m * usage.prompt_tokens / 1_000_000
+            self.prompt_per_m * non_cached_prompt_tokens / 1_000_000
             + self.completion_per_m * usage.completion_tokens / 1_000_000
             + self.cached_per_m * cached_tokens / 1_000_000
         )
@@ -323,6 +327,24 @@ REGISTRY.register(
     model_key="openai:o4-mini",
     strategy=CachedAwarePrice(
         prompt_per_m=1.10, completion_per_m=4.40, cached_per_m=0.275
+    ),
+)
+REGISTRY.register(
+    model_key="openai:gpt-5.5",
+    strategy=CachedAwarePrice(
+        prompt_per_m=5.00, completion_per_m=30.00, cached_per_m=0.50
+    ),
+)
+REGISTRY.register(
+    model_key="openai:gpt-5.4-mini",
+    strategy=CachedAwarePrice(
+        prompt_per_m=0.75, completion_per_m=4.50, cached_per_m=0.075
+    ),
+)
+REGISTRY.register(
+    model_key="openai:gpt-5.4-nano",
+    strategy=CachedAwarePrice(
+        prompt_per_m=0.20, completion_per_m=1.25, cached_per_m=0.02
     ),
 )
 REGISTRY.register(
