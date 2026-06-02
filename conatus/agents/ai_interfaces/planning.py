@@ -1,4 +1,9 @@
 """AI interface for planning a task."""
+# This module's `__init__` annotates `task_definition: TaskDefinition`, which
+# (under TYPE_CHECKING) forms an import cycle planning -> tasks.definition ->
+# agents.base -> planning. The cycle is type-checking-only and harmless at
+# runtime, so we silence reportImportCycles for this file.
+# pyright: reportImportCycles=false
 
 from __future__ import annotations
 
