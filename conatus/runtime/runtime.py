@@ -61,7 +61,10 @@ from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
 from conatus.utils.browser import SimpleBrowser
 from conatus.utils.callable_parsing.actions import process_user_provided_actions
 from conatus.utils.common_types import JSONType, cfg_all_types
-from conatus.utils.errors import AvailableActionNotFoundError
+from conatus.utils.errors import (
+    AvailableActionNotFoundError,
+    NoCompatibleVariablesFoundForNonJSONSerializableError,
+)
 from conatus.utils.logger import logger
 
 if TYPE_CHECKING:
@@ -758,6 +761,39 @@ class Runtime:
             arg for arg in return_arguments if isinstance(arg, (str | None))
         ]
 
+    @staticmethod
+    def _termination_return_line(
+        instruction_arguments: dict[str, JSONType | RuntimeVariable],
+    ) -> str:
+        """Build the recipe `return ...` line for a `terminate` call.
+
+        `success` is a control flag injected into every termination action's
+        parameters (not an output value), so it must never leak into the
+        generated `return` statement -- that was the `return result, True`
+        bug. This is the load-bearing filter.
+
+        `return` is the JSON-instruction variable-assignment directive. A
+        `terminate` call returns `None`, so its schema never exposes a
+        `return` key and it should not appear here; it is filtered purely as
+        defense-in-depth. (`Recipe.replace_terminate` performs the equivalent
+        `success` stripping on the stringified `terminate(...)` source line,
+        though it does not filter `return`.)
+
+        Args:
+            instruction_arguments: The terminate call's arguments.
+
+        Returns:
+            The Python `return` statement for the recipe.
+        """
+        return_values: list[str] = [
+            RuntimeJSONInstruction.argument_to_str(v)
+            for k, v in instruction_arguments.items()
+            if k not in {"success", "return"}
+        ]
+        if not return_values:
+            return "return"
+        return f"return {', '.join(return_values)}"
+
     def _run_json_termination_action(
         self,
         *,
@@ -767,13 +803,9 @@ class Runtime:
         tool_call_id: str | None,
     ) -> tuple[bool, ToolResponseAIMessage]:
         _ = self.execute_action(action, action_arguments)
-        return_values: list[str] = [
-            RuntimeJSONInstruction.argument_to_str(v)
-            for v in instruction_arguments.values()
-        ]
         self.state.add_instruction(
             RuntimePythonInstruction(
-                f"return {', '.join(return_values)}",
+                self._termination_return_line(instruction_arguments),
                 execution_successful=True,
                 modified_variables=list(instruction_arguments.keys()),
             )
@@ -1602,6 +1634,11 @@ class Runtime:
                 return type that cannot be serialized to JSON.
         """
         self.hide_from_ai = hide_from_ai
+        # Action names already warned about for being dropped from the AI's
+        # schemas (non-JSON-serializable param while variables are hidden).
+        # `get_action_json_schemas` runs every agent turn, so we warn once per
+        # action to make the drop loud without spamming the log each turn.
+        self._hidden_from_ai_skip_warned: set[str] = set()
         processed_actions = process_user_provided_actions(
             actions, accepts_empty_actions_parameter=True
         )
@@ -1748,6 +1785,13 @@ class Runtime:
 
         Returns:
             A dictionary of action names and their JSON schemas.
+
+        Raises:
+            NoCompatibleVariablesFoundForNonJSONSerializableError: If an action
+                has a non-JSON-serializable parameter that can only be passed by
+                reference, but variables are visible to the AI (i.e.
+                ``hide_from_ai`` is `False`). When variables are hidden, such
+                actions are skipped (and logged once each) instead of raising.
         """
         available_actions = self.available_actions
 
@@ -1755,14 +1799,17 @@ class Runtime:
             hide_from_ai if hide_from_ai is not None else self.hide_from_ai
         )
 
-        # We ensure here that is `self.hide_from_ai` is `True`, we
-        # do not pass any variables to the LLM, so that it does not see them.
+        # When hiding from the AI we pass no variables to the LLM, so it
+        # cannot see them. Gate on the resolved `hide_from_ai` (which honors
+        # the parameter override) rather than `self.hide_from_ai` directly, so
+        # that hiding the variables and the skip-vs-raise decision below stay
+        # consistent for an explicit caller.
         compat_matrix = (
             {}
-            if self.hide_from_ai
+            if hide_from_ai
             else self.format_compatibility_matrix_for_json_schema()
         )
-        all_variables = [] if self.hide_from_ai else list(self.variables.keys())
+        all_variables = [] if hide_from_ai else list(self.variables.keys())
 
         json_schemas: dict[str, type[BaseModel]] = {}
         for a in available_actions:
@@ -1773,12 +1820,34 @@ class Runtime:
             )
             if computer_use_mode and a.hide_if_computer_use_mode:
                 continue
-            json_schemas[a.name] = generate_pydantic_json_schema_model(
-                a.function_info,
-                compatible_variables=compat_matrix.get(a.name, {}),
-                all_variables=all_variables,
-                args_without_variable_references=args_without_variable_references,
-            )
+            try:
+                json_schemas[a.name] = generate_pydantic_json_schema_model(
+                    a.function_info,
+                    compatible_variables=compat_matrix.get(a.name, {}),
+                    all_variables=all_variables,
+                    args_without_variable_references=args_without_variable_references,
+                )
+            except NoCompatibleVariablesFoundForNonJSONSerializableError:
+                # When variables are hidden from the AI, an action with a
+                # non-JSON-serializable parameter cannot be called by
+                # reference, so there is no valid schema to offer. We skip it
+                # (mirroring how non-serializable return types are hidden)
+                # rather than crashing the whole run -- but we warn so the drop
+                # is never silent (the action simply won't be offered to the
+                # model). When variables are *visible*, this is instead a
+                # genuine error worth surfacing, so we re-raise.
+                if hide_from_ai:
+                    if a.name not in self._hidden_from_ai_skip_warned:
+                        self._hidden_from_ai_skip_warned.add(a.name)
+                        logger.warning(
+                            "Action '%s' has a non-JSON-serializable "
+                            "parameter and cannot be offered to the AI while "
+                            "variables are hidden (hide_from_ai=True); it will "
+                            "not be available to the model.",
+                            a.name,
+                        )
+                    continue
+                raise
         return json_schemas
 
     def get_tool_specifications(

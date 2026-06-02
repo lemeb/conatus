@@ -1,5 +1,6 @@
 """Various tests for the Runtime class."""
 
+import logging
 from typing import TYPE_CHECKING, cast
 
 import pytest
@@ -108,6 +109,46 @@ def test_runtime_hide_from_ai_with_non_json_serializable_param() -> None:
     # non-JSON-serializable parameter
     with pytest.raises(ValueError, match="not JSON-serializable"):
         _ = Runtime(actions=[non_json_serializable_param], hide_from_ai=True)
+
+
+def test_get_action_json_schemas_skips_non_serializable_when_hiding(
+    html_document: HTML,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Hiding variables post-construction skips non-serializable actions loudly.
+
+    Agents such as `ReactAgent` build a runtime with variables visible and then
+    flip `hide_from_ai` to `True` afterwards, bypassing the
+    constructor-time validation. In that case, an action with a
+    non-JSON-serializable parameter (e.g. `html_find_all`, which takes an
+    `HTML`) cannot be offered to the model by reference, so it must be skipped
+    rather than crashing the whole run -- but the drop is logged (once per
+    action) rather than swallowed silently.
+    """
+    runtime = Runtime(
+        actions=[html_find_all, get_attributes_from_list],  # type: ignore[arg-type]
+    )
+    # Import a compatible variable so `html_find_all` is actually *available*
+    # (its `html` parameter has a matching variable); otherwise it would be
+    # dropped for being unavailable and never reach the skip path.
+    _ = runtime.import_variable(value=html_document, name="html_doc")
+    # Flip the flag the way an AI interface does, post-construction.
+    runtime.hide_from_ai = True
+
+    # The call must not raise, and the non-serializable action is dropped.
+    with caplog.at_level(logging.WARNING, logger="conatus"):
+        schemas = runtime.get_action_json_schemas()
+    assert "html_find_all" not in schemas
+
+    # The drop is loud: the skipped action is named in a warning.
+    assert "html_find_all" in caplog.text
+    assert "hide_from_ai" in caplog.text
+
+    # ... but only once per action, even across repeated turns.
+    caplog.clear()
+    with caplog.at_level(logging.WARNING, logger="conatus"):
+        _ = runtime.get_action_json_schemas()
+    assert "html_find_all" not in caplog.text
 
 
 ################################################################################

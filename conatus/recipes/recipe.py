@@ -94,29 +94,32 @@ class Recipe:
         """
         outputs_form = task_definition.outputs_form
         inner: str = line[len("terminate(") : -1].strip()
-        if not inner:
-            if outputs_form == "dict":
-                return "return {}"
-            if outputs_form in {"list", "singleton"}:
-                return "return "
-            if outputs_form in {"none", None}:
-                return "return None"
-        parts: list[str] = inner.split(",")
         keys: list[str] = []
         values: list[str] = []
-        for part in parts:
+        for part in inner.split(",") if inner else []:
             part_stripped = part.strip()
             if "=" not in part_stripped:
                 msg = f"Invalid argument assignment: {part_stripped}"
                 raise ValueError(msg)
             key, value = part_stripped.split("=", 1)
-            keys.append(key.strip())
+            key_stripped = key.strip()
+            # The `success` argument is a control flag for the `terminate`
+            # action, not an output value. It must never leak into the
+            # generated `return` statement (e.g. `return result, True`).
+            if key_stripped == "success":
+                continue
+            keys.append(key_stripped)
             values.append(value.strip())
 
+        if not values:
+            if outputs_form == "dict":
+                return "return {}"
+            if outputs_form in {"none", None}:
+                return "return None"
+            return "return "
+
         if outputs_form == "dict":
-            items: list[str] = []
-            for k, v in zip(keys, values, strict=True):
-                items.append(f'"{k}": {v}')
+            items = [f'"{k}": {v}' for k, v in zip(keys, values, strict=True)]
             return "return {" + ", ".join(items) + "}"
         return "return " + ", ".join(values)
 
@@ -186,13 +189,20 @@ class Recipe:
             if step.step_number == 0:
                 continue
             step_code = step.code()
-            if step_code:
-                for line in step_code.split("\n"):
-                    if line.startswith("terminate("):
-                        return_line = self.replace_terminate(
-                            line, task_definition
-                        )
-                        code += f"    {return_line}\n"
-                    else:
-                        code += f"    {line}\n"
+            if not step_code:
+                continue
+            terminated = False
+            for line in step_code.split("\n"):
+                if line.startswith("terminate("):
+                    return_line = self.replace_terminate(line, task_definition)
+                    code += f"    {return_line}\n"
+                    # The recipe terminates here. Anything that follows the
+                    # `terminate(...)` call -- leftover lines from the same
+                    # instruction snippet or any subsequent step -- is dead
+                    # code, so we stop emitting entirely.
+                    terminated = True
+                    break
+                code += f"    {line}\n"
+            if terminated:
+                break
         return code

@@ -1145,3 +1145,32 @@ def test_runtime_process_json_with_assigned_return_variables() -> None:
         "# Step 5\n"
         "str_2: str = echo_with_none_args(text_or_none=None)"
     )
+
+
+def test_termination_return_line_drops_success_flag() -> None:
+    """The terminate `success` flag must not leak into the recipe `return`.
+
+    Regression: the terminate return snippet was built from *all* arguments,
+    leaking `success=True` as `return list_0, True` in the generated recipe.
+    Only the result value(s) -- never the `success` / `return` control args --
+    may appear in the return.
+    """
+    list_0 = RuntimeVariable(name="list_0", value=[1, 2, 3])
+    line = Runtime._termination_return_line({"result": list_0, "success": True})
+    assert line == "return list_0"
+    assert ", True" not in line
+
+
+def test_termination_return_line_multiple_results_no_success() -> None:
+    """Multiple result values survive; only control args are stripped."""
+    a = RuntimeVariable(name="a", value=1)
+    b = RuntimeVariable(name="b", value=2)
+    line = Runtime._termination_return_line(
+        {"first": a, "second": b, "success": True, "return": "a"}
+    )
+    assert line == "return a, b"
+
+
+def test_termination_return_line_only_success() -> None:
+    """A terminate with no output value returns nothing."""
+    assert Runtime._termination_return_line({"success": True}) == "return"
