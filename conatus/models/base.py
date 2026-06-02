@@ -391,7 +391,7 @@ class BaseAIModel(ABC):
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
         prompt_log_callback: Callable[[str], None] | None = None,
-        response_log_callback_stream: Callable[[str], None] | None = None,
+        response_log_callback: Callable[[str], None] | None = None,
         **kwargs: ParamType,
     ) -> AIResponse: ...
 
@@ -403,7 +403,7 @@ class BaseAIModel(ABC):
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
         prompt_log_callback: Callable[[str], None] | None = None,
-        response_log_callback_stream: Callable[[str], None] | None = None,
+        response_log_callback: Callable[[str], None] | None = None,
         **kwargs: ParamType,
     ) -> AIResponse[OutputSchemaType]: ...
 
@@ -415,7 +415,7 @@ class BaseAIModel(ABC):
         *,
         printing_mixin_cls: type[AIModelPrintingMixin] = AIModelPrintingMixin,
         prompt_log_callback: Callable[[str], None] | None = None,
-        response_log_callback_stream: Callable[[str], None] | None = None,
+        response_log_callback: Callable[[str], None] | None = None,
         **kwargs: ParamType,
     ) -> AIResponse[OutputSchemaType]:
         """Standardized call to the AI model.
@@ -443,11 +443,10 @@ class BaseAIModel(ABC):
                 callback will be called with the prompt information (
                 e.g. the messages, the model name, the tools, etc.) as a JSON
                 string.
-            response_log_callback_stream: A callback for debugging purposes.
+            response_log_callback: A callback for debugging purposes.
                 This callback will be called with the response information (
                 e.g. the response, the model name, the usage, etc.) as a JSON
-                string. Note that this callback is called for each chunk of the
-                response, and figures it out on the backend.
+                string.
             **kwargs: Additional keyword arguments.
 
         Returns:

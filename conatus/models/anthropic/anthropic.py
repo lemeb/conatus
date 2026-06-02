@@ -221,7 +221,7 @@ class AnthropicAIModel(BaseAIModel):
             asyncio.run(self.client.close())
 
     @override
-    def call(  # type: ignore[override]
+    def call(
         self,
         prompt: AIPrompt[OutputSchemaType],
         model_config: AnthropicModelConfig

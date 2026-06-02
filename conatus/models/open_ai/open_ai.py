@@ -531,7 +531,7 @@ class OpenAIModel(BaseAIModel):
     ############################################################################
 
     @override
-    def call(  # type: ignore[override]
+    def call(
         self,
         prompt: AIPrompt[OutputSchemaType],
         model_config: OpenAIModelConfig

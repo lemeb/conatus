@@ -286,7 +286,7 @@ def test_openai_response_output_item_to_assistant_ai_msg_unknown_type() -> None:
         status="completed",
     )
     # Monkey patch the type to be unknown
-    oai_output_item.__dict__["type"] = "unknown_type"
+    oai_output_item.__dict__["type"] = "unknown_type"  # pyright: ignore[reportIndexIssue]
 
     # This should return an empty list
     result = (

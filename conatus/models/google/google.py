@@ -229,7 +229,7 @@ class GoogleAIModel(BaseAIModel):
                 return "google:gemini-2.5-pro-preview-03-25"
 
     @override
-    def call(  # type: ignore[override]
+    def call(
         self,
         prompt: AIPrompt[OutputSchemaType],
         model_config: GoogleModelConfig
