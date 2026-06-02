@@ -164,10 +164,10 @@ class PlanningAIInterface(BaseAIInterfaceWithTask):
             kwargs: Additional parameters for the AI interface.
         """
         # TODO(lemeb): use the provider finish/stop reason, not this heuristic.
-        # CTUS-74
         # `stop_if_no_tool_calls` only infers "done" from the absence of tool
         # calls; the robust signal is the provider's own finish/stop reason
         # (OpenAI `finish_reason`, Anthropic `stop_reason`, etc.).
+        # CTUS-74
         super().__init__(
             runtime=runtime,
             task_definition=task_definition,

@@ -117,8 +117,9 @@ def test_get_action_json_schemas_skips_non_serializable_when_hiding(
 ) -> None:
     """Hiding variables post-construction skips non-serializable actions loudly.
 
-    Agents such as `ReactAgent` build a runtime with variables visible and then
-    flip `hide_from_ai` to `True` afterwards, bypassing the
+    Agents such as [`ReactAgent`][conatus.agents.react.ReactAgent] build a
+    runtime with variables visible and then flip `hide_from_ai` to `True`
+    afterwards, bypassing the
     constructor-time validation. In that case, an action with a
     non-JSON-serializable parameter (e.g. `html_find_all`, which takes an
     `HTML`) cannot be offered to the model by reference, so it must be skipped

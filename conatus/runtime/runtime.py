@@ -1790,7 +1790,7 @@ class Runtime:
             NoCompatibleVariablesFoundForNonJSONSerializableError: If an action
                 has a non-JSON-serializable parameter that can only be passed by
                 reference, but variables are visible to the AI (i.e.
-                ``hide_from_ai`` is `False`). When variables are hidden, such
+                `hide_from_ai` is `False`). When variables are hidden, such
                 actions are skipped (and logged once each) instead of raising.
         """
         available_actions = self.available_actions

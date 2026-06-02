@@ -446,7 +446,9 @@ class BaseAIModel(ABC):
             response_log_callback: A callback for debugging purposes.
                 This callback will be called with the response information (
                 e.g. the response, the model name, the usage, etc.) as a JSON
-                string.
+                string. Unlike the streaming variant
+                (`response_log_callback_stream` on `call_stream`), this is
+                called once with the full response.
             **kwargs: Additional keyword arguments.
 
         Returns:
@@ -504,7 +506,9 @@ class BaseAIModel(ABC):
             response_log_callback: A callback for debugging purposes.
                 This callback will be called with the response information (
                 e.g. the response, the model name, the usage, etc.) as a JSON
-                string.
+                string. Unlike the streaming variant
+                (`response_log_callback_stream` on `call_stream`), this is
+                called once with the full response.
             **kwargs: Additional keyword arguments.
 
         Returns:
