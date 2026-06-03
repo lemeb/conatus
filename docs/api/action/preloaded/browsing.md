@@ -16,3 +16,4 @@
 ::: conatus.actions.preloaded.browsing.browser_scroll_precise
 ::: conatus.actions.preloaded.browsing.browser_keypress
 ::: conatus.actions.preloaded.browsing.browser_type
+::: conatus.actions.preloaded.browsing.inspect_at
