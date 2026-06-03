@@ -16,7 +16,6 @@ contract and falls back to the agent, which re-derives the result live.
 # The recent_releases @task body is intentionally empty: the agent supplies the
 # implementation at run time.
 # pyright: reportReturnType=false
-# mypy: disable-error-code="empty-body"
 
 from collections.abc import Callable
 from typing import TypeVar

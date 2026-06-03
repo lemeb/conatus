@@ -41,3 +41,6 @@ than as JSON blobs.
 
 > The `--live` and agent-authoring paths need an `OPENAI_API_KEY` and spend a
 > small amount on tokens. The default `replay_demo.py` path needs neither.
+
+> **TODO** (CTUS-77): these examples are intentionally minimal but could be
+> simpler and clearer still.

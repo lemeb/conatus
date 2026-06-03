@@ -27,6 +27,10 @@ CTUS_LOG_LEVEL=DEBUG uv run python examples/edgar/list_filings.py 2>&1 \
 
 ### Important limitation: token usage is NOT logged
 
+> **TODO** (CTUS-78): break out `reasoning_tokens` in `CompletionUsage` and emit
+> per-call token counts at `DEBUG`, so cost forensics no longer require the
+> OpenAI dashboard.
+
 At **any** log level, the library logs only the final `Cost of the task: <usd>`
 (INFO). It does **not** log per-call token counts, and `CompletionUsage`
 (`conatus/models/inputs_outputs/usage.py`) only tracks `prompt_tokens` +

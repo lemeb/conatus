@@ -13,7 +13,6 @@ non-serializable `HTML`), narrows to the matching anchors (a non-serializable
 """
 
 # pyright: reportReturnType=false
-# mypy: disable-error-code="empty-body"
 
 from conatus import task
 from conatus.actions.preloaded.html_actions import (
