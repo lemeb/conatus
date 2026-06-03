@@ -22,9 +22,9 @@ from conatus.runtime.instruction import (
 from conatus.runtime.runtime import Runtime
 from conatus.runtime.state import RuntimeStateStep
 from conatus.runtime.variable import RuntimeVariable
+from conatus.tasks.callable_parsing.runtime import generate_state_and_runtime
 from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
 from conatus.tasks.default import Task
-from conatus.utils.callable_parsing.runtime import generate_state_and_runtime
 from conatus.utils.errors import AvailableActionNotFoundError
 
 if TYPE_CHECKING:

@@ -327,7 +327,7 @@ def extract_singleton_inputs(
     """Extract the singleton inputs from the arguments passed Agent.run.
 
     See the documentation of [`extract_starting_variables`
-    ][conatus.utils.callable_parsing.parse_inputs.extract_starting_variables]
+    ][conatus.tasks.callable_parsing.parse_inputs.extract_starting_variables]
     for more information.
 
     Args:

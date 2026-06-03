@@ -7,9 +7,9 @@ from collections import OrderedDict
 from typing import TYPE_CHECKING, Any
 
 from conatus._types import TypeOfType
+from conatus.actions.parsing.actions import add_termination_action
+from conatus.tasks.callable_parsing.parse_inputs import process_inputs_outputs
 from conatus.tasks.definition import TaskDefinition
-from conatus.utils.callable_parsing.actions import add_termination_action
-from conatus.utils.callable_parsing.parse_inputs import process_inputs_outputs
 from conatus.utils.common_constants import DEFAULT_MAX_RESULT_REPR_LEN
 
 if TYPE_CHECKING:

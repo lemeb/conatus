@@ -18,12 +18,12 @@ from conatus.agents.base import Agent, MockAgent
 from conatus.models.inputs_outputs.response import MockAIResponse
 from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.base import BaseTask, Ps, R
-from conatus.tasks.decorator import task
-from conatus.tasks.default import StrictlyTypedTask, Task
-from conatus.utils.callable_parsing.parse_inputs import (
+from conatus.tasks.callable_parsing.parse_inputs import (
     extract_starting_variables,
 )
-from conatus.utils.callable_parsing.parse_outputs import convert_to_output_form
+from conatus.tasks.callable_parsing.parse_outputs import convert_to_output_form
+from conatus.tasks.decorator import task
+from conatus.tasks.default import StrictlyTypedTask, Task
 from conatus.utils.errors import EmptyActionListError, WrongArgsToAgentRunError
 from tests.utils import fixtures_folder
 

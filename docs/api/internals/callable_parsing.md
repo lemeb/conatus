@@ -1,11 +1,11 @@
-::: conatus.utils.callable_parsing.actions
+::: conatus.actions.parsing.actions
 
-::: conatus.utils.callable_parsing.callable_parsing
+::: conatus.tasks.callable_parsing.callable_parsing
 
-::: conatus.utils.callable_parsing.definition
+::: conatus.tasks.callable_parsing.definition
 
-::: conatus.utils.callable_parsing.parse_inputs
+::: conatus.tasks.callable_parsing.parse_inputs
 
-::: conatus.utils.callable_parsing.parse_outputs
+::: conatus.tasks.callable_parsing.parse_outputs
 
-::: conatus.utils.callable_parsing.runtime
+::: conatus.tasks.callable_parsing.runtime

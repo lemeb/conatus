@@ -11,9 +11,9 @@ from conatus._types import ParamType
 from conatus.actions.preloaded.html_actions import html_find_all
 from conatus.agents.base import MockAgent
 from conatus.runtime.variable import RuntimeVariable
+from conatus.tasks.callable_parsing.parse_outputs import convert_to_output_form
 from conatus.tasks.decorator import task
 from conatus.tasks.default import MockTask, StrictlyTypedTask, Task
-from conatus.utils.callable_parsing.parse_outputs import convert_to_output_form
 
 
 def test_task_decorator() -> None:

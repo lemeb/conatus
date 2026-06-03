@@ -5,7 +5,7 @@ import logging
 import pytest
 
 from conatus import action
-from conatus.utils.callable_parsing.actions import (
+from conatus.actions.parsing.actions import (
     process_user_provided_actions,
 )
 
