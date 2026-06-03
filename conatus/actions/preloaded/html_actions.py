@@ -163,6 +163,48 @@ def get_attributes_from_list(
 
 
 @action
+def get_text_from_list(elements: HTMLElements) -> list[str]:
+    """Get the visible text of each element in the list.
+
+    The text-content counterpart to `get_attributes_from_list` (which only
+    returns attributes like href/id/class). Use this to pull titles, labels,
+    cell values, etc.
+
+    Args:
+        elements: The list of elements.
+
+    Returns:
+        One whitespace-collapsed text string per element (internal runs of
+            whitespace, including newlines, become a single space).
+    """
+    return [
+        " ".join(elem.get_text(" ", strip=True).split())
+        for elem in elements.result_set
+    ]
+
+
+@action
+def html_select(html: HTML, css_selector: str) -> HTMLElements:
+    """Find all elements matching a CSS selector.
+
+    More expressive than `html_find_all` for real pages -- supports class/id,
+    descendant/child combinators, attribute selectors, `:nth-of-type`, etc.
+
+    Args:
+        html: The HTML object.
+        css_selector: A CSS selector, e.g. `"a.external"`, `"div#main > p"`,
+            `"table.results tr td:nth-of-type(2)"`.
+
+    Returns:
+        The matching elements (empty if none match).
+    """
+    result_set = html.soup.select(  # pyright: ignore[reportUnknownMemberType]
+        css_selector
+    )
+    return HTMLElements(result_set=result_set)
+
+
+@action
 def get_html_from_url(url: str) -> HTML:
     """Get the HTML content from a URL.
 
