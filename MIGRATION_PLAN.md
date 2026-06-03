@@ -1,8 +1,10 @@
 # Conatus → cruft-managed uv-workspace split — migration plan
 
-Status: **design, grounded against the code** (import graph ground-truthed; the
-two structural surgeries verified file:line; `cruft create` trialed in monorepo
-mode). Naming of the standalone engine is the one open string (see §2).
+Status: **in progress.** Surgeries A and B are **done, committed, and verified**
+on branch `surgery-b` (ruff + basedpyright `0/0` + full suite `1155 passed / 1
+skipped`). The `actions↔runtime` and `models↔runtime` runtime cycles are broken;
+`conatus/utils` is a true leaf; `conatus/models` and `conatus/actions` have zero
+edges into `conatus.runtime`. Remaining work + the acceptance gates are in §9.
 
 ---
 
@@ -156,6 +158,12 @@ cross-package imports use the **flat** names (`from conatus_actions.action impor
 
 ## 5. The two structural surgeries (verified)
 
+> **Status:** ✅ **A done** (`callable_parsing` split, commit `954ce804`).
+> ✅ **B done** (runtime Protocols, commits `bb3abe9e` + `1f177317`) — which also
+> severed the `action.py` type-edge A had deferred. Both gated on
+> ruff + basedpyright + pytest. A **third** structural step remains — engine
+> extraction (see §9.1) — before packaging.
+
 ### Surgery A — split `callable_parsing` + extract the engine
 
 The original "relocate `callable_parsing` into actions" is **wrong** (verified):
@@ -254,7 +262,57 @@ the package compliant. Land each step green before the next.
   (footnote 1), or accept the transitive playwright dep.
 - Versioning policy: lockstep (recommended for now, one shared version) vs
   independent SemVer per dist.
-- `RuntimeVariable` Protocol surface width — settle during surgery B once strict
-  typing reveals exactly which members `conatus-llm` touches.
+- ~~`RuntimeVariable` Protocol surface width~~ — ✅ settled in Surgery B:
+  `name`/`value`/`update` (+ `RuntimeState`: `variables`/`step_count`/
+  `termination_sentinel`/`pending_variable_updates`/`add_result`), enforced by
+  TYPE_CHECKING conformance assertions in `runtime/{variable,state}.py`.
 - Whether to publish the umbrella at all, or point users at `conatus-core` (which
   pulls everything transitively) as the "whole library" entry point.
+
+---
+
+## 9. Remaining work & Definition of Done
+
+### 9.1 One more structural surgery (C) — engine extraction
+Surgeries A/B broke the *runtime* cycles; the last structural knot is *inside*
+`conatus/actions/`, which still mixes the pure typing **engine** with the
+**preloaded packs**:
+- **Split `starter_packs.py`**: the `ActionStarterPack` *class* → engine; the
+  concrete `browsing_actions`/`visible_browsing_actions` instances (which import
+  `preloaded.browsing` → browser) → preloaded.
+- **Split `_types.py`**: callable-typing types → engine; conatus-runtime types →
+  common (so the engine depends on *zero* conatus packages).
+- **Move `terminate`/`standard_actions`** → core (couples to `runtime_state`).
+- **Done when:** the engine subtree imports only third-party + nothing from
+  preloaded/browser/runtime/tasks/models. After C, the monolith is a verified
+  DAG matching the 7-package layering.
+
+### 9.2 Lock the layering with a machine check
+Add **import-linter** (or a pytest guard) encoding
+`engine ← common ← browser ← actions ← llm ← core`, run in CI — converts the
+manual `rg` checks into a regression gate. Worth adding right after B/C.
+
+### 9.3 Packaging (the bulk — see §6)
+`src/` + `uv_build` (keep py3.10) → `cruft create` ×7 (monorepo,
+`python_min_version=3.10`) → physical `git mv` into `packages/<name>/src/<flat
+module>/` + `conatus.X`→flat rewrites → per-package `pyproject` (deps +
+extras + `[tool.uv.sources]`) → umbrella `conatus` re-export shims + integration
+tests → migrate `griffe_conatus` to `uv_build`.
+
+### 9.4 Reconciliation
+Config deltas into the cruft configs (`max-args=10`, per-file-ignores, the ISC
+suppress; review the 10 mypy `[unreachable]` as possible bugs); unit tests per
+package + cross-cutting in the umbrella; per-package CI + `cruft-update`
+workflows; `mkdocs` building.
+
+### 9.5 Definition of Done (acceptance gates)
+- Full suite green across the workspace (≥ 1155).
+- Each package clean under its own cruft gates (ruff + basedpyright `all` +
+  mypy strict).
+- **import-linter DAG contract passes** (no cycles; each package imports only
+  its declared deps).
+- **Standalone installs**: `pip install <engine>` pulls **zero** `conatus-*`;
+  `pip install conatus` works with `openai` default; provider extras resolve.
+- `import conatus` + public deep paths resolve via umbrella re-exports.
+- `cruft update` runs clean on each package (drift management live).
+- `mkdocs build` succeeds; per-package CI green.
