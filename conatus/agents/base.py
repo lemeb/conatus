@@ -671,21 +671,26 @@ class Agent(BaseAgent[R, Ps]):
             The data of the run.
         """
         logger.info("Running DefaultAgent")
-        logger.info("Starting with the planning phase")
-        planning_ai_interface = PlanningAIInterface(
-            runtime=runtime,
-            task_definition=self.definition,
-            task_config=self.config,
-            run_writer=run_writer,
-        )
-        planning_payload = planning_ai_interface.run()
-        if planning_payload.cost != -1:
-            self.cost += planning_payload.cost
+        instructions: str | None = None
+        if not self.config.skip_planning:
+            logger.info("Starting with the planning phase")
+            planning_ai_interface = PlanningAIInterface(
+                runtime=runtime,
+                task_definition=self.definition,
+                task_config=self.config,
+                run_writer=run_writer,
+            )
+            planning_payload = planning_ai_interface.run()
+            if planning_payload.cost != -1:
+                self.cost += planning_payload.cost
+            instructions = planning_payload.result
+        else:
+            logger.info("Skipping the planning phase (skip_planning=True)")
         execution_ai_interface = ExecutionAIInterface(
             runtime=runtime,
             task_definition=self.definition,
             task_config=self.config,
-            instructions=planning_payload.result,
+            instructions=instructions,
             computer_use_mode=False,
             run_writer=run_writer,
         )

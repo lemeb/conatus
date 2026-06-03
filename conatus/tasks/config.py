@@ -162,6 +162,13 @@ class TaskConfig(TypedDict, total=False):
     ][conatus.tasks.config.ConsolidatedTaskConfig.max_turns], which is 10.
     """
 
+    skip_planning: NotRequired[bool]
+    """If True, skip the planning phase and go straight to execution.
+
+    Faster and quieter for simple runs. Defaults to False. Only affects the
+    default `Agent` (plan-then-execute).
+    """
+
 
 @dataclass
 class ConsolidatedTaskConfig:
@@ -283,6 +290,14 @@ class ConsolidatedTaskConfig:
 
     For more information, see [`TaskConfig.max_turns`
     ][conatus.tasks.config.TaskConfig.max_turns].
+    """
+
+    skip_planning: bool = False
+    """If True, skip the one-shot planning phase and go straight to execution.
+
+    Planning emits a strategy first (helpful on complex tasks) but costs an
+    extra model call and is verbose; disabling it makes simple runs faster and
+    quieter. Only affects the default `Agent` (plan-then-execute).
     """
 
     def __init__(
