@@ -1,6 +1,7 @@
 """Pre-loaded browsing actions."""
 
 import time
+from logging import Logger, getLogger
 
 from bs4 import BeautifulSoup
 
@@ -14,6 +15,8 @@ from conatus.utils.browser.page import (
     MouseButton,
     ScrollDirection,
 )
+
+logger: Logger = getLogger("conatus")
 
 
 @action
@@ -309,13 +312,16 @@ def add_nodes_to_set(
     # Skip ids that aren't currently clickable rather than raising KeyError:
     # the model occasionally references a stale/out-of-range id, and dropping it
     # is far more useful to an agent loop than crashing the whole step.
+    dropped = [node_id for node_id in node_ids if node_id not in clickable]
+    if dropped:
+        logger.debug("add_nodes_to_set: dropping non-clickable ids %s", dropped)
     return existing_set_value | {
         clickable[node_id] for node_id in node_ids if node_id in clickable
     }
 
 
 def _clickable_node_row(node_id: int, node: DOMNode) -> str:
-    """Render one clickable node as ``[id] <tag> 'text' · key=val``.
+    """Render one clickable node as `[id] <tag> 'text' · key=val`.
 
     Args:
         node_id: The clickable-element id of the node.
@@ -344,12 +350,12 @@ def list_clickable_nodes(
 ) -> str:
     """List the current page's clickable nodes as a readable text table.
 
-    Each row is ``[id] <tag> 'text' · key=val``, where ``id`` is exactly the id
-    accepted by [`add_nodes_to_set`
-    ][conatus.actions.preloaded.browsing.add_nodes_to_set] and
-    [`browser_click_node`
-    ][conatus.actions.preloaded.browsing.browser_click_node]. Reading this table
-    is more reliable than reading node numbers off the screenshot.
+    Gives the model a reliable handle on what it can click. Each row is
+    `[id] <tag> 'text' · key=val`, where `id` is exactly the id accepted by
+    [`add_nodes_to_set`][conatus.actions.preloaded.browsing.add_nodes_to_set]
+    and [`browser_click_node`
+    ][conatus.actions.preloaded.browsing.browser_click_node]. Reading these ids
+    off this table is more reliable than reading the numbers off the screenshot.
 
     Args:
         browser: The browser whose current page to inspect.
@@ -377,15 +383,11 @@ def list_clickable_nodes(
 def browser_page_html(browser: SimpleBrowser) -> HTML:
     """Grab the browser's fully-rendered HTML as a parseable object.
 
-    The bridge from the live browser to the HTML actions: the returned object
-    flows on by reference, so html_select / get_text_from_list can extract data
-    deterministically from the current page.
-
     Args:
         browser: The browser whose current page to capture.
 
     Returns:
-        (HTML): The rendered page as a conatus HTML object.
+        (HTML): The rendered page.
     """
     return HTML(
         soup=BeautifulSoup(browser.page_html(), "html.parser"),
@@ -412,6 +414,9 @@ def inspect_at(browser: SimpleBrowser, x: float, y: float) -> str:
             attributes) of the element at that point, or a notice if none
             covers it.
     """
+    # TODO(lemeb): When elements overlap, this returns only the smallest node.
+    # An improvement would be to return every node covering the point.
+    # CTUS-79
     best: tuple[float, DOMNode] | None = None
     for node in browser.page.last_step.nodes:
         if node.bounds is None:

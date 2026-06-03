@@ -149,15 +149,21 @@ def get_attributes_from_list(
     elements: HTMLElements,
     attr: HTMLElementsAttributes,
 ) -> list[str | list[str] | None]:
-    """Get the attributes from the list of elements.
+    """Read one attribute off each element.
+
+    The attribute counterpart to [`get_text_from_list`
+    ][conatus.actions.preloaded.html_actions.get_text_from_list] (which reads
+    visible text); use this to pull `href`s off anchors, element `id`s, etc.
 
     Args:
-        elements: The list of elements.
-        attr: The attribute to get from the elements, among the following:
-            "href", "id", "tag", "class". for "name", use "tag" instead.
+        elements: The elements to read from.
+        attr: Which attribute to read: `"href"`, `"id"`, `"tag"`, or `"class"`.
+            Use `"tag"` for the element's name.
 
     Returns:
-        The list of attributes from the elements.
+        One entry per element: the attribute value (`str`), a list of values
+            for multi-valued attributes like `class`, or `None` when the
+            element lacks the attribute.
     """
     return [elem.get(attr) for elem in elements.result_set]
 
@@ -186,9 +192,6 @@ def get_text_from_list(elements: HTMLElements) -> list[str]:
 @action
 def html_select(html: HTML, css_selector: str) -> HTMLElements:
     """Find all elements matching a CSS selector.
-
-    More expressive than `html_find_all` for real pages -- supports class/id,
-    descendant/child combinators, attribute selectors, `:nth-of-type`, etc.
 
     Args:
         html: The HTML object.

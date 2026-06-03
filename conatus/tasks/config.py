@@ -166,7 +166,7 @@ class TaskConfig(TypedDict, total=False):
     """If True, skip the planning phase and go straight to execution.
 
     Faster and quieter for simple runs. Defaults to False. Only affects the
-    default `Agent` (plan-then-execute).
+    default [`Agent`][conatus.agents.base.Agent] (plan-then-execute).
     """
 
 
@@ -297,7 +297,8 @@ class ConsolidatedTaskConfig:
 
     Planning emits a strategy first (helpful on complex tasks) but costs an
     extra model call and is verbose; disabling it makes simple runs faster and
-    quieter. Only affects the default `Agent` (plan-then-execute).
+    quieter. Only affects the default [`Agent`][conatus.agents.base.Agent]
+    (plan-then-execute).
     """
 
     def __init__(
