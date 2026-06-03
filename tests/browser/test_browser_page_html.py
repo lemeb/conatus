@@ -25,6 +25,10 @@ def test_browser_page_html_returns_parseable_html(
     html = browser_page_html(browser=impatient_browser)
     assert isinstance(html, HTML)
     assert html.url == url
-    # The soup reflects the post-JavaScript DOM.
-    assert "RENDERED_BY_JS" in str(html.soup)
-    assert "PLACEHOLDER" not in str(html.soup)
+    # On disk the marker div reads PLACEHOLDER; the soup reflects the post-JS
+    # DOM, so the rendered marker differs from the file content.
+    raw = _JS_RENDERED_HTML.read_text()
+    soup_str = str(html.soup)
+    assert ">PLACEHOLDER</div>" in raw
+    assert ">PLACEHOLDER</div>" not in soup_str
+    assert ">RENDERED_BY_JS</div>" in soup_str

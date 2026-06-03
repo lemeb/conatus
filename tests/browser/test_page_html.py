@@ -22,7 +22,10 @@ def test_page_html_returns_rendered_html(
     _ = impatient_browser.goto(f"file://{_JS_RENDERED_HTML}")
     html = impatient_browser.page_html()
     assert "<html" in html.lower()
-    # The script rewrites the marker on load; the rendered HTML reflects that,
-    # the raw file content does not.
-    assert "RENDERED_BY_JS" in html
-    assert "PLACEHOLDER" not in html
+    # On disk the marker div reads PLACEHOLDER. The inline script rewrites it,
+    # and page_html() captures that post-JS DOM, so the rendered marker differs
+    # from the file content. That difference is the whole point.
+    raw = _JS_RENDERED_HTML.read_text()
+    assert ">PLACEHOLDER</div>" in raw
+    assert ">PLACEHOLDER</div>" not in html
+    assert ">RENDERED_BY_JS</div>" in html
