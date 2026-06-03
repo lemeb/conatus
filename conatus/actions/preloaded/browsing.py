@@ -314,6 +314,65 @@ def add_nodes_to_set(
     }
 
 
+def _clickable_node_row(node_id: int, node: DOMNode) -> str:
+    """Render one clickable node as ``[id] <tag> 'text' · key=val``.
+
+    Args:
+        node_id: The clickable-element id of the node.
+        node: The node to render.
+
+    Returns:
+        The one-line rendering of the node.
+    """
+    text = " ".join(node.inner_text.split())[:80]
+    dumped: dict[str, object] = node.identifying_attributes.model_dump(
+        exclude_none=True
+    )
+    # Drop the (often long, low-signal) class attribute. The key is `class_name`
+    # because DOMNodeAttributes aliases `class` -> `class_name`; the old
+    # `class_` filter was dead and let classes leak into the table.
+    attrs = " ".join(
+        f"{k}={v}" for k, v in dumped.items() if k != "class_name" and v
+    )[:90]
+    suffix = f" · {attrs}" if attrs else ""
+    return f"[{node_id}] <{node.node_name}> {text!r}{suffix}"
+
+
+@action(hide_if_computer_use_mode=True, force_update_on="browser")
+def list_clickable_nodes(
+    browser: SimpleBrowser, min_text_length: int = 0
+) -> str:
+    """List the current page's clickable nodes as a readable text table.
+
+    Each row is ``[id] <tag> 'text' · key=val``, where ``id`` is exactly the id
+    accepted by [`add_nodes_to_set`
+    ][conatus.actions.preloaded.browsing.add_nodes_to_set] and
+    [`browser_click_node`
+    ][conatus.actions.preloaded.browsing.browser_click_node]. Reading this table
+    is more reliable than reading node numbers off the screenshot.
+
+    Args:
+        browser: The browser whose current page to inspect.
+        min_text_length: If greater than 0, omit nodes whose visible text is
+            shorter than this -- a generic way to hide icon-only / chrome links.
+            Defaults to 0, which lists every clickable node.
+
+    Returns:
+        (str): A newline-separated table of clickable nodes, or a notice if
+            none qualify.
+    """
+    clickable = browser.page.last_step.clickable_elements
+    rows = [
+        _clickable_node_row(node_id, node)
+        for node_id, node in sorted(clickable.items())
+        if len(" ".join(node.inner_text.split())) >= min_text_length
+    ]
+    if not rows:
+        return "(no clickable nodes detected on the current page)"
+    header = f"{len(rows)} clickable nodes (ids match add_nodes_to_set):"
+    return header + "\n" + "\n".join(rows)
+
+
 @action(force_update_on="browser")
 def browser_page_html(browser: SimpleBrowser) -> HTML:
     """Grab the browser's fully-rendered HTML as a parseable object.
