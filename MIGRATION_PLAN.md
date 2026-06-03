@@ -173,10 +173,15 @@ Also in surgery A:
 - Split `starter_packs.py`: `ActionStarterPack` **class** → `<engine>`; the
   concrete `browsing_actions` instances (lines ~385–454 + the top `from
   conatus.actions.preloaded.browsing import …`) → `conatus-actions`.
-- Break the lone `actions → runtime` edge: `actions/action.py:59-63` removes the
-  `TYPE_CHECKING` `RuntimeState` import; PEP 563 (`from __future__ import
-  annotations`, already present) covers line 762; quote the annotation at the
-  `add_runtime_state` signature (line ~1437).
+- The lone `actions → runtime` edge (`action.py:63`, `TYPE_CHECKING` import of
+  `RuntimeState`) is **NOT** severed by deletion — `RuntimeState` is used in two
+  annotations (`:760`, `:1435`), so removing the import leaves them undefined
+  (`ruff F821`; broken for type-checkers) even though `from __future__ import
+  annotations` lets tests pass. This edge is `TYPE_CHECKING`-only, so it is **not
+  part of the runtime cycle** (which lived entirely in `callable_parsing`).
+  Defer it to engine extraction and sever it properly via a `RuntimeState`
+  Protocol in `conatus-common` — the companion to Surgery B's `RuntimeVariable`
+  Protocol. **(Done in surgery, then reverted — see commit history.)**
 - Move `terminate` (`preloaded/standard_actions.py`, sets
   `runtime_state.lnion_sentinel`) → **`conatus-core`** (it's a runtime control
   verb; placing it in `conatus-actions` would recreate an actions↔core cycle).
@@ -211,7 +216,7 @@ the package compliant. Land each step green before the next.
 | 1 | Root → uv_build + `src/` (**keep py3.10 floor**) | easy | Keep `requires-python='>=3.10'` (EOL-aligned — do **NOT** bump to 3.12); swap hatchling→`uv_build`; `git mv conatus src/conatus` (absolute imports keep resolving); migrate `packages/griffe_conatus` off hatchling too. Run tests. | low |
 | 2 | **Strict-tooling tail — MEASURED (py3.10 target)** | trivial | ✅ Done. Tree already passes its *own* strict gates AND the full **1155-test** suite → it is already a valid green baseline. The earlier "325 FA102" was a target-version artifact (ruff defaulting to old Python); **at the py3.10 floor FA102 = 0**. True delta is **~29 ruff + 33 basedpyright, almost all config-policy you control**: PLR0913×14 (`max-args=10`), SLF001×7 + T201×5 + UP035×3 (per-file-ignores already in repo config), 33 `reportImplicitStringConcatenation` (one suppress line). mypy `--strict` = **0** (10 `[unreachable]` only with `warn_unreachable=true` — possible latent bugs, worth a look). **Verdict: ~zero code work; reconcile config at `cruft create` time.** | trivial |
 | 3 | `cruft create` conatus-common (leaf) | easy | Generate instance; `git mv` `io/`, conatus half of `_types`, loose utils into `src/conatus_common/`; add new `types.py` Protocol stub; rewrite `conatus.io`/`conatus.utils.<loose>`/`conatus._types` → `conatus_common.*`. | low-mod (big mechanical rewrite) |
-| 4 | `cruft create` `<engine>` | moderate | **Surgery A part 1**: move engine files + schema-half of `callable_parsing` + callable-typing half of `_types`; split `starter_packs.py` class out; break `actions→runtime` edge. Engine deps = 3rd-party only. | moderate |
+| 4 | `cruft create` `<engine>` | moderate | **Surgery A part 1**: move engine files + schema-half of `callable_parsing` + callable-typing half of `_types`; split `starter_packs.py` class out; sever the `action.py` `TYPE_CHECKING` runtime edge via a `RuntimeState` Protocol (NOT deletion — see §5). Engine deps = 3rd-party only. | moderate |
 | 5 | `cruft create` conatus-browser (`playwright:yes`) | easy | `git mv` `utils/browser`, `utils/browserv1`; rewrite imports; only playwright package. | low |
 | 6 | `cruft create` conatus-actions (preloaded packs) | moderate | Move `preloaded/*` + concrete starter-pack instances; wire `html` extra (incl. **trafilatura**); deps engine+common+browser. | moderate |
 | 7 | `cruft create` conatus-llm | **hard** | **Surgery B**: Protocol-ize `RuntimeVariable`; `git mv models/` (102 internal sites); rewrite `conatus.models`→`conatus_llm.models`; extras anthropic/google/openai. Run strict typing to catch Protocol-conformance gaps. | high |
