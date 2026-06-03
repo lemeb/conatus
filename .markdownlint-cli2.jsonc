@@ -1,4 +1,7 @@
 {
+  // Skip files git ignores (untracked scratch, build output) so local runs
+  // match CI, which only ever sees committed files.
+  "gitignore": true,
   "config": {
     // Necessary to avoid errors for admonitions
     "code-block-style": false,

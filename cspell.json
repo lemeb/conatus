@@ -44,8 +44,15 @@
     "AIJSON",
     "genai",
     "respawn",
-    "agentic"
+    "agentic",
+    "codegen",
+    "dateb",
+    "getcompany",
+    "hrefs",
+    "ixviewer",
+    "XBRL"
   ],
+  "useGitignore": true,
   "ignorePaths": [
     "package-lock.json",
     "node_modules",
