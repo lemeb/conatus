@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from conatus.agents.ai_interfaces.execution import ExecutionAIInterface
 from conatus.models.inputs_outputs.content_parts import (
@@ -28,6 +28,7 @@ if TYPE_CHECKING:
     from conatus.agents.ai_interfaces.base import AIInterfaceRunFinishReason
     from conatus.models.inputs_outputs.response import AIResponse
     from conatus.models.names import ModelType
+    from conatus.runtime.variable import RuntimeVariable
 
 THIS_FOLDER: Path = Path(__file__).parent
 CONTEXT_MESSAGE = (
@@ -75,7 +76,13 @@ class ComputerUseAIInterface(ExecutionAIInterface):
             msg = "No computer use environment found."
             raise ValueError(msg)
 
-        exclude_variables = computer_use_config["variables_to_hide"]
+        # The config stores the structural `RuntimeVariable` Protocol, but
+        # these values originate from `self.runtime.variables` and are the
+        # concrete runtime variables, so the narrowing cast is sound.
+        exclude_variables = cast(
+            "list[RuntimeVariable]",
+            list(computer_use_config["variables_to_hide"]),
+        )
         variables = self.get_all_variables_xml(
             include_images=True, exclude_variables=exclude_variables
         )

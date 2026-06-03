@@ -2,7 +2,7 @@
 
 import sys
 from collections.abc import Iterable
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 from anthropic.types.beta.beta_base64_image_source_param import (
     BetaBase64ImageSourceParam,
@@ -120,7 +120,6 @@ from conatus.models.inputs_outputs.tool_calls import (
     IncompleteAIToolCall,
 )
 from conatus.models.inputs_outputs.usage import CompletionUsage
-from conatus.runtime.variable import RuntimeVariable
 
 if sys.version_info >= (3, 12):
     from typing import TypedDict
@@ -128,6 +127,9 @@ else:  # pragma: no cover
     from typing_extensions import (
         TypedDict,  # pyright: ignore[reportUnreachable]
     )
+
+if TYPE_CHECKING:
+    from conatus.utils.runtime_protocols import RuntimeVariable
 
 
 class AnthropicKeypress(BaseModel):
@@ -281,7 +283,7 @@ class AnthropicConverters:
     class CUActionKwargs(TypedDict):
         """The kwargs for the computer use action."""
 
-        environment_variable: RuntimeVariable
+        environment_variable: "RuntimeVariable"
         environment: ComputerUseEnvironment
         call_id: str
 

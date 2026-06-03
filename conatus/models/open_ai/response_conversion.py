@@ -100,7 +100,7 @@ if TYPE_CHECKING:
 
     from conatus._types import ParamType
     from conatus.models.inputs_outputs.prompt import AIPrompt, OutputSchemaType
-    from conatus.runtime.variable import RuntimeVariable
+    from conatus.utils.runtime_protocols import RuntimeVariable
 
 # To avoid long lines
 screenshot_param = rt.response_computer_tool_call_output_screenshot_param

@@ -31,8 +31,10 @@ else:  # pragma: no cover
     )
 
 if TYPE_CHECKING:
-    from conatus.runtime.variable import RuntimeVariable
+    from collections.abc import Sequence
+
     from conatus.utils.common_types import JSONType
+    from conatus.utils.runtime_protocols import RuntimeVariable
 
 ComputerUseEnvironment = Literal["browser"]
 """Possible environments for the computer use mode.
@@ -61,7 +63,14 @@ class ComputerUseConfig(TypedDict):
     environment_variable: RuntimeVariable
     """The name of the variable to execute the action on."""
 
-    variables_to_hide: list[RuntimeVariable]
+    # NOTE: `Sequence`, not `list`, is load-bearing. `RuntimeVariable` here is
+    # the structural Protocol, and `list` is invariant, so a `list[<concrete
+    # RuntimeVariable>]` (what `runtime` actually builds) would NOT satisfy
+    # `list[<Protocol>]`. Covariant `Sequence` accepts it. The value is
+    # materialized back to a concrete `list` at the `agents` boundary (see
+    # `ComputerUseAIInterface.make_first_prompt`). Do not "simplify" this to
+    # `list` — it will break basedpyright.
+    variables_to_hide: Sequence[RuntimeVariable]
     """The variables to hide from the AI, in case we want to expose only one
     computer use environment at a time."""
 

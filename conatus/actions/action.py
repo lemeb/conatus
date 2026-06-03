@@ -60,7 +60,7 @@ if TYPE_CHECKING:
     from collections import OrderedDict
     from typing import Literal
 
-    from conatus.runtime.state import RuntimeState
+    from conatus.utils.runtime_protocols import RuntimeState
 
 ACTION_BASE_CLASSES: set[str] = {"Action", "TypedAction", "UntypedAction"}
 

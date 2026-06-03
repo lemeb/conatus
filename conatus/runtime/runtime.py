@@ -1107,7 +1107,7 @@ class Runtime:
             (bool): Whether the computer use executed successfully.
             (ToolResponseAIMessage): The tool response message.
         """
-        env_var: RuntimeVariable = tool_call.environment_variable
+        env_var = tool_call.environment_variable
         x, y = self._get_current_mouse_position(tool_call)
         kwargs: dict[str, JSONType] = {
             "browser": f"<<var:{env_var.name}>>",
@@ -1161,7 +1161,7 @@ class Runtime:
             (bool): Whether the scroll executed successfully.
             (ToolResponseAIMessage): The tool response message.
         """
-        env_var: RuntimeVariable = tool_call.environment_variable
+        env_var = tool_call.environment_variable
         b = cast("SimpleBrowser", env_var.value)
         current_x, current_y = b.current_mouse_position()
         start_x, start_y = tool_call.start_xy or (current_x, current_y)
@@ -1220,7 +1220,7 @@ class Runtime:
         Returns:
             The current mouse position.
         """
-        env_var: RuntimeVariable = tool_call.environment_variable
+        env_var = tool_call.environment_variable
         b = cast("SimpleBrowser", env_var.value)
         current_x, current_y = b.current_mouse_position()
         x, y = tool_call.xy or (current_x, current_y)
@@ -1243,7 +1243,7 @@ class Runtime:
             (list[ToolResponseAIMessage]): The tool response messages.
         """
         _ = self, tool_call
-        env_var: RuntimeVariable = tool_call.environment_variable
+        env_var = tool_call.environment_variable
         match tool_call:
             case CUScreenshot() | CUWait():
                 return self.run_json_instruction(
