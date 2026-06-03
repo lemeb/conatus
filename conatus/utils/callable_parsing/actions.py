@@ -100,7 +100,9 @@ def process_user_provided_actions(
             i=i, with_first_message=(i == 0)
         )
         logger.debug(new_msg)
-        msg += new_msg if new_msg is not None else ""
+        # Each action's block must be newline-separated, otherwise the next
+        # action's bullet runs onto the previous line ("...to a file.- foo").
+        msg += (new_msg + "\n") if new_msg is not None else ""
         at_least_one_not_retrievable = (
             True if new_msg is not None else at_least_one_not_retrievable
         )
