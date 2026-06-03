@@ -136,6 +136,8 @@ ignore = [
 # In general, scratch code can be laxer, including with docstrings, types
 # print statements, and commented-out code
 'scratch/*' = ['T201', 'D100', 'D101', 'D102', "ERA001"]
+# Example scripts print their results to stdout -- that is the point.
+'examples/*' = ['T201']
 # Using print is the point of this script...
 "docs/doc_coverage.py" = ["T201"]
 # Using print is fine here as well
@@ -173,7 +175,7 @@ convention = "google"
 venvPath = "."
 venv = ".venv"
 # Treat the repo root as a source root so first-party imports (e.g. the
-# `demo.*` example packages) resolve in-editor.
+# `examples.*` packages) resolve in-editor.
 extraPaths = ["."]
 typeCheckingMode = "all"
 # raw_functions: Let's just assume this file is dirty as hell
@@ -195,6 +197,13 @@ reportImplicitStringConcatenation = false
 # NOTE 2 (June 1, 2026): Commented out because basedpyright was freaking out
 # (unrecognized setting -> CLI exit code 3, failing `make check-*` / CI).
 # reportShadowedImports = false
+
+# Example `@task` functions have intentionally empty bodies (the agent supplies
+# the implementation at run time), so their typed parameters read as "unused".
+# Scope that one rule off for examples/ rather than sprinkling per-file ignores.
+[[tool.pyright.executionEnvironments]]
+root = "examples"
+reportUnusedParameter = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -160,7 +160,7 @@ check-strict-file: check-strict-file-prep ## Run strict checks on a single file 
 	@rm scratch/pyproject.toml
 
 check-strict-all: ## Run strict checks on all files
-	$(eval FILE := "${SLUG}/ tests/ docs/")
+	$(eval FILE := "${SLUG}/ tests/ docs/ examples/")
 	@$(MAKE) check-strict-file-prep FILE=$(FILE)
 	@$(MAKE) -j3 -k check-strict-file-ruff FILE=$(FILE) check-strict-file-mypy check-strict-file-pyright FILE=$(FILE)
 	@rm scratch/pyproject.toml
