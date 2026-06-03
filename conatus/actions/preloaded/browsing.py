@@ -2,8 +2,11 @@
 
 import time
 
+from bs4 import BeautifulSoup
+
 from conatus._types import Existing
 from conatus.actions.decorators import action
+from conatus.actions.preloaded.html_helpers import HTML
 from conatus.utils.browser import SimpleBrowser
 from conatus.utils.browser.dom.nodes import DOMNode
 from conatus.utils.browser.page import (
@@ -309,6 +312,26 @@ def add_nodes_to_set(
     return existing_set_value | {
         clickable[node_id] for node_id in node_ids if node_id in clickable
     }
+
+
+@action(force_update_on="browser")
+def browser_page_html(browser: SimpleBrowser) -> HTML:
+    """Grab the browser's fully-rendered HTML as a parseable object.
+
+    The bridge from the live browser to the HTML actions: the returned object
+    flows on by reference, so html_select / get_text_from_list can extract data
+    deterministically from the current page.
+
+    Args:
+        browser: The browser whose current page to capture.
+
+    Returns:
+        (HTML): The rendered page as a conatus HTML object.
+    """
+    return HTML(
+        soup=BeautifulSoup(browser.page_html(), "html.parser"),
+        url=browser.page_url,
+    )
 
 
 @action(hide_if_computer_use_mode=True, force_update_on="browser")
