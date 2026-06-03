@@ -201,7 +201,11 @@ browser_scroll_json_schema_without_refs = {
 
 add_nodes_to_set_json_schema_with_refs = {
     "name": "add_nodes_to_set",
-    "description": "Add nodes to a (potentially pre-existing) set.",
+    "description": (
+        "Add nodes to a (potentially pre-existing) set.\n\nIds that aren't "
+        "currently clickable on the page are silently skipped rather\nthan "
+        "raising."
+    ),
     "parameters": {
         "properties": {
             "browser": {"$ref": "#/$defs/browser_possible_variables"},
@@ -295,7 +299,11 @@ add_nodes_to_set_json_schema_with_refs = {
 
 add_nodes_to_set_json_schema_without_refs = {
     "name": "add_nodes_to_set",
-    "description": "Add nodes to a (potentially pre-existing) set.",
+    "description": (
+        "Add nodes to a (potentially pre-existing) set.\n\nIds that aren't "
+        "currently clickable on the page are silently skipped rather\nthan "
+        "raising."
+    ),
     "parameters": {
         "properties": {
             "browser": {

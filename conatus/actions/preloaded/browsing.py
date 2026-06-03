@@ -289,6 +289,9 @@ def add_nodes_to_set(
 ) -> Existing[set[DOMNode]]:
     """Add nodes to a (potentially pre-existing) set.
 
+    Ids that aren't currently clickable on the page are silently skipped rather
+    than raising.
+
     Args:
         browser: The browser to use.
         node_ids: The ids of the nodes to add.
@@ -299,9 +302,12 @@ def add_nodes_to_set(
         (set[DOMNode]): The set of nodes.
     """
     existing_set_value = existing_set or set[DOMNode]()
+    clickable = browser.page.last_step.clickable_elements
+    # Skip ids that aren't currently clickable rather than raising KeyError:
+    # the model occasionally references a stale/out-of-range id, and dropping it
+    # is far more useful to an agent loop than crashing the whole step.
     return existing_set_value | {
-        browser.page.last_step.clickable_elements[node_id]
-        for node_id in node_ids
+        clickable[node_id] for node_id in node_ids if node_id in clickable
     }
 
 
