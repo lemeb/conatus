@@ -487,6 +487,17 @@ class SimpleBrowser:
         """The URL of the current page."""
         return self.step.page_url
 
+    def page_html(self) -> str:
+        """The current page's fully-rendered HTML (after JavaScript).
+
+        Returns:
+            (str): The rendered HTML of the current page.
+        """
+        return run_async(
+            self.page.pw_page.content(),
+            loop=self.b.pw._loop,  # noqa: SLF001 # pyright: ignore[reportPrivateUsage, reportAny]
+        )
+
     @property
     def last_screenshot(self) -> Image.Image:
         """The latest screenshot."""
