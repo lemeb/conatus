@@ -20,11 +20,14 @@ from conatus.actions.preloaded.browsing import (
     browser_mouse_move,
     browser_mousedown,
     browser_mouseup,
+    browser_page_html,
     browser_scroll,
     browser_scroll_precise,
     browser_start,
     browser_start_visible,
     browser_type,
+    inspect_at,
+    list_clickable_nodes,
 )
 
 if sys.version_info >= (3, 12):
@@ -394,8 +397,11 @@ browsing_actions = ActionStarterPack(
     browser_goto,
     browser_close,
     browser_get_page_title,
+    browser_page_html,
     browser_do_nothing,
     browser_click,
+    browser_click_node,
+    list_clickable_nodes,
     browser_drag,
     browser_keypress,
     browser_mouse_move,
@@ -405,6 +411,7 @@ browsing_actions = ActionStarterPack(
     browser_scroll_precise,
     browser_type,
     browser_cursor_position,
+    inspect_at,
 )
 """A starter pack of actions for browsing.
 
@@ -420,8 +427,13 @@ This starter pack includes the following actions:
 - [`browser_close`][conatus.actions.preloaded.browsing.browser_close]
 - [`browser_get_page_title`
     ][conatus.actions.preloaded.browsing.browser_get_page_title]
+- [`browser_page_html`][conatus.actions.preloaded.browsing.browser_page_html]
 - [`browser_do_nothing`][conatus.actions.preloaded.browsing.browser_do_nothing]
 - [`browser_click`][conatus.actions.preloaded.browsing.browser_click]
+- [`browser_click_node`
+    ][conatus.actions.preloaded.browsing.browser_click_node]
+- [`list_clickable_nodes`
+    ][conatus.actions.preloaded.browsing.list_clickable_nodes]
 - [`browser_drag`][conatus.actions.preloaded.browsing.browser_drag]
 - [`browser_keypress`][conatus.actions.preloaded.browsing.browser_keypress]
 - [`browser_mouse_move`][conatus.actions.preloaded.browsing.browser_mouse_move]
@@ -431,6 +443,7 @@ This starter pack includes the following actions:
 - [`browser_scroll_precise`
     ][conatus.actions.preloaded.browsing.browser_scroll_precise]
 - [`browser_type`][conatus.actions.preloaded.browsing.browser_type]
+- [`inspect_at`][conatus.actions.preloaded.browsing.inspect_at]
 """
 
 visible_browsing_actions = (

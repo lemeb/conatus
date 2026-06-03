@@ -9,6 +9,8 @@
 ::: conatus.actions.preloaded.browsing.list_clickable_nodes
 ::: conatus.actions.preloaded.browsing.browser_do_nothing
 ::: conatus.actions.preloaded.browsing.browser_click
+::: conatus.actions.preloaded.browsing.browser_click_node
+::: conatus.actions.preloaded.browsing.add_nodes_to_set
 ::: conatus.actions.preloaded.browsing.browser_mousedown
 ::: conatus.actions.preloaded.browsing.browser_mouseup
 ::: conatus.actions.preloaded.browsing.browser_mouse_move
