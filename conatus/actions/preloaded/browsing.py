@@ -334,6 +334,47 @@ def browser_page_html(browser: SimpleBrowser) -> HTML:
     )
 
 
+@action
+def inspect_at(browser: SimpleBrowser, x: float, y: float) -> str:
+    """Describe the DOM element at screen point (x, y).
+
+    Like a dev-tools inspector: uses the page's already-detected nodes (no extra
+    CDP round-trip) to find the smallest (most specific) node whose bounding box
+    covers the point. Handy for turning "the thing at this spot on the
+    screenshot" into a concrete element.
+
+    Args:
+        browser: The browser whose current page to inspect.
+        x: Horizontal screen coordinate (pixels).
+        y: Vertical screen coordinate (pixels).
+
+    Returns:
+        (str): A one-line description (tag, visible text, identifying
+            attributes) of the element at that point, or a notice if none
+            covers it.
+    """
+    best: tuple[float, DOMNode] | None = None
+    for node in browser.page.last_step.nodes:
+        if node.bounds is None:
+            continue
+        bx, by, bw, bh = node.bounds
+        area = bw * bh
+        if area <= 0 or not (bx <= x <= bx + bw and by <= y <= by + bh):
+            continue
+        if best is None or area < best[0]:
+            best = (area, node)
+    if best is None:
+        return f"(no DOM node found at ({x:.0f}, {y:.0f}))"
+    node = best[1]
+    text = " ".join(node.inner_text.split())[:80]
+    dumped: dict[str, object] = node.identifying_attributes.model_dump(
+        exclude_none=True
+    )
+    attrs = " ".join(f"{k}={v}" for k, v in dumped.items() if v)[:110]
+    suffix = f" · {attrs}" if attrs else ""
+    return f"<{node.node_name}> at ({x:.0f},{y:.0f}): text={text!r}{suffix}"
+
+
 @action(hide_if_computer_use_mode=True, force_update_on="browser")
 def browser_cursor_position(browser: SimpleBrowser) -> tuple[float, float]:
     """Get the cursor position.
