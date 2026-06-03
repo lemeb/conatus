@@ -108,7 +108,7 @@ AIInterfaceRunFinishReason = Literal[
 ]
 """The reason the run finished.
 
-* `max_turns`: The run reached the maxiumum, pre-defined number of turns.
+* `max_turns`: The run reached the maximum, pre-defined number of turns.
 * `runtime_terminated`: The runtime was terminated (presumably because the
   agent called `terminate`).
 * `error`: An error occurred.
