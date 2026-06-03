@@ -20,6 +20,9 @@ if TYPE_CHECKING:
     from conatus._types import ExpectedTaskInputType, ParamType, TypeOfType
     from conatus.tasks.config import ConsolidatedTaskConfig
     from conatus.utils.common_types import JSONType
+    from conatus.utils.runtime_protocols import (
+        RuntimeState as _RuntimeStateProto,
+    )
 
 
 def attempt_to_cast_to_int(value: str) -> int | Literal[False]:
@@ -1118,3 +1121,11 @@ class RuntimeState:
         self.step_count = 0
         self.steps = OrderedDict({0: first_step})
         self.pending_variable_updates = []
+
+
+if TYPE_CHECKING:
+
+    def _assert_runtime_state_conformance(  # pyright: ignore[reportUnusedFunction]
+        s: RuntimeState,
+    ) -> _RuntimeStateProto:
+        return s

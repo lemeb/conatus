@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import sys
 from abc import abstractmethod
-from typing import Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
 # Necessary to import these types for Pydantic
 from conatus._types import ParamType, TypeOfType  # noqa: TC001
@@ -315,3 +315,14 @@ class RuntimeVariable(ArbitraryBaseModel):
             f"value_repr_history=[{repr_value_repr_history}]"
             ")"
         )
+
+
+if TYPE_CHECKING:
+    from conatus.utils.runtime_protocols import (
+        RuntimeVariable as _RuntimeVariableProto,
+    )
+
+    def _assert_runtime_variable_conformance(  # pyright: ignore[reportUnusedFunction]
+        v: RuntimeVariable,
+    ) -> _RuntimeVariableProto:
+        return v  # basedpyright reportReturnType if the class drifts
