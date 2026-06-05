@@ -9,7 +9,7 @@ from abc import ABC
 from collections import OrderedDict
 from typing import TYPE_CHECKING, Generic, ParamSpec, cast, overload
 
-from conatus._types import ParamType, RawAction, SimpleDict, TypeOfType
+from conatus._types import ParamType, SimpleDict, TypeOfType
 from conatus.actions.parsing.actions import (
     add_additional_and_default_actions,
     add_termination_action,
@@ -37,6 +37,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
     from conatus.actions.action import Action
+    from conatus.actions.raw_action import RawAction
     from conatus.actions.starter_packs import ActionStarterPack
     from conatus.models.config import ModelConfig
     from conatus.models.inputs_outputs.response import AIResponse

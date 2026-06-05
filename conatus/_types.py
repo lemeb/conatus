@@ -1,18 +1,12 @@
 """Types used throughout the library."""
 
-# pyright: reportImportCycles=false
-
 from __future__ import annotations
 
 import sys
 from collections.abc import AsyncIterator, Callable, Coroutine, Mapping
 from types import FunctionType as PyFunctionType
 from types import GenericAlias, MethodType, UnionType
-from typing import TYPE_CHECKING, Annotated, Literal, TypeAlias, TypeVar
-
-if TYPE_CHECKING:
-    from conatus.actions.action import Action, ActionBlueprint
-    from conatus.actions.starter_packs import ActionStarterPack
+from typing import Annotated, Literal, TypeAlias, TypeVar
 
 if sys.version_info >= (3, 12):
     from typing import TypeAliasType, TypedDict, override
@@ -149,21 +143,6 @@ In practice, Existing is a marker class that is used for an [`Action`
 ][conatus.actions.action.ActionBlueprint] to indicate that only existing
 variables should be used. This means, in practice, that an AI will not be
 able to pass a value for the variable, even if the type is JSON-compatible.
-"""
-
-RawAction: TypeAlias = (
-    "Action | ActionBlueprint | ActionStarterPack | FunctionType"
-)
-"""A raw action that can be converted to an action.
-
-Can be either:
-
-- An instance of [`Action`][conatus.actions.action.Action]
-- An instance of [`ActionBlueprint`][conatus.actions.action.ActionBlueprint]
-- An instance of [`ActionStarterPack`
-  ][conatus.actions.starter_packs.ActionStarterPack]
-- A function, as defined by the [`FunctionType`][conatus._types.FunctionType]
-  type.
 """
 
 IteratorAsyncFn = Callable[

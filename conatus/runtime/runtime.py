@@ -70,8 +70,9 @@ from conatus.utils.logger import logger
 if TYPE_CHECKING:
     from pydantic.fields import FieldInfo
 
-    from conatus._types import ParamType, RawAction, TypeOfType
+    from conatus._types import ParamType, TypeOfType
     from conatus.actions.action import Action
+    from conatus.actions.raw_action import RawAction
     from conatus.actions.starter_packs import ActionStarterPack
 
 # NOTE: Maybe worth splitting into a general runtime for the agent and a

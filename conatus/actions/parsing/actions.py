@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from conatus._types import RawAction
 from conatus.actions.decorators import convert_to_action
 from conatus.actions.preloaded.standard_actions import terminate
+from conatus.actions.raw_action import RawAction
 from conatus.actions.starter_packs import ActionStarterPack, convert_to_actions
 from conatus.utils.errors import EmptyActionListError
 from conatus.utils.logger import logger
@@ -15,8 +15,9 @@ if TYPE_CHECKING:
     from collections import OrderedDict
     from collections.abc import Collection, Sequence
 
-    from conatus._types import RawAction, TypeOfType
+    from conatus._types import TypeOfType
     from conatus.actions.action import Action
+    from conatus.actions.raw_action import RawAction
 
 
 def add_termination_action(

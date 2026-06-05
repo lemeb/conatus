@@ -40,7 +40,8 @@ from conatus.utils.run_async import run_async
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Sequence
 
-    from conatus._types import ParamType, RawAction
+    from conatus._types import ParamType
+    from conatus.actions.raw_action import RawAction
     from conatus.actions.starter_packs import ActionStarterPack
     from conatus.models.base import BaseAIModel
     from conatus.models.inputs_outputs.prompt import (

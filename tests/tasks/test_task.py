@@ -7,12 +7,12 @@ from typing import Annotated
 
 import pytest
 
-from conatus._types import RawAction
 from conatus.actions.preloaded.html_actions import (
     get_attributes_from_list,
     html_find_all,
 )
 from conatus.actions.preloaded.html_helpers import HTML
+from conatus.actions.raw_action import RawAction
 from conatus.actions.starter_packs import browsing_actions
 from conatus.agents.base import Agent, MockAgent
 from conatus.models.inputs_outputs.response import MockAIResponse

@@ -9,7 +9,7 @@ from collections import OrderedDict
 from dataclasses import field
 from typing import TYPE_CHECKING, Generic, cast, overload
 
-from conatus._types import ParamType, RawAction, SimpleDict, TypeOfType
+from conatus._types import ParamType, SimpleDict, TypeOfType
 from conatus.actions.parsing.actions import (
     add_additional_and_default_actions,
     process_user_provided_actions,
@@ -38,6 +38,7 @@ from conatus.utils.logger import logger
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
+    from conatus.actions.raw_action import RawAction
     from conatus.actions.starter_packs import ActionStarterPack
     from conatus.io.file import FileWriter
     from conatus.tasks.callable_parsing.definition import TypeCollection

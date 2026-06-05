@@ -3,8 +3,9 @@
 import sys
 from collections.abc import Collection, Sequence
 
-from conatus._types import ParamType, RawAction
+from conatus._types import ParamType
 from conatus.actions.action import Action
+from conatus.actions.raw_action import RawAction
 from conatus.actions.starter_packs import ActionStarterPack
 from conatus.agents.ai_interfaces.base import BaseAIInterface, Result
 from conatus.io.file import FileWriter

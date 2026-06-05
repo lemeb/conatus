@@ -41,8 +41,9 @@ else:  # pragma: no cover
     from typing_extensions import Self  # pyright: ignore[reportUnreachable]
 
 if TYPE_CHECKING:
-    from conatus._types import FunctionType, RawAction
+    from conatus._types import FunctionType
     from conatus.actions.action import Action, ActionBlueprint
+    from conatus.actions.raw_action import RawAction
 
 
 class ActionStarterPack:

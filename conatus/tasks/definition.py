@@ -9,8 +9,9 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from conatus._types import RawAction, SimpleDict, TypeOfType
+    from conatus._types import SimpleDict, TypeOfType
     from conatus.actions.action import Action
+    from conatus.actions.raw_action import RawAction
     from conatus.actions.starter_packs import ActionStarterPack
     from conatus.actions.utils.function_info_types import ParamKind
     from conatus.agents.base import BaseAgent
