@@ -167,12 +167,16 @@ somewhere other than the runtime, the cast would be a silent lie. That makes it
 the place to watch — more so than any consumer merely *accepting* a
 Protocol-typed value, which is harmless because it only uses declared members.
 
-## Future work: enforce the layering by machine <!-- 🪫 -->
+## The layering is enforced by machine <!-- 🪫 -->
 
 The leaf rule ("`runtime_protocols` must not import `conatus.runtime`") and the
 no-edges rule ("`models` and `actions` must not import `conatus.runtime`") are
-currently prose, not gates. The migration plan calls for an **import-linter**
-contract (or a pytest guard) encoding the layering DAG, run in CI, so a future
-edit cannot silently re-introduce the cycle. Until then, the conformance
-assertions guard the Protocol surface, but the absence of the cycle is enforced
-only by review.
+no longer prose: they are **import-linter** contracts in `pyproject.toml` that
+encode the layering DAG as executable rules. Run them with `make check-imports`
+(or `uv run lint-imports`); they also run as a pre-commit hook and inside `make
+check-strict-all`. An edit that re-introduces a cycle now fails the contract
+instead of slipping past review.
+
+Together with the `TYPE_CHECKING` conformance assertions — which guard the
+Protocol surface — the import graph and the Protocol contract are both
+machine-checked.
