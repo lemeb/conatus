@@ -43,6 +43,13 @@ repos:
 #     stages: [pre-commit]
 - repo: local
   hooks:
+  - id: lint-imports
+    name: import-linter (architecture contracts)
+    entry: uv run lint-imports
+    language: system
+    pass_filenames: false
+    files: \.py$
+    stages: [pre-commit]
   - id: make-docs
     name: Build Documentation (takes about 10 seconds)
     entry: make doc
