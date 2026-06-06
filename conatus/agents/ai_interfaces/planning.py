@@ -86,7 +86,7 @@ class PlanningAIInterface(BaseAIInterfaceWithTask):
     from conatus import task, browsing_actions
     from conatus.io.file import FileWriter
     from conatus.agents.ai_interfaces.planning import PlanningAIInterface
-    from conatus.utils.callable_parsing.runtime import generate_state_and_runtime
+    from conatus.tasks.callable_parsing.runtime import generate_state_and_runtime
 
     @task(actions=[browsing_actions])
     def get_hn_headlines_for_day(year: int, month: int, day: int) -> list[str]:

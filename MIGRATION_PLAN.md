@@ -1,0 +1,260 @@
+# Conatus → cruft-managed uv-workspace split — migration plan
+
+Status: **design, grounded against the code** (import graph ground-truthed; the
+two structural surgeries verified file:line; `cruft create` trialed in monorepo
+mode). Naming of the standalone engine is the one open string (see §2).
+
+---
+
+## 0. Goals (from the discussion)
+
+1. Split the monolithic `conatus/` package into independently-installable
+   libraries with a clean **acyclic** dependency graph.
+2. Make every library a **`cruft`-managed instance** of
+   `python-library-cookiecutter` — so each tracks the template and pulls updates
+   via the daily `cruft update` Action. (This is non-negotiable: it's the entire
+   point of the template. We do **not** hoist machinery to root and thin out the
+   members — that throws away drift management.)
+3. Ship an umbrella **`conatus`** dist that re-exports the members so
+   `pip install conatus` and `from conatus.actions import …` keep working.
+4. Carve out the action **engine** (the generic "callable → typed LLM tool spec"
+   machinery) as a **standalone, third-party-deps-only** package that can be
+   marketed on its own. `conatus-actions` is then freed to mean the *preloaded
+   action packs*.
+
+---
+
+## 1. Target package set
+
+Seven dists. The **engine** is the marketable leaf; everything `conatus-*` sits
+on top.
+
+| Dist | Import module | Contains | Depends on | Extras | Playwright |
+|---|---|---|---|---|---|
+| **`<engine>`** (rename, §2) | `<engine>` | `@action`, `Action`, `ActionStarterPack` *class*, `utils/{schema_extraction,type_hint_handling,validation}`, **schema-parsing half of `callable_parsing`**, callable-typing half of `_types` (`ParamType,TypeOfType,FunctionType,FunctionDefinition,RawAction`) | *(3rd-party only)* `pydantic`, `griffe`, `typing-extensions` | — | no |
+| `conatus-common` | `conatus_common` | `io/`, logger, errors, printshop, `run_async`, `reserved_names`, common types, **`RuntimeVariable` Protocol** (new), conatus-specific half of `_types` | *(3rd-party only)* `pydantic`, `pyyaml` | — | no |
+| `conatus-browser` | `conatus_browser` | `utils/browser/` (4070 LOC), `utils/browserv1/` | `conatus-common` | — | **yes** |
+| `conatus-actions` | `conatus_actions` | **preloaded packs**: `preloaded/browsing.py`, `preloaded/html_*`, generic actions; the concrete `browsing_actions`/`visible_browsing_actions`/`simple_browsing_actions` instances split out of `starter_packs.py` | `<engine>`, `conatus-common`, `conatus-browser` | `html` (bs4, lxml, httpx, **trafilatura**) | no¹ |
+| `conatus-llm` | `conatus_llm` | `models/` (12.7k LOC: `inputs_outputs/`, `anthropic/`, `google/`, `open_ai/`, `mocks/`) | `<engine>`, `conatus-common` | `anthropic`, `google`, `openai` | no |
+| `conatus-core` | `conatus_core` | `runtime/`, `tasks/`, `agents/`, `recipes/`, **`terminate`/control actions**, **assembly half of `callable_parsing`** | `conatus-common`, `<engine>`, `conatus-browser`, `conatus-actions`, `conatus-llm` | — | no |
+| `conatus` (umbrella) | `conatus` | *no runtime code* — `conatus.*` re-export shims (§4) + **integration/e2e tests** | all six above | forwards `anthropic`/`google`/`openai` | (via deps) |
+
+¹ `conatus-actions` pulls `conatus-browser` (hence playwright transitively),
+because `preloaded/browsing.py` imports `SimpleBrowser`/`DOMNode`/`Mouse*` at
+module top. If you want the preloaded-pack package itself playwright-free, make
+`browsing.py` a lazily-imported pack behind a `browser` extra — deferred
+decision, not blocking.
+
+### Dependency DAG (acyclic — verified)
+
+```
+<engine>          ── 3rd-party only ───────────────┐   (the product)
+conatus-common    ── 3rd-party only ──┐            │
+conatus-browser   → common            │            │
+conatus-actions   → engine, common, browser        │
+conatus-llm       → engine, common ────────────────┘
+conatus-core      → common, engine, browser, actions, llm
+conatus (umbrella)→ everything   (+ owns integration tests)
+```
+
+No cycles: the engine and common are 3rd-party-only leaves; `core` is the only
+node that depends on the full lower stack; nothing lower depends back up.
+
+---
+
+## 2. The engine rename
+
+The thing worth selling is generic — "hand me any Python callable, I extract a
+fully-typed LLM tool spec, handling the gnarly signature / type-hint / docstring
+parsing." It has nothing to do with conatus.
+
+- Candidate names (low-stakes, reversible — anchor on the *structure*, bikeshed
+  the string later): **`toolforge`**, `toolsmith`, `funcspec`, `introspec`,
+  `toolcast`, or keep `tool-slurper` for personality.
+- **Structural commitment** (the real decision): the engine depends on
+  **third-party only** (`pydantic`, `griffe`, `typing-extensions`) — *not* on
+  `conatus-common`. To achieve that it must own the generic type machinery it
+  needs (the callable-typing half of today's `conatus/_types.py`, plus `JSONType`
+  / `ArbitraryBaseModel` if it uses them). Splitting `_types.py` along
+  "callable-typing vs conatus-runtime-typing" is part of surgery A.
+
+This doc uses **`<engine>`** as the placeholder below.
+
+---
+
+## 3. cruft-per-package model (trialed & confirmed)
+
+`cruft create … --no-input --extra-context '{…}'` run **inside an existing git
+repo** triggers the template's monorepo path (`hooks/post_gen_project.sh`):
+
+- Generates a full instance at `packages/<slug>/`: `pyproject.toml` (uv_build,
+  `src/<slug>/` layout, strict ruff/mypy/basedpyright/coverage), `Makefile`,
+  `ruff-strict.toml`, `dev/` (workflow + tracker docs), `.claude/skills/`,
+  `docs/`, `tests/`, `AGENTS.md` (+ `CLAUDE.md`/`GEMINI.md` symlinks),
+  `.pre-commit-config.yaml`, `cspell.json`, `.cruft.json`.
+- Writes **per-package CI** to the repo root: `.github/workflows/<slug>-ci.yml`
+  (with `paths:` filter on `packages/<slug>/**` and `working-directory`) and
+  `.github/workflows/<slug>-cruft-update.yml` (pinned to that package's dir).
+- `.cruft.json` pins `template` + `commit` → `cruft update` keeps the package
+  synced. **Use the GitHub URL** `https://github.com/lemeb/python-library-cookiecutter.git`
+  as the template so updates pull from the public repo.
+
+Canonical command per package:
+
+```bash
+uvx cruft create https://github.com/lemeb/python-library-cookiecutter.git \
+  --no-input \
+  --extra-context '{"project_name":"conatus-common","python_min_version":"3.10",
+    "includes_playwright":"no","full_name":"Léopold Mebazaa","github_username":"lemeb"}'
+# python_min_version 3.10 (EOL-aligned) overrides the template's 3.12 default.
+# includes_playwright:"yes" ONLY for conatus-browser
+```
+
+### Where tests + shared machinery live
+
+| Concern | Home | Rationale |
+|---|---|---|
+| Per-package **unit tests** | `packages/<pkg>/tests/` (cookiecutter-native) | Enforces the boundary — a test needing an undeclared dep is a *signal*, not friction. |
+| **Cross-cutting / integration / e2e** tests | umbrella **`conatus` package's `tests/`** | Only the umbrella can legitimately import across all members. Still a cruft instance → gets the machinery. |
+| Workspace shell (`[tool.uv.workspace]`, `[tool.uv.sources]`, lockfile) | repo root, hand-maintained (**not** a cruft instance) | uv resolves **one shared `.venv`** for all members; per-package `make test` works against the shared lock. |
+| Strict config (ruff `ALL`, mypy strict, basedpyright `all`) | duplicated into each package, kept identical by `cruft` | Deliberate. Each `Makefile` runs `mypy src/$(SLUG) tests/` → **localized** per-package gates, better than one root gate. |
+| One-shot orchestration | optional root `make -C packages/* check` aggregator, else rely on per-package CI | — |
+
+---
+
+## 4. Public API: re-export, don't alias (answers "can't I just re-export as `conatus.actions`?")
+
+**Yes — and this is the recommended path.** The flat module is `conatus_actions`;
+the umbrella `conatus` (a regular package, `src/conatus/__init__.py`) provides
+`conatus.*` shims on top. Three mechanisms, in order of preference:
+
+1. **Curated re-export (DO THIS).** `conatus/actions/__init__.py`:
+   `from conatus_actions import *` + an explicit `__all__`. Then
+   `from conatus.actions import Action` and `import conatus.actions` both work.
+   It's exactly what today's `conatus/__init__.py` already does, extended per
+   subpackage. **Type-checks cleanly** under basedpyright `all` (real
+   re-exports). Cost: you curate a public surface — good hygiene. Deep public
+   paths (`from conatus.actions.action import X`) need a per-submodule shim file;
+   only create them for paths you intend to keep public.
+2. **`sys.modules` aliasing — AVOID.** `sys.modules['conatus.actions'] =
+   conatus_actions` makes even deep paths resolve at runtime with no shim files,
+   **but** static type checkers don't follow it → `from conatus.actions import …`
+   becomes an unresolved-import error that **fails the cookiecutter's own strict
+   pyright gate**. Also creates dual module identity (isinstance/pickle edges).
+3. **Real PEP 420 namespace (`conatus/actions/` IS the package).** Perfect
+   fidelity, zero shims, type-checks — but `src/conatus/actions/` diverges from
+   the template's `src/{slug}/` and so fights cruft sync on that structural file.
+   Only worth it if you must preserve *every* deep internal path verbatim.
+
+**Net:** flat modules satisfy the standalone-marketing story (`pip install
+conatus-actions` → `import conatus_actions`); umbrella re-export shims (option 1)
+restore the friendly `conatus.*` public surface. You get both. Internal
+cross-package imports use the **flat** names (`from conatus_actions.action import
+…`); `conatus.*` becomes a **public-only** facade.
+
+---
+
+## 5. The two structural surgeries (verified)
+
+### Surgery A — split `callable_parsing` + extract the engine
+
+The original "relocate `callable_parsing` into actions" is **wrong** (verified):
+`parse_inputs.py:308,376` construct `RuntimeVariable(...)`; `:139,154,163` call
+`RuntimeState.process_…`; `runtime.py:87` builds `Runtime(...)` — all at module
+level, runtime (not `TYPE_CHECKING`). So `callable_parsing` **straddles two
+layers** and must be split, not moved:
+
+- **schema/type-hint parsing** (depends only on `<engine>` + common types) →
+  **`<engine>`**.
+- **runtime assembly** (instantiates `Runtime`/`RuntimeState`/`RuntimeVariable`)
+  → **`conatus-core`**.
+
+Also in surgery A:
+- Split `starter_packs.py`: `ActionStarterPack` **class** → `<engine>`; the
+  concrete `browsing_actions` instances (lines ~385–454 + the top `from
+  conatus.actions.preloaded.browsing import …`) → `conatus-actions`.
+- The lone `actions → runtime` edge (`action.py:63`, `TYPE_CHECKING` import of
+  `RuntimeState`) is **NOT** severed by deletion — `RuntimeState` is used in two
+  annotations (`:760`, `:1435`), so removing the import leaves them undefined
+  (`ruff F821`; broken for type-checkers) even though `from __future__ import
+  annotations` lets tests pass. This edge is `TYPE_CHECKING`-only, so it is **not
+  part of the runtime cycle** (which lived entirely in `callable_parsing`).
+  Defer it to engine extraction and sever it properly via a `RuntimeState`
+  Protocol in `conatus-common` — the companion to Surgery B's `RuntimeVariable`
+  Protocol. **(Done in surgery, then reverted — see commit history.)**
+- Move `terminate` (`preloaded/standard_actions.py`, sets
+  `runtime_state.lnion_sentinel`) → **`conatus-core`** (it's a runtime control
+  verb; placing it in `conatus-actions` would recreate an actions↔core cycle).
+
+### Surgery B — break `models ↔ runtime` via a `RuntimeVariable` Protocol
+
+Verified: `models → runtime` is **only** `RuntimeVariable` used as a *field
+annotation* (`models/inputs_outputs/tool_calls.py:61,64,356`;
+`anthropic/conversion.py:284`; `open_ai/response_conversion.py:806,846`). Pure
+annotations ⇒ Protocol-substitutable.
+
+- Add `conatus_common/types.py` with `@runtime_checkable class RuntimeVariable(Protocol)`
+  exposing the members models touches (start: `name`, `value`, `type_hint`,
+  `imported`; widen iff strict typing reveals more).
+- `runtime/variable.py` keeps the concrete dataclass (must structurally satisfy
+  the Protocol).
+- Rewrite the ~6 model sites to `from conatus_common.types import RuntimeVariable`.
+- This cut is valid **only** for models (annotations). It does **not** help
+  `callable_parsing`, which *instantiates* the concrete class — that's why A
+  splits by layer instead.
+
+---
+
+## 6. Migration order (easiest → hardest)
+
+Do **(a) compliance** essentially *as* the carve-outs — each `cruft create` makes
+the package compliant. Land each step green before the next.
+
+| # | Step | Effort | Key actions | Risk |
+|---|---|---|---|---|
+| 0 | Branch + baseline | trivial | New branch. `uv sync`; run existing tests at py3.10 to capture a green baseline before touching anything. | — |
+| 1 | Root → uv_build + `src/` (**keep py3.10 floor**) | easy | Keep `requires-python='>=3.10'` (EOL-aligned — do **NOT** bump to 3.12); swap hatchling→`uv_build`; `git mv conatus src/conatus` (absolute imports keep resolving); migrate `packages/griffe_conatus` off hatchling too. Run tests. | low |
+| 2 | **Strict-tooling tail — MEASURED (py3.10 target)** | trivial | ✅ Done. Tree already passes its *own* strict gates AND the full **1155-test** suite → it is already a valid green baseline. The earlier "325 FA102" was a target-version artifact (ruff defaulting to old Python); **at the py3.10 floor FA102 = 0**. True delta is **~29 ruff + 33 basedpyright, almost all config-policy you control**: PLR0913×14 (`max-args=10`), SLF001×7 + T201×5 + UP035×3 (per-file-ignores already in repo config), 33 `reportImplicitStringConcatenation` (one suppress line). mypy `--strict` = **0** (10 `[unreachable]` only with `warn_unreachable=true` — possible latent bugs, worth a look). **Verdict: ~zero code work; reconcile config at `cruft create` time.** | trivial |
+| 3 | `cruft create` conatus-common (leaf) | easy | Generate instance; `git mv` `io/`, conatus half of `_types`, loose utils into `src/conatus_common/`; add new `types.py` Protocol stub; rewrite `conatus.io`/`conatus.utils.<loose>`/`conatus._types` → `conatus_common.*`. | low-mod (big mechanical rewrite) |
+| 4 | `cruft create` `<engine>` | moderate | **Surgery A part 1**: move engine files + schema-half of `callable_parsing` + callable-typing half of `_types`; split `starter_packs.py` class out; sever the `action.py` `TYPE_CHECKING` runtime edge via a `RuntimeState` Protocol (NOT deletion — see §5). Engine deps = 3rd-party only. | moderate |
+| 5 | `cruft create` conatus-browser (`playwright:yes`) | easy | `git mv` `utils/browser`, `utils/browserv1`; rewrite imports; only playwright package. | low |
+| 6 | `cruft create` conatus-actions (preloaded packs) | moderate | Move `preloaded/*` + concrete starter-pack instances; wire `html` extra (incl. **trafilatura**); deps engine+common+browser. | moderate |
+| 7 | `cruft create` conatus-llm | **hard** | **Surgery B**: Protocol-ize `RuntimeVariable`; `git mv models/` (102 internal sites); rewrite `conatus.models`→`conatus_llm.models`; extras anthropic/google/openai. Run strict typing to catch Protocol-conformance gaps. | high |
+| 8 | `cruft create` conatus-core | moderate | **Surgery A part 2**: assembly-half of `callable_parsing` + `terminate` land here; `git mv runtime/tasks/agents/recipes`; rewrite imports; deps = all. `python -c "import conatus_core"` + tests. | moderate |
+| 9 | `cruft create` umbrella `conatus` + wire | moderate | `conatus.*` re-export shims (§4); umbrella deps = 6 members; forward provider extras (`conatus[openai]` default for back-compat); seed integration tests in its `tests/`. | moderate |
+| 10 | Workspace finalize | moderate | Root `[tool.uv.workspace]`/`[tool.uv.sources]` (path deps, `workspace=true`); reconcile per-package CI; `make`-equivalent across workspace; drop orphaned `langchain` group; confirm daily `cruft update` Actions land. | moderate |
+
+---
+
+## 7. Settled decisions
+
+- **Python floor: 3.10** (EOL-aligned), overriding the cookiecutter's 3.12
+  default — pass `python_min_version=3.10` to every `cruft create`. Removes
+  `UP040`/`UP017`/`FA102` from scope entirely (only flagged at a 3.12 target).
+  Keep `requires-python='>=3.10'`; the cookiecutter's `test-all-versions`
+  Makefile target then sweeps 3.10→latest.
+- **Module naming:** flat (`conatus_common`, `conatus_llm`, …) — forced by cruft's
+  `src/{slug}/`. Public `conatus.*` paths restored via umbrella re-export (§4).
+- **Default provider:** umbrella `conatus` keeps **`openai`** as default
+  (`conatus → conatus-llm[openai]`) for back-compat; `conatus-llm` itself makes
+  all three providers extras-only; offer `conatus[anthropic]`/`[google]`/`[all]`.
+- **Default actions placement:** by dependency — `terminate`/control → core;
+  browser/html packs → conatus-actions; engine ships **zero** concrete actions.
+- **`langchain` extra:** drop — zero `langchain` imports anywhere in `conatus/`
+  (example/tooling only).
+- **`html` extra:** must include **`trafilatura`** (used at runtime in
+  `preloaded/html_actions.py`), not just bs4/lxml/httpx.
+- **pyright `extraPaths`:** keep `.` (today's config relies on it for
+  `examples.*`) and add each member `src/` — do not drop `.`.
+
+## 8. Still open
+
+- The engine's **name** (§2).
+- Whether `conatus-actions` should be playwright-free via a lazy `browser` extra
+  (footnote 1), or accept the transitive playwright dep.
+- Versioning policy: lockstep (recommended for now, one shared version) vs
+  independent SemVer per dist.
+- `RuntimeVariable` Protocol surface width — settle during surgery B once strict
+  typing reveals exactly which members `conatus-llm` touches.
+- Whether to publish the umbrella at all, or point users at `conatus-core` (which
+  pulls everything transitively) as the "whole library" entry point.

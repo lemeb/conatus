@@ -10,6 +10,10 @@ from dataclasses import field
 from typing import TYPE_CHECKING, Generic, cast, overload
 
 from conatus._types import ParamType, RawAction, SimpleDict, TypeOfType
+from conatus.actions.parsing.actions import (
+    add_additional_and_default_actions,
+    process_user_provided_actions,
+)
 from conatus.agents.ai_interfaces.computer_use import ComputerUseAIInterface
 from conatus.agents.ai_interfaces.execution import ExecutionAIInterface
 from conatus.agents.ai_interfaces.planning import PlanningAIInterface
@@ -17,22 +21,18 @@ from conatus.recipes.recipe import Recipe
 from conatus.runtime.runtime import Runtime
 from conatus.runtime.state import RuntimeState, RuntimeStateStep
 from conatus.runtime.variable import RuntimeVariable
-from conatus.tasks.config import ConsolidatedTaskConfig
-from conatus.tasks.definition import TaskDefinition, UninitializedTaskArguments
-from conatus.tasks.run import CompleteRunData, RunData
-from conatus.utils.callable_parsing.actions import (
-    add_additional_and_default_actions,
-    process_user_provided_actions,
-)
-from conatus.utils.callable_parsing.callable_parsing import (
+from conatus.tasks.callable_parsing.callable_parsing import (
     parse_callable_for_task,
 )
-from conatus.utils.callable_parsing.definition import (
+from conatus.tasks.callable_parsing.definition import (
     init_definition_decorated,
     init_definition_not_decorated,
 )
-from conatus.utils.callable_parsing.parse_outputs import convert_to_output_form
-from conatus.utils.callable_parsing.runtime import generate_state_and_runtime
+from conatus.tasks.callable_parsing.parse_outputs import convert_to_output_form
+from conatus.tasks.callable_parsing.runtime import generate_state_and_runtime
+from conatus.tasks.config import ConsolidatedTaskConfig
+from conatus.tasks.definition import TaskDefinition, UninitializedTaskArguments
+from conatus.tasks.run import CompleteRunData, RunData
 from conatus.utils.logger import logger
 
 if TYPE_CHECKING:
@@ -40,8 +40,8 @@ if TYPE_CHECKING:
 
     from conatus.actions.starter_packs import ActionStarterPack
     from conatus.io.file import FileWriter
+    from conatus.tasks.callable_parsing.definition import TypeCollection
     from conatus.tasks.config import TaskConfig
-    from conatus.utils.callable_parsing.definition import TypeCollection
 
 # TypeVar(..., default=...) is only available in Python 3.13 and later.
 if sys.version_info >= (3, 13):

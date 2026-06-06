@@ -23,6 +23,7 @@ from pydantic import (
     create_model,
 )
 
+from conatus.actions.parsing.actions import process_user_provided_actions
 from conatus.actions.utils.schema_extraction import (
     generate_pydantic_json_schema_model,
 )
@@ -59,7 +60,6 @@ from conatus.runtime.state import RuntimeState
 from conatus.runtime.variable import RuntimeVariable, llm_repr
 from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
 from conatus.utils.browser import SimpleBrowser
-from conatus.utils.callable_parsing.actions import process_user_provided_actions
 from conatus.utils.common_types import JSONType, cfg_all_types
 from conatus.utils.errors import (
     AvailableActionNotFoundError,

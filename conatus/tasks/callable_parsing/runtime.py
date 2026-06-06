@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, overload
 
 from conatus.runtime.runtime import Runtime
 from conatus.runtime.state import RuntimeState
-from conatus.utils.callable_parsing.parse_inputs import (
+from conatus.tasks.callable_parsing.parse_inputs import (
     extract_starting_variables,
 )
 

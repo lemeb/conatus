@@ -6,8 +6,8 @@ from typing import TYPE_CHECKING, cast, final
 import pytest
 
 from conatus import action
+from conatus.tasks.callable_parsing.runtime import generate_state_and_runtime
 from conatus.tasks.default import Task
-from conatus.utils.callable_parsing.runtime import generate_state_and_runtime
 
 if TYPE_CHECKING:
     from conatus._types import ParamType
@@ -52,7 +52,7 @@ class _FakePlanning:
     def __init__(self, **_kwargs: object) -> None:
         type(self).instances += 1
 
-    def run(self) -> _FakePayload:  # noqa: PLR6301
+    def run(self) -> _FakePayload:
         return _FakePayload(state=None, result="PLAN")
 
 

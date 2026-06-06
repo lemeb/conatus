@@ -12,9 +12,9 @@ from conatus.actions.preloaded.html_actions import (
 )
 from conatus.actions.preloaded.html_helpers import HTML
 from conatus.runtime.runtime import Runtime
+from conatus.tasks.callable_parsing.runtime import generate_state_and_runtime
 from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
 from conatus.tasks.default import Task
-from conatus.utils.callable_parsing.runtime import generate_state_and_runtime
 from tests.utils import fixtures_folder
 
 if TYPE_CHECKING:
