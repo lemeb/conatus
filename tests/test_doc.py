@@ -58,6 +58,11 @@ files_to_exclude = [
     docs_path / "explanation" / "browser.md",  # Code not ready
     docs_path / "index.md",  # Code not ready
     docs_path / "internals" / "but_why.md",  # Lots of speculative code
+    # Illustrative `if TYPE_CHECKING:` conformance snippet copied from the
+    # source -- not a runnable example (references the concrete class defined
+    # "in this file"). CTUS-23 will replace this list with a <!-- no-exec -->
+    # marker.
+    docs_path / "internals" / "runtime_protocols.md",
 ]
 files_that_need_memory = [docs_path / "explanation" / "browser.md"]
 
