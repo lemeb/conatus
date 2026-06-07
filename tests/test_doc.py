@@ -116,7 +116,7 @@ def get_top_docstring(file_path: Path) -> str:
     return docstring or ""
 
 
-library_dir = this_directory / ".." / "conatus"
+library_dir = this_directory / ".." / "src" / "conatus"
 all_python_files: list[Path] = list(library_dir.glob("**/*.py"))
 logger.debug(f"Working with {len(all_python_files)} files.")
 top_docstrings_with_path = [
