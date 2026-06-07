@@ -48,7 +48,7 @@ from conatus.utils.browser.config import (
     BrowserConfig,
 )
 from conatus.utils.browser.page import Page
-from conatus.utils.run_async import run_async
+from conatus_common.run_async import run_async
 
 logger = logging.getLogger("conatus")
 

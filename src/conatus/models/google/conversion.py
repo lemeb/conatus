@@ -8,7 +8,6 @@ from typing import Literal
 from google.genai import types
 from pydantic import TypeAdapter
 
-from conatus._types import ParamType
 from conatus.actions.json_schema import generate_openai_json_schema
 from conatus.models.inputs_outputs.content_parts import (
     AssistantAIMessageContentReasoningPart,
@@ -37,6 +36,7 @@ from conatus.models.inputs_outputs.tool_calls import (
     IncompleteAIToolCall,
 )
 from conatus.models.inputs_outputs.usage import CompletionUsage
+from conatus_common._types import ParamType
 
 
 class GoogleConverters:

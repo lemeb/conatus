@@ -22,8 +22,8 @@ from dataclasses import dataclass
 from PIL import Image
 from playwright.async_api import Download
 
-from conatus.io.file import OutputType
 from conatus.utils.browser.config import BrowserConfig
+from conatus_common.io.file import OutputType
 
 logger = logging.getLogger("conatus")
 

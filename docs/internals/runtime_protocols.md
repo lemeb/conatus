@@ -1,6 +1,6 @@
 # Runtime protocols <!-- 🪫 -->
 
-This page explains why `conatus.utils.runtime_protocols` exists, how the
+This page explains why `conatus_common.runtime_protocols` exists, how the
 structural Protocols defined there are used, and the typing consequences that
 ripple out from them. If you have just encountered a `Sequence` where you
 expected a `list`, a `cast` that looks redundant, or a no-op function under
@@ -33,9 +33,9 @@ The concrete classes are heavy. But the consumers in `models` and `actions`
 only touch a handful of their members. So instead of importing the concrete
 class, those consumers import a **structural Protocol** that declares exactly
 the members they use — and nothing more — from a deliberate *leaf* module,
-`conatus.utils.runtime_protocols`.
+`conatus_common.runtime_protocols`.
 
-That module imports nothing from `conatus.runtime` (only `conatus._types`,
+That module imports nothing from `conatus.runtime` (only `conatus_common._types`,
 itself a leaf), so it introduces no edge back into `runtime`. The result:
 `models` and `actions` now have **zero** edges into `conatus.runtime`, while
 `runtime → models` (the allowed direction) is preserved. The cycle is broken.
@@ -73,7 +73,7 @@ costs nothing):
 
 ```python
 if TYPE_CHECKING:
-    from conatus.utils.runtime_protocols import (
+    from conatus_common.runtime_protocols import (
         RuntimeVariable as _RuntimeVariableProto,
     )
 

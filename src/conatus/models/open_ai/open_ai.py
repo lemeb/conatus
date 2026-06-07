@@ -40,8 +40,8 @@ from conatus.models.open_ai.response_conversion import (
     OpenAIResponseConverters as OAIRConverters,
 )
 from conatus.models.printing import AIModelPrintingMixin
-from conatus.utils.logger import logger
-from conatus.utils.run_async import run_async
+from conatus_common.logger import logger
+from conatus_common.run_async import run_async
 
 if sys.version_info >= (3, 12):
     from typing import TypedDict, override
@@ -82,10 +82,10 @@ if TYPE_CHECKING:
     )
     from pydantic import TypeAdapter
 
-    from conatus._types import AsyncFn, IteratorAsyncFn, ParamType
     from conatus.models.inputs_outputs.messages import SystemAIMessage
     from conatus.models.inputs_outputs.prompt import AIPrompt, OutputSchemaType
     from conatus.models.names import ModelName, ModelType, ProviderName
+    from conatus_common._types import AsyncFn, IteratorAsyncFn, ParamType
 
 DEFAULT_OPENAI_MODEL_NAME = "gpt-4o"
 """The default model name.

@@ -17,7 +17,7 @@ else:  # pragma: no cover
 try:
     from bs4 import BeautifulSoup, ResultSet, Tag
 except ImportError as e:  # pragma: no cover
-    from conatus.utils.errors import MissingDependencyError
+    from conatus_common.errors import MissingDependencyError
 
     msg = (
         "You need to install `httpx` and `beautifulsoup4` to use html actions."

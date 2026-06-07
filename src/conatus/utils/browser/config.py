@@ -42,7 +42,7 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
-from conatus.io.file import FileWriter
+from conatus_common.io.file import FileWriter
 
 if sys.version_info >= (3, 12):
     from typing import TypedDict

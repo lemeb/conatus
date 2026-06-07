@@ -80,7 +80,7 @@ from conatus.models.inputs_outputs.tool_calls import (
     IncompleteAIToolCall,
 )
 from conatus.models.inputs_outputs.usage import CompletionUsage
-from conatus.utils.logger import logger
+from conatus_common.logger import logger
 
 if sys.version_info >= (3, 12):
     from typing import TypedDict
@@ -98,9 +98,9 @@ if TYPE_CHECKING:
     )
     from pydantic import TypeAdapter
 
-    from conatus._types import ParamType
     from conatus.models.inputs_outputs.prompt import AIPrompt, OutputSchemaType
-    from conatus.utils.runtime_protocols import RuntimeVariable
+    from conatus_common._types import ParamType
+    from conatus_common.runtime_protocols import RuntimeVariable
 
 # To avoid long lines
 screenshot_param = rt.response_computer_tool_call_output_screenshot_param

@@ -35,7 +35,7 @@ else:  # pragma: no cover
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
-    from conatus.utils.common_types import JSONType
+    from conatus_common.common_types import JSONType
 
 
 @dataclass(frozen=True)

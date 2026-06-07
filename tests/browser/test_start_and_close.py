@@ -12,7 +12,7 @@ from conatus.utils.browser.full import (
     get_or_create_playwright_instance,
 )
 from conatus.utils.browser.simple import SimpleBrowser
-from conatus.utils.run_async import run_async
+from conatus_common.run_async import run_async
 
 from .fixtures import (  # noqa: F401
     full_browser,  # pyright: ignore[reportUnusedImport]

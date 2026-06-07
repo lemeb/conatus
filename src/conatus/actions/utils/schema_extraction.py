@@ -14,7 +14,6 @@ from typing import Any, Optional, Tuple, Union, cast, get_args, get_origin
 from pydantic import BaseModel, Field, create_model
 from pydantic.fields import FieldInfo
 
-from conatus._types import FunctionType, ParamType, TypeOfType
 from conatus.actions.utils.docstring import info_from_docstring
 from conatus.actions.utils.function_info_types import (
     NO_DESC,
@@ -38,12 +37,13 @@ from conatus.actions.utils.type_hint_handling import (
     is_json_serializable_type,
     process_typehint,
 )
-from conatus.utils.common_types import cfg_all_types
-from conatus.utils.errors import (
+from conatus_common._types import FunctionType, ParamType, TypeOfType
+from conatus_common.common_types import cfg_all_types
+from conatus_common.errors import (
     NoCompatibleVariablesFoundForNonJSONSerializableError,
     PassiveActionCannotReturnError,
 )
-from conatus.utils.logger import logger
+from conatus_common.logger import logger
 
 
 def info_from_signature(

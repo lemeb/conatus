@@ -12,7 +12,7 @@ from conatus.agents.base import Agent, Ps, R
 from conatus.recipes.recipe import Recipe
 from conatus.runtime.state import RuntimeStateStep
 from conatus.tasks.run import CompleteRunData
-from conatus.utils.logger import logger
+from conatus_common.logger import logger
 
 if sys.version_info >= (3, 13):
     pass  # pyright: ignore[reportUnreachable]
@@ -29,8 +29,8 @@ else:  # pragma: no cover
 # CTUS-53
 
 if TYPE_CHECKING:
-    from conatus.io.file import FileWriter
     from conatus.runtime.runtime import Runtime
+    from conatus_common.io.file import FileWriter
 
 
 class ReactAgent(Agent[R, Ps]):

@@ -10,10 +10,12 @@ from abc import abstractmethod
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
 # Necessary to import these types for Pydantic
-from conatus._types import ParamType, TypeOfType  # noqa: TC001
-from conatus.utils.common_constants import DEFAULT_MAX_STR_REPR_LEN_PER_VARIABLE
-from conatus.utils.common_types import ArbitraryBaseModel
-from conatus.utils.errors import InvalidStepNumberError
+from conatus_common._types import ParamType, TypeOfType  # noqa: TC001
+from conatus_common.common_constants import (
+    DEFAULT_MAX_STR_REPR_LEN_PER_VARIABLE,
+)
+from conatus_common.common_types import ArbitraryBaseModel
+from conatus_common.errors import InvalidStepNumberError
 
 if sys.version_info >= (3, 12):
     from typing import override
@@ -318,7 +320,7 @@ class RuntimeVariable(ArbitraryBaseModel):
 
 
 if TYPE_CHECKING:
-    from conatus.utils.runtime_protocols import (
+    from conatus_common.runtime_protocols import (
         RuntimeVariable as _RuntimeVariableProto,
     )
 

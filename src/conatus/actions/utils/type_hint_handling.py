@@ -43,8 +43,8 @@ from griffe import DocstringParameter
 from pydantic import BaseModel, PydanticInvalidForJsonSchema, TypeAdapter
 from typing_extensions import is_typeddict as is_typeddict_ext
 
-from conatus._types import ExistingVariable, ParamType, TypeOfType
-from conatus.utils.common_types import ArbitraryBaseModel
+from conatus_common._types import ExistingVariable, ParamType, TypeOfType
+from conatus_common.common_types import ArbitraryBaseModel
 
 if sys.version_info >= (3, 11):
     from enum import IntEnum, StrEnum

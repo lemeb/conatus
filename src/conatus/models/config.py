@@ -7,7 +7,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Literal, TypeVar, cast, overload
 
-from conatus._types import CTUS_NOT_GIVEN, OptionalArg
+from conatus_common._types import CTUS_NOT_GIVEN, OptionalArg
 
 if sys.version_info >= (3, 12):
     from typing import TypedDict

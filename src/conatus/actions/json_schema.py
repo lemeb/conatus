@@ -66,14 +66,14 @@ from conatus.actions.exceptions import (
     OpenAIStrictCastError,
 )
 from conatus.actions.utils.function_info_types import NO_DESC
-from conatus.utils.common_types import (
+from conatus_common.common_types import (
     ConstJSONSchema,
     IgnoreExtraBaseModel,
     NoExtraBaseModel,
 )
 
 if TYPE_CHECKING:
-    from conatus._types import (
+    from conatus_common._types import (
         FunctionDefinition,
         ParamType,
         StructuredOutputDefinition,

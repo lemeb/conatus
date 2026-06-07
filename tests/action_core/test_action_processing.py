@@ -10,7 +10,6 @@ from typing import TYPE_CHECKING, Any, cast
 
 import pytest
 
-from conatus._types import Existing, FunctionDefinition, ParamType
 from conatus.actions.decorators import action
 from conatus.actions.utils.docstring import info_from_docstring
 from conatus.actions.utils.function_info_types import (
@@ -27,7 +26,8 @@ from conatus.actions.utils.schema_extraction import (
     info_from_signature,
     reconcile_info,
 )
-from conatus.utils.errors import PassiveActionCannotReturnError
+from conatus_common._types import Existing, FunctionDefinition, ParamType
+from conatus_common.errors import PassiveActionCannotReturnError
 from tests.fixtures.raw_functions import (
     ActionTest3,
     FunctionWithTupleArg,

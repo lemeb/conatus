@@ -14,7 +14,7 @@ from conatus.runtime.variable import (
 )
 from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.tasks.default import Task
-from conatus.utils.errors import InvalidStepNumberError
+from conatus_common.errors import InvalidStepNumberError
 
 if sys.version_info >= (3, 12):
     from typing import override

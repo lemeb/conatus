@@ -7,15 +7,15 @@ from dataclasses import (
     field,
 )
 
-from conatus._types import (
-    TypeOfType,
-)
 from conatus.actions.utils.type_hint_handling import process_typehint
 from conatus.runtime.variable import RuntimeVariable
-from conatus.utils.common_processing import (
+from conatus_common._types import (
+    TypeOfType,
+)
+from conatus_common.common_processing import (
     generate_import_statement,
 )
-from conatus.utils.common_types import JSONType
+from conatus_common.common_types import JSONType
 
 if sys.version_info >= (3, 12):
     from typing import override

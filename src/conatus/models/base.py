@@ -12,12 +12,12 @@ from typing import TYPE_CHECKING, Literal, TypeAlias, overload
 
 from dotenv import load_dotenv
 
-from conatus._types import CTUS_NOT_GIVEN, ParamType
 from conatus.models.config import ModelConfig, ModelConfigTD
 from conatus.models.inputs_outputs.prompt import AIPrompt, OutputSchemaType
 from conatus.models.printing import AIModelPrintingMixin
-from conatus.utils.errors import AIModelAPIKeyMissingError
-from conatus.utils.logger import logger
+from conatus_common._types import CTUS_NOT_GIVEN, ParamType
+from conatus_common.errors import AIModelAPIKeyMissingError
+from conatus_common.logger import logger
 
 if sys.version_info >= (3, 11):
     from typing import Self

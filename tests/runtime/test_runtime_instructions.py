@@ -25,11 +25,11 @@ from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.callable_parsing.runtime import generate_state_and_runtime
 from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
 from conatus.tasks.default import Task
-from conatus.utils.errors import AvailableActionNotFoundError
+from conatus_common.errors import AvailableActionNotFoundError
 
 if TYPE_CHECKING:
-    from conatus._types import ParamType
-    from conatus.utils.common_types import JSONType
+    from conatus_common._types import ParamType
+    from conatus_common.common_types import JSONType
 
 os.environ["OPENAI_API_KEY"] = "fake"
 

@@ -8,16 +8,16 @@ from conatus.actions.decorators import convert_to_action
 from conatus.actions.preloaded.standard_actions import terminate
 from conatus.actions.raw_action import RawAction
 from conatus.actions.starter_packs import ActionStarterPack, convert_to_actions
-from conatus.utils.errors import EmptyActionListError
-from conatus.utils.logger import logger
+from conatus_common.errors import EmptyActionListError
+from conatus_common.logger import logger
 
 if TYPE_CHECKING:
     from collections import OrderedDict
     from collections.abc import Collection, Sequence
 
-    from conatus._types import TypeOfType
     from conatus.actions.action import Action
     from conatus.actions.raw_action import RawAction
+    from conatus_common._types import TypeOfType
 
 
 def add_termination_action(

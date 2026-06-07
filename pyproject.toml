@@ -8,6 +8,7 @@ build-backend = "uv_build"
 name = "conatus"
 version = "0.0.1"
 dependencies = [
+  "conatus_common",
   "pydantic>=2",
   "griffe>=1.5",
   "openai>=1.86",
@@ -90,6 +91,7 @@ prerelease = "explicit"
 
 [tool.uv.sources]
 griffe_conatus = { workspace = true }
+conatus_common = { workspace = true }
 
 [tool.uv.workspace]
 members = ["packages/*"]
@@ -162,6 +164,10 @@ fixture-parentheses = false
 max-args = 10
 # But still keep the default (3 positional arguments max)
 max-positional-args = 3
+
+[tool.ruff.lint.isort]
+# Workspace members (carved into packages/) are first-party for import grouping.
+known-first-party = ["conatus", "conatus_common"]
 
 [tool.ruff.lint.pydocstyle]
 # I personally prefer numpy, but as of May 2024, Ruff
@@ -248,40 +254,24 @@ exclude_also = [
 #   runtime + tasks + agents + recipes (core; internally co-recursive)
 # ---------------------------------------------------------------------------
 [tool.importlinter]
-root_package = "conatus"
+# As members are carved into packages/, add their import module to root_packages
+# and give each a "is a leaf / does not import up" contract.
+root_packages = ["conatus", "conatus_common"]
 
 [[tool.importlinter.contracts]]
-name = "io is a leaf"
+name = "conatus_common is a leaf (imports nothing from conatus)"
 type = "forbidden"
-source_modules = ["conatus.io"]
-forbidden_modules = [
-  "conatus.actions", "conatus.models",
-  "conatus.runtime", "conatus.tasks", "conatus.agents", "conatus.recipes",
-]
+source_modules = ["conatus_common"]
+forbidden_modules = ["conatus"]
 
 [[tool.importlinter.contracts]]
-name = "_types is a leaf"
-type = "forbidden"
-source_modules = ["conatus._types"]
-forbidden_modules = [
-  "conatus.io", "conatus.utils", "conatus.actions", "conatus.models",
-  "conatus.runtime", "conatus.tasks", "conatus.agents", "conatus.recipes",
-]
-
-[[tool.importlinter.contracts]]
-name = "utils (common + browser) is a leaf"
+name = "utils (browser) is a leaf"
 type = "forbidden"
 source_modules = ["conatus.utils"]
 forbidden_modules = [
   "conatus.actions", "conatus.models",
   "conatus.runtime", "conatus.tasks", "conatus.agents", "conatus.recipes",
 ]
-
-[[tool.importlinter.contracts]]
-name = "runtime_protocols must not import runtime (the cycle-break leaf)"
-type = "forbidden"
-source_modules = ["conatus.utils.runtime_protocols"]
-forbidden_modules = ["conatus.runtime"]
 
 [[tool.importlinter.contracts]]
 name = "actions must not import core or llm"

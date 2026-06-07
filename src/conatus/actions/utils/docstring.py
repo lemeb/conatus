@@ -27,7 +27,6 @@ from griffe import (
 )
 from griffe import Object as GriffeObject
 
-from conatus._types import ParamType
 from conatus.actions.exceptions import DocstringParsingError
 from conatus.actions.utils.function_info_types import (
     FunctionInfoFromDocstring,
@@ -38,6 +37,7 @@ from conatus.actions.utils.type_hint_handling import (
     get_annotation,
     get_default_value,
 )
+from conatus_common._types import ParamType
 
 logger: Logger = getLogger("conatus")
 

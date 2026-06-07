@@ -102,7 +102,7 @@ if TYPE_CHECKING:
         ResponseFunctionToolCallParam,
     )
 
-    from conatus.utils.common_types import JSONType
+    from conatus_common.common_types import JSONType
 
 
 if sys.version_info >= (3, 12):

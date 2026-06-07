@@ -21,7 +21,6 @@ from typing import cast, get_args
 import pytest
 from pydantic import BaseModel, ValidationError
 
-from conatus._types import ParamType
 from conatus.utils.browser.config import (
     DEFAULT_SCALE_F,
     BrowserConfig,
@@ -33,6 +32,7 @@ from conatus.utils.browser.context import (
     DeviceConfig,
     Viewport,
 )
+from conatus_common._types import ParamType
 
 if sys.version_info >= (3, 12):
     from typing import TypedDict

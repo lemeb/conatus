@@ -15,7 +15,7 @@ from conatus.utils.browser.post_processing.draw import (
     undraw_boxes,
 )
 from conatus.utils.browser.simple import SimpleBrowser
-from conatus.utils.run_async import run_async
+from conatus_common.run_async import run_async
 from tests.browser.fixtures import (  # noqa: F401
     browser_with_hn_jobs_page,  # pyright: ignore[reportUnusedImport]
     full_browser,  # pyright: ignore[reportUnusedImport]

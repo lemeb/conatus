@@ -71,8 +71,8 @@ from conatus.utils.browser.dom.html_elements import (
     INPUT_ELEMENTS,
 )
 from conatus.utils.browser.dom.nodes import BoundsType, DOMNode
-from conatus.utils.logger import logger
-from conatus.utils.run_async import run_async
+from conatus_common.logger import logger
+from conatus_common.run_async import run_async
 
 if typing.TYPE_CHECKING:  # pragma: no cover
     from conatus.utils.browser.page import Page

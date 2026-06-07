@@ -72,7 +72,7 @@ OptionalArg: TypeAlias = V | NotGiven
 """Optional argument type.
 
 This is a type that can be either a value or the [`NotGiven`
-][conatus._types.NotGiven] sentinel object.
+][conatus_common._types.NotGiven] sentinel object.
 """
 
 CTUS_NOT_GIVEN = NotGiven()

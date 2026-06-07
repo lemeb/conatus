@@ -41,9 +41,9 @@ else:  # pragma: no cover
     from typing_extensions import Self  # pyright: ignore[reportUnreachable]
 
 if TYPE_CHECKING:
-    from conatus._types import FunctionType
     from conatus.actions.action import Action, ActionBlueprint
     from conatus.actions.raw_action import RawAction
+    from conatus_common._types import FunctionType
 
 
 class ActionStarterPack:
@@ -126,7 +126,7 @@ class ActionStarterPack:
                 'raw form', meaning that they can be any of the following:
                 - [`Action`][conatus.actions.action.Action]
                 - [`ActionBlueprint`][conatus.actions.action.ActionBlueprint]
-                - [`FunctionType`][conatus._types.FunctionType]
+                - [`FunctionType`][conatus_common._types.FunctionType]
                 - [`ActionStarterPack`
                   ][conatus.actions.starter_packs.ActionStarterPack]
         """

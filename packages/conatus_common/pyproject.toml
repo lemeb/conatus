@@ -9,7 +9,7 @@ build-backend = "uv_build"
 requires-python = ">= 3.10"
 name = "conatus_common"
 version = "0.0.1"
-description = "A library with Python."
+description = "Leaf utilities and shared types for conatus (io, errors, logging, printshop, runtime Protocols)."
 license = { text = "MIT License" }
 readme = "README.md"
 classifiers = [
@@ -21,7 +21,8 @@ authors = [
     { name = "Léopold Mebazaa", email = "lemeb@users.noreply.github.com" }
 ]
 dependencies = [
-  # Add your dependencies here
+  "pydantic>=2",
+  "typing-extensions>=4.13.2",
 ]
 [dependency-groups]
 dev = [
@@ -87,6 +88,14 @@ ignore = [
 # In general, scratch code can be laxer, including with docstrings, types
 # print statements, and commented-out code
 'scratch/*' = ['T201', 'D100', 'D101', 'D102', "ERA001"]
+# Printing is the whole point of the printshop.
+"src/conatus_common/printshop.py" = ['T201']
+
+[tool.ruff.lint.pylint]
+# Match the conatus project policy: up to 10 args (default 3 positional).
+# TODO: upstream into the cookiecutter template so members inherit via cruft.
+max-args = 10
+max-positional-args = 3
 
 [tool.ruff.lint.pydocstyle]
 # I personally prefer numpy, but as of May 2024, Ruff

@@ -8,7 +8,6 @@ from dataclasses import dataclass
 import pytest
 from openai import NOT_GIVEN, AsyncOpenAI
 
-from conatus._types import NotGiven
 from conatus.models.inputs_outputs.content_parts import (
     AssistantAIMessageContentTextPart,
     AssistantAIMessageContentToolCallPart,
@@ -29,7 +28,8 @@ from conatus.models.open_ai.open_ai import (
     OpenAIModelConfig,
     OpenAIModelResponseSpec,
 )
-from conatus.utils.errors import AIModelAPIKeyMissingError
+from conatus_common._types import NotGiven
+from conatus_common.errors import AIModelAPIKeyMissingError
 from tests.fixtures.mock_messages.open_ai import (
     original_prompt_no_tool_calls,
     prompt_with_previous_and_new_messages,

@@ -43,10 +43,10 @@ if TYPE_CHECKING:
 
     from pydantic import BaseModel
 
-    from conatus._types import ParamType
     from conatus.actions.action import Action
     from conatus.actions.raw_action import RawAction
     from conatus.models.inputs_outputs.tool_calls import ComputerUseConfig
+    from conatus_common._types import ParamType
 
 
 @dataclass(frozen=True)

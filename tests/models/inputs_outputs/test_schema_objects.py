@@ -7,7 +7,6 @@ from typing import Annotated
 import pytest
 from pydantic import BaseModel
 
-from conatus._types import ParamType
 from conatus.models.inputs_outputs.content_parts import (
     AssistantAIMessageContentTextPart,
     AssistantAIMessageContentToolCallPart,
@@ -20,6 +19,7 @@ from conatus.models.inputs_outputs.response import AIResponse
 from conatus.models.inputs_outputs.tool_calls import (
     AIToolCall,
 )
+from conatus_common._types import ParamType
 
 if sys.version_info >= (3, 12):
     from typing import TypedDict

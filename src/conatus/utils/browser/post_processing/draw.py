@@ -50,8 +50,8 @@ from typing import TYPE_CHECKING, cast, overload
 from playwright.async_api import Page as PWPage
 
 from conatus.utils.browser.dom.nodes import BoundsType, DOMNode
-from conatus.utils.logger import logger
-from conatus.utils.run_async import run_async
+from conatus_common.logger import logger
+from conatus_common.run_async import run_async
 
 if TYPE_CHECKING:  # pragma: no cover
     from conatus.utils.browser.page import Page

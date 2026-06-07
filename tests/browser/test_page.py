@@ -7,7 +7,7 @@ import pytest
 from conatus.utils.browser.full import FullBrowser
 from conatus.utils.browser.page import Page
 from conatus.utils.browser.simple import SimpleBrowser
-from conatus.utils.run_async import run_async
+from conatus_common.run_async import run_async
 
 from .fixtures import (  # noqa: F401
     HN_JOBS_HTML,

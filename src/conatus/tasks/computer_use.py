@@ -16,10 +16,10 @@ else:  # pragma: no cover
     from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 if TYPE_CHECKING:
-    from conatus.io.file import FileWriter
     from conatus.runtime.runtime import Runtime
     from conatus.runtime.state import RuntimeState
     from conatus.tasks.run import CompleteRunData
+    from conatus_common.io.file import FileWriter
 
 
 class SimpleVisibleBrowsingTask(BaseTask[R, Ps]):

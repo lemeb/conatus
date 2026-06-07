@@ -24,7 +24,7 @@ from conatus.utils.browser.post_processing.draw import (
 from conatus.utils.browser.post_processing.screenshot import (
     get_screenshots_async,
 )
-from conatus.utils.run_async import run_async
+from conatus_common.run_async import run_async
 
 logger = logging.getLogger("conatus")
 

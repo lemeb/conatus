@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal
 
-from conatus.utils.printshop import grey
+from conatus_common.printshop import grey
 
 if sys.version_info >= (3, 12):
     from typing import TypedDict

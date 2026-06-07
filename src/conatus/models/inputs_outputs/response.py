@@ -37,7 +37,7 @@ from conatus.models.inputs_outputs.tool_calls import (
     ComputerUseAction,
     try_parse_json_arguments,
 )
-from conatus.utils.common_processing import extract_code_blocks
+from conatus_common.common_processing import extract_code_blocks
 
 if sys.version_info >= (3, 12):
     from typing import TypedDict, override
@@ -56,7 +56,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterable
 
     from conatus.models.inputs_outputs.usage import CompletionUsage
-    from conatus.utils.common_types import JSONType
+    from conatus_common.common_types import JSONType
 
 
 FinishReasons = Literal[

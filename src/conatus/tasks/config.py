@@ -6,7 +6,7 @@ import sys
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from conatus.utils.common_constants import (
+from conatus_common.common_constants import (
     DEFAULT_MAX_RESULT_REPR_LEN,
     DEFAULT_MAX_STR_REPR_LEN_PER_VARIABLE,
 )
@@ -26,9 +26,9 @@ else:  # pragma: no cover
     )
 
 if TYPE_CHECKING:
-    from conatus._types import ParamType
     from conatus.models.base import BaseAIModel
     from conatus.models.names import ModelName, ProviderName
+    from conatus_common._types import ParamType
 
 
 class TaskConfig(TypedDict, total=False):

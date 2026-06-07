@@ -60,20 +60,20 @@ from conatus.runtime.state import RuntimeState
 from conatus.runtime.variable import RuntimeVariable, llm_repr
 from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
 from conatus.utils.browser import SimpleBrowser
-from conatus.utils.common_types import JSONType, cfg_all_types
-from conatus.utils.errors import (
+from conatus_common.common_types import JSONType, cfg_all_types
+from conatus_common.errors import (
     AvailableActionNotFoundError,
     NoCompatibleVariablesFoundForNonJSONSerializableError,
 )
-from conatus.utils.logger import logger
+from conatus_common.logger import logger
 
 if TYPE_CHECKING:
     from pydantic.fields import FieldInfo
 
-    from conatus._types import ParamType, TypeOfType
     from conatus.actions.action import Action
     from conatus.actions.raw_action import RawAction
     from conatus.actions.starter_packs import ActionStarterPack
+    from conatus_common._types import ParamType, TypeOfType
 
 # NOTE: Maybe worth splitting into a general runtime for the agent and a
 # sub-runtime that actions get access to?

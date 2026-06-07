@@ -6,16 +6,16 @@ import sys
 from collections import OrderedDict
 from typing import TYPE_CHECKING, Any
 
-from conatus._types import TypeOfType
 from conatus.actions.parsing.actions import add_termination_action
 from conatus.tasks.callable_parsing.parse_inputs import process_inputs_outputs
 from conatus.tasks.definition import TaskDefinition
-from conatus.utils.common_constants import DEFAULT_MAX_RESULT_REPR_LEN
+from conatus_common._types import TypeOfType
+from conatus_common.common_constants import DEFAULT_MAX_RESULT_REPR_LEN
 
 if TYPE_CHECKING:
-    from conatus._types import ParamType
     from conatus.actions.action import Action
     from conatus.actions.utils.function_info_types import ParamKind
+    from conatus_common._types import ParamType
 
 # TypeVar(..., default=...) is only available in Python 3.13 and later.
 if sys.version_info >= (3, 13):

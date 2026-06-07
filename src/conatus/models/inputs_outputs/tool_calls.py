@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal, cast
 
 from conatus.models.inputs_outputs.common import Incomplete, merge_str_none_args
-from conatus.utils.logger import logger
+from conatus_common.logger import logger
 
 if sys.version_info >= (3, 12):
     from typing import TypedDict, override
@@ -33,8 +33,8 @@ else:  # pragma: no cover
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from conatus.utils.common_types import JSONType
-    from conatus.utils.runtime_protocols import RuntimeVariable
+    from conatus_common.common_types import JSONType
+    from conatus_common.runtime_protocols import RuntimeVariable
 
 ComputerUseEnvironment = Literal["browser"]
 """Possible environments for the computer use mode.

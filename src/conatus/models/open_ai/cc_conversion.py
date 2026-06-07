@@ -70,12 +70,12 @@ if TYPE_CHECKING:
     )
     from pydantic import TypeAdapter
 
-    from conatus._types import ParamType
     from conatus.models.inputs_outputs.prompt import (
         AIPrompt,
         AIToolSpecification,
         OutputSchemaType,
     )
+    from conatus_common._types import ParamType
 
 
 class OpenAIChatCompletionConverters:

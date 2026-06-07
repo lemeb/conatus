@@ -21,14 +21,14 @@ else:  # pragma: no cover
     )
 
 if TYPE_CHECKING:
-    from conatus._types import ParamType
-    from conatus.io.file import FileWriter
     from conatus.models.config import ModelConfig, ModelConfigTD
     from conatus.models.inputs_outputs.response import AIResponse
     from conatus.models.names import ModelType
     from conatus.runtime.runtime import Runtime
     from conatus.tasks.config import ConsolidatedTaskConfig
     from conatus.tasks.definition import TaskDefinition
+    from conatus_common._types import ParamType
+    from conatus_common.io.file import FileWriter
 
 THIS_FOLDER: Path = Path(__file__).parent
 CONTEXT_MESSAGE = (

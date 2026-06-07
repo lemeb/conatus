@@ -5,9 +5,9 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from conatus._types import ParamType
     from conatus.runtime.variable import RuntimeVariable
     from conatus.tasks.definition import TaskDefinition
+    from conatus_common._types import ParamType
 
 
 def convert_to_output_form(  # noqa: PLR0911

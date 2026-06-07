@@ -41,7 +41,7 @@ from typing import TYPE_CHECKING, Protocol
 if TYPE_CHECKING:
     from collections.abc import Mapping, MutableSequence
 
-    from conatus._types import ParamType
+    from conatus_common._types import ParamType
 
 
 class RuntimeVariable(Protocol):
@@ -53,7 +53,7 @@ class RuntimeVariable(Protocol):
     by [`Action.force_variable_update`
     ][conatus.actions.action.Action.force_variable_update]) plus `value` and
     `update`, which are reached through [`variables`
-    ][conatus.utils.runtime_protocols.RuntimeState.variables] during variable
+    ][conatus_common.runtime_protocols.RuntimeState.variables] during variable
     reconciliation.
     """
 

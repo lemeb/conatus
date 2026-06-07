@@ -19,9 +19,9 @@ from conatus.tasks.base import (
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from conatus.io.file import FileWriter
     from conatus.runtime.runtime import Runtime
     from conatus.tasks.run import CompleteRunData
+    from conatus_common.io.file import FileWriter
 
 if sys.version_info >= (3, 12):
     from typing import override

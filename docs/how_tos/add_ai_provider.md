@@ -80,19 +80,19 @@ that is used to represent a missing argument. This is widely used in AI
 providers SDKs.
 
 To signal that an argument is optional, but can take the value `None`, we use
-the [`OptionalArg`][conatus._types.OptionalArg] type. This is a type that can be
+the [`OptionalArg`][conatus_common._types.OptionalArg] type. This is a type that can be
 either a value or the `NotGiven` sentinel object.
 
 In the case of the `timeout` argument, we can define it as follows:
 
 ```python
-from conatus._types import OptionalArg, CTUS_NOT_GIVEN
+from conatus_common._types import OptionalArg, CTUS_NOT_GIVEN
 
 timeout: OptionalArg[float] = CTUS_NOT_GIVEN
 ```
 
 If your AI provider has an equivalent of a "not given" sentinel, you can use it
-instead of [`CTUS_NOT_GIVEN`][conatus._types.CTUS_NOT_GIVEN].
+instead of [`CTUS_NOT_GIVEN`][conatus_common._types.CTUS_NOT_GIVEN].
 
 ```python
 from openai import NOT_GIVEN as OPENAI_NOT_GIVEN
@@ -309,7 +309,7 @@ from dataclasses import dataclass
 from typing import Any, Literal, TypedDict, Iterable
 
 from conatus import AIPrompt
-from conatus._types import ParamType, SimpleDict
+from conatus_common._types import ParamType, SimpleDict
 from conatus.models.base import BaseAIModel
 from conatus.models.config import ModelConfig
 from conatus.models.inputs_outputs.messages import (

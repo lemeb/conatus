@@ -14,7 +14,6 @@ from typing import TYPE_CHECKING, Generic, ParamSpec, TypeVar, cast, overload
 
 from pydantic import BaseModel, ValidationError
 
-from conatus._types import FunctionDefinition, FunctionType, ParamType
 from conatus.actions.exceptions import (
     ActionFunctionInferenceFoundMultipleFunctionsError,
     ActionFunctionNotFoundError,
@@ -43,8 +42,9 @@ from conatus.actions.utils.type_hint_handling import (
     is_json_serializable_value,
 )
 from conatus.actions.utils.validation import check_params
-from conatus.utils.common_processing import check_name_is_not_reserved
-from conatus.utils.logger import logger
+from conatus_common._types import FunctionDefinition, FunctionType, ParamType
+from conatus_common.common_processing import check_name_is_not_reserved
+from conatus_common.logger import logger
 
 if sys.version_info >= (3, 12):
     from typing import override
@@ -60,7 +60,7 @@ if TYPE_CHECKING:
     from collections import OrderedDict
     from typing import Literal
 
-    from conatus.utils.runtime_protocols import RuntimeState
+    from conatus_common.runtime_protocols import RuntimeState
 
 ACTION_BASE_CLASSES: set[str] = {"Action", "TypedAction", "UntypedAction"}
 

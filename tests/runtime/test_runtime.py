@@ -18,8 +18,8 @@ from conatus.tasks.default import Task
 from tests.utils import fixtures_folder
 
 if TYPE_CHECKING:
-    from conatus._types import ParamType
     from conatus.tasks.base import BaseTask
+    from conatus_common._types import ParamType
 
 ################################################################################
 # FIXTURES

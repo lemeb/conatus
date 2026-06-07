@@ -13,7 +13,6 @@ from typing import TYPE_CHECKING, Any, Literal, cast
 from google import genai
 from google.genai import types
 
-from conatus._types import ParamType
 from conatus.models.base import AIModelCallArgs, BaseAIModel
 from conatus.models.config import ModelConfig, ModelConfigTD
 from conatus.models.google.conversion import GoogleConverters
@@ -25,8 +24,9 @@ from conatus.models.inputs_outputs.response import (
 )
 from conatus.models.names import ModelName, ModelType, ProviderName
 from conatus.models.printing import AIModelPrintingMixin
-from conatus.utils.logger import logger
-from conatus.utils.run_async import run_async
+from conatus_common._types import ParamType
+from conatus_common.logger import logger
+from conatus_common.run_async import run_async
 
 if TYPE_CHECKING:
     from pydantic import TypeAdapter

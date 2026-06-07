@@ -9,8 +9,8 @@ from conatus.actions.exceptions import ActionWrongParamsError
 from conatus.actions.utils.function_info_types import ParamKind
 
 if TYPE_CHECKING:
-    from conatus._types import ParamType
     from conatus.actions.utils.function_info_types import FunctionInfo
+    from conatus_common._types import ParamType
 
 
 def check_params(

@@ -17,7 +17,6 @@ from anthropic.types.beta.beta_tool_use_block import BetaToolUseBlock
 from anthropic.types.beta.beta_usage import BetaUsage
 from pydantic import BaseModel, TypeAdapter
 
-from conatus._types import ParamType
 from conatus.actions import action
 from conatus.models.anthropic.conversion import AnthropicConverters
 from conatus.models.inputs_outputs.content_parts import (
@@ -58,6 +57,7 @@ from conatus.models.inputs_outputs.tool_calls import (
 )
 from conatus.runtime.runtime import Runtime
 from conatus.runtime.variable import RuntimeVariable
+from conatus_common._types import ParamType
 from tests.fixtures.mock_messages.anthropic_stream import (
     mock_response,
     mock_response_thinking,

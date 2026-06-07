@@ -2,13 +2,13 @@
 
 from collections import OrderedDict
 
-from conatus._types import ParamType, TypeOfType
 from conatus.actions.action import Action, TypedAction
 from conatus.actions.decorators import (
     _privileged_action,  # pyright: ignore[reportPrivateUsage]
     termination_action,
 )
-from conatus.utils.printshop import print_body
+from conatus_common._types import ParamType, TypeOfType
+from conatus_common.printshop import print_body
 
 
 class Print(Action):

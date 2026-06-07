@@ -7,9 +7,9 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, TypeAlias
 
 if TYPE_CHECKING:
-    from conatus._types import FunctionType
     from conatus.actions.action import Action, ActionBlueprint
     from conatus.actions.starter_packs import ActionStarterPack
+    from conatus_common._types import FunctionType
 
 RawAction: TypeAlias = (
     "Action | ActionBlueprint | ActionStarterPack | FunctionType"
@@ -22,6 +22,6 @@ Can be either:
 - An instance of [`ActionBlueprint`][conatus.actions.action.ActionBlueprint]
 - An instance of [`ActionStarterPack`
   ][conatus.actions.starter_packs.ActionStarterPack]
-- A function, as defined by the [`FunctionType`][conatus._types.FunctionType]
-  type.
+- A function, as defined by the [`FunctionType`
+  ][conatus_common._types.FunctionType] type.
 """

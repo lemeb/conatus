@@ -45,7 +45,7 @@ from tests.fixtures.google import (
 )
 
 if TYPE_CHECKING:
-    from conatus._types import ParamType
+    from conatus_common._types import ParamType
 
 ################################################################################
 # FIXTURES

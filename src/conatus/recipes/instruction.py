@@ -5,9 +5,9 @@ import sys
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
-from conatus._types import TypeOfType
 from conatus.actions.action import Action
-from conatus.utils.common_types import JSONType
+from conatus_common._types import TypeOfType
+from conatus_common.common_types import JSONType
 
 if sys.version_info >= (3, 12):
     from typing import override

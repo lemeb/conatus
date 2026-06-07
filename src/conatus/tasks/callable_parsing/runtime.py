@@ -11,10 +11,10 @@ from conatus.tasks.callable_parsing.parse_inputs import (
 )
 
 if TYPE_CHECKING:
-    from conatus._types import ParamType
     from conatus.tasks.base import BaseTask
     from conatus.tasks.config import ConsolidatedTaskConfig
     from conatus.tasks.definition import TaskDefinition
+    from conatus_common._types import ParamType
 
 
 @overload

@@ -7,10 +7,10 @@ from collections import OrderedDict
 from types import NoneType
 from typing import TYPE_CHECKING, Any, ParamSpec, cast
 
-from conatus._types import ParamType, TypeOfType
 from conatus.actions.utils.function_info_types import ParamKind
 from conatus.actions.utils.schema_extraction import extract_function_info
 from conatus.runtime.state import RuntimeState
+from conatus_common._types import ParamType, TypeOfType
 
 if TYPE_CHECKING:
     from collections.abc import Callable

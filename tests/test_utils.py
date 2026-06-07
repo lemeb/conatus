@@ -1,5 +1,5 @@
 from conatus.runtime.variable import RuntimeVariable
-from conatus.utils.common_processing import (
+from conatus_common.common_processing import (
     extract_code_blocks,
     generate_import_statement,
 )

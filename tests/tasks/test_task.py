@@ -24,7 +24,7 @@ from conatus.tasks.callable_parsing.parse_inputs import (
 from conatus.tasks.callable_parsing.parse_outputs import convert_to_output_form
 from conatus.tasks.decorator import task
 from conatus.tasks.default import StrictlyTypedTask, Task
-from conatus.utils.errors import EmptyActionListError, WrongArgsToAgentRunError
+from conatus_common.errors import EmptyActionListError, WrongArgsToAgentRunError
 from tests.utils import fixtures_folder
 
 if sys.version_info >= (3, 12):

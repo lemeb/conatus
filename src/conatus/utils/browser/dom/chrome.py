@@ -112,8 +112,8 @@ from conatus.utils.browser.dom.nodes import (
     NodeRef,
     NodeTypeEnum,
 )
-from conatus.utils.logger import logger
-from conatus.utils.run_async import run_async
+from conatus_common.logger import logger
+from conatus_common.run_async import run_async
 
 # Avoiding circular imports
 if typing.TYPE_CHECKING:  # pragma: no cover

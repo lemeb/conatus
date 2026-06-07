@@ -34,13 +34,13 @@ from conatus.actions.utils.type_hint_handling import (
     is_json_serializable_type,
     process_typehint,
 )
-from conatus.utils.logger import logger
+from conatus_common.logger import logger
 
 if TYPE_CHECKING:
     from collections.abc import Callable
     from typing import Literal
 
-    from conatus._types import FunctionType, TypeOfType
+    from conatus_common._types import FunctionType, TypeOfType
 
 ACTION_BASE_CLASSES: set[str] = {"Action", "TypedAction", "UntypedAction"}
 

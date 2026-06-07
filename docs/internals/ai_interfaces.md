@@ -86,7 +86,7 @@ At a high level, the loop operates as follows (see
    [`make_new_messages`][conatus.agents.ai_interfaces.base.BaseAIInterface.make_new_messages]
    to generate new messages (e.g. tool response messages).
 5. **Logging:** Prompts and responses are logged by default via the
-   [`FileWriter`][conatus.io.file.FileWriter] infrastructure, and cost is
+   [`FileWriter`][conatus_common.io.file.FileWriter] infrastructure, and cost is
    tracked. (See also:
    [`generate_prompt_response_callbacks`][conatus.agents.ai_interfaces.base.BaseAIInterface.generate_prompt_response_callbacks],
    which is used to write logs to disk.)

@@ -288,7 +288,7 @@ from conatus.models.inputs_outputs.messages import (
 from conatus.models.inputs_outputs.prompt import AIPrompt
 from conatus.models.inputs_outputs.response import AIResponse
 from conatus.runtime.runtime import Runtime
-from conatus.io.file import FileWriter
+from conatus_common.io.file import FileWriter
 
 @dataclass
 class ReflectionPayload:

@@ -9,7 +9,7 @@ import pytest
 from conatus.utils.browser.config import BrowserConfig
 from conatus.utils.browser.context import BrowserContext
 from conatus.utils.browser.full import FullBrowser
-from conatus.utils.run_async import run_async
+from conatus_common.run_async import run_async
 
 from .fixtures import (  # noqa: F401
     full_browser,  # pyright: ignore[reportUnusedImport]

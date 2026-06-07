@@ -47,8 +47,8 @@ from playwright.async_api import TimeoutError as PWTimeoutError
 
 from conatus.utils.browser.config import BrowserConfig
 from conatus.utils.browser.step import Step
-from conatus.utils.logger import logger
-from conatus.utils.run_async import run_async
+from conatus_common.logger import logger
+from conatus_common.run_async import run_async
 
 MouseButton: TypeAlias = Literal["left", "right", "middle"]
 """Type for mouse buttons."""

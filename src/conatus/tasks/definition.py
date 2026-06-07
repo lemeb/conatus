@@ -9,7 +9,6 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from conatus._types import SimpleDict, TypeOfType
     from conatus.actions.action import Action
     from conatus.actions.raw_action import RawAction
     from conatus.actions.starter_packs import ActionStarterPack
@@ -19,6 +18,7 @@ if TYPE_CHECKING:
     from conatus.runtime.variable import RuntimeVariable
     from conatus.tasks._types import ExpectedInputForm, ExpectedOutputForm
     from conatus.tasks.config import TaskConfig
+    from conatus_common._types import SimpleDict, TypeOfType
 
 
 @dataclass

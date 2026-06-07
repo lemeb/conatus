@@ -3,7 +3,7 @@
 import re
 from typing import Literal, overload
 
-from conatus.utils.reserved_names import (
+from conatus_common.reserved_names import (
     CONATUS_RESERVED_NAMES,
     PYTHON_BUILTIN_NAMES,
 )
@@ -67,7 +67,7 @@ def generate_import_statement(
     !!! example
 
         ```python
-        from conatus.utils.common_processing import generate_import_statement
+        from conatus_common.common_processing import generate_import_statement
         from conatus.runtime.variable import RuntimeVariable
 
         variable = RuntimeVariable("var", 0)

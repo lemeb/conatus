@@ -10,9 +10,9 @@ from conatus.tasks.callable_parsing.runtime import generate_state_and_runtime
 from conatus.tasks.default import Task
 
 if TYPE_CHECKING:
-    from conatus._types import ParamType
     from conatus.runtime.runtime import Runtime
     from conatus.runtime.state import RuntimeState
+    from conatus_common._types import ParamType
 
 _ = os.environ.setdefault("OPENAI_API_KEY", "fake")
 

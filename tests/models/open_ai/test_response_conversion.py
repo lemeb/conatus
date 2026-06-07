@@ -88,7 +88,7 @@ from tests.fixtures.mock_messages.open_ai import (
 )
 
 if TYPE_CHECKING:
-    from conatus.utils.common_types import JSONType
+    from conatus_common.common_types import JSONType
 
 ###############################################################################
 # AI PROMPT MESSAGES -> OPENAI PROMPT MESSAGES

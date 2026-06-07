@@ -11,7 +11,7 @@ from io import BytesIO
 from PIL import Image
 from playwright.async_api import Page as PWPage
 
-from conatus.utils.run_async import run_async
+from conatus_common.run_async import run_async
 
 if typing.TYPE_CHECKING:
     from conatus.utils.browser.page import Page

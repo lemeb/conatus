@@ -11,16 +11,20 @@ from conatus.runtime.instruction import (
     RuntimePythonInstruction,
 )
 from conatus.runtime.variable import RuntimeVariable
-from conatus.utils.common_processing import check_name_is_not_reserved
-from conatus.utils.logger import logger
+from conatus_common.common_processing import check_name_is_not_reserved
+from conatus_common.logger import logger
 
 if TYPE_CHECKING:
     from collections.abc import Collection, Mapping
 
-    from conatus._types import ExpectedTaskInputType, ParamType, TypeOfType
     from conatus.tasks.config import ConsolidatedTaskConfig
-    from conatus.utils.common_types import JSONType
-    from conatus.utils.runtime_protocols import (
+    from conatus_common._types import (
+        ExpectedTaskInputType,
+        ParamType,
+        TypeOfType,
+    )
+    from conatus_common.common_types import JSONType
+    from conatus_common.runtime_protocols import (
         RuntimeState as _RuntimeStateProto,
     )
 
@@ -638,7 +642,7 @@ class RuntimeState:
             which is meant to be a singleton, list or dictionary of
             TypeOfTypes. We return an [`OrderedDict`
             ][collections.OrderedDict] of [`TypeOfType`
-            ][conatus._types.TypeOfType]s. That dict either keeps the keys of
+            ][conatus_common._types.TypeOfType]s. That dict either keeps the keys of
             the input dictionary, or generates new keys based on the type of
             the variables.
         - `output_types`: We pass the user input for the `outputs` fields,
@@ -722,13 +726,13 @@ class RuntimeState:
             in_or_outputs: The input types, output types, or starting variables.
                 If `kind_of_in_outputs` is "starting_variables", this should
                 be a list or dictionary of [`ParamType`
-                ][conatus._types.ParamType]. We don't accept a single
-                [`ParamType`][conatus._types.ParamType] because we can't tell if
+                ][conatus_common._types.ParamType]. We don't accept a single
+                [`ParamType`][conatus_common._types.ParamType] because we can't tell if
                 it's a list or a dictionary, and this could lead to confusion.
                 If `kind_of_in_outputs` is "input_types" or "output_types",
                 this should be a list or dictionary of [`TypeOfType`
-                ][conatus._types.TypeOfType], or a single [`TypeOfType
-                ][conatus._types.TypeOfType].
+                ][conatus_common._types.TypeOfType], or a single [`TypeOfType
+                ][conatus_common._types.TypeOfType].
             kind_of_in_outputs: The kind of `in_or_outputs`. This should be one
                 of "input_types", "output_types", or "starting_variables".
             expected_input_types: The expected input types, as an ordered
@@ -745,7 +749,7 @@ class RuntimeState:
                 [`OrderedDict`][collections.OrderedDict] of [`RuntimeVariable`
                 ][conatus.runtime.state.RuntimeVariable]s. Otherwise, we return
                 an [`OrderedDict`][collections.OrderedDict] of [`TypeOfType`
-                ][conatus._types.TypeOfType]s.
+                ][conatus_common._types.TypeOfType]s.
             (Counter[str]): The counter of the number of variables of each type.
             (ExpectedTaskInputType): The type of the starting variables, as a
                 string indicating whether they were a list, a dictionary, or

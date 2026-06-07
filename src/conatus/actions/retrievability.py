@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal, TypeAlias
 
 if TYPE_CHECKING:
-    from conatus.utils.common_types import JSONType
+    from conatus_common.common_types import JSONType
 
 ActionOriginType: TypeAlias = Literal["subclass", "decorator"]
 

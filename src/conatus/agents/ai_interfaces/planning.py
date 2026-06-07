@@ -24,8 +24,6 @@ else:  # pragma: no cover
 if TYPE_CHECKING:
     from collections.abc import Collection
 
-    from conatus._types import ParamType
-    from conatus.io.file import FileWriter
     from conatus.models.config import ModelConfig, ModelConfigTD
     from conatus.models.inputs_outputs.messages import (
         ConversationAIMessage,
@@ -36,6 +34,8 @@ if TYPE_CHECKING:
     from conatus.runtime.runtime import Runtime
     from conatus.tasks.config import ConsolidatedTaskConfig
     from conatus.tasks.definition import TaskDefinition
+    from conatus_common._types import ParamType
+    from conatus_common.io.file import FileWriter
 
 THIS_FOLDER: Path = Path(__file__).parent
 CONTEXT_MESSAGE = (
@@ -84,7 +84,7 @@ class PlanningAIInterface(BaseAIInterfaceWithTask):
 
     ```python
     from conatus import task, browsing_actions
-    from conatus.io.file import FileWriter
+    from conatus_common.io.file import FileWriter
     from conatus.agents.ai_interfaces.planning import PlanningAIInterface
     from conatus.tasks.callable_parsing.runtime import generate_state_and_runtime
 

@@ -11,13 +11,13 @@ from conatus.actions.utils.type_hint_handling import process_typehint
 from conatus.actions.utils.validation import validate_params
 from conatus.runtime.state import RuntimeState
 from conatus.runtime.variable import RuntimeVariable
-from conatus.utils.errors import WrongArgsToAgentRunError
+from conatus_common.errors import WrongArgsToAgentRunError
 
 if TYPE_CHECKING:
-    from conatus._types import ParamType, TypeOfType
     from conatus.tasks._types import ExpectedInputForm, ExpectedOutputForm
     from conatus.tasks.config import ConsolidatedTaskConfig
     from conatus.tasks.definition import TaskDefinition
+    from conatus_common._types import ParamType, TypeOfType
 
 if sys.version_info >= (3, 12):
     from typing import TypedDict

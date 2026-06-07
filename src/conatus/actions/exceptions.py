@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from conatus._types import ParamType
+    from conatus_common._types import ParamType
 
 
 class ActionFunctionNotFoundError(Exception):

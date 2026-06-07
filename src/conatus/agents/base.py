@@ -9,7 +9,6 @@ from collections import OrderedDict
 from dataclasses import field
 from typing import TYPE_CHECKING, Generic, cast, overload
 
-from conatus._types import ParamType, SimpleDict, TypeOfType
 from conatus.actions.parsing.actions import (
     add_additional_and_default_actions,
     process_user_provided_actions,
@@ -33,16 +32,17 @@ from conatus.tasks.callable_parsing.runtime import generate_state_and_runtime
 from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.tasks.definition import TaskDefinition, UninitializedTaskArguments
 from conatus.tasks.run import CompleteRunData, RunData
-from conatus.utils.logger import logger
+from conatus_common._types import ParamType, SimpleDict, TypeOfType
+from conatus_common.logger import logger
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
     from conatus.actions.raw_action import RawAction
     from conatus.actions.starter_packs import ActionStarterPack
-    from conatus.io.file import FileWriter
     from conatus.tasks.callable_parsing.definition import TypeCollection
     from conatus.tasks.config import TaskConfig
+    from conatus_common.io.file import FileWriter
 
 # TypeVar(..., default=...) is only available in Python 3.13 and later.
 if sys.version_info >= (3, 13):
@@ -84,7 +84,6 @@ is used when the user creates a task with the constructor.
 # CTUS-53
 
 if TYPE_CHECKING:
-    from conatus._types import SimpleDict
     from conatus.agents.ai_interfaces.base import BaseAIInterface
     from conatus.models.config import ModelConfig
     from conatus.models.inputs_outputs.response import AIResponse
@@ -92,6 +91,7 @@ if TYPE_CHECKING:
     from conatus.runtime.variable import RuntimeVariable
     from conatus.tasks.base import BaseTask
     from conatus.tasks.definition import TaskDefinition
+    from conatus_common._types import SimpleDict
 
 
 def initialize_ai_interfaces_dictionary(
