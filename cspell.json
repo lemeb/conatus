@@ -44,7 +44,12 @@
     "AIJSON",
     "genai",
     "respawn",
-    "agentic"
+    "agentic",
+    "basedpyright",
+    "pyright",
+    "covariant",
+    "invariant",
+    "covariance"
   ],
   "ignorePaths": [
     "package-lock.json",
