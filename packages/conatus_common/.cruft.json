@@ -1,0 +1,23 @@
+{
+  "template": "https://github.com/lemeb/python-library-cookiecutter.git",
+  "commit": "d2fdf33ba6cb541065e510d9242b266de75d77de",
+  "checkout": null,
+  "context": {
+    "cookiecutter": {
+      "project_name": "conatus-common",
+      "project_slug": "conatus_common",
+      "project_short_description": "A library with Python.",
+      "version": "0.0.1",
+      "python_min_version": "3.10",
+      "full_name": "Léopold Mebazaa",
+      "github_username": "lemeb",
+      "email": "lemeb@users.noreply.github.com",
+      "project_license": "MIT License",
+      "includes_playwright": "no",
+      "github_repo": "lemeb/conatus_common",
+      "_template": "https://github.com/lemeb/python-library-cookiecutter.git",
+      "_commit": "d2fdf33ba6cb541065e510d9242b266de75d77de"
+    }
+  },
+  "directory": null
+}
