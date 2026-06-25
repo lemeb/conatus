@@ -6,7 +6,7 @@ from pathlib import Path
 
 from conatus.actions.preloaded.browsing import browser_page_html
 from conatus.actions.preloaded.html_helpers import HTML
-from conatus.utils.browser.simple import SimpleBrowser
+from conatus_browser.browser.simple import SimpleBrowser
 
 from .fixtures import (
     impatient_browser,  # noqa: F401 # pyright: ignore[reportUnusedImport]

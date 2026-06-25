@@ -9,14 +9,14 @@ name = "conatus"
 version = "0.0.1"
 dependencies = [
   "conatus_common",
+  # conatus.runtime / actions.preloaded.browsing / tasks.computer_use still
+  # import browser code; playwright/pillow/nest-asyncio now arrive transitively.
+  "conatus_browser",
   "pydantic>=2",
   "griffe>=1.5",
   "openai>=1.86",
   "python-dotenv>=1.1.0",
   "typing-extensions>=4.13.2",
-  "playwright>=1.35",
-  "pillow>=10",
-  "nest-asyncio>=1.6.0",
 ]
 requires-python = ">=3.10"
 
@@ -92,6 +92,7 @@ prerelease = "explicit"
 [tool.uv.sources]
 griffe_conatus = { workspace = true }
 conatus_common = { workspace = true }
+conatus_browser = { workspace = true }
 
 [tool.uv.workspace]
 members = ["packages/*"]
@@ -146,6 +147,10 @@ ignore = [
 "tests/action_core/test_action_decorator.py" = ["ERA001"]
 # Ignore the downloaded Griffe docstrings
 "tests/fixtures/griffe_docstrings.py" = ["E501"]
+# Expected-error-string fixtures embed fully-qualified type qualnames
+# (conatus_browser.browser.simple.SimpleBrowser, ...) that must match runtime
+# output verbatim; a couple run past the line limit and can't be reflowed.
+"tests/fixtures/json_schema.py" = ["E501"]
 # Fine to use print in the printshop :)
 "src/conatus/utils/printshop.py" = ["T201"]
 # Fine to use Union / Optional in raw functions, because
@@ -167,7 +172,7 @@ max-positional-args = 3
 
 [tool.ruff.lint.isort]
 # Workspace members (carved into packages/) are first-party for import grouping.
-known-first-party = ["conatus", "conatus_common"]
+known-first-party = ["conatus", "conatus_common", "conatus_browser"]
 
 [tool.ruff.lint.pydocstyle]
 # I personally prefer numpy, but as of May 2024, Ruff
@@ -256,7 +261,7 @@ exclude_also = [
 [tool.importlinter]
 # As members are carved into packages/, add their import module to root_packages
 # and give each a "is a leaf / does not import up" contract.
-root_packages = ["conatus", "conatus_common"]
+root_packages = ["conatus", "conatus_common", "conatus_browser"]
 
 [[tool.importlinter.contracts]]
 name = "conatus_common is a leaf (imports nothing from conatus)"
@@ -265,13 +270,10 @@ source_modules = ["conatus_common"]
 forbidden_modules = ["conatus"]
 
 [[tool.importlinter.contracts]]
-name = "utils (browser) is a leaf"
+name = "conatus_browser is a leaf (imports nothing from conatus)"
 type = "forbidden"
-source_modules = ["conatus.utils"]
-forbidden_modules = [
-  "conatus.actions", "conatus.models",
-  "conatus.runtime", "conatus.tasks", "conatus.agents", "conatus.recipes",
-]
+source_modules = ["conatus_browser"]
+forbidden_modules = ["conatus"]
 
 [[tool.importlinter.contracts]]
 name = "actions must not import core or llm"

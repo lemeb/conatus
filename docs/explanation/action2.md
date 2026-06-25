@@ -284,7 +284,7 @@ For example, the following code will ensure that the
 
 ```python
 from conatus import action
-from conatus.utils.browser import SimpleBrowser
+from conatus_browser.browser import SimpleBrowser
 
 @action(force_update_on="browser")
 def browser_goto(browser: SimpleBrowser, url: str) -> None:

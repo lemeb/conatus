@@ -2,7 +2,7 @@
 
 import time
 
-from conatus.utils.browser import Browser
+from conatus_browser.browser import Browser
 
 browser = Browser(
     headless=False,

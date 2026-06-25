@@ -59,7 +59,7 @@ from conatus.runtime.instruction import (
 from conatus.runtime.state import RuntimeState
 from conatus.runtime.variable import RuntimeVariable, llm_repr
 from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
-from conatus.utils.browser import SimpleBrowser
+from conatus_browser.browser import SimpleBrowser
 from conatus_common.common_types import JSONType, cfg_all_types
 from conatus_common.errors import (
     AvailableActionNotFoundError,

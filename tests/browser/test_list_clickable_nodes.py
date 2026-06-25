@@ -3,7 +3,7 @@
 # ruff: noqa: F811
 
 from conatus.actions.preloaded.browsing import list_clickable_nodes
-from conatus.utils.browser.simple import SimpleBrowser
+from conatus_browser.browser.simple import SimpleBrowser
 
 from .fixtures import (
     browser_with_hn_jobs_page,  # noqa: F401 # pyright: ignore[reportUnusedImport]

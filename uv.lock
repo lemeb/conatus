@@ -15,6 +15,7 @@ prerelease-mode = "explicit"
 [manifest]
 members = [
     "conatus",
+    "conatus-browser",
     "conatus-common",
     "griffe-conatus",
 ]
@@ -477,12 +478,10 @@ name = "conatus"
 version = "0.0.1"
 source = { editable = "." }
 dependencies = [
+    { name = "conatus-browser" },
     { name = "conatus-common" },
     { name = "griffe" },
-    { name = "nest-asyncio" },
     { name = "openai" },
-    { name = "pillow" },
-    { name = "playwright" },
     { name = "pydantic" },
     { name = "python-dotenv" },
     { name = "typing-extensions" },
@@ -546,12 +545,10 @@ pandas = [
 
 [package.metadata]
 requires-dist = [
+    { name = "conatus-browser", editable = "packages/conatus_browser" },
     { name = "conatus-common", editable = "packages/conatus_common" },
     { name = "griffe", specifier = ">=1.5" },
-    { name = "nest-asyncio", specifier = ">=1.6.0" },
     { name = "openai", specifier = ">=1.86" },
-    { name = "pillow", specifier = ">=10" },
-    { name = "playwright", specifier = ">=1.35" },
     { name = "pydantic", specifier = ">=2" },
     { name = "python-dotenv", specifier = ">=1.1.0" },
     { name = "typing-extensions", specifier = ">=4.13.2" },
@@ -605,6 +602,67 @@ openai = [{ name = "openai", specifier = ">=1.86" }]
 pandas = [
     { name = "pandas", specifier = ">=2" },
     { name = "pandas-stubs", specifier = ">=2.2.3.241009" },
+]
+
+[[package]]
+name = "conatus-browser"
+version = "0.0.1"
+source = { editable = "packages/conatus_browser" }
+dependencies = [
+    { name = "conatus-common" },
+    { name = "nest-asyncio" },
+    { name = "pillow" },
+    { name = "playwright" },
+    { name = "pydantic" },
+    { name = "pyyaml" },
+    { name = "typing-extensions" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "basedpyright" },
+    { name = "coverage" },
+    { name = "ipykernel" },
+    { name = "mdx-truly-sane-lists" },
+    { name = "mkdocs" },
+    { name = "mkdocs-material" },
+    { name = "mkdocstrings", extra = ["python"] },
+    { name = "mypy" },
+    { name = "pre-commit" },
+    { name = "pytest" },
+    { name = "python-dotenv" },
+    { name = "ruff" },
+    { name = "typer" },
+    { name = "types-pyyaml" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "conatus-common", editable = "packages/conatus_common" },
+    { name = "nest-asyncio", specifier = ">=1.6.0" },
+    { name = "pillow", specifier = ">=10" },
+    { name = "playwright", specifier = ">=1.35" },
+    { name = "pydantic", specifier = ">=2" },
+    { name = "pyyaml", specifier = ">=6" },
+    { name = "typing-extensions", specifier = ">=4.13.2" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "basedpyright" },
+    { name = "coverage" },
+    { name = "ipykernel" },
+    { name = "mdx-truly-sane-lists" },
+    { name = "mkdocs" },
+    { name = "mkdocs-material" },
+    { name = "mkdocstrings", extras = ["python"] },
+    { name = "mypy" },
+    { name = "pre-commit" },
+    { name = "pytest" },
+    { name = "python-dotenv" },
+    { name = "ruff" },
+    { name = "typer" },
+    { name = "types-pyyaml" },
 ]
 
 [[package]]

@@ -24,11 +24,11 @@ particularly useful when:
    ][conatus.runtime.runtime.Runtime] instance with
    [`browsing_actions`][conatus.actions.starter_packs.browsing_actions] as
    [`actions`][conatus.runtime.runtime.Runtime.actions], and without passing a
-   [`SimpleBrowser`][conatus.utils.browser.SimpleBrowser] variable, the LLM will
+   [`SimpleBrowser`][conatus_browser.browser.SimpleBrowser] variable, the LLM will
    only see the
    [`browser_start`][conatus.actions.preloaded.browsing.browser_start] action,
    since the other browser actions need a [`SimpleBrowser`
-   ][conatus.utils.browser.SimpleBrowser] instance to be called.
+   ][conatus_browser.browser.SimpleBrowser] instance to be called.
 
 To enable this, we use the `<<var:name>>` syntax. It's a syntax that is
 sufficiently obscure so that it unlikely to clash with the natural language

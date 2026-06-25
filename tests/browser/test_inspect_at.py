@@ -3,7 +3,7 @@
 # ruff: noqa: F811
 
 from conatus.actions.preloaded.browsing import inspect_at
-from conatus.utils.browser.simple import SimpleBrowser
+from conatus_browser.browser.simple import SimpleBrowser
 
 from .fixtures import (
     impatient_browser,  # noqa: F401 # pyright: ignore[reportUnusedImport]

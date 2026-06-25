@@ -37,7 +37,7 @@ from conatus.models.inputs_outputs.tool_calls import (
     CUWait,
 )
 from conatus.runtime.runtime import Runtime
-from conatus.utils.browser.simple import SimpleBrowser
+from conatus_browser.browser.simple import SimpleBrowser
 
 THIS_FOLDER = Path(__file__).parent
 TESTS_FOLDER = THIS_FOLDER.parent

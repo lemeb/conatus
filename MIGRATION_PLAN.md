@@ -11,6 +11,19 @@ now fixed (`conatus/_types` is a true leaf; `RawAction` moved to
 `conatus/actions/raw_action.py`). Remaining work + the acceptance gates are in
 §9.
 
+**Packaging progress.** Member #1 **conatus-common** and member #2
+**conatus-browser** are carved into `packages/`. conatus-browser decisions:
+import path **flattened** (`conatus.utils.browser` → `conatus_browser.browser`,
+dropping the monolith-internal `utils/` grouping, consistent with how
+conatus-common treated `utils`); legacy **`browserv1` carried** (import-dead but
+kept per §6 default, clean future `git rm`). Member is a verified leaf
+(import-linter `conatus_browser ↛ conatus`, depends only on conatus-common);
+the first member with package data (DOM fixtures + `mark_page.js`) — confirmed
+shipped in the wheel by `uv_build`. Tests stay in root `tests/` and are
+import-rewritten (the conatus-common precedent), not relocated into the member.
+Gates green: ruff + basedpyright `all` + lint-imports (4 kept/0 broken) + full
+pytest (1134 passed / 1 skipped) + central `mkdocs build --strict`.
+
 ---
 
 ## 0. Goals (from the discussion)

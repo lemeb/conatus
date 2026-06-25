@@ -1,1 +1,1 @@
-::: conatus.utils.browser.artifacts
+::: conatus_browser.browser.artifacts

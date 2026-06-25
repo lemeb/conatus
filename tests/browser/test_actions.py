@@ -22,7 +22,7 @@ from conatus.actions.preloaded.browsing import (
 )
 from conatus.models.inputs_outputs.tool_calls import AIToolCall
 from conatus.runtime.runtime import Runtime
-from conatus.utils.browser.simple import SimpleBrowser
+from conatus_browser.browser.simple import SimpleBrowser
 
 from .fixtures import (
     browser,  # noqa: F401 # pyright: ignore[reportUnusedImport]

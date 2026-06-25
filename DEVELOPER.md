@@ -115,7 +115,7 @@ Library-wide scopes:
 - `agents` for `conatus.agents`
 - `models` for `conatus.agents.models`
 - `io` for `conatus.io`
-- `browser` for `conatus.utils.browser`
+- `browser` for `conatus_browser` (the carved-out browser package)
 - `utils` for `conatus.utils`
 
 Other scopes:

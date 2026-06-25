@@ -7,11 +7,11 @@ import pytest
 from conatus.actions.preloaded.browsing import (
     browser_close,
 )
-from conatus.utils.browser.full import (
+from conatus_browser.browser.full import (
     FullBrowser,
     get_or_create_playwright_instance,
 )
-from conatus.utils.browser.simple import SimpleBrowser
+from conatus_browser.browser.simple import SimpleBrowser
 from conatus_common.run_async import run_async
 
 from .fixtures import (  # noqa: F401

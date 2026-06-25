@@ -6,9 +6,9 @@ from typing import TYPE_CHECKING, cast
 
 import pytest
 
-from conatus.utils.browser.config import BrowserConfig
-from conatus.utils.browser.context import BrowserContext
-from conatus.utils.browser.full import FullBrowser
+from conatus_browser.browser.config import BrowserConfig
+from conatus_browser.browser.context import BrowserContext
+from conatus_browser.browser.full import FullBrowser
 from conatus_common.run_async import run_async
 
 from .fixtures import (  # noqa: F401
