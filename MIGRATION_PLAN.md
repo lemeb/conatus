@@ -269,6 +269,25 @@ makes the package compliant. Land each step green before the next.
   `preloaded/html_actions.py`), not just bs4/lxml/httpx.
 - **pyright `extraPaths`:** keep `.` (today's config relies on it for
   `examples.*`) and add each member `src/` — do not drop `.`.
+- **Docs: one central site, no merge plugin.** The published site stays the
+  **root** `mkdocs.yml` (pydantic-style): one strict build whose mkdocstrings
+  handler renders every member by importable name (members are editable
+  workspace installs, so `paths: [.]` already resolves `conatus_common.*` — the
+  central site renders all moved modules today with zero griffe warnings).
+  Members keep their own `docs/` + `mkdocs.yml` (full-fat) as a **standalone**
+  `make doc` gate, but those per-member sites are **not published**. We do
+  **NOT** adopt `mkdocs-monorepo-plugin`: it is beta/near-inactive on a frozen
+  platform (Material 9.7.0 = last feature release Nov 2025; MkDocs 2.0
+  incompatible; Zensical supports mkdocstrings but no third-party plugins), and
+  a hands-on lab proved it is not load-bearing — the spin-out cross-package API
+  mechanism (`objects.inv` inventory import) works in plain standalone
+  mkdocstrings builds without it. **Spin-out docs path:** the spun-out repo's
+  existing member `mkdocs.yml` becomes its real site publishing `objects.inv`;
+  the central site imports that inventory (API autorefs keep resolving) and
+  either links out or keeps rendering its API by pip-installing the package
+  (the pydantic-settings pattern). Pin the docs stack (mkdocs / material /
+  mkdocstrings / griffe) in one locked group; a weekly unpinned canary build is
+  the early-warning tripwire for the frozen-platform clock.
 
 ## 8. Still open
 

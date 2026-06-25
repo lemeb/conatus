@@ -72,6 +72,23 @@ jobs:
           git config --global user.name "Automated [Cruft]"
 
           cruft update --skip-apply-ask --refresh-private-variables
+
+          # cruft (>=2.16) applies template diffs with `git apply --3way`, which
+          # can leave inline conflict markers AND still exit 0 (advancing the
+          # .cruft.json pin). A dirty/refused tree also exits 0. So never trust
+          # cruft's exit code alone — inspect the result and fail loudly rather
+          # than open a PR that silently merges a broken 3-way result.
+          if git status --porcelain | grep -qE '^(DD|AU|UD|UA|DU|AA|UU) '; then
+            echo "::error::cruft update left unmerged paths"
+            git status --porcelain | grep -E '^(DD|AU|UD|UA|DU|AA|UU) ' || true
+            exit 1
+          fi
+          if grep -rIlE '^(<{7}|>{7})' . ; then
+            echo "::error::cruft update left conflict markers"
+            grep -rIlE '^(<{7}|>{7})' . || true
+            exit 1
+          fi
+
           git restore --staged .
 
       - name: Create pull request
