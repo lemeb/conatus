@@ -10,7 +10,6 @@ reference (`<<var:...>>`) — you'll see it in the trace.
 
 # A @task body is intentionally empty — the agent supplies the implementation.
 # pyright: reportReturnType=false
-# mypy: disable-error-code="empty-body"
 
 from conatus import task
 from examples.edgar.edgar import Filing, extract_filings, fetch_filings_page

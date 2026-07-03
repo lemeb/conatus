@@ -494,7 +494,9 @@ def add(a: int, b: int) -> int:
 
 runtime = Runtime(actions=[add])
 
-runtime.run(tool_calls=[AIToolCall(name="add", returned_arguments={"a": 1, "b": 2})])
+runtime.run(
+    tool_calls=[AIToolCall(name="add", returned_arguments={"a": 1, "b": 2})]
+)
 
 code = runtime.state.code()
 target_code = """# Step 0 -- No variables imported

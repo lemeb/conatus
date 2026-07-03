@@ -10,7 +10,6 @@ just the generic browsing bundle plus the HTML actions.
 # The @task body is intentionally empty: the agent supplies the implementation
 # at run time from the docstring instructions.
 # pyright: reportReturnType=false
-# mypy: disable-error-code="empty-body"
 
 from conatus import task, visible_browsing_actions
 from conatus_actions.html_actions import (

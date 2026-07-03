@@ -254,9 +254,11 @@ md-check: prettier-md markdownlint-md ## Check markdown files in parallel
 
 .PHONY: doc doc-serve
 doc: check-npx check-uv ## Build documentation
-	make md-check & \
-	make spell-check & \
-	wait && \
+	make md-check & pid_md=$$!; \
+	make spell-check & pid_spell=$$!; \
+	wait $$pid_md; r_md=$$?; \
+	wait $$pid_spell; r_spell=$$?; \
+	test $$r_md -eq 0 -a $$r_spell -eq 0 && \
 	$(UV) run python -m docs.doc_coverage && \
 	$(UV) run mkdocs build
 

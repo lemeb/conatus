@@ -200,7 +200,7 @@
   },
   {
     "function": {
-      "description": "Get the attributes from the list of elements.",
+      "description": "Read one attribute off each element.\n\nThe attribute counterpart to [`get_text_from_list`\n][conatus_actions.html_actions.get_text_from_list] (which reads\nvisible text); use this to pull `href`s off anchors, element `id`s, etc.",
       "name": "get_attributes_from_list",
       "parameters": {
         "$defs": {
@@ -213,7 +213,7 @@
             "type": "string"
           },
           "elements_possible_variables": {
-            "description": "You can pass 'elements' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'conatus_actions.html_helpers.HTMLElements' among ['test_var0'] -- Description for parameter 'elements': (type: conatus_actions.html_helpers.HTMLElements) The list of elements.",
+            "description": "You can pass 'elements' by reference with a formatted reference '<<var:{name}>>' to a variable compatible with type 'conatus_actions.html_helpers.HTMLElements' among ['test_var0'] -- Description for parameter 'elements': (type: conatus_actions.html_helpers.HTMLElements) The elements to read from.",
             "enum": [
               "<<var:test_var0>>"
             ],
@@ -245,7 +245,7 @@
                 "$ref": "#/$defs/attr_possible_variables"
               }
             ],
-            "description": "(type: Literal['href', 'id', 'tag', 'class']) The attribute to get from the elements, among the following:\n\"href\", \"id\", \"tag\", \"class\". for \"name\", use \"tag\" instead.",
+            "description": "(type: Literal['href', 'id', 'tag', 'class']) Which attribute to read: `\"href\"`, `\"id\"`, `\"tag\"`, or `\"class\"`.\nUse `\"tag\"` for the element's name.",
             "title": "Attr"
           },
           "elements": {

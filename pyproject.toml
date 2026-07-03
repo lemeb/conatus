@@ -147,7 +147,7 @@ ignore = [
 # In general, scratch code can be laxer, including with docstrings, types
 # print statements, and commented-out code
 'scratch/*' = ['T201', 'D100', 'D101', 'D102', "ERA001"]
-# Example scripts print their results to stdout -- that is the point.
+# Example scripts print their results to stdout; that is the point.
 'examples/*' = ['T201']
 # Using print is the point of this script...
 "docs/doc_coverage.py" = ["T201"]
@@ -229,6 +229,13 @@ asyncio_default_fixture_loop_scope = "session"
 [tool.mypy]
 # Ignoring docs artifacts as well as scratch, which is git-ignored
 exclude = ["build", "site", "scratch"]
+
+# Example `@task` functions have intentionally empty bodies (the agent supplies
+# the implementation at run time). Allow that for the examples package here
+# rather than repeating a per-file disable in every example script.
+[[tool.mypy.overrides]]
+module = "examples.*"
+disable_error_code = ["empty-body"]
 
 # nest_asyncio doesn't have type hints and is not maintained (RIP)
 [[tool.mypy.overrides]]
