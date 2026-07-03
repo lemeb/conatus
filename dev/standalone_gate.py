@@ -44,7 +44,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TypeGuard, cast
 
-import tomllib
+try:
+    import tomllib
+except ModuleNotFoundError:  # py3.10 (the workspace floor): no tomllib
+    import tomli as tomllib  # pyright: ignore[reportMissingImports]
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PACKAGES_DIR = REPO_ROOT / "packages"
