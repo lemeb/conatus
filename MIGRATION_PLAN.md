@@ -495,13 +495,27 @@ leaf layers
   wire `lint-imports` into the cruft per-package CI / pre-commit during
   packaging so it runs automatically (today it's a manual/`make`-able gate).
 
-### 9.3 Packaging (the bulk — see §6)
+### 9.3 Packaging (the bulk — see §6) — ✅ DONE
 
 `src/` + `uv_build` (keep py3.10) → `cruft create` ×7 (monorepo,
 `python_min_version=3.10`) → physical `git mv` into
 `packages/<name>/src/<flat module>/` + `conatus.X`→flat rewrites → per-package
 `pyproject` (deps + extras + `[tool.uv.sources]`) → umbrella `conatus` re-export
 shims + integration tests → migrate `griffe_conatus` to `uv_build`.
+
+**Umbrella re-exports landed — top-level only.** `src/conatus/__init__.py`
+recovers the full pre-split public API (the 10 `__all__` names: `AIPrompt`,
+`Action`, `Agent`, `Browser`, `Task`, `UserAIMessage`, `action`,
+`browsing_actions`, `task`, `visible_browsing_actions`) via a **lazy PEP 562
+module `__getattr__`** (+ `__dir__`, + a `TYPE_CHECKING` import block so
+basedpyright resolves the names statically). `import conatus` therefore stays
+light: no member stack (Playwright et al.) is imported until the attribute is
+first touched. **Decision: deep pre-split paths (`conatus.utils.browser.*`,
+`conatus.models.*`, `conatus.tasks.*`, …) are intentionally NOT shimmed** —
+only the top-level names above plus the existing `conatus.actions`
+`Action`/`action` shim survive; everything else imports member packages
+directly (docs already use member paths). Guarded by `tests/test_umbrella.py`
+(identity with the member objects + a fresh-subprocess eager-import guard).
 
 ### 9.4 Reconciliation
 
