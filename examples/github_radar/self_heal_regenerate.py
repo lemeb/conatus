@@ -25,13 +25,13 @@ import httpx
 from bs4 import BeautifulSoup
 
 from conatus import task
-from conatus.tasks.base import BaseTask
 from conatus_actions.html_actions import (
     get_attributes_from_list,
     get_text_from_list,
     html_select,
 )
 from conatus_actions.html_helpers import HTML
+from conatus_core.tasks.base import BaseTask
 from examples.github_radar.gh import (
     Release,
     extract_releases,

@@ -19,9 +19,9 @@ allowed direction is therefore `runtime → models` and `runtime → actions`.
 
 The trouble was that `models` and `actions` annotated fields and parameters
 with the **concrete** classes
-[`RuntimeVariable`][conatus.runtime.variable.RuntimeVariable] and
-[`RuntimeState`][conatus.runtime.state.RuntimeState], importing them from
-`conatus.runtime`. That created edges in the *wrong* direction —
+[`RuntimeVariable`][conatus_core.runtime.variable.RuntimeVariable] and
+[`RuntimeState`][conatus_core.runtime.state.RuntimeState], importing them from
+`conatus_core.runtime`. That created edges in the *wrong* direction —
 `models → runtime` and `actions → runtime` — turning the dependency graph into
 a cycle. Cycles block the eventual split of the monolith into separately
 installable packages, because two packages that import each other cannot be
@@ -35,9 +35,9 @@ class, those consumers import a **structural Protocol** that declares exactly
 the members they use — and nothing more — from a deliberate *leaf* module,
 `conatus_common.runtime_protocols`.
 
-That module imports nothing from `conatus.runtime` (only `conatus_common._types`,
+That module imports nothing from `conatus_core.runtime` (only `conatus_common._types`,
 itself a leaf), so it introduces no edge back into `runtime`. The result:
-`models` and `actions` now have **zero** edges into `conatus.runtime`, while
+`models` and `actions` now have **zero** edges into `conatus_core.runtime`, while
 `runtime → models` (the allowed direction) is preserved. The cycle is broken.
 
 The Protocol surface is intentionally **minimal** — it was reverse-engineered
@@ -130,9 +130,9 @@ config.
 The cleanest way to hold the whole picture: there are two type *worlds*.
 
 - The **Protocol world** — `models` and `actions`. These packages must not
-  import `conatus.runtime`, so they type runtime objects with the Protocols.
+  import `conatus_core.runtime`, so they type runtime objects with the Protocols.
 - The **concrete world** — `agents` and `runtime`. These depend on
-  `conatus.runtime` directly (for example, `agents/ai_interfaces/base.py`
+  `conatus_core.runtime` directly (for example, `agents/ai_interfaces/base.py`
   imports `Runtime` at module scope) and use the concrete classes.
 
 A value crosses from one world to the other only at an `agents`-layer seam, and
@@ -151,7 +151,7 @@ renderer uses concrete-only behavior the minimal Protocol omits.
 
 Why not avoid it by typing `ComputerUseConfig.variables_to_hide` concrete?
 Because `ComputerUseConfig` lives in `models`; typing it concrete re-imports
-`conatus.runtime` into `models` and resurrects the very cycle this whole design
+`conatus_core.runtime` into `models` and resurrects the very cycle this whole design
 removes.
 
 So the impedance mismatch between the two worlds is resolved deliberately in
@@ -159,7 +159,7 @@ So the impedance mismatch between the two worlds is resolved deliberately in
 class — rather than allowed to leak the other way.
 
 The cast is sound because the values provably originate from
-[`Runtime.variables`][conatus.runtime.runtime.Runtime] (via
+[`Runtime.variables`][conatus_core.runtime.runtime.Runtime] (via
 `filter_computer_use_environment_vars`, which reads the concrete variable map).
 The structural typing cannot prove that, which is why the cast is the one spot
 that rests on an unstated invariant: if a `variables_to_hide` ever came from
@@ -169,8 +169,8 @@ Protocol-typed value, which is harmless because it only uses declared members.
 
 ## The layering is enforced by machine <!-- 🪫 -->
 
-The leaf rule ("`runtime_protocols` must not import `conatus.runtime`") and the
-no-edges rule ("`models` and `actions` must not import `conatus.runtime`") are
+The leaf rule ("`runtime_protocols` must not import `conatus_core.runtime`") and the
+no-edges rule ("`models` and `actions` must not import `conatus_core.runtime`") are
 no longer prose: they are **import-linter** contracts in `pyproject.toml` that
 encode the layering DAG as executable rules. Run them with `make check-imports`
 (or `uv run lint-imports`); they also run as a pre-commit hook and inside `make

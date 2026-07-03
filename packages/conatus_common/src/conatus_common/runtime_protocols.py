@@ -1,10 +1,10 @@
 """Structural Protocols for runtime objects consumed outside `runtime`.
 
 This module is a deliberate *leaf*: it must not import from
-`conatus.runtime` (which would re-introduce the very import cycle these
+`conatus_core.runtime` (which would re-introduce the very import cycle these
 Protocols exist to break). It defines the **minimal** structural surface of
-[`RuntimeVariable`][conatus.runtime.variable.RuntimeVariable] and
-[`RuntimeState`][conatus.runtime.state.RuntimeState] that the `models` and
+[`RuntimeVariable`][conatus_core.runtime.variable.RuntimeVariable] and
+[`RuntimeState`][conatus_core.runtime.state.RuntimeState] that the `models` and
 `actions` packages actually touch, so those packages can depend on a thin
 typing contract instead of the concrete (heavier) runtime classes.
 
@@ -20,13 +20,13 @@ No consumer performs an `isinstance` check against either symbol, so the
 Protocols are intentionally **not** `@runtime_checkable`.
 
 **The boundary rule.** `models` and `actions` are the *Protocol world*: they
-must not import `conatus.runtime`, so they type runtime objects with these
+must not import `conatus_core.runtime`, so they type runtime objects with these
 Protocols. `agents` and `runtime` are the *concrete world*: they depend on
-`conatus.runtime` directly and use the concrete classes. A value crosses from
-one world to the other only at an `agents`-layer seam, where it is narrowed
+`conatus_core.runtime` directly and use the concrete classes. A value crosses
+from one world to the other only at an `agents`-layer seam, where it is narrowed
 with an explicit `cast` — see
 [`ComputerUseAIInterface.make_first_prompt`
-][conatus.agents.ai_interfaces.computer_use.ComputerUseAIInterface.make_first_prompt],
+][conatus_core.agents.ai_interfaces.computer_use.ComputerUseAIInterface.make_first_prompt],
 which casts a Protocol-typed `variables_to_hide` back to the concrete
 `list[RuntimeVariable]` the concrete-typed renderer expects. That cast is sound
 because the values provably originate from `Runtime.variables`; structural

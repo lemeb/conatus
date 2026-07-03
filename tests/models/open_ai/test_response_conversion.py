@@ -28,8 +28,8 @@ from openai.types.responses.response_function_web_search import (
     ResponseFunctionWebSearch,
 )
 
-from conatus.runtime.variable import RuntimeVariable
 from conatus_actions.browsing import browser_start
+from conatus_core.runtime.variable import RuntimeVariable
 from conatus_llm.inputs_outputs.content_parts import (
     AssistantAIMessageContentToolCallPart,
     IncompleteAssistantAIMessageContentToolCallPart,

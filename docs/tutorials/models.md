@@ -1,6 +1,6 @@
 # Using AI models directly <!-- 👍 -->
 
-While Conatus is designed to be used at the [`Task`][conatus.tasks.default.Task]
+While Conatus is designed to be used at the [`Task`][conatus_core.tasks.default.Task]
 level, it is also possible to use the AI models directly. This tutorial goes
 through the main ways to do so.
 
@@ -113,7 +113,7 @@ print(response.tool_calls[0].name, response.tool_calls[0].arguments_as_str)
 
 ## Responding to tool calls <!-- 👍 -->
 
-To enable tool calls, we need to use the [`Runtime`][conatus.runtime.Runtime]
+To enable tool calls, we need to use the [`Runtime`][conatus_core.runtime.Runtime]
 class to execute them.
 
 ### Simple example <!-- 👍 -->
@@ -121,7 +121,7 @@ class to execute them.
 Let's start with a simple example:
 
 ```python
-from conatus.runtime import Runtime
+from conatus_core.runtime import Runtime
 from conatus import action, AIPrompt
 from conatus_llm import OpenAIModel
 
@@ -156,7 +156,7 @@ import pandas as pd
 import random
 from conatus import AIPrompt, action
 from conatus_llm import OpenAIModel
-from conatus.runtime import Runtime
+from conatus_core.runtime import Runtime
 
 @action
 def add_new_user(df: pd.DataFrame, name: str, age: int) -> pd.DataFrame:
@@ -246,7 +246,7 @@ Combine all pieces for an iterative, tool-using conversation:
 
 ```python
 from conatus import action, AIPrompt, UserAIMessage
-from conatus.runtime import Runtime
+from conatus_core.runtime import Runtime
 from conatus_llm import OpenAIModel
 
 @action

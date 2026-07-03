@@ -13,9 +13,9 @@ else:  # pragma: no cover
         override,
     )
 
-from conatus.runtime.runtime import Runtime
 from conatus_actions.starter_packs import browsing_actions
 from conatus_browser.browser.simple import SimpleBrowser
+from conatus_core.runtime.runtime import Runtime
 from conatus_llm.inputs_outputs.messages import ToolResponseAIMessage
 from conatus_llm.inputs_outputs.tool_calls import (
     AIToolCall,

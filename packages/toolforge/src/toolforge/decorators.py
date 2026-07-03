@@ -247,7 +247,7 @@ def action(  # noqa: C901
         suppress_strict_mode_warning: If True, the warning about strict mode
             will be suppressed.
         passive: If `True`, using the action during a run will not add it to
-            the [`Recipe`][conatus.recipes.recipe.Recipe]. In other words,
+            the [`Recipe`][conatus_core.recipes.recipe.Recipe]. In other words,
             it's an action that is useful for the LLM to understand the state
             of the world, but useless for the runtime to execute. One
             characteristic of passive actions is that they cannot return
@@ -260,8 +260,8 @@ def action(  # noqa: C901
         force_update_on: Name(s) of the input variable(s) that will be
             checked for changes. For instance, if you have an action that
             modifies a browser, but the browser is not explicitly returned by
-            the action, the [`Runtime`][conatus.runtime.runtime.Runtime] will
-            account for the fact that the browser has been modified.
+            the action, the [`Runtime`][conatus_core.runtime.runtime.Runtime]
+            will account for the fact that the browser has been modified.
 
     Returns:
         If `func` is not provided, a function that takes a function and

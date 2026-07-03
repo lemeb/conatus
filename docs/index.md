@@ -91,7 +91,7 @@ assert first_df == second_df
    the AIs at all.
 7. At this stage, this is also equivalent to calling
    `hn_stories_df.run(top_n = 3)`, since [`Task.run`
-   ][conatus.tasks.default.BaseTask.run] defaults to executing the playbook.
+   ][conatus_core.tasks.default.BaseTask.run] defaults to executing the playbook.
 
 ### Run this example in one line <!-- ✅-->
 

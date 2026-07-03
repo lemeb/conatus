@@ -14,13 +14,13 @@ def check_name_is_not_reserved(
 ) -> None:
     """Check if the name of an action or variable is not reserved.
 
-    # For [`Action`][conatus.actions.Action] classes and subclasses
+    # For [`Action`][toolforge.action.Action] classes and subclasses
 
     In general, this function will be called when the `name` attribute is
     set on the class. But if you want to do modifications before the
     class is created, you can call this function directly.
 
-    # For inputs and outputs of [`Agent`][conatus.agents.base.BaseAgent]
+    # For inputs and outputs of [`Agent`][conatus_core.agents.base.BaseAgent]
 
     This function will be called when the inputs and outputs are
     normalized.
@@ -68,13 +68,13 @@ def generate_import_statement(
 
         ```python
         from conatus_common.common_processing import generate_import_statement
-        from conatus.runtime.variable import RuntimeVariable
+        from conatus_core.runtime.variable import RuntimeVariable
 
         variable = RuntimeVariable("var", 0)
         import_statement = generate_import_statement(type(variable))
         assert (
             import_statement
-            == ("conatus.runtime.variable", "RuntimeVariable")
+            == ("conatus_core.runtime.variable", "RuntimeVariable")
         )
         ```
 

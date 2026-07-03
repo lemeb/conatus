@@ -18,9 +18,9 @@ from anthropic.types.beta.beta_usage import BetaUsage
 from pydantic import BaseModel, TypeAdapter
 
 from conatus.actions import action
-from conatus.runtime.runtime import Runtime
-from conatus.runtime.variable import RuntimeVariable
 from conatus_common._types import ParamType
+from conatus_core.runtime.runtime import Runtime
+from conatus_core.runtime.variable import RuntimeVariable
 from conatus_llm.anthropic.conversion import AnthropicConverters
 from conatus_llm.inputs_outputs.content_parts import (
     AssistantAIMessageContentReasoningPart,

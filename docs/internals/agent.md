@@ -2,7 +2,7 @@
 
 ## Available actions check <!-- ✅-->
 
-When you [`run`][conatus.agents.base.BaseAgent.run] the agent, we do a good
+When you [`run`][conatus_core.agents.base.BaseAgent.run] the agent, we do a good
 faith effort to ensure that the inputs, outputs, and actions are compatible with
 one another.
 
@@ -14,7 +14,7 @@ from conatus_actions.html_actions import (
   html_find_all, get_attributes_from_list
 )
 from conatus_actions.html_helpers import HTML
-from conatus.agents.base import Agent
+from conatus_core.agents.base import Agent
 
 task = Task(
   "Get all the links from the page, and "

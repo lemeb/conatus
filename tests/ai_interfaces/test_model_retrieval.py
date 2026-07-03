@@ -4,8 +4,8 @@ from typing import Literal
 
 import pytest
 
-from conatus.agents.ai_interfaces.base import BaseAIInterface
-from conatus.tasks.config import ConsolidatedTaskConfig
+from conatus_core.agents.ai_interfaces.base import BaseAIInterface
+from conatus_core.tasks.config import ConsolidatedTaskConfig
 from conatus_llm.anthropic import AnthropicAIModel
 from conatus_llm.config import ModelConfig, ModelConfigTD
 from conatus_llm.open_ai import OpenAIModel

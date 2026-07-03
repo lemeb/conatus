@@ -14,7 +14,7 @@ features:
 - **Works with virtually ANY Python function**: Traditional agent frameworks
   require functions to have parameters that are JSON-serializable, but
   [`Action`][toolforge.action.Action]s can work with any Python function.
-  When paired with a [`Runtime`][conatus.runtime.runtime.Runtime], you can
+  When paired with a [`Runtime`][conatus_core.runtime.runtime.Runtime], you can
   really turbocharge your agent's capabilities.
 - **Schema extraction**: Like other agent frameworks,
   [`Action`][toolforge.action.Action]s can extract a JSON schema from the
@@ -145,16 +145,16 @@ You should get something like this:
 As you can see by clicking on (+), the schema allows the LLM to pass a pandas
 `DataFrame` by reference.
 
-Because we don't have a [`Runtime`][conatus.runtime.runtime.Runtime] in this
+Because we don't have a [`Runtime`][conatus_core.runtime.runtime.Runtime] in this
 example, we use a test variable (e.g., `<<var:test_var0>>`). When connected to a
-[`Runtime`][conatus.runtime.runtime.Runtime], we will be able to expose the
+[`Runtime`][conatus_core.runtime.runtime.Runtime], we will be able to expose the
 right variables to the LLM, based on their types. We will also make sure that
 the action is exposed only when the right variables are available.
 
 ```python
 from conatus import action
 import pandas as pd
-from conatus.runtime import Runtime
+from conatus_core.runtime import Runtime
 
 @action
 def print_df(df: pd.DataFrame):
@@ -269,17 +269,17 @@ few possibilities.
 
 If you have an [`Action`][toolforge.action.Action] that mutates a
 variable, you can use the `force_update_on` argument to notify the
-[`Runtime`][conatus.runtime.runtime.Runtime] that the variable has been mutated.
+[`Runtime`][conatus_core.runtime.runtime.Runtime] that the variable has been mutated.
 This ensures that the LLM will see the change in the
-[variable][conatus.runtime.variable.RuntimeVariable]'s value history.
+[variable][conatus_core.runtime.variable.RuntimeVariable]'s value history.
 
 For example, the following code will ensure that the
-[`Runtime`][conatus.runtime.runtime.Runtime] will see the change in the
+[`Runtime`][conatus_core.runtime.runtime.Runtime] will see the change in the
 `browser` variable's value history. [^2]
 
 [^2]:
     Note that the runtime variable **does not** have to be named `browser` in
-    the [`Runtime`][conatus.runtime.runtime.Runtime]. We automatically detect
+    the [`Runtime`][conatus_core.runtime.runtime.Runtime]. We automatically detect
     the variable name from the argument name.
 
 ```python
@@ -410,7 +410,7 @@ all_actions = browsing_actions + pack
 In general, you will want to use the
 [`@action`][toolforge.decorators.action] decorator to create your action.
 If you want to modify the state of the
-[`Runtime`][conatus.runtime.runtime.Runtime], you will need to create a subclass
+[`Runtime`][conatus_core.runtime.runtime.Runtime], you will need to create a subclass
 of [`Action`][toolforge.action.Action] instead:
 
 ```python

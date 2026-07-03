@@ -44,7 +44,7 @@ response = model.simple_call(q)
 ### Using actions <!-- 👍 -->
 
 Conatus allows you to extend the model's capabilities with custom functions,
-also known as [`Action`][conatus.actions.Action]s. Here's an example:
+also known as [`Action`][toolforge.action.Action]s. Here's an example:
 
 ```python
 from conatus import action, AIPrompt
@@ -75,7 +75,7 @@ response_tool_calls = response.tool_calls
 
 Now, as you can see, the only thing you get from the model is a list of tool
 calls. The simplest way to execute those tool calls is to use the
-[`Runtime`][conatus.runtime.Runtime] class.
+[`Runtime`][conatus_core.runtime.Runtime] class.
 
 ### Switching between models <!-- 👍 -->
 
@@ -223,17 +223,17 @@ response = model.simple_call(
 
 ### Using the `Runtime` class to execute tool calls <!-- 👍 -->
 
-The [`Runtime`][conatus.runtime.Runtime] class is a tool that allows you to
+The [`Runtime`][conatus_core.runtime.Runtime] class is a tool that allows you to
 execute tool calls. It can be used to execute tool calls in a loop, or to
 execute tool calls in a conversation.
 
-Here's an example of how to use the [`Runtime`][conatus.runtime.runtime.Runtime]
+Here's an example of how to use the [`Runtime`][conatus_core.runtime.runtime.Runtime]
 class to execute tool calls. Note that this only simulates a two-turn
 conversation between the model and the user, but you can easily make it a loop.
 
 ```python
 from conatus import action, AIPrompt
-from conatus.runtime import Runtime
+from conatus_core.runtime import Runtime
 from conatus_llm import OpenAIModel
 
 @action

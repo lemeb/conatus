@@ -9,14 +9,13 @@ from conatus_actions.starter_packs import (
     visible_browsing_actions,
 )
 from conatus_browser.browser import Browser
+from conatus_core.agents.base import Agent
+from conatus_core.tasks.decorator import task
+from conatus_core.tasks.default import Task
 from conatus_llm.inputs_outputs.messages import UserAIMessage
 from conatus_llm.inputs_outputs.prompt import AIPrompt
 from toolforge.action import Action
 from toolforge.decorators import action
-
-from .agents.base import Agent
-from .tasks.decorator import task
-from .tasks.default import Task
 
 __all__ = [
     "AIPrompt",

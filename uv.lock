@@ -18,6 +18,7 @@ members = [
     "conatus-actions",
     "conatus-browser",
     "conatus-common",
+    "conatus-core",
     "conatus-llm",
     "griffe-conatus",
     "toolforge",
@@ -484,6 +485,7 @@ dependencies = [
     { name = "conatus-actions", extra = ["html"] },
     { name = "conatus-browser" },
     { name = "conatus-common" },
+    { name = "conatus-core" },
     { name = "conatus-llm", extra = ["openai"] },
     { name = "griffe" },
     { name = "pydantic" },
@@ -553,6 +555,7 @@ requires-dist = [
     { name = "conatus-actions", extras = ["html"], editable = "packages/conatus_actions" },
     { name = "conatus-browser", editable = "packages/conatus_browser" },
     { name = "conatus-common", editable = "packages/conatus_common" },
+    { name = "conatus-core", editable = "packages/conatus_core" },
     { name = "conatus-llm", extras = ["openai"], editable = "packages/conatus_llm" },
     { name = "griffe", specifier = ">=1.5" },
     { name = "pydantic", specifier = ">=2" },
@@ -767,6 +770,65 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "pydantic", specifier = ">=2" },
+    { name = "typing-extensions", specifier = ">=4.13.2" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "basedpyright" },
+    { name = "coverage" },
+    { name = "ipykernel" },
+    { name = "mdx-truly-sane-lists" },
+    { name = "mkdocs" },
+    { name = "mkdocs-material" },
+    { name = "mkdocstrings", extras = ["python"] },
+    { name = "mypy" },
+    { name = "pre-commit" },
+    { name = "pytest" },
+    { name = "python-dotenv" },
+    { name = "ruff" },
+    { name = "typer" },
+]
+
+[[package]]
+name = "conatus-core"
+version = "0.0.1"
+source = { editable = "packages/conatus_core" }
+dependencies = [
+    { name = "conatus-actions" },
+    { name = "conatus-browser" },
+    { name = "conatus-common" },
+    { name = "conatus-llm" },
+    { name = "pydantic" },
+    { name = "toolforge" },
+    { name = "typing-extensions" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "basedpyright" },
+    { name = "coverage" },
+    { name = "ipykernel" },
+    { name = "mdx-truly-sane-lists" },
+    { name = "mkdocs" },
+    { name = "mkdocs-material" },
+    { name = "mkdocstrings", extra = ["python"] },
+    { name = "mypy" },
+    { name = "pre-commit" },
+    { name = "pytest" },
+    { name = "python-dotenv" },
+    { name = "ruff" },
+    { name = "typer" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "conatus-actions", editable = "packages/conatus_actions" },
+    { name = "conatus-browser", editable = "packages/conatus_browser" },
+    { name = "conatus-common", editable = "packages/conatus_common" },
+    { name = "conatus-llm", editable = "packages/conatus_llm" },
+    { name = "pydantic", specifier = ">=2" },
+    { name = "toolforge", editable = "packages/toolforge" },
     { name = "typing-extensions", specifier = ">=4.13.2" },
 ]
 

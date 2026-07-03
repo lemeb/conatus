@@ -1,4 +1,4 @@
-from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
+from conatus_core.tasks.config import ConsolidatedTaskConfig, TaskConfig
 
 
 def test_task_config_can_be_instantiated() -> None:

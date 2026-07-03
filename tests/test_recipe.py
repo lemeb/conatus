@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from conatus.recipes.instruction import (
+from conatus_core.recipes.instruction import (
     ActionCall,
     AssignmentInstruction,
     LiteralExpression,

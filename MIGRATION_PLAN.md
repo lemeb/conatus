@@ -92,6 +92,32 @@ ruff + basedpyright `all` + lint-imports (6 kept/0 broken) + full pytest (1134
 passed / 1 skipped) + central `mkdocs build --strict`. Remaining: conatus-core
 (runtime/tasks/agents/recipes + parsing/) and the `conatus` umbrella.
 
+Member #6 **conatus-core** is carved into `packages/conatus_core/` — the final
+and largest carve (runtime/tasks/agents/recipes + `actions/parsing`, ~10.4k LOC,
+35 files). It is the TOP member: depends on all five lower members; verified it
+does **not** import the `conatus` umbrella (import-linter `conatus_core ↛
+conatus`, 7 kept/0 broken). Flattened (`conatus.runtime → conatus_core.runtime`,
+`.tasks/.agents/.recipes` likewise; `conatus.actions.parsing → conatus_core.parsing`,
+dropping the `actions` segment). Dense internal rewrite (~300 sites; the
+runtime/tasks/agents/recipes co-recursion becomes intra-package, which is fine).
+**The umbrella transformation:** `src/conatus/` is now the pure umbrella —
+`__init__.py` re-export facade (repointed `Agent`/`task`/`Task` to
+`conatus_core`) + the `conatus.actions` `Action`/`action` shim + `utils/__init__`
++ `py.typed`; no runtime code remains in it. Contract cleanup: retargeted the
+stale `actions must not import core or llm` (its `conatus.runtime/tasks/...`
+tokens no longer exist) to guard the shim (`conatus.actions ↛ conatus_llm`);
+added `conatus_core ↛ conatus`; removed dead root pyproject entries (printshop
+per-file-ignore, param/actionv1/actionv2 pyright ignores). `test_doc.py` glob
+extended. Gates green: ruff + basedpyright `all` + lint-imports (7 kept/0 broken)
++ full pytest (1134 passed / 1 skipped) + central `mkdocs build --strict`.
+
+**The member split is complete.** All six members
+(`conatus_common`, `conatus_browser`, `toolforge`, `conatus_llm`,
+`conatus_actions`, `conatus_core`) are carved; `src/conatus/` is the umbrella
+facade. Remaining polish (deferred): the umbrella-cruftification decision, the
+engine (`toolforge`) full-standalone decoupling, and reconciling the placeholder
+engine name.
+
 ---
 
 ## 0. Goals (from the discussion)

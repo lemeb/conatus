@@ -376,13 +376,13 @@ family:
   is a [`dataclass`][dataclasses.dataclass] with clearly specified fields
 
 Note that these computer use objects are somewhat tightly linked to the
-[`Runtime`][conatus.runtime.runtime.Runtime] class, which is responsible for
+[`Runtime`][conatus_core.runtime.runtime.Runtime] class, which is responsible for
 executing tool calls. In particular, the
 [`ComputerUseAction`][conatus_llm.inputs_outputs.tool_calls.ComputerUseAction]
 objects requires a
 [`environment_variable`][conatus_llm.inputs_outputs.tool_calls.CUAction.environment_variable]
 argument that refers to a
-[`RuntimeVariable`][conatus.runtime.variable.RuntimeVariable] object.
+[`RuntimeVariable`][conatus_core.runtime.variable.RuntimeVariable] object.
 
 These tool call objects appear in assistant messages as content parts, and may
 show up in responses (and can be passed to the execution/runtime subsystem).

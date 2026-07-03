@@ -17,6 +17,7 @@ dependencies = [
   "conatus_llm[openai]",
   # [html] pulls httpx into the workspace env so basedpyright resolves it.
   "conatus_actions[html]",
+  "conatus_core",
   "pydantic>=2",
   "griffe>=1.5",
   "python-dotenv>=1.1.0",
@@ -100,6 +101,7 @@ conatus_browser = { workspace = true }
 toolforge = { workspace = true }
 conatus_llm = { workspace = true }
 conatus_actions = { workspace = true }
+conatus_core = { workspace = true }
 
 [tool.uv.workspace]
 members = ["packages/*"]
@@ -152,8 +154,6 @@ ignore = [
 # (conatus_browser.browser.simple.SimpleBrowser, ...) that must match runtime
 # output verbatim; a couple run past the line limit and can't be reflowed.
 "tests/fixtures/json_schema.py" = ["E501"]
-# Fine to use print in the printshop :)
-"src/conatus/utils/printshop.py" = ["T201"]
 # Fine to use Union / Optional in raw functions, because
 # we want to compare to what's given at runtime
 "tests/fixtures/raw_functions.py" = ["UP007"]
@@ -173,7 +173,7 @@ max-positional-args = 3
 
 [tool.ruff.lint.isort]
 # Workspace members (carved into packages/) are first-party for import grouping.
-known-first-party = ["conatus", "conatus_common", "conatus_browser", "toolforge", "conatus_llm", "conatus_actions"]
+known-first-party = ["conatus", "conatus_common", "conatus_browser", "toolforge", "conatus_llm", "conatus_actions", "conatus_core"]
 
 [tool.ruff.lint.pydocstyle]
 # I personally prefer numpy, but as of May 2024, Ruff
@@ -190,13 +190,9 @@ extraPaths = [".", "src"]
 typeCheckingMode = "all"
 # raw_functions: Let's just assume this file is dirty as hell
 # griffe_docstrings: Auto-generated file
-# param / actionv2 / actionv1: old, obsolete files
 ignore = [
   "tests/fixtures/raw_functions.py",
   "tests/fixtures/griffe_docstrings.py",
-  "src/conatus/actions/param.py",
-  "src/conatus/actions/actionv2.py",
-  "src/conatus/actions/actionv1.py",
 ]
 # We allow for implicit string concatenation (which is recommended by Ruff: ISC003)
 reportImplicitStringConcatenation = false
@@ -262,7 +258,7 @@ exclude_also = [
 [tool.importlinter]
 # As members are carved into packages/, add their import module to root_packages
 # and give each a "is a leaf / does not import up" contract.
-root_packages = ["conatus", "conatus_common", "conatus_browser", "toolforge", "conatus_llm", "conatus_actions"]
+root_packages = ["conatus", "conatus_common", "conatus_browser", "toolforge", "conatus_llm", "conatus_actions", "conatus_core"]
 
 [[tool.importlinter.contracts]]
 name = "conatus_common is a leaf (imports nothing from conatus)"
@@ -286,13 +282,12 @@ source_modules = ["toolforge"]
 forbidden_modules = ["conatus"]
 
 [[tool.importlinter.contracts]]
-name = "actions must not import core or llm"
+name = "actions shim must not import llm"
 type = "forbidden"
+# conatus.actions is now only the Action/action re-export shim (parsing moved to
+# conatus_core). Keep it a pure toolforge facade that never reaches the LLM layer.
 source_modules = ["conatus.actions"]
-forbidden_modules = [
-  "conatus_llm",
-  "conatus.runtime", "conatus.tasks", "conatus.agents", "conatus.recipes",
-]
+forbidden_modules = ["conatus_llm"]
 
 [[tool.importlinter.contracts]]
 name = "conatus_llm must not import the conatus monolith"
@@ -305,3 +300,11 @@ name = "conatus_actions must not import the conatus monolith or llm"
 type = "forbidden"
 source_modules = ["conatus_actions"]
 forbidden_modules = ["conatus", "conatus_llm"]
+
+[[tool.importlinter.contracts]]
+# conatus_core is the top member: it may import every lower member (distinct
+# top-level names) but MUST NOT import the `conatus` umbrella facade.
+name = "conatus_core must not import the conatus umbrella"
+type = "forbidden"
+source_modules = ["conatus_core"]
+forbidden_modules = ["conatus"]

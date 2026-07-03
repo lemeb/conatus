@@ -68,7 +68,7 @@ def terminate(
 ) -> Action:
     """Get an 'terminate' action that expects specific outputs.
 
-    This function enables an [`Agent`][conatus.agents.Agent] to
+    This function enables an [`Agent`][conatus_core.agents.Agent] to
     have a function that can terminate a run. That function (a
     wrapped version of [`terminate_`
     ][conatus_actions.standard_actions.terminate_]) expects its

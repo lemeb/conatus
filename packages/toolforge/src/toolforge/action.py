@@ -737,8 +737,8 @@ class Action(metaclass=ActionBlueprint):
     """Whether the action is passive.
 
     If `True`, using the action during a run will not add it to the
-    [`Recipe`][conatus.recipes.recipe.Recipe]. In other words, it's an action
-    that is useful for the LLM to understand the state of the world, but
+    [`Recipe`][conatus_core.recipes.recipe.Recipe]. In other words, it's an
+    action that is useful for the LLM to understand the state of the world, but
     useless for the runtime to execute. One characteristic of passive actions
     is that they cannot return anything; the only thing they can do is
     (optionally) print to the screen.
@@ -1274,7 +1274,7 @@ class Action(metaclass=ActionBlueprint):
     ) -> str | None:
         """Generate a warning message if the action is not retrievable.
 
-        Useful when are creating an [`Agent`][conatus.agents.Agent]
+        Useful when are creating an [`Agent`][conatus_core.agents.Agent]
         and want to display the warnings then.
 
         Args:

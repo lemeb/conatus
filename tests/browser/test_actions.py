@@ -6,7 +6,6 @@ import logging
 
 import pytest
 
-from conatus.runtime.runtime import Runtime
 from conatus_actions.browsing import (
     browser_click,
     browser_do_nothing,
@@ -22,6 +21,7 @@ from conatus_actions.browsing import (
     browser_type,
 )
 from conatus_browser.browser.simple import SimpleBrowser
+from conatus_core.runtime.runtime import Runtime
 from conatus_llm.inputs_outputs.tool_calls import AIToolCall
 
 from .fixtures import (

@@ -6,7 +6,7 @@ from collections.abc import Collection
 from dataclasses import dataclass
 
 from conatus import AIPrompt
-from conatus.agents.ai_interfaces.base import (
+from conatus_core.agents.ai_interfaces.base import (
     DEFAULT_MAX_TURNS,
     BaseAIInterface,
 )

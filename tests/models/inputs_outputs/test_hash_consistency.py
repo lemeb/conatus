@@ -5,7 +5,7 @@ from copy import deepcopy
 
 import pytest
 
-from conatus.runtime.variable import RuntimeVariable
+from conatus_core.runtime.variable import RuntimeVariable
 from conatus_llm.inputs_outputs.content_parts import (
     UserAIMessageContentPart,
     UserAIMessageContentTextPart,

@@ -267,7 +267,7 @@ possible. Once again, [`OpenAIModel`][conatus_llm.open_ai.OpenAIModel] is a
 good example to follow.
 
 How does it look in practice? The idea is another class (say, [`BaseAIInterface`
-][conatus.agents.ai_interfaces.base.BaseAIInterface]) has an object to write
+][conatus_core.agents.ai_interfaces.base.BaseAIInterface]) has an object to write
 logs to a file system. That interface will define a method with all the settings
 properly configured. What you just need to do is to call that method with the
 JSON representation of the prompt and the response.

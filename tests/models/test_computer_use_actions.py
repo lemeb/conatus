@@ -2,7 +2,7 @@
 
 import pytest
 
-from conatus.runtime.variable import RuntimeVariable
+from conatus_core.runtime.variable import RuntimeVariable
 from conatus_llm.inputs_outputs.tool_calls import (
     CUBackClick,
     CUCursorPosition,

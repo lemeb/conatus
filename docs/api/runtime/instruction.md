@@ -1,5 +1,5 @@
-::: conatus.runtime.instruction.RuntimeInstruction
+::: conatus_core.runtime.instruction.RuntimeInstruction
 
-::: conatus.runtime.instruction.RuntimeJSONInstruction
+::: conatus_core.runtime.instruction.RuntimeJSONInstruction
 
-::: conatus.runtime.instruction.RuntimePythonInstruction
+::: conatus_core.runtime.instruction.RuntimePythonInstruction

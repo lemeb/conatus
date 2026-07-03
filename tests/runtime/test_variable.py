@@ -6,15 +6,15 @@ from collections import OrderedDict
 
 import pytest
 
-from conatus.runtime.state import RuntimeState
-from conatus.runtime.variable import (
+from conatus_actions.html_actions import html_find_all
+from conatus_common.errors import InvalidStepNumberError
+from conatus_core.runtime.state import RuntimeState
+from conatus_core.runtime.variable import (
     LLMImageReprProvider,
     RuntimeVariable,
 )
-from conatus.tasks.config import ConsolidatedTaskConfig
-from conatus.tasks.default import Task
-from conatus_actions.html_actions import html_find_all
-from conatus_common.errors import InvalidStepNumberError
+from conatus_core.tasks.config import ConsolidatedTaskConfig
+from conatus_core.tasks.default import Task
 
 if sys.version_info >= (3, 12):
     from typing import override

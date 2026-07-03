@@ -12,17 +12,19 @@ from typing import TYPE_CHECKING, cast
 import pandas as pd
 import pytest
 
-from conatus.runtime.instruction import (
+from conatus_common.errors import AvailableActionNotFoundError
+from conatus_core.runtime.instruction import (
     RuntimeJSONInstruction,
     RuntimePythonInstruction,
 )
-from conatus.runtime.runtime import Runtime
-from conatus.runtime.state import RuntimeStateStep
-from conatus.runtime.variable import RuntimeVariable
-from conatus.tasks.callable_parsing.runtime import generate_state_and_runtime
-from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
-from conatus.tasks.default import Task
-from conatus_common.errors import AvailableActionNotFoundError
+from conatus_core.runtime.runtime import Runtime
+from conatus_core.runtime.state import RuntimeStateStep
+from conatus_core.runtime.variable import RuntimeVariable
+from conatus_core.tasks.callable_parsing.runtime import (
+    generate_state_and_runtime,
+)
+from conatus_core.tasks.config import ConsolidatedTaskConfig, TaskConfig
+from conatus_core.tasks.default import Task
 from conatus_llm.inputs_outputs.messages import ToolResponseAIMessage
 from conatus_llm.inputs_outputs.tool_calls import AIToolCall
 from toolforge.decorators import action

@@ -64,8 +64,8 @@ class ActionStarterPack:
     This is especially useful to pass browsing actions, which tend to be
     plentiful and not easily remembered.
 
-    Other classes like [`BaseTask`][conatus.tasks.base.BaseTask] will expect
-    that the actions are in the form of a list of [`Action`
+    Other classes like [`BaseTask`][conatus_core.tasks.base.BaseTask] will
+    expect that the actions are in the form of a list of [`Action`
     ][toolforge.action.Action] instances, and that they can be retrieved
     with the [`actions`
     ][toolforge.starter_packs.ActionStarterPack.actions] property.

@@ -4,7 +4,7 @@
 
 [`Action`][toolforge.action.Action]s are at the core of Conatus. They are
 essentially functions that are exposed to an AI to execute a [`Task`
-][conatus.tasks.default.Task].
+][conatus_core.tasks.default.Task].
 
 At its most basic level, an [`Action`][toolforge.action.Action] is a
 function that is decorated with the
