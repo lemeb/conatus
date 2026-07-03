@@ -761,7 +761,7 @@ class OpenAIResponseConverters:
         # be!
         if (
             oai_output_msg.content is None  # pyright: ignore[reportUnnecessaryComparison]
-            and oai_output_msg.type == "computer_call"
+            and oai_output_msg.type == "computer_call"  # type: ignore[unreachable]
         ):  # pragma: no cover
             raise OpenAIResponseConverters.AccidentalComputerCallError  # pyright: ignore[reportUnreachable]
         for content_part in oai_output_msg.content:

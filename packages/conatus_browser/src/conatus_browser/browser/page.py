@@ -373,7 +373,7 @@ class Page:
         elif event == "up":
             await self.pw_page.mouse.up(button=button)
         else:
-            msg = f"Invalid event: {event}. Must be 'down' or 'up'."
+            msg = f"Invalid event: {event}. Must be 'down' or 'up'."  # type: ignore[unreachable]
             logger.error(msg)  # pyright: ignore[reportUnreachable]
             raise ValueError(msg)
         if wait_for_load:
@@ -615,7 +615,7 @@ class Page:
         elif direction == "right":
             await self.pw_page.mouse.wheel(delta_x=height, delta_y=0)
         else:
-            msg = f"Invalid direction: {direction}."  # pyright: ignore[reportUnreachable]
+            msg = f"Invalid direction: {direction}."  # type: ignore[unreachable]  # pyright: ignore[reportUnreachable]
             logger.error(msg)
             raise ValueError(msg)
         if wait_for_load:
@@ -666,7 +666,7 @@ class Page:
         elif direction == "forward":
             maybe_response = await self.pw_page.go_forward()
         else:
-            msg = f"Invalid direction: {direction}."  # pyright: ignore[reportUnreachable]
+            msg = f"Invalid direction: {direction}."  # type: ignore[unreachable]  # pyright: ignore[reportUnreachable]
             logger.error(msg)
             raise ValueError(msg)
         if maybe_response is not None and wait_for_load:

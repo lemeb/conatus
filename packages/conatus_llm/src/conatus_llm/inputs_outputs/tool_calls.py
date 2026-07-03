@@ -213,7 +213,7 @@ class AIToolCall:
         if isinstance(self.returned_arguments, str):
             processed = try_parse_json_arguments(self.returned_arguments)
             if not isinstance(processed, dict):  # pyright: ignore[reportUnnecessaryIsInstance]
-                msg = (
+                msg = (  # type: ignore[unreachable]
                     "The returned arguments are not a dictionary. "
                     "This is likely a bug in the AI provider."
                     "Arguments passed were: %s"

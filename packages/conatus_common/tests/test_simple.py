@@ -9,8 +9,18 @@ lives in the ROOT `tests/` and is root CI's job.
 from __future__ import annotations
 
 import conatus_common
+from conatus_common.errors import MissingDependencyError
+from conatus_common.logger import ConatusLogger
+from conatus_common.run_async import run_async
 
 
 def test_package_imports() -> None:
     """The installed package imports under its canonical name."""
     assert conatus_common.__name__ == "conatus_common"
+
+
+def test_key_public_symbols() -> None:
+    """Key public symbols exist and have the expected shape."""
+    assert issubclass(MissingDependencyError, Exception)
+    assert isinstance(ConatusLogger, type)
+    assert callable(run_async)

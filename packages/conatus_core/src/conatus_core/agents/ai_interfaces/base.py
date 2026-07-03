@@ -406,7 +406,7 @@ class BaseAIInterface(Generic[Result]):
         if isinstance(preferred_model, str):
             return get_model_from_name(preferred_model, model_config)
         if isinstance(preferred_model, dict):
-            return preferred_model.with_config(model_config)
+            return preferred_model.with_config(model_config)  # type: ignore[unreachable]
 
         preferred_provider: str | None = task_config.user_provided.get(
             "preferred_provider"

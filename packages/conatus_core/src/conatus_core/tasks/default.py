@@ -80,7 +80,7 @@ class Task(BaseTask[R, Ps]):
                 return cast(
                     "Task[R2, Ps2]", super().__call__(func, *args, **kwargs)
                 )
-            args = (func, *args)  # pyright: ignore[reportUnreachable]
+            args = (func, *args)  # type: ignore[unreachable]  # pyright: ignore[reportUnreachable]
         return self.run(*args, **kwargs)
 
 

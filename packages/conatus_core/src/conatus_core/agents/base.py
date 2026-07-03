@@ -510,7 +510,7 @@ class BaseAgent(ABC, Generic[R, Ps]):
                     config=config,
                     model_config=model_config,
                 )
-            args = (func, *args)  # pyright: ignore[reportUnreachable]
+            args = (func, *args)  # type: ignore[unreachable]  # pyright: ignore[reportUnreachable]
         return self._run_from_call(*args, **kwargs)
 
     @overload

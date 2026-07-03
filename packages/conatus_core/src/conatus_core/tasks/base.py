@@ -460,7 +460,7 @@ class BaseTask(ABC, Generic[R, Ps]):
             )
 
         if isinstance(agent_cls, BaseAgent):
-            msg = (
+            msg = (  # type: ignore[unreachable]
                 "The 'agent_cls' parameter must be a class, not an instance. "
                 "In other words, instead of doing "
                 "`task(..., agent_cls=MyAgent())`,"
@@ -637,7 +637,7 @@ class BaseTask(ABC, Generic[R, Ps]):
                     model_config=model_config,
                     agent_cls=agent_cls,
                 )
-            args = (func, *args)  # pyright: ignore[reportUnreachable]
+            args = (func, *args)  # type: ignore[unreachable]  # pyright: ignore[reportUnreachable]
         return self.run(*args, **kwargs)
 
     ############################################################################
