@@ -232,6 +232,20 @@ repo** triggers the template's monorepo path (`hooks/post_gen_project.sh`):
 - Writes **per-package CI** to the repo root: `.github/workflows/<slug>-ci.yml`
   (with `paths:` filter on `packages/<slug>/**` and `working-directory`) and
   `.github/workflows/<slug>-cruft-update.yml` (pinned to that package's dir).
+- **Post-carve overhaul (done, diverges from template — each divergence carries
+  a `TODO: upstream to cookiecutter template` header):** member CI is now
+  lint/typecheck + a standalone wheel smoke (build all member wheels,
+  fresh-venv install + import + provenance via `dev/standalone_gate.py
+  --only <member>`, then the member's own pytest against the installed wheel)
+  across the Python matrix — the FULL test suite is root CI's job. Workflow/job
+  names are unique per member; path filters also cover the workflow file, root
+  `uv.lock`, and the src trees of the member's workspace deps (so dependency
+  changes re-trigger dependents); cache keys hash the member `pyproject.toml` +
+  root `uv.lock`; the always-empty coverage artifact upload was dropped.
+  Cruft-update branches are namespaced per member (`cruft/update-<slug>` /
+  `cruft/reject-<slug>`) so the six 2am crons stop clobbering each other; NOTE
+  that PRs opened with the default `GITHUB_TOKEN` never trigger CI (human TODO:
+  PAT/App token).
 - `.cruft.json` pins `template` + `commit` → `cruft update` keeps the package
   synced. **Use the GitHub URL**
   `https://github.com/lemeb/python-library-cookiecutter.git` as the template so

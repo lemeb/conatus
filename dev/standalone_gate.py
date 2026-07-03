@@ -22,10 +22,18 @@ This script closes that hole. For every member under ``packages/``:
 Run it from the repo root::
 
     make standalone-gate            # or: uv run python dev/standalone_gate.py
+
+Per-member CI runs a scoped variant (all wheels are still built, so
+provenance/sibling resolution stays meaningful, but only the requested
+member is venv-checked)::
+
+    uv run --no-project --python 3.12 dev/standalone_gate.py \
+        --only conatus_llm --venv-python 3.10 --dist-dir dist-ci
 """
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import subprocess
@@ -202,11 +210,15 @@ def check_member(
     dist_dir: Path,
     expected_hashes: dict[str, str],
     scratch: Path,
+    venv_python: str | None = None,
 ) -> None:
     """Install *member* into a fresh venv and verify import + provenance."""
     venv_dir = scratch / f"venv_{_normalize(member.dist_name)}"
+    venv_cmd = ["uv", "venv", str(venv_dir)]
+    if venv_python is not None:
+        venv_cmd += ["--python", venv_python]
     _ = _run(
-        ["uv", "venv", str(venv_dir)],
+        venv_cmd,
         step=f"{member.dist_name}: create venv",
     )
     python = venv_dir / "bin" / "python"
@@ -254,23 +266,94 @@ def check_member(
         raise GateError(message)
 
 
-def main() -> int:
+def _parse_args(argv: list[str] | None) -> argparse.Namespace:
+    """Parse command-line arguments."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    _ = parser.add_argument(
+        "--only",
+        action="append",
+        default=None,
+        metavar="MEMBER",
+        help=(
+            "Restrict the venv/import/provenance check to this member "
+            "(dist or module name). Repeatable. All member wheels are "
+            "still built so sibling resolution stays local."
+        ),
+    )
+    _ = parser.add_argument(
+        "--venv-python",
+        default=None,
+        metavar="VERSION",
+        help="Python version for the scratch venvs (forwarded to uv venv).",
+    )
+    _ = parser.add_argument(
+        "--dist-dir",
+        type=Path,
+        default=None,
+        metavar="DIR",
+        help=(
+            "Build wheels into this (persistent) directory instead of a "
+            "temp dir, so later CI steps can reuse them. Should be empty "
+            "or absent beforehand."
+        ),
+    )
+    return parser.parse_args(argv)
+
+
+def _select_members(
+    members: list[Member], only: list[str] | None
+) -> list[Member]:
+    """Return the members matching *only* (dist or module names)."""
+    if not only:
+        return members
+    requested = set(only)
+    known = {member.dist_name for member in members} | {
+        member.module_name for member in members
+    }
+    unknown = sorted(requested - known)
+    if unknown:
+        message = (
+            f"--only {unknown}: no such member(s); known: "
+            f"{sorted(member.dist_name for member in members)}"
+        )
+        raise GateError(message)
+    return [
+        member
+        for member in members
+        if member.dist_name in requested or member.module_name in requested
+    ]
+
+
+def main(argv: list[str] | None = None) -> int:
     """Run the standalone-install gate; return a process exit code."""
+    args = _parse_args(argv)
+    only = cast("list[str] | None", args.only)
+    venv_python = cast("str | None", args.venv_python)
+    dist_dir_arg = cast("Path | None", args.dist_dir)
     members = discover_members()
+    selected = _select_members(members, only)
     print(
-        f"standalone-gate: checking {[member.dist_name for member in members]}"
+        f"standalone-gate: checking {[member.dist_name for member in selected]}"
     )
     with tempfile.TemporaryDirectory(prefix="standalone-gate-") as tmp:
         scratch = Path(tmp)
-        dist_dir = scratch / "dist"
-        dist_dir.mkdir()
+        dist_dir = (
+            dist_dir_arg if dist_dir_arg is not None else scratch / "dist"
+        )
+        dist_dir.mkdir(parents=True, exist_ok=True)
         wheels = build_wheels(members, dist_dir)
         expected_hashes = {
             dist_name: wheel_metadata_hash(wheel)
             for dist_name, wheel in wheels.items()
         }
-        for member in members:
-            check_member(member, dist_dir, expected_hashes, scratch)
+        for member in selected:
+            check_member(
+                member,
+                dist_dir,
+                expected_hashes,
+                scratch,
+                venv_python=venv_python,
+            )
             print(
                 f"standalone-gate: {member.dist_name} OK "
                 f"(fresh venv, import {member.module_name}, local wheels)"

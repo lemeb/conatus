@@ -1,5 +1,24 @@
-name: CI
-
+# Per-member CI for conatus_common: lint/typecheck the member and smoke-test its
+# wheel standalone. The FULL cross-member test suite is root CI's job.
+#
+# TODO: upstream to cookiecutter template -- this workflow diverges from the
+# template in the following ways:
+#   - unique workflow/job names per member ("conatus_common CI"),
+#   - path filters also cover the workflow file itself, the root uv.lock,
+#     and the src trees of this member's workspace dependencies, so
+#     dependency changes re-trigger dependents,
+#   - the test matrix builds the member wheel, installs it into a fresh
+#     venv with an import + provenance smoke (dev/standalone_gate.py scoped
+#     to this member) and runs the member's own pytest against the
+#     installed wheel, instead of `make test-all` (which only exercised the
+#     member's stub tests from inside the workspace),
+#   - the uv cache key hashes the MEMBER's pyproject.toml + the root
+#     uv.lock (the template hashed only the root pyproject.toml),
+#   - the always-empty coverage artifact upload was dropped (it pointed at
+#     a root htmlcov/ that was never produced; member coverage is
+#     meaningless for smoke tests anyway),
+#   - actions/setup-python bumped to v5 in generate-matrix.
+name: conatus_common CI
 
 # Run on pushes to the main branch and on pull requests
 on:
@@ -7,10 +26,14 @@ on:
     branches: [ "main" ]
     paths:
       - 'packages/conatus_common/**'
+      - '.github/workflows/conatus_common-ci.yml'
+      - 'uv.lock'
   pull_request:
     branches: [ "main" ]
     paths:
       - 'packages/conatus_common/**'
+      - '.github/workflows/conatus_common-ci.yml'
+      - 'uv.lock'
 
 defaults:
   run:
@@ -18,12 +41,13 @@ defaults:
 
 jobs:
   generate-matrix:
+    name: conatus_common matrix
     runs-on: ubuntu-latest
     outputs:
         python-versions: ${{ steps.set-matrix.outputs.python-versions }}
     steps:
         - uses: actions/checkout@v4
-        - uses: actions/setup-python@v4
+        - uses: actions/setup-python@v5
           with:
             python-version: '3.11'
         - name: Generate Python version matrix
@@ -51,6 +75,7 @@ jobs:
                 " >> $GITHUB_OUTPUT
 
   lint-and-check:
+    name: conatus_common lint & typecheck
     needs: [generate-matrix]
     runs-on: ubuntu-latest
     steps:
@@ -74,7 +99,8 @@ jobs:
       - name: Run markdown and spell checks
         run: make md-check spell-check
 
-  test:
+  smoke:
+    name: conatus_common wheel smoke
     needs: [lint-and-check, generate-matrix]
     runs-on: ubuntu-latest
     strategy:
@@ -98,23 +124,28 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/uv
-          key: ${{ runner.os }}-${{ matrix.python-version }}-${{ hashFiles('pyproject.toml') }}
+          key: ${{ runner.os }}-uv-${{ matrix.python-version }}-${{ hashFiles('packages/conatus_common/pyproject.toml', 'uv.lock') }}
           restore-keys: |
-            ${{ runner.os }}-${{ matrix.python-version }}-
+            ${{ runner.os }}-uv-${{ matrix.python-version }}-
 
-      - name: Install all dependencies
-        run: make install-all
-
-      - name: Run tests with coverage
+      # Builds ALL member wheels into dist-ci (so workspace siblings resolve
+      # to the local wheels, never PyPI), then fresh-venv installs THIS
+      # member and verifies import + wheel provenance.
+      - name: Standalone wheel smoke (fresh venv install + import)
+        working-directory: .
         run: |
-          # By default we just copy .env.example
-          cp .env.example .env
-          # Create a .env file if your tests require it
-          # echo ${{ secrets.DOTENV_FILE }} >> .env
-          make test-all
+          uv run --no-project --python 3.12 dev/standalone_gate.py \
+            --only conatus_common \
+            --venv-python ${{ matrix.python-version }} \
+            --dist-dir dist-ci
 
-      - name: Upload coverage report
-        uses: actions/upload-artifact@v4
-        with:
-          name: coverage-report-${{ matrix.python-version }}
-          path: htmlcov/
+      # Member tests run against the INSTALLED wheel (not the workspace
+      # checkout): same find-links resolution the gate just verified.
+      - name: Run member smoke tests against the installed wheel
+        working-directory: .
+        run: |
+          uv venv --python ${{ matrix.python-version }} .ci-smoke-venv
+          uv pip install --python .ci-smoke-venv/bin/python \
+            --find-links dist-ci conatus_common pytest
+          cd packages/conatus_common
+          "$GITHUB_WORKSPACE/.ci-smoke-venv/bin/python" -m pytest tests -q
