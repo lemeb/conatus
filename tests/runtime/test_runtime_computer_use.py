@@ -13,9 +13,11 @@ else:  # pragma: no cover
         override,
     )
 
-from conatus.actions.starter_packs import browsing_actions
-from conatus.models.inputs_outputs.messages import ToolResponseAIMessage
-from conatus.models.inputs_outputs.tool_calls import (
+from conatus_actions.starter_packs import browsing_actions
+from conatus_browser.browser.simple import SimpleBrowser
+from conatus_core.runtime.runtime import Runtime
+from conatus_llm.inputs_outputs.messages import ToolResponseAIMessage
+from conatus_llm.inputs_outputs.tool_calls import (
     AIToolCall,
     ComputerUseAction,
     CUBackClick,
@@ -36,8 +38,6 @@ from conatus.models.inputs_outputs.tool_calls import (
     CUType,
     CUWait,
 )
-from conatus.runtime.runtime import Runtime
-from conatus.utils.browser.simple import SimpleBrowser
 
 THIS_FOLDER = Path(__file__).parent
 TESTS_FOLDER = THIS_FOLDER.parent

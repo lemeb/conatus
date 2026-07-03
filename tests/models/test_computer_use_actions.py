@@ -2,7 +2,8 @@
 
 import pytest
 
-from conatus.models.inputs_outputs.tool_calls import (
+from conatus_core.runtime.variable import RuntimeVariable
+from conatus_llm.inputs_outputs.tool_calls import (
     CUBackClick,
     CUCursorPosition,
     CUDrag,
@@ -23,7 +24,6 @@ from conatus.models.inputs_outputs.tool_calls import (
     CUWait,
     try_parse_json_arguments,
 )
-from conatus.runtime.variable import RuntimeVariable
 
 ################################################################################
 # TEST SAFE AS DICT

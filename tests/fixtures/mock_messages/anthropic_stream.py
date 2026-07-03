@@ -49,16 +49,16 @@ print(json.dumps([e.model_dump() for e in events]))
 ```
 """  # noqa: E501
 
-from conatus.models.inputs_outputs.content_parts import (
+from conatus_llm.inputs_outputs.content_parts import (
     AssistantAIMessageContentReasoningPart,
     AssistantAIMessageContentTextPart,
     AssistantAIMessageContentToolCallPart,
 )
-from conatus.models.inputs_outputs.messages import AssistantAIMessage
-from conatus.models.inputs_outputs.prompt import AIPrompt
-from conatus.models.inputs_outputs.response import AIResponse
-from conatus.models.inputs_outputs.tool_calls import AIToolCall
-from conatus.models.inputs_outputs.usage import CompletionUsage
+from conatus_llm.inputs_outputs.messages import AssistantAIMessage
+from conatus_llm.inputs_outputs.prompt import AIPrompt
+from conatus_llm.inputs_outputs.response import AIResponse
+from conatus_llm.inputs_outputs.tool_calls import AIToolCall
+from conatus_llm.inputs_outputs.usage import CompletionUsage
 
 # Mock AI response for testing
 mock_response = AIResponse(

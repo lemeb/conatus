@@ -2,7 +2,7 @@
 
 ## Available actions check <!-- ✅-->
 
-When you [`run`][conatus.agents.base.BaseAgent.run] the agent, we do a good
+When you [`run`][conatus_core.agents.base.BaseAgent.run] the agent, we do a good
 faith effort to ensure that the inputs, outputs, and actions are compatible with
 one another.
 
@@ -10,11 +10,11 @@ This, for instance, will not run:
 
 ```python
 from conatus import Task
-from conatus.actions.preloaded.html_actions import (
+from conatus_actions.html_actions import (
   html_find_all, get_attributes_from_list
 )
-from conatus.actions.preloaded.html_helpers import HTML
-from conatus.agents.base import Agent
+from conatus_actions.html_helpers import HTML
+from conatus_core.agents.base import Agent
 
 task = Task(
   "Get all the links from the page, and "
@@ -30,10 +30,9 @@ We know this because :
 
 1. The agent will start with no variables defined.
 2. The user-provided actions [`html_find_all`
-   ][conatus.actions.preloaded.html_actions.html_find_all] and
-   [`get_attributes_from_list`
-   ][conatus.actions.preloaded.html_actions.get_attributes_from_list] are
-   compatible with one another.
+   ][conatus_actions.html_actions.html_find_all] and [`get_attributes_from_list`
+   ][conatus_actions.html_actions.get_attributes_from_list] are compatible with
+   one another.
 
 ---
 

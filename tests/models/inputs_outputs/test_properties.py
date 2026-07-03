@@ -1,18 +1,18 @@
 """Test the properties of the inputs and outputs."""
 
-from conatus.models.inputs_outputs.content_parts import (
+from conatus_core.runtime.variable import RuntimeVariable
+from conatus_llm.inputs_outputs.content_parts import (
     AssistantAIMessageContentToolCallPart,
     IncompleteAssistantAIMessageContentReasoningPart,
     IncompleteAssistantAIMessageContentTextPart,
 )
-from conatus.models.inputs_outputs.messages import (
+from conatus_llm.inputs_outputs.messages import (
     IncompleteAssistantAIMessage,
 )
-from conatus.models.inputs_outputs.tool_calls import (
+from conatus_llm.inputs_outputs.tool_calls import (
     AIToolCall,
     CUScroll,
 )
-from conatus.runtime.variable import RuntimeVariable
 from tests.fixtures.mock_messages.common import (
     ai_prompt_xxl,
     ai_prompt_xxl_all_text,

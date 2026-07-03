@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from conatus.io.file import FileWriter
+from conatus_common.io.file import FileWriter
 
 from .utils import recurring_writer, runs_base_folder
 

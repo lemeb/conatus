@@ -2,14 +2,14 @@
 
 import pytest
 
-from conatus.actions.decorators import action
-from conatus.actions.utils.schema_extraction import (
-    generate_pydantic_json_schema_model,
-)
-from conatus.utils.errors import (
+from conatus_common.errors import (
     NoCompatibleVariablesFoundForNonJSONSerializableError,
 )
 from tests.fixtures.raw_functions import simple_func_0, transform_data
+from toolslurp.decorators import action
+from toolslurp.utils.schema_extraction import (
+    generate_pydantic_json_schema_model,
+)
 
 
 def test_correct_pydantic_schema_creation() -> None:

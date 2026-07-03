@@ -8,23 +8,23 @@
 
 import pytest
 
-from conatus.models.inputs_outputs.common import (
+from conatus_llm.inputs_outputs.common import (
     merge_str_none_args as merge_str_none,
 )
-from conatus.models.inputs_outputs.content_parts import (
+from conatus_llm.inputs_outputs.content_parts import (
     AssistantAIMessageContentRefusalPart,
     IncompleteAssistantAIMessageContentReasoningPart,
     IncompleteAssistantAIMessageContentRefusalPart,
     IncompleteAssistantAIMessageContentTextPart,
     IncompleteAssistantAIMessageContentToolCallPart,
 )
-from conatus.models.inputs_outputs.messages import (
+from conatus_llm.inputs_outputs.messages import (
     IncompleteAssistantAIMessage,
 )
-from conatus.models.inputs_outputs.tool_calls import (
+from conatus_llm.inputs_outputs.tool_calls import (
     IncompleteAIToolCall,
 )
-from conatus.models.inputs_outputs.usage import CompletionUsage
+from conatus_llm.inputs_outputs.usage import CompletionUsage
 
 ###############################################################################
 # TOOL CALLS

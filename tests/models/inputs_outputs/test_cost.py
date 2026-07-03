@@ -1,6 +1,6 @@
 """Test the cost of the inputs and outputs."""
 
-from conatus.models.inputs_outputs.usage import CompletionUsage
+from conatus_llm.inputs_outputs.usage import CompletionUsage
 from tests.fixtures.mock_messages.common import (
     ai_response_xxl,
 )

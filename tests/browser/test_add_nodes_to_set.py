@@ -2,8 +2,8 @@
 # Ruff is confused by test fixtures
 # ruff: noqa: F811
 
-from conatus.actions.preloaded.browsing import add_nodes_to_set
-from conatus.utils.browser.simple import SimpleBrowser
+from conatus_actions.browsing import add_nodes_to_set
+from conatus_browser.browser.simple import SimpleBrowser
 
 from .fixtures import (
     browser_with_hn_jobs_page,  # noqa: F401 # pyright: ignore[reportUnusedImport]

@@ -6,13 +6,15 @@ from typing import TYPE_CHECKING, cast, final
 import pytest
 
 from conatus import action
-from conatus.tasks.default import Task
-from conatus.utils.callable_parsing.runtime import generate_state_and_runtime
+from conatus_core.tasks.callable_parsing.runtime import (
+    generate_state_and_runtime,
+)
+from conatus_core.tasks.default import Task
 
 if TYPE_CHECKING:
-    from conatus._types import ParamType
-    from conatus.runtime.runtime import Runtime
-    from conatus.runtime.state import RuntimeState
+    from conatus_common._types import ParamType
+    from conatus_core.runtime.runtime import Runtime
+    from conatus_core.runtime.state import RuntimeState
 
 _ = os.environ.setdefault("OPENAI_API_KEY", "fake")
 
@@ -52,7 +54,7 @@ class _FakePlanning:
     def __init__(self, **_kwargs: object) -> None:
         type(self).instances += 1
 
-    def run(self) -> _FakePayload:  # noqa: PLR6301
+    def run(self) -> _FakePayload:
         return _FakePayload(state=None, result="PLAN")
 
 
@@ -78,10 +80,10 @@ def _patch(monkeypatch: pytest.MonkeyPatch) -> None:
     _FakePlanning.instances = 0
     _FakeExecution.last_instructions = "UNSET"
     monkeypatch.setattr(
-        "conatus.agents.base.PlanningAIInterface", _FakePlanning
+        "conatus_core.agents.base.PlanningAIInterface", _FakePlanning
     )
     monkeypatch.setattr(
-        "conatus.agents.base.ExecutionAIInterface", _FakeExecution
+        "conatus_core.agents.base.ExecutionAIInterface", _FakeExecution
     )
 
 

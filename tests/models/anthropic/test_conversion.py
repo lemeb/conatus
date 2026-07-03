@@ -17,10 +17,12 @@ from anthropic.types.beta.beta_tool_use_block import BetaToolUseBlock
 from anthropic.types.beta.beta_usage import BetaUsage
 from pydantic import BaseModel, TypeAdapter
 
-from conatus._types import ParamType
 from conatus.actions import action
-from conatus.models.anthropic.conversion import AnthropicConverters
-from conatus.models.inputs_outputs.content_parts import (
+from conatus_common._types import ParamType
+from conatus_core.runtime.runtime import Runtime
+from conatus_core.runtime.variable import RuntimeVariable
+from conatus_llm.anthropic.conversion import AnthropicConverters
+from conatus_llm.inputs_outputs.content_parts import (
     AssistantAIMessageContentReasoningPart,
     AssistantAIMessageContentRefusalPart,
     AssistantAIMessageContentTextPart,
@@ -29,14 +31,14 @@ from conatus.models.inputs_outputs.content_parts import (
     UserAIMessageContentImagePart,
     UserAIMessageContentTextPart,
 )
-from conatus.models.inputs_outputs.messages import (
+from conatus_llm.inputs_outputs.messages import (
     AssistantAIMessage,
     ToolResponseAIMessage,
     UserAIMessage,
 )
-from conatus.models.inputs_outputs.prompt import AIPrompt
-from conatus.models.inputs_outputs.response import IncompleteAIResponse
-from conatus.models.inputs_outputs.tool_calls import (
+from conatus_llm.inputs_outputs.prompt import AIPrompt
+from conatus_llm.inputs_outputs.response import IncompleteAIResponse
+from conatus_llm.inputs_outputs.tool_calls import (
     AIToolCall,
     ComputerUseConfig,
     CUCursorPosition,
@@ -56,8 +58,6 @@ from conatus.models.inputs_outputs.tool_calls import (
     CUType,
     CUWait,
 )
-from conatus.runtime.runtime import Runtime
-from conatus.runtime.variable import RuntimeVariable
 from tests.fixtures.mock_messages.anthropic_stream import (
     mock_response,
     mock_response_thinking,

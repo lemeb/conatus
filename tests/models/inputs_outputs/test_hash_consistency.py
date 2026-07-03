@@ -5,32 +5,32 @@ from copy import deepcopy
 
 import pytest
 
-from conatus.actions.decorators import action
-from conatus.actions.utils.schema_extraction import (
-    generate_pydantic_json_schema_model,
-)
-from conatus.models.inputs_outputs.content_parts import (
+from conatus_core.runtime.variable import RuntimeVariable
+from conatus_llm.inputs_outputs.content_parts import (
     UserAIMessageContentPart,
     UserAIMessageContentTextPart,
 )
-from conatus.models.inputs_outputs.messages import (
+from conatus_llm.inputs_outputs.messages import (
     UserAIMessage,
 )
-from conatus.models.inputs_outputs.prompt import AIPrompt, AIToolSpecification
-from conatus.models.inputs_outputs.tool_calls import (
+from conatus_llm.inputs_outputs.prompt import AIPrompt, AIToolSpecification
+from conatus_llm.inputs_outputs.tool_calls import (
     AIToolCall,
     CUDrag,
     CUKeypress,
     CUKeypressHold,
 )
-from conatus.models.open_ai.cc_conversion import (
+from conatus_llm.open_ai.cc_conversion import (
     OpenAIChatCompletionConverters as OAICCConverters,
 )
-from conatus.runtime.variable import RuntimeVariable
 from tests.fixtures.mock_messages.open_ai import (
     mock_response_with_tool_calls_after_processing,
     openai_mock_response_with_tool_calls_cc,
     original_prompt,
+)
+from toolslurp.decorators import action
+from toolslurp.utils.schema_extraction import (
+    generate_pydantic_json_schema_model,
 )
 
 ###############################################################################

@@ -9,8 +9,8 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from conatus.actions.action import Action
-from conatus.actions.starter_packs import ActionStarterPack, convert_to_actions
+from toolslurp.action import Action
+from toolslurp.starter_packs import ActionStarterPack, convert_to_actions
 
 if TYPE_CHECKING:
     from collections.abc import Callable

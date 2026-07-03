@@ -2,14 +2,14 @@
 
 from pydantic import BaseModel
 
-from conatus.actions.decorators import action
-from conatus.actions.utils.schema_extraction import (
-    generate_pydantic_json_schema_model,
-)
-from conatus.models.inputs_outputs.messages import (
+from conatus_llm.inputs_outputs.messages import (
     UserAIMessage,
 )
-from conatus.models.inputs_outputs.prompt import AIPrompt, AIToolSpecification
+from conatus_llm.inputs_outputs.prompt import AIPrompt, AIToolSpecification
+from toolslurp.decorators import action
+from toolslurp.utils.schema_extraction import (
+    generate_pydantic_json_schema_model,
+)
 
 ###############################################################################
 # AI TOOL SPECIFICATION EQUALITY

@@ -7,15 +7,15 @@ and explains the technical trade-offs that lead to them.
 
 <!-- markdownlint-disable MD013 -->
 
-## Why is the [`task`][conatus.tasks.decorator.task] decorator so awkward? <!-- 👍 -->
+## Why is the [`task`][conatus_core.tasks.decorator.task] decorator so awkward? <!-- 👍 -->
 
 <!-- markdownlint-enable MD013 -->
 
-If you want to define a [`Task`][conatus.tasks.base.BaseTask] through a
+If you want to define a [`Task`][conatus_core.tasks.base.BaseTask] through a
 decorator, this is the only way to do it:
 
 ```python
-from conatus.tasks import task
+from conatus_core.tasks import task
 from my_pkg import CustomTask, custom_actions
 
 @task(using=CustomTask, actions=custom_actions)
@@ -191,7 +191,7 @@ the following tradeoff:
 - **Option 1: We make the class decorator "clean"**, meaning that
   [`__call__`][object.__call__] can only be used as a decorator, and not as a
   function call. This would lead to users having to explicitly use something
-  like [`Task.run`][conatus.tasks.base.BaseTask.run] to run the task like a
+  like [`Task.run`][conatus_core.tasks.base.BaseTask.run] to run the task like a
   function call. But this would go against the Pythonic aesthetic of Conatus:
   why would you even decorate a function if you can't use it like a function
   later on?

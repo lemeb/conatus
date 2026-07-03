@@ -12,7 +12,7 @@ just the generic browsing bundle plus the HTML actions.
 # pyright: reportReturnType=false
 
 from conatus import task, visible_browsing_actions
-from conatus.actions.preloaded.html_actions import (
+from conatus_actions.html_actions import (
     get_text_from_list,
     html_select,
 )

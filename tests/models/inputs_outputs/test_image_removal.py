@@ -1,14 +1,14 @@
 """Testing the image removal from the messages."""
 
-from conatus.models.inputs_outputs.content_parts import (
+from conatus_llm.inputs_outputs.content_parts import (
     UserAIMessageContentImagePart,
     UserAIMessageContentTextPart,
 )
-from conatus.models.inputs_outputs.messages import (
+from conatus_llm.inputs_outputs.messages import (
     AssistantAIMessage,
     UserAIMessage,
 )
-from conatus.models.inputs_outputs.prompt import AIPrompt
+from conatus_llm.inputs_outputs.prompt import AIPrompt
 
 ###############################################################################
 # IMAGE CONTENT REMOVAL

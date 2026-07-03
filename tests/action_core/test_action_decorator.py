@@ -5,11 +5,11 @@ from dataclasses import dataclass
 
 import pytest
 
-from conatus.actions.action import Action, TypedAction
-from conatus.actions.decorators import action, typeify
 from tests.fixtures.raw_functions import (
     empty_fn,
 )
+from toolslurp.action import Action, TypedAction
+from toolslurp.decorators import action, typeify
 
 logger = logging.getLogger("conatus")
 # Testing the `action` decorator

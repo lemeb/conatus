@@ -2,9 +2,9 @@
 
 from typing import Literal
 
-from conatus.runtime.instruction import RuntimeJSONInstruction
-from conatus.runtime.runtime import Runtime
-from conatus.runtime.variable import RuntimeVariable
+from conatus_core.runtime.instruction import RuntimeJSONInstruction
+from conatus_core.runtime.runtime import Runtime
+from conatus_core.runtime.variable import RuntimeVariable
 
 
 def test_generate_tool_response_content_with_stdout_stderr() -> None:

@@ -1,1 +1,1 @@
-::: conatus.utils.browser.page
+::: conatus_browser.browser.page

@@ -1,1 +1,1 @@
-::: conatus.utils.browser.full
+::: conatus_browser.browser.full

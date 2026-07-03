@@ -65,14 +65,15 @@ from openai.types.shared_params.response_format_json_schema import (
 from pydantic import BaseModel, Field
 
 from conatus import action
-from conatus.actions.preloaded.html_actions import (
+from conatus_actions.html_actions import (
     get_attributes_from_list,
     html_find_all,
     html_full_view,
     html_view_slice,
 )
-from conatus.actions.preloaded.standard_actions import terminate
-from conatus.models.inputs_outputs.content_parts import (
+from conatus_actions.standard_actions import terminate
+from conatus_core.runtime.variable import RuntimeVariable
+from conatus_llm.inputs_outputs.content_parts import (
     AssistantAIMessageContentReasoningPart,
     AssistantAIMessageContentRefusalPart,
     AssistantAIMessageContentTextPart,
@@ -80,19 +81,18 @@ from conatus.models.inputs_outputs.content_parts import (
     UserAIMessageContentImagePart,
     UserAIMessageContentTextPart,
 )
-from conatus.models.inputs_outputs.messages import (
+from conatus_llm.inputs_outputs.messages import (
     AssistantAIMessage,
     SystemAIMessage,
     ToolResponseAIMessage,
     UserAIMessage,
 )
-from conatus.models.inputs_outputs.prompt import AIPrompt, AIToolSpecification
-from conatus.models.inputs_outputs.response import (
+from conatus_llm.inputs_outputs.prompt import AIPrompt, AIToolSpecification
+from conatus_llm.inputs_outputs.response import (
     AIResponse,
 )
-from conatus.models.inputs_outputs.tool_calls import AIToolCall, CUScroll
-from conatus.models.inputs_outputs.usage import CompletionUsage
-from conatus.runtime.variable import RuntimeVariable
+from conatus_llm.inputs_outputs.tool_calls import AIToolCall, CUScroll
+from conatus_llm.inputs_outputs.usage import CompletionUsage
 
 if TYPE_CHECKING:
     from openai.types.responses.response_computer_tool_call_param import (
@@ -102,7 +102,7 @@ if TYPE_CHECKING:
         ResponseFunctionToolCallParam,
     )
 
-    from conatus.utils.common_types import JSONType
+    from conatus_common.common_types import JSONType
 
 
 if sys.version_info >= (3, 12):

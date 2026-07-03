@@ -1,6 +1,6 @@
 """Tests for the ModelConfig class."""
 
-# Fine to use conatus._types
+# Fine to use conatus_common._types
 # pyright: reportPrivateUsage=false
 # ruff: noqa: PLC2701
 from __future__ import annotations
@@ -10,8 +10,8 @@ import sys
 
 import pytest
 
-from conatus._types import CTUS_NOT_GIVEN
-from conatus.models.config import ModelConfig, ModelConfigTD
+from conatus_common._types import CTUS_NOT_GIVEN
+from conatus_llm.config import ModelConfig, ModelConfigTD
 
 if sys.version_info >= (3, 12):
     from typing import TypedDict

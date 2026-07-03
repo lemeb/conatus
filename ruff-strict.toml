@@ -4,6 +4,15 @@
 # When these rules go out of preview, we will need to potentially
 # move to line-level ignore directives.
 [tool.ruff.lint.extend-per-file-ignores]
+# _FakePlanning.run is a test double mirroring the real planning interface's
+# run(self); it legitimately doesn't use self. PLR6301 is preview-only, so a
+# line-level noqa would be flagged unused (RUF100) by the non-preview gate.
+"tests/tasks/test_skip_planning.py" = ["PLR6301"]
+# The umbrella test intentionally shells out to a fresh interpreter to prove
+# `import conatus` stays lazy; the S603 call-site noqa doesn't cover the
+# import itself. S404 is preview-only, so a line-level noqa would be flagged
+# unused (RUF100) by the non-preview gate.
+"tests/test_umbrella.py" = ["S404"]
 # It's OK to document a "Returns" section that isn't matched
 # by an actual return, since it will be implemented in subclasses
 "conatus/actions/actionv1.py" = ["DOC202"]

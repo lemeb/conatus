@@ -5,17 +5,17 @@ from dataclasses import dataclass
 
 from google.genai import types
 
-from conatus.models.inputs_outputs.content_parts import (
+from conatus_llm.inputs_outputs.content_parts import (
     AssistantAIMessageContentTextPart,
     AssistantAIMessageContentToolCallPart,
 )
-from conatus.models.inputs_outputs.messages import AssistantAIMessage
-from conatus.models.inputs_outputs.prompt import AIPrompt
-from conatus.models.inputs_outputs.response import (
+from conatus_llm.inputs_outputs.messages import AssistantAIMessage
+from conatus_llm.inputs_outputs.prompt import AIPrompt
+from conatus_llm.inputs_outputs.response import (
     AIResponse,
 )
-from conatus.models.inputs_outputs.tool_calls import AIToolCall
-from conatus.models.inputs_outputs.usage import CompletionUsage
+from conatus_llm.inputs_outputs.tool_calls import AIToolCall
+from conatus_llm.inputs_outputs.usage import CompletionUsage
 
 ################################################################################
 # UTILS

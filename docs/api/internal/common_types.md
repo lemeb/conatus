@@ -1,2 +1,2 @@
-::: conatus.utils.common_types
-::: conatus.utils.common_processing
+::: conatus_common.common_types
+::: conatus_common.common_processing

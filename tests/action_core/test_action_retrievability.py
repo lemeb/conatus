@@ -3,7 +3,7 @@
 import pandas as pd
 
 from conatus import action
-from conatus.actions.action import Action
+from toolslurp.action import Action
 
 ################################################################################
 # FIXTURES

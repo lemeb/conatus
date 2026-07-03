@@ -13,16 +13,16 @@ For more information, see the [Models internals page](../../internals/models.md)
 
 ### Chat Completions API
 
-::: conatus.models.open_ai.cc_conversion
+::: conatus_llm.open_ai.cc_conversion
 
 ### Responses API
 
-::: conatus.models.open_ai.response_conversion
+::: conatus_llm.open_ai.response_conversion
 
 ## Anthropic Converters
 
-::: conatus.models.anthropic.conversion
+::: conatus_llm.anthropic.conversion
 
 ## Google Converters
 
-::: conatus.models.google.conversion
+::: conatus_llm.google.conversion

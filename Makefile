@@ -23,6 +23,13 @@ INCLUDES_PLAYWRIGHT := True
 
 # Define common tool paths
 NPX := npx --yes
+# Pin the npm tool versions: unpinned npx pulls whatever is latest, and
+# upstream behavior changes (prettier mangling `[x][object.__call__]`
+# reference links, new markdownlint rules like MD060, cspell dictionary
+# changes) have broken `make doc` on unchanged files.
+PRETTIER := $(NPX) prettier@3.5.3
+MDLINT := $(NPX) markdownlint-cli2@0.17.2
+CSPELL := $(NPX) cspell@10.0.1
 UV := uv
 # Ensure uv is in the PATH
 export PATH := $(HOME)/.local/bin:$(PATH)
@@ -118,17 +125,20 @@ clean: ## Remove generated files
 # BASIC CODE QUALITY CHECKS
 #########################################################################
 
-.PHONY: ruff-check ruff-format mypy-check check
+.PHONY: ruff-check ruff-format ruff-format-check mypy-check check
 ruff-check: ## Run ruff checks
 	@$(UV) run ruff check .
 
-ruff-format: ## Run ruff formatter
+ruff-format: ## Run ruff formatter (modifies files)
 	@$(UV) run ruff format .
 
-mypy-check: ## Run mypy checks
-	@$(UV) run mypy --check-untyped-defs --strict $(SLUG) tests/ --ignore-missing-imports
+ruff-format-check: ## Verify ruff formatting without modifying files
+	@$(UV) run ruff format --check .
 
-check: ruff-check ruff-format mypy-check ## Run basic code quality checks in parallel
+mypy-check: ## Run mypy checks
+	@$(UV) run mypy --check-untyped-defs --strict src/$(SLUG) tests/ --ignore-missing-imports
+
+check: ruff-check ruff-format-check mypy-check ## Run basic code quality checks in parallel (read-only)
 
 #########################################################################
 # STRICT CHECKS
@@ -150,7 +160,7 @@ check-strict-file-ruff: check-strict-file-prep ## Run ruff on single file
 	$(UV) run ruff check --preview $(FILE) --config scratch/pyproject.toml
 
 check-strict-file-pyright: check-strict-file-prep ## Run pyright on single file
-	@$(UV) tool run basedpyright $(FILE)
+	@$(UV) tool run basedpyright $(FILE) $(PYRIGHT_EXTRA)
 
 check-strict-file-mypy: check-strict-file-prep ## Run mypy on single file
 	@$(UV) run mypy --strict $(FILE)
@@ -159,11 +169,23 @@ check-strict-file: check-strict-file-prep ## Run strict checks on a single file 
 	@$(MAKE) -k -j3 check-strict-file-ruff check-strict-file-pyright check-strict-file-mypy
 	@rm scratch/pyproject.toml
 
+# Member src/ dirs are basedpyright-clean and covered by the root strict gate
+# (MIGRATION_PLAN §7). griffe_conatus is excluded: pre-existing errors.
+MEMBER_PYRIGHT_SRC := $(filter-out packages/griffe_conatus/src,$(wildcard packages/*/src))
+
 check-strict-all: ## Run strict checks on all files
-	$(eval FILE := "${SLUG}/ tests/ docs/ examples/")
+	$(eval FILE := "src/${SLUG}/ tests/ docs/ examples/")
 	@$(MAKE) check-strict-file-prep FILE=$(FILE)
-	@$(MAKE) -j3 -k check-strict-file-ruff FILE=$(FILE) check-strict-file-mypy check-strict-file-pyright FILE=$(FILE)
+	@$(MAKE) -j4 -k check-strict-file-ruff FILE=$(FILE) check-strict-file-mypy check-strict-file-pyright check-imports FILE=$(FILE) PYRIGHT_EXTRA="$(MEMBER_PYRIGHT_SRC)"
 	@rm scratch/pyproject.toml
+
+.PHONY: check-imports
+check-imports: ## Verify the import-linter architecture contracts
+	@$(UV) run lint-imports
+
+.PHONY: standalone-gate
+standalone-gate: check-uv ## Verify each member wheel installs & imports standalone
+	@$(UV) run python dev/standalone_gate.py
 
 ###############################################################################
 # TESTING
@@ -204,11 +226,11 @@ test-all-versions: check-venv ## Run tests with coverage for all supported Pytho
 
 .PHONY: spell-check-py spell-check-md spell-check
 spell-check-py: check-npx ## Run spell check on Python files
-	$(NPX) cspell lint "**/*.py" \
+	$(CSPELL) lint "**/*.py" \
 		--exclude "$(SPELLCHECK_EXCLUDE_PATTERNS)"
 
 spell-check-md: check-npx ## Run spell check on Markdown files
-	$(NPX) cspell lint "**/*.md" \
+	$(CSPELL) lint "**/*.md" \
 		--exclude "$(SPELLCHECK_EXCLUDE_PATTERNS)"
 
 spell-check: spell-check-py spell-check-md ## Run all spell checks in parallel
@@ -219,10 +241,10 @@ spell-check: spell-check-py spell-check-md ## Run all spell checks in parallel
 
 .PHONY: prettier-md markdownlint-md md-check
 prettier-md: check-npx ## Format markdown files
-	@$(NPX) prettier --write --prose-wrap always --print-width 80 docs/**/*.md ./*.md
+	@$(PRETTIER) --write --prose-wrap always --print-width 80 docs/**/*.md ./*.md
 
 markdownlint-md: check-npx ## Lint markdown files
-	@$(NPX) markdownlint-cli2 "**/*.md" $(MDLINT_EXCLUDE_PATTERNS)
+	@$(MDLINT) "**/*.md" $(MDLINT_EXCLUDE_PATTERNS)
 
 md-check: prettier-md markdownlint-md ## Check markdown files in parallel
 

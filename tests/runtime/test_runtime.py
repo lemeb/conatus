@@ -6,20 +6,22 @@ from typing import TYPE_CHECKING, cast
 import pytest
 
 from conatus import action
-from conatus.actions.preloaded.html_actions import (
+from conatus_actions.html_actions import (
     get_attributes_from_list,
     html_find_all,
 )
-from conatus.actions.preloaded.html_helpers import HTML
-from conatus.runtime.runtime import Runtime
-from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
-from conatus.tasks.default import Task
-from conatus.utils.callable_parsing.runtime import generate_state_and_runtime
+from conatus_actions.html_helpers import HTML
+from conatus_core.runtime.runtime import Runtime
+from conatus_core.tasks.callable_parsing.runtime import (
+    generate_state_and_runtime,
+)
+from conatus_core.tasks.config import ConsolidatedTaskConfig, TaskConfig
+from conatus_core.tasks.default import Task
 from tests.utils import fixtures_folder
 
 if TYPE_CHECKING:
-    from conatus._types import ParamType
-    from conatus.tasks.base import BaseTask
+    from conatus_common._types import ParamType
+    from conatus_core.tasks.base import BaseTask
 
 ################################################################################
 # FIXTURES
@@ -117,7 +119,7 @@ def test_get_action_json_schemas_skips_non_serializable_when_hiding(
 ) -> None:
     """Hiding variables post-construction skips non-serializable actions loudly.
 
-    Agents such as [`ReactAgent`][conatus.agents.react.ReactAgent] build a
+    Agents such as [`ReactAgent`][conatus_core.agents.react.ReactAgent] build a
     runtime with variables visible and then flip `hide_from_ai` to `True`
     afterwards, bypassing the
     constructor-time validation. In that case, an action with a

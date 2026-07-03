@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from conatus.io.file import FileWriter
+from conatus_common.io.file import FileWriter
 
 runs_base_folder = Path(__file__).parent / "tmp" / "runs"
 

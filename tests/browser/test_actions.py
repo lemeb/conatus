@@ -6,7 +6,7 @@ import logging
 
 import pytest
 
-from conatus.actions.preloaded.browsing import (
+from conatus_actions.browsing import (
     browser_click,
     browser_do_nothing,
     browser_drag,
@@ -20,9 +20,9 @@ from conatus.actions.preloaded.browsing import (
     browser_scroll_precise,
     browser_type,
 )
-from conatus.models.inputs_outputs.tool_calls import AIToolCall
-from conatus.runtime.runtime import Runtime
-from conatus.utils.browser.simple import SimpleBrowser
+from conatus_browser.browser.simple import SimpleBrowser
+from conatus_core.runtime.runtime import Runtime
+from conatus_llm.inputs_outputs.tool_calls import AIToolCall
 
 from .fixtures import (
     browser,  # noqa: F401 # pyright: ignore[reportUnusedImport]

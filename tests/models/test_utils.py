@@ -1,7 +1,7 @@
 """Tests for utility functions."""
 
-# Fine to import from conatus.models._utils here, because this file is part of
-# the conatus.models module.
+# Fine to import from conatus_llm._utils here, because this file is part of
+# the conatus_llm module.
 # pyright: reportPrivateUsage=false
 # ruff: noqa: PLC2701
 
@@ -12,8 +12,8 @@ from typing import TYPE_CHECKING, Any
 
 from pydantic import BaseModel
 
-from conatus.models._utils import recursive_dict
-from conatus.models.config import ModelConfig
+from conatus_llm._utils import recursive_dict
+from conatus_llm.config import ModelConfig
 
 if sys.version_info >= (3, 12):
     from typing import override

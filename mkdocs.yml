@@ -190,6 +190,7 @@ nav:
   - Action: internals/action.md
   - Models: internals/models.md
   - Runtime: internals/runtime.md
+  - Runtime protocols: internals/runtime_protocols.md
   - But why...?: internals/but_why.md
 
 hooks:

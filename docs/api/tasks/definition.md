@@ -1,3 +1,3 @@
-::: conatus.tasks.definition
-::: conatus.tasks._types.ExpectedInputForm
-::: conatus.tasks._types.ExpectedOutputForm
+::: conatus_core.tasks.definition
+::: conatus_core.tasks._types.ExpectedInputForm
+::: conatus_core.tasks._types.ExpectedOutputForm

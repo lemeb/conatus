@@ -1,2 +1,2 @@
-::: conatus.actions.action
-::: conatus.actions.decorators
+::: toolslurp.action
+::: toolslurp.decorators

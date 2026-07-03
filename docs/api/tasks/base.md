@@ -1,21 +1,21 @@
 
-::: conatus.tasks.base.BaseTask
+::: conatus_core.tasks.base.BaseTask
     options:
         parameter_headings: true
         summary: true
 
 # Utilities
 
-::: conatus.tasks.base.Ps
+::: conatus_core.tasks.base.Ps
 
-::: conatus.tasks.base.R
+::: conatus_core.tasks.base.R
 
-::: conatus.tasks.base.Ps2
+::: conatus_core.tasks.base.Ps2
 
-::: conatus.tasks.base.R2
+::: conatus_core.tasks.base.R2
 
-::: conatus.tasks.base.RawAction
+::: conatus_core.tasks.base.RawAction
 
-::: conatus.tasks.base.StrictlyTypedBaseTask
+::: conatus_core.tasks.base.StrictlyTypedBaseTask
     options:
         inherited_members: False

@@ -3,10 +3,10 @@
 from collections import OrderedDict
 
 from conatus import action
-from conatus.actions.action import Action
-from conatus.models.inputs_outputs.tool_calls import AIToolCall
-from conatus.runtime.runtime import Runtime
-from conatus.runtime.variable import RuntimeVariable
+from conatus_core.runtime.runtime import Runtime
+from conatus_core.runtime.variable import RuntimeVariable
+from conatus_llm.inputs_outputs.tool_calls import AIToolCall
+from toolslurp.action import Action
 
 
 class JustModify(Action):

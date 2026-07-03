@@ -23,7 +23,7 @@ repos:
   - id: name-tests-test
     args: [--pytest-test-first]
     stages: [pre-commit]
-    exclude: '^tests/fixtures/.*|tests/incremental.py$'
+    exclude: '^tests/fixtures/.*|tests/incremental.py$|^tests/utils\.py$|^tests/browser/fixtures\.py$'
   - id: no-commit-to-branch # Default: main, master
     stages: [pre-commit, pre-push]
 - repo: https://github.com/astral-sh/ruff-pre-commit
@@ -43,6 +43,13 @@ repos:
 #     stages: [pre-commit]
 - repo: local
   hooks:
+  - id: lint-imports
+    name: import-linter (architecture contracts)
+    entry: uv run lint-imports
+    language: system
+    pass_filenames: false
+    files: \.py$
+    stages: [pre-commit]
   - id: make-docs
     name: Build Documentation (takes about 10 seconds)
     entry: make doc

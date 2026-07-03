@@ -10,14 +10,14 @@ from pathlib import Path
 import pytest
 from dotenv import load_dotenv
 
-from conatus.actions.preloaded.browsing import (
+from conatus_actions.browsing import (
     browser_start,
 )
-from conatus.utils.browser.config import BrowserConfig
-from conatus.utils.browser.full import (
+from conatus_browser.browser.config import BrowserConfig
+from conatus_browser.browser.full import (
     FullBrowser,
 )
-from conatus.utils.browser.simple import SimpleBrowser
+from conatus_browser.browser.simple import SimpleBrowser
 from tests.utils import recurring_writer
 
 logger = logging.getLogger("conatus")

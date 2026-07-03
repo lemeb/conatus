@@ -27,7 +27,7 @@ from typing import cast
 import requests
 from griffe import Docstring, DocstringStyle
 
-from conatus.actions.utils.docstring import infer_docstring_style
+from toolslurp.utils.docstring import infer_docstring_style
 
 if sys.version_info >= (3, 12):
     from typing import override

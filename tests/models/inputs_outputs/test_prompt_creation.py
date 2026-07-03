@@ -4,15 +4,15 @@ from typing import TYPE_CHECKING, cast
 
 import pytest
 
-from conatus.actions.decorators import action
-from conatus.actions.utils.schema_extraction import (
-    generate_pydantic_json_schema_model,
-)
-from conatus.models.inputs_outputs.messages import (
+from conatus_llm.inputs_outputs.messages import (
     SystemAIMessage,
     UserAIMessage,
 )
-from conatus.models.inputs_outputs.prompt import AIPrompt, AIToolSpecification
+from conatus_llm.inputs_outputs.prompt import AIPrompt, AIToolSpecification
+from toolslurp.decorators import action
+from toolslurp.utils.schema_extraction import (
+    generate_pydantic_json_schema_model,
+)
 
 if TYPE_CHECKING:
     from pydantic import BaseModel

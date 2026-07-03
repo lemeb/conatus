@@ -2,13 +2,13 @@
 
 from typing import Annotated
 
-from conatus.actions.decorators import action
-from conatus.recipes.instruction import (
+from conatus_core.recipes.instruction import (
     ActionCall,
     AssignmentInstruction,
     LiteralExpression,
     VariableReference,
 )
+from toolslurp.decorators import action
 
 
 def test_assignment_instruction_simple() -> None:

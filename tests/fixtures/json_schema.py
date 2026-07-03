@@ -57,9 +57,9 @@ browser_scroll_json_schema_with_refs = {
                 "description": (
                     "You can pass 'browser' by reference with "
                     "a formatted reference '<<var:{name}>>' to a variable "
-                    "compatible with type 'conatus.utils.browser.simple."
+                    "compatible with type 'conatus_browser.browser.simple."
                     "SimpleBrowser' among ['test_var0'] -- Description for "
-                    "parameter 'browser': (type: conatus.utils.browser.simple."
+                    "parameter 'browser': (type: conatus_browser.browser.simple."
                     "SimpleBrowser) The browser to use."
                 ),
                 "enum": ["<<var:test_var0>>"],
@@ -116,7 +116,7 @@ browser_scroll_json_schema_without_refs = {
                 "description": (
                     "You can pass 'browser' by reference with "
                     "a formatted reference '<<var:{name}>>' to a variable "
-                    "compatible with type 'conatus.utils.browser.simple."
+                    "compatible with type 'conatus_browser.browser.simple."
                     "SimpleBrowser' among ['test_var0']"
                 ),
                 "enum": ["<<var:test_var0>>"],
@@ -226,7 +226,7 @@ add_nodes_to_set_json_schema_with_refs = {
             },
             "existing_set": {
                 "description": (
-                    "(type: set[conatus.utils.browser.dom.nodes.DOMNode] "
+                    "(type: set[conatus_browser.browser.dom.nodes.DOMNode] "
                     "(only existing variables) | None) The set to add the "
                     "nodes to. If not provided, a new set\nwill be created."
                 ),
@@ -257,9 +257,9 @@ add_nodes_to_set_json_schema_with_refs = {
                 "description": (
                     "You can pass 'browser' by reference with a formatted "
                     "reference '<<var:{name}>>' to a variable compatible "
-                    "with type 'conatus.utils.browser.simple.SimpleBrowser' "
+                    "with type 'conatus_browser.browser.simple.SimpleBrowser' "
                     "among ['test_var0'] -- Description for parameter "
-                    "'browser': (type: conatus.utils.browser.simple."
+                    "'browser': (type: conatus_browser.browser.simple."
                     "SimpleBrowser) The browser to use."
                 ),
                 "enum": ["<<var:test_var0>>"],
@@ -270,7 +270,7 @@ add_nodes_to_set_json_schema_with_refs = {
                 "description": (
                     "You can pass 'existing_set' by reference with a formatted "
                     "reference '<<var:{name}>>' to a variable compatible "
-                    "with type 'set[conatus.utils.browser.dom.nodes.DOMNode] "
+                    "with type 'set[conatus_browser.browser.dom.nodes.DOMNode] "
                     "(only existing variables) | None' among ['test_var0']"
                 ),
                 "enum": ["<<var:test_var0>>"],
@@ -311,7 +311,7 @@ add_nodes_to_set_json_schema_without_refs = {
                 "description": (
                     "You can pass 'browser' by reference with a formatted "
                     "reference '<<var:{name}>>' to a variable compatible "
-                    "with type 'conatus.utils.browser.simple.SimpleBrowser' "
+                    "with type 'conatus_browser.browser.simple.SimpleBrowser' "
                     "among ['test_var0']"
                 ),
                 "enum": ["<<var:test_var0>>"],
@@ -341,7 +341,7 @@ add_nodes_to_set_json_schema_without_refs = {
             },
             "existing_set": {
                 "description": (
-                    "(type: set[conatus.utils.browser.dom.nodes.DOMNode] "
+                    "(type: set[conatus_browser.browser.dom.nodes.DOMNode] "
                     "(only existing variables) | None) The set to add the "
                     "nodes to. If not provided, a new set\nwill be created."
                 ),
@@ -352,7 +352,7 @@ add_nodes_to_set_json_schema_without_refs = {
                             "You can pass 'existing_set' by reference with a "
                             "formatted reference '<<var:{name}>>' to a "
                             "variable compatible with type "
-                            "'set[conatus.utils.browser.dom.nodes.DOMNode] "
+                            "'set[conatus_browser.browser.dom.nodes.DOMNode] "
                             "(only existing variables) | None' among "
                             "['test_var0']"
                         ),

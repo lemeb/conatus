@@ -53,11 +53,11 @@ class MyAction(Action):
 We see here that the user can define multiple methods within the class. How do
 we know, then, what is underlying action function? This is why we need the
 `@Action.function` decorator. Underneath, we use [`mark_action_function
-][conatus.actions.action.mark_action_function], which basically adds a
+][toolslurp.action.mark_action_function], which basically adds a
 `__is_action_function` attribute to the function object.
 
 Afterwards, we'll define the attribute of the `Action` subclass under the name
-[`_action_function`][conatus.actions.action.Action--private-attributes].
+[`_action_function`][toolslurp.action.Action--private-attributes].
 
 !!! note "Why we did it that way"
 
@@ -75,17 +75,17 @@ We do a few checks on action functions :
 
 1. **We permit only one action function per class**, though this may change in
    the future. This constraint is enforced by
-   [`ActionBlueprint.identify_action_function`][conatus.actions.action.ActionBlueprint.identify_action_function],
+   [`ActionBlueprint.identify_action_function`][toolslurp.action.ActionBlueprint.identify_action_function],
    which ensures that a class contains at least one action function and no more
    than one. If these conditions are violated, it raises either
-   [`ActionFunctionNotFoundError`][conatus.actions.exceptions.ActionFunctionNotFoundError]
+   [`ActionFunctionNotFoundError`][toolslurp.exceptions.ActionFunctionNotFoundError]
    or [`MultipleActionFunctionsError`
-   ][conatus.actions.exceptions.MultipleActionFunctionsError], respectively.
+   ][toolslurp.exceptions.MultipleActionFunctionsError], respectively.
 
 2. **Inheriting action functions is OK**. If a class inherits from another class
    that has an action function, the child class will inherit the action function
    as well. This is done by
-   [`ActionBlueprint.detect_action_function_in_bases`][conatus.actions.action.ActionBlueprint.detect_action_function_in_bases],
+   [`ActionBlueprint.detect_action_function_in_bases`][toolslurp.action.ActionBlueprint.detect_action_function_in_bases],
 
 3. **It's OK for a base class not to have an action function.**
 
@@ -115,7 +115,7 @@ Some notes on how we parse the function signature:
     the annotation and default value if we find any.
   - If a parameter has no type hint, we will infer that the type is `Any`.
   - We determine whether the type hint indicates a JSON-serializable value with
-    [`is_json_serializable_type`][conatus.actions.utils.type_hint_handling.is_json_serializable_type]
+    [`is_json_serializable_type`][toolslurp.utils.type_hint_handling.is_json_serializable_type]
     . (See below for more information.)
   - If the parameter has a default value, we will infer that the argument is not
     required.
@@ -125,10 +125,10 @@ Some notes on how we parse the function signature:
     `Annotated[<type>, *<metadata>]`, we will look in the `<metadata>` arguments
     for a simple string. If we find one, we will use that as the description for
     the argument. We only use the first string we find. See
-    [`get_description_from_typehint`][conatus.actions.utils.type_hint_handling.get_description_from_typehint].
+    [`get_description_from_typehint`][toolslurp.utils.type_hint_handling.get_description_from_typehint].
   - We also store the kind of the parameter (e.g. `POSITIONAL_OR_KEYWORD`).
   - For each parameter, we store all of this in a [`ParamInfoFromSignature`
-    ][conatus.actions.utils.function_info_types.ParamInfoFromSignature] object.
+    ][toolslurp.utils.function_info_types.ParamInfoFromSignature] object.
 - **Return value**:
   - If there is a return type hint in the function signature, we will use that.
   - If there is no return type hint, we will infer that the return type is
@@ -137,9 +137,9 @@ Some notes on how we parse the function signature:
     look for a simple string in the `<metadata>` arguments and use that as the
     description.
   - We store this return value in a [`ReturnInfoFromSignature`
-    ][conatus.actions.utils.function_info_types.ReturnInfoFromSignature] object.
+    ][toolslurp.utils.function_info_types.ReturnInfoFromSignature] object.
 - We store of params and return values in a [`FunctionInfoFromSignature`
-  ][conatus.actions.utils.function_info_types.FunctionInfoFromSignature] object.
+  ][toolslurp.utils.function_info_types.FunctionInfoFromSignature] object.
 
 ### Parsing docstrings <!-- ✅-->
 
@@ -150,8 +150,8 @@ Some notes on how we parse docstrings:
 - **Style**: We automatically detect the style of the docstring (Google, Numpy,
   or Sphinx).
   - For more, see the documentations of [`infer_docstring_style`
-    ][conatus.actions.utils.docstring.infer_docstring_style] and
-    [`DocstringStyle` ][conatus.actions.utils.docstring.DocstringStyle].
+    ][toolslurp.utils.docstring.infer_docstring_style] and [`DocstringStyle`
+    ][toolslurp.utils.docstring.DocstringStyle].
 - **Parameters**:
   - We only look for the description associated with the name of the parameter.
     Lines in the arguments section that do not have a parameter at the beginning
@@ -160,6 +160,7 @@ Some notes on how we parse docstrings:
     parameter. We always use the type hint in the function signature. If there
     is no type hint in the signature, we will infer that the type is `Any`. [^g]
 - **Returns**:
+
   - If you return multiple items (e.g. `tuple[int, str]`), you can write one
     line per item.
   - Griffe expects a specific format for the `Returns` section. You can have
@@ -183,7 +184,7 @@ Some notes on how we parse docstrings:
     support asynchronous functions yet.
 
 - We return all of this information in a [`FunctionInfoFromDocstring`
-  ][conatus.actions.utils.function_info_types.FunctionInfoFromDocstring] object.
+  ][toolslurp.utils.function_info_types.FunctionInfoFromDocstring] object.
 
 [^g]:
     This is a limitation of Griffe. Whenever there's a discrepancy between the
@@ -199,8 +200,8 @@ the function signature (e.g. the type hints) takes precedence over what is
 written in the docstring. [^p]
 
 - **Function description**: The user has the option of providing a `desc`
-  argument to the [`@action`][conatus.actions.decorators.action] decorator. If
-  this is provided, we will use this description and nothing else. If it is not
+  argument to the [`@action`][toolslurp.decorators.action] decorator. If this is
+  provided, we will use this description and nothing else. If it is not
   provided, we will use the description in the docstring if it is present.
 - **Parameters**
   - **Type hint**: We _always_ use the type hint in the signature to infer the
@@ -217,19 +218,19 @@ written in the docstring. [^p]
   - **If there's only one return value in the docstring**: We reconcile the
     values for the return values according to the same rules that apply for
     parameters, and we return a [`ReturnInfo`
-    ][conatus.actions.utils.function_info_types.ReturnInfo] object.
+    ][toolslurp.utils.function_info_types.ReturnInfo] object.
   - **If there are multiple return values in the docstring**: We first check
     that the return value in the signature is a tuple [^t] of the same length as
     the number of return values in the docstring:
     - **If that is the case**: We reconcile the values for the return values
       according to the same rules that apply for parameters, and we return a
-      list of [`ReturnInfo`
-      ][conatus.actions.utils.function_info_types.ReturnInfo] objects.
+      list of [`ReturnInfo` ][toolslurp.utils.function_info_types.ReturnInfo]
+      objects.
     - **If that is not the case**: We raise a warning, flatten the return values
       in the docstring, and return a single [`ReturnInfo`
-      ][conatus.actions.utils.function_info_types.ReturnInfo] object. The
-      description of the return value will be a concatenation of the
-      descriptions of the individual return values.
+      ][toolslurp.utils.function_info_types.ReturnInfo] object. The description
+      of the return value will be a concatenation of the descriptions of the
+      individual return values.
 
 [^p]:
     There a few reasons for this. First, type hints in the signature are more
@@ -257,8 +258,8 @@ these raw types to the LLM:
 #### Automated LLM-friendly type hint generation <!-- ✅-->
 
 To solve this problem, we have implemented [`process_typehint`
-][conatus.actions.utils.type_hint_handling.process_typehint] to generate a type
-hint that is more succinct and that can be passed to the LLM:
+][toolslurp.utils.type_hint_handling.process_typehint] to generate a type hint
+that is more succinct and that can be passed to the LLM:
 
 ```python
 from conatus import action
@@ -427,9 +428,9 @@ This is why we need **two pieces of information**:
    the type hint itself.
 
 In [`ParamInfoFromSignature`
-][conatus.actions.utils.function_info_types.ParamInfoFromSignature] and
-[`ParamInfo`][conatus.actions.utils.function_info_types.ParamInfo], we store
-these two pieces of information in the `is_json_serializable` and
+][toolslurp.utils.function_info_types.ParamInfoFromSignature] and
+[`ParamInfo`][toolslurp.utils.function_info_types.ParamInfo], we store these two
+pieces of information in the `is_json_serializable` and
 `json_serializable_subtype` attributes, respectively.
 
 ## Type checking <!-- 🪫 -->

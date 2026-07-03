@@ -1,0 +1,52 @@
+# Minimal CI for packages/griffe_conatus, the one member that predates the
+# cruft template (no Makefile, no member tests, no .cruft.json — turning it
+# into a full cruft instance is tracked in MIGRATION_PLAN §9.6). Until then:
+# lint via the root ruff config and run the standalone wheel smoke so its
+# dist keeps installing and importing outside the workspace.
+name: griffe_conatus CI
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - 'packages/griffe_conatus/**'
+      - '.github/workflows/griffe_conatus-ci.yml'
+      - 'uv.lock'
+  pull_request:
+    paths:
+      - 'packages/griffe_conatus/**'
+      - '.github/workflows/griffe_conatus-ci.yml'
+      - 'uv.lock'
+
+jobs:
+  smoke:
+    name: griffe_conatus wheel smoke
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        run: curl -LsSf https://astral.sh/uv/install.sh | sh
+
+      - name: Cache uv dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/uv
+          key: ${{ runner.os }}-uv-griffe-${{ hashFiles('packages/griffe_conatus/pyproject.toml', 'uv.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-uv-griffe-
+
+      - name: Lint (root ruff config)
+        run: uv run ruff check packages/griffe_conatus
+
+      # Builds ALL member wheels into dist-ci (so workspace siblings resolve
+      # to the local wheels, never PyPI), then fresh-venv installs this
+      # member and verifies import + wheel provenance.
+      - name: Standalone wheel smoke (fresh venv install + import)
+        run: |
+          uv run --no-project --python 3.12 dev/standalone_gate.py \
+            --only griffe_conatus \
+            --venv-python 3.12 \
+            --dist-dir dist-ci

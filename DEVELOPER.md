@@ -108,15 +108,19 @@ With any or no scope:
 - `chore`: Other changes that don't modify the codebase
 - `revert`: Reverts a previous commit
 
-Library-wide scopes:
+Library-wide scopes (one per workspace member under `packages/`, plus the
+umbrella):
 
-- `action-core` for `conatus.actions.action` and `conatus.actions.utils`
-- `action-std` for `conatus.actions.browsing` etc.
-- `agents` for `conatus.agents`
-- `models` for `conatus.agents.models`
-- `io` for `conatus.io`
-- `browser` for `conatus.utils.browser`
-- `utils` for `conatus.utils`
+- `conatus-common` for `packages/conatus_common`
+- `conatus-browser` for `packages/conatus_browser`
+- `toolslurp` for `packages/toolslurp`
+- `conatus-llm` for `packages/conatus_llm`
+- `conatus-actions` for `packages/conatus_actions`
+- `conatus-core` for `packages/conatus_core`
+- `griffe-conatus` for `packages/griffe_conatus`
+- `umbrella` for the `conatus` umbrella package (`src/conatus`)
+- `members` or `workspace` for changes spanning several members (workspace
+  config, lockstep versioning, import-linter contracts, ...)
 
 Other scopes:
 

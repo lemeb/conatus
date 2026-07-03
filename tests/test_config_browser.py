@@ -7,7 +7,8 @@ the recursive function `check_recursively`. Why? Because Pydantic, as
 far as we can tell, does not have a way to disable default values on
 the fly.
 
-We also test `DeviceConfig` and `Viewport` from `conatus.utils.browser.context`.
+We also test `DeviceConfig` and `Viewport` from
+`conatus_browser.browser.context`.
 """
 # pyright: reportArgumentType=false, reportUnusedCallResult=false
 
@@ -21,18 +22,18 @@ from typing import cast, get_args
 import pytest
 from pydantic import BaseModel, ValidationError
 
-from conatus._types import ParamType
-from conatus.utils.browser.config import (
+from conatus_browser.browser.config import (
     DEFAULT_SCALE_F,
     BrowserConfig,
     BrowserConfigDict,
 )
-from conatus.utils.browser.context import (
+from conatus_browser.browser.context import (
     DEFAULT_USER_AGENT,
     DEFAULT_VIEWPORT_OBJ,
     DeviceConfig,
     Viewport,
 )
+from conatus_common._types import ParamType
 
 if sys.version_info >= (3, 12):
     from typing import TypedDict

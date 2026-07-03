@@ -2,7 +2,7 @@
 
 These tests reproduce -- without any LLM -- two code-generation defects that
 used to corrupt the standalone recipe emitted by
-[`Recipe.to_code`][conatus.recipes.recipe.Recipe.to_code]:
+[`Recipe.to_code`][conatus_core.recipes.recipe.Recipe.to_code]:
 
 1. Garbage / duplicate lines emitted *after* the terminating `return`
    statement (leftover lines from the terminate snippet, and entire steps
@@ -13,11 +13,11 @@ used to corrupt the standalone recipe emitted by
 
 from collections import OrderedDict
 
-from conatus.actions.utils.function_info_types import ParamKind
-from conatus.recipes.recipe import Recipe
-from conatus.runtime.instruction import RuntimePythonInstruction
-from conatus.runtime.state import RuntimeStateStep
-from conatus.tasks.definition import TaskDefinition
+from conatus_core.recipes.recipe import Recipe
+from conatus_core.runtime.instruction import RuntimePythonInstruction
+from conatus_core.runtime.state import RuntimeStateStep
+from conatus_core.tasks.definition import TaskDefinition
+from toolslurp.utils.function_info_types import ParamKind
 
 
 def _make_task_definition() -> TaskDefinition:

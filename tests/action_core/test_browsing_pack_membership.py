@@ -1,10 +1,10 @@
 """Tests that the browsing starter packs expose the expected actions."""
 
-from conatus.actions.starter_packs import (
+from conatus_actions.starter_packs import (
     browsing_actions,
-    convert_to_actions,
     visible_browsing_actions,
 )
+from toolslurp.starter_packs import convert_to_actions
 
 _NODE_AND_HTML_ACTIONS = {
     "browser_click_node",
