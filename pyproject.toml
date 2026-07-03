@@ -257,64 +257,42 @@ exclude_also = [
 ]
 
 # ---------------------------------------------------------------------------
-# Architecture guard (import-linter). Encodes the layering the workspace split
-# depends on, so the upcoming packaging churn can't silently reintroduce a
-# cycle. Run with `uv run lint-imports`. Layering (low -> high):
-#   io / _types / utils(+browser, +runtime_protocols)  <- leaves
-#   actions (the @action + schema engine, browser-aware via preloaded)
-#   models (the LLM layer)
-#   runtime + tasks + agents + recipes (core; internally co-recursive)
+# Architecture guard (import-linter). Encodes the workspace-member DAG so
+# packaging churn can't silently invert an edge or reintroduce a cycle.
+# Run with `uv run lint-imports`.
 # ---------------------------------------------------------------------------
 [tool.importlinter]
-# As members are carved into packages/, add their import module to root_packages
-# and give each a "is a leaf / does not import up" contract.
 root_packages = ["conatus", "conatus_common", "conatus_browser", "toolslurp", "conatus_llm", "conatus_actions", "conatus_core"]
 
 [[tool.importlinter.contracts]]
-name = "conatus_common is a leaf (imports nothing from conatus)"
-type = "forbidden"
-source_modules = ["conatus_common"]
-forbidden_modules = ["conatus"]
-
-[[tool.importlinter.contracts]]
-name = "conatus_browser is a leaf (imports nothing from conatus)"
-type = "forbidden"
-source_modules = ["conatus_browser"]
-forbidden_modules = ["conatus"]
-
-[[tool.importlinter.contracts]]
-# toolslurp is a STAGED non-leaf: it MAY import conatus_common (a distinct
-# top-level module, so not matched by forbidding "conatus"), but MUST NOT
-# import the conatus.* monolith.
-name = "toolslurp must not import the conatus monolith"
-type = "forbidden"
-source_modules = ["toolslurp"]
-forbidden_modules = ["conatus"]
+# The full member DAG, top to bottom. Each layer may import anything below it
+# and nothing above it; "|" within a layer marks INDEPENDENT siblings (neither
+# may import the other; ":" would allow sibling imports). Mirrors the
+# workspace dependency edges declared in the member pyprojects:
+#   conatus (umbrella)  -> everything
+#   conatus_core        -> llm, actions, browser, toolslurp, common
+#   conatus_llm         -> toolslurp, common          (never browser/actions)
+#   conatus_actions     -> browser, toolslurp, common (never llm)
+#   conatus_browser     -> common                     (never toolslurp)
+#   toolslurp           -> common                     (never browser)
+#   conatus_common      -> nothing (leaf)
+name = "workspace member DAG (layers, top to bottom)"
+type = "layers"
+layers = [
+  "conatus",
+  "conatus_core",
+  "conatus_llm | conatus_actions",
+  "conatus_browser | toolslurp",
+  "conatus_common",
+]
 
 [[tool.importlinter.contracts]]
 name = "actions shim must not import llm"
 type = "forbidden"
-# conatus.actions is now only the Action/action re-export shim (parsing moved to
-# conatus_core). Keep it a pure toolslurp facade that never reaches the LLM layer.
+# NOT subsumed by the layers contract: conatus.actions is a submodule of the
+# umbrella (top layer), which as a whole may import conatus_llm. But the
+# actions shim itself is only the Action/action re-export facade over
+# toolslurp (parsing moved to conatus_core) and must never reach the LLM
+# layer, or `import conatus.actions` would drag in provider SDK machinery.
 source_modules = ["conatus.actions"]
 forbidden_modules = ["conatus_llm"]
-
-[[tool.importlinter.contracts]]
-name = "conatus_llm must not import the conatus monolith"
-type = "forbidden"
-source_modules = ["conatus_llm"]
-forbidden_modules = ["conatus"]
-
-[[tool.importlinter.contracts]]
-name = "conatus_actions must not import the conatus monolith or llm"
-type = "forbidden"
-source_modules = ["conatus_actions"]
-forbidden_modules = ["conatus", "conatus_llm"]
-
-[[tool.importlinter.contracts]]
-# conatus_core is the top member: it may import every lower member (distinct
-# top-level names) but MUST NOT import the `conatus` umbrella facade.
-name = "conatus_core must not import the conatus umbrella"
-type = "forbidden"
-source_modules = ["conatus_core"]
-forbidden_modules = ["conatus"]

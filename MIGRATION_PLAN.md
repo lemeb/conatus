@@ -516,7 +516,18 @@ workflows; `mkdocs` building.
 - Each package clean under its own cruft gates (ruff + basedpyright `all` + mypy
   strict).
 - **import-linter DAG contract passes** (no cycles; each package imports only
-  its declared deps).
+  its declared deps). **DONE** — the root `[tool.importlinter]` now carries a
+  single `layers` contract encoding the full member DAG top-to-bottom
+  (`conatus` → `conatus_core` → `conatus_llm | conatus_actions` →
+  `conatus_browser | toolslurp` → `conatus_common`), with `|` marking
+  independent siblings that may not import each other. This replaced the
+  per-member "must not import conatus" forbidden contracts, which could not
+  catch an inverted edge (e.g. `conatus_common -> conatus_core`) or a sibling
+  edge (e.g. `toolslurp -> conatus_browser`); both were proven to fail
+  `lint-imports` under the layers contract. Note: import-linter's delimiters
+  are `|` = independent, `:` = same layer but may import each other. The one
+  surviving forbidden contract (`conatus.actions` must not import
+  `conatus_llm`) guards a sub-umbrella edge the layers contract cannot see.
 - **Standalone installs**: `pip install <engine>` pulls **zero** `conatus-*`;
   `pip install conatus` works with `openai` default; provider extras resolve.
   Machine-checked by `make standalone-gate` (`dev/standalone_gate.py`): every
