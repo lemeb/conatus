@@ -16,7 +16,7 @@ non-serializable `HTML`), narrows to the matching anchors (a non-serializable
 # mypy: disable-error-code="empty-body"
 
 from conatus import task
-from conatus.actions.preloaded.html_actions import (
+from conatus_actions.html_actions import (
     get_attributes_from_list,
     html_find_all,
 )

@@ -5,9 +5,9 @@ from __future__ import annotations
 import sys
 from typing import TYPE_CHECKING
 
-from conatus.actions.starter_packs import browsing_actions
 from conatus.agents.base import BaseAgent, CUAgent
 from conatus.tasks.base import BaseTask, Ps, R
+from conatus_actions.starter_packs import browsing_actions
 from conatus_browser.browser.simple import SimpleBrowser
 
 if sys.version_info >= (3, 12):

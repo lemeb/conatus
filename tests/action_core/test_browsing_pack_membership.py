@@ -1,6 +1,6 @@
 """Tests that the browsing starter packs expose the expected actions."""
 
-from conatus.actions.starter_packs import (
+from conatus_actions.starter_packs import (
     browsing_actions,
     visible_browsing_actions,
 )

@@ -3,8 +3,6 @@
 import time
 
 from bs4 import BeautifulSoup
-
-from conatus.actions.preloaded.html_helpers import HTML
 from conatus_browser.browser import SimpleBrowser
 from conatus_browser.browser.dom.nodes import DOMNode
 from conatus_browser.browser.page import (
@@ -14,6 +12,8 @@ from conatus_browser.browser.page import (
 )
 from conatus_common._types import Existing
 from toolforge.decorators import action
+
+from conatus_actions.html_helpers import HTML
 
 
 @action
@@ -346,9 +346,9 @@ def list_clickable_nodes(
 
     Each row is ``[id] <tag> 'text' · key=val``, where ``id`` is exactly the id
     accepted by [`add_nodes_to_set`
-    ][conatus.actions.preloaded.browsing.add_nodes_to_set] and
+    ][conatus_actions.browsing.add_nodes_to_set] and
     [`browser_click_node`
-    ][conatus.actions.preloaded.browsing.browser_click_node]. Reading this table
+    ][conatus_actions.browsing.browser_click_node]. Reading this table
     is more reliable than reading node numbers off the screenshot.
 
     Args:

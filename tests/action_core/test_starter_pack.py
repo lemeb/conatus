@@ -2,11 +2,11 @@
 
 import pytest
 
-from conatus.actions.preloaded.browsing import (
+from conatus_actions.browsing import (
     browser_start,
     browser_start_visible,
 )
-from conatus.actions.starter_packs import (
+from conatus_actions.starter_packs import (
     browsing_actions,
     visible_browsing_actions,
 )

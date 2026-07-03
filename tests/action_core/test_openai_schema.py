@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 from pydantic import TypeAdapter
 
-from conatus.actions.preloaded.browsing import add_nodes_to_set, browser_scroll
+from conatus_actions.browsing import add_nodes_to_set, browser_scroll
 from tests.fixtures.json_schema import (
     add_nodes_to_set_json_schema_with_refs,
     add_nodes_to_set_json_schema_without_refs,

@@ -47,7 +47,7 @@ class TaskDefinition:
       * any actions already included by the [`Task`][conatus.tasks.default.Task]
         subclass, or
       * any standard library actions such as [`terminate`
-        ][conatus.actions.preloaded.standard_actions.terminate].
+        ][conatus_actions.standard_actions.terminate].
 
     Use the [`user_provided_actions`
     ][conatus.tasks.definition.TaskDefinition.user_provided_actions]

@@ -22,11 +22,11 @@ particularly useful when:
    [`ActionAvailability`][conatus.runtime.runtime.ActionAvailability] data
    structure. <br/> For instance, if you initialize a [`Runtime`
    ][conatus.runtime.runtime.Runtime] instance with
-   [`browsing_actions`][conatus.actions.starter_packs.browsing_actions] as
+   [`browsing_actions`][conatus_actions.starter_packs.browsing_actions] as
    [`actions`][conatus.runtime.runtime.Runtime.actions], and without passing a
    [`SimpleBrowser`][conatus_browser.browser.SimpleBrowser] variable, the LLM will
    only see the
-   [`browser_start`][conatus.actions.preloaded.browsing.browser_start] action,
+   [`browser_start`][conatus_actions.browsing.browser_start] action,
    since the other browser actions need a [`SimpleBrowser`
    ][conatus_browser.browser.SimpleBrowser] instance to be called.
 
@@ -335,7 +335,7 @@ otherwise return:
     method and the `make_computer_use_config` method. (3) how the tool response
     differs from other cases (see previous section) (4) talk about the mapping
     of the `ComputerUseAction` class to the strings of these methods, which
-    correspond to the preloaded actions in `conatus.actions.preloaded`. (5)
+    correspond to the preloaded actions in `conatus_actions`. (5)
     mention that it's browser only for now.
 
 ## Translate instructions to Python code <!-- 🪫 -->

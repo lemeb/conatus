@@ -15,6 +15,7 @@ prerelease-mode = "explicit"
 [manifest]
 members = [
     "conatus",
+    "conatus-actions",
     "conatus-browser",
     "conatus-common",
     "conatus-llm",
@@ -480,6 +481,7 @@ name = "conatus"
 version = "0.0.1"
 source = { editable = "." }
 dependencies = [
+    { name = "conatus-actions", extra = ["html"] },
     { name = "conatus-browser" },
     { name = "conatus-common" },
     { name = "conatus-llm", extra = ["openai"] },
@@ -548,6 +550,7 @@ pandas = [
 
 [package.metadata]
 requires-dist = [
+    { name = "conatus-actions", extras = ["html"], editable = "packages/conatus_actions" },
     { name = "conatus-browser", editable = "packages/conatus_browser" },
     { name = "conatus-common", editable = "packages/conatus_common" },
     { name = "conatus-llm", extras = ["openai"], editable = "packages/conatus_llm" },
@@ -606,6 +609,72 @@ openai = [{ name = "openai", specifier = ">=1.86" }]
 pandas = [
     { name = "pandas", specifier = ">=2" },
     { name = "pandas-stubs", specifier = ">=2.2.3.241009" },
+]
+
+[[package]]
+name = "conatus-actions"
+version = "0.0.1"
+source = { editable = "packages/conatus_actions" }
+dependencies = [
+    { name = "beautifulsoup4" },
+    { name = "conatus-browser" },
+    { name = "conatus-common" },
+    { name = "pydantic" },
+    { name = "toolforge" },
+    { name = "types-beautifulsoup4" },
+    { name = "typing-extensions" },
+]
+
+[package.optional-dependencies]
+html = [
+    { name = "httpx" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "basedpyright" },
+    { name = "coverage" },
+    { name = "ipykernel" },
+    { name = "mdx-truly-sane-lists" },
+    { name = "mkdocs" },
+    { name = "mkdocs-material" },
+    { name = "mkdocstrings", extra = ["python"] },
+    { name = "mypy" },
+    { name = "pre-commit" },
+    { name = "pytest" },
+    { name = "python-dotenv" },
+    { name = "ruff" },
+    { name = "typer" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "beautifulsoup4", specifier = ">=4" },
+    { name = "conatus-browser", editable = "packages/conatus_browser" },
+    { name = "conatus-common", editable = "packages/conatus_common" },
+    { name = "httpx", marker = "extra == 'html'", specifier = ">=0.27.2" },
+    { name = "pydantic", specifier = ">=2" },
+    { name = "toolforge", editable = "packages/toolforge" },
+    { name = "types-beautifulsoup4", specifier = ">=4" },
+    { name = "typing-extensions", specifier = ">=4.13.2" },
+]
+provides-extras = ["html"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "basedpyright" },
+    { name = "coverage" },
+    { name = "ipykernel" },
+    { name = "mdx-truly-sane-lists" },
+    { name = "mkdocs" },
+    { name = "mkdocs-material" },
+    { name = "mkdocstrings", extras = ["python"] },
+    { name = "mypy" },
+    { name = "pre-commit" },
+    { name = "pytest" },
+    { name = "python-dotenv" },
+    { name = "ruff" },
+    { name = "typer" },
 ]
 
 [[package]]

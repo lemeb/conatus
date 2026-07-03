@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from conatus.actions.preloaded.standard_actions import terminate
+from conatus_actions.standard_actions import terminate
 from conatus_common.errors import EmptyActionListError
 from conatus_common.logger import logger
 from toolforge.decorators import convert_to_action

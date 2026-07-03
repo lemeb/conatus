@@ -1,3 +1,3 @@
-::: conatus.actions.preloaded.standard_actions
+::: conatus_actions.standard_actions
     options:
         inherited_members: false

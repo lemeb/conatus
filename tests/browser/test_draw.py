@@ -4,7 +4,7 @@
 
 import pytest
 
-from conatus.actions.preloaded.browsing import (
+from conatus_actions.browsing import (
     add_nodes_to_set,
     browser_click_node,
 )

@@ -323,7 +323,7 @@ WIP
 
 Sometimes, you want an action that marks the end of the agent's run (like a
 `return` in a regular function). The
-[`terminate`][conatus.actions.preloaded.standard_actions.terminate] action is a
+[`terminate`][conatus_actions.standard_actions.terminate] action is a
 special case:
 
 - It expects the run's outputs as arguments.
@@ -366,7 +366,7 @@ actions** for agent use.
 - Starter packs can be passed anywhere a list of actions is expected.
 
 One common starter pack is the
-[`browsing_actions`][conatus.actions.starter_packs.browsing_actions] starter
+[`browsing_actions`][conatus_actions.starter_packs.browsing_actions] starter
 pack, which includes actions for browsing the web.
 
 ```python

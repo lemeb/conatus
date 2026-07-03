@@ -29,10 +29,10 @@ assert len(task.actions) > 4
 
 ## Browsing starter packs
 
-::: conatus.actions.starter_packs.browsing_actions
+::: conatus_actions.starter_packs.browsing_actions
     options:
         show_root_full_path: false
 
-::: conatus.actions.starter_packs.visible_browsing_actions
+::: conatus_actions.starter_packs.visible_browsing_actions
     options:
         show_root_full_path: false

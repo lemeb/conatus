@@ -67,6 +67,31 @@ pytest (1134 passed / 1 skipped) + central `mkdocs build --strict`. Remaining:
 conatus-actions (preloaded packs), conatus-core (runtime/tasks/agents/recipes +
 assembly-half of callable_parsing), and the `conatus` umbrella.
 
+Member #5 **conatus-actions** is carved into `packages/conatus_actions/` (the
+preloaded packs `browsing`/`html_actions`/`html_helpers`/`standard_actions` +
+the concrete `browsing_actions`/`visible_browsing_actions`/`simple_browsing_actions`
+starter-pack instances). Depends on **toolforge + conatus-common +
+conatus-browser**; verified leaf (`conatus_actions ↛ conatus`/`conatus_llm`,
+import-linter 6 kept/0 broken). Flattened (`conatus.actions.preloaded.X →
+conatus_actions.X`, `conatus.actions.starter_packs → conatus_actions.starter_packs`);
+the monolith `actions/` remnant is now just `parsing/` (future core) + the
+`Action`/`action` shim. Umbrella keeps re-exporting `browsing_actions`/
+`visible_browsing_actions` (repointed). `test_doc.py` glob extended.
+**RECONCILES the plan:** (a) **§5/§7 terminate placement** — `terminate`/
+`standard_actions` moved to **conatus-actions**, NOT core. Surgery B's
+`RuntimeState` Protocol severed the runtime edge, so the §5 "actions↔core cycle"
+concern is obsolete; `terminate` imports only conatus_common+toolforge, and
+`parsing/actions.py` (staying=core) importing it is a legal core→actions
+down-edge. (b) **§7 html extra** — `beautifulsoup4` is a HARD base dep
+(`browsing.py` has an unguarded top-level `from bs4 import`, pulled by the
+umbrella), NOT extras-only; only `httpx` is behind the `html` extra;
+**`trafilatura` and `lxml` are DROPPED** — triple-verified unused in the codebase
+(the §7 "trafilatura used at runtime in html_actions" claim is false; it appears
+only in `docs/examples/`). Root swaps to `conatus_actions[html]`. Gates green:
+ruff + basedpyright `all` + lint-imports (6 kept/0 broken) + full pytest (1134
+passed / 1 skipped) + central `mkdocs build --strict`. Remaining: conatus-core
+(runtime/tasks/agents/recipes + parsing/) and the `conatus` umbrella.
+
 ---
 
 ## 0. Goals (from the discussion)

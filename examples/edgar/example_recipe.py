@@ -16,7 +16,7 @@ It runs with **no LLM**: import it and call `primary_document(url)`.
 # Generator output: the compiled function has no return annotation by design.
 # mypy: disable-error-code="no-untyped-def"
 
-from conatus.actions.preloaded.html_actions import (
+from conatus_actions.html_actions import (
     get_attributes_from_list,
     html_find_all,
 )

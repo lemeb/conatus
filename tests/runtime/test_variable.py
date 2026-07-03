@@ -6,7 +6,6 @@ from collections import OrderedDict
 
 import pytest
 
-from conatus.actions.preloaded.html_actions import html_find_all
 from conatus.runtime.state import RuntimeState
 from conatus.runtime.variable import (
     LLMImageReprProvider,
@@ -14,6 +13,7 @@ from conatus.runtime.variable import (
 )
 from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus.tasks.default import Task
+from conatus_actions.html_actions import html_find_all
 from conatus_common.errors import InvalidStepNumberError
 
 if sys.version_info >= (3, 12):

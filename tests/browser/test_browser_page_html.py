@@ -4,8 +4,8 @@
 
 from pathlib import Path
 
-from conatus.actions.preloaded.browsing import browser_page_html
-from conatus.actions.preloaded.html_helpers import HTML
+from conatus_actions.browsing import browser_page_html
+from conatus_actions.html_helpers import HTML
 from conatus_browser.browser.simple import SimpleBrowser
 
 from .fixtures import (

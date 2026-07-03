@@ -17,12 +17,12 @@ import httpx
 from bs4 import BeautifulSoup
 
 from conatus import action
-from conatus.actions.preloaded.html_actions import (
+from conatus_actions.html_actions import (
     get_attributes_from_list,
     get_text_from_list,
     html_select,
 )
-from conatus.actions.preloaded.html_helpers import HTML
+from conatus_actions.html_helpers import HTML
 
 # EDGAR blocks requests without a descriptive UA. Put a real contact here.
 EDGAR_USER_AGENT = "conatus examples lemeb@icloud.com"

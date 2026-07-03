@@ -65,14 +65,14 @@ from openai.types.shared_params.response_format_json_schema import (
 from pydantic import BaseModel, Field
 
 from conatus import action
-from conatus.actions.preloaded.html_actions import (
+from conatus.runtime.variable import RuntimeVariable
+from conatus_actions.html_actions import (
     get_attributes_from_list,
     html_find_all,
     html_full_view,
     html_view_slice,
 )
-from conatus.actions.preloaded.standard_actions import terminate
-from conatus.runtime.variable import RuntimeVariable
+from conatus_actions.standard_actions import terminate
 from conatus_llm.inputs_outputs.content_parts import (
     AssistantAIMessageContentReasoningPart,
     AssistantAIMessageContentRefusalPart,

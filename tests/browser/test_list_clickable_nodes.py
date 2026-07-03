@@ -2,7 +2,7 @@
 # Ruff is confused by test fixtures
 # ruff: noqa: F811
 
-from conatus.actions.preloaded.browsing import list_clickable_nodes
+from conatus_actions.browsing import list_clickable_nodes
 from conatus_browser.browser.simple import SimpleBrowser
 
 from .fixtures import (

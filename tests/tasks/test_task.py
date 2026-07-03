@@ -7,12 +7,6 @@ from typing import Annotated
 
 import pytest
 
-from conatus.actions.preloaded.html_actions import (
-    get_attributes_from_list,
-    html_find_all,
-)
-from conatus.actions.preloaded.html_helpers import HTML
-from conatus.actions.starter_packs import browsing_actions
 from conatus.agents.base import Agent, MockAgent
 from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.base import BaseTask, Ps, R
@@ -22,6 +16,12 @@ from conatus.tasks.callable_parsing.parse_inputs import (
 from conatus.tasks.callable_parsing.parse_outputs import convert_to_output_form
 from conatus.tasks.decorator import task
 from conatus.tasks.default import StrictlyTypedTask, Task
+from conatus_actions.html_actions import (
+    get_attributes_from_list,
+    html_find_all,
+)
+from conatus_actions.html_helpers import HTML
+from conatus_actions.starter_packs import browsing_actions
 from conatus_common.errors import EmptyActionListError, WrongArgsToAgentRunError
 from conatus_llm.inputs_outputs.response import MockAIResponse
 from tests.utils import fixtures_folder

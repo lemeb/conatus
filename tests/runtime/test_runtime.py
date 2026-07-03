@@ -6,15 +6,15 @@ from typing import TYPE_CHECKING, cast
 import pytest
 
 from conatus import action
-from conatus.actions.preloaded.html_actions import (
-    get_attributes_from_list,
-    html_find_all,
-)
-from conatus.actions.preloaded.html_helpers import HTML
 from conatus.runtime.runtime import Runtime
 from conatus.tasks.callable_parsing.runtime import generate_state_and_runtime
 from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
 from conatus.tasks.default import Task
+from conatus_actions.html_actions import (
+    get_attributes_from_list,
+    html_find_all,
+)
+from conatus_actions.html_helpers import HTML
 from tests.utils import fixtures_folder
 
 if TYPE_CHECKING:

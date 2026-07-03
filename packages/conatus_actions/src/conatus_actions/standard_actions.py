@@ -71,7 +71,7 @@ def terminate(
     This function enables an [`Agent`][conatus.agents.Agent] to
     have a function that can terminate a run. That function (a
     wrapped version of [`terminate_`
-    ][conatus.actions.preloaded.standard_actions.terminate_]) expects its
+    ][conatus_actions.standard_actions.terminate_]) expects its
     inputs to be the outputs of the run. Think of this as a `return`
     statement.
 

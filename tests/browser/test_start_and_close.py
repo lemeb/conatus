@@ -4,7 +4,7 @@
 
 import pytest
 
-from conatus.actions.preloaded.browsing import (
+from conatus_actions.browsing import (
     browser_close,
 )
 from conatus_browser.browser.full import (

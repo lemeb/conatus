@@ -128,6 +128,7 @@ library_dirs = [
     repo_root / "src" / "conatus",
     repo_root / "packages" / "toolforge" / "src" / "toolforge",
     repo_root / "packages" / "conatus_llm" / "src" / "conatus_llm",
+    repo_root / "packages" / "conatus_actions" / "src" / "conatus_actions",
 ]
 all_python_files: list[Path] = [
     fpath

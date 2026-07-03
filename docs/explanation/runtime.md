@@ -320,7 +320,7 @@ This example shows how to check that the [`Runtime`
 execution loop.
 
 ```python
-from conatus.actions.preloaded.standard_actions import terminate
+from conatus_actions.standard_actions import terminate
 from conatus.runtime.runtime import Runtime
 
 # Creating a termination action that expects a "greeting" variable.

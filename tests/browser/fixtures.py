@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 from dotenv import load_dotenv
 
-from conatus.actions.preloaded.browsing import (
+from conatus_actions.browsing import (
     browser_start,
 )
 from conatus_browser.browser.config import BrowserConfig

@@ -7,12 +7,12 @@ from typing import Any
 
 import pytest
 
-from conatus.actions.preloaded.html_actions import html_find_all
 from conatus.agents.base import MockAgent
 from conatus.runtime.variable import RuntimeVariable
 from conatus.tasks.callable_parsing.parse_outputs import convert_to_output_form
 from conatus.tasks.decorator import task
 from conatus.tasks.default import MockTask, StrictlyTypedTask, Task
+from conatus_actions.html_actions import html_find_all
 from conatus_common._types import ParamType
 
 

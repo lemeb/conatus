@@ -2,7 +2,7 @@
 # Ruff is confused by test fixtures
 # ruff: noqa: F811
 
-from conatus.actions.preloaded.browsing import inspect_at
+from conatus_actions.browsing import inspect_at
 from conatus_browser.browser.simple import SimpleBrowser
 
 from .fixtures import (
