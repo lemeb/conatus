@@ -124,8 +124,13 @@ def get_top_docstring(file_path: Path) -> str:
 repo_root = this_directory / ".."
 # Carved-out members keep their docstring code examples exercised from the root
 # suite (they contain the bulk of the library's runnable examples).
+# IMPORTANT: every workspace member's src dir MUST be listed here, or its
+# docstring examples are silently dropped from collection. When carving out a
+# new member under packages/, add its src dir to this list.
 library_dirs = [
     repo_root / "src" / "conatus",
+    repo_root / "packages" / "conatus_common" / "src" / "conatus_common",
+    repo_root / "packages" / "conatus_browser" / "src" / "conatus_browser",
     repo_root / "packages" / "toolslurp" / "src" / "toolslurp",
     repo_root / "packages" / "conatus_llm" / "src" / "conatus_llm",
     repo_root / "packages" / "conatus_actions" / "src" / "conatus_actions",

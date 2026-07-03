@@ -22,7 +22,12 @@ the first member with package data (DOM fixtures + `mark_page.js`) — confirmed
 shipped in the wheel by `uv_build`. Tests stay in root `tests/` and are
 import-rewritten (the conatus-common precedent), not relocated into the member.
 Gates green: ruff + basedpyright `all` + lint-imports (4 kept/0 broken) + full
-pytest (1134 passed / 1 skipped) + central `mkdocs build --strict`.
+pytest (reported 1134 passed / 1 skipped — an **undercount**: this carve did
+NOT extend `tests/test_doc.py`'s glob to `packages/conatus_browser/src`, so 21
+browser docstring-example tests silently dropped out of collection; the
+1134-passed figures on members #2–#6 below all carry that gap. Fixed by a later
+`test(doc)` step — see the note after member #6 — restoring the true count of
+1155 passed / 1 skipped) + central `mkdocs build --strict`.
 
 Member #3 **the engine** is carved into `packages/toolslurp/`. It was
 originally carved under the placeholder name `toolforge`; §2's single-substring
@@ -119,6 +124,17 @@ extended. Gates green: ruff + basedpyright `all` + lint-imports (7 kept/0 broken
 facade. The placeholder engine name is **reconciled** — renamed to the final
 `toolslurp` (see §2). Remaining polish (deferred): the umbrella-cruftification
 decision and the engine (`toolslurp`) full-standalone decoupling.
+
+**Doc-test-glob fix (post-split).** `tests/test_doc.py`'s `library_dirs` was
+missing `packages/conatus_browser/src` and `packages/conatus_common/src`, so 21
+browser docstring-example tests (ChromeDOM ×11, ProcessedDOM ×3,
+`BrowserContext.close`, `DOMNode`, `FullBrowser`, `NodeRef`, plus the
+module-top docstrings of `dom/chrome.py`, `dom/processed.py`,
+`post_processing/draw.py`) had been silently dropped since the member #2 carve
+— the "1134 passed" gate figures above were undercounts. Both dirs are now
+listed (with a comment requiring every new member's src dir to be added), and
+the suite is back to its pre-carve **1155 passed / 1 skipped**; that is the
+gate baseline going forward.
 
 ---
 
