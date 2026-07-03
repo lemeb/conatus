@@ -1,8 +1,8 @@
-"""Concrete browsing starter-pack instances (built on the toolforge engine)."""
+"""Concrete browsing starter-pack instances (built on the toolslurp engine)."""
 
 from __future__ import annotations
 
-from toolforge.starter_packs import ActionStarterPack
+from toolslurp.starter_packs import ActionStarterPack
 
 from conatus_actions.browsing import (
     browser_click,

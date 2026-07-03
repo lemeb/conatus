@@ -22,7 +22,7 @@ authors = [
 ]
 dependencies = [
   "conatus_common",
-  "toolforge",
+  "toolslurp",
   "conatus_browser",
   "pydantic>=2",
   "typing-extensions>=4.13.2",
@@ -39,7 +39,7 @@ html = ["httpx>=0.27.2"]
 
 [tool.uv.sources]
 conatus_common = { workspace = true }
-toolforge = { workspace = true }
+toolslurp = { workspace = true }
 conatus_browser = { workspace = true }
 [dependency-groups]
 dev = [

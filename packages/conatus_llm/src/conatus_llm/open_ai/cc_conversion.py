@@ -25,7 +25,7 @@ from openai.types.chat.chat_completion_message_tool_call_param import Function
 from openai.types.shared_params.response_format_json_schema import (
     ResponseFormatJSONSchema,
 )
-from toolforge.json_schema import (
+from toolslurp.json_schema import (
     generate_openai_json_schema,
     generate_structured_output_openai_json_schema,
 )

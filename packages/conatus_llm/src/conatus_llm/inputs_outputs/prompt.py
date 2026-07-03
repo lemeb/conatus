@@ -13,7 +13,7 @@ from typing import (
 )
 
 from pydantic import TypeAdapter
-from toolforge.utils.schema_extraction import (
+from toolslurp.utils.schema_extraction import (
     generate_pydantic_json_schema_model,
 )
 
@@ -43,8 +43,8 @@ if TYPE_CHECKING:
 
     from conatus_common._types import ParamType
     from pydantic import BaseModel
-    from toolforge.action import Action
-    from toolforge.raw_action import RawAction
+    from toolslurp.action import Action
+    from toolslurp.raw_action import RawAction
 
     from conatus_llm.inputs_outputs.tool_calls import ComputerUseConfig
 
@@ -281,7 +281,7 @@ class AIPrompt(Generic[OutputSchemaType]):
            structure containing the name of the tool and the JSON schema of its
            specification.
         * `actions`: This is a list of actions (but it can be anything from an
-           [`ActionStarterPack`][toolforge.starter_packs.ActionStarterPack]
+           [`ActionStarterPack`][toolslurp.starter_packs.ActionStarterPack]
            to normal functions). We handle the processing of converting these
            actions for you.
 
@@ -357,7 +357,7 @@ class AIPrompt(Generic[OutputSchemaType]):
 
         ```python
         from conatus_llm import AIPrompt, OpenAIModel
-        from toolforge.decorators import action
+        from toolslurp.decorators import action
 
         @action
         def add_two_numbers(a: int, b: int) -> int:
@@ -458,7 +458,7 @@ class AIPrompt(Generic[OutputSchemaType]):
         # Convert actions and tools
         converted_tools: list[AIToolSpecification] | None = None
         if actions is not None:
-            from toolforge.starter_packs import convert_to_actions
+            from toolslurp.starter_packs import convert_to_actions
 
             converted_actions = convert_to_actions(raw_actions=actions)
             converted_tools = AIPrompt._tools_from_actions(converted_actions)

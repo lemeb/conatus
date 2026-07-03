@@ -4,7 +4,7 @@ import sys
 
 import pandas as pd
 
-from toolforge.utils.type_hint_handling import is_json_serializable_type
+from toolslurp.utils.type_hint_handling import is_json_serializable_type
 
 if sys.version_info >= (3, 12):
     from typing import TypeAliasType

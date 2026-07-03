@@ -27,7 +27,7 @@ except ImportError as e:  # pragma: no cover
     )
     raise MissingDependencyError(msg) from e
 
-from toolforge.decorators import action
+from toolslurp.decorators import action
 
 from conatus_actions.html_helpers import HTML, HTMLElements
 

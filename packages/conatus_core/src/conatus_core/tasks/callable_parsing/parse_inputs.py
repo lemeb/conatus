@@ -7,9 +7,9 @@ from collections import OrderedDict
 from typing import TYPE_CHECKING, Any
 
 from conatus_common.errors import WrongArgsToAgentRunError
-from toolforge.utils.function_info_types import ParamKind
-from toolforge.utils.type_hint_handling import process_typehint
-from toolforge.utils.validation import validate_params
+from toolslurp.utils.function_info_types import ParamKind
+from toolslurp.utils.type_hint_handling import process_typehint
+from toolslurp.utils.validation import validate_params
 
 from conatus_core.runtime.state import RuntimeState
 from conatus_core.runtime.variable import RuntimeVariable

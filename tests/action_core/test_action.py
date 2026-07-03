@@ -13,19 +13,19 @@ from tests.fixtures.raw_functions import (
     ActionTest3,
     action3_function_info,
 )
-from toolforge.action import Action, TypedAction
-from toolforge.decorators import (
+from toolslurp.action import Action, TypedAction
+from toolslurp.decorators import (
     action,
     convert_to_action,
     typeify,
 )
-from toolforge.exceptions import (
+from toolslurp.exceptions import (
     ActionFunctionInferenceFoundMultipleFunctionsError,
     ActionFunctionNotFoundError,
     ActionParamValidationError,
     MultipleActionFunctionsError,
 )
-from toolforge.retrievability import RetrievabilityInstructions
+from toolslurp.retrievability import RetrievabilityInstructions
 
 logger = logging.getLogger("conatus")
 
@@ -627,7 +627,7 @@ def test_get_maybe_recipe_retrievability_instructions_changes() -> None:
     instructions = new_action.get_maybe_recipe_retrievability_instructions()
     assert instructions is not None
     assert instructions.to_python_lines() == (
-        "from toolforge.action import Action",
+        "from toolslurp.action import Action",
         'Action = Action.with_config(desc="A new description, a new hope")',
     )
 

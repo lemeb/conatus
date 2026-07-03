@@ -24,32 +24,34 @@ import-rewritten (the conatus-common precedent), not relocated into the member.
 Gates green: ruff + basedpyright `all` + lint-imports (4 kept/0 broken) + full
 pytest (1134 passed / 1 skipped) + central `mkdocs build --strict`.
 
-Member #3 **the engine** is carved into `packages/toolforge/` (name
-**`toolforge`** is a PLACEHOLDER — final name is a later single-substring
-rename per §2). Decisions: **STAGED coupling** — the engine DEPENDS ON
+Member #3 **the engine** is carved into `packages/toolslurp/`. It was
+originally carved under the placeholder name `toolforge`; §2's single-substring
+rename is **done** — the final name is **`toolslurp`** (verified free on PyPI
+as of 2026-07-02; `toolforge` collides with Wikimedia's `toolforge` 6.1.0 on
+PyPI). Decisions: **STAGED coupling** — the engine DEPENDS ON
 conatus-common (imports its logger/errors/printshop/common_types and the
 callable-typing `_types`), i.e. it is NOT yet the 3rd-party-only leaf §2
 envisions; `_types` was left in conatus-common (not re-split). The DAG is
-`conatus_common ← toolforge ← conatus(monolith)`, acyclic, enforced by a new
-import-linter contract (`toolforge ↛ conatus`, 5 kept/0 broken). Carved via a
+`conatus_common ← toolslurp ← conatus(monolith)`, acyclic, enforced by a new
+import-linter contract (`toolslurp ↛ conatus`, 5 kept/0 broken). Carved via a
 per-symbol (not blanket) rewrite of the engine subset of `conatus.actions`
 (`action`, `decorators`, `exceptions`, `json_schema`, `raw_action`,
 `retrievability`, `utils/*`, and the `ActionStarterPack` class); `starter_packs.py`
 was **split** (class → engine; concrete `browsing_actions`/etc. stay in the
-monolith remnant and re-import the class from toolforge); `actions/__init__.py`
+monolith remnant and re-import the class from toolslurp); `actions/__init__.py`
 became a thin re-export shim. Preloaded packs + concrete starter packs +
 runtime-assembly (`tasks/callable_parsing`) stay in the monolith (future
 conatus-actions / conatus-core). Full-standalone decoupling (own logger/errors,
 re-split `_types`) is deferred. Gates green: ruff + basedpyright `all` +
 lint-imports (5 kept/0 broken) + full pytest (1134 passed / 1 skipped) +
 central `mkdocs build --strict`. NOTE: root `tests/test_doc.py` was extended to
-glob `packages/toolforge/src` so the engine's docstring code examples keep being
+glob `packages/toolslurp/src` so the engine's docstring code examples keep being
 exercised (they had silently dropped when the files moved).
 
 Member #4 **conatus-llm** is carved into `packages/conatus_llm/` (the `models/`
 tree, 28 files / ~12.7k LOC: `inputs_outputs`, `anthropic`, `google`, `open_ai`,
 `mocks` + base/config/names/prices/printing/retrieval). Clean whole-subtree
-move (no split, no data files). Depends on **toolforge + conatus-common** only —
+move (no split, no data files). Depends on **toolslurp + conatus-common** only —
 verified leaf (Surgery B's `RuntimeVariable` Protocol means zero edges into
 `runtime`/`tasks`/`agents`/`recipes`); enforced by `conatus_llm ↛ conatus`
 (import-linter 5 kept/0 broken; the now-vacuous `models ↛ core` contract was
@@ -70,7 +72,7 @@ assembly-half of callable_parsing), and the `conatus` umbrella.
 Member #5 **conatus-actions** is carved into `packages/conatus_actions/` (the
 preloaded packs `browsing`/`html_actions`/`html_helpers`/`standard_actions` +
 the concrete `browsing_actions`/`visible_browsing_actions`/`simple_browsing_actions`
-starter-pack instances). Depends on **toolforge + conatus-common +
+starter-pack instances). Depends on **toolslurp + conatus-common +
 conatus-browser**; verified leaf (`conatus_actions ↛ conatus`/`conatus_llm`,
 import-linter 6 kept/0 broken). Flattened (`conatus.actions.preloaded.X →
 conatus_actions.X`, `conatus.actions.starter_packs → conatus_actions.starter_packs`);
@@ -80,7 +82,7 @@ the monolith `actions/` remnant is now just `parsing/` (future core) + the
 **RECONCILES the plan:** (a) **§5/§7 terminate placement** — `terminate`/
 `standard_actions` moved to **conatus-actions**, NOT core. Surgery B's
 `RuntimeState` Protocol severed the runtime edge, so the §5 "actions↔core cycle"
-concern is obsolete; `terminate` imports only conatus_common+toolforge, and
+concern is obsolete; `terminate` imports only conatus_common+toolslurp, and
 `parsing/actions.py` (staying=core) importing it is a legal core→actions
 down-edge. (b) **§7 html extra** — `beautifulsoup4` is a HARD base dep
 (`browsing.py` has an unguarded top-level `from bs4 import`, pulled by the
@@ -112,11 +114,11 @@ extended. Gates green: ruff + basedpyright `all` + lint-imports (7 kept/0 broken
 + full pytest (1134 passed / 1 skipped) + central `mkdocs build --strict`.
 
 **The member split is complete.** All six members
-(`conatus_common`, `conatus_browser`, `toolforge`, `conatus_llm`,
+(`conatus_common`, `conatus_browser`, `toolslurp`, `conatus_llm`,
 `conatus_actions`, `conatus_core`) are carved; `src/conatus/` is the umbrella
-facade. Remaining polish (deferred): the umbrella-cruftification decision, the
-engine (`toolforge`) full-standalone decoupling, and reconciling the placeholder
-engine name.
+facade. The placeholder engine name is **reconciled** — renamed to the final
+`toolslurp` (see §2). Remaining polish (deferred): the umbrella-cruftification
+decision and the engine (`toolslurp`) full-standalone decoupling.
 
 ---
 
@@ -182,9 +184,13 @@ The thing worth selling is generic — "hand me any Python callable, I extract a
 fully-typed LLM tool spec, handling the gnarly signature / type-hint / docstring
 parsing." It has nothing to do with conatus.
 
-- Candidate names (low-stakes, reversible — anchor on the _structure_, bikeshed
-  the string later): **`toolforge`**, `toolsmith`, `funcspec`, `introspec`,
-  `toolcast`, or keep `tool-slurper` for personality.
+- ✅ **Name settled: `toolslurp`** (2026-07-02). The engine was carved under
+  the placeholder `toolforge`, and the anticipated single-substring rename is
+  **done** (package dir, module, workflows, import-linter contracts, deps,
+  docs, tests). `toolforge` was dropped because it collides with Wikimedia's
+  `toolforge` 6.1.0 on PyPI; `toolslurp` was verified free on PyPI as of
+  2026-07-02. (Other candidates considered: `toolsmith`, `funcspec`,
+  `introspec`, `toolcast`, `tool-slurper`.)
 - **Structural commitment** (the real decision): the engine depends on
   **third-party only** (`pydantic`, `griffe`, `typing-extensions`) — _not_ on
   `conatus-common`. To achieve that it must own the generic type machinery it
@@ -192,7 +198,8 @@ parsing." It has nothing to do with conatus.
   `JSONType` / `ArbitraryBaseModel` if it uses them). Splitting `_types.py`
   along "callable-typing vs conatus-runtime-typing" is part of surgery A.
 
-This doc uses **`<engine>`** as the placeholder below.
+This doc uses **`<engine>`** as the placeholder below; it now concretely means
+`toolslurp`.
 
 ---
 
@@ -398,7 +405,7 @@ makes the package compliant. Land each step green before the next.
 
 ## 8. Still open
 
-- The engine's **name** (§2).
+- ~~The engine's **name**~~ — ✅ settled: **`toolslurp`** (§2).
 - Whether `conatus-actions` should be playwright-free via a lazy `browser` extra
   (footnote 1), or accept the transitive playwright dep.
 - Versioning policy: lockstep (recommended for now, one shared version) vs

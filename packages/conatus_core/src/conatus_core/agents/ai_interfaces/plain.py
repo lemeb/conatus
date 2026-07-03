@@ -13,9 +13,9 @@ from conatus_llm.inputs_outputs.messages import (
 from conatus_llm.inputs_outputs.prompt import AIPrompt
 from conatus_llm.inputs_outputs.response import AIResponse
 from conatus_llm.names import ModelType
-from toolforge.action import Action
-from toolforge.raw_action import RawAction
-from toolforge.starter_packs import ActionStarterPack
+from toolslurp.action import Action
+from toolslurp.raw_action import RawAction
+from toolslurp.starter_packs import ActionStarterPack
 
 from conatus_core.agents.ai_interfaces.base import BaseAIInterface, Result
 from conatus_core.tasks.config import ConsolidatedTaskConfig

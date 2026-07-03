@@ -6,8 +6,8 @@ from conatus_llm.inputs_outputs.messages import (
     UserAIMessage,
 )
 from conatus_llm.inputs_outputs.prompt import AIPrompt, AIToolSpecification
-from toolforge.decorators import action
-from toolforge.utils.schema_extraction import (
+from toolslurp.decorators import action
+from toolslurp.utils.schema_extraction import (
     generate_pydantic_json_schema_model,
 )
 

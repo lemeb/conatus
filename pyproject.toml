@@ -12,7 +12,7 @@ dependencies = [
   # conatus.runtime / actions.preloaded.browsing / tasks.computer_use still
   # import browser code; playwright/pillow/nest-asyncio now arrive transitively.
   "conatus_browser",
-  "toolforge",
+  "toolslurp",
   # openai arrives transitively as the default provider via the llm member.
   "conatus_llm[openai]",
   # [html] pulls httpx into the workspace env so basedpyright resolves it.
@@ -98,7 +98,7 @@ prerelease = "explicit"
 griffe_conatus = { workspace = true }
 conatus_common = { workspace = true }
 conatus_browser = { workspace = true }
-toolforge = { workspace = true }
+toolslurp = { workspace = true }
 conatus_llm = { workspace = true }
 conatus_actions = { workspace = true }
 conatus_core = { workspace = true }
@@ -173,7 +173,7 @@ max-positional-args = 3
 
 [tool.ruff.lint.isort]
 # Workspace members (carved into packages/) are first-party for import grouping.
-known-first-party = ["conatus", "conatus_common", "conatus_browser", "toolforge", "conatus_llm", "conatus_actions", "conatus_core"]
+known-first-party = ["conatus", "conatus_common", "conatus_browser", "toolslurp", "conatus_llm", "conatus_actions", "conatus_core"]
 
 [tool.ruff.lint.pydocstyle]
 # I personally prefer numpy, but as of May 2024, Ruff
@@ -258,7 +258,7 @@ exclude_also = [
 [tool.importlinter]
 # As members are carved into packages/, add their import module to root_packages
 # and give each a "is a leaf / does not import up" contract.
-root_packages = ["conatus", "conatus_common", "conatus_browser", "toolforge", "conatus_llm", "conatus_actions", "conatus_core"]
+root_packages = ["conatus", "conatus_common", "conatus_browser", "toolslurp", "conatus_llm", "conatus_actions", "conatus_core"]
 
 [[tool.importlinter.contracts]]
 name = "conatus_common is a leaf (imports nothing from conatus)"
@@ -273,19 +273,19 @@ source_modules = ["conatus_browser"]
 forbidden_modules = ["conatus"]
 
 [[tool.importlinter.contracts]]
-# toolforge is a STAGED non-leaf: it MAY import conatus_common (a distinct
+# toolslurp is a STAGED non-leaf: it MAY import conatus_common (a distinct
 # top-level module, so not matched by forbidding "conatus"), but MUST NOT
 # import the conatus.* monolith.
-name = "toolforge must not import the conatus monolith"
+name = "toolslurp must not import the conatus monolith"
 type = "forbidden"
-source_modules = ["toolforge"]
+source_modules = ["toolslurp"]
 forbidden_modules = ["conatus"]
 
 [[tool.importlinter.contracts]]
 name = "actions shim must not import llm"
 type = "forbidden"
 # conatus.actions is now only the Action/action re-export shim (parsing moved to
-# conatus_core). Keep it a pure toolforge facade that never reaches the LLM layer.
+# conatus_core). Keep it a pure toolslurp facade that never reaches the LLM layer.
 source_modules = ["conatus.actions"]
 forbidden_modules = ["conatus_llm"]
 

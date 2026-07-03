@@ -1,1 +1,1 @@
-::: toolforge.json_schema
+::: toolslurp.json_schema

@@ -29,7 +29,7 @@ from mktestdocs.__main__ import (  # pyright: ignore[reportMissingTypeStubs]
     exec_python,  # pyright: ignore[reportUnknownVariableType]
 )
 
-from toolforge.action import Action
+from toolslurp.action import Action
 
 logger = logging.getLogger("conatus")
 
@@ -126,7 +126,7 @@ repo_root = this_directory / ".."
 # suite (they contain the bulk of the library's runnable examples).
 library_dirs = [
     repo_root / "src" / "conatus",
-    repo_root / "packages" / "toolforge" / "src" / "toolforge",
+    repo_root / "packages" / "toolslurp" / "src" / "toolslurp",
     repo_root / "packages" / "conatus_llm" / "src" / "conatus_llm",
     repo_root / "packages" / "conatus_actions" / "src" / "conatus_actions",
     repo_root / "packages" / "conatus_core" / "src" / "conatus_core",

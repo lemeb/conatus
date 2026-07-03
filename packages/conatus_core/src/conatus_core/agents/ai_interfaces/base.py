@@ -32,8 +32,8 @@ from conatus_llm.retrieval import (
     get_model_from_name,
     get_model_from_provider,
 )
-from toolforge.action import Action, to_snake_case
-from toolforge.utils.type_hint_handling import process_typehint
+from toolslurp.action import Action, to_snake_case
+from toolslurp.utils.type_hint_handling import process_typehint
 
 from conatus_core.runtime.runtime import Runtime
 from conatus_core.tasks.config import ConsolidatedTaskConfig
@@ -49,8 +49,8 @@ if TYPE_CHECKING:
     )
     from conatus_llm.inputs_outputs.response import AIResponse
     from conatus_llm.names import ModelType, ProviderName
-    from toolforge.raw_action import RawAction
-    from toolforge.starter_packs import ActionStarterPack
+    from toolslurp.raw_action import RawAction
+    from toolslurp.starter_packs import ActionStarterPack
 
     from conatus_core.runtime.state import RuntimeState
     from conatus_core.runtime.variable import RuntimeVariable

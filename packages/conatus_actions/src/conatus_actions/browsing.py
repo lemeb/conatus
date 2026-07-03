@@ -11,7 +11,7 @@ from conatus_browser.browser.page import (
     ScrollDirection,
 )
 from conatus_common._types import Existing
-from toolforge.decorators import action
+from toolslurp.decorators import action
 
 from conatus_actions.html_helpers import HTML
 

@@ -7,17 +7,17 @@ from typing import TYPE_CHECKING
 from conatus_actions.standard_actions import terminate
 from conatus_common.errors import EmptyActionListError
 from conatus_common.logger import logger
-from toolforge.decorators import convert_to_action
-from toolforge.raw_action import RawAction
-from toolforge.starter_packs import ActionStarterPack, convert_to_actions
+from toolslurp.decorators import convert_to_action
+from toolslurp.raw_action import RawAction
+from toolslurp.starter_packs import ActionStarterPack, convert_to_actions
 
 if TYPE_CHECKING:
     from collections import OrderedDict
     from collections.abc import Collection, Sequence
 
     from conatus_common._types import TypeOfType
-    from toolforge.action import Action
-    from toolforge.raw_action import RawAction
+    from toolslurp.action import Action
+    from toolslurp.raw_action import RawAction
 
 
 def add_termination_action(

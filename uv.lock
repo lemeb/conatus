@@ -21,7 +21,7 @@ members = [
     "conatus-core",
     "conatus-llm",
     "griffe-conatus",
-    "toolforge",
+    "toolslurp",
 ]
 
 [[package]]
@@ -490,7 +490,7 @@ dependencies = [
     { name = "griffe" },
     { name = "pydantic" },
     { name = "python-dotenv" },
-    { name = "toolforge" },
+    { name = "toolslurp" },
     { name = "typing-extensions" },
 ]
 
@@ -560,7 +560,7 @@ requires-dist = [
     { name = "griffe", specifier = ">=1.5" },
     { name = "pydantic", specifier = ">=2" },
     { name = "python-dotenv", specifier = ">=1.1.0" },
-    { name = "toolforge", editable = "packages/toolforge" },
+    { name = "toolslurp", editable = "packages/toolslurp" },
     { name = "typing-extensions", specifier = ">=4.13.2" },
 ]
 
@@ -623,7 +623,7 @@ dependencies = [
     { name = "conatus-browser" },
     { name = "conatus-common" },
     { name = "pydantic" },
-    { name = "toolforge" },
+    { name = "toolslurp" },
     { name = "types-beautifulsoup4" },
     { name = "typing-extensions" },
 ]
@@ -657,7 +657,7 @@ requires-dist = [
     { name = "conatus-common", editable = "packages/conatus_common" },
     { name = "httpx", marker = "extra == 'html'", specifier = ">=0.27.2" },
     { name = "pydantic", specifier = ">=2" },
-    { name = "toolforge", editable = "packages/toolforge" },
+    { name = "toolslurp", editable = "packages/toolslurp" },
     { name = "types-beautifulsoup4", specifier = ">=4" },
     { name = "typing-extensions", specifier = ">=4.13.2" },
 ]
@@ -800,7 +800,7 @@ dependencies = [
     { name = "conatus-common" },
     { name = "conatus-llm" },
     { name = "pydantic" },
-    { name = "toolforge" },
+    { name = "toolslurp" },
     { name = "typing-extensions" },
 ]
 
@@ -828,7 +828,7 @@ requires-dist = [
     { name = "conatus-common", editable = "packages/conatus_common" },
     { name = "conatus-llm", editable = "packages/conatus_llm" },
     { name = "pydantic", specifier = ">=2" },
-    { name = "toolforge", editable = "packages/toolforge" },
+    { name = "toolslurp", editable = "packages/toolslurp" },
     { name = "typing-extensions", specifier = ">=4.13.2" },
 ]
 
@@ -857,7 +857,7 @@ dependencies = [
     { name = "conatus-common" },
     { name = "pydantic" },
     { name = "python-dotenv" },
-    { name = "toolforge" },
+    { name = "toolslurp" },
     { name = "typing-extensions" },
 ]
 
@@ -897,7 +897,7 @@ requires-dist = [
     { name = "openai", marker = "extra == 'openai'", specifier = ">=1.86" },
     { name = "pydantic", specifier = ">=2" },
     { name = "python-dotenv", specifier = ">=1.1.0" },
-    { name = "toolforge", editable = "packages/toolforge" },
+    { name = "toolslurp", editable = "packages/toolslurp" },
     { name = "typing-extensions", specifier = ">=4.13.2" },
 ]
 provides-extras = ["anthropic", "google", "openai"]
@@ -4336,9 +4336,9 @@ wheels = [
 ]
 
 [[package]]
-name = "toolforge"
+name = "toolslurp"
 version = "0.0.1"
-source = { editable = "packages/toolforge" }
+source = { editable = "packages/toolslurp" }
 dependencies = [
     { name = "conatus-common" },
     { name = "griffe" },

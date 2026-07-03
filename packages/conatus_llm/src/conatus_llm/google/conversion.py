@@ -8,7 +8,7 @@ from typing import Literal
 from conatus_common._types import ParamType
 from google.genai import types
 from pydantic import TypeAdapter
-from toolforge.json_schema import generate_openai_json_schema
+from toolslurp.json_schema import generate_openai_json_schema
 
 from conatus_llm.inputs_outputs.content_parts import (
     AssistantAIMessageContentReasoningPart,

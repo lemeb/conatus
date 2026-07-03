@@ -14,7 +14,7 @@ def check_name_is_not_reserved(
 ) -> None:
     """Check if the name of an action or variable is not reserved.
 
-    # For [`Action`][toolforge.action.Action] classes and subclasses
+    # For [`Action`][toolslurp.action.Action] classes and subclasses
 
     In general, this function will be called when the `name` attribute is
     set on the class. But if you want to do modifications before the

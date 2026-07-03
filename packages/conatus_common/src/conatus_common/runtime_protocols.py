@@ -51,7 +51,7 @@ class RuntimeVariable(Protocol):
     by [`CUAction.arguments_as_dict`
     ][conatus_llm.inputs_outputs.tool_calls.CUAction.arguments_as_dict] and
     by [`Action.force_variable_update`
-    ][toolforge.action.Action.force_variable_update]) plus `value` and
+    ][toolslurp.action.Action.force_variable_update]) plus `value` and
     `update`, which are reached through [`variables`
     ][conatus_common.runtime_protocols.RuntimeState.variables] during variable
     reconciliation.

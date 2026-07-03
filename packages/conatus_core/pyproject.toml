@@ -22,7 +22,7 @@ authors = [
 ]
 dependencies = [
   "conatus_common",
-  "toolforge",
+  "toolslurp",
   "conatus_browser",
   "conatus_actions",
   "conatus_llm",
@@ -32,7 +32,7 @@ dependencies = [
 
 [tool.uv.sources]
 conatus_common = { workspace = true }
-toolforge = { workspace = true }
+toolslurp = { workspace = true }
 conatus_browser = { workspace = true }
 conatus_actions = { workspace = true }
 conatus_llm = { workspace = true }

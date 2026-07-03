@@ -1,7 +1,7 @@
 """Module for the actions."""
 
-from toolforge.action import Action
-from toolforge.decorators import action
+from toolslurp.action import Action
+from toolslurp.decorators import action
 
 __all__ = [
     "Action",

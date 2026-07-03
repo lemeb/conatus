@@ -18,7 +18,7 @@ else:  # pragma: no cover
 
 if TYPE_CHECKING:
     from conatus_common.io.file import FileWriter
-    from toolforge.starter_packs import ActionStarterPack
+    from toolslurp.starter_packs import ActionStarterPack
 
     from conatus_core.runtime.runtime import Runtime
     from conatus_core.runtime.state import RuntimeState

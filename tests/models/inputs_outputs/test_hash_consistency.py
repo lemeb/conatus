@@ -28,8 +28,8 @@ from tests.fixtures.mock_messages.open_ai import (
     openai_mock_response_with_tool_calls_cc,
     original_prompt,
 )
-from toolforge.decorators import action
-from toolforge.utils.schema_extraction import (
+from toolslurp.decorators import action
+from toolslurp.utils.schema_extraction import (
     generate_pydantic_json_schema_model,
 )
 

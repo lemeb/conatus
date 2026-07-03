@@ -14,8 +14,8 @@ from conatus_core.tasks.decorator import task
 from conatus_core.tasks.default import Task
 from conatus_llm.inputs_outputs.messages import UserAIMessage
 from conatus_llm.inputs_outputs.prompt import AIPrompt
-from toolforge.action import Action
-from toolforge.decorators import action
+from toolslurp.action import Action
+from toolslurp.decorators import action
 
 __all__ = [
     "AIPrompt",

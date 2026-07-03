@@ -14,7 +14,7 @@ from conatus_common.common_processing import (
     generate_import_statement,
 )
 from conatus_common.common_types import JSONType
-from toolforge.utils.type_hint_handling import process_typehint
+from toolslurp.utils.type_hint_handling import process_typehint
 
 from conatus_core.runtime.variable import RuntimeVariable
 

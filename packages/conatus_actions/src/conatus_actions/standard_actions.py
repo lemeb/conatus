@@ -4,8 +4,8 @@ from collections import OrderedDict
 
 from conatus_common._types import ParamType, TypeOfType
 from conatus_common.printshop import print_body
-from toolforge.action import Action, TypedAction
-from toolforge.decorators import (
+from toolslurp.action import Action, TypedAction
+from toolslurp.decorators import (
     _privileged_action,  # pyright: ignore[reportPrivateUsage]
     termination_action,
 )

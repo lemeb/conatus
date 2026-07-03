@@ -22,21 +22,21 @@ attributes shared by both of these subclasses (e.g. `stdout_output`) have
 default values and cannot be expressed in the [`RuntimeInstruction`
 ][conatus_core.runtime.instruction.RuntimeInstruction] superclass.
 
-!!! note "[`Action`][toolforge.action.Action]s are not stored in the state"
+!!! note "[`Action`][toolslurp.action.Action]s are not stored in the state"
 
     [`RuntimeState`][conatus_core.runtime.state.RuntimeState] does not
-    keep track of [`Action`][toolforge.action.Action]s. This has to do with
+    keep track of [`Action`][toolslurp.action.Action]s. This has to do with
     avoiding circular imports.
 
-    [`Action`][toolforge.action.Action]s need to be able to access the
+    [`Action`][toolslurp.action.Action]s need to be able to access the
     [`RuntimeState`][conatus_core.runtime.state.RuntimeState] if they
     want to modify it. This means that we can't import [`Action`
-    ][toolforge.action.Action] in this module.
+    ][toolslurp.action.Action] in this module.
 
     Therefore, [`RuntimeState`][conatus_core.runtime.state.RuntimeState]
     is a class that exists independently of the [`Runtime`
     ][conatus_core.runtime.runtime.Runtime], which needs access to
-    [`Action`][toolforge.action.Action]s to use them.
+    [`Action`][toolslurp.action.Action]s to use them.
 
 ### Handling starting and unnamed variables
 

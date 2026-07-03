@@ -17,7 +17,7 @@ from conatus_core.recipes.recipe import Recipe
 from conatus_core.runtime.instruction import RuntimePythonInstruction
 from conatus_core.runtime.state import RuntimeStateStep
 from conatus_core.tasks.definition import TaskDefinition
-from toolforge.utils.function_info_types import ParamKind
+from toolslurp.utils.function_info_types import ParamKind
 
 
 def _make_task_definition() -> TaskDefinition:

@@ -2,13 +2,13 @@
 
 ## tl;dr <!-- 🪫 -->
 
-[`Action`][toolforge.action.Action]s are at the core of Conatus. They are
+[`Action`][toolslurp.action.Action]s are at the core of Conatus. They are
 essentially functions that are exposed to an AI to execute a [`Task`
 ][conatus_core.tasks.default.Task].
 
-At its most basic level, an [`Action`][toolforge.action.Action] is a
+At its most basic level, an [`Action`][toolslurp.action.Action] is a
 function that is decorated with the
-[`@action`][toolforge.decorators.action] decorator. While that function is
+[`@action`][toolslurp.decorators.action] decorator. While that function is
 transformed into an `Action`, it is still possible to call it as a function:
 
 ```python
@@ -29,7 +29,7 @@ ok
 AI agents need to do more than just process text—they need to **call functions**
 to interact with the world, fetch information, or perform side effects. In
 Conatus, these agent-accessible functions are called
-[`Action`][toolforge.action.Action]s.
+[`Action`][toolslurp.action.Action]s.
 
 ### Problem solved by Actions <!-- 👍-->
 

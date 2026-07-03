@@ -27,7 +27,7 @@ from conatus_core.tasks.config import ConsolidatedTaskConfig, TaskConfig
 from conatus_core.tasks.default import Task
 from conatus_llm.inputs_outputs.messages import ToolResponseAIMessage
 from conatus_llm.inputs_outputs.tool_calls import AIToolCall
-from toolforge.decorators import action
+from toolslurp.decorators import action
 
 if TYPE_CHECKING:
     from conatus_common._types import ParamType

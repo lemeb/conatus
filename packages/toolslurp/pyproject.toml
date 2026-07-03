@@ -1,0 +1,148 @@
+#:schema https://json.schemastore.org/pyproject.json
+[build-system]
+# Note: the pin in the original template might evolve over time and
+# is subject to change.
+requires = ["uv_build>=0.7.21,<0.8.0"]
+build-backend = "uv_build"
+
+[project]
+requires-python = ">= 3.10"
+name = "toolslurp"
+version = "0.0.1"
+description = "Generic callable-to-typed-LLM-tool-spec engine (the @action decorator, Action, ActionStarterPack, schema/type-hint/docstring/validation parsing)."
+license = { text = "MIT License" }
+readme = "README.md"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Typing :: Typed","License :: OSI Approved :: MIT License",
+]
+authors = [
+    { name = "Léopold Mebazaa", email = "lemeb@users.noreply.github.com" }
+]
+dependencies = [
+  "conatus_common",
+  "pydantic>=2",
+  "typing-extensions>=4.13.2",
+  # griffe is a runtime dep: docstring/type-hint parsing imports it at module
+  # scope (utils/docstring.py, utils/type_hint_handling.py).
+  "griffe>=1.5",
+]
+
+[tool.uv.sources]
+conatus_common = { workspace = true }
+
+[dependency-groups]
+dev = [
+  "python-dotenv",
+  # workflow automation
+  "typer",
+  # testing
+  "coverage",
+  "pytest",
+  # linting
+  "mypy",
+  "basedpyright",
+  "ruff",
+  # documentation
+  "mkdocs",
+  "mkdocs-material",
+  "mkdocstrings[python]",
+  "mdx-truly-sane-lists",
+  # for vscode
+  "ipykernel",
+  # CI/CD
+  "pre-commit",
+]
+
+
+[project.urls]
+"Homepage" = "https://github.com/lemeb/toolslurp"
+"Bug Tracker" = "https://github.com/lemeb/toolslurp/issues"
+
+[tool.uv.build-backend]
+module-root = "src"
+
+
+[tool.ruff]
+line-length = 80
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+  # Irrelevant rules
+  "PD", # We don't need to worry about pandas
+  # Conflicting rules identified by Ruff
+  # https://docs.astral.sh/ruff/formatter/#format-suppression
+  "COM812",
+  "ISC001",
+  # We prefer docstrings that are not in the first line
+  "D212",
+  # and we want docstrings right under the class definition
+  "D203",
+  # We allow for f-strings in logger, because doing it otherwise
+  # would be way too verbose
+  "G004",
+  # We allow the use of TODOs (under some formats)
+  "FIX002",
+]
+
+# For manual overrides
+[tool.ruff.lint.per-file-ignores]
+# We don't want to check our docstrings in test
+# We also don't want asserts to be an issue
+# Also, it's fine to call private members in testing
+'tests/*' = ['D', 'S101', 'SLF001']
+# In general, scratch code can be laxer, including with docstrings, types
+# print statements, and commented-out code
+'scratch/*' = ['T201', 'D100', 'D101', 'D102', "ERA001"]
+# This file makes heavy use of the private methods of `Action`.
+"src/toolslurp/action.py" = ['SLF001']
+# Belt-and-suspenders import of the typeddict checking functions from
+# typing_extensions on newer Python versions.
+"src/toolslurp/utils/type_hint_handling.py" = ['UP035']
+
+[tool.ruff.lint.pylint]
+# Match the conatus project policy: up to 10 args (default 3 positional).
+max-args = 10
+max-positional-args = 3
+
+[tool.ruff.lint.pydocstyle]
+# I personally prefer numpy, but as of May 2024, Ruff
+# only supports google in their pydocstyle configuration
+convention = "google"
+
+[tool.mypy]
+files = "."
+
+# Use strict defaults
+strict = true
+warn_unreachable = true
+warn_no_return = true
+
+# Useful for removing warnings from third-party libraries
+# # datasets doesn't have type hints and is not maintained
+# [[tool.mypy.overrides]]
+# module = "datasets.*"
+# ignore_missing_imports = true
+
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
+extraPaths = ["src"]
+# This setting ("all") is only available with
+# basedpyright; otherwise, choose strict
+typeCheckingMode = "all"
+
+[tool.coverage.run]
+# Measurement of contexts
+dynamic_context = "test_function"
+
+[tool.coverage.report]
+exclude_also = [
+  "pragma: no cover",
+  "@overload",
+  "if .*TYPE_CHECKING",
+  "if typing.TYPE_CHECKING",
+  "if __name__ == .__main__.",
+]

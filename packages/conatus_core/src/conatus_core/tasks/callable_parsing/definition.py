@@ -17,8 +17,8 @@ from conatus_core.tasks.definition import TaskDefinition
 
 if TYPE_CHECKING:
     from conatus_common._types import ParamType
-    from toolforge.action import Action
-    from toolforge.utils.function_info_types import ParamKind
+    from toolslurp.action import Action
+    from toolslurp.utils.function_info_types import ParamKind
 
 # TypeVar(..., default=...) is only available in Python 3.13 and later.
 if sys.version_info >= (3, 13):

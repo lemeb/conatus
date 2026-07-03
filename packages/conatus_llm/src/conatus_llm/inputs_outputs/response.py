@@ -149,7 +149,7 @@ class AIResponse(Generic[OutputSchemaType]):
 
         # If we encounter this flag, it means that the output schema was
         # converted to an item object.
-        # See `toolforge.json_schema.generate_openai_json_schema`.
+        # See `toolslurp.json_schema.generate_openai_json_schema`.
         if self.output_schema_was_converted_to_item_object:
 
             class ItemObject(TypedDict):

@@ -10,8 +10,8 @@ from conatus_actions.starter_packs import (
     browsing_actions,
     visible_browsing_actions,
 )
-from toolforge.decorators import action
-from toolforge.starter_packs import ActionStarterPack
+from toolslurp.decorators import action
+from toolslurp.starter_packs import ActionStarterPack
 
 
 def test_browsing_actions() -> None:

@@ -54,7 +54,7 @@ from pydantic import (
     ValidationError,
     create_model,
 )
-from toolforge.utils.schema_extraction import (
+from toolslurp.utils.schema_extraction import (
     generate_pydantic_json_schema_model,
 )
 
@@ -70,9 +70,9 @@ from conatus_core.tasks.config import ConsolidatedTaskConfig, TaskConfig
 if TYPE_CHECKING:
     from conatus_common._types import ParamType, TypeOfType
     from pydantic.fields import FieldInfo
-    from toolforge.action import Action
-    from toolforge.raw_action import RawAction
-    from toolforge.starter_packs import ActionStarterPack
+    from toolslurp.action import Action
+    from toolslurp.raw_action import RawAction
+    from toolslurp.starter_packs import ActionStarterPack
 
 # NOTE: Maybe worth splitting into a general runtime for the agent and a
 # sub-runtime that actions get access to?
@@ -292,7 +292,7 @@ class Runtime:
         ```python
         from typing import OrderedDict
 
-        from toolforge.decorators import action
+        from toolslurp.decorators import action
         from conatus_core.runtime import Runtime
 
         @action
@@ -424,7 +424,7 @@ class Runtime:
         # Example
 
         ```python
-        from toolforge.decorators import action
+        from toolslurp.decorators import action
         from conatus_core.runtime import Runtime
 
         @action
@@ -497,7 +497,7 @@ class Runtime:
         from the arguments passed to the action.
 
         ```python
-        from toolforge.decorators import action
+        from toolslurp.decorators import action
         from conatus_core.runtime import Runtime
 
         @action
@@ -544,7 +544,7 @@ class Runtime:
         we can't have 'return' as a parameter anyway). But we will keep them
         for the instruction arguments, since it might indicate that we need
         to store the return value (or return values, if the [`Action`
-        ][toolforge.action.Action] returns a [tuple][tuple]) in a specific
+        ][toolslurp.action.Action] returns a [tuple][tuple]) in a specific
         variable.
 
         Args:
@@ -601,7 +601,7 @@ class Runtime:
         # Example
 
         ```python
-        from toolforge.decorators import action
+        from toolslurp.decorators import action
         from conatus_core.runtime import Runtime
 
         @action
@@ -643,7 +643,7 @@ class Runtime:
         # Example
 
         ```python
-        from toolforge.decorators import action
+        from toolslurp.decorators import action
         from conatus_core.runtime import Runtime
 
         @action
@@ -661,7 +661,7 @@ class Runtime:
 
         Args:
             action: The action, which can be either a string (the name of the
-                action) or an [`Action`][toolforge.action.Action]. If
+                action) or an [`Action`][toolslurp.action.Action]. If
                 it is a string, we will retrieve the action from the
                 available actions.
             arguments: The arguments of the action.
@@ -711,7 +711,7 @@ class Runtime:
         is the case, then the results will be stored in the variables with
         the names provided in `instruction_arguments["return"]`. (If we
         encounter a [`None`][None] value, we will simply create a new variable
-        to hold the result of the [`Action`][toolforge.action.Action].)
+        to hold the result of the [`Action`][toolslurp.action.Action].)
 
         If that is the case, we return the names of the variables to store the
         results in. Otherwise, we return list of [`None`][None] values of the
@@ -744,7 +744,7 @@ class Runtime:
         Args:
             instruction_arguments: The instruction arguments.
             results: The results from the execution of the [`Action`
-                ][toolforge.action.Action]
+                ][toolslurp.action.Action]
 
         Returns:
             A list of variable names to store the results in, with values being
@@ -944,7 +944,7 @@ class Runtime:
         # Example
 
         ```python
-        from toolforge.decorators import action
+        from toolslurp.decorators import action
         from conatus_core.runtime import Runtime
 
         @action
@@ -1532,7 +1532,7 @@ class Runtime:
         ## Handling variables
 
         ```python
-        from toolforge.decorators import action
+        from toolslurp.decorators import action
         from conatus_core.runtime import Runtime
         from conatus_llm.inputs_outputs.tool_calls import AIToolCall
 
@@ -1780,7 +1780,7 @@ class Runtime:
                 skip actions that are not compatible with the computer use mode
                 (e.g. browser actions).
             hide_from_ai: Whether to hide the runtime from the AI.
-                If `True`, we will skip [`Action`][toolforge.action.Action]s
+                If `True`, we will skip [`Action`][toolslurp.action.Action]s
                 that have a return type that cannot be serialized to JSON, and
                 for the actions that can, we will disallow the use of
                 variables in the parameters.
@@ -1873,7 +1873,7 @@ class Runtime:
                 skip actions that conflict with the computer use mode, such as
                 browser actions.
             hide_from_ai: Whether to hide the runtime from the AI.
-                If `True`, we will skip [`Action`][toolforge.action.Action]s
+                If `True`, we will skip [`Action`][toolslurp.action.Action]s
                 that have a return type that cannot be serialized to JSON, and
                 for the actions that can, we will disallow the use of
                 variables in the parameters.

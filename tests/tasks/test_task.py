@@ -27,7 +27,7 @@ from conatus_core.tasks.decorator import task
 from conatus_core.tasks.default import StrictlyTypedTask, Task
 from conatus_llm.inputs_outputs.response import MockAIResponse
 from tests.utils import fixtures_folder
-from toolforge.raw_action import RawAction
+from toolslurp.raw_action import RawAction
 
 if sys.version_info >= (3, 12):
     from typing import override

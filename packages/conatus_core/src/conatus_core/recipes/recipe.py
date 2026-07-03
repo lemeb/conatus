@@ -3,8 +3,8 @@
 from dataclasses import dataclass, field
 from typing import Literal, overload
 
-from toolforge.action import Action
-from toolforge.utils.type_hint_handling import process_typehint
+from toolslurp.action import Action
+from toolslurp.utils.type_hint_handling import process_typehint
 
 from conatus_core.runtime.state import (
     RuntimeStateStep,

@@ -49,8 +49,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
     from conatus_common.io.file import FileWriter
-    from toolforge.raw_action import RawAction
-    from toolforge.starter_packs import ActionStarterPack
+    from toolslurp.raw_action import RawAction
+    from toolslurp.starter_packs import ActionStarterPack
 
     from conatus_core.tasks.callable_parsing.definition import TypeCollection
     from conatus_core.tasks.config import TaskConfig

@@ -6,7 +6,7 @@ from conatus import action
 from conatus_core.runtime.runtime import Runtime
 from conatus_core.runtime.variable import RuntimeVariable
 from conatus_llm.inputs_outputs.tool_calls import AIToolCall
-from toolforge.action import Action
+from toolslurp.action import Action
 
 
 class JustModify(Action):

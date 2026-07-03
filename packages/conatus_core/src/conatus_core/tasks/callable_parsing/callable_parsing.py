@@ -8,15 +8,15 @@ from types import NoneType
 from typing import TYPE_CHECKING, Any, ParamSpec, cast
 
 from conatus_common._types import ParamType, TypeOfType
-from toolforge.utils.function_info_types import ParamKind
-from toolforge.utils.schema_extraction import extract_function_info
+from toolslurp.utils.function_info_types import ParamKind
+from toolslurp.utils.schema_extraction import extract_function_info
 
 from conatus_core.runtime.state import RuntimeState
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from toolforge.utils.function_info_types import ParamKind
+    from toolslurp.utils.function_info_types import ParamKind
 
 
 # TypeVar(..., default=...) is only available in Python 3.13 and later.

@@ -21,18 +21,18 @@ from tests.fixtures.raw_functions import (
     process_record,
     variadic_generic_function,
 )
-from toolforge.action import Action
-from toolforge.decorators import action
-from toolforge.exceptions import (
+from toolslurp.action import Action
+from toolslurp.decorators import action
+from toolslurp.exceptions import (
     JSONSchemaIncorrectRefsError,
     OpenAIStrictCastError,
 )
-from toolforge.json_schema import (
+from toolslurp.json_schema import (
     PydanticJSONSchema,
     generate_openai_json_schema,
     get_complete_json_schema,
 )
-from toolforge.utils.schema_extraction import (
+from toolslurp.utils.schema_extraction import (
     generate_pydantic_json_schema_model,
 )
 

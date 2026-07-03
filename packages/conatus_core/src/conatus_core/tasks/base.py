@@ -46,9 +46,9 @@ if TYPE_CHECKING:
 
     from conatus_llm.config import ModelConfig
     from conatus_llm.inputs_outputs.response import AIResponse
-    from toolforge.action import Action
-    from toolforge.raw_action import RawAction
-    from toolforge.starter_packs import ActionStarterPack
+    from toolslurp.action import Action
+    from toolslurp.raw_action import RawAction
+    from toolslurp.starter_packs import ActionStarterPack
 
     from conatus_core.runtime.runtime import Runtime
     from conatus_core.runtime.variable import RuntimeVariable
@@ -661,13 +661,13 @@ class BaseTask(ABC, Generic[R, Ps]):
 
         Args:
             actions: The actions to set. Can be a list of [`Action`
-                ][toolforge.action.Action] instances or class instances,
+                ][toolslurp.action.Action] instances or class instances,
                 or functions that can be converted to an action, or
                 [`ActionStarterPack`
-                ][toolforge.starter_packs.ActionStarterPack]
+                ][toolslurp.starter_packs.ActionStarterPack]
                 instances, or a combination of all of them.
                 It can also be an [`ActionStarterPack`
-                ][toolforge.starter_packs.ActionStarterPack] instance.
+                ][toolslurp.starter_packs.ActionStarterPack] instance.
 
         Raises:
             AttributeError: If the task is running.
@@ -905,7 +905,7 @@ class StrictlyTypedBaseTask(BaseTask[R, Ps], ABC):
         The difference between this class and the [`BaseTask`
         ][conatus_core.tasks.base.BaseTask] class is purely for type-checking
         purposes: it expects the actions to be instances or class instances
-        of the [`Action`][toolforge.action.Action] class. It will
+        of the [`Action`][toolslurp.action.Action] class. It will
         not raise an error if that happens, though.
 
         Args:

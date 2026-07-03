@@ -1,30 +1,30 @@
 <!-- markdownlint-disable MD041 -->
 
-## Why [`Action`][toolforge.action.Action]s? <!-- 👍-->
+## Why [`Action`][toolslurp.action.Action]s? <!-- 👍-->
 
 AI agents require tools to interact with the world, and so AI agents frameworks
 need to provide a way to expose tools to the LLM.
-[`Action`][toolforge.action.Action] is Conatus's way, but with some key
+[`Action`][toolslurp.action.Action] is Conatus's way, but with some key
 features:
 
 - **Function transparency**: If you decorate a function with
-  [`@action`][toolforge.decorators.action], it can still be called as a
+  [`@action`][toolslurp.decorators.action], it can still be called as a
   normal function. And, of course, you get type checking and validation for
   free.
 - **Works with virtually ANY Python function**: Traditional agent frameworks
   require functions to have parameters that are JSON-serializable, but
-  [`Action`][toolforge.action.Action]s can work with any Python function.
+  [`Action`][toolslurp.action.Action]s can work with any Python function.
   When paired with a [`Runtime`][conatus_core.runtime.runtime.Runtime], you can
   really turbocharge your agent's capabilities.
 - **Schema extraction**: Like other agent frameworks,
-  [`Action`][toolforge.action.Action]s can extract a JSON schema from the
+  [`Action`][toolslurp.action.Action]s can extract a JSON schema from the
   function signature and docstring, which can be used to describe the action to
   an LLM.
 
 All of this, in turns, enables you to build agentic systems that are:
 
 - **Compatible with existing code**: You can use
-  [`@action`][toolforge.decorators.action] on existing functions, or even
+  [`@action`][toolslurp.decorators.action] on existing functions, or even
   on bound methods.
 - **Modular**: You can re-use actions in different parts of your codebase, and
   even in different projects. The actions are _loosely coupled_ to the rest of
@@ -36,12 +36,12 @@ All of this, in turns, enables you to build agentic systems that are:
 
 Every action is fundamentally "just" a Python function, with its arguments,
 docstring, and return value. If you decorate a function with
-[`@action`][toolforge.decorators.action], it can still be called as a
+[`@action`][toolslurp.decorators.action], it can still be called as a
 normal function:
 
 ```python
 from conatus import action
-from toolforge.exceptions import ActionParamValidationError
+from toolslurp.exceptions import ActionParamValidationError
 
 @action
 def double(x: int) -> int:
@@ -216,21 +216,21 @@ You should get something like this:
 
 ### Schema extraction <!-- 👍-->
 
-Under the hood, [`Action`][toolforge.action.Action]s embed (and
+Under the hood, [`Action`][toolslurp.action.Action]s embed (and
 auto-generate):
 
-- **[`FunctionInfo`][toolforge.utils.function_info_types.FunctionInfo]:**
+- **[`FunctionInfo`][toolslurp.utils.function_info_types.FunctionInfo]:**
   a structured object capturing the function's name, description, argument
   types/descriptions, and return type. See
-  [`Action.function_info`][toolforge.action.Action.function_info].
+  [`Action.function_info`][toolslurp.action.Action.function_info].
 - **Pydantic models:** for validating inputs/outputs, extracted from the
   function signature and docstring. See
-  [`Action.pydantic_models`][toolforge.action.Action.pydantic_models].
+  [`Action.pydantic_models`][toolslurp.action.Action.pydantic_models].
 - **JSON schema:** an LLM-friendly schema (as a
   [`BaseModel`][pydantic.BaseModel]) used to describe the action to an agent/API
-  (via [`Action.json_schema`][toolforge.action.Action.json_schema]). That
+  (via [`Action.json_schema`][toolslurp.action.Action.json_schema]). That
   schema can then be passed to
-  [`generate_openai_json_schema`][toolforge.json_schema.generate_openai_json_schema]
+  [`generate_openai_json_schema`][toolslurp.json_schema.generate_openai_json_schema]
   to get a JSON schema that is compatible with the AI provider's APIs.
 
 These are built at definition time, and dynamically updated at runtime when
@@ -249,25 +249,25 @@ mode** schema enforces that:
 In non-strict mode, some type flexibility is allowed, which can be more
 forgiving for loose function signatures or if types are partially specified.
 Because AI providers only support a subset of JSON schema features, there are
-some [`Action`][toolforge.action.Action]s that can only produce non-strict
+some [`Action`][toolslurp.action.Action]s that can only produce non-strict
 schemas. [^1]
 
 [^1]: For example, tuples are not properly supported by OpenAI function calling.
 
 To control this, you can set [`strict_mode=True` or
-`False`][toolforge.action.Action.strict_mode]. By default, we auto-detect
+`False`][toolslurp.action.Action.strict_mode]. By default, we auto-detect
 whether the function is strict or not.
 
 ## Controlling the behavior of actions <!-- 👍-->
 
 To customize the behavior of actions, you can use either the
-[`@action`][toolforge.decorators.action] decorator or the
-[`with_config`][toolforge.action.Action.with_config] method. Here are a
+[`@action`][toolslurp.decorators.action] decorator or the
+[`with_config`][toolslurp.action.Action.with_config] method. Here are a
 few possibilities.
 
 ### Force variable updates <!-- 👍 -->
 
-If you have an [`Action`][toolforge.action.Action] that mutates a
+If you have an [`Action`][toolslurp.action.Action] that mutates a
 variable, you can use the `force_update_on` argument to notify the
 [`Runtime`][conatus_core.runtime.runtime.Runtime] that the variable has been mutated.
 This ensures that the LLM will see the change in the
@@ -346,7 +346,7 @@ either at definition time or dynamically:
 
 Actions can optionally be **retrievable** — that is, they can be exported into a
 recipe and re-imported elsewhere. This is tracked in
-[`retrievability_info`][toolforge.action.Action.retrievability_info].
+[`retrievability_info`][toolslurp.action.Action.retrievability_info].
 
 If you want to turn a run into a reproducible recipe, ensure your actions are
 retrievable.  
@@ -389,7 +389,7 @@ If you want to group related actions, you can create your own starter pack:
 
 ```python
 from conatus import action, browsing_actions
-from toolforge.starter_packs import ActionStarterPack
+from toolslurp.starter_packs import ActionStarterPack
 
 @action
 def fetch_headlines(topic: str) -> list[str]:
@@ -408,13 +408,13 @@ all_actions = browsing_actions + pack
 ## Advanced: Modifying the Runtime state <!-- 👍 -->
 
 In general, you will want to use the
-[`@action`][toolforge.decorators.action] decorator to create your action.
+[`@action`][toolslurp.decorators.action] decorator to create your action.
 If you want to modify the state of the
 [`Runtime`][conatus_core.runtime.runtime.Runtime], you will need to create a subclass
-of [`Action`][toolforge.action.Action] instead:
+of [`Action`][toolslurp.action.Action] instead:
 
 ```python
-from toolforge.action import Action
+from toolslurp.action import Action
 
 class MyAction(Action):
 
@@ -426,6 +426,6 @@ class MyAction(Action):
 ```
 
 1. For now, we're requiring that you use the
-   [`@Action.function`][toolforge.action.Action.function] decorator to
+   [`@Action.function`][toolslurp.action.Action.function] decorator to
    declare which class method is the entrypoint of the action, but that might
    change in the future.

@@ -8,8 +8,8 @@ import pytest
 from tests.fixtures.raw_functions import (
     empty_fn,
 )
-from toolforge.action import Action, TypedAction
-from toolforge.decorators import action, typeify
+from toolslurp.action import Action, TypedAction
+from toolslurp.decorators import action, typeify
 
 logger = logging.getLogger("conatus")
 # Testing the `action` decorator

@@ -1,9 +1,9 @@
 # Starter packs 📦📦📦
 
-These are curated collections of [`Action`][toolforge.action.Action]s
+These are curated collections of [`Action`][toolslurp.action.Action]s
 that you can use to build [`Task`][conatus_core.tasks.default.Task]s. You can pass
 them in the [`Task`][conatus_core.tasks.default.Task] constructor like any other
-[`Action`][toolforge.action.Action]:
+[`Action`][toolslurp.action.Action]:
 
 ```python
 from conatus import Browser, action

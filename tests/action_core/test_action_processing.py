@@ -76,9 +76,9 @@ from tests.fixtures.raw_functions import (
     validation_variadic_generic_function,
     variadic_generic_function,
 )
-from toolforge.decorators import action
-from toolforge.utils.docstring import info_from_docstring
-from toolforge.utils.function_info_types import (
+from toolslurp.decorators import action
+from toolslurp.utils.docstring import info_from_docstring
+from toolslurp.utils.function_info_types import (
     FunctionInfo,
     FunctionInfoFromDocstring,
     FunctionInfoFromSignature,
@@ -86,7 +86,7 @@ from toolforge.utils.function_info_types import (
     ParamKind,
     ReturnInfoFromSignature,
 )
-from toolforge.utils.schema_extraction import (
+from toolslurp.utils.schema_extraction import (
     extract_function_info,
     generate_pydantic_models,
     info_from_signature,

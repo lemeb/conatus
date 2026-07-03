@@ -22,16 +22,16 @@ from tests.fixtures.raw_functions import (
     empty_fn,
     simple_func_1,  # pyright: ignore[reportUnknownVariableType]
 )
-from toolforge.utils.docstring import info_from_docstring
-from toolforge.utils.function_info_types import (
+from toolslurp.utils.docstring import info_from_docstring
+from toolslurp.utils.function_info_types import (
     ParamKind,
     add_indentation,
 )
-from toolforge.utils.schema_extraction import (
+from toolslurp.utils.schema_extraction import (
     extract_function_info,
     info_from_signature,
 )
-from toolforge.utils.type_hint_handling import (
+from toolslurp.utils.type_hint_handling import (
     AnnotatedType,
     ClassVarType,
     FinalType,

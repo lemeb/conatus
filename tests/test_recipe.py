@@ -8,7 +8,7 @@ from conatus_core.recipes.instruction import (
     LiteralExpression,
     VariableReference,
 )
-from toolforge.decorators import action
+from toolslurp.decorators import action
 
 
 def test_assignment_instruction_simple() -> None:

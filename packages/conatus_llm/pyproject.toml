@@ -22,7 +22,7 @@ authors = [
 ]
 dependencies = [
   "conatus_common",
-  "toolforge",
+  "toolslurp",
   "pydantic>=2",
   "typing-extensions>=4.13.2",
   # base.py loads dotenv at module scope.
@@ -38,7 +38,7 @@ openai = ["openai>=1.86"]
 
 [tool.uv.sources]
 conatus_common = { workspace = true }
-toolforge = { workspace = true }
+toolslurp = { workspace = true }
 [dependency-groups]
 dev = [
   "python-dotenv",

@@ -24,7 +24,7 @@ from openai.types.responses.response_output_item import (
 from openai.types.responses.response_text_config_param import (
     ResponseTextConfigParam,
 )
-from toolforge.json_schema import (
+from toolslurp.json_schema import (
     generate_openai_json_schema,
     generate_structured_output_openai_json_schema,
 )

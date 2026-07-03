@@ -6,8 +6,8 @@ from conatus_common.errors import (
     NoCompatibleVariablesFoundForNonJSONSerializableError,
 )
 from tests.fixtures.raw_functions import simple_func_0, transform_data
-from toolforge.decorators import action
-from toolforge.utils.schema_extraction import (
+from toolslurp.decorators import action
+from toolslurp.utils.schema_extraction import (
     generate_pydantic_json_schema_model,
 )
 

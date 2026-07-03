@@ -139,8 +139,8 @@ Existing = Annotated[T, ExistingVariable]
 """An annotated type to indicate that a variable already exists.
 
 In practice, Existing is a marker class that is used for an [`Action`
-][toolforge.action.Action] or [`ActionBlueprint`
-][toolforge.action.ActionBlueprint] to indicate that only existing
+][toolslurp.action.Action] or [`ActionBlueprint`
+][toolslurp.action.ActionBlueprint] to indicate that only existing
 variables should be used. This means, in practice, that an AI will not be
 able to pass a value for the variable, even if the type is JSON-compatible.
 """

@@ -1,6 +1,6 @@
 """Tests functionality that modifies `Action` classes, such as `with_config`."""
 
-from toolforge.action import (
+from toolslurp.action import (
     Action,
     TypedAction,
     WithConfigDescriptor,

@@ -70,7 +70,7 @@ from anthropic.types.model import Model
 from conatus_common._types import ParamType
 from pydantic import BaseModel, Field
 from pydantic.type_adapter import TypeAdapter
-from toolforge.json_schema import generate_openai_json_schema
+from toolslurp.json_schema import generate_openai_json_schema
 
 from conatus_llm.inputs_outputs.content_parts import (
     AssistantAIMessageContentReasoningPart,

@@ -11,10 +11,10 @@ if TYPE_CHECKING:
 
     from conatus_common._types import SimpleDict, TypeOfType
     from conatus_llm.config import ModelConfig
-    from toolforge.action import Action
-    from toolforge.raw_action import RawAction
-    from toolforge.starter_packs import ActionStarterPack
-    from toolforge.utils.function_info_types import ParamKind
+    from toolslurp.action import Action
+    from toolslurp.raw_action import RawAction
+    from toolslurp.starter_packs import ActionStarterPack
+    from toolslurp.utils.function_info_types import ParamKind
 
     from conatus_core.agents.base import BaseAgent
     from conatus_core.runtime.variable import RuntimeVariable
@@ -70,7 +70,7 @@ class TaskDefinition:
         "input_name": (input_type, ParamKind, is_required),
     }
     ```
-    Where [`ParamKind`][toolforge.utils.function_info_types.ParamKind]
+    Where [`ParamKind`][toolslurp.utils.function_info_types.ParamKind]
     is the kind of the input, `input_type` is the type of the input, and
     `is_required` is a boolean indicating whether the input is required.
     """

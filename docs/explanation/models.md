@@ -44,7 +44,7 @@ response = model.simple_call(q)
 ### Using actions <!-- 👍 -->
 
 Conatus allows you to extend the model's capabilities with custom functions,
-also known as [`Action`][toolforge.action.Action]s. Here's an example:
+also known as [`Action`][toolslurp.action.Action]s. Here's an example:
 
 ```python
 from conatus import action, AIPrompt
