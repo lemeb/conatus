@@ -1,8 +1,8 @@
 #:schema https://json.schemastore.org/pyproject.json
 
 [build-system]
-requires = ['hatchling']
-build-backend = 'hatchling.build'
+requires = ["uv_build>=0.7.21,<0.8.0"]
+build-backend = "uv_build"
 
 [project]
 name = "conatus"
@@ -80,14 +80,10 @@ dev = [
   "import-linter>=2.11",
 ]
 
-[tool.hatch.build.targets.wheel]
-# collapse your source tree so that `conatus/` is shipped as-is,
-# including non-.py files like py.typed
-packages = ["conatus"] # ← will include conatus/py.typed in the wheel
-
-[tool.hatch.build.targets.sdist]
-# include the py.typed file in your source distribution
-artifacts = ["conatus/py.typed"] # semantically the same as `include`
+[tool.uv.build-backend]
+# src/ layout: the conatus package lives under src/. uv_build ships
+# src/conatus as-is, including non-.py files like py.typed.
+module-root = "src"
 
 [tool.uv]
 prerelease = "explicit"
@@ -123,13 +119,13 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 # We don't need a docstring for this file
-"conatus/__init__.py" = ["D104"]
+"src/conatus/__init__.py" = ["D104"]
 # This file makes heavy use of the private methods of `Action`
-"conatus/actions/action.py" = ["SLF001"]
+"src/conatus/actions/action.py" = ["SLF001"]
 # Fine to use typing_extensions in newer Python versions,
 # because we need to have a belt-and-suspenders approach to importing
 # the typeddict checking functions
-"conatus/actions/utils/type_hint_handling.py" = ["UP035"]
+"src/conatus/actions/utils/type_hint_handling.py" = ["UP035"]
 # We don't want to check our docstrings in test
 # We also don't want asserts to be an issue
 # Also, it's fine to call private members in testing
@@ -149,7 +145,7 @@ ignore = [
 # Ignore the downloaded Griffe docstrings
 "tests/fixtures/griffe_docstrings.py" = ["E501"]
 # Fine to use print in the printshop :)
-"conatus/utils/printshop.py" = ["T201"]
+"src/conatus/utils/printshop.py" = ["T201"]
 # Fine to use Union / Optional in raw functions, because
 # we want to compare to what's given at runtime
 "tests/fixtures/raw_functions.py" = ["UP007"]
@@ -176,8 +172,9 @@ convention = "google"
 venvPath = "."
 venv = ".venv"
 # Treat the repo root as a source root so first-party imports (e.g. the
-# `examples.*` packages) resolve in-editor.
-extraPaths = ["."]
+# `examples.*` packages) resolve in-editor; add src/ for the src-layout
+# `conatus` package.
+extraPaths = [".", "src"]
 typeCheckingMode = "all"
 # raw_functions: Let's just assume this file is dirty as hell
 # griffe_docstrings: Auto-generated file
@@ -185,9 +182,9 @@ typeCheckingMode = "all"
 ignore = [
   "tests/fixtures/raw_functions.py",
   "tests/fixtures/griffe_docstrings.py",
-  "conatus/actions/param.py",
-  "conatus/actions/actionv2.py",
-  "conatus/actions/actionv1.py",
+  "src/conatus/actions/param.py",
+  "src/conatus/actions/actionv2.py",
+  "src/conatus/actions/actionv1.py",
 ]
 # We allow for implicit string concatenation (which is recommended by Ruff: ISC003)
 reportImplicitStringConcatenation = false
