@@ -1,7 +1,14 @@
 # Conatus → cruft-managed uv-workspace split — migration plan
 
-Status: **in progress.** Surgeries A and B are **done, committed, and verified**
-on branch `surgery-b` (ruff + basedpyright `0/0` + full suite
+Status: **code-complete** on branch `pkg-conatus-common` (2026-07-03). All six
+members are carved, the engine is renamed to `toolslurp`, the umbrella is a
+lazy re-export facade, and every locally-checkable acceptance gate in §9.5 is
+green (root suite **1162 passed / 1 skipped**). What remains is human-gated —
+see the open TODOs in **§9.6**. The paragraphs below record the migration
+history in order.
+
+**Surgery history.** Surgeries A and B are **done, committed, and verified**
+(originally on branch `surgery-b`; ruff + basedpyright `0/0` + full suite
 `1155 passed / 1 skipped`). The `actions↔runtime` and `models↔runtime` runtime
 cycles are broken; `conatus/utils` is a true leaf; `conatus/models` and
 `conatus/actions` have zero edges into `conatus.runtime`. An **import-linter
@@ -135,6 +142,20 @@ module-top docstrings of `dom/chrome.py`, `dom/processed.py`,
 listed (with a comment requiring every new member's src dir to be added), and
 the suite is back to its pre-carve **1155 passed / 1 skipped**; that is the
 gate baseline going forward.
+
+**Post-split hardening (overnight, 2026-07-02/03).** Ten follow-up commits
+landed on `pkg-conatus-common`: the `toolforge → toolslurp` rename (§2); the
+doc-test-glob fix above (+21 tests); the standalone-install gate
+(`make standalone-gate`, §9.5); the member-CI rework (lint/typecheck +
+wheel-install smoke — root CI owns the full suite; §3) with per-member
+namespaced cruft-update branches; **lockstep `==0.0.1` versioning** with exact
+intra-workspace pins, self-enforced by `tests/test_workspace.py` (§8); a real
+API smoke test per member + green member mypy gates; root-CI fixes for the
+`src/` layout and stacked PRs; the import-linter **layers** contract encoding
+the full member DAG (§9.2/§9.5); lazy PEP 562 umbrella top-level re-exports
+guarded by `tests/test_umbrella.py` (§9.3); and a dependency/doc-hygiene
+sweep. Root-suite gate baseline is now **1162 passed / 1 skipped** (1155 + 7
+workspace/umbrella guard tests).
 
 ---
 
@@ -493,13 +514,13 @@ Surgeries A/B broke the _runtime_ cycles; the last structural knot is _inside_
 
 ### 9.2 Lock the layering with a machine check — ✅ DONE
 
-**import-linter** is wired (`[tool.importlinter]` in `pyproject.toml`, 6
-forbidden contracts, `uv run lint-imports` → 6 kept / 0 broken). It encodes the
-leaf layers
-
-- `actions↛core/llm` + `models↛core` + `runtime_protocols↛runtime`. Follow-up:
-  wire `lint-imports` into the cruft per-package CI / pre-commit during
-  packaging so it runs automatically (today it's a manual/`make`-able gate).
+**import-linter** is wired (`[tool.importlinter]` in `pyproject.toml`,
+`uv run lint-imports`). It started as 6 forbidden leaf contracts
+(`actions↛core/llm` + `models↛core` + `runtime_protocols↛runtime`; grew to 7
+during the carves) and has since been **consolidated** into a single `layers`
+contract encoding the full member DAG plus one shim guard — today's state is
+**2 kept / 0 broken** (see §9.5). The follow-up is done: `lint-imports` runs
+in root CI (`make check-strict-all` → `check-imports`) and in pre-commit.
 
 ### 9.3 Packaging (the bulk — see §6) — ✅ DONE
 
@@ -523,24 +544,34 @@ only the top-level names above plus the existing `conatus.actions`
 directly (docs already use member paths). Guarded by `tests/test_umbrella.py`
 (identity with the member objects + a fresh-subprocess eager-import guard).
 
-### 9.4 Reconciliation
+### 9.4 Reconciliation — mostly ✅
 
-Config deltas into the cruft configs (`max-args=10`, per-file-ignores, the ISC
-suppress; review the 10 mypy `[unreachable]` as possible bugs); unit tests per
-package + cross-cutting in the umbrella; per-package CI + `cruft-update`
-workflows; `mkdocs` building.
+Done: config deltas are reconciled into the per-member cruft configs and every
+member is **green under its own gates** (ruff + basedpyright `all` + mypy
+strict, via each member's `make check`); every member has a real API smoke
+test in `packages/<pkg>/tests/`, run by its CI against the installed wheel
+(the FULL suite remains root-owned in `tests/` — a deliberate narrowing of
+§3's per-package-unit-test table entry); per-package CI + `cruft-update`
+workflow pairs exist for all six members; the central `mkdocs build --strict`
+is green.
 
-Still to do: the umbrella provider extras decided in §7 —
+Still open: review the 10 mypy `[unreachable]` findings as possible latent
+bugs; and the umbrella provider extras decided in §7 —
 `conatus[anthropic]` / `conatus[google]` (and possibly `conatus[all]`) as
 `[project.optional-dependencies]` forwarding to `conatus_llm[anthropic]` /
 `conatus_llm[google]`. Today the root only has same-named *dependency-groups*,
-which are dev-only and do nothing for `pip install conatus[...]` users.
+which are dev-only and do nothing for `pip install conatus[...]` users
+(tracked in §9.6).
 
 ### 9.5 Definition of Done (acceptance gates)
 
-- Full suite green across the workspace (≥ 1155).
+- Full suite green across the workspace (≥ 1155). **DONE** — root suite is
+  **1162 passed / 1 skipped** (`uv run pytest -q`; 1155 baseline + 7
+  workspace/umbrella guard tests); member smoke tests additionally run in
+  member CI against the installed wheel.
 - Each package clean under its own cruft gates (ruff + basedpyright `all` + mypy
-  strict).
+  strict). **DONE** for all six members (`packages/griffe_conatus` is not a
+  cruft instance and is excluded — see §9.6).
 - **import-linter DAG contract passes** (no cycles; each package imports only
   its declared deps). **DONE** — the root `[tool.importlinter]` now carries a
   single `layers` contract encoding the full member DAG top-to-bottom
@@ -556,7 +587,10 @@ which are dev-only and do nothing for `pip install conatus[...]` users.
   `conatus_llm`) guards a sub-umbrella edge the layers contract cannot see.
 - **Standalone installs**: `pip install <engine>` pulls **zero** `conatus-*`;
   `pip install conatus` works with `openai` default; provider extras resolve.
-  Machine-checked by `make standalone-gate` (`dev/standalone_gate.py`): every
+  **DONE except the umbrella provider extras** — `conatus[anthropic]`/
+  `[google]` don't exist yet (§9.4/§9.6), so that clause of this gate cannot
+  pass today. The rest is machine-checked by `make standalone-gate`
+  (`dev/standalone_gate.py`): every
   member wheel (incl. `griffe-conatus`) is built into a scratch dist dir, then
   installed into a fresh venv via `uv pip install --find-links` (PyPI allowed
   for third-party deps only) and its top module imported; the gate fails
@@ -564,5 +598,45 @@ which are dev-only and do nothing for `pip install conatus[...]` users.
   (METADATA-hash provenance check — the class of bug behind the
   `toolforge`→`toolslurp` PyPI collision) or if the import errors.
 - `import conatus` + public deep paths resolve via umbrella re-exports.
+  **DONE, as amended in §9.3**: the 10 top-level pre-split names resolve
+  lazily (PEP 562); deep pre-split paths (`conatus.models.*`, …) are
+  **intentionally not shimmed**; guarded by `tests/test_umbrella.py`.
 - `cruft update` runs clean on each package (drift management live).
-- `mkdocs build` succeeds; per-package CI green.
+  **PARTIAL** — all six members pin the template via `.cruft.json` and the
+  daily cruft-update crons are wired with per-member namespaced branches, but
+  (a) their PRs need a PAT to trigger CI, (b) the local template divergences
+  will be re-fought on every update until upstreamed, and (c)
+  `griffe_conatus` has no cruft instance at all — all three in §9.6.
+- `mkdocs build` succeeds; per-package CI green. **`mkdocs build --strict` is
+  green locally**; root + member CI can only be verified on the real runners
+  after the branch is pushed (§9.6).
+
+### 9.6 Open human TODOs (need a push, a credential, or a decision)
+
+1. **Push + PR topology.** Nothing is pushed. Decide whether this lands as
+   one PR or a stacked chain (the carve commits are stack-shaped), push, and
+   watch root + member CI go green on the real runners.
+2. **PAT / App token for cruft-update PRs.** The six 2am cruft-update crons
+   open PRs with the default `GITHUB_TOKEN`, and such PRs never trigger CI.
+   Configure a PAT or GitHub App token in the workflows so those PRs get
+   checked (§3 note).
+3. **Upstream the template divergences.** The member CI/cruft-update rework
+   (wheel smoke, unique workflow names, widened path filters, cache keys,
+   dropped coverage artifact, namespaced cruft branches, no base-branch PR
+   filter) diverges from `python-library-cookiecutter`; each divergence
+   carries a `TODO: upstream to cookiecutter template` header in the workflow
+   files. Until upstreamed, every `cruft update` will try to walk them back.
+4. **`griffe_conatus`.** Migrated to `uv_build` and lockstep-pinned at
+   `0.0.1`, but it is NOT a cruft instance, has no CI/cruft-update workflow
+   pair, and is excluded from the root strict pyright gate (pre-existing
+   errors). Decide: cruftify it, fold it into a member, or leave it as-is.
+5. **Umbrella provider extras** (§7/§9.4): add `conatus[anthropic]` /
+   `conatus[google]` (and possibly `conatus[all]`) as real
+   `[project.optional-dependencies]` forwarding to `conatus_llm[...]` —
+   today `pip install conatus[anthropic]` does not work.
+6. **Carried-over §8 decisions:** playwright-free `conatus-actions` via a
+   lazy `browser` extra; whether to publish the umbrella dist at all (and the
+   related umbrella-cruftification question — the root is hand-maintained,
+   not a cruft instance); and the engine's full-standalone decoupling from
+   conatus-common (§2's structural commitment — the dependency is currently
+   STAGED).
