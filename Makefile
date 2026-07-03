@@ -118,17 +118,20 @@ clean: ## Remove generated files
 # BASIC CODE QUALITY CHECKS
 #########################################################################
 
-.PHONY: ruff-check ruff-format mypy-check check
+.PHONY: ruff-check ruff-format ruff-format-check mypy-check check
 ruff-check: ## Run ruff checks
 	@$(UV) run ruff check .
 
-ruff-format: ## Run ruff formatter
+ruff-format: ## Run ruff formatter (modifies files)
 	@$(UV) run ruff format .
 
-mypy-check: ## Run mypy checks
-	@$(UV) run mypy --check-untyped-defs --strict $(SLUG) tests/ --ignore-missing-imports
+ruff-format-check: ## Verify ruff formatting without modifying files
+	@$(UV) run ruff format --check .
 
-check: ruff-check ruff-format mypy-check ## Run basic code quality checks in parallel
+mypy-check: ## Run mypy checks
+	@$(UV) run mypy --check-untyped-defs --strict src/$(SLUG) tests/ --ignore-missing-imports
+
+check: ruff-check ruff-format-check mypy-check ## Run basic code quality checks in parallel (read-only)
 
 #########################################################################
 # STRICT CHECKS
@@ -160,7 +163,7 @@ check-strict-file: check-strict-file-prep ## Run strict checks on a single file 
 	@rm scratch/pyproject.toml
 
 check-strict-all: ## Run strict checks on all files
-	$(eval FILE := "${SLUG}/ tests/ docs/ examples/")
+	$(eval FILE := "src/${SLUG}/ tests/ docs/ examples/")
 	@$(MAKE) check-strict-file-prep FILE=$(FILE)
 	@$(MAKE) -j4 -k check-strict-file-ruff FILE=$(FILE) check-strict-file-mypy check-strict-file-pyright check-imports FILE=$(FILE)
 	@rm scratch/pyproject.toml

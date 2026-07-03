@@ -29,7 +29,6 @@ on:
       - '.github/workflows/conatus_common-ci.yml'
       - 'uv.lock'
   pull_request:
-    branches: [ "main" ]
     paths:
       - 'packages/conatus_common/**'
       - '.github/workflows/conatus_common-ci.yml'

@@ -40,7 +40,6 @@ on:
       - 'packages/conatus_llm/src/**'
       - 'packages/conatus_llm/pyproject.toml'
   pull_request:
-    branches: [ "main" ]
     paths:
       - 'packages/conatus_core/**'
       - '.github/workflows/conatus_core-ci.yml'

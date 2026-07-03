@@ -36,7 +36,6 @@ on:
       - 'packages/conatus_browser/src/**'
       - 'packages/conatus_browser/pyproject.toml'
   pull_request:
-    branches: [ "main" ]
     paths:
       - 'packages/conatus_actions/**'
       - '.github/workflows/conatus_actions-ci.yml'

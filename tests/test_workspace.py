@@ -34,19 +34,31 @@ _REQUIREMENT_RE = re.compile(
 
 
 def _normalize(name: str) -> str:
-    """PEP 503-normalize a distribution name."""
+    """PEP 503-normalize a distribution name.
+
+    Returns:
+        The lowercase name with runs of ``-``, ``_``, ``.`` collapsed to ``-``.
+    """
     return re.sub(r"[-_.]+", "-", name).lower()
 
 
 def _pyproject_paths() -> list[Path]:
-    """Every workspace pyproject: the root plus each member's."""
+    """Every workspace pyproject: the root plus each member's.
+
+    Returns:
+        The root ``pyproject.toml`` followed by each member's, sorted.
+    """
     members = sorted((REPO_ROOT / "packages").glob("*/pyproject.toml"))
     assert members, "no workspace members found under packages/"
     return [REPO_ROOT / "pyproject.toml", *members]
 
 
 def _load_project_table(path: Path) -> dict[str, object]:
-    """Parse a pyproject.toml and return its ``[project]`` table."""
+    """Parse a pyproject.toml and return its ``[project]`` table.
+
+    Returns:
+        The ``[project]`` table as a dict.
+    """
     with path.open("rb") as handle:
         data = cast("dict[str, object]", tomli.load(handle))
     project = data.get("project")
@@ -69,6 +81,9 @@ def _requirement_strings(path: Path) -> list[str]:
     Covers ``project.dependencies``, ``project.optional-dependencies``,
     and ``[dependency-groups]`` (whose ``include-group`` dict entries are
     skipped -- they are not requirements).
+
+    Returns:
+        Every requirement string found, in declaration order.
     """
     with path.open("rb") as handle:
         data = cast("dict[str, object]", tomli.load(handle))
@@ -98,7 +113,11 @@ def _requirement_strings(path: Path) -> list[str]:
 
 
 def _parse_requirement(requirement: str) -> tuple[str, str]:
-    """Split a requirement string into (normalized name, specifier)."""
+    """Split a requirement string into (normalized name, specifier).
+
+    Returns:
+        A ``(normalized_name, version_specifier)`` tuple.
+    """
     match = _REQUIREMENT_RE.match(requirement)
     assert match is not None, f"unparseable requirement: {requirement!r}"
     return _normalize(match.group("name")), match.group("spec").strip()

@@ -32,7 +32,6 @@ on:
       - 'packages/conatus_common/src/**'
       - 'packages/conatus_common/pyproject.toml'
   pull_request:
-    branches: [ "main" ]
     paths:
       - 'packages/toolslurp/**'
       - '.github/workflows/toolslurp-ci.yml'

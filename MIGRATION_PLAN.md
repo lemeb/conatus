@@ -245,7 +245,13 @@ repo** triggers the template's monorepo path (`hooks/post_gen_project.sh`):
   Cruft-update branches are namespaced per member (`cruft/update-<slug>` /
   `cruft/reject-<slug>`) so the six 2am crons stop clobbering each other; NOTE
   that PRs opened with the default `GITHUB_TOKEN` never trigger CI (human TODO:
-  PAT/App token).
+  PAT/App token). `pull_request` triggers (root `makefile.yml` + all member CI)
+  no longer filter on base branch — the old `branches: ["dev"/"main"]` filters
+  meant CI never ran on stacked PRs targeting intermediate branches; `push`
+  stays filtered. The root `Makefile` was also fixed for the `src/` layout
+  (`check-strict-all` / `mypy-check` now point at `src/conatus`), and its plain
+  `check` target verifies formatting read-only (`ruff format --check`) like the
+  member Makefiles.
 - `.cruft.json` pins `template` + `commit` → `cruft update` keeps the package
   synced. **Use the GitHub URL**
   `https://github.com/lemeb/python-library-cookiecutter.git` as the template so
