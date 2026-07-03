@@ -1,0 +1,10 @@
+# For the Cloudflare Pages docs build ONLY — not the real dependency story
+# (that's the uv workspace: pyproject.toml + uv.lock).
+#
+# Pages' V2 build system auto-detects Python and, without this file, runs
+# `pip install .` before the configured build command — which fails because
+# the workspace members (conatus-common==0.0.1, ...) exist only locally,
+# not on PyPI. With requirements.txt present the auto-step becomes
+# `pip install -r requirements.txt`, so it just installs uv and the real
+# build command (`uv sync --all-groups && uv run mkdocs build`) does the rest.
+uv>=0.7
