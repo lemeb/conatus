@@ -2,11 +2,11 @@
 
 import pytest
 
-from conatus.actions.decorators import action
-from conatus.actions.exceptions import ActionWrongParamsError
 from conatus_common._types import FunctionType, ParamType
 from conatus_common.logger import logger
 from tests.fixtures.raw_functions import simple_func_0
+from toolforge.decorators import action
+from toolforge.exceptions import ActionWrongParamsError
 
 
 def check_params_of(

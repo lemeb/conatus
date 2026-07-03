@@ -13,11 +13,11 @@ used to corrupt the standalone recipe emitted by
 
 from collections import OrderedDict
 
-from conatus.actions.utils.function_info_types import ParamKind
 from conatus.recipes.recipe import Recipe
 from conatus.runtime.instruction import RuntimePythonInstruction
 from conatus.runtime.state import RuntimeStateStep
 from conatus.tasks.definition import TaskDefinition
+from toolforge.utils.function_info_types import ParamKind
 
 
 def _make_task_definition() -> TaskDefinition:

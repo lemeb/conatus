@@ -162,7 +162,7 @@ def print_status(
 
 
 @app.command()
-def loop(  # noqa: C901, PLR0912, PLR0913, PLR0915 (CLI entry point)
+def loop(  # noqa: C901, PLR0912, PLR0915 (CLI entry point)
     issue_ref: Annotated[
         str,
         typer.Argument(help="Issue reference (e.g., SUN-199, #42)"),

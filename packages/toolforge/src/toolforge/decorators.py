@@ -17,24 +17,25 @@ from typing import (
     overload,
 )
 
-from conatus.actions.action import (
+from conatus_common.logger import logger
+
+from toolforge.action import (
     Action,
     ActionBlueprint,
     TypedAction,
     determine_always_available,
 )
-from conatus.actions.exceptions import OpenAIStrictCastError
-from conatus.actions.json_schema import generate_openai_json_schema
-from conatus.actions.utils.function_info_types import ParamInfo, ParamKind
-from conatus.actions.utils.schema_extraction import (
+from toolforge.exceptions import OpenAIStrictCastError
+from toolforge.json_schema import generate_openai_json_schema
+from toolforge.utils.function_info_types import ParamInfo, ParamKind
+from toolforge.utils.schema_extraction import (
     extract_function_info,
     generate_pydantic_models,
 )
-from conatus.actions.utils.type_hint_handling import (
+from toolforge.utils.type_hint_handling import (
     is_json_serializable_type,
     process_typehint,
 )
-from conatus_common.logger import logger
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -123,7 +124,7 @@ def action(  # noqa: C901
     without arguments.
 
     ```python
-    from conatus.actions.decorators import action
+    from toolforge.decorators import action
 
     # You can use `action` as a decorator
     @action
@@ -179,8 +180,8 @@ def action(  # noqa: C901
        Concretely:
 
        ```python
-       from conatus.actions.action import TypedAction
-       from conatus.actions.decorators import action
+       from toolforge.action import TypedAction
+       from toolforge.decorators import action
 
        @dataclass
        class MyClass:
@@ -209,8 +210,8 @@ def action(  # noqa: C901
        traditionally associated with an `Action`:
 
        ```python
-       from conatus.actions.action import TypedAction
-       from conatus.actions.decorators import action
+       from toolforge.action import TypedAction
+       from toolforge.decorators import action
 
        @dataclass
        class MyClass:
@@ -255,7 +256,7 @@ def action(  # noqa: C901
         hide_if_computer_use_mode: If `True`, the action will be hidden from
             the AI if it uses computer use mode. For more information, see
             [`Action.hide_if_computer_use_mode`
-            ][conatus.actions.action.Action.hide_if_computer_use_mode].
+            ][toolforge.action.Action.hide_if_computer_use_mode].
         force_update_on: Name(s) of the input variable(s) that will be
             checked for changes. For instance, if you have an action that
             modifies a browser, but the browser is not explicitly returned by
@@ -450,8 +451,8 @@ def typeify(
     the class itself.
 
     ```python
-    from conatus.actions.action import Action, TypedAction
-    from conatus.actions.decorators import typeify
+    from toolforge.action import Action, TypedAction
+    from toolforge.decorators import typeify
     from typing import Concatenate
 
     # The emojis indicate whether the type checkers recognize the right types

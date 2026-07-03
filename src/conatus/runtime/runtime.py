@@ -24,9 +24,6 @@ from pydantic import (
 )
 
 from conatus.actions.parsing.actions import process_user_provided_actions
-from conatus.actions.utils.schema_extraction import (
-    generate_pydantic_json_schema_model,
-)
 from conatus.models.inputs_outputs.messages import ToolResponseAIMessage
 from conatus.models.inputs_outputs.prompt import AIToolSpecification
 from conatus.models.inputs_outputs.tool_calls import (
@@ -66,14 +63,17 @@ from conatus_common.errors import (
     NoCompatibleVariablesFoundForNonJSONSerializableError,
 )
 from conatus_common.logger import logger
+from toolforge.utils.schema_extraction import (
+    generate_pydantic_json_schema_model,
+)
 
 if TYPE_CHECKING:
     from pydantic.fields import FieldInfo
 
-    from conatus.actions.action import Action
-    from conatus.actions.raw_action import RawAction
-    from conatus.actions.starter_packs import ActionStarterPack
     from conatus_common._types import ParamType, TypeOfType
+    from toolforge.action import Action
+    from toolforge.raw_action import RawAction
+    from toolforge.starter_packs import ActionStarterPack
 
 # NOTE: Maybe worth splitting into a general runtime for the agent and a
 # sub-runtime that actions get access to?
@@ -543,7 +543,7 @@ class Runtime:
         we can't have 'return' as a parameter anyway). But we will keep them
         for the instruction arguments, since it might indicate that we need
         to store the return value (or return values, if the [`Action`
-        ][conatus.actions.action.Action] returns a [tuple][tuple]) in a specific
+        ][toolforge.action.Action] returns a [tuple][tuple]) in a specific
         variable.
 
         Args:
@@ -660,7 +660,7 @@ class Runtime:
 
         Args:
             action: The action, which can be either a string (the name of the
-                action) or an [`Action`][conatus.actions.action.Action]. If
+                action) or an [`Action`][toolforge.action.Action]. If
                 it is a string, we will retrieve the action from the
                 available actions.
             arguments: The arguments of the action.
@@ -710,7 +710,7 @@ class Runtime:
         is the case, then the results will be stored in the variables with
         the names provided in `instruction_arguments["return"]`. (If we
         encounter a [`None`][None] value, we will simply create a new variable
-        to hold the result of the [`Action`][conatus.actions.action.Action].)
+        to hold the result of the [`Action`][toolforge.action.Action].)
 
         If that is the case, we return the names of the variables to store the
         results in. Otherwise, we return list of [`None`][None] values of the
@@ -743,7 +743,7 @@ class Runtime:
         Args:
             instruction_arguments: The instruction arguments.
             results: The results from the execution of the [`Action`
-                ][conatus.actions.action.Action]
+                ][toolforge.action.Action]
 
         Returns:
             A list of variable names to store the results in, with values being

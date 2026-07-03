@@ -1,1 +1,1 @@
-::: conatus.actions.json_schema
+::: toolforge.json_schema

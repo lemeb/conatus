@@ -13,9 +13,9 @@ from conatus_common._types import TypeOfType
 from conatus_common.common_constants import DEFAULT_MAX_RESULT_REPR_LEN
 
 if TYPE_CHECKING:
-    from conatus.actions.action import Action
-    from conatus.actions.utils.function_info_types import ParamKind
     from conatus_common._types import ParamType
+    from toolforge.action import Action
+    from toolforge.utils.function_info_types import ParamKind
 
 # TypeVar(..., default=...) is only available in Python 3.13 and later.
 if sys.version_info >= (3, 13):

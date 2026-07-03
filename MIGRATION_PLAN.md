@@ -24,6 +24,28 @@ import-rewritten (the conatus-common precedent), not relocated into the member.
 Gates green: ruff + basedpyright `all` + lint-imports (4 kept/0 broken) + full
 pytest (1134 passed / 1 skipped) + central `mkdocs build --strict`.
 
+Member #3 **the engine** is carved into `packages/toolforge/` (name
+**`toolforge`** is a PLACEHOLDER — final name is a later single-substring
+rename per §2). Decisions: **STAGED coupling** — the engine DEPENDS ON
+conatus-common (imports its logger/errors/printshop/common_types and the
+callable-typing `_types`), i.e. it is NOT yet the 3rd-party-only leaf §2
+envisions; `_types` was left in conatus-common (not re-split). The DAG is
+`conatus_common ← toolforge ← conatus(monolith)`, acyclic, enforced by a new
+import-linter contract (`toolforge ↛ conatus`, 5 kept/0 broken). Carved via a
+per-symbol (not blanket) rewrite of the engine subset of `conatus.actions`
+(`action`, `decorators`, `exceptions`, `json_schema`, `raw_action`,
+`retrievability`, `utils/*`, and the `ActionStarterPack` class); `starter_packs.py`
+was **split** (class → engine; concrete `browsing_actions`/etc. stay in the
+monolith remnant and re-import the class from toolforge); `actions/__init__.py`
+became a thin re-export shim. Preloaded packs + concrete starter packs +
+runtime-assembly (`tasks/callable_parsing`) stay in the monolith (future
+conatus-actions / conatus-core). Full-standalone decoupling (own logger/errors,
+re-split `_types`) is deferred. Gates green: ruff + basedpyright `all` +
+lint-imports (5 kept/0 broken) + full pytest (1134 passed / 1 skipped) +
+central `mkdocs build --strict`. NOTE: root `tests/test_doc.py` was extended to
+glob `packages/toolforge/src` so the engine's docstring code examples keep being
+exercised (they had silently dropped when the files moved).
+
 ---
 
 ## 0. Goals (from the discussion)

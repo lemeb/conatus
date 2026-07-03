@@ -1,27 +1,27 @@
 """Types and methods to generate the JSON Schema of `Action`s.
 
-Generating a JSONSchema for an [`Action`][conatus.actions.action.Action] is
+Generating a JSONSchema for an [`Action`][toolforge.action.Action] is
 important since LLM APIs tend to requite a JSON Schema for the input parameters
 of the function.
 
 The main method here is [`generate_openai_json_schema`
-][conatus.actions.json_schema.generate_openai_json_schema], which generates
-the JSON Schema for an [`Action`][conatus.actions.action.Action]. We do this
+][toolforge.json_schema.generate_openai_json_schema], which generates
+the JSON Schema for an [`Action`][toolforge.action.Action]. We do this
 by first generating Pydantic models from the [`Action`
-][conatus.actions.action.Action]'s [`FunctionInfo`
-][conatus.actions.utils.function_info_types.FunctionInfo], one of which will be
+][toolforge.action.Action]'s [`FunctionInfo`
+][toolforge.utils.function_info_types.FunctionInfo], one of which will be
 a Pydantic model specifically for the JSON Schema. It is that model that is
 the input to [`generate_openai_json_schema`
-][conatus.actions.json_schema.generate_openai_json_schema].
+][toolforge.json_schema.generate_openai_json_schema].
 
 In practice, it will be used like this:
 
 ```python
-from conatus.actions.utils.schema_extraction import (
+from toolforge.utils.schema_extraction import (
     extract_function_info,
     generate_pydantic_models,
 )
-from conatus.actions.json_schema import generate_openai_json_schema
+from toolforge.json_schema import generate_openai_json_schema
 
 def func(a: int, b: str) -> str:
     ...
@@ -61,16 +61,17 @@ if sys.version_info >= (3, 11):
 else:  # pragma: no cover
     from typing_extensions import Self  # pyright: ignore[reportUnreachable]
 
-from conatus.actions.exceptions import (
-    JSONSchemaIncorrectRefsError,
-    OpenAIStrictCastError,
-)
-from conatus.actions.utils.function_info_types import NO_DESC
 from conatus_common.common_types import (
     ConstJSONSchema,
     IgnoreExtraBaseModel,
     NoExtraBaseModel,
 )
+
+from toolforge.exceptions import (
+    JSONSchemaIncorrectRefsError,
+    OpenAIStrictCastError,
+)
+from toolforge.utils.function_info_types import NO_DESC
 
 if TYPE_CHECKING:
     from conatus_common._types import (

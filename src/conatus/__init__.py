@@ -5,9 +5,9 @@ module possible. This is to avoid circular imports. Thanks.
 """
 
 from conatus_browser.browser import Browser
+from toolforge.action import Action
+from toolforge.decorators import action
 
-from .actions.action import Action
-from .actions.decorators import action
 from .actions.starter_packs import (
     browsing_actions,
     visible_browsing_actions,

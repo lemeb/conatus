@@ -13,11 +13,11 @@ particularly useful when:
    we mean non-JSON serializable objects.
 2. We want to design for repeatability, and therefore want to avoid hard-coding
    values.
-3. Because some [`actions`][conatus.actions.action.Action] can only work with
+3. Because some [`actions`][toolforge.action.Action] can only work with
    references / complex objects, they sometimes cannot be used immediately
    unless a new variable of the correct type is created. So knowing which
    variables are compatible with a parameter can help us determine which
-   [`actions`][conatus.actions.action.Action] to show to the LLM at any given
+   [`actions`][toolforge.action.Action] to show to the LLM at any given
    time, which is achieved with the
    [`ActionAvailability`][conatus.runtime.runtime.ActionAvailability] data
    structure. <br/> For instance, if you initialize a [`Runtime`
@@ -67,7 +67,7 @@ One thing we do when initializing a [`Runtime`][conatus.runtime.runtime.Runtime]
 is to compute the so-called **["compatible variables matrix"
 ][conatus.runtime.runtime.Runtime.compute_compatible_variables_matrix]**. This
 is a matrix that contains the variables that are compatible with each parameter
-of each [action][conatus.actions.action.Action].
+of each [action][toolforge.action.Action].
 
 That matrix is computed by the
 [`compute_compatible_variables_matrix`][conatus.runtime.runtime.Runtime.compute_compatible_variables_matrix]
@@ -129,9 +129,9 @@ Underneath the hood, this method does the following:
    name, since we will need to create one JSON schema per action.
 2. For each action, it then passes this formatted compatibility matrix to the
    [`generate_pydantic_json_schema_model`
-   ][conatus.actions.utils.schema_extraction.generate_pydantic_json_schema_model]
+   ][toolforge.utils.schema_extraction.generate_pydantic_json_schema_model]
    function alongside the action's [`FunctionInfo`
-   ][conatus.actions.utils.function_info_types.FunctionInfo] and the list of all
+   ][toolforge.utils.function_info_types.FunctionInfo] and the list of all
    variables in the runtime. Note that we also take care of the return value of
    the action, so that it can also be passed by reference if needed.
 

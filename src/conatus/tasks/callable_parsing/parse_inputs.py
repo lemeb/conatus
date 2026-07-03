@@ -6,12 +6,12 @@ import sys
 from collections import OrderedDict
 from typing import TYPE_CHECKING, Any
 
-from conatus.actions.utils.function_info_types import ParamKind
-from conatus.actions.utils.type_hint_handling import process_typehint
-from conatus.actions.utils.validation import validate_params
 from conatus.runtime.state import RuntimeState
 from conatus.runtime.variable import RuntimeVariable
 from conatus_common.errors import WrongArgsToAgentRunError
+from toolforge.utils.function_info_types import ParamKind
+from toolforge.utils.type_hint_handling import process_typehint
+from toolforge.utils.validation import validate_params
 
 if TYPE_CHECKING:
     from conatus.tasks._types import ExpectedInputForm, ExpectedOutputForm

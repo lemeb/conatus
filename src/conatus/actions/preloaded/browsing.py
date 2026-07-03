@@ -4,7 +4,6 @@ import time
 
 from bs4 import BeautifulSoup
 
-from conatus.actions.decorators import action
 from conatus.actions.preloaded.html_helpers import HTML
 from conatus_browser.browser import SimpleBrowser
 from conatus_browser.browser.dom.nodes import DOMNode
@@ -14,6 +13,7 @@ from conatus_browser.browser.page import (
     ScrollDirection,
 )
 from conatus_common._types import Existing
+from toolforge.decorators import action
 
 
 @action

@@ -108,7 +108,7 @@ Unlike other frameworks, however, the result of that transformation will be XXX
 
 ```python
 # ... continuing from last cell
-from conatus.actions.utils.errors import ActionWrongParamsError
+from toolforge.utils.errors import ActionWrongParamsError
 
 assert add(1, 2) == 3
 

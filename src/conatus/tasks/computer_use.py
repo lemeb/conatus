@@ -5,7 +5,7 @@ from __future__ import annotations
 import sys
 from typing import TYPE_CHECKING
 
-from conatus.actions.starter_packs import ActionStarterPack, browsing_actions
+from conatus.actions.starter_packs import browsing_actions
 from conatus.agents.base import BaseAgent, CUAgent
 from conatus.tasks.base import BaseTask, Ps, R
 from conatus_browser.browser.simple import SimpleBrowser
@@ -20,6 +20,7 @@ if TYPE_CHECKING:
     from conatus.runtime.state import RuntimeState
     from conatus.tasks.run import CompleteRunData
     from conatus_common.io.file import FileWriter
+    from toolforge.starter_packs import ActionStarterPack
 
 
 class SimpleVisibleBrowsingTask(BaseTask[R, Ps]):

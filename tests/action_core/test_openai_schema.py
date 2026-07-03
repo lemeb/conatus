@@ -7,21 +7,7 @@ from typing import Any
 import pytest
 from pydantic import TypeAdapter
 
-from conatus.actions.action import Action
-from conatus.actions.decorators import action
-from conatus.actions.exceptions import (
-    JSONSchemaIncorrectRefsError,
-    OpenAIStrictCastError,
-)
-from conatus.actions.json_schema import (
-    PydanticJSONSchema,
-    generate_openai_json_schema,
-    get_complete_json_schema,
-)
 from conatus.actions.preloaded.browsing import add_nodes_to_set, browser_scroll
-from conatus.actions.utils.schema_extraction import (
-    generate_pydantic_json_schema_model,
-)
 from tests.fixtures.json_schema import (
     add_nodes_to_set_json_schema_with_refs,
     add_nodes_to_set_json_schema_without_refs,
@@ -34,6 +20,20 @@ from tests.fixtures.raw_functions import (
     all_functions,  # pyright: ignore[reportUnknownVariableType]
     process_record,
     variadic_generic_function,
+)
+from toolforge.action import Action
+from toolforge.decorators import action
+from toolforge.exceptions import (
+    JSONSchemaIncorrectRefsError,
+    OpenAIStrictCastError,
+)
+from toolforge.json_schema import (
+    PydanticJSONSchema,
+    generate_openai_json_schema,
+    get_complete_json_schema,
+)
+from toolforge.utils.schema_extraction import (
+    generate_pydantic_json_schema_model,
 )
 
 if sys.version_info >= (3, 12):

@@ -12,6 +12,7 @@ dependencies = [
   # conatus.runtime / actions.preloaded.browsing / tasks.computer_use still
   # import browser code; playwright/pillow/nest-asyncio now arrive transitively.
   "conatus_browser",
+  "toolforge",
   "pydantic>=2",
   "griffe>=1.5",
   "openai>=1.86",
@@ -93,6 +94,7 @@ prerelease = "explicit"
 griffe_conatus = { workspace = true }
 conatus_common = { workspace = true }
 conatus_browser = { workspace = true }
+toolforge = { workspace = true }
 
 [tool.uv.workspace]
 members = ["packages/*"]
@@ -123,12 +125,6 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 # We don't need a docstring for this file
 "src/conatus/__init__.py" = ["D104"]
-# This file makes heavy use of the private methods of `Action`
-"src/conatus/actions/action.py" = ["SLF001"]
-# Fine to use typing_extensions in newer Python versions,
-# because we need to have a belt-and-suspenders approach to importing
-# the typeddict checking functions
-"src/conatus/actions/utils/type_hint_handling.py" = ["UP035"]
 # We don't want to check our docstrings in test
 # We also don't want asserts to be an issue
 # Also, it's fine to call private members in testing
@@ -172,7 +168,7 @@ max-positional-args = 3
 
 [tool.ruff.lint.isort]
 # Workspace members (carved into packages/) are first-party for import grouping.
-known-first-party = ["conatus", "conatus_common", "conatus_browser"]
+known-first-party = ["conatus", "conatus_common", "conatus_browser", "toolforge"]
 
 [tool.ruff.lint.pydocstyle]
 # I personally prefer numpy, but as of May 2024, Ruff
@@ -261,7 +257,7 @@ exclude_also = [
 [tool.importlinter]
 # As members are carved into packages/, add their import module to root_packages
 # and give each a "is a leaf / does not import up" contract.
-root_packages = ["conatus", "conatus_common", "conatus_browser"]
+root_packages = ["conatus", "conatus_common", "conatus_browser", "toolforge"]
 
 [[tool.importlinter.contracts]]
 name = "conatus_common is a leaf (imports nothing from conatus)"
@@ -273,6 +269,15 @@ forbidden_modules = ["conatus"]
 name = "conatus_browser is a leaf (imports nothing from conatus)"
 type = "forbidden"
 source_modules = ["conatus_browser"]
+forbidden_modules = ["conatus"]
+
+[[tool.importlinter.contracts]]
+# toolforge is a STAGED non-leaf: it MAY import conatus_common (a distinct
+# top-level module, so not matched by forbidding "conatus"), but MUST NOT
+# import the conatus.* monolith.
+name = "toolforge must not import the conatus monolith"
+type = "forbidden"
+source_modules = ["toolforge"]
 forbidden_modules = ["conatus"]
 
 [[tool.importlinter.contracts]]

@@ -39,12 +39,11 @@ from typing import (
 from typing import Annotated as AnnotatedExt
 from typing import Literal as LiteralExt
 
+from conatus_common._types import ExistingVariable, ParamType, TypeOfType
+from conatus_common.common_types import ArbitraryBaseModel
 from griffe import DocstringParameter
 from pydantic import BaseModel, PydanticInvalidForJsonSchema, TypeAdapter
 from typing_extensions import is_typeddict as is_typeddict_ext
-
-from conatus_common._types import ExistingVariable, ParamType, TypeOfType
-from conatus_common.common_types import ArbitraryBaseModel
 
 if sys.version_info >= (3, 11):
     from enum import IntEnum, StrEnum
@@ -622,14 +621,14 @@ def process_typehint(
 
     ```python
     from typing import Union
-    from conatus.actions.utils.type_hint_handling import process_typehint
+    from toolforge.utils.type_hint_handling import process_typehint
     assert process_typehint(Union[int, str]) == "int | str"
     ```
 
     ## Get all the types/literals encountered in the type hint
 
     ```python
-    from conatus.actions.utils.type_hint_handling import process_typehint
+    from toolforge.utils.type_hint_handling import process_typehint
     assert process_typehint(int | str, return_type="set") == {int, str}
     ```
 

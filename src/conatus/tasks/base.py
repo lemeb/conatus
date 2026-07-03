@@ -36,15 +36,15 @@ from conatus_common.logger import logger
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
-    from conatus.actions.action import Action
-    from conatus.actions.raw_action import RawAction
-    from conatus.actions.starter_packs import ActionStarterPack
     from conatus.models.config import ModelConfig
     from conatus.models.inputs_outputs.response import AIResponse
     from conatus.runtime.runtime import Runtime
     from conatus.runtime.variable import RuntimeVariable
     from conatus.tasks._types import ExpectedInputForm, ExpectedOutputForm
     from conatus.tasks.run import CompleteRunData, RunData
+    from toolforge.action import Action
+    from toolforge.raw_action import RawAction
+    from toolforge.starter_packs import ActionStarterPack
 
 # TypeVar(..., default=...) is only available in Python 3.13 and later.
 if sys.version_info >= (3, 13):
@@ -650,13 +650,13 @@ class BaseTask(ABC, Generic[R, Ps]):
 
         Args:
             actions: The actions to set. Can be a list of [`Action`
-                ][conatus.actions.action.Action] instances or class instances,
+                ][toolforge.action.Action] instances or class instances,
                 or functions that can be converted to an action, or
                 [`ActionStarterPack`
-                ][conatus.actions.starter_packs.ActionStarterPack]
+                ][toolforge.starter_packs.ActionStarterPack]
                 instances, or a combination of all of them.
                 It can also be an [`ActionStarterPack`
-                ][conatus.actions.starter_packs.ActionStarterPack] instance.
+                ][toolforge.starter_packs.ActionStarterPack] instance.
 
         Raises:
             AttributeError: If the task is running.
@@ -891,7 +891,7 @@ class StrictlyTypedBaseTask(BaseTask[R, Ps], ABC):
         The difference between this class and the [`BaseTask`
         ][conatus.tasks.base.BaseTask] class is purely for type-checking
         purposes: it expects the actions to be instances or class instances
-        of the [`Action`][conatus.actions.action.Action] class. It will
+        of the [`Action`][toolforge.action.Action] class. It will
         not raise an error if that happens, though.
 
         Args:

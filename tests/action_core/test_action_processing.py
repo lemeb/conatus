@@ -10,22 +10,6 @@ from typing import TYPE_CHECKING, Any, cast
 
 import pytest
 
-from conatus.actions.decorators import action
-from conatus.actions.utils.docstring import info_from_docstring
-from conatus.actions.utils.function_info_types import (
-    FunctionInfo,
-    FunctionInfoFromDocstring,
-    FunctionInfoFromSignature,
-    ParamInfoFromSignature,
-    ParamKind,
-    ReturnInfoFromSignature,
-)
-from conatus.actions.utils.schema_extraction import (
-    extract_function_info,
-    generate_pydantic_models,
-    info_from_signature,
-    reconcile_info,
-)
 from conatus_common._types import Existing, FunctionDefinition, ParamType
 from conatus_common.errors import PassiveActionCannotReturnError
 from tests.fixtures.raw_functions import (
@@ -91,6 +75,22 @@ from tests.fixtures.raw_functions import (
     validation_update_user_settings,
     validation_variadic_generic_function,
     variadic_generic_function,
+)
+from toolforge.decorators import action
+from toolforge.utils.docstring import info_from_docstring
+from toolforge.utils.function_info_types import (
+    FunctionInfo,
+    FunctionInfoFromDocstring,
+    FunctionInfoFromSignature,
+    ParamInfoFromSignature,
+    ParamKind,
+    ReturnInfoFromSignature,
+)
+from toolforge.utils.schema_extraction import (
+    extract_function_info,
+    generate_pydantic_models,
+    info_from_signature,
+    reconcile_info,
 )
 
 if TYPE_CHECKING:

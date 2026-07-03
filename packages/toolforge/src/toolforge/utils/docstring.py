@@ -17,6 +17,7 @@ from inspect import Signature
 from logging import Logger, getLogger
 from typing import Literal, cast
 
+from conatus_common._types import ParamType
 from griffe import (
     Docstring,
     DocstringParameter,
@@ -27,17 +28,16 @@ from griffe import (
 )
 from griffe import Object as GriffeObject
 
-from conatus.actions.exceptions import DocstringParsingError
-from conatus.actions.utils.function_info_types import (
+from toolforge.exceptions import DocstringParsingError
+from toolforge.utils.function_info_types import (
     FunctionInfoFromDocstring,
     ParamInfoFromDocstring,
     ReturnInfoFromDocstring,
 )
-from conatus.actions.utils.type_hint_handling import (
+from toolforge.utils.type_hint_handling import (
     get_annotation,
     get_default_value,
 )
-from conatus_common._types import ParamType
 
 logger: Logger = getLogger("conatus")
 

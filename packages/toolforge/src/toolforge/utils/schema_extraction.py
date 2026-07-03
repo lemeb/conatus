@@ -11,11 +11,18 @@ from inspect import Signature, signature
 from types import NoneType
 from typing import Any, Optional, Tuple, Union, cast, get_args, get_origin
 
+from conatus_common._types import FunctionType, ParamType, TypeOfType
+from conatus_common.common_types import cfg_all_types
+from conatus_common.errors import (
+    NoCompatibleVariablesFoundForNonJSONSerializableError,
+    PassiveActionCannotReturnError,
+)
+from conatus_common.logger import logger
 from pydantic import BaseModel, Field, create_model
 from pydantic.fields import FieldInfo
 
-from conatus.actions.utils.docstring import info_from_docstring
-from conatus.actions.utils.function_info_types import (
+from toolforge.utils.docstring import info_from_docstring
+from toolforge.utils.function_info_types import (
     NO_DESC,
     FunctionInfo,
     FunctionInfoFromDocstring,
@@ -29,7 +36,7 @@ from conatus.actions.utils.function_info_types import (
     ReturnInfoFromDocstring,
     ReturnInfoFromSignature,
 )
-from conatus.actions.utils.type_hint_handling import (
+from toolforge.utils.type_hint_handling import (
     get_annotation,
     get_default_value,
     get_description_from_typehint,
@@ -37,13 +44,6 @@ from conatus.actions.utils.type_hint_handling import (
     is_json_serializable_type,
     process_typehint,
 )
-from conatus_common._types import FunctionType, ParamType, TypeOfType
-from conatus_common.common_types import cfg_all_types
-from conatus_common.errors import (
-    NoCompatibleVariablesFoundForNonJSONSerializableError,
-    PassiveActionCannotReturnError,
-)
-from conatus_common.logger import logger
 
 
 def info_from_signature(
@@ -299,7 +299,7 @@ def reconcile_return(
         override_type_hint_for_llm: Whether to override the type hint passed to
             the LLM.
         passive: Whether the function is passive. For more information, see
-            [`Action.passive`][conatus.actions.action.Action.passive].
+            [`Action.passive`][toolforge.action.Action.passive].
 
     Returns:
         The reconciled return value.
@@ -406,7 +406,7 @@ def reconcile_info(
         override_type_hint_for_llm: Whether to override the type
             hint passed to the LLM.
         passive: Whether the function is passive. For more information, see
-            [`Action.passive`][conatus.actions.action.Action.passive].
+            [`Action.passive`][toolforge.action.Action.passive].
 
     Returns:
         The reconciled information, which includes the function's name and
@@ -459,7 +459,7 @@ def extract_function_info(
             the LLM.
         desc: The description of the function. Defaults to None.
         passive: Whether the function is passive. For more information, see
-            [`Action.passive`][conatus.actions.action.Action.passive].
+            [`Action.passive`][toolforge.action.Action.passive].
 
     Returns:
         The extracted information, which includes the function's name,
@@ -691,15 +691,15 @@ def generate_pydantic_json_schema_model(
     """Generate the Pydantic model representing the function's JSON schema.
 
     Unlike the action's [`input_model`
-    ][conatus.actions.action.Action.input_model], which is used to validate the
+    ][toolforge.action.Action.input_model], which is used to validate the
     inputs and outputs of the action function, the [`json_schema`
-    ][conatus.actions.action.Action.json_schema] is used to
+    ][toolforge.action.Action.json_schema] is used to
     display the JSON schema of the action function in the LLM. The main
     difference here is that arguments whose types are not JSON serializable are
     converted to string references; the role of the LLM is to choose among the
     runtime variables that are compatible with the argument in question.
 
-    This function is called when the [`Action`][conatus.actions.action.Action]
+    This function is called when the [`Action`][toolforge.action.Action]
     is being created. It is also called after each LLM step, to update the
     JSON schema model with the latest compatible variables. The variables
     need to be passed to this function; otherwise, the [`Enum`][enum.Enum]s

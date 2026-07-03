@@ -1,6 +1,6 @@
 """Tests functionality that modifies `Action` classes, such as `with_config`."""
 
-from conatus.actions.action import (
+from toolforge.action import (
     Action,
     TypedAction,
     WithConfigDescriptor,

@@ -29,7 +29,7 @@ from mktestdocs.__main__ import (  # pyright: ignore[reportMissingTypeStubs]
     exec_python,  # pyright: ignore[reportUnknownVariableType]
 )
 
-from conatus.actions.action import Action
+from toolforge.action import Action
 
 logger = logging.getLogger("conatus")
 
@@ -121,8 +121,19 @@ def get_top_docstring(file_path: Path) -> str:
     return docstring or ""
 
 
-library_dir = this_directory / ".." / "src" / "conatus"
-all_python_files: list[Path] = list(library_dir.glob("**/*.py"))
+repo_root = this_directory / ".."
+# The callable->tool-spec engine was carved into packages/toolforge; keep its
+# docstring code examples exercised from the root suite (they contain the bulk
+# of the library's runnable examples).
+library_dirs = [
+    repo_root / "src" / "conatus",
+    repo_root / "packages" / "toolforge" / "src" / "toolforge",
+]
+all_python_files: list[Path] = [
+    fpath
+    for library_dir in library_dirs
+    for fpath in library_dir.glob("**/*.py")
+]
 logger.debug(f"Working with {len(all_python_files)} files.")
 top_docstrings_with_path = [
     (get_top_docstring(fpath), fpath) for fpath in all_python_files
@@ -150,9 +161,9 @@ def docstrings_to_codeblocks(
 
 codeblocks_with_path = docstrings_to_codeblocks(top_docstrings_with_path)
 
-# Get relative path from library_dir for fpath
+# Get repo-root-relative path for fpath (files come from multiple roots)
 str_for_top_docstrings = [
-    str(fpath.relative_to(library_dir)) for _, fpath in codeblocks_with_path
+    str(fpath.relative_to(repo_root)) for _, fpath in codeblocks_with_path
 ]
 
 

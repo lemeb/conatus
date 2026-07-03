@@ -5,12 +5,13 @@ from __future__ import annotations
 from collections import OrderedDict
 from typing import TYPE_CHECKING
 
-from conatus.actions.exceptions import ActionWrongParamsError
-from conatus.actions.utils.function_info_types import ParamKind
+from toolforge.exceptions import ActionWrongParamsError
+from toolforge.utils.function_info_types import ParamKind
 
 if TYPE_CHECKING:
-    from conatus.actions.utils.function_info_types import FunctionInfo
     from conatus_common._types import ParamType
+
+    from toolforge.utils.function_info_types import FunctionInfo
 
 
 def check_params(

@@ -24,7 +24,7 @@ class NonRetrievableActionInfo:
 
     This is the case when the action is not retrievable because it's defined
     in a `<locals>` namespace or because some changes are done to the
-    [`Action`][conatus.actions.action.Action] that makes it non retrievable
+    [`Action`][toolforge.action.Action] that makes it non retrievable
     because some configuration values are not JSON serializable.
     """
 
@@ -41,7 +41,7 @@ class NonRetrievableActionInfo:
     """The action is not retrievable.
 
     For more information, see [`RetrievableActionInfo.recipe_retrievable`
-    ][conatus.actions.action.RetrievableActionInfo.recipe_retrievable].
+    ][toolforge.action.RetrievableActionInfo.recipe_retrievable].
     """
 
     reason_why_not_retrievable: ReasonWhyNotRetrievable
@@ -49,21 +49,21 @@ class NonRetrievableActionInfo:
 
     For more information, see
     [`NonRetrievableActionInfo.reason_why_not_retrievable`
-    ][conatus.actions.action.NonRetrievableActionInfo.reason_why_not_retrievable].
+    ][toolforge.action.NonRetrievableActionInfo.reason_why_not_retrievable].
     """
 
     origin_module: str
     """The module where the action was originally defined.
 
     For more information, see [`RetrievableActionInfo.origin_module`
-    ][conatus.actions.action.RetrievableActionInfo.origin_module].
+    ][toolforge.action.RetrievableActionInfo.origin_module].
     """
 
     origin_qualname: str
     """The fully qualified name of the action as originally defined.
 
     For more information, see [`RetrievableActionInfo.origin_qualname`
-    ][conatus.actions.action.RetrievableActionInfo.origin_qualname].
+    ][toolforge.action.RetrievableActionInfo.origin_qualname].
     """
 
 
@@ -88,7 +88,7 @@ class RetrievabilityInstructions:
 
     This string might be `{}` if no changes are needed, and might contain
     values if the action is a result of a [`with_config`
-    ][conatus.actions.action.Action.with_config] call or if the user has
+    ][toolforge.action.Action.with_config] call or if the user has
     changed the attributes of the action.
     """
 
@@ -122,7 +122,7 @@ class RetrievabilityInstructions:
 class RetrievableActionInfo:
     """Information about a retrievable action.
 
-    It should be the default case that [`Action`][conatus.actions.action.Action]
+    It should be the default case that [`Action`][toolforge.action.Action]
     instances are retrievable, in that we can close the Python runtime,
     re-open it, and still be able to retrieve the action by running an import
     and changing its configuration parameters.
@@ -136,7 +136,7 @@ class RetrievableActionInfo:
 
     Sometimes, the action is not retrievable. This happens, for example, if
     the action is defined in a `<locals>` namespace. In this case, [`Action`
-    ][conatus.actions.action.Action] will use the [`NonRetrievableActionInfo`]
+    ][toolforge.action.Action] will use the [`NonRetrievableActionInfo`]
     class to store the information about the action.
     """
 

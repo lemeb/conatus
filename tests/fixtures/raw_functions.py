@@ -31,8 +31,9 @@ import pandas as pd
 from pandas import DataFrame
 from pydantic import BaseModel, Field, PositiveInt, SkipValidation, constr
 
-from conatus.actions.action import Action
-from conatus.actions.utils.function_info_types import (
+from conatus_common._types import ParamType
+from toolforge.action import Action
+from toolforge.utils.function_info_types import (
     FunctionInfo,
     FunctionInfoFromDocstring,
     FunctionInfoFromSignature,
@@ -44,7 +45,6 @@ from conatus.actions.utils.function_info_types import (
     ReturnInfoFromDocstring,
     ReturnInfoFromSignature,
 )
-from conatus_common._types import ParamType
 
 if sys.version_info >= (3, 12):
     from typing import TypedDict

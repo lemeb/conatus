@@ -12,7 +12,6 @@ from conatus.actions.preloaded.html_actions import (
     html_find_all,
 )
 from conatus.actions.preloaded.html_helpers import HTML
-from conatus.actions.raw_action import RawAction
 from conatus.actions.starter_packs import browsing_actions
 from conatus.agents.base import Agent, MockAgent
 from conatus.models.inputs_outputs.response import MockAIResponse
@@ -26,6 +25,7 @@ from conatus.tasks.decorator import task
 from conatus.tasks.default import StrictlyTypedTask, Task
 from conatus_common.errors import EmptyActionListError, WrongArgsToAgentRunError
 from tests.utils import fixtures_folder
+from toolforge.raw_action import RawAction
 
 if sys.version_info >= (3, 12):
     from typing import override

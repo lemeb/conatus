@@ -38,11 +38,11 @@ from conatus_common.logger import logger
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
-    from conatus.actions.raw_action import RawAction
-    from conatus.actions.starter_packs import ActionStarterPack
     from conatus.tasks.callable_parsing.definition import TypeCollection
     from conatus.tasks.config import TaskConfig
     from conatus_common.io.file import FileWriter
+    from toolforge.raw_action import RawAction
+    from toolforge.starter_packs import ActionStarterPack
 
 # TypeVar(..., default=...) is only available in Python 3.13 and later.
 if sys.version_info >= (3, 13):

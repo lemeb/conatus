@@ -4,20 +4,20 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from conatus.actions.decorators import convert_to_action
 from conatus.actions.preloaded.standard_actions import terminate
-from conatus.actions.raw_action import RawAction
-from conatus.actions.starter_packs import ActionStarterPack, convert_to_actions
 from conatus_common.errors import EmptyActionListError
 from conatus_common.logger import logger
+from toolforge.decorators import convert_to_action
+from toolforge.raw_action import RawAction
+from toolforge.starter_packs import ActionStarterPack, convert_to_actions
 
 if TYPE_CHECKING:
     from collections import OrderedDict
     from collections.abc import Collection, Sequence
 
-    from conatus.actions.action import Action
-    from conatus.actions.raw_action import RawAction
     from conatus_common._types import TypeOfType
+    from toolforge.action import Action
+    from toolforge.raw_action import RawAction
 
 
 def add_termination_action(

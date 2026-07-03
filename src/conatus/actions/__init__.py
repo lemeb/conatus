@@ -1,7 +1,7 @@
 """Module for the actions."""
 
-from conatus.actions.action import Action
-from conatus.actions.decorators import action
+from toolforge.action import Action
+from toolforge.decorators import action
 
 __all__ = [
     "Action",

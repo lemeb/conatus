@@ -26,10 +26,6 @@ from openai.types.shared_params.response_format_json_schema import (
     ResponseFormatJSONSchema,
 )
 
-from conatus.actions.json_schema import (
-    generate_openai_json_schema,
-    generate_structured_output_openai_json_schema,
-)
 from conatus.models.inputs_outputs.content_parts import (
     AssistantAIMessageContentReasoningPart,
     AssistantAIMessageContentRefusalPart,
@@ -56,6 +52,10 @@ from conatus.models.inputs_outputs.response import (
 )
 from conatus.models.inputs_outputs.tool_calls import IncompleteAIToolCall
 from conatus.models.inputs_outputs.usage import CompletionUsage
+from toolforge.json_schema import (
+    generate_openai_json_schema,
+    generate_structured_output_openai_json_schema,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Iterable

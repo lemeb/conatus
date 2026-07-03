@@ -9,16 +9,16 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from conatus.actions.action import Action
-    from conatus.actions.raw_action import RawAction
-    from conatus.actions.starter_packs import ActionStarterPack
-    from conatus.actions.utils.function_info_types import ParamKind
     from conatus.agents.base import BaseAgent
     from conatus.models.config import ModelConfig
     from conatus.runtime.variable import RuntimeVariable
     from conatus.tasks._types import ExpectedInputForm, ExpectedOutputForm
     from conatus.tasks.config import TaskConfig
     from conatus_common._types import SimpleDict, TypeOfType
+    from toolforge.action import Action
+    from toolforge.raw_action import RawAction
+    from toolforge.starter_packs import ActionStarterPack
+    from toolforge.utils.function_info_types import ParamKind
 
 
 @dataclass
@@ -68,7 +68,7 @@ class TaskDefinition:
         "input_name": (input_type, ParamKind, is_required),
     }
     ```
-    Where [`ParamKind`][conatus.actions.utils.function_info_types.ParamKind]
+    Where [`ParamKind`][toolforge.utils.function_info_types.ParamKind]
     is the kind of the input, `input_type` is the type of the input, and
     `is_required` is a boolean indicating whether the input is required.
     """

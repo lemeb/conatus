@@ -1,5 +1,5 @@
-::: conatus.actions.utils.docstring
-::: conatus.actions.utils.schema_extraction
-::: conatus.actions.utils.function_info_types
-::: conatus.actions.utils.type_hint_handling
-::: conatus.actions.retrievability
+::: toolforge.utils.docstring
+::: toolforge.utils.schema_extraction
+::: toolforge.utils.function_info_types
+::: toolforge.utils.type_hint_handling
+::: toolforge.retrievability

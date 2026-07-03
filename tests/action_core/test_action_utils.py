@@ -17,16 +17,21 @@ import pytest
 from pydantic import BaseModel
 
 from conatus import action
-from conatus.actions.utils.docstring import info_from_docstring
-from conatus.actions.utils.function_info_types import (
+from tests.fixtures.raw_functions import (
+    ambiguous_none,  # pyright: ignore[reportUnknownVariableType]
+    empty_fn,
+    simple_func_1,  # pyright: ignore[reportUnknownVariableType]
+)
+from toolforge.utils.docstring import info_from_docstring
+from toolforge.utils.function_info_types import (
     ParamKind,
     add_indentation,
 )
-from conatus.actions.utils.schema_extraction import (
+from toolforge.utils.schema_extraction import (
     extract_function_info,
     info_from_signature,
 )
-from conatus.actions.utils.type_hint_handling import (
+from toolforge.utils.type_hint_handling import (
     AnnotatedType,
     ClassVarType,
     FinalType,
@@ -35,11 +40,6 @@ from conatus.actions.utils.type_hint_handling import (
     get_restricted_annotation,
     is_json_serializable_type,
     process_typehint,
-)
-from tests.fixtures.raw_functions import (
-    ambiguous_none,  # pyright: ignore[reportUnknownVariableType]
-    empty_fn,
-    simple_func_1,  # pyright: ignore[reportUnknownVariableType]
 )
 
 if sys.version_info >= (3, 11):

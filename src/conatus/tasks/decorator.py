@@ -9,12 +9,12 @@ from conatus.tasks.default import Task
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
-    from conatus.actions.raw_action import RawAction
-    from conatus.actions.starter_packs import ActionStarterPack
     from conatus.agents.base import BaseAgent
     from conatus.tasks.base import BaseTask, Ps, R
     from conatus.tasks.config import TaskConfig
     from conatus_common._types import ParamType
+    from toolforge.raw_action import RawAction
+    from toolforge.starter_packs import ActionStarterPack
 
 # TODO(lemeb): Use `type` keyword argument when Python 3.11 is deprecated.
 # CTUS-53

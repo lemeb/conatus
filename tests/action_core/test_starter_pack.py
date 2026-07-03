@@ -2,16 +2,16 @@
 
 import pytest
 
-from conatus.actions.decorators import action
 from conatus.actions.preloaded.browsing import (
     browser_start,
     browser_start_visible,
 )
 from conatus.actions.starter_packs import (
-    ActionStarterPack,
     browsing_actions,
     visible_browsing_actions,
 )
+from toolforge.decorators import action
+from toolforge.starter_packs import ActionStarterPack
 
 
 def test_browsing_actions() -> None:

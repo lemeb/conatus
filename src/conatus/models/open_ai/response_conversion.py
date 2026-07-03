@@ -24,10 +24,6 @@ from openai.types.responses.response_text_config_param import (
     ResponseTextConfigParam,
 )
 
-from conatus.actions.json_schema import (
-    generate_openai_json_schema,
-    generate_structured_output_openai_json_schema,
-)
 from conatus.models.inputs_outputs.content_parts import (
     AssistantAIMessageContentReasoningPart,
     AssistantAIMessageContentRefusalPart,
@@ -81,6 +77,10 @@ from conatus.models.inputs_outputs.tool_calls import (
 )
 from conatus.models.inputs_outputs.usage import CompletionUsage
 from conatus_common.logger import logger
+from toolforge.json_schema import (
+    generate_openai_json_schema,
+    generate_structured_output_openai_json_schema,
+)
 
 if sys.version_info >= (3, 12):
     from typing import TypedDict

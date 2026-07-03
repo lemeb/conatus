@@ -30,7 +30,7 @@ consists of several key components:
     ][conatus.runtime.instruction.RuntimePythonInstruction]. They allow the LLM
     to express more complex ideas, and to execute arbitrary-ish Python code.
 
-- **Actions and Execution:** [`Action`][conatus.actions.action.Action]s are
+- **Actions and Execution:** [`Action`][toolforge.action.Action]s are
   executed by the [`Runtime`][conatus.runtime.runtime.Runtime]. Their input
   parameters and output types are validated, and only those actions whose
   required variables are available are exposed to the LLM.
@@ -233,7 +233,7 @@ print(runtime.state.code()) # (6)!
 # bark_twice: str = echo_twice(text=bark)
 ```
 
-1. This is an example of an [`Action`][conatus.actions.action.Action].
+1. This is an example of an [`Action`][toolforge.action.Action].
 2. The code snippet is executed first.
 3. By default, the value of a tool call will be stored in a variable with an
    automatically generated name (in this case, `str_0`)
@@ -299,7 +299,7 @@ print(runtime.state.code(include_failed=True)) # (4)!
 # # assert_false()
 ```
 
-1. We define an [`Action`][conatus.actions.action.Action] that is guaranteed to
+1. We define an [`Action`][toolforge.action.Action] that is guaranteed to
    raise an error.
 2. We run a code snippet that prints "hello" (to `stdout`, the default output
    channel), then our tool call, which will print an error to `stderr`, the

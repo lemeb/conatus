@@ -14,9 +14,6 @@ from typing import (
 
 from pydantic import TypeAdapter
 
-from conatus.actions.utils.schema_extraction import (
-    generate_pydantic_json_schema_model,
-)
 from conatus.models.inputs_outputs.content_parts import (
     UserAIMessageContentImagePart,
     UserAIMessageContentPart,
@@ -25,6 +22,9 @@ from conatus.models.inputs_outputs.messages import (
     ConversationAIMessage,
     SystemAIMessage,
     UserAIMessage,
+)
+from toolforge.utils.schema_extraction import (
+    generate_pydantic_json_schema_model,
 )
 
 # TypeVar(..., default=...) is only available in Python 3.13 and later.
@@ -43,10 +43,10 @@ if TYPE_CHECKING:
 
     from pydantic import BaseModel
 
-    from conatus.actions.action import Action
-    from conatus.actions.raw_action import RawAction
     from conatus.models.inputs_outputs.tool_calls import ComputerUseConfig
     from conatus_common._types import ParamType
+    from toolforge.action import Action
+    from toolforge.raw_action import RawAction
 
 
 @dataclass(frozen=True)
@@ -281,7 +281,7 @@ class AIPrompt(Generic[OutputSchemaType]):
            structure containing the name of the tool and the JSON schema of its
            specification.
         * `actions`: This is a list of actions (but it can be anything from an
-           [`ActionStarterPack`][conatus.actions.starter_packs.ActionStarterPack]
+           [`ActionStarterPack`][toolforge.starter_packs.ActionStarterPack]
            to normal functions). We handle the processing of converting these
            actions for you.
 
@@ -458,7 +458,7 @@ class AIPrompt(Generic[OutputSchemaType]):
         # Convert actions and tools
         converted_tools: list[AIToolSpecification] | None = None
         if actions is not None:
-            from conatus.actions.starter_packs import convert_to_actions
+            from toolforge.starter_packs import convert_to_actions
 
             converted_actions = convert_to_actions(raw_actions=actions)
             converted_tools = AIPrompt._tools_from_actions(converted_actions)

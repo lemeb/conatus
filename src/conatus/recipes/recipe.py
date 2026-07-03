@@ -3,12 +3,12 @@
 from dataclasses import dataclass, field
 from typing import Literal, overload
 
-from conatus.actions.action import Action
-from conatus.actions.utils.type_hint_handling import process_typehint
 from conatus.runtime.state import (
     RuntimeStateStep,
 )
 from conatus.tasks.definition import TaskDefinition
+from toolforge.action import Action
+from toolforge.utils.type_hint_handling import process_typehint
 
 
 @dataclass

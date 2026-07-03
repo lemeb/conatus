@@ -5,9 +5,9 @@ import sys
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
-from conatus.actions.action import Action
 from conatus_common._types import TypeOfType
 from conatus_common.common_types import JSONType
+from toolforge.action import Action
 
 if sys.version_info >= (3, 12):
     from typing import override
@@ -89,7 +89,7 @@ class LiteralExpression(RecipeExpression):
 class ActionCall(RecipeExpression):
     """An action call.
 
-    Composed of an [`Action`][conatus.actions.action.Action] and its
+    Composed of an [`Action`][toolforge.action.Action] and its
     parameters. For now, the parameters are just a dictionary of strings to
     [`LiteralExpression`][conatus.recipes.instruction.LiteralExpression] or
     [`VariableReference`][conatus.recipes.instruction.VariableReference].

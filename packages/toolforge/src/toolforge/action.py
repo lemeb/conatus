@@ -12,39 +12,39 @@ import sys
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Generic, ParamSpec, TypeVar, cast, overload
 
+from conatus_common._types import FunctionDefinition, FunctionType, ParamType
+from conatus_common.common_processing import check_name_is_not_reserved
+from conatus_common.logger import logger
 from pydantic import BaseModel, ValidationError
 
-from conatus.actions.exceptions import (
+from toolforge.exceptions import (
     ActionFunctionInferenceFoundMultipleFunctionsError,
     ActionFunctionNotFoundError,
     ActionParamValidationError,
     MultipleActionFunctionsError,
     OpenAIStrictCastError,
 )
-from conatus.actions.json_schema import generate_openai_json_schema
-from conatus.actions.retrievability import (
+from toolforge.json_schema import generate_openai_json_schema
+from toolforge.retrievability import (
     ActionOriginType,
     MaybeRetrievableActionInfo,
     NonRetrievableActionInfo,
     RetrievabilityInstructions,
     RetrievableActionInfo,
 )
-from conatus.actions.utils.function_info_types import (
+from toolforge.utils.function_info_types import (
     FunctionInfo,
     FunctionPydanticModels,
     ReturnInfo,
 )
-from conatus.actions.utils.schema_extraction import (
+from toolforge.utils.schema_extraction import (
     extract_function_info,
     generate_pydantic_models,
 )
-from conatus.actions.utils.type_hint_handling import (
+from toolforge.utils.type_hint_handling import (
     is_json_serializable_value,
 )
-from conatus.actions.utils.validation import check_params
-from conatus_common._types import FunctionDefinition, FunctionType, ParamType
-from conatus_common.common_processing import check_name_is_not_reserved
-from conatus_common.logger import logger
+from toolforge.utils.validation import check_params
 
 if sys.version_info >= (3, 12):
     from typing import override
@@ -79,11 +79,11 @@ def is_action_function(func: Callable[Ps, ParamType]) -> bool:
     """Internal function to check if a function is an action function.
 
     To be used in conjunction with [`@Action.function`](
-    ../api/action.md#conatus.actions.action.Action.function) and
-    [`mark_action_function`][conatus.actions.action.mark_action_function]
+    ../api/action.md#toolforge.action.Action.function) and
+    [`mark_action_function`][toolforge.action.mark_action_function]
 
     ```python
-    from conatus.actions.action import is_action_function, Action
+    from toolforge.action import is_action_function, Action
 
     class MyAction(Action):
 
@@ -113,11 +113,11 @@ def mark_action_function(func: F) -> F:
     """Internal function to mark a method as an action function.
 
     Can be used in conjunction with [`is_action_function`](
-    ../api/action.md#conatus.actions.action.is_action_function) and
-    [`@Action.function`][conatus.actions.action.Action.function]
+    ../api/action.md#toolforge.action.is_action_function) and
+    [`@Action.function`][toolforge.action.Action.function]
 
     ```python
-    from conatus.actions.action import mark_action_function, is_action_function
+    from toolforge.action import mark_action_function, is_action_function
 
     def a_function(a: int, b: int) -> int:
         return a + b
@@ -588,7 +588,7 @@ class Action(metaclass=ActionBlueprint):
 
     If the action is retrievable:
     - this attribute is a [`RetrievableActionInfo`
-      ][conatus.actions.action.RetrievableActionInfo] instance.
+      ][toolforge.action.RetrievableActionInfo] instance.
     - the information enables you to retrieve the original action or function
       when recipes are executed.
     - you can use the `get_retrievability_instructions` method to get the
@@ -596,12 +596,12 @@ class Action(metaclass=ActionBlueprint):
 
     If the action is not retrievable:
     - this attribute is a [`NonRetrievableActionInfo`
-      ][conatus.actions.action.NonRetrievableActionInfo] instance.
+      ][toolforge.action.NonRetrievableActionInfo] instance.
     - the information enables you to understand why the action is not
       retrievable.
 
     This is set automatically by the [`ActionBlueprint`
-    ][conatus.actions.action.ActionBlueprint] metaclass.
+    ][toolforge.action.ActionBlueprint] metaclass.
     """
 
     _intercept_setattr: bool
@@ -646,7 +646,7 @@ class Action(metaclass=ActionBlueprint):
     You can use it on the class itself, or on an instance of the class:
 
     ```python
-    from conatus.actions.action import Action, action_function
+    from toolforge.action import Action, action_function
 
     class MyAction(Action):
 
@@ -690,7 +690,7 @@ class Action(metaclass=ActionBlueprint):
     to override the `with_config` attribute in your subclass, like so:
 
     ```python
-    from conatus.actions.action import Action, WithConfigDescriptor
+    from toolforge.action import Action, WithConfigDescriptor
 
     class MyAction(Action):
         with_config: WithConfigDescriptor["MyAction"] = (
@@ -811,20 +811,20 @@ class Action(metaclass=ActionBlueprint):
         """The pydantic models of the action.
 
         The object returned is a [`FunctionPydanticModels`
-        ][conatus.actions.utils.function_info_types.FunctionPydanticModels]
+        ][toolforge.utils.function_info_types.FunctionPydanticModels]
         instance. From that, you can retrieve the following attributes:
 
         - [`input_model`
-          ][conatus.actions.utils.function_info_types.FunctionPydanticModels.input_model]:
+          ][toolforge.utils.function_info_types.FunctionPydanticModels.input_model]:
           The Pydantic model for the parameters of the action.
         - [`output_model`
-          ][conatus.actions.utils.function_info_types.FunctionPydanticModels.output_model]:
+          ][toolforge.utils.function_info_types.FunctionPydanticModels.output_model]:
           The Pydantic model for the output of the action.
         - [`json_schema`
-          ][conatus.actions.utils.function_info_types.FunctionPydanticModels.json_schema]:
+          ][toolforge.utils.function_info_types.FunctionPydanticModels.json_schema]:
           The Pydantic model for the JSON schema of the action.
         - [`all_fields`
-          ][conatus.actions.utils.function_info_types.FunctionPydanticModels.all_fields]:
+          ][toolforge.utils.function_info_types.FunctionPydanticModels.all_fields]:
           A dictionary containing all the fields of the action, with their
           name as the key and a tuple of the type and the [`FieldInfo`
           ][pydantic.fields.FieldInfo] instance as the value. This is mostly
@@ -859,7 +859,7 @@ class Action(metaclass=ActionBlueprint):
         properly execute it.
 
         ```python
-        from conatus.actions.action import Action
+        from toolforge.action import Action
 
         class MyAction(Action):
 
@@ -1080,7 +1080,7 @@ class Action(metaclass=ActionBlueprint):
         async or not; you have to deal with that yourself.
 
         ```python
-        from conatus.actions.action import action
+        from toolforge.action import action
 
         @action
         async def async_action(x: int) -> int:
@@ -1146,7 +1146,7 @@ class Action(metaclass=ActionBlueprint):
         afterwards. This is also a way to make type checkers happy.
 
         ```python
-        from conatus.actions.action import Action
+        from toolforge.action import Action
 
         class MyAction(Action):
 
@@ -1337,9 +1337,9 @@ class Action(metaclass=ActionBlueprint):
         In general, there should be no surprises with this method. If you
         have established that the action is retrievable, (by asserting that
         [`action.retrievability_info`
-        ][conatus.actions.action.Action.retrievability_info] is an instance of
+        ][toolforge.action.Action.retrievability_info] is an instance of
         [`RetrievableActionInfo`
-        ][conatus.actions.retrievability.RetrievableActionInfo]),
+        ][toolforge.retrievability.RetrievableActionInfo]),
         then you should be sure that this method will the instructions.
         Nevertheless, if the JSON serialization of the changes fails,
         we will raise a `TypeError`.
@@ -1447,7 +1447,7 @@ class Action(metaclass=ActionBlueprint):
     def force_variable_update(self, variable: ParamType) -> None:
         """Force a variable update.
 
-        An [`Action`][conatus.actions.action.Action], especially passive
+        An [`Action`][toolforge.action.Action], especially passive
         ones, can force a variable update.
 
         This is useful, for instance, if you want to ensure that a browser
@@ -1637,7 +1637,7 @@ class TypedAction(Action, Generic[Ps, R]):
         afterwards. This is also a way to make type checkers happy.
 
         ```python
-        from conatus.actions.action import TypedAction, action_function
+        from toolforge.action import TypedAction, action_function
         from typing import Concatenate
 
         class MyTypedAction(TypedAction[Concatenate[int, int], int]):

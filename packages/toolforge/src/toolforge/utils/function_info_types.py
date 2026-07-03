@@ -8,12 +8,11 @@ from typing import (
     cast,
 )
 
-from pydantic import BaseModel, ConfigDict, Field
-from pydantic.fields import FieldInfo
-
 from conatus_common._types import ParamType, TypeOfType
 from conatus_common.common_types import ArbitraryBaseModel
 from conatus_common.printshop import blue, green, grey
+from pydantic import BaseModel, ConfigDict, Field
+from pydantic.fields import FieldInfo
 
 if sys.version_info >= (3, 12):
     from typing import override

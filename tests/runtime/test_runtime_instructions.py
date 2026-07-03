@@ -12,7 +12,6 @@ from typing import TYPE_CHECKING, cast
 import pandas as pd
 import pytest
 
-from conatus.actions.decorators import action
 from conatus.models.inputs_outputs.messages import ToolResponseAIMessage
 from conatus.models.inputs_outputs.tool_calls import AIToolCall
 from conatus.runtime.instruction import (
@@ -26,6 +25,7 @@ from conatus.tasks.callable_parsing.runtime import generate_state_and_runtime
 from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
 from conatus.tasks.default import Task
 from conatus_common.errors import AvailableActionNotFoundError
+from toolforge.decorators import action
 
 if TYPE_CHECKING:
     from conatus_common._types import ParamType

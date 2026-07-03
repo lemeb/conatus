@@ -2,9 +2,9 @@
 
 from conatus.actions.starter_packs import (
     browsing_actions,
-    convert_to_actions,
     visible_browsing_actions,
 )
+from toolforge.starter_packs import convert_to_actions
 
 _NEWLY_REGISTERED = {
     "browser_click_node",

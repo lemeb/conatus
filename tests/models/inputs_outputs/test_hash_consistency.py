@@ -5,10 +5,6 @@ from copy import deepcopy
 
 import pytest
 
-from conatus.actions.decorators import action
-from conatus.actions.utils.schema_extraction import (
-    generate_pydantic_json_schema_model,
-)
 from conatus.models.inputs_outputs.content_parts import (
     UserAIMessageContentPart,
     UserAIMessageContentTextPart,
@@ -31,6 +27,10 @@ from tests.fixtures.mock_messages.open_ai import (
     mock_response_with_tool_calls_after_processing,
     openai_mock_response_with_tool_calls_cc,
     original_prompt,
+)
+from toolforge.decorators import action
+from toolforge.utils.schema_extraction import (
+    generate_pydantic_json_schema_model,
 )
 
 ###############################################################################
