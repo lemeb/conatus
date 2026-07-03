@@ -96,7 +96,7 @@ install: check-venv ## Install basic dependencies
 
 install-all: check-venv ## Install all (including development) dependencies
 	@echo "Installing all dependencies..."
-	@$(UV) sync --all-groups
+	@$(UV) sync --all-extras --all-groups
 	@make maybe-playwright-install
 	@$(UV) run pre-commit install -t pre-push
 	@$(UV) run pre-commit install --install-hooks

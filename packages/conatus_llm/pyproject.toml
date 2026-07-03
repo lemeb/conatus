@@ -133,6 +133,13 @@ warn_no_return = true
 # module = "datasets.*"
 # ignore_missing_imports = true
 
+# google-genai's TypedDict shapes shift between releases, so the two
+# `type: ignore[typeddict-item]` comments in google.py are needed in some
+# resolved environments and "unused" in others. Don't fail on the latter.
+[[tool.mypy.overrides]]
+module = "conatus_llm.google.google"
+warn_unused_ignores = false
+
 [tool.pyright]
 venvPath = "."
 venv = ".venv"
