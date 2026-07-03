@@ -8,16 +8,21 @@ build-backend = "uv_build"
 name = "conatus"
 version = "0.0.1"
 dependencies = [
-  "conatus_common",
+  # Lockstep versioning: every intra-workspace edge is pinned ==<the shared
+  # version> so published wheels can never mix dists from different releases.
+  # [tool.uv.sources] workspace=true keeps dev resolution on the local
+  # checkout; the pin only bites for out-of-workspace installs.
+  # Enforced by tests/test_workspace.py.
+  "conatus_common==0.0.1",
   # conatus.runtime / actions.preloaded.browsing / tasks.computer_use still
   # import browser code; playwright/pillow/nest-asyncio now arrive transitively.
-  "conatus_browser",
-  "toolslurp",
+  "conatus_browser==0.0.1",
+  "toolslurp==0.0.1",
   # openai arrives transitively as the default provider via the llm member.
-  "conatus_llm[openai]",
+  "conatus_llm[openai]==0.0.1",
   # [html] pulls httpx into the workspace env so basedpyright resolves it.
-  "conatus_actions[html]",
-  "conatus_core",
+  "conatus_actions[html]==0.0.1",
+  "conatus_core==0.0.1",
   "pydantic>=2",
   "griffe>=1.5",
   "python-dotenv>=1.1.0",
@@ -49,10 +54,12 @@ langchain = [
 
 # Development dependencies
 dev = [
-  "griffe_conatus",
+  "griffe_conatus==0.0.1",
   # Testing
   "coverage>=7",
   "pytest>=8",
+  # TOML parsing on py3.10 (no stdlib tomllib) for tests/test_workspace.py
+  "tomli>=2",
   "python-dotenv>=1",
   # CI/CD
   "pre-commit>=3",

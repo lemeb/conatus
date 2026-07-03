@@ -438,8 +438,17 @@ makes the package compliant. Land each step green before the next.
 - ~~The engine's **name**~~ — ✅ settled: **`toolslurp`** (§2).
 - Whether `conatus-actions` should be playwright-free via a lazy `browser` extra
   (footnote 1), or accept the transitive playwright dep.
-- Versioning policy: lockstep (recommended for now, one shared version) vs
-  independent SemVer per dist.
+- ~~Versioning policy~~ — ✅ settled: **lockstep**. One shared version number
+  across the root umbrella and every member; all dists bump **together**, even
+  when a member is unchanged. Every intra-workspace dependency edge (root →
+  members, members → siblings, root dev → `griffe_conatus`) is an **exact pin**
+  (`==<shared version>`), so published wheels can never mix dists from
+  different releases; `[tool.uv.sources] workspace = true` keeps dev
+  resolution on the local checkout, so the pins only bite for
+  out-of-workspace installs. Self-enforced by `tests/test_workspace.py`
+  (parses every pyproject via `tomli` — py3.10 floor has no stdlib
+  `tomllib` — and asserts identical versions + exact pins). Revisit
+  independent SemVer only if/when a member is spun out to its own repo.
 - ~~`RuntimeVariable` Protocol surface width~~ — ✅ settled in Surgery B:
   `name`/`value`/`update` (+ `RuntimeState`: `variables`/`step_count`/
   `termination_sentinel`/`pending_variable_updates`/`add_result`), enforced by

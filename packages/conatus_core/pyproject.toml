@@ -21,11 +21,13 @@ authors = [
     { name = "Léopold Mebazaa", email = "lemeb@users.noreply.github.com" }
 ]
 dependencies = [
-  "conatus_common",
-  "toolslurp",
-  "conatus_browser",
-  "conatus_actions",
-  "conatus_llm",
+  # Lockstep versioning: intra-workspace edges are pinned ==<shared version>
+  # (see MIGRATION_PLAN §8; enforced by tests/test_workspace.py at the root).
+  "conatus_common==0.0.1",
+  "toolslurp==0.0.1",
+  "conatus_browser==0.0.1",
+  "conatus_actions==0.0.1",
+  "conatus_llm==0.0.1",
   "pydantic>=2",
   "typing-extensions>=4.13.2",
 ]

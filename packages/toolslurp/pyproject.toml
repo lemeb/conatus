@@ -21,7 +21,9 @@ authors = [
     { name = "Léopold Mebazaa", email = "lemeb@users.noreply.github.com" }
 ]
 dependencies = [
-  "conatus_common",
+  # Lockstep versioning: intra-workspace edges are pinned ==<shared version>
+  # (see MIGRATION_PLAN §8; enforced by tests/test_workspace.py at the root).
+  "conatus_common==0.0.1",
   "pydantic>=2",
   "typing-extensions>=4.13.2",
   # griffe is a runtime dep: docstring/type-hint parsing imports it at module
