@@ -4,16 +4,16 @@
 
 import pytest
 
-from conatus.models.inputs_outputs.content_parts import (
+from conatus_llm.inputs_outputs.content_parts import (
     IncompleteAssistantAIMessageContentTextPart,
 )
-from conatus.models.inputs_outputs.messages import (
+from conatus_llm.inputs_outputs.messages import (
     IncompleteAssistantAIMessage,
     SystemAIMessage,
 )
-from conatus.models.inputs_outputs.prompt import AIPrompt
-from conatus.models.inputs_outputs.response import IncompleteAIResponse
-from conatus.models.open_ai.cc_conversion import (
+from conatus_llm.inputs_outputs.prompt import AIPrompt
+from conatus_llm.inputs_outputs.response import IncompleteAIResponse
+from conatus_llm.open_ai.cc_conversion import (
     OpenAIChatCompletionConverters as OAICCConverters,
 )
 from tests.fixtures.mock_messages.open_ai import (

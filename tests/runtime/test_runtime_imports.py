@@ -1,8 +1,8 @@
 """Test the import functionality of the Runtime class."""
 
 from conatus import action
-from conatus.runtime.runtime import Runtime
-from conatus.runtime.variable import RuntimeVariable
+from conatus_core.runtime.runtime import Runtime
+from conatus_core.runtime.variable import RuntimeVariable
 
 
 def test_import_variable() -> None:

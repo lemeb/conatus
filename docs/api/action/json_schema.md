@@ -1,1 +1,1 @@
-::: conatus.actions.json_schema
+::: toolslurp.json_schema

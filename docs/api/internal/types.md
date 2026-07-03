@@ -1,1 +1,1 @@
-::: conatus._types
+::: conatus_common._types

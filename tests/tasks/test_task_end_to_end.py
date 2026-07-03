@@ -6,8 +6,8 @@ from typing import Any, Literal, cast
 import pytest
 
 from conatus import action, task
-from conatus.tasks.base import BaseTask
-from conatus.tasks.default import Task
+from conatus_core.tasks.base import BaseTask
+from conatus_core.tasks.default import Task
 
 # pyright: reportReturnType=false
 # ruff: noqa: DOC202

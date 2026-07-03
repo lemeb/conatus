@@ -34,14 +34,14 @@ def admonition(name: str) -> str:
         A Markdown admonition.
     """
     return f"""
-??? tip "This function is an [`Action`][conatus.actions.action.Action]"
+??? tip "This function is an [`Action`][toolslurp.action.Action]"
     You can call `{name}` just like a regular function, but note that it is
-    actually a [`Action`][conatus.actions.action.Action] object.
+    actually a [`Action`][toolslurp.action.Action] object.
 
     This means that:
 
     - `{name}` has additional properties and methods that you can use (see
-        the [`Action`][conatus.actions.action.Action] documentation for more
+        the [`Action`][toolslurp.action.Action] documentation for more
         information);
     - *but* it also means that operations like [`issubclass`][issubclass] and
       [`isinstance`][isinstance] will not work as expected.

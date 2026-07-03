@@ -7,25 +7,27 @@ from typing import Annotated
 
 import pytest
 
-from conatus.actions.preloaded.html_actions import (
+from conatus_actions.html_actions import (
     get_attributes_from_list,
     html_find_all,
 )
-from conatus.actions.preloaded.html_helpers import HTML
-from conatus.actions.raw_action import RawAction
-from conatus.actions.starter_packs import browsing_actions
-from conatus.agents.base import Agent, MockAgent
-from conatus.models.inputs_outputs.response import MockAIResponse
-from conatus.runtime.variable import RuntimeVariable
-from conatus.tasks.base import BaseTask, Ps, R
-from conatus.tasks.callable_parsing.parse_inputs import (
+from conatus_actions.html_helpers import HTML
+from conatus_actions.starter_packs import browsing_actions
+from conatus_common.errors import EmptyActionListError, WrongArgsToAgentRunError
+from conatus_core.agents.base import Agent, MockAgent
+from conatus_core.runtime.variable import RuntimeVariable
+from conatus_core.tasks.base import BaseTask, Ps, R
+from conatus_core.tasks.callable_parsing.parse_inputs import (
     extract_starting_variables,
 )
-from conatus.tasks.callable_parsing.parse_outputs import convert_to_output_form
-from conatus.tasks.decorator import task
-from conatus.tasks.default import StrictlyTypedTask, Task
-from conatus.utils.errors import EmptyActionListError, WrongArgsToAgentRunError
+from conatus_core.tasks.callable_parsing.parse_outputs import (
+    convert_to_output_form,
+)
+from conatus_core.tasks.decorator import task
+from conatus_core.tasks.default import StrictlyTypedTask, Task
+from conatus_llm.inputs_outputs.response import MockAIResponse
 from tests.utils import fixtures_folder
+from toolslurp.raw_action import RawAction
 
 if sys.version_info >= (3, 12):
     from typing import override

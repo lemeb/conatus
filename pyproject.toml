@@ -8,16 +8,36 @@ build-backend = "uv_build"
 name = "conatus"
 version = "0.0.1"
 dependencies = [
+  # Lockstep versioning: every intra-workspace edge is pinned ==<the shared
+  # version> so published wheels can never mix dists from different releases.
+  # [tool.uv.sources] workspace=true keeps dev resolution on the local
+  # checkout; the pin only bites for out-of-workspace installs.
+  # Enforced by tests/test_workspace.py.
+  "conatus_common==0.0.1",
+  # The umbrella lazily re-exports Browser from conatus_browser.browser
+  # (PEP 562, src/conatus/__init__.py); playwright/pillow/nest-asyncio
+  # arrive transitively.
+  "conatus_browser==0.0.1",
+  "toolslurp==0.0.1",
+  # openai arrives transitively as the default provider via the llm member.
+  "conatus_llm[openai]==0.0.1",
+  # [html] pulls httpx into the workspace env so basedpyright resolves it.
+  "conatus_actions[html]==0.0.1",
+  "conatus_core==0.0.1",
   "pydantic>=2",
   "griffe>=1.5",
-  "openai>=1.86",
   "python-dotenv>=1.1.0",
   "typing-extensions>=4.13.2",
-  "playwright>=1.35",
-  "pillow>=10",
-  "nest-asyncio>=1.6.0",
 ]
 requires-python = ">=3.10"
+
+# Provider extras forward to the llm member's extras (openai is already the
+# default provider via the base dependency). Lockstep-pinned like every
+# other intra-workspace edge (tests/test_workspace.py).
+[project.optional-dependencies]
+anthropic = ["conatus_llm[anthropic]==0.0.1"]
+google = ["conatus_llm[google]==0.0.1"]
+all = ["conatus_llm[anthropic,google]==0.0.1"]
 
 [dependency-groups]
 
@@ -31,22 +51,16 @@ html = [
   "beautifulsoup4>=4",
   "types-beautifulsoup4>=4",
   "httpx>=0.27.2",
-  "lxml>=5",
-]
-
-langchain = [
-  "langchain>=0.3",
-  "langchain-openai>=0.2",
-  "langchain-core>=0.3",
-  "langchain-google-community>=2",
 ]
 
 # Development dependencies
 dev = [
-  "griffe_conatus",
+  "griffe_conatus==0.0.1",
   # Testing
   "coverage>=7",
   "pytest>=8",
+  # TOML parsing on py3.10 (no stdlib tomllib) for tests/test_workspace.py
+  "tomli>=2",
   "python-dotenv>=1",
   # CI/CD
   "pre-commit>=3",
@@ -90,6 +104,12 @@ prerelease = "explicit"
 
 [tool.uv.sources]
 griffe_conatus = { workspace = true }
+conatus_common = { workspace = true }
+conatus_browser = { workspace = true }
+toolslurp = { workspace = true }
+conatus_llm = { workspace = true }
+conatus_actions = { workspace = true }
+conatus_core = { workspace = true }
 
 [tool.uv.workspace]
 members = ["packages/*"]
@@ -120,12 +140,6 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 # We don't need a docstring for this file
 "src/conatus/__init__.py" = ["D104"]
-# This file makes heavy use of the private methods of `Action`
-"src/conatus/actions/action.py" = ["SLF001"]
-# Fine to use typing_extensions in newer Python versions,
-# because we need to have a belt-and-suspenders approach to importing
-# the typeddict checking functions
-"src/conatus/actions/utils/type_hint_handling.py" = ["UP035"]
 # We don't want to check our docstrings in test
 # We also don't want asserts to be an issue
 # Also, it's fine to call private members in testing
@@ -144,14 +158,19 @@ ignore = [
 "tests/action_core/test_action_decorator.py" = ["ERA001"]
 # Ignore the downloaded Griffe docstrings
 "tests/fixtures/griffe_docstrings.py" = ["E501"]
-# Fine to use print in the printshop :)
-"src/conatus/utils/printshop.py" = ["T201"]
+# Expected-error-string fixtures embed fully-qualified type qualnames
+# (conatus_browser.browser.simple.SimpleBrowser, ...) that must match runtime
+# output verbatim; a couple run past the line limit and can't be reflowed.
+"tests/fixtures/json_schema.py" = ["E501"]
 # Fine to use Union / Optional in raw functions, because
 # we want to compare to what's given at runtime
 "tests/fixtures/raw_functions.py" = ["UP007"]
 # Our subprocess is actually safe
 # TODO: remove at ruff 0.12.0
 "tests/incremental.py" = ["S603"]
+# Gate scripts print their progress, drive uv via subprocess by design,
+# and live in a plain scripts dir (not an importable package).
+'dev/*' = ["T201", "S603", "S607", "INP001"]
 
 [tool.ruff.lint.flake8-pytest-style]
 # pytest.fixture -- no parentheses
@@ -162,6 +181,10 @@ fixture-parentheses = false
 max-args = 10
 # But still keep the default (3 positional arguments max)
 max-positional-args = 3
+
+[tool.ruff.lint.isort]
+# Workspace members (carved into packages/) are first-party for import grouping.
+known-first-party = ["conatus", "conatus_common", "conatus_browser", "toolslurp", "conatus_llm", "conatus_actions", "conatus_core"]
 
 [tool.ruff.lint.pydocstyle]
 # I personally prefer numpy, but as of May 2024, Ruff
@@ -178,13 +201,9 @@ extraPaths = [".", "src"]
 typeCheckingMode = "all"
 # raw_functions: Let's just assume this file is dirty as hell
 # griffe_docstrings: Auto-generated file
-# param / actionv2 / actionv1: old, obsolete files
 ignore = [
   "tests/fixtures/raw_functions.py",
   "tests/fixtures/griffe_docstrings.py",
-  "src/conatus/actions/param.py",
-  "src/conatus/actions/actionv2.py",
-  "src/conatus/actions/actionv1.py",
 ]
 # We allow for implicit string concatenation (which is recommended by Ruff: ISC003)
 reportImplicitStringConcatenation = false
@@ -239,63 +258,42 @@ exclude_also = [
 ]
 
 # ---------------------------------------------------------------------------
-# Architecture guard (import-linter). Encodes the layering the workspace split
-# depends on, so the upcoming packaging churn can't silently reintroduce a
-# cycle. Run with `uv run lint-imports`. Layering (low -> high):
-#   io / _types / utils(+browser, +runtime_protocols)  <- leaves
-#   actions (the @action + schema engine, browser-aware via preloaded)
-#   models (the LLM layer)
-#   runtime + tasks + agents + recipes (core; internally co-recursive)
+# Architecture guard (import-linter). Encodes the workspace-member DAG so
+# packaging churn can't silently invert an edge or reintroduce a cycle.
+# Run with `uv run lint-imports`.
 # ---------------------------------------------------------------------------
 [tool.importlinter]
-root_package = "conatus"
+root_packages = ["conatus", "conatus_common", "conatus_browser", "toolslurp", "conatus_llm", "conatus_actions", "conatus_core"]
 
 [[tool.importlinter.contracts]]
-name = "io is a leaf"
-type = "forbidden"
-source_modules = ["conatus.io"]
-forbidden_modules = [
-  "conatus.actions", "conatus.models",
-  "conatus.runtime", "conatus.tasks", "conatus.agents", "conatus.recipes",
+# The full member DAG, top to bottom. Each layer may import anything below it
+# and nothing above it; "|" within a layer marks INDEPENDENT siblings (neither
+# may import the other; ":" would allow sibling imports). Mirrors the
+# workspace dependency edges declared in the member pyprojects:
+#   conatus (umbrella)  -> everything
+#   conatus_core        -> llm, actions, browser, toolslurp, common
+#   conatus_llm         -> toolslurp, common          (never browser/actions)
+#   conatus_actions     -> browser, toolslurp, common (never llm)
+#   conatus_browser     -> common                     (never toolslurp)
+#   toolslurp           -> common                     (never browser)
+#   conatus_common      -> nothing (leaf)
+name = "workspace member DAG (layers, top to bottom)"
+type = "layers"
+layers = [
+  "conatus",
+  "conatus_core",
+  "conatus_llm | conatus_actions",
+  "conatus_browser | toolslurp",
+  "conatus_common",
 ]
 
 [[tool.importlinter.contracts]]
-name = "_types is a leaf"
+name = "actions shim must not import llm"
 type = "forbidden"
-source_modules = ["conatus._types"]
-forbidden_modules = [
-  "conatus.io", "conatus.utils", "conatus.actions", "conatus.models",
-  "conatus.runtime", "conatus.tasks", "conatus.agents", "conatus.recipes",
-]
-
-[[tool.importlinter.contracts]]
-name = "utils (common + browser) is a leaf"
-type = "forbidden"
-source_modules = ["conatus.utils"]
-forbidden_modules = [
-  "conatus.actions", "conatus.models",
-  "conatus.runtime", "conatus.tasks", "conatus.agents", "conatus.recipes",
-]
-
-[[tool.importlinter.contracts]]
-name = "runtime_protocols must not import runtime (the cycle-break leaf)"
-type = "forbidden"
-source_modules = ["conatus.utils.runtime_protocols"]
-forbidden_modules = ["conatus.runtime"]
-
-[[tool.importlinter.contracts]]
-name = "actions must not import core or llm"
-type = "forbidden"
+# NOT subsumed by the layers contract: conatus.actions is a submodule of the
+# umbrella (top layer), which as a whole may import conatus_llm. But the
+# actions shim itself is only the Action/action re-export facade over
+# toolslurp (parsing moved to conatus_core) and must never reach the LLM
+# layer, or `import conatus.actions` would drag in provider SDK machinery.
 source_modules = ["conatus.actions"]
-forbidden_modules = [
-  "conatus.models",
-  "conatus.runtime", "conatus.tasks", "conatus.agents", "conatus.recipes",
-]
-
-[[tool.importlinter.contracts]]
-name = "models (llm) must not import core"
-type = "forbidden"
-source_modules = ["conatus.models"]
-forbidden_modules = [
-  "conatus.runtime", "conatus.tasks", "conatus.agents", "conatus.recipes",
-]
+forbidden_modules = ["conatus_llm"]

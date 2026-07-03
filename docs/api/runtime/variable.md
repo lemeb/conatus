@@ -1,21 +1,21 @@
 <!-- markdownlint-disable MD052 -->
-## [`RuntimeVariable`][conatus.runtime.variable.RuntimeVariable]
+## [`RuntimeVariable`][conatus_core.runtime.variable.RuntimeVariable]
 
-[`RuntimeVariable`][conatus.runtime.variable.RuntimeVariable] is a wrapper
+[`RuntimeVariable`][conatus_core.runtime.variable.RuntimeVariable] is a wrapper
 around a variable that offers the following niceties:
 
 1. **Automatic type-hinting of the variable.** (Note that you can pass a
-    [`type_hint`][conatus.runtime.variable.RuntimeVariable(type_hint)] to the
+    [`type_hint`][conatus_core.runtime.variable.RuntimeVariable(type_hint)] to the
     constructor to override the type hint.)
 2. **The variable can be updated over time** through the [`update`
-    method][conatus.runtime.variable.RuntimeVariable.update]. (Note that you
+    method][conatus_core.runtime.variable.RuntimeVariable.update]. (Note that you
     need to specify [the `step` argument
-    ][conatus.runtime.variable.RuntimeVariable.update(step)], as it is not
+    ][conatus_core.runtime.variable.RuntimeVariable.update(step)], as it is not
     tracked automatically.)
 3. **The variable history is tracked** in the [`value_repr_history`
-    attribute][conatus.runtime.variable.RuntimeVariable.value_repr_history],
+    attribute][conatus_core.runtime.variable.RuntimeVariable.value_repr_history],
     and you can inspect the history of the variable over time through the
-    [`repr_at_step`][conatus.runtime.variable.RuntimeVariable.repr_at_step]
+    [`repr_at_step`][conatus_core.runtime.variable.RuntimeVariable.repr_at_step]
     method. Note that this property returns a tuple of text and image
     representations. (See
     [Storing variable representations](#storing-variable-representations)
@@ -30,32 +30,32 @@ text representations of the variables. This is done both for historical
 tracking, and because we send text data to the LLM. In order to avoid
 prompts that are too long, we truncate the text representations of the
 variables to a [maximum length of 300 characters
-][conatus.runtime.variable.DEFAULT_MAX_STR_REPR_LEN_PER_VARIABLE]
+][conatus_core.runtime.variable.DEFAULT_MAX_STR_REPR_LEN_PER_VARIABLE]
 by default. (This can be changed by setting the [`max_var_repr_len`
-][conatus.runtime.variable.RuntimeVariable(max_var_repr_len)] argument in the
+][conatus_core.runtime.variable.RuntimeVariable(max_var_repr_len)] argument in the
 constructor.)
 
 #### Customizing the repr of variables
 
 Classes that want to provide a custom [`repr`][repr] method for the LLM
 should follow the [`LLMReprProvider`
-][conatus.runtime.variable.LLMReprProvider] protocol by implementing the
-[`llm_repr`][conatus.runtime.variable.LLMReprProvider.llm_repr] method.
+][conatus_core.runtime.variable.LLMReprProvider] protocol by implementing the
+[`llm_repr`][conatus_core.runtime.variable.LLMReprProvider.llm_repr] method.
 
 Classes that want to provide a custom image and text repr for the LLM
 should follow the [`LLMImageReprProvider`
-][conatus.runtime.variable.LLMImageReprProvider] protocol by implementing
+][conatus_core.runtime.variable.LLMImageReprProvider] protocol by implementing
 the [`llm_image_repr`
-][conatus.runtime.variable.LLMImageReprProvider.llm_image_repr] method.
+][conatus_core.runtime.variable.LLMImageReprProvider.llm_image_repr] method.
 
 ### Handling new variable values
 
-The [`update`][conatus.runtime.variable.RuntimeVariable.update] method
+The [`update`][conatus_core.runtime.variable.RuntimeVariable.update] method
 allows you to update the value of the variable at a given step.
 
 If you are not sure about whether the variable has actually been updated,
 you can use the [`skip_if_equal`
-][conatus.runtime.variable.RuntimeVariable.update(skip_if_equal)]
+][conatus_core.runtime.variable.RuntimeVariable.update(skip_if_equal)]
 argument.
 
 ### Examples
@@ -63,7 +63,7 @@ argument.
 #### Handling a variable
 
 ```python
-from conatus.runtime.variable import RuntimeVariable
+from conatus_core.runtime.variable import RuntimeVariable
 
 # Equivalent to 'my_var = 1'
 var = RuntimeVariable("my_var", 1)
@@ -82,7 +82,7 @@ assert var.repr_at_step(4) == ("1", None)
 #### Providing a custom repr for the LLM
 
 ```python
-from conatus.runtime.variable import RuntimeVariable
+from conatus_core.runtime.variable import RuntimeVariable
 
 class AnonymizedAPIKey:
 
@@ -98,21 +98,21 @@ var = RuntimeVariable("my_var", AnonymizedAPIKey("1234567890"))
 assert var.value_repr == ("123... (truncated)", None)
 ```
 
-::: conatus.runtime.variable.RuntimeVariable
+::: conatus_core.runtime.variable.RuntimeVariable
     options:
         parameter_headings: true
         summary: true
 
 ## Customized repr protocols
 
-::: conatus.runtime.variable.LLMReprProvider
+::: conatus_core.runtime.variable.LLMReprProvider
 
-::: conatus.runtime.variable.LLMImageReprProvider
+::: conatus_core.runtime.variable.LLMImageReprProvider
 
-::: conatus.runtime.variable.llm_repr
+::: conatus_core.runtime.variable.llm_repr
 
 ## Default maximum lengths
 
-::: conatus.utils.common_constants.DEFAULT_MAX_STR_REPR_LEN_PER_VARIABLE
+::: conatus_common.common_constants.DEFAULT_MAX_STR_REPR_LEN_PER_VARIABLE
 
-::: conatus.utils.common_constants.DEFAULT_MAX_RESULT_REPR_LEN
+::: conatus_common.common_constants.DEFAULT_MAX_RESULT_REPR_LEN

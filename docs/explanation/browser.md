@@ -22,7 +22,7 @@ about how it all works under the hood, look at the Browser class.
 ![Browser hierarchy](../NarrativeSlides/NarrativeSlides.033.jpeg)
 
 ```python
-from conatus.utils.browser import Browser
+from conatus_browser.browser import Browser
 # Put headless=False to see the Chrome window on your device
 browser = Browser(headless=False)
 browser.goto("https://news.ycombinator.com")
@@ -32,7 +32,7 @@ You can also configure the browser with custom parameters. You can pass them
 directly when you initialize it:
 
 ```python
-from conatus.utils.browser import Browser
+from conatus_browser.browser import Browser
 
 browser = Browser(
     headless=False, config={"context": {"initial_viewport": (550, 700)}}

@@ -1,31 +1,30 @@
 <!-- markdownlint-disable MD041 -->
 
-## Why [`Action`][conatus.actions.action.Action]s? <!-- 👍-->
+## Why [`Action`][toolslurp.action.Action]s? <!-- 👍-->
 
 AI agents require tools to interact with the world, and so AI agents frameworks
 need to provide a way to expose tools to the LLM.
-[`Action`][conatus.actions.action.Action] is Conatus's way, but with some key
+[`Action`][toolslurp.action.Action] is Conatus's way, but with some key
 features:
 
 - **Function transparency**: If you decorate a function with
-  [`@action`][conatus.actions.decorators.action], it can still be called as a
-  normal function. And, of course, you get type checking and validation for
-  free.
+  [`@action`][toolslurp.decorators.action], it can still be called as a normal
+  function. And, of course, you get type checking and validation for free.
 - **Works with virtually ANY Python function**: Traditional agent frameworks
   require functions to have parameters that are JSON-serializable, but
-  [`Action`][conatus.actions.action.Action]s can work with any Python function.
-  When paired with a [`Runtime`][conatus.runtime.runtime.Runtime], you can
+  [`Action`][toolslurp.action.Action]s can work with any Python function. When
+  paired with a [`Runtime`][conatus_core.runtime.runtime.Runtime], you can
   really turbocharge your agent's capabilities.
 - **Schema extraction**: Like other agent frameworks,
-  [`Action`][conatus.actions.action.Action]s can extract a JSON schema from the
+  [`Action`][toolslurp.action.Action]s can extract a JSON schema from the
   function signature and docstring, which can be used to describe the action to
   an LLM.
 
 All of this, in turns, enables you to build agentic systems that are:
 
 - **Compatible with existing code**: You can use
-  [`@action`][conatus.actions.decorators.action] on existing functions, or even
-  on bound methods.
+  [`@action`][toolslurp.decorators.action] on existing functions, or even on
+  bound methods.
 - **Modular**: You can re-use actions in different parts of your codebase, and
   even in different projects. The actions are _loosely coupled_ to the rest of
   the codebase, and can be used in different contexts.
@@ -36,12 +35,12 @@ All of this, in turns, enables you to build agentic systems that are:
 
 Every action is fundamentally "just" a Python function, with its arguments,
 docstring, and return value. If you decorate a function with
-[`@action`][conatus.actions.decorators.action], it can still be called as a
-normal function:
+[`@action`][toolslurp.decorators.action], it can still be called as a normal
+function:
 
 ```python
 from conatus import action
-from conatus.actions.exceptions import ActionParamValidationError
+from toolslurp.exceptions import ActionParamValidationError
 
 @action
 def double(x: int) -> int:
@@ -145,16 +144,16 @@ You should get something like this:
 As you can see by clicking on (+), the schema allows the LLM to pass a pandas
 `DataFrame` by reference.
 
-Because we don't have a [`Runtime`][conatus.runtime.runtime.Runtime] in this
-example, we use a test variable (e.g., `<<var:test_var0>>`). When connected to a
-[`Runtime`][conatus.runtime.runtime.Runtime], we will be able to expose the
-right variables to the LLM, based on their types. We will also make sure that
-the action is exposed only when the right variables are available.
+Because we don't have a [`Runtime`][conatus_core.runtime.runtime.Runtime] in
+this example, we use a test variable (e.g., `<<var:test_var0>>`). When connected
+to a [`Runtime`][conatus_core.runtime.runtime.Runtime], we will be able to
+expose the right variables to the LLM, based on their types. We will also make
+sure that the action is exposed only when the right variables are available.
 
 ```python
 from conatus import action
 import pandas as pd
-from conatus.runtime import Runtime
+from conatus_core.runtime import Runtime
 
 @action
 def print_df(df: pd.DataFrame):
@@ -216,21 +215,20 @@ You should get something like this:
 
 ### Schema extraction <!-- 👍-->
 
-Under the hood, [`Action`][conatus.actions.action.Action]s embed (and
-auto-generate):
+Under the hood, [`Action`][toolslurp.action.Action]s embed (and auto-generate):
 
-- **[`FunctionInfo`][conatus.actions.utils.function_info_types.FunctionInfo]:**
-  a structured object capturing the function's name, description, argument
+- **[`FunctionInfo`][toolslurp.utils.function_info_types.FunctionInfo]:** a
+  structured object capturing the function's name, description, argument
   types/descriptions, and return type. See
-  [`Action.function_info`][conatus.actions.action.Action.function_info].
+  [`Action.function_info`][toolslurp.action.Action.function_info].
 - **Pydantic models:** for validating inputs/outputs, extracted from the
   function signature and docstring. See
-  [`Action.pydantic_models`][conatus.actions.action.Action.pydantic_models].
+  [`Action.pydantic_models`][toolslurp.action.Action.pydantic_models].
 - **JSON schema:** an LLM-friendly schema (as a
   [`BaseModel`][pydantic.BaseModel]) used to describe the action to an agent/API
-  (via [`Action.json_schema`][conatus.actions.action.Action.json_schema]). That
-  schema can then be passed to
-  [`generate_openai_json_schema`][conatus.actions.json_schema.generate_openai_json_schema]
+  (via [`Action.json_schema`][toolslurp.action.Action.json_schema]). That schema
+  can then be passed to
+  [`generate_openai_json_schema`][toolslurp.json_schema.generate_openai_json_schema]
   to get a JSON schema that is compatible with the AI provider's APIs.
 
 These are built at definition time, and dynamically updated at runtime when
@@ -249,42 +247,42 @@ mode** schema enforces that:
 In non-strict mode, some type flexibility is allowed, which can be more
 forgiving for loose function signatures or if types are partially specified.
 Because AI providers only support a subset of JSON schema features, there are
-some [`Action`][conatus.actions.action.Action]s that can only produce non-strict
+some [`Action`][toolslurp.action.Action]s that can only produce non-strict
 schemas. [^1]
 
 [^1]: For example, tuples are not properly supported by OpenAI function calling.
 
 To control this, you can set [`strict_mode=True` or
-`False`][conatus.actions.action.Action.strict_mode]. By default, we auto-detect
+`False`][toolslurp.action.Action.strict_mode]. By default, we auto-detect
 whether the function is strict or not.
 
 ## Controlling the behavior of actions <!-- 👍-->
 
 To customize the behavior of actions, you can use either the
-[`@action`][conatus.actions.decorators.action] decorator or the
-[`with_config`][conatus.actions.action.Action.with_config] method. Here are a
-few possibilities.
+[`@action`][toolslurp.decorators.action] decorator or the
+[`with_config`][toolslurp.action.Action.with_config] method. Here are a few
+possibilities.
 
 ### Force variable updates <!-- 👍 -->
 
-If you have an [`Action`][conatus.actions.action.Action] that mutates a
-variable, you can use the `force_update_on` argument to notify the
-[`Runtime`][conatus.runtime.runtime.Runtime] that the variable has been mutated.
-This ensures that the LLM will see the change in the
-[variable][conatus.runtime.variable.RuntimeVariable]'s value history.
+If you have an [`Action`][toolslurp.action.Action] that mutates a variable, you
+can use the `force_update_on` argument to notify the
+[`Runtime`][conatus_core.runtime.runtime.Runtime] that the variable has been
+mutated. This ensures that the LLM will see the change in the
+[variable][conatus_core.runtime.variable.RuntimeVariable]'s value history.
 
 For example, the following code will ensure that the
-[`Runtime`][conatus.runtime.runtime.Runtime] will see the change in the
+[`Runtime`][conatus_core.runtime.runtime.Runtime] will see the change in the
 `browser` variable's value history. [^2]
 
 [^2]:
     Note that the runtime variable **does not** have to be named `browser` in
-    the [`Runtime`][conatus.runtime.runtime.Runtime]. We automatically detect
-    the variable name from the argument name.
+    the [`Runtime`][conatus_core.runtime.runtime.Runtime]. We automatically
+    detect the variable name from the argument name.
 
 ```python
 from conatus import action
-from conatus.utils.browser import SimpleBrowser
+from conatus_browser.browser import SimpleBrowser
 
 @action(force_update_on="browser")
 def browser_goto(browser: SimpleBrowser, url: str) -> None:
@@ -323,8 +321,8 @@ WIP
 
 Sometimes, you want an action that marks the end of the agent's run (like a
 `return` in a regular function). The
-[`terminate`][conatus.actions.preloaded.standard_actions.terminate] action is a
-special case:
+[`terminate`][conatus_actions.standard_actions.terminate] action is a special
+case:
 
 - It expects the run's outputs as arguments.
 - It sets a termination sentinel in the runtime so the agent stops.
@@ -346,7 +344,7 @@ either at definition time or dynamically:
 
 Actions can optionally be **retrievable** — that is, they can be exported into a
 recipe and re-imported elsewhere. This is tracked in
-[`retrievability_info`][conatus.actions.action.Action.retrievability_info].
+[`retrievability_info`][toolslurp.action.Action.retrievability_info].
 
 If you want to turn a run into a reproducible recipe, ensure your actions are
 retrievable.  
@@ -366,7 +364,7 @@ actions** for agent use.
 - Starter packs can be passed anywhere a list of actions is expected.
 
 One common starter pack is the
-[`browsing_actions`][conatus.actions.starter_packs.browsing_actions] starter
+[`browsing_actions`][conatus_actions.starter_packs.browsing_actions] starter
 pack, which includes actions for browsing the web.
 
 ```python
@@ -389,7 +387,7 @@ If you want to group related actions, you can create your own starter pack:
 
 ```python
 from conatus import action, browsing_actions
-from conatus.actions.starter_packs import ActionStarterPack
+from toolslurp.starter_packs import ActionStarterPack
 
 @action
 def fetch_headlines(topic: str) -> list[str]:
@@ -407,14 +405,13 @@ all_actions = browsing_actions + pack
 
 ## Advanced: Modifying the Runtime state <!-- 👍 -->
 
-In general, you will want to use the
-[`@action`][conatus.actions.decorators.action] decorator to create your action.
-If you want to modify the state of the
-[`Runtime`][conatus.runtime.runtime.Runtime], you will need to create a subclass
-of [`Action`][conatus.actions.action.Action] instead:
+In general, you will want to use the [`@action`][toolslurp.decorators.action]
+decorator to create your action. If you want to modify the state of the
+[`Runtime`][conatus_core.runtime.runtime.Runtime], you will need to create a
+subclass of [`Action`][toolslurp.action.Action] instead:
 
 ```python
-from conatus.actions.action import Action
+from toolslurp.action import Action
 
 class MyAction(Action):
 
@@ -426,6 +423,6 @@ class MyAction(Action):
 ```
 
 1. For now, we're requiring that you use the
-   [`@Action.function`][conatus.actions.action.Action.function] decorator to
-   declare which class method is the entrypoint of the action, but that might
-   change in the future.
+   [`@Action.function`][toolslurp.action.Action.function] decorator to declare
+   which class method is the entrypoint of the action, but that might change in
+   the future.

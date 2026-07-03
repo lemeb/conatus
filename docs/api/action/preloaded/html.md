@@ -1,11 +1,11 @@
 ## HTML actions
 
-::: conatus.actions.preloaded.html_actions
+::: conatus_actions.html_actions
     options:
         show_root_heading: true
 
 ## HTML helpers
 
-::: conatus.actions.preloaded.html_helpers
+::: conatus_actions.html_helpers
     options:
         show_root_heading: true

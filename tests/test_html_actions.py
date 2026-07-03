@@ -2,11 +2,11 @@
 
 from bs4 import BeautifulSoup
 
-from conatus.actions.preloaded.html_actions import (
+from conatus_actions.html_actions import (
     get_text_from_list,
     html_select,
 )
-from conatus.actions.preloaded.html_helpers import HTML, HTMLElements
+from conatus_actions.html_helpers import HTML, HTMLElements
 
 _HTML_DOC = """
 <html><body>

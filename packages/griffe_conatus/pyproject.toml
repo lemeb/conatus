@@ -4,6 +4,11 @@
 name = "griffe-conatus"
 version = "0.0.1"
 description = "Griffe extension for Conatus."
+requires-python = ">= 3.10"
+# griffe is imported at module import time (extension.py); declaring it
+# here is what makes a standalone `pip install griffe-conatus` importable
+# (machine-checked by `make standalone-gate`).
+dependencies = ["griffe>=1.5"]
 
 [project.entry-points."mkdocstrings.python.templates"]
 griffe_conatus = "griffe_conatus:get_templates_path"

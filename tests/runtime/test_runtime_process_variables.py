@@ -5,8 +5,8 @@ from collections import Counter, OrderedDict
 
 import pytest
 
-from conatus.runtime.state import RuntimeState
-from conatus.runtime.variable import (
+from conatus_core.runtime.state import RuntimeState
+from conatus_core.runtime.variable import (
     RuntimeVariable,
 )
 

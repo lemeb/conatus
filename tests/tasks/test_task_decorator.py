@@ -7,13 +7,15 @@ from typing import Any
 
 import pytest
 
-from conatus._types import ParamType
-from conatus.actions.preloaded.html_actions import html_find_all
-from conatus.agents.base import MockAgent
-from conatus.runtime.variable import RuntimeVariable
-from conatus.tasks.callable_parsing.parse_outputs import convert_to_output_form
-from conatus.tasks.decorator import task
-from conatus.tasks.default import MockTask, StrictlyTypedTask, Task
+from conatus_actions.html_actions import html_find_all
+from conatus_common._types import ParamType
+from conatus_core.agents.base import MockAgent
+from conatus_core.runtime.variable import RuntimeVariable
+from conatus_core.tasks.callable_parsing.parse_outputs import (
+    convert_to_output_form,
+)
+from conatus_core.tasks.decorator import task
+from conatus_core.tasks.default import MockTask, StrictlyTypedTask, Task
 
 
 def test_task_decorator() -> None:

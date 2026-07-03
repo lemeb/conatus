@@ -1,6 +1,6 @@
 # Printing AI messages
 
-The [`AIModelPrintingMixin`][conatus.models.printing.AIModelPrintingMixin]
+The [`AIModelPrintingMixin`][conatus_llm.printing.AIModelPrintingMixin]
 class is a mixin that is used to print messages during the AI model call.
 
 This class is **not** meant to display the final response to the user,
@@ -40,4 +40,4 @@ classes.
 
 ![Demo of silent mode](../../assets/720_mixin_silent.mov)
 
-::: conatus.models.printing.AIModelPrintingMixin
+::: conatus_llm.printing.AIModelPrintingMixin

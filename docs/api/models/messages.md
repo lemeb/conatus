@@ -3,8 +3,8 @@
 !!! note "You might be looking for..."
 
     * If you're looking for information on the [`AIPrompt`
-      ][conatus.models.inputs_outputs.prompt.AIPrompt] and [`AIResponse`
-      ][conatus.models.inputs_outputs.response.AIResponse] classes, see
+      ][conatus_llm.inputs_outputs.prompt.AIPrompt] and [`AIResponse`
+      ][conatus_llm.inputs_outputs.response.AIResponse] classes, see
       [AI inputs and outputs: an overview](./aiprompt_airesponse.md).
     * If you're looking for information on content parts, see
       [Content parts](./content_parts.md).
@@ -15,15 +15,15 @@
 
 This section describes the main classes for AI messages:
 
-- [`AIMessage`][conatus.models.inputs_outputs.messages.AIMessage], which is a [`Union`
+- [`AIMessage`][conatus_llm.inputs_outputs.messages.AIMessage], which is a [`Union`
 ][typing.Union] of:
-  - [`UserAIMessage`][conatus.models.inputs_outputs.messages.UserAIMessage],
+  - [`UserAIMessage`][conatus_llm.inputs_outputs.messages.UserAIMessage],
     a message from the user.
-  - [`SystemAIMessage`][conatus.models.inputs_outputs.messages.SystemAIMessage],
+  - [`SystemAIMessage`][conatus_llm.inputs_outputs.messages.SystemAIMessage],
     the system (or developer) prompt
-  - [`AssistantAIMessage`][conatus.models.inputs_outputs.messages.AssistantAIMessage]
+  - [`AssistantAIMessage`][conatus_llm.inputs_outputs.messages.AssistantAIMessage]
      , a message from the AI
-  - [`ToolResponseAIMessage`][conatus.models.inputs_outputs.messages.ToolResponseAIMessage],
+  - [`ToolResponseAIMessage`][conatus_llm.inputs_outputs.messages.ToolResponseAIMessage],
     a message that incorporates a response from a tool call.
 
 ## Visual explanation
@@ -38,29 +38,29 @@ messages:
 !!! note
     To make this section more readable, we're not showing the full
     path of the classes, but they can also be imported from the
-    `conatus.models.inputs_outputs.messages` module.
+    `conatus_llm.inputs_outputs.messages` module.
 
-::: conatus.models.inputs_outputs.messages.AIMessage
+::: conatus_llm.inputs_outputs.messages.AIMessage
     options:
         show_root_full_path: false
-::: conatus.models.inputs_outputs.messages.UserAIMessage
+::: conatus_llm.inputs_outputs.messages.UserAIMessage
     options:
         show_root_full_path: false
-::: conatus.models.inputs_outputs.messages.AssistantAIMessage
+::: conatus_llm.inputs_outputs.messages.AssistantAIMessage
     options:
         show_root_full_path: false
-::: conatus.models.inputs_outputs.messages.ToolResponseAIMessage
+::: conatus_llm.inputs_outputs.messages.ToolResponseAIMessage
     options:
         show_root_full_path: false
-::: conatus.models.inputs_outputs.messages.SystemAIMessage
+::: conatus_llm.inputs_outputs.messages.SystemAIMessage
     options:
         show_root_full_path: false
-::: conatus.models.inputs_outputs.messages.ConversationAIMessage
+::: conatus_llm.inputs_outputs.messages.ConversationAIMessage
     options:
         show_root_full_path: false
 
 ## Completion usage
 
-::: conatus.models.inputs_outputs.usage.CompletionUsage
+::: conatus_llm.inputs_outputs.usage.CompletionUsage
     options:
         show_root_full_path: false

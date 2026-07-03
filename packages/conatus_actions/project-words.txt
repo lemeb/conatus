@@ -1,0 +1,26 @@
+# Common words for conatus-actions project
+# IMPORTANT: NEVER RUN `sort` ON THIS FILE
+# The following words are from the template
+basedpyright
+dataclass
+docstrings
+kwargs
+mkdocs
+mkdocstrings
+mypy
+noqa
+paramname
+pydantic
+pyproject
+pyright
+pytest
+venv
+
+# Insert yours underneath
+lemeb
+Léopold
+Mebazaa
+mousedown
+mouseup
+printshop
+toolslurp

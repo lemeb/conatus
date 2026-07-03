@@ -1,7 +1,8 @@
 # Creating a custom AI interface <!-- 🪫 -->
 
 Conatus is designed to be extensible, and one way to extend it is to create a
-custom [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface].
+custom
+[`BaseAIInterface`][conatus_core.agents.ai_interfaces.base.BaseAIInterface].
 
 AI interfaces are the classes that handle the interaction between the agent and
 the LLM. Another way to think of them is as a way to add a step to your agent.
@@ -9,14 +10,14 @@ In essence, they are a glorified prompt constructor and conversation manager.
 
 Pre-loaded AI interfaces include:
 
-- [`PlanningAIInterface`][conatus.agents.ai_interfaces.planning.PlanningAIInterface],
+- [`PlanningAIInterface`][conatus_core.agents.ai_interfaces.planning.PlanningAIInterface],
   which is used to plan the task;
-- [`ExecutionAIInterface`][conatus.agents.ai_interfaces.execution.ExecutionAIInterface],
+- [`ExecutionAIInterface`][conatus_core.agents.ai_interfaces.execution.ExecutionAIInterface],
   which is used to execute the task;
-- [`ReactAIInterface`][conatus.agents.ai_interfaces.react.ReactAIInterface],
+- [`ReactAIInterface`][conatus_core.agents.ai_interfaces.react.ReactAIInterface],
   which is used to implement the ReAct framework;
 - or even
-  [`PlainAIInterface`][conatus.agents.ai_interfaces.plain.PlainAIInterface],
+  [`PlainAIInterface`][conatus_core.agents.ai_interfaces.plain.PlainAIInterface],
   which is used to implement very simple conversations.
 
 But you can also create your own AI interfaces. This is useful if you want to
@@ -29,30 +30,30 @@ should adjust.
 
 <!-- markdownlint-disable MD013 -->
 
-## The [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface] class <!-- 👍 -->
+## The [`BaseAIInterface`][conatus_core.agents.ai_interfaces.base.BaseAIInterface] class <!-- 👍 -->
 
 <!-- markdownlint-enable MD013 -->
 
-The [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface] class
-is the abstract base class for all AI interfaces. It really only exposes two
-methods:
+The [`BaseAIInterface`][conatus_core.agents.ai_interfaces.base.BaseAIInterface]
+class is the abstract base class for all AI interfaces. It really only exposes
+two methods:
 
-- [`run`][conatus.agents.ai_interfaces.base.BaseAIInterface.run]: This method
-  takes no arguments, and returns an
-  [`AIInterfacePayload`][conatus.agents.ai_interfaces.base.AIInterfacePayload],
+- [`run`][conatus_core.agents.ai_interfaces.base.BaseAIInterface.run]: This
+  method takes no arguments, and returns an
+  [`AIInterfacePayload`][conatus_core.agents.ai_interfaces.base.AIInterfacePayload],
   containing the result of the AI interface, the cost, the finish reason, the
   response from the LLM, and potentially a structured output.
-- [`arun`][conatus.agents.ai_interfaces.base.BaseAIInterface.arun]: The
+- [`arun`][conatus_core.agents.ai_interfaces.base.BaseAIInterface.arun]: The
   asynchronous version of the
-  [`run`][conatus.agents.ai_interfaces.base.BaseAIInterface.run] method.
+  [`run`][conatus_core.agents.ai_interfaces.base.BaseAIInterface.run] method.
 
 In reality, these methods implement a loop that relies on a few other methods,
 including
-[`make_prompt`][conatus.agents.ai_interfaces.base.BaseAIInterface.make_prompt],
-[`should_continue`][conatus.agents.ai_interfaces.base.BaseAIInterface.should_continue],
-[`make_new_messages`][conatus.agents.ai_interfaces.base.BaseAIInterface.make_new_messages],
+[`make_prompt`][conatus_core.agents.ai_interfaces.base.BaseAIInterface.make_prompt],
+[`should_continue`][conatus_core.agents.ai_interfaces.base.BaseAIInterface.should_continue],
+[`make_new_messages`][conatus_core.agents.ai_interfaces.base.BaseAIInterface.make_new_messages],
 and
-[`extract_result`][conatus.agents.ai_interfaces.base.BaseAIInterface.extract_result].
+[`extract_result`][conatus_core.agents.ai_interfaces.base.BaseAIInterface.extract_result].
 
 !!! info "More details"
 
@@ -61,34 +62,35 @@ and
 
 <!-- markdownlint-disable MD013 -->
 
-### [`BaseAIInterfaceWithTask`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask] vs [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface] <!-- 👍 -->
+### [`BaseAIInterfaceWithTask`][conatus_core.agents.ai_interfaces.base.BaseAIInterfaceWithTask] vs [`BaseAIInterface`][conatus_core.agents.ai_interfaces.base.BaseAIInterface] <!-- 👍 -->
 
 <!-- markdownlint-enable MD013 -->
 
 Another wrinkle to keep in mind is that there are two concrete implementations
-of the [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface]
+of the
+[`BaseAIInterface`][conatus_core.agents.ai_interfaces.base.BaseAIInterface]
 class:
 
-- [`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface], which
-  does not have a task;
-- [`BaseAIInterfaceWithTask`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask],
-  which is linked to a [`Task`][conatus.tasks.default.Task].
+- [`BaseAIInterface`][conatus_core.agents.ai_interfaces.base.BaseAIInterface],
+  which does not have a task;
+- [`BaseAIInterfaceWithTask`][conatus_core.agents.ai_interfaces.base.BaseAIInterfaceWithTask],
+  which is linked to a [`Task`][conatus_core.tasks.default.Task].
 
 Here, we will focus on the
-[`BaseAIInterfaceWithTask`][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask]
+[`BaseAIInterfaceWithTask`][conatus_core.agents.ai_interfaces.base.BaseAIInterfaceWithTask]
 class, since we need to communicate to the AI information such as previous
 steps, the task definition, etc. Note, however, that the lessons you will learn
 here will apply to the
-[`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface] class as
-well.
+[`BaseAIInterface`][conatus_core.agents.ai_interfaces.base.BaseAIInterface]
+class as well.
 
 ## Preparing the prompt <!-- 👍 -->
 
 First, you need to prepare the prompt. This is done in the [`make_prompt`
-][conatus.agents.ai_interfaces.base.BaseAIInterface.make_prompt] method.
+][conatus_core.agents.ai_interfaces.base.BaseAIInterface.make_prompt] method.
 
 This method should return an
-[`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt] object. While the
+[`AIPrompt`][conatus_llm.inputs_outputs.prompt.AIPrompt] object. While the
 structure of that class might seem daunting at first, it's actually quite simple
 to instantiate:
 
@@ -147,11 +149,11 @@ the current state, and format them in a way that is easy for the LLM to
 understand.
 
 Thankfully, the
-[`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface] class has
-several methods that help with this.
+[`BaseAIInterface`][conatus_core.agents.ai_interfaces.base.BaseAIInterface]
+class has several methods that help with this.
 
 For instance, the [`get_steps_so_far_xml`
-][conatus.agents.ai_interfaces.base.BaseAIInterfaceWithTask.get_steps_so_far_xml]
+][conatus_core.agents.ai_interfaces.base.BaseAIInterfaceWithTask.get_steps_so_far_xml]
 method returns the previous steps in XML format, which is easy for the LLM to
 understand.
 
@@ -162,10 +164,10 @@ We could do something like this:
 from collections.abc import Collection
 from dataclasses import dataclass
 
-from conatus.agents.ai_interfaces.base import BaseAIInterfaceWithTask
-from conatus.models.inputs_outputs.prompt import AIPrompt
-from conatus.models.inputs_outputs.messages import ConversationAIMessage, SystemAIMessage
-from conatus.models.inputs_outputs.response import AIResponse
+from conatus_core.agents.ai_interfaces.base import BaseAIInterfaceWithTask
+from conatus_llm.inputs_outputs.prompt import AIPrompt
+from conatus_llm.inputs_outputs.messages import ConversationAIMessage, SystemAIMessage
+from conatus_llm.inputs_outputs.response import AIResponse
 
 @dataclass
 class ReflectionPayload:
@@ -198,23 +200,24 @@ class ReflectionAIInterface(BaseAIInterfaceWithTask[ReflectionPayload]):
 ```
 
 Now, `ReflectionAIInterface.make_prompt` will return an [`AIPrompt`
-][conatus.models.inputs_outputs.prompt.AIPrompt] object with the system and user
+][conatus_llm.inputs_outputs.prompt.AIPrompt] object with the system and user
 prompts prepared. This can be safely passed to the LLM (e.g. [`OpenAIModel`
-][conatus.models.open_ai.OpenAIModel]'s [`acall`
-][conatus.models.open_ai.OpenAIModel.acall] or [`acall_stream`
-][conatus.models.open_ai.OpenAIModel.acall_stream] methods).
+][conatus_llm.open_ai.OpenAIModel]'s [`acall`
+][conatus_llm.open_ai.OpenAIModel.acall] or [`acall_stream`
+][conatus_llm.open_ai.OpenAIModel.acall_stream] methods).
 
 You'll note that we also passed an `output_schema` to the [`AIPrompt`
-][conatus.models.inputs_outputs.prompt.AIPrompt] object. This is because we want
-to validate the response from the LLM. If the response is not in the correct
+][conatus_llm.inputs_outputs.prompt.AIPrompt] object. This is because we want to
+validate the response from the LLM. If the response is not in the correct
 format, the LLM will be asked to fix it.
 
 ## Determine whether to continue or not <!-- 👍 -->
 
 By default, the
-[`BaseAIInterface`][conatus.agents.ai_interfaces.base.BaseAIInterface] class
-will stop after one turn. But you can change the behavior by overriding the
-[`should_continue`][conatus.agents.ai_interfaces.base.BaseAIInterface.should_continue]
+[`BaseAIInterface`][conatus_core.agents.ai_interfaces.base.BaseAIInterface]
+class will stop after one turn. But you can change the behavior by overriding
+the
+[`should_continue`][conatus_core.agents.ai_interfaces.base.BaseAIInterface.should_continue]
 method.
 
 For instance, let's say that we will require the instructions, if they are
@@ -225,9 +228,9 @@ given, to be longer than 100 characters; otherwise, we ask the LLM to fix it.
 from dataclasses import dataclass
 from typing import Literal
 
-from conatus.agents.ai_interfaces.base import BaseAIInterfaceWithTask
-from conatus.models.inputs_outputs.messages import ConversationAIMessage, UserAIMessage
-from conatus.models.inputs_outputs.response import AIResponse
+from conatus_core.agents.ai_interfaces.base import BaseAIInterfaceWithTask
+from conatus_llm.inputs_outputs.messages import ConversationAIMessage, UserAIMessage
+from conatus_llm.inputs_outputs.response import AIResponse
 
 @dataclass
 class ReflectionPayload:
@@ -279,16 +282,16 @@ from dataclasses import dataclass
 from typing import Literal
 
 from conatus import browsing_actions, task
-from conatus.agents.ai_interfaces.base import BaseAIInterfaceWithTask
-from conatus.models.inputs_outputs.messages import (
+from conatus_core.agents.ai_interfaces.base import BaseAIInterfaceWithTask
+from conatus_llm.inputs_outputs.messages import (
     ConversationAIMessage,
     SystemAIMessage,
     UserAIMessage,
 )
-from conatus.models.inputs_outputs.prompt import AIPrompt
-from conatus.models.inputs_outputs.response import AIResponse
-from conatus.runtime.runtime import Runtime
-from conatus.io.file import FileWriter
+from conatus_llm.inputs_outputs.prompt import AIPrompt
+from conatus_llm.inputs_outputs.response import AIResponse
+from conatus_core.runtime.runtime import Runtime
+from conatus_common.io.file import FileWriter
 
 @dataclass
 class ReflectionPayload:

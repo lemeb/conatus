@@ -1,15 +1,15 @@
 # Using AI models directly <!-- 👍 -->
 
-While Conatus is designed to be used at the [`Task`][conatus.tasks.default.Task]
-level, it is also possible to use the AI models directly. This tutorial goes
-through the main ways to do so.
+While Conatus is designed to be used at the
+[`Task`][conatus_core.tasks.default.Task] level, it is also possible to use the
+AI models directly. This tutorial goes through the main ways to do so.
 
 ## Installation <!-- 👍 -->
 
 Conatus supports multiple AI providers. In this tutorial, we'll use
-[OpenAI][conatus.models.open_ai.OpenAIModel], but we also support [Anthropic
-][conatus.models.anthropic.AnthropicAIModel] and [Google
-][conatus.models.google.GoogleAIModel].
+[OpenAI][conatus_llm.open_ai.OpenAIModel], but we also support [Anthropic
+][conatus_llm.anthropic.AnthropicAIModel] and [Google
+][conatus_llm.google.GoogleAIModel].
 
 Note that only OpenAI is installed by default. To install the other providers,
 use the following command:
@@ -34,16 +34,16 @@ Alternatively, you can pass the API key to the model, or use a `.env` file.
 
 ### A first, simple prompt <!-- 👍 -->
 
-Create an [`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt], call the
+Create an [`AIPrompt`][conatus_llm.inputs_outputs.prompt.AIPrompt], call the
 model, and view the
-[`AIResponse`][conatus.models.inputs_outputs.response.AIResponse].
+[`AIResponse`][conatus_llm.inputs_outputs.response.AIResponse].
 
 To make the example simpler, we'll use the
-[`simple_call`][conatus.models.base.BaseAIModel.simple_call] method, which
-returns the raw text of the response.
+[`simple_call`][conatus_llm.base.BaseAIModel.simple_call] method, which returns
+the raw text of the response.
 
 ```python
-from conatus.models import OpenAIModel
+from conatus_llm import OpenAIModel
 from conatus import AIPrompt
 
 model = OpenAIModel()
@@ -58,7 +58,7 @@ This is a simple example. You can also:
 - pass a system message to the `system` argument
 
 For more information, see the [AIPrompt API
-reference][conatus.models.inputs_outputs.prompt.AIPrompt], or the
+reference][conatus_llm.inputs_outputs.prompt.AIPrompt], or the
 [Messages](../explanation/messages.md) concept page.
 
 #### Streaming responses <!-- 👍 -->
@@ -66,13 +66,13 @@ reference][conatus.models.inputs_outputs.prompt.AIPrompt], or the
 You can choose to either stream the response or not.
 
 If you want to get the response as a single string, you can use the
-[`call`][conatus.models.base.BaseAIModel.call] method. Otherwise, you can use
-the [`call_stream`][conatus.models.base.BaseAIModel.call_stream] method. In both
-cases, we'll need to create an [`AIPrompt`
-][conatus.models.inputs_outputs.prompt.AIPrompt] object.
+[`call`][conatus_llm.base.BaseAIModel.call] method. Otherwise, you can use the
+[`call_stream`][conatus_llm.base.BaseAIModel.call_stream] method. In both cases,
+we'll need to create an [`AIPrompt`
+][conatus_llm.inputs_outputs.prompt.AIPrompt] object.
 
 ```python
-from conatus.models import OpenAIModel
+from conatus_llm import OpenAIModel
 from conatus import AIPrompt
 
 model = OpenAIModel()
@@ -86,20 +86,20 @@ print(response.all_text)
 
 As you can see, in the second case, the response is streamed to the console
 before it disappears. For the rest of the tutorial, we'll use the [`call_stream`
-][conatus.models.base.BaseAIModel.call_stream] method.
+][conatus_llm.base.BaseAIModel.call_stream] method.
 
 ### Using tools (functions/actions) in prompts <!-- 👍 -->
 
 You can pass a list of functions/actions to the `actions` argument of the
 `AIPrompt` class. The AI model will then decide whether to call them.
 
-We'll stop using the
-[`simple_call`][conatus.models.base.BaseAIModel.simple_call] method, and use the
-full [`call`][conatus.models.base.BaseAIModel.call] method instead.
+We'll stop using the [`simple_call`][conatus_llm.base.BaseAIModel.simple_call]
+method, and use the full [`call`][conatus_llm.base.BaseAIModel.call] method
+instead.
 
 ```python
 from conatus import action, AIPrompt
-from conatus.models import OpenAIModel
+from conatus_llm import OpenAIModel
 
 def add_numbers(a: int, b: int) -> int:
     return a + b
@@ -113,17 +113,17 @@ print(response.tool_calls[0].name, response.tool_calls[0].arguments_as_str)
 
 ## Responding to tool calls <!-- 👍 -->
 
-To enable tool calls, we need to use the [`Runtime`][conatus.runtime.Runtime]
-class to execute them.
+To enable tool calls, we need to use the
+[`Runtime`][conatus_core.runtime.Runtime] class to execute them.
 
 ### Simple example <!-- 👍 -->
 
 Let's start with a simple example:
 
 ```python
-from conatus.runtime import Runtime
+from conatus_core.runtime import Runtime
 from conatus import action, AIPrompt
-from conatus.models import OpenAIModel
+from conatus_llm import OpenAIModel
 
 @action
 def multiply(a: int, b: int) -> int:
@@ -155,8 +155,8 @@ that returns a pandas DataFrame.
 import pandas as pd
 import random
 from conatus import AIPrompt, action
-from conatus.models import OpenAIModel
-from conatus.runtime import Runtime
+from conatus_llm import OpenAIModel
+from conatus_core.runtime import Runtime
 
 @action
 def add_new_user(df: pd.DataFrame, name: str, age: int) -> pd.DataFrame:
@@ -191,10 +191,10 @@ print(response.all_text)
 So far, we've only made a single-turn conversation. To make a multi-turn
 conversation, we need to pass the conversation history to the model. We can do
 this by passing the `previous_messages` and `new_messages` arguments to the
-[`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt] constructor.
+[`AIPrompt`][conatus_llm.inputs_outputs.prompt.AIPrompt] constructor.
 
 ```python
-from conatus.models import OpenAIModel
+from conatus_llm import OpenAIModel
 from conatus import AIPrompt, UserAIMessage
 
 model = OpenAIModel()
@@ -211,17 +211,17 @@ for i in range(3):
 
 Note that you mix and match the `previous_messages` and `new_messages` arguments
 with other arguments like `actions` and `output_schema`. For more information,
-see the [AIPrompt API reference][conatus.models.inputs_outputs.prompt.AIPrompt].
+see the [AIPrompt API reference][conatus_llm.inputs_outputs.prompt.AIPrompt].
 
 ## Structured outputs <!-- 👍 -->
 
 Request a response matching a specific schema using
-[`output_schema`][conatus.models.inputs_outputs.prompt.AIPrompt]:
+[`output_schema`][conatus_llm.inputs_outputs.prompt.AIPrompt]:
 
 ```python
 from pydantic import BaseModel
 from conatus import AIPrompt
-from conatus.models import OpenAIModel
+from conatus_llm import OpenAIModel
 
 class WeatherReport(BaseModel):
     city: str
@@ -238,7 +238,7 @@ print(response.structured_output)
 ```
 
 For more information, see the API reference for
-[`AIResponse.structured_output`][conatus.models.inputs_outputs.response.AIResponse.structured_output].
+[`AIResponse.structured_output`][conatus_llm.inputs_outputs.response.AIResponse.structured_output].
 
 ## Putting it all together <!-- 👍 -->
 
@@ -246,8 +246,8 @@ Combine all pieces for an iterative, tool-using conversation:
 
 ```python
 from conatus import action, AIPrompt, UserAIMessage
-from conatus.runtime import Runtime
-from conatus.models import OpenAIModel
+from conatus_core.runtime import Runtime
+from conatus_llm import OpenAIModel
 
 @action
 def fib(n: int) -> int:
@@ -278,16 +278,16 @@ for _ in range(2):  # Expand as many turns as you like
 ```
 
 For more information, see the API reference for
-[`AIResponse.tool_calls`][conatus.models.inputs_outputs.response.AIResponse.tool_calls].
+[`AIResponse.tool_calls`][conatus_llm.inputs_outputs.response.AIResponse.tool_calls].
 
 ## Inspecting usage and cost <!-- 👍 -->
 
 Every response tracks usage statistics
-([`CompletionUsage`][conatus.models.inputs_outputs.usage.CompletionUsage]) and
+([`CompletionUsage`][conatus_llm.inputs_outputs.usage.CompletionUsage]) and
 pricing:
 
 ```python
-from conatus.models import OpenAIModel
+from conatus_llm import OpenAIModel
 from conatus import AIPrompt
 
 model = OpenAIModel()

@@ -1,9 +1,9 @@
 # Starter packs 📦📦📦
 
-These are curated collections of [`Action`][conatus.actions.action.Action]s
-that you can use to build [`Task`][conatus.tasks.default.Task]s. You can pass
-them in the [`Task`][conatus.tasks.default.Task] constructor like any other
-[`Action`][conatus.actions.action.Action]:
+These are curated collections of [`Action`][toolslurp.action.Action]s
+that you can use to build [`Task`][conatus_core.tasks.default.Task]s. You can pass
+them in the [`Task`][conatus_core.tasks.default.Task] constructor like any other
+[`Action`][toolslurp.action.Action]:
 
 ```python
 from conatus import Browser, action
@@ -29,10 +29,10 @@ assert len(task.actions) > 4
 
 ## Browsing starter packs
 
-::: conatus.actions.starter_packs.browsing_actions
+::: conatus_actions.starter_packs.browsing_actions
     options:
         show_root_full_path: false
 
-::: conatus.actions.starter_packs.visible_browsing_actions
+::: conatus_actions.starter_packs.visible_browsing_actions
     options:
         show_root_full_path: false

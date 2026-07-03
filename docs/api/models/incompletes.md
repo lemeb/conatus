@@ -4,11 +4,11 @@
 !!! note "You might be looking for..."
 
     * If you're looking for information on the [`AIPrompt`
-      ][conatus.models.inputs_outputs.prompt.AIPrompt] and [`AIResponse`
-      ][conatus.models.inputs_outputs.response.AIResponse] classes, see
+      ][conatus_llm.inputs_outputs.prompt.AIPrompt] and [`AIResponse`
+      ][conatus_llm.inputs_outputs.response.AIResponse] classes, see
       [AI inputs and outputs: an overview](./aiprompt_airesponse.md).
     * If you're looking for information on the [`AIMessage`
-      ][conatus.models.inputs_outputs.messages.AIMessage] classes, see
+      ][conatus_llm.inputs_outputs.messages.AIMessage] classes, see
       [AI messages](./messages.md).
     * If you're looking for information on content parts, see
       [Content parts](./content_parts.md).
@@ -50,7 +50,7 @@ The following classes can help:
 In practice, it looks like this:
 
 ```python
-from conatus.models.inputs_outputs.content_parts import (
+from conatus_llm.inputs_outputs.content_parts import (
     IncompleteAssistantAIMessageContentTextPart as IncompleteTextPart,
 )
 
@@ -66,11 +66,11 @@ You can also make sure that the addition is "smart", in that it will merge
 content parts that are continuation, but not if they are distinct content parts.
 
 ```python
-from conatus.models.inputs_outputs.messages import IncompleteAssistantAIMessage
-from conatus.models.inputs_outputs.content_parts import (
+from conatus_llm.inputs_outputs.messages import IncompleteAssistantAIMessage
+from conatus_llm.inputs_outputs.content_parts import (
     IncompleteAssistantAIMessageContentToolCallPart as IncompleteToolCallPart,
 )
-from conatus.models.inputs_outputs.tool_calls import IncompleteAIToolCall
+from conatus_llm.inputs_outputs.tool_calls import IncompleteAIToolCall
 
 # We have two stream events...
 tool_call_chunk_0a = IncompleteToolCallPart(
@@ -106,28 +106,28 @@ assert (chunk0a + chunk0b + chunk1) == IncompleteAssistantAIMessage(
 
 ## Base class for all incomplete data structures
 
-::: conatus.models.inputs_outputs.common.T
-::: conatus.models.inputs_outputs.common.Addable
+::: conatus_llm.inputs_outputs.common.T
+::: conatus_llm.inputs_outputs.common.Addable
     options:
         members:
             - __add__
             - __radd__
-::: conatus.models.inputs_outputs.common.Incomplete
+::: conatus_llm.inputs_outputs.common.Incomplete
     options:
         members:
             - complete
 
 ## Incomplete data structures
 
-::: conatus.models.inputs_outputs.response.IncompleteAIResponse
-::: conatus.models.inputs_outputs.messages.IncompleteAssistantAIMessage
+::: conatus_llm.inputs_outputs.response.IncompleteAIResponse
+::: conatus_llm.inputs_outputs.messages.IncompleteAssistantAIMessage
 
-::: conatus.models.inputs_outputs.content_parts.IncompleteAssistantAIMessageContentPart
-::: conatus.models.inputs_outputs.content_parts.IncompleteAssistantAIMessageContentTextPart
-::: conatus.models.inputs_outputs.content_parts.IncompleteAssistantAIMessageContentToolCallPart
-::: conatus.models.inputs_outputs.content_parts.IncompleteAssistantAIMessageContentRefusalPart
-::: conatus.models.inputs_outputs.content_parts.IncompleteAssistantAIMessageContentReasoningPart
+::: conatus_llm.inputs_outputs.content_parts.IncompleteAssistantAIMessageContentPart
+::: conatus_llm.inputs_outputs.content_parts.IncompleteAssistantAIMessageContentTextPart
+::: conatus_llm.inputs_outputs.content_parts.IncompleteAssistantAIMessageContentToolCallPart
+::: conatus_llm.inputs_outputs.content_parts.IncompleteAssistantAIMessageContentRefusalPart
+::: conatus_llm.inputs_outputs.content_parts.IncompleteAssistantAIMessageContentReasoningPart
 
 ## Incomplete tool calls
 
-::: conatus.models.inputs_outputs.tool_calls.IncompleteAIToolCall
+::: conatus_llm.inputs_outputs.tool_calls.IncompleteAIToolCall

@@ -1,4 +1,4 @@
-::: conatus.utils.browser.dom.chrome
+::: conatus_browser.browser.dom.chrome
   options:
     members:
       - ChromeDOM

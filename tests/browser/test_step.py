@@ -2,13 +2,13 @@
 # Ruff is confused by test fixtures
 # ruff: noqa: F811
 
-from conatus.utils.browser.full import FullBrowser
-from conatus.utils.browser.post_processing.screenshot import (
+from conatus_browser.browser.full import FullBrowser
+from conatus_browser.browser.post_processing.screenshot import (
     get_base64_screenshot,
     get_img_screenshot,
 )
-from conatus.utils.browser.simple import SimpleBrowser
-from conatus.utils.browser.step import Step
+from conatus_browser.browser.simple import SimpleBrowser
+from conatus_browser.browser.step import Step
 
 from .fixtures import (  # noqa: F401
     browser_that_saves,  # pyright: ignore[reportUnusedImport]

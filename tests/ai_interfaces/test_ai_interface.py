@@ -6,17 +6,17 @@ from collections.abc import Collection
 from dataclasses import dataclass
 
 from conatus import AIPrompt
-from conatus.agents.ai_interfaces.base import (
+from conatus_core.agents.ai_interfaces.base import (
     DEFAULT_MAX_TURNS,
     BaseAIInterface,
 )
-from conatus.models.inputs_outputs.messages import (
+from conatus_llm.inputs_outputs.messages import (
     ConversationAIMessage,
     SystemAIMessage,
 )
-from conatus.models.inputs_outputs.response import AIResponse
-from conatus.models.names import ModelType
-from conatus.models.open_ai.open_ai import OpenAIModel
+from conatus_llm.inputs_outputs.response import AIResponse
+from conatus_llm.names import ModelType
+from conatus_llm.open_ai.open_ai import OpenAIModel
 
 if sys.version_info >= (3, 12):
     from typing import override

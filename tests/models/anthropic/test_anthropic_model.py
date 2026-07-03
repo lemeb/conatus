@@ -2,7 +2,7 @@
 
 import os
 
-from conatus.models.anthropic.anthropic import AnthropicAIModel
+from conatus_llm.anthropic.anthropic import AnthropicAIModel
 
 
 def test_anthropic_model_types_default_model_name() -> None:

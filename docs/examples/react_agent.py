@@ -12,7 +12,7 @@ from currency_converter import CurrencyConverter
 from duckduckgo_search import DDGS
 from trafilatura import extract, fetch_url
 
-from conatus.agents.react import ReactAgent
+from conatus_core.agents.react import ReactAgent
 
 
 def get_text_from_url(url: str) -> str:

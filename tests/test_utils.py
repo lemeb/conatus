@@ -1,8 +1,8 @@
-from conatus.runtime.variable import RuntimeVariable
-from conatus.utils.common_processing import (
+from conatus_common.common_processing import (
     extract_code_blocks,
     generate_import_statement,
 )
+from conatus_core.runtime.variable import RuntimeVariable
 
 
 def test_generate_import_statement_basic() -> None:
@@ -87,7 +87,7 @@ def test_generate_import_stmt_runtime_variable() -> None:
     t_val = type(variable.value)
     import_statement = generate_import_statement(t)
     assert import_statement == (
-        "conatus.runtime.variable",
+        "conatus_core.runtime.variable",
         "RuntimeVariable",
     )
     import_statement_val = generate_import_statement(t_val)

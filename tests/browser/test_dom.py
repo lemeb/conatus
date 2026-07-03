@@ -5,7 +5,7 @@ import os
 
 import pytest
 
-from conatus.utils.browser.simple import SimpleBrowser
+from conatus_browser.browser.simple import SimpleBrowser
 
 from .fixtures import (  # noqa: F401
     simple_browser,  # pyright: ignore[reportUnusedImport]

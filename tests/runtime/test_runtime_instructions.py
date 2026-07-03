@@ -12,24 +12,26 @@ from typing import TYPE_CHECKING, cast
 import pandas as pd
 import pytest
 
-from conatus.actions.decorators import action
-from conatus.models.inputs_outputs.messages import ToolResponseAIMessage
-from conatus.models.inputs_outputs.tool_calls import AIToolCall
-from conatus.runtime.instruction import (
+from conatus_common.errors import AvailableActionNotFoundError
+from conatus_core.runtime.instruction import (
     RuntimeJSONInstruction,
     RuntimePythonInstruction,
 )
-from conatus.runtime.runtime import Runtime
-from conatus.runtime.state import RuntimeStateStep
-from conatus.runtime.variable import RuntimeVariable
-from conatus.tasks.callable_parsing.runtime import generate_state_and_runtime
-from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
-from conatus.tasks.default import Task
-from conatus.utils.errors import AvailableActionNotFoundError
+from conatus_core.runtime.runtime import Runtime
+from conatus_core.runtime.state import RuntimeStateStep
+from conatus_core.runtime.variable import RuntimeVariable
+from conatus_core.tasks.callable_parsing.runtime import (
+    generate_state_and_runtime,
+)
+from conatus_core.tasks.config import ConsolidatedTaskConfig, TaskConfig
+from conatus_core.tasks.default import Task
+from conatus_llm.inputs_outputs.messages import ToolResponseAIMessage
+from conatus_llm.inputs_outputs.tool_calls import AIToolCall
+from toolslurp.decorators import action
 
 if TYPE_CHECKING:
-    from conatus._types import ParamType
-    from conatus.utils.common_types import JSONType
+    from conatus_common._types import ParamType
+    from conatus_common.common_types import JSONType
 
 os.environ["OPENAI_API_KEY"] = "fake"
 
