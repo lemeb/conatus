@@ -31,6 +31,14 @@ dependencies = [
 ]
 requires-python = ">=3.10"
 
+# Provider extras forward to the llm member's extras (openai is already the
+# default provider via the base dependency). Lockstep-pinned like every
+# other intra-workspace edge (tests/test_workspace.py).
+[project.optional-dependencies]
+anthropic = ["conatus_llm[anthropic]==0.0.1"]
+google = ["conatus_llm[google]==0.0.1"]
+all = ["conatus_llm[anthropic,google]==0.0.1"]
+
 [dependency-groups]
 
 # AI providers

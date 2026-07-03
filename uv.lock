@@ -494,6 +494,17 @@ dependencies = [
     { name = "typing-extensions" },
 ]
 
+[package.optional-dependencies]
+all = [
+    { name = "conatus-llm", extra = ["anthropic", "google"] },
+]
+anthropic = [
+    { name = "conatus-llm", extra = ["anthropic"] },
+]
+google = [
+    { name = "conatus-llm", extra = ["google"] },
+]
+
 [package.dev-dependencies]
 anthropic = [
     { name = "anthropic" },
@@ -550,6 +561,9 @@ requires-dist = [
     { name = "conatus-browser", editable = "packages/conatus_browser" },
     { name = "conatus-common", editable = "packages/conatus_common" },
     { name = "conatus-core", editable = "packages/conatus_core" },
+    { name = "conatus-llm", extras = ["anthropic"], marker = "extra == 'anthropic'", editable = "packages/conatus_llm" },
+    { name = "conatus-llm", extras = ["anthropic", "google"], marker = "extra == 'all'", editable = "packages/conatus_llm" },
+    { name = "conatus-llm", extras = ["google"], marker = "extra == 'google'", editable = "packages/conatus_llm" },
     { name = "conatus-llm", extras = ["openai"], editable = "packages/conatus_llm" },
     { name = "griffe", specifier = ">=1.5" },
     { name = "pydantic", specifier = ">=2" },
@@ -557,6 +571,7 @@ requires-dist = [
     { name = "toolslurp", editable = "packages/toolslurp" },
     { name = "typing-extensions", specifier = ">=4.13.2" },
 ]
+provides-extras = ["anthropic", "google", "all"]
 
 [package.metadata.requires-dev]
 anthropic = [{ name = "anthropic", specifier = ">=0.49.0" }]

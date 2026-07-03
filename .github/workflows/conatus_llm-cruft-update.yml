@@ -10,10 +10,12 @@
 #
 # NOTE: PRs created with the default GITHUB_TOKEN do NOT trigger CI
 # (GitHub suppresses workflow runs for events created by GITHUB_TOKEN to
-# prevent recursion). The cruft PRs this workflow opens therefore show NO
-# checks until someone pushes to the branch or closes/reopens the PR.
-# TODO(human): provide a PAT or GitHub App token in secrets and use it in
-# the create-pull-request step below so cruft PRs get CI.
+# prevent recursion). Instead of requiring a PAT, this workflow is
+# SELF-GATING: the accept leg runs the member's full check + test gates on
+# exactly the tree the PR will contain, and only opens the accept-PR if
+# they pass (a red run here means the template update broke the member;
+# the reject-leg PR is still offered). A PAT/App token would additionally
+# let template changes to workflow files propagate -- see the matrix note.
 name: conatus_llm cruft update
 permissions:
   contents: write
@@ -108,6 +110,18 @@ jobs:
 
           git restore --staged .
 
+      - name: Gate the updated tree (member checks + tests)
+        # Runs on exactly the tree the accept-PR will contain. PRs opened
+        # with the default GITHUB_TOKEN never trigger CI, so this step is
+        # the accept-PR's CI. Failure -> job red, no accept PR; the reject
+        # leg (separate matrix job) still opens its PR.
+        if: steps.check.outputs.has_changes == '1' && startsWith(matrix.branch, 'cruft/update')
+        run: |
+          cd packages/conatus_llm
+          make install-all
+          make check md-check spell-check
+          make test-all
+
       - name: Create pull request
         if: steps.check.outputs.has_changes == '1'
         uses: peter-evans/create-pull-request@v7
@@ -120,8 +134,9 @@ jobs:
           # line below.
           # More info can be found here:
           # https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens
-          # TODO(human): this GITHUB_TOKEN also means the PRs opened here
-          # never trigger CI (see header note) -- swap in a PAT/App token.
+          # The gate step above substitutes for PR-triggered CI (see
+          # header note); a PAT/App token is only needed if template
+          # changes to workflow files should propagate automatically.
           token: ${{ secrets.GITHUB_TOKEN }}
           add-paths: ${{ matrix.add-paths }}
           commit-message: ${{ matrix.commit-message }}

@@ -572,13 +572,11 @@ suite remains root-owned in `tests/` — a deliberate narrowing of §3's
 per-package-unit-test table entry); per-package CI + `cruft-update` workflow
 pairs exist for all six members; the central `mkdocs build --strict` is green.
 
-Still open: review the 10 mypy `[unreachable]` findings as possible latent bugs;
-and the umbrella provider extras decided in §7 — `conatus[anthropic]` /
-`conatus[google]` (and possibly `conatus[all]`) as
-`[project.optional-dependencies]` forwarding to `conatus_llm[anthropic]` /
-`conatus_llm[google]`. Today the root only has same-named _dependency-groups_,
-which are dev-only and do nothing for `pip install conatus[...]` users (tracked
-in §9.6).
+Still open: review the 10 mypy `[unreachable]` findings as possible latent bugs.
+The umbrella provider extras decided in §7 are now **wired**:
+`conatus[anthropic]` / `conatus[google]` / `conatus[all]` are real
+`[project.optional-dependencies]` forwarding to `conatus_llm[...]`,
+lockstep-pinned like every other intra-workspace edge.
 
 ### 9.5 Definition of Done (acceptance gates)
 
@@ -604,25 +602,27 @@ in §9.6).
   guards a sub-umbrella edge the layers contract cannot see.
 - **Standalone installs**: `pip install <engine>` pulls **zero** `conatus-*`;
   `pip install conatus` works with `openai` default; provider extras resolve.
-  **DONE except the umbrella provider extras** — `conatus[anthropic]`/
-  `[google]` don't exist yet (§9.4/§9.6), so that clause of this gate cannot
-  pass today. The rest is machine-checked by `make standalone-gate`
-  (`dev/standalone_gate.py`): every member wheel (incl. `griffe-conatus`) is
-  built into a scratch dist dir, then installed into a fresh venv via
-  `uv pip install --find-links` (PyPI allowed for third-party deps only) and its
-  top module imported; the gate fails loudly if any sibling resolves from PyPI
-  instead of the local wheel (METADATA-hash provenance check — the class of bug
-  behind the `toolforge`→`toolslurp` PyPI collision) or if the import errors.
+  **DONE** — `conatus[anthropic]` / `[google]` / `[all]` forward to
+  `conatus_llm[...]` (§9.4). The rest is machine-checked by
+  `make standalone-gate` (`dev/standalone_gate.py`): every member wheel (incl.
+  `griffe-conatus`) is built into a scratch dist dir, then installed into a
+  fresh venv via `uv pip install --find-links` (PyPI allowed for third-party
+  deps only) and its top module imported; the gate fails loudly if any sibling
+  resolves from PyPI instead of the local wheel (METADATA-hash provenance check
+  — the class of bug behind the `toolforge`→`toolslurp` PyPI collision) or if
+  the import errors.
 - `import conatus` + public deep paths resolve via umbrella re-exports. **DONE,
   as amended in §9.3**: the 10 top-level pre-split names resolve lazily (PEP
   562); deep pre-split paths (`conatus.models.*`, …) are **intentionally not
   shimmed**; guarded by `tests/test_umbrella.py`.
 - `cruft update` runs clean on each package (drift management live). **PARTIAL**
   — all six members pin the template via `.cruft.json` and the daily
-  cruft-update crons are wired with per-member namespaced branches, but (a)
-  their PRs need a PAT to trigger CI, (b) the local template divergences will be
-  re-fought on every update until upstreamed, and (c) `griffe_conatus` has no
-  cruft instance at all — all three in §9.6.
+  cruft-update crons are wired with per-member namespaced branches and are
+  **self-gating** (the accept leg runs the member's check + test gates on the
+  updated tree before opening the PR, substituting for the CI that
+  GITHUB_TOKEN-created PRs can never trigger), but (a) the local template
+  divergences will be re-fought on every update until upstreamed and (b)
+  `griffe_conatus` has no cruft instance at all — both in §9.6.
 - `mkdocs build` succeeds; per-package CI green. **`mkdocs build --strict` is
   green locally**; root + member CI can only be verified on the real runners
   after the branch is pushed (§9.6).
@@ -632,10 +632,12 @@ in §9.6).
 1. **Push + PR topology.** Nothing is pushed. Decide whether this lands as one
    PR or a stacked chain (the carve commits are stack-shaped), push, and watch
    root + member CI go green on the real runners.
-2. **PAT / App token for cruft-update PRs.** The six 2am cruft-update crons open
-   PRs with the default `GITHUB_TOKEN`, and such PRs never trigger CI. Configure
-   a PAT or GitHub App token in the workflows so those PRs get checked (§3
-   note).
+2. **~~PAT / App token for cruft-update PRs~~ RESOLVED without a credential:**
+   the cruft-update workflows are now self-gating — the accept leg runs
+   `make install-all && make check md-check spell-check && make test-all` on the
+   updated member tree and only opens the accept-PR when green. A PAT/App token
+   remains optional, needed only so template changes to _workflow files_ can
+   propagate automatically (see the matrix note in each workflow).
 3. **Upstream the template divergences.** The member CI/cruft-update rework
    (wheel smoke, unique workflow names, widened path filters, cache keys,
    dropped coverage artifact, namespaced cruft branches, no base-branch PR
@@ -643,13 +645,15 @@ in §9.6).
    a `TODO: upstream to cookiecutter template` header in the workflow files.
    Until upstreamed, every `cruft update` will try to walk them back.
 4. **`griffe_conatus`.** Migrated to `uv_build` and lockstep-pinned at `0.0.1`,
-   but it is NOT a cruft instance, has no CI/cruft-update workflow pair, and is
-   excluded from the root strict pyright gate (pre-existing errors). Decide:
-   cruftify it, fold it into a member, or leave it as-is.
-5. **Umbrella provider extras** (§7/§9.4): add `conatus[anthropic]` /
-   `conatus[google]` (and possibly `conatus[all]`) as real
-   `[project.optional-dependencies]` forwarding to `conatus_llm[...]` — today
-   `pip install conatus[anthropic]` does not work.
+   but it is NOT a cruft instance and is excluded from the root strict pyright
+   gate (pre-existing errors). It now has a minimal CI workflow
+   (`griffe_conatus-ci.yml`: root-config ruff + standalone wheel smoke) but no
+   cruft-update pair. Decide: cruftify it, fold it into a member, or leave
+   as-is.
+5. **~~Umbrella provider extras~~ DONE** (§9.4): `conatus[anthropic]` /
+   `conatus[google]` / `conatus[all]` are wired as
+   `[project.optional-dependencies]` forwarding to `conatus_llm[...]`,
+   lockstep-pinned.
 6. **Carried-over §8 decisions:** playwright-free `conatus-actions` via a lazy
    `browser` extra; whether to publish the umbrella dist at all (and the related
    umbrella-cruftification question — the root is hand-maintained, not a cruft
