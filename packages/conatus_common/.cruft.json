@@ -6,7 +6,7 @@
     "cookiecutter": {
       "project_name": "conatus-common",
       "project_slug": "conatus_common",
-      "project_short_description": "A library with Python.",
+      "project_short_description": "Leaf utilities and shared types for conatus (io, errors, logging, printshop, runtime Protocols).",
       "version": "0.0.1",
       "python_min_version": "3.10",
       "full_name": "Léopold Mebazaa",

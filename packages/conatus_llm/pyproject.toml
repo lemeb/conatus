@@ -26,6 +26,9 @@ dependencies = [
   "conatus_common==0.0.1",
   "toolslurp==0.0.1",
   "pydantic>=2",
+  # inputs_outputs imports pydantic_core directly (ValidationError,
+  # PydanticSerializationError), so declare it -- don't ride pydantic's pin.
+  "pydantic-core>=2",
   "typing-extensions>=4.13.2",
   # base.py loads dotenv at module scope.
   "python-dotenv>=1.1.0",

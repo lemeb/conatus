@@ -1,12 +1,15 @@
 """Standard Actions for HTML processing.
 
-Note that these actions require `beautifulsoup4` and `lxml` to be installed.
-If that's not the case, you can install them with:
+Note that these actions require `httpx` on top of `beautifulsoup4` (which
+`conatus_actions` always installs). `httpx` ships with the `html` extra:
 
 ```bash
-uv install conatus[html]
-# or: pip install conatus[html]
+uv add 'conatus_actions[html]'
+# or: pip install 'conatus_actions[html]'
 ```
+
+(The `conatus` umbrella package already depends on `conatus_actions[html]`,
+so if you installed `conatus` you have everything you need.)
 """
 # pyright: reportPrivateUsage=false
 
@@ -21,9 +24,9 @@ except ImportError as e:  # pragma: no cover
 
     msg = (
         "You need to install `httpx` and `beautifulsoup4` to use html actions."
-        "\nYou can install them with the `conatus[html]` extra:\n"
-        "- with pip: `pip install conatus[html]`\n"
-        "- with uv: `uv add conatus[html]`"
+        "\nYou can install them with the `conatus_actions[html]` extra:\n"
+        "- with pip: `pip install 'conatus_actions[html]'`\n"
+        "- with uv: `uv add 'conatus_actions[html]'`"
     )
     raise MissingDependencyError(msg) from e
 

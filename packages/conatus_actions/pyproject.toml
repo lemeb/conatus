@@ -26,12 +26,11 @@ dependencies = [
   "conatus_common==0.0.1",
   "toolslurp==0.0.1",
   "conatus_browser==0.0.1",
-  "pydantic>=2",
   "typing-extensions>=4.13.2",
   # browsing.py has an UNGUARDED top-level `from bs4 import ...`, and browsing is
   # pulled transitively by the umbrella -> bs4 must be a hard base dep.
+  # (bs4 >= 4.13 ships inline types; the typeshed stubs live in dev below.)
   "beautifulsoup4>=4",
-  "types-beautifulsoup4>=4",
 ]
 
 # html_actions.get_html_from_url uses httpx behind a MissingDependencyError
@@ -55,6 +54,8 @@ dev = [
   "mypy",
   "basedpyright",
   "ruff",
+  # typing (stubs only; runtime bs4 >= 4.13 is inline-typed)
+  "types-beautifulsoup4>=4",
   # documentation
   "mkdocs",
   "mkdocs-material",

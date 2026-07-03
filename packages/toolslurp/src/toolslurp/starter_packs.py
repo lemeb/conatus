@@ -86,12 +86,13 @@ class ActionStarterPack:
         one after the other:
 
         ```python
-        from toolslurp.starter_packs import ActionStarterPack
-        from toolslurp.preloaded.browsing import (
+        from conatus_actions.browsing import (
             browser_close,
             browser_goto,
             browser_start,
         )
+
+        from toolslurp.starter_packs import ActionStarterPack
 
         browsing_actions = ActionStarterPack(
             browser_start,

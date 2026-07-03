@@ -68,13 +68,13 @@ def generate_import_statement(
 
         ```python
         from conatus_common.common_processing import generate_import_statement
-        from conatus_core.runtime.variable import RuntimeVariable
+        from conatus_common.errors import MissingDependencyError
 
-        variable = RuntimeVariable("var", 0)
-        import_statement = generate_import_statement(type(variable))
+        error = MissingDependencyError("demo")
+        import_statement = generate_import_statement(type(error))
         assert (
             import_statement
-            == ("conatus_core.runtime.variable", "RuntimeVariable")
+            == ("conatus_common.errors", "MissingDependencyError")
         )
         ```
 

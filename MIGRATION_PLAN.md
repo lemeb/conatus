@@ -164,7 +164,7 @@ on top.
 | Dist                        | Import module     | Contains                                                                                                                                                                                                                                                        | Depends on                                                                        | Extras                                     | Playwright |
 | --------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------ | ---------- |
 | **`<engine>`** (rename, §2) | `<engine>`        | `@action`, `Action`, `ActionStarterPack` _class_, `utils/{schema_extraction,type_hint_handling,validation}`, **schema-parsing half of `callable_parsing`**, callable-typing half of `_types` (`ParamType,TypeOfType,FunctionType,FunctionDefinition,RawAction`) | _(3rd-party only)_ `pydantic`, `griffe`, `typing-extensions`                      | —                                          | no         |
-| `conatus-common`            | `conatus_common`  | `io/`, logger, errors, printshop, `run_async`, `reserved_names`, common types, **`RuntimeVariable` Protocol** (new), conatus-specific half of `_types`                                                                                                          | _(3rd-party only)_ `pydantic`, `pyyaml`                                           | —                                          | no         |
+| `conatus-common`            | `conatus_common`  | `io/`, logger, errors, printshop, `run_async`, `reserved_names`, common types, **`RuntimeVariable` Protocol** (new), conatus-specific half of `_types`                                                                                                          | _(3rd-party only)_ `pydantic`, `typing-extensions`                                           | —                                          | no         |
 | `conatus-browser`           | `conatus_browser` | `utils/browser/` (4070 LOC), `utils/browserv1/`                                                                                                                                                                                                                 | `conatus-common`                                                                  | —                                          | **yes**    |
 | `conatus-actions`           | `conatus_actions` | **preloaded packs**: `preloaded/browsing.py`, `preloaded/html_*`, generic actions; the concrete `browsing_actions`/`visible_browsing_actions`/`simple_browsing_actions` instances split out of `starter_packs.py`                                               | `<engine>`, `conatus-common`, `conatus-browser`                                   | `html` (bs4, lxml, httpx, **trafilatura**) | no¹        |
 | `conatus-llm`               | `conatus_llm`     | `models/` (12.7k LOC: `inputs_outputs/`, `anthropic/`, `google/`, `open_ai/`, `mocks/`)                                                                                                                                                                         | `<engine>`, `conatus-common`                                                      | `anthropic`, `google`, `openai`            | no         |
@@ -418,7 +418,13 @@ makes the package compliant. Land each step green before the next.
 - **`html` extra:** must include **`trafilatura`** (used at runtime in
   `preloaded/html_actions.py`), not just bs4/lxml/httpx.
 - **pyright `extraPaths`:** keep `.` (today's config relies on it for
-  `examples.*`) and add each member `src/` — do not drop `.`.
+  `examples.*`) — do not drop `.`. The planned "add each member `src/`"
+  turned out to be unnecessary: members are editable workspace installs, so
+  basedpyright resolves `conatus_common.*` etc. through the venv. Instead,
+  the root strict gate's *scope* was extended — `make check-strict-all` now
+  passes every member `src/` (except `packages/griffe_conatus`, which has
+  pre-existing errors) to basedpyright alongside `src/ tests/ docs/
+  examples/`, and lands at 0 errors.
 - **Docs: one central site, no merge plugin.** The published site stays the
   **root** `mkdocs.yml` (pydantic-style): one strict build whose mkdocstrings
   handler renders every member by importable name (members are editable
@@ -523,6 +529,12 @@ Config deltas into the cruft configs (`max-args=10`, per-file-ignores, the ISC
 suppress; review the 10 mypy `[unreachable]` as possible bugs); unit tests per
 package + cross-cutting in the umbrella; per-package CI + `cruft-update`
 workflows; `mkdocs` building.
+
+Still to do: the umbrella provider extras decided in §7 —
+`conatus[anthropic]` / `conatus[google]` (and possibly `conatus[all]`) as
+`[project.optional-dependencies]` forwarding to `conatus_llm[anthropic]` /
+`conatus_llm[google]`. Today the root only has same-named *dependency-groups*,
+which are dev-only and do nothing for `pip install conatus[...]` users.
 
 ### 9.5 Definition of Done (acceptance gates)
 

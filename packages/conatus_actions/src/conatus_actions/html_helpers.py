@@ -21,9 +21,9 @@ except ImportError as e:  # pragma: no cover
 
     msg = (
         "You need to install `httpx` and `beautifulsoup4` to use html actions."
-        "\nYou can install them with the `conatus[html]` extra:\n"
-        "- with pip: `pip install conatus[html]`\n"
-        "- with uv: `uv add conatus[html]`"
+        "\nYou can install them with the `conatus_actions[html]` extra:\n"
+        "- with pip: `pip install 'conatus_actions[html]'`\n"
+        "- with uv: `uv add 'conatus_actions[html]'`"
     )
     raise MissingDependencyError(msg) from e
 

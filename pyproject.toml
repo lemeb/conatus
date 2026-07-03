@@ -14,8 +14,9 @@ dependencies = [
   # checkout; the pin only bites for out-of-workspace installs.
   # Enforced by tests/test_workspace.py.
   "conatus_common==0.0.1",
-  # conatus.runtime / actions.preloaded.browsing / tasks.computer_use still
-  # import browser code; playwright/pillow/nest-asyncio now arrive transitively.
+  # The umbrella lazily re-exports Browser from conatus_browser.browser
+  # (PEP 562, src/conatus/__init__.py); playwright/pillow/nest-asyncio
+  # arrive transitively.
   "conatus_browser==0.0.1",
   "toolslurp==0.0.1",
   # openai arrives transitively as the default provider via the llm member.
@@ -42,14 +43,6 @@ html = [
   "beautifulsoup4>=4",
   "types-beautifulsoup4>=4",
   "httpx>=0.27.2",
-  "lxml>=5",
-]
-
-langchain = [
-  "langchain>=0.3",
-  "langchain-openai>=0.2",
-  "langchain-core>=0.3",
-  "langchain-google-community>=2",
 ]
 
 # Development dependencies

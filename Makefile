@@ -153,7 +153,7 @@ check-strict-file-ruff: check-strict-file-prep ## Run ruff on single file
 	$(UV) run ruff check --preview $(FILE) --config scratch/pyproject.toml
 
 check-strict-file-pyright: check-strict-file-prep ## Run pyright on single file
-	@$(UV) tool run basedpyright $(FILE)
+	@$(UV) tool run basedpyright $(FILE) $(PYRIGHT_EXTRA)
 
 check-strict-file-mypy: check-strict-file-prep ## Run mypy on single file
 	@$(UV) run mypy --strict $(FILE)
@@ -162,10 +162,14 @@ check-strict-file: check-strict-file-prep ## Run strict checks on a single file 
 	@$(MAKE) -k -j3 check-strict-file-ruff check-strict-file-pyright check-strict-file-mypy
 	@rm scratch/pyproject.toml
 
+# Member src/ dirs are basedpyright-clean and covered by the root strict gate
+# (MIGRATION_PLAN §7). griffe_conatus is excluded: pre-existing errors.
+MEMBER_PYRIGHT_SRC := $(filter-out packages/griffe_conatus/src,$(wildcard packages/*/src))
+
 check-strict-all: ## Run strict checks on all files
 	$(eval FILE := "src/${SLUG}/ tests/ docs/ examples/")
 	@$(MAKE) check-strict-file-prep FILE=$(FILE)
-	@$(MAKE) -j4 -k check-strict-file-ruff FILE=$(FILE) check-strict-file-mypy check-strict-file-pyright check-imports FILE=$(FILE)
+	@$(MAKE) -j4 -k check-strict-file-ruff FILE=$(FILE) check-strict-file-mypy check-strict-file-pyright check-imports FILE=$(FILE) PYRIGHT_EXTRA="$(MEMBER_PYRIGHT_SRC)"
 	@rm scratch/pyproject.toml
 
 .PHONY: check-imports

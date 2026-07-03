@@ -1549,7 +1549,8 @@ class BaseAIInterfaceWithTask(BaseAIInterface[Result], ABC):
 
         Args:
             variables: The variables to convert. Either a list of
-                [`RuntimeVariable`][conatus_llm.runtime.RuntimeVariable] or
+                [`RuntimeVariable`
+                ][conatus_core.runtime.variable.RuntimeVariable] or
                 a list of variable names. Or even `None`.
 
         Returns:
