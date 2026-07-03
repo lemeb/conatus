@@ -3,14 +3,14 @@
 Conatus provides access to multiple AI models through its built-in providers:
 [`OpenAIModel`][conatus_llm.open_ai.OpenAIModel],
 [`AnthropicAIModel`][conatus_llm.anthropic.AnthropicAIModel], and
-[`GoogleAIModel`][conatus_llm.google.GoogleAIModel]. You can also create
-custom AI providers by following the
+[`GoogleAIModel`][conatus_llm.google.GoogleAIModel]. You can also create custom
+AI providers by following the
 [How-To guide on adding a new AI provider](../how_tos/add_ai_provider.md).
 
 ## Playing with AI models (OpenAI as an example) <!-- 👍 -->
 
-The [`OpenAIModel`][conatus_llm.open_ai.OpenAIModel] is available out of the
-box and ready to use.
+The [`OpenAIModel`][conatus_llm.open_ai.OpenAIModel] is available out of the box
+and ready to use.
 
 ### Setting up the API key <!-- 👍 -->
 
@@ -29,8 +29,8 @@ You can configure your OpenAI API key in several ways:
 ### Making a simple call to OpenAI <!-- 👍 -->
 
 Here's a basic example of using the OpenAI model. Here, you use the
-[`simple_call`][conatus_llm.open_ai.OpenAIModel.simple_call] method, which is
-a convenience method that takes a prompt and returns a response as a string.
+[`simple_call`][conatus_llm.open_ai.OpenAIModel.simple_call] method, which is a
+convenience method that takes a prompt and returns a response as a string.
 
 ```python
 from conatus_llm import OpenAIModel
@@ -167,8 +167,8 @@ Note that this works with pretty much _any_ type. No need to use Pydantic!
 
 ### Anthropic Integration <!-- 👍 -->
 
-To use [`AnthropicAIModel`][conatus_llm.anthropic.AnthropicAIModel], install
-the required package:
+To use [`AnthropicAIModel`][conatus_llm.anthropic.AnthropicAIModel], install the
+required package:
 
 ```bash
 pip install conatus[anthropic]
@@ -180,8 +180,8 @@ Set your API key using the `ANTHROPIC_API_KEY` environment variable.
 
 ### Google AI Integration <!-- 👍 -->
 
-To use [`GoogleAIModel`][conatus_llm.google.google.GoogleAIModel], install
-the required package:
+To use [`GoogleAIModel`][conatus_llm.google.google.GoogleAIModel], install the
+required package:
 
 ```bash
 pip install conatus[google]
@@ -227,9 +227,10 @@ The [`Runtime`][conatus_core.runtime.Runtime] class is a tool that allows you to
 execute tool calls. It can be used to execute tool calls in a loop, or to
 execute tool calls in a conversation.
 
-Here's an example of how to use the [`Runtime`][conatus_core.runtime.runtime.Runtime]
-class to execute tool calls. Note that this only simulates a two-turn
-conversation between the model and the user, but you can easily make it a loop.
+Here's an example of how to use the
+[`Runtime`][conatus_core.runtime.runtime.Runtime] class to execute tool calls.
+Note that this only simulates a two-turn conversation between the model and the
+user, but you can easily make it a loop.
 
 ```python
 from conatus import action, AIPrompt

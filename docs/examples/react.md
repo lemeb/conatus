@@ -6,8 +6,8 @@ simple methods and assign them to an agent.
 
 <!-- markdownlint-enable MD041 -->
 
-Note here that we use the [`task`][conatus_core.tasks.decorator.task] construct to define the task
-that we want the AI to accomplish.
+Note here that we use the [`task`][conatus_core.tasks.decorator.task] construct
+to define the task that we want the AI to accomplish.
 
 ## Dependencies <!-- 👍 -->
 

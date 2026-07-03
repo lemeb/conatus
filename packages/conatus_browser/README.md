@@ -5,7 +5,8 @@
 </div>
 
 <p align="center">
-    Playwright-backed browser automation for conatus (Browser/SimpleBrowser, DOM processing, screenshots).
+    Playwright-backed browser automation for conatus
+    (Browser/SimpleBrowser, DOM processing, screenshots).
 </p>
 <!-- markdownlint-enable MD033 -->
 

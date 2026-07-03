@@ -23,6 +23,13 @@ INCLUDES_PLAYWRIGHT := True
 
 # Define common tool paths
 NPX := npx --yes
+# Pin the npm tool versions: unpinned npx pulls whatever is latest, and
+# upstream behavior changes (prettier mangling `[x][object.__call__]`
+# reference links, new markdownlint rules like MD060, cspell dictionary
+# changes) have broken `make doc` on unchanged files.
+PRETTIER := $(NPX) prettier@3.5.3
+MDLINT := $(NPX) markdownlint-cli2@0.17.2
+CSPELL := $(NPX) cspell@10.0.1
 UV := uv
 # Ensure uv is in the PATH
 export PATH := $(HOME)/.local/bin:$(PATH)
@@ -219,11 +226,11 @@ test-all-versions: check-venv ## Run tests with coverage for all supported Pytho
 
 .PHONY: spell-check-py spell-check-md spell-check
 spell-check-py: check-npx ## Run spell check on Python files
-	$(NPX) cspell lint "**/*.py" \
+	$(CSPELL) lint "**/*.py" \
 		--exclude "$(SPELLCHECK_EXCLUDE_PATTERNS)"
 
 spell-check-md: check-npx ## Run spell check on Markdown files
-	$(NPX) cspell lint "**/*.md" \
+	$(CSPELL) lint "**/*.md" \
 		--exclude "$(SPELLCHECK_EXCLUDE_PATTERNS)"
 
 spell-check: spell-check-py spell-check-md ## Run all spell checks in parallel
@@ -234,10 +241,10 @@ spell-check: spell-check-py spell-check-md ## Run all spell checks in parallel
 
 .PHONY: prettier-md markdownlint-md md-check
 prettier-md: check-npx ## Format markdown files
-	@$(NPX) prettier --write --prose-wrap always --print-width 80 docs/**/*.md ./*.md
+	@$(PRETTIER) --write --prose-wrap always --print-width 80 docs/**/*.md ./*.md
 
 markdownlint-md: check-npx ## Lint markdown files
-	@$(NPX) markdownlint-cli2 "**/*.md" $(MDLINT_EXCLUDE_PATTERNS)
+	@$(MDLINT) "**/*.md" $(MDLINT_EXCLUDE_PATTERNS)
 
 md-check: prettier-md markdownlint-md ## Check markdown files in parallel
 

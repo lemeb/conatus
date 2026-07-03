@@ -8,13 +8,12 @@ need to provide a way to expose tools to the LLM.
 features:
 
 - **Function transparency**: If you decorate a function with
-  [`@action`][toolslurp.decorators.action], it can still be called as a
-  normal function. And, of course, you get type checking and validation for
-  free.
+  [`@action`][toolslurp.decorators.action], it can still be called as a normal
+  function. And, of course, you get type checking and validation for free.
 - **Works with virtually ANY Python function**: Traditional agent frameworks
   require functions to have parameters that are JSON-serializable, but
-  [`Action`][toolslurp.action.Action]s can work with any Python function.
-  When paired with a [`Runtime`][conatus_core.runtime.runtime.Runtime], you can
+  [`Action`][toolslurp.action.Action]s can work with any Python function. When
+  paired with a [`Runtime`][conatus_core.runtime.runtime.Runtime], you can
   really turbocharge your agent's capabilities.
 - **Schema extraction**: Like other agent frameworks,
   [`Action`][toolslurp.action.Action]s can extract a JSON schema from the
@@ -24,8 +23,8 @@ features:
 All of this, in turns, enables you to build agentic systems that are:
 
 - **Compatible with existing code**: You can use
-  [`@action`][toolslurp.decorators.action] on existing functions, or even
-  on bound methods.
+  [`@action`][toolslurp.decorators.action] on existing functions, or even on
+  bound methods.
 - **Modular**: You can re-use actions in different parts of your codebase, and
   even in different projects. The actions are _loosely coupled_ to the rest of
   the codebase, and can be used in different contexts.
@@ -36,8 +35,8 @@ All of this, in turns, enables you to build agentic systems that are:
 
 Every action is fundamentally "just" a Python function, with its arguments,
 docstring, and return value. If you decorate a function with
-[`@action`][toolslurp.decorators.action], it can still be called as a
-normal function:
+[`@action`][toolslurp.decorators.action], it can still be called as a normal
+function:
 
 ```python
 from conatus import action
@@ -145,11 +144,11 @@ You should get something like this:
 As you can see by clicking on (+), the schema allows the LLM to pass a pandas
 `DataFrame` by reference.
 
-Because we don't have a [`Runtime`][conatus_core.runtime.runtime.Runtime] in this
-example, we use a test variable (e.g., `<<var:test_var0>>`). When connected to a
-[`Runtime`][conatus_core.runtime.runtime.Runtime], we will be able to expose the
-right variables to the LLM, based on their types. We will also make sure that
-the action is exposed only when the right variables are available.
+Because we don't have a [`Runtime`][conatus_core.runtime.runtime.Runtime] in
+this example, we use a test variable (e.g., `<<var:test_var0>>`). When connected
+to a [`Runtime`][conatus_core.runtime.runtime.Runtime], we will be able to
+expose the right variables to the LLM, based on their types. We will also make
+sure that the action is exposed only when the right variables are available.
 
 ```python
 from conatus import action
@@ -216,11 +215,10 @@ You should get something like this:
 
 ### Schema extraction <!-- 👍-->
 
-Under the hood, [`Action`][toolslurp.action.Action]s embed (and
-auto-generate):
+Under the hood, [`Action`][toolslurp.action.Action]s embed (and auto-generate):
 
-- **[`FunctionInfo`][toolslurp.utils.function_info_types.FunctionInfo]:**
-  a structured object capturing the function's name, description, argument
+- **[`FunctionInfo`][toolslurp.utils.function_info_types.FunctionInfo]:** a
+  structured object capturing the function's name, description, argument
   types/descriptions, and return type. See
   [`Action.function_info`][toolslurp.action.Action.function_info].
 - **Pydantic models:** for validating inputs/outputs, extracted from the
@@ -228,8 +226,8 @@ auto-generate):
   [`Action.pydantic_models`][toolslurp.action.Action.pydantic_models].
 - **JSON schema:** an LLM-friendly schema (as a
   [`BaseModel`][pydantic.BaseModel]) used to describe the action to an agent/API
-  (via [`Action.json_schema`][toolslurp.action.Action.json_schema]). That
-  schema can then be passed to
+  (via [`Action.json_schema`][toolslurp.action.Action.json_schema]). That schema
+  can then be passed to
   [`generate_openai_json_schema`][toolslurp.json_schema.generate_openai_json_schema]
   to get a JSON schema that is compatible with the AI provider's APIs.
 
@@ -262,15 +260,15 @@ whether the function is strict or not.
 
 To customize the behavior of actions, you can use either the
 [`@action`][toolslurp.decorators.action] decorator or the
-[`with_config`][toolslurp.action.Action.with_config] method. Here are a
-few possibilities.
+[`with_config`][toolslurp.action.Action.with_config] method. Here are a few
+possibilities.
 
 ### Force variable updates <!-- 👍 -->
 
-If you have an [`Action`][toolslurp.action.Action] that mutates a
-variable, you can use the `force_update_on` argument to notify the
-[`Runtime`][conatus_core.runtime.runtime.Runtime] that the variable has been mutated.
-This ensures that the LLM will see the change in the
+If you have an [`Action`][toolslurp.action.Action] that mutates a variable, you
+can use the `force_update_on` argument to notify the
+[`Runtime`][conatus_core.runtime.runtime.Runtime] that the variable has been
+mutated. This ensures that the LLM will see the change in the
 [variable][conatus_core.runtime.variable.RuntimeVariable]'s value history.
 
 For example, the following code will ensure that the
@@ -279,8 +277,8 @@ For example, the following code will ensure that the
 
 [^2]:
     Note that the runtime variable **does not** have to be named `browser` in
-    the [`Runtime`][conatus_core.runtime.runtime.Runtime]. We automatically detect
-    the variable name from the argument name.
+    the [`Runtime`][conatus_core.runtime.runtime.Runtime]. We automatically
+    detect the variable name from the argument name.
 
 ```python
 from conatus import action
@@ -323,8 +321,8 @@ WIP
 
 Sometimes, you want an action that marks the end of the agent's run (like a
 `return` in a regular function). The
-[`terminate`][conatus_actions.standard_actions.terminate] action is a
-special case:
+[`terminate`][conatus_actions.standard_actions.terminate] action is a special
+case:
 
 - It expects the run's outputs as arguments.
 - It sets a termination sentinel in the runtime so the agent stops.
@@ -407,11 +405,10 @@ all_actions = browsing_actions + pack
 
 ## Advanced: Modifying the Runtime state <!-- 👍 -->
 
-In general, you will want to use the
-[`@action`][toolslurp.decorators.action] decorator to create your action.
-If you want to modify the state of the
-[`Runtime`][conatus_core.runtime.runtime.Runtime], you will need to create a subclass
-of [`Action`][toolslurp.action.Action] instead:
+In general, you will want to use the [`@action`][toolslurp.decorators.action]
+decorator to create your action. If you want to modify the state of the
+[`Runtime`][conatus_core.runtime.runtime.Runtime], you will need to create a
+subclass of [`Action`][toolslurp.action.Action] instead:
 
 ```python
 from toolslurp.action import Action
@@ -426,6 +423,6 @@ class MyAction(Action):
 ```
 
 1. For now, we're requiring that you use the
-   [`@Action.function`][toolslurp.action.Action.function] decorator to
-   declare which class method is the entrypoint of the action, but that might
-   change in the future.
+   [`@Action.function`][toolslurp.action.Action.function] decorator to declare
+   which class method is the entrypoint of the action, but that might change in
+   the future.

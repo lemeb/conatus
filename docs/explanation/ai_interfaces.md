@@ -8,10 +8,10 @@ allows them to marry handle the execution of code and tool calls.
 
 ## What are AI interfaces? <!-- 👍 -->
 
-An [AI Interface][conatus_core.agents.ai_interfaces.base.BaseAIInterface] is both a
-prompt constructor and a conversation manager. Its job is to create the messages
-that get sent to the model, manage the history of the conversation, interpret
-responses, and decide when to stop or continue.
+An [AI Interface][conatus_core.agents.ai_interfaces.base.BaseAIInterface] is
+both a prompt constructor and a conversation manager. Its job is to create the
+messages that get sent to the model, manage the history of the conversation,
+interpret responses, and decide when to stop or continue.
 
 Most importantly, **an [`Agent`][conatus_core.agents.base.Agent] can use one or
 several AI interfaces as part of its process**. In fact, by default, the
@@ -74,14 +74,14 @@ Here's the typical lifecycle of the
 [`run`][conatus_core.agents.ai_interfaces.base.BaseAIInterface.run] method:
 
 1. **Making the prompt**: The interface assembles an
-   [`AIPrompt`][conatus_llm.inputs_outputs.prompt.AIPrompt], which includes
-   the system message, user message, tools, schemas, and optionally output
-   schemas. This is done through the
+   [`AIPrompt`][conatus_llm.inputs_outputs.prompt.AIPrompt], which includes the
+   system message, user message, tools, schemas, and optionally output schemas.
+   This is done through the
    [`make_prompt`][conatus_core.agents.ai_interfaces.base.BaseAIInterface.make_prompt]
    method.
 2. **Calling the AI model**: The prompt is sent to the chosen [AI
-   model][conatus_llm.base.BaseAIModel], and a response is received. This can
-   be streamed or non-streaming.
+   model][conatus_llm.base.BaseAIModel], and a response is received. This can be
+   streamed or non-streaming.
 3. **Deciding whether to continue**: Through the
    [`should_continue`][conatus_core.agents.ai_interfaces.base.BaseAIInterface.should_continue]
    method, the interface decides whether to keep the loop going (e.g., is
@@ -101,8 +101,8 @@ Here's the typical lifecycle of the
 For every conversation handled by an AI interface, the interface will return a
 payload. Each of these payload will contain the following information:
 
-- [**`cost`**][conatus_core.agents.ai_interfaces.base.AIInterfacePayload.cost]: The
-  cost of the conversation (might be `-1` if the cost is not available).
+- [**`cost`**][conatus_core.agents.ai_interfaces.base.AIInterfacePayload.cost]:
+  The cost of the conversation (might be `-1` if the cost is not available).
 - [**`finish_reason`**][conatus_core.agents.ai_interfaces.base.AIInterfacePayload.finish_reason]:
   The reason the conversation finished.
 - [**`result`**][conatus_core.agents.ai_interfaces.base.AIInterfacePayload.result]:
@@ -115,8 +115,9 @@ payload. Each of these payload will contain the following information:
 For some AI interfaces (e.g.
 [`ExecutionAIInterface`][conatus_core.agents.ai_interfaces.execution.ExecutionAIInterface]),
 the payload will also contain a
-[`state`][conatus_core.agents.ai_interfaces.base.AIInterfacePayload.state] attribute,
-which contains the state of the [`Runtime`][conatus_core.runtime.Runtime].
+[`state`][conatus_core.agents.ai_interfaces.base.AIInterfacePayload.state]
+attribute, which contains the state of the
+[`Runtime`][conatus_core.runtime.Runtime].
 
 ## Example: structured output via PlainAIInterface <!-- 👍 -->
 

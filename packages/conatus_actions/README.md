@@ -5,7 +5,8 @@
 </div>
 
 <p align="center">
-    Preloaded action packs for conatus (browsing + HTML actions; concrete browsing starter-pack instances).
+    Preloaded action packs for conatus (browsing + HTML actions;
+    concrete browsing starter-pack instances).
 </p>
 <!-- markdownlint-enable MD033 -->
 

@@ -30,10 +30,9 @@ We know this because :
 
 1. The agent will start with no variables defined.
 2. The user-provided actions [`html_find_all`
-   ][conatus_actions.html_actions.html_find_all] and
-   [`get_attributes_from_list`
-   ][conatus_actions.html_actions.get_attributes_from_list] are
-   compatible with one another.
+   ][conatus_actions.html_actions.html_find_all] and [`get_attributes_from_list`
+   ][conatus_actions.html_actions.get_attributes_from_list] are compatible with
+   one another.
 
 ---
 

@@ -221,18 +221,18 @@ look up the right pricing strategy for a given model.
 
 ### Pricing strategies and the registry <!-- 👍 -->
 
-- The [`PricingStrategy`][conatus_llm.prices.PricingStrategy]
-  [`ABC`][abc.ABC] defines each strategy as `.cost(usage) -> float`
+- The [`PricingStrategy`][conatus_llm.prices.PricingStrategy] [`ABC`][abc.ABC]
+  defines each strategy as `.cost(usage) -> float`
 - There are strategies for:
   - [`FlatPrice`][conatus_llm.prices.FlatPrice] (flat rate per token)
   - [`CachedAwarePrice`][conatus_llm.prices.CachedAwarePrice] (track cache
     reads/writes)
   - [`MultiCachedPrice`][conatus_llm.prices.MultiCachedPrice] (differentiated
     cache operations)
-  - [`TieredPrice`][conatus_llm.prices.TieredPrice] (multi-tiered pricing
-    with variable per-token cost)
-- The global registry ([`REGISTRY`][conatus_llm.prices.REGISTRY]) is a
-  singleton mapping `model_name` to `PricingStrategy`.
+  - [`TieredPrice`][conatus_llm.prices.TieredPrice] (multi-tiered pricing with
+    variable per-token cost)
+- The global registry ([`REGISTRY`][conatus_llm.prices.REGISTRY]) is a singleton
+  mapping `model_name` to `PricingStrategy`.
 - The registry is populated at import time (from `conatus_llm.prices`).
 
 Example:
@@ -277,9 +277,9 @@ canonical names. This allows users to type "gpt-4o", "claude-3-7" or
 - [`unclean_model_names_to_model_name`][conatus_llm.names.unclean_model_names_to_model_name]:
   - Maps input strings (e.g., `"o3-mini"`) to canonical form
     (`"openai:o3-mini"`)
-- [`get_model_from_name`][conatus_llm.retrieval.get_model_from_name] returns
-  a fully initialized [`BaseAIModel`][conatus_llm.base.BaseAIModel] given a
-  fuzzy model name
+- [`get_model_from_name`][conatus_llm.retrieval.get_model_from_name] returns a
+  fully initialized [`BaseAIModel`][conatus_llm.base.BaseAIModel] given a fuzzy
+  model name
 
 ```python
 from conatus_llm.retrieval import get_model_from_name
@@ -287,8 +287,8 @@ model = get_model_from_name("gpt-4o")
 assert model.provider == "openai"
 ```
 
-- [`get_model_from_provider`][conatus_llm.retrieval.get_model_from_provider]
-  can build a model from a provider name and model type (see below)
+- [`get_model_from_provider`][conatus_llm.retrieval.get_model_from_provider] can
+  build a model from a provider name and model type (see below)
 
 ### Model types <!-- 👍 -->
 
@@ -296,15 +296,14 @@ For some providers like OpenAI, defining a single default model might not be
 adequate. OpenAI, for instance, have models that are optimized for different
 tasks (chat, code, etc.) and have different pricing.
 
-To support this, we use the [`ModelType`][conatus_llm.names.ModelType] enum
-to specify the type of model (e.g. `chat`, `execution`, `reasoning`, etc.). You
-can use this enum to select the right model variant for your use case.
+To support this, we use the [`ModelType`][conatus_llm.names.ModelType] enum to
+specify the type of model (e.g. `chat`, `execution`, `reasoning`, etc.). You can
+use this enum to select the right model variant for your use case.
 
 In turn, AI providers can subclass the
-[`default_model_name`][conatus_llm.base.BaseAIModel.default_model_name]
-method to return the right model name for a given model type. See the [OpenAI
-model implementation][conatus_llm.open_ai.open_ai.OpenAIModel] for an
-example.
+[`default_model_name`][conatus_llm.base.BaseAIModel.default_model_name] method
+to return the right model name for a given model type. See the [OpenAI model
+implementation][conatus_llm.open_ai.open_ai.OpenAIModel] for an example.
 
 ## Printing-mixin <!-- 👍 -->
 
@@ -325,8 +324,8 @@ There are three different modes:
   `OpenAIModel`, `AnthropicAIModel`, or `GoogleAIModel`.
 - Use the conversion classes as _adapters_; never mutate prompts in-place.
 - Pricing always relies on accurate `model_name` in
-  [`CompletionUsage`][conatus_llm.inputs_outputs.usage.CompletionUsage]; if
-  your provider has variable pricing, prefer a custom `PricingStrategy` class.
+  [`CompletionUsage`][conatus_llm.inputs_outputs.usage.CompletionUsage]; if your
+  provider has variable pricing, prefer a custom `PricingStrategy` class.
 - Always be sure to close/init your client in `__del__` to avoid resource leaks.
 
 ## Reference: Key APIs <!-- 👍 -->

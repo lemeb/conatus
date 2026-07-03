@@ -1,8 +1,8 @@
 # Using AI models directly <!-- 👍 -->
 
-While Conatus is designed to be used at the [`Task`][conatus_core.tasks.default.Task]
-level, it is also possible to use the AI models directly. This tutorial goes
-through the main ways to do so.
+While Conatus is designed to be used at the
+[`Task`][conatus_core.tasks.default.Task] level, it is also possible to use the
+AI models directly. This tutorial goes through the main ways to do so.
 
 ## Installation <!-- 👍 -->
 
@@ -39,8 +39,8 @@ model, and view the
 [`AIResponse`][conatus_llm.inputs_outputs.response.AIResponse].
 
 To make the example simpler, we'll use the
-[`simple_call`][conatus_llm.base.BaseAIModel.simple_call] method, which
-returns the raw text of the response.
+[`simple_call`][conatus_llm.base.BaseAIModel.simple_call] method, which returns
+the raw text of the response.
 
 ```python
 from conatus_llm import OpenAIModel
@@ -66,9 +66,9 @@ reference][conatus_llm.inputs_outputs.prompt.AIPrompt], or the
 You can choose to either stream the response or not.
 
 If you want to get the response as a single string, you can use the
-[`call`][conatus_llm.base.BaseAIModel.call] method. Otherwise, you can use
-the [`call_stream`][conatus_llm.base.BaseAIModel.call_stream] method. In both
-cases, we'll need to create an [`AIPrompt`
+[`call`][conatus_llm.base.BaseAIModel.call] method. Otherwise, you can use the
+[`call_stream`][conatus_llm.base.BaseAIModel.call_stream] method. In both cases,
+we'll need to create an [`AIPrompt`
 ][conatus_llm.inputs_outputs.prompt.AIPrompt] object.
 
 ```python
@@ -93,9 +93,9 @@ before it disappears. For the rest of the tutorial, we'll use the [`call_stream`
 You can pass a list of functions/actions to the `actions` argument of the
 `AIPrompt` class. The AI model will then decide whether to call them.
 
-We'll stop using the
-[`simple_call`][conatus_llm.base.BaseAIModel.simple_call] method, and use the
-full [`call`][conatus_llm.base.BaseAIModel.call] method instead.
+We'll stop using the [`simple_call`][conatus_llm.base.BaseAIModel.simple_call]
+method, and use the full [`call`][conatus_llm.base.BaseAIModel.call] method
+instead.
 
 ```python
 from conatus import action, AIPrompt
@@ -113,8 +113,8 @@ print(response.tool_calls[0].name, response.tool_calls[0].arguments_as_str)
 
 ## Responding to tool calls <!-- 👍 -->
 
-To enable tool calls, we need to use the [`Runtime`][conatus_core.runtime.Runtime]
-class to execute them.
+To enable tool calls, we need to use the
+[`Runtime`][conatus_core.runtime.Runtime] class to execute them.
 
 ### Simple example <!-- 👍 -->
 

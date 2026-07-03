@@ -150,8 +150,8 @@ Some notes on how we parse docstrings:
 - **Style**: We automatically detect the style of the docstring (Google, Numpy,
   or Sphinx).
   - For more, see the documentations of [`infer_docstring_style`
-    ][toolslurp.utils.docstring.infer_docstring_style] and
-    [`DocstringStyle` ][toolslurp.utils.docstring.DocstringStyle].
+    ][toolslurp.utils.docstring.infer_docstring_style] and [`DocstringStyle`
+    ][toolslurp.utils.docstring.DocstringStyle].
 - **Parameters**:
   - We only look for the description associated with the name of the parameter.
     Lines in the arguments section that do not have a parameter at the beginning
@@ -160,6 +160,7 @@ Some notes on how we parse docstrings:
     parameter. We always use the type hint in the function signature. If there
     is no type hint in the signature, we will infer that the type is `Any`. [^g]
 - **Returns**:
+
   - If you return multiple items (e.g. `tuple[int, str]`), you can write one
     line per item.
   - Griffe expects a specific format for the `Returns` section. You can have
@@ -199,8 +200,8 @@ the function signature (e.g. the type hints) takes precedence over what is
 written in the docstring. [^p]
 
 - **Function description**: The user has the option of providing a `desc`
-  argument to the [`@action`][toolslurp.decorators.action] decorator. If
-  this is provided, we will use this description and nothing else. If it is not
+  argument to the [`@action`][toolslurp.decorators.action] decorator. If this is
+  provided, we will use this description and nothing else. If it is not
   provided, we will use the description in the docstring if it is present.
 - **Parameters**
   - **Type hint**: We _always_ use the type hint in the signature to infer the
@@ -223,13 +224,13 @@ written in the docstring. [^p]
     the number of return values in the docstring:
     - **If that is the case**: We reconcile the values for the return values
       according to the same rules that apply for parameters, and we return a
-      list of [`ReturnInfo`
-      ][toolslurp.utils.function_info_types.ReturnInfo] objects.
+      list of [`ReturnInfo` ][toolslurp.utils.function_info_types.ReturnInfo]
+      objects.
     - **If that is not the case**: We raise a warning, flatten the return values
       in the docstring, and return a single [`ReturnInfo`
-      ][toolslurp.utils.function_info_types.ReturnInfo] object. The
-      description of the return value will be a concatenation of the
-      descriptions of the individual return values.
+      ][toolslurp.utils.function_info_types.ReturnInfo] object. The description
+      of the return value will be a concatenation of the descriptions of the
+      individual return values.
 
 [^p]:
     There a few reasons for this. First, type hints in the signature are more
@@ -257,8 +258,8 @@ these raw types to the LLM:
 #### Automated LLM-friendly type hint generation <!-- ✅-->
 
 To solve this problem, we have implemented [`process_typehint`
-][toolslurp.utils.type_hint_handling.process_typehint] to generate a type
-hint that is more succinct and that can be passed to the LLM:
+][toolslurp.utils.type_hint_handling.process_typehint] to generate a type hint
+that is more succinct and that can be passed to the LLM:
 
 ```python
 from conatus import action
@@ -428,8 +429,8 @@ This is why we need **two pieces of information**:
 
 In [`ParamInfoFromSignature`
 ][toolslurp.utils.function_info_types.ParamInfoFromSignature] and
-[`ParamInfo`][toolslurp.utils.function_info_types.ParamInfo], we store
-these two pieces of information in the `is_json_serializable` and
+[`ParamInfo`][toolslurp.utils.function_info_types.ParamInfo], we store these two
+pieces of information in the `is_json_serializable` and
 `json_serializable_subtype` attributes, respectively.
 
 ## Type checking <!-- 🪫 -->

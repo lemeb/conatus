@@ -1,7 +1,8 @@
 # Creating a custom AI interface <!-- 🪫 -->
 
 Conatus is designed to be extensible, and one way to extend it is to create a
-custom [`BaseAIInterface`][conatus_core.agents.ai_interfaces.base.BaseAIInterface].
+custom
+[`BaseAIInterface`][conatus_core.agents.ai_interfaces.base.BaseAIInterface].
 
 AI interfaces are the classes that handle the interaction between the agent and
 the LLM. Another way to think of them is as a way to add a step to your agent.
@@ -33,12 +34,12 @@ should adjust.
 
 <!-- markdownlint-enable MD013 -->
 
-The [`BaseAIInterface`][conatus_core.agents.ai_interfaces.base.BaseAIInterface] class
-is the abstract base class for all AI interfaces. It really only exposes two
-methods:
+The [`BaseAIInterface`][conatus_core.agents.ai_interfaces.base.BaseAIInterface]
+class is the abstract base class for all AI interfaces. It really only exposes
+two methods:
 
-- [`run`][conatus_core.agents.ai_interfaces.base.BaseAIInterface.run]: This method
-  takes no arguments, and returns an
+- [`run`][conatus_core.agents.ai_interfaces.base.BaseAIInterface.run]: This
+  method takes no arguments, and returns an
   [`AIInterfacePayload`][conatus_core.agents.ai_interfaces.base.AIInterfacePayload],
   containing the result of the AI interface, the cost, the finish reason, the
   response from the LLM, and potentially a structured output.
@@ -66,11 +67,12 @@ and
 <!-- markdownlint-enable MD013 -->
 
 Another wrinkle to keep in mind is that there are two concrete implementations
-of the [`BaseAIInterface`][conatus_core.agents.ai_interfaces.base.BaseAIInterface]
+of the
+[`BaseAIInterface`][conatus_core.agents.ai_interfaces.base.BaseAIInterface]
 class:
 
-- [`BaseAIInterface`][conatus_core.agents.ai_interfaces.base.BaseAIInterface], which
-  does not have a task;
+- [`BaseAIInterface`][conatus_core.agents.ai_interfaces.base.BaseAIInterface],
+  which does not have a task;
 - [`BaseAIInterfaceWithTask`][conatus_core.agents.ai_interfaces.base.BaseAIInterfaceWithTask],
   which is linked to a [`Task`][conatus_core.tasks.default.Task].
 
@@ -79,8 +81,8 @@ Here, we will focus on the
 class, since we need to communicate to the AI information such as previous
 steps, the task definition, etc. Note, however, that the lessons you will learn
 here will apply to the
-[`BaseAIInterface`][conatus_core.agents.ai_interfaces.base.BaseAIInterface] class as
-well.
+[`BaseAIInterface`][conatus_core.agents.ai_interfaces.base.BaseAIInterface]
+class as well.
 
 ## Preparing the prompt <!-- 👍 -->
 
@@ -147,8 +149,8 @@ the current state, and format them in a way that is easy for the LLM to
 understand.
 
 Thankfully, the
-[`BaseAIInterface`][conatus_core.agents.ai_interfaces.base.BaseAIInterface] class has
-several methods that help with this.
+[`BaseAIInterface`][conatus_core.agents.ai_interfaces.base.BaseAIInterface]
+class has several methods that help with this.
 
 For instance, the [`get_steps_so_far_xml`
 ][conatus_core.agents.ai_interfaces.base.BaseAIInterfaceWithTask.get_steps_so_far_xml]
@@ -205,15 +207,16 @@ prompts prepared. This can be safely passed to the LLM (e.g. [`OpenAIModel`
 ][conatus_llm.open_ai.OpenAIModel.acall_stream] methods).
 
 You'll note that we also passed an `output_schema` to the [`AIPrompt`
-][conatus_llm.inputs_outputs.prompt.AIPrompt] object. This is because we want
-to validate the response from the LLM. If the response is not in the correct
+][conatus_llm.inputs_outputs.prompt.AIPrompt] object. This is because we want to
+validate the response from the LLM. If the response is not in the correct
 format, the LLM will be asked to fix it.
 
 ## Determine whether to continue or not <!-- 👍 -->
 
 By default, the
-[`BaseAIInterface`][conatus_core.agents.ai_interfaces.base.BaseAIInterface] class
-will stop after one turn. But you can change the behavior by overriding the
+[`BaseAIInterface`][conatus_core.agents.ai_interfaces.base.BaseAIInterface]
+class will stop after one turn. But you can change the behavior by overriding
+the
 [`should_continue`][conatus_core.agents.ai_interfaces.base.BaseAIInterface.should_continue]
 method.
 

@@ -51,8 +51,8 @@ For more detail on these methods, see their respective docstrings in
 <!-- markdownlint-enable MD013 -->
 
 Every AI interface follows a managed **turn-based loop** orchestrated primarily
-via [`BaseAIInterface`][conatus_core.agents.ai_interfaces.base.BaseAIInterface]. This
-loop is embodied in the
+via [`BaseAIInterface`][conatus_core.agents.ai_interfaces.base.BaseAIInterface].
+This loop is embodied in the
 [`arun`][conatus_core.agents.ai_interfaces.base.BaseAIInterface.arun] and
 [`run`][conatus_core.agents.ai_interfaces.base.BaseAIInterface.run] methods.
 
@@ -103,8 +103,8 @@ At a high level, the loop operates as follows (see
 
 <!-- markdownlint-enable MD013 -->
 
-For interfaces that are tied to a [`Runtime`][conatus_core.runtime.Runtime], message
-handling extends beyond pure conversation:
+For interfaces that are tied to a [`Runtime`][conatus_core.runtime.Runtime],
+message handling extends beyond pure conversation:
 
 - **Tool call execution:** After LLM suggests tool calls and/or code snippets,
   the interface executes them via

@@ -6,10 +6,10 @@
 essentially functions that are exposed to an AI to execute a [`Task`
 ][conatus_core.tasks.default.Task].
 
-At its most basic level, an [`Action`][toolslurp.action.Action] is a
-function that is decorated with the
-[`@action`][toolslurp.decorators.action] decorator. While that function is
-transformed into an `Action`, it is still possible to call it as a function:
+At its most basic level, an [`Action`][toolslurp.action.Action] is a function
+that is decorated with the [`@action`][toolslurp.decorators.action] decorator.
+While that function is transformed into an `Action`, it is still possible to
+call it as a function:
 
 ```python
 from conatus import action

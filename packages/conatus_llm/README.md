@@ -5,7 +5,8 @@
 </div>
 
 <p align="center">
-    LLM provider layer for conatus (AIPrompt/AIResponse, BaseAIModel, OpenAI/Anthropic/Google backends, mocks).
+    LLM provider layer for conatus (AIPrompt/AIResponse, BaseAIModel,
+    OpenAI/Anthropic/Google backends, mocks).
 </p>
 <!-- markdownlint-enable MD033 -->
 
