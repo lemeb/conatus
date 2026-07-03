@@ -160,6 +160,9 @@ ignore = [
 # Our subprocess is actually safe
 # TODO: remove at ruff 0.12.0
 "tests/incremental.py" = ["S603"]
+# Gate scripts print their progress, drive uv via subprocess by design,
+# and live in a plain scripts dir (not an importable package).
+'dev/*' = ["T201", "S603", "S607", "INP001"]
 
 [tool.ruff.lint.flake8-pytest-style]
 # pytest.fixture -- no parentheses

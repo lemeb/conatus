@@ -1470,6 +1470,12 @@ wheels = [
 name = "griffe-conatus"
 version = "0.0.1"
 source = { editable = "packages/griffe_conatus" }
+dependencies = [
+    { name = "griffe" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "griffe", specifier = ">=1.5" }]
 
 [[package]]
 name = "grimp"

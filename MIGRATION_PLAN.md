@@ -490,6 +490,13 @@ workflows; `mkdocs` building.
   its declared deps).
 - **Standalone installs**: `pip install <engine>` pulls **zero** `conatus-*`;
   `pip install conatus` works with `openai` default; provider extras resolve.
+  Machine-checked by `make standalone-gate` (`dev/standalone_gate.py`): every
+  member wheel (incl. `griffe-conatus`) is built into a scratch dist dir, then
+  installed into a fresh venv via `uv pip install --find-links` (PyPI allowed
+  for third-party deps only) and its top module imported; the gate fails
+  loudly if any sibling resolves from PyPI instead of the local wheel
+  (METADATA-hash provenance check — the class of bug behind the
+  `toolforge`→`toolslurp` PyPI collision) or if the import errors.
 - `import conatus` + public deep paths resolve via umbrella re-exports.
 - `cruft update` runs clean on each package (drift management live).
 - `mkdocs build` succeeds; per-package CI green.

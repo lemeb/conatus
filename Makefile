@@ -169,6 +169,10 @@ check-strict-all: ## Run strict checks on all files
 check-imports: ## Verify the import-linter architecture contracts
 	@$(UV) run lint-imports
 
+.PHONY: standalone-gate
+standalone-gate: check-uv ## Verify each member wheel installs & imports standalone
+	@$(UV) run python dev/standalone_gate.py
+
 ###############################################################################
 # TESTING
 ###############################################################################
