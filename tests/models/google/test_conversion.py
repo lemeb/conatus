@@ -9,8 +9,8 @@ import pytest
 from google.genai import types
 from pydantic import BaseModel, TypeAdapter
 
-from conatus.models.google.conversion import GoogleConverters
-from conatus.models.inputs_outputs.content_parts import (
+from conatus_llm.google.conversion import GoogleConverters
+from conatus_llm.inputs_outputs.content_parts import (
     AssistantAIMessageContentReasoningPart,
     AssistantAIMessageContentRefusalPart,
     AssistantAIMessageContentTextPart,
@@ -19,14 +19,14 @@ from conatus.models.inputs_outputs.content_parts import (
     UserAIMessageContentImagePart,
     UserAIMessageContentTextPart,
 )
-from conatus.models.inputs_outputs.messages import (
+from conatus_llm.inputs_outputs.messages import (
     AssistantAIMessage,
     ToolResponseAIMessage,
     UserAIMessage,
 )
-from conatus.models.inputs_outputs.prompt import AIPrompt
-from conatus.models.inputs_outputs.response import IncompleteAIResponse
-from conatus.models.inputs_outputs.tool_calls import AIToolCall
+from conatus_llm.inputs_outputs.prompt import AIPrompt
+from conatus_llm.inputs_outputs.response import IncompleteAIResponse
+from conatus_llm.inputs_outputs.tool_calls import AIToolCall
 from tests.fixtures.google import (
     dim_lights_impl,
     google_conv1_ai_response,

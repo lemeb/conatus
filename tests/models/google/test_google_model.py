@@ -4,7 +4,7 @@ import os
 
 import pytest
 
-from conatus.models.google.google import GoogleAIModel
+from conatus_llm.google.google import GoogleAIModel
 
 
 def test_google_model_types_default_model_name() -> None:

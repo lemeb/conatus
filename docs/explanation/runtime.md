@@ -198,7 +198,7 @@ This examples shows how:
 
 ```python
 from conatus.runtime.runtime import Runtime
-from conatus.models.inputs_outputs.tool_calls import AIToolCall
+from conatus_llm.inputs_outputs.tool_calls import AIToolCall
 
 def echo_twice(text: str) -> str:
     return f"{text} {text}"
@@ -265,7 +265,7 @@ This example shows how:
 
 ```python
 from conatus.runtime.runtime import Runtime
-from conatus.models.inputs_outputs.tool_calls import AIToolCall
+from conatus_llm.inputs_outputs.tool_calls import AIToolCall
 
 def assert_false() -> None:
     assert False
@@ -481,7 +481,7 @@ You can also inspect the history of any variable over time through the
 attribute.
 
 ```python
-from conatus.models.inputs_outputs.tool_calls import AIToolCall
+from conatus_llm.inputs_outputs.tool_calls import AIToolCall
 from conatus.runtime.runtime import Runtime
 
 def add(a: int, b: int) -> int:

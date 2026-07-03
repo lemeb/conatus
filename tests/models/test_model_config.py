@@ -10,8 +10,8 @@ import sys
 
 import pytest
 
-from conatus.models.config import ModelConfig, ModelConfigTD
 from conatus_common._types import CTUS_NOT_GIVEN
+from conatus_llm.config import ModelConfig, ModelConfigTD
 
 if sys.version_info >= (3, 12):
     from typing import TypedDict

@@ -32,7 +32,7 @@ class exposes two methods:
 
 * [`run`][conatus.agents.ai_interfaces.base.BaseAIInterface.run]: This method
     takes a list of
-    [`ConversationAIMessage`][conatus.models.inputs_outputs.messages.ConversationAIMessage]
+    [`ConversationAIMessage`][conatus_llm.inputs_outputs.messages.ConversationAIMessage]
     objects, and returns an
     [`AIInterfacePayload`][conatus.agents.ai_interfaces.base.AIInterfacePayload]
     object.
@@ -55,8 +55,8 @@ steps:
      [`make_new_prompt`][conatus.agents.ai_interfaces.base.BaseAIInterface.make_new_prompt]
      method.
 2. The interface calls the model with the
-   [prompt][conatus.models.inputs_outputs.prompt.AIPrompt], and gets a
-   [response][conatus.models.inputs_outputs.response.AIResponse].
+   [prompt][conatus_llm.inputs_outputs.prompt.AIPrompt], and gets a
+   [response][conatus_llm.inputs_outputs.response.AIResponse].
 3. That response is sent to the
    [`should_continue`][conatus.agents.ai_interfaces.base.BaseAIInterface.should_continue]
    method to see if the conversation should continue.

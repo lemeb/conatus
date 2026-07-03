@@ -3,13 +3,13 @@
 Conatus is built to support many AI providers. For now, we support the
 following:
 
-- OpenAI, through [`OpenAIModel`][conatus.models.open_ai.open_ai.OpenAIModel]
-- Google, through [`GoogleAIModel`][conatus.models.google.google.GoogleAIModel]
+- OpenAI, through [`OpenAIModel`][conatus_llm.open_ai.open_ai.OpenAIModel]
+- Google, through [`GoogleAIModel`][conatus_llm.google.google.GoogleAIModel]
 - Anthropic, through
-  [`AnthropicAIModel`][conatus.models.anthropic.anthropic.AnthropicAIModel]
+  [`AnthropicAIModel`][conatus_llm.anthropic.anthropic.AnthropicAIModel]
 
 You can add support for a new AI provider by extending the common interface for
-AI models, which is [`BaseAIModel`][conatus.models.base.BaseAIModel]. Note that
+AI models, which is [`BaseAIModel`][conatus_llm.base.BaseAIModel]. Note that
 "AI provider" does not necessarily mean a company with an API. It can also be a
 local LLM that you want to use.
 
@@ -21,32 +21,32 @@ class.
     This documentation is meant to be an easy overview of the steps involved in
     adding a new AI provider. For more detailed information, please refer to the
     [reference documentation](../api/models/base.md) of the
-    [`BaseAIModel`][conatus.models.base.BaseAIModel] class.
+    [`BaseAIModel`][conatus_llm.base.BaseAIModel] class.
 
-!!! tip "Use [`OpenAIModel`][conatus.models.open_ai.OpenAIModel] as an example"
+!!! tip "Use [`OpenAIModel`][conatus_llm.open_ai.OpenAIModel] as an example"
 
-    [`OpenAIModel`][conatus.models.open_ai.OpenAIModel] was the first AI
+    [`OpenAIModel`][conatus_llm.open_ai.OpenAIModel] was the first AI
     model to be added to Conatus. It is a good example of how to extend the
     base class. Don't hesitate to look at the source code of
-    [`OpenAIModel`][conatus.models.open_ai.OpenAIModel] to see how it was
+    [`OpenAIModel`][conatus_llm.open_ai.OpenAIModel] to see how it was
     implemented.
 
 ## Configuration <!-- 👍 -->
 
 The configuration for an AI model is stored in a [`ModelConfig`
-][conatus.models.base.ModelConfig] instance.
+][conatus_llm.base.ModelConfig] instance.
 
 This class is designed to be easy to use in conjunction with dictionaries:
 
 - the user should be able to pass a dictionary to the constructor of the model,
   and the model should be able to convert that dictionary to a
-  [`ModelConfig`][conatus.models.base.ModelConfig] instance. We handle this in
-  the [`BaseAIModel`][conatus.models.base.BaseAIModel] class.
+  [`ModelConfig`][conatus_llm.base.ModelConfig] instance. We handle this in
+  the [`BaseAIModel`][conatus_llm.base.BaseAIModel] class.
 
-- [`ModelConfig`][conatus.models.base.ModelConfig] has a `to_kwargs` method that
+- [`ModelConfig`][conatus_llm.base.ModelConfig] has a `to_kwargs` method that
   returns a dictionary with the configuration. This is useful when you deal with
   API calls that require specific arguments. (More on that below.). It also has
-  an [`apply_config`][conatus.models.base.ModelConfig.apply_config] method,
+  an [`apply_config`][conatus_llm.base.ModelConfig.apply_config] method,
   which enables users to have a hierarchical approach of configuration values.
 
 If you think that your AI provider requires some configuration that is not
@@ -54,7 +54,7 @@ present in the `ModelConfig` class, you can extend the class to add your own
 configuration.
 
 You need to implement the [`default_config`
-][conatus.models.base.BaseAIModel.default_config] method, so that the
+][conatus_llm.base.BaseAIModel.default_config] method, so that the
 constructor of your model can start with a default configuration.
 
 ### Handling missing arguments <!-- 👍 -->
@@ -102,8 +102,8 @@ timeout: float | type[OPENAI_NOT_GIVEN] | None = OPENAI_NOT_GIVEN
 
 ### Converting the configuration to a dictionary <!-- 👍 -->
 
-The [`ModelConfig`][conatus.models.base.ModelConfig] class has a [
-`to_kwargs`][conatus.models.base.ModelConfig.to_kwargs] method that converts the
+The [`ModelConfig`][conatus_llm.base.ModelConfig] class has a [
+`to_kwargs`][conatus_llm.base.ModelConfig.to_kwargs] method that converts the
 configuration to a dictionary. This is important, since you will most likely use
 a function to call the AI model that will accept options as keyword arguments.
 
@@ -118,12 +118,12 @@ To accomplish task (1), you can provide a specification to the `to_kwargs`
 method. This specification is a [`TypedDict` ][typing.TypedDict] that describes
 the arguments that are allowed in the API call. You can find the OpenAI
 specification in the [`OpenAIModelCCSpec`
-][conatus.models.open_ai.OpenAIModelCCSpec] type (for chat completions) and the
-[`OpenAIModelResponseSpec`][conatus.models.open_ai.OpenAIModelResponseSpec] type
+][conatus_llm.open_ai.OpenAIModelCCSpec] type (for chat completions) and the
+[`OpenAIModelResponseSpec`][conatus_llm.open_ai.OpenAIModelResponseSpec] type
 (for the Responses API).
 
 To accomplish task (2), you will need to provide the "not given" sentinel that
-you're using in your [`ModelConfig`][conatus.models.base.ModelConfig]
+you're using in your [`ModelConfig`][conatus_llm.base.ModelConfig]
 implementation. This will ensure that if an argument has no value, it will not
 be passed to the API call.
 
@@ -132,18 +132,18 @@ be passed to the API call.
 We assume that your AI model will need a client to communicate with the AI
 provider. The `__init__` method can optionally take a `client` argument. If the
 user does not provide one, you will need to return a default client from the
-[`default_client`][conatus.models.base.BaseAIModel.default_client] method.
+[`default_client`][conatus_llm.base.BaseAIModel.default_client] method.
 
-This method is abstract in the [`BaseAIModel`][conatus.models.base.BaseAIModel]
+This method is abstract in the [`BaseAIModel`][conatus_llm.base.BaseAIModel]
 class, so you will need to implement it in your subclass.
 
 !!! question "What if I don't need a client?"
 
     If you don't need a client, you can just return `None` from the
-    [`default_client`][conatus.models.base.BaseAIModel.default_client] method.
+    [`default_client`][conatus_llm.base.BaseAIModel.default_client] method.
 
 You should also set the [`api_key_env_variable`
-][conatus.models.base.BaseAIModel.api_key_env_variable] attribute, so that the
+][conatus_llm.base.BaseAIModel.api_key_env_variable] attribute, so that the
 model can retrieve the API key from the environment variables. If you don't set
 this, and the user does not provide an API key, we will raise an error.
 
@@ -156,18 +156,18 @@ this, and the user does not provide an API key, we will raise an error.
 ## Setting default model (or models) <!-- 👍 -->
 
 By default, the model will use the model name set in the [`ModelConfig`
-][conatus.models.base.ModelConfig] instance. This means that the default value
-for the [`model_name`][conatus.models.base.ModelConfig.model_name] attribute
+][conatus_llm.base.ModelConfig] instance. This means that the default value
+for the [`model_name`][conatus_llm.base.ModelConfig.model_name] attribute
 will be used.
 
 Nevertheless, you might want to set different default models for different model
-types. The type alias [`ModelType`][conatus.models.names.ModelType] shows the
+types. The type alias [`ModelType`][conatus_llm.names.ModelType] shows the
 different model types that you can use: `reasoning`, `execution`,
 `computer_use`, and `chat`.
 
 You can override the default model name for a specific model type by
 implementing the [`default_model_name`
-][conatus.models.base.BaseAIModel.default_model_name] method.
+][conatus_llm.base.BaseAIModel.default_model_name] method.
 
 ## Calling the AI provider <!-- 👍 -->
 
@@ -175,13 +175,13 @@ You will need to implement wrappers around the AI provider's SDK.
 
 We expect four methods to be implemented:
 
-1. [`call`][conatus.models.base.BaseAIModel.call], which is a synchronous
+1. [`call`][conatus_llm.base.BaseAIModel.call], which is a synchronous
    wrapper around the AI provider's SDK's generation capabilities.
-2. [`acall`][conatus.models.base.BaseAIModel.acall], which is the asynchronous
+2. [`acall`][conatus_llm.base.BaseAIModel.acall], which is the asynchronous
    version of the `call` method.
-3. [`call_stream`][conatus.models.base.BaseAIModel.call_stream], which is a
+3. [`call_stream`][conatus_llm.base.BaseAIModel.call_stream], which is a
    synchronous wrapper around the AI provider's SDK's streaming capabilities.
-4. [`acall_stream`][conatus.models.base.BaseAIModel.acall_stream], which is the
+4. [`acall_stream`][conatus_llm.base.BaseAIModel.acall_stream], which is the
    asynchronous version of the `call_stream` method.
 
 In practice, you might want to implement only the asynchronous versions of the
@@ -189,41 +189,41 @@ methods, and derive the synchronous versions from the asynchronous ones through
 [`asyncio.run`][asyncio.run].
 
 Note that these functions expect a
-[`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt] instance as input,
-and return an [`AIResponse`][conatus.models.inputs_outputs.response.AIResponse]
+[`AIPrompt`][conatus_llm.inputs_outputs.prompt.AIPrompt] instance as input,
+and return an [`AIResponse`][conatus_llm.inputs_outputs.response.AIResponse]
 instance. While you're free to implement the logic to convert the
-[`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt] instance to the AI
+[`AIPrompt`][conatus_llm.inputs_outputs.prompt.AIPrompt] instance to the AI
 provider's format however you want, we recommend that you use the scaffolding
 defined through the
-[`prepare_call_args`][conatus.models.base.BaseAIModel.prepare_call_args] method
+[`prepare_call_args`][conatus_llm.base.BaseAIModel.prepare_call_args] method
 (see immediately below).
 
 ### Converting the prompt to the AI provider's format <!-- 👍 -->
 
-The [`prepare_call_args`][conatus.models.base.BaseAIModel.prepare_call_args]
+The [`prepare_call_args`][conatus_llm.base.BaseAIModel.prepare_call_args]
 method is a helper method that converts a
-[`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt] instance to the AI
+[`AIPrompt`][conatus_llm.inputs_outputs.prompt.AIPrompt] instance to the AI
 provider's format. It does so by calling two other helper methods:
 
 - [`convert_messages_to_ai_model_format`
-  ][conatus.models.base.BaseAIModel.convert_messages_to_ai_model_format], which
+  ][conatus_llm.base.BaseAIModel.convert_messages_to_ai_model_format], which
   converts the messages in the
-  [`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt] instance to the AI
+  [`AIPrompt`][conatus_llm.inputs_outputs.prompt.AIPrompt] instance to the AI
   provider's format.
 - [`convert_tools_to_ai_model_format`
-  ][conatus.models.base.BaseAIModel.convert_tools_to_ai_model_format], which
+  ][conatus_llm.base.BaseAIModel.convert_tools_to_ai_model_format], which
   converts the tools in the
-  [`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt] instance to the AI
+  [`AIPrompt`][conatus_llm.inputs_outputs.prompt.AIPrompt] instance to the AI
   provider's format.
 - [`convert_system_message_to_ai_model_format`
-  ][conatus.models.base.BaseAIModel.convert_system_message_to_ai_model_format],
+  ][conatus_llm.base.BaseAIModel.convert_system_message_to_ai_model_format],
   which converts a
-  [`SystemAIMessage`][conatus.models.inputs_outputs.messages.SystemAIMessage] to
+  [`SystemAIMessage`][conatus_llm.inputs_outputs.messages.SystemAIMessage] to
   the AI providers's format.
 - [`convert_output_schema_to_ai_model_format`
-  ][conatus.models.base.BaseAIModel.convert_output_schema_to_ai_model_format],
+  ][conatus_llm.base.BaseAIModel.convert_output_schema_to_ai_model_format],
   which converts the output schema in the
-  [`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt] instance to the AI
+  [`AIPrompt`][conatus_llm.inputs_outputs.prompt.AIPrompt] instance to the AI
   provider's format. Note that this method returns a tuple with the output
   schema and a boolean indicating whether the schema has been converted from a
   non-object type to an object type. This is necessary because the AI provider's
@@ -234,28 +234,28 @@ provider's format. It does so by calling two other helper methods:
 
 It's probably best for you to implement these methods in your subclass. You can
 look at the implementation of
-[`OpenAIModel`][conatus.models.open_ai.OpenAIModel] for inspiration.
+[`OpenAIModel`][conatus_llm.open_ai.OpenAIModel] for inspiration.
 
-The [`prepare_call_args`][conatus.models.base.BaseAIModel.prepare_call_args]
+The [`prepare_call_args`][conatus_llm.base.BaseAIModel.prepare_call_args]
 returns a dataclass named
-[`AIModelCallArgs`][conatus.models.base.AIModelCallArgs] with the following
+[`AIModelCallArgs`][conatus_llm.base.AIModelCallArgs] with the following
 attributes:
 
-- [`model_config`][conatus.models.base.AIModelCallArgs.model_config]: The model
+- [`model_config`][conatus_llm.base.AIModelCallArgs.model_config]: The model
   configuration.
-- [`system_message`][conatus.models.base.AIModelCallArgs.system_message]: The
+- [`system_message`][conatus_llm.base.AIModelCallArgs.system_message]: The
   system message.
-- [`messages`][conatus.models.base.AIModelCallArgs.messages]: The messages.
-- [`tools`][conatus.models.base.AIModelCallArgs.tools]: The tools.
-- [`output_schema`][conatus.models.base.AIModelCallArgs.output_schema]: The
+- [`messages`][conatus_llm.base.AIModelCallArgs.messages]: The messages.
+- [`tools`][conatus_llm.base.AIModelCallArgs.tools]: The tools.
+- [`output_schema`][conatus_llm.base.AIModelCallArgs.output_schema]: The
   output schema.
-- [`output_schema_was_converted_to_item_object`][conatus.models.base.AIModelCallArgs.output_schema_was_converted_to_item_object]:
+- [`output_schema_was_converted_to_item_object`][conatus_llm.base.AIModelCallArgs.output_schema_was_converted_to_item_object]:
   Whether the output schema was converted from a non-object type to an object
   type.
 
 ### Logging <!-- 👍 -->
 
-You will note that the [`BaseAIModel`][conatus.models.base.BaseAIModel]'s
+You will note that the [`BaseAIModel`][conatus_llm.base.BaseAIModel]'s
 methods relating to calling has two callback arguments: `prompt_log_callback`
 and `response_log_callback`.
 
@@ -263,7 +263,7 @@ These callbacks are useful for debugging purposes. Because we want to be able to
 inspect what was actually sent to the AI provider and what was received, and
 because a lot of errors happen just before or just after the API call, you
 should implement these callbacks in your code as close to the API call as
-possible. Once again, [`OpenAIModel`][conatus.models.open_ai.OpenAIModel] is a
+possible. Once again, [`OpenAIModel`][conatus_llm.open_ai.OpenAIModel] is a
 good example to follow.
 
 How does it look in practice? The idea is another class (say, [`BaseAIInterface`
@@ -274,20 +274,20 @@ JSON representation of the prompt and the response.
 
 ### Printing to the terminal <!-- 👍 -->
 
-The [`AIModelPrintingMixin`][conatus.models.printing.AIModelPrintingMixin] class
+The [`AIModelPrintingMixin`][conatus_llm.printing.AIModelPrintingMixin] class
 is a mixin that handles the printing to the terminal. It is used by the
-[`BaseAIModel`][conatus.models.base.BaseAIModel] class to print the prompt and
+[`BaseAIModel`][conatus_llm.base.BaseAIModel] class to print the prompt and
 the response. This is mostly useful when streaming responses (see
 [below](./add_ai_provider.md#handling-incomplete-ai-responses-streaming)).
 
 There are two methods that are useful to you:
 
 - [`print_before_sending`
-  ][conatus.models.base.AIModelPrintingMixin.print_before_sending], which will
+  ][conatus_llm.base.AIModelPrintingMixin.print_before_sending], which will
   print the first message to the user (e.g. "Waiting for response from
   OpenAI...").
 - [`clean_after_receiving`
-  ][conatus.models.base.AIModelPrintingMixin.clean_after_receiving], which will
+  ][conatus_llm.base.AIModelPrintingMixin.clean_after_receiving], which will
   be called when the response is complete, and cleans up the terminal.
 
 ## Putting everything together <!-- 👍 -->
@@ -310,20 +310,20 @@ from typing import Any, Literal, TypedDict, Iterable
 
 from conatus import AIPrompt
 from conatus_common._types import ParamType, SimpleDict
-from conatus.models.base import BaseAIModel
-from conatus.models.config import ModelConfig
-from conatus.models.inputs_outputs.messages import (
+from conatus_llm.base import BaseAIModel
+from conatus_llm.config import ModelConfig
+from conatus_llm.inputs_outputs.messages import (
     AssistantAIMessage,
     IncompleteAssistantAIMessage,
     SystemAIMessage,
 )
-from conatus.models.inputs_outputs.response import (
+from conatus_llm.inputs_outputs.response import (
     AIResponse,
     IncompleteAIResponse,
 )
-from conatus.models.inputs_outputs.usage import CompletionUsage
-from conatus.models.printing import AIModelPrintingMixin
-from conatus.models.names import ModelType, ModelName
+from conatus_llm.inputs_outputs.usage import CompletionUsage
+from conatus_llm.printing import AIModelPrintingMixin
+from conatus_llm.names import ModelType, ModelName
 
 ################################################################################
 # LOGGING FUNCTIONS
@@ -677,25 +677,25 @@ ai_response = model.call(
 
 1. It is very important to use the `@dataclass` decorator, otherwise the
    attributes that you define will not be properly initialized.
-2. Note that by subclassing [`ModelConfig`][conatus.models.base.ModelConfig],
+2. Note that by subclassing [`ModelConfig`][conatus_llm.base.ModelConfig],
    you get the following attributes:
-   - [`api_key`][conatus.models.base.ModelConfig.api_key], which is the API key
+   - [`api_key`][conatus_llm.base.ModelConfig.api_key], which is the API key
      for the AI provider.
-   - [`model_name`][conatus.models.base.ModelConfig.model_name], which is the
+   - [`model_name`][conatus_llm.base.ModelConfig.model_name], which is the
      name of the model to use.
-   - [`max_tokens`][conatus.models.base.ModelConfig.max_tokens], which is the
+   - [`max_tokens`][conatus_llm.base.ModelConfig.max_tokens], which is the
      maximum number of tokens to generate.
-   - [`temperature`][conatus.models.base.ModelConfig.temperature], which is the
+   - [`temperature`][conatus_llm.base.ModelConfig.temperature], which is the
      temperature for the model.
-   - [`computer_use_mode`][conatus.models.base.ModelConfig.computer_use_mode],
+   - [`computer_use_mode`][conatus_llm.base.ModelConfig.computer_use_mode],
      which is whether to use the computer use mode.
-   - [`use_mock`][conatus.models.base.ModelConfig.use_mock], which is whether to
+   - [`use_mock`][conatus_llm.base.ModelConfig.use_mock], which is whether to
      use a mock client.
-   - [`stdout_mode`][conatus.models.base.ModelConfig.stdout_mode], which is the
+   - [`stdout_mode`][conatus_llm.base.ModelConfig.stdout_mode], which is the
      mode to use for when using the [`AIModelPrintingMixin`
-     ][conatus.models.printing.AIModelPrintingMixin].
+     ][conatus_llm.printing.AIModelPrintingMixin].
 3. For now, we require all subclasses to define a [`api_key_env_variable`
-   ][conatus.models.base.BaseAIModel.api_key_env_variable] attribute, so that we
+   ][conatus_llm.base.BaseAIModel.api_key_env_variable] attribute, so that we
    can retrieve it in case the user does not provide an API key.
 4. This is where you can pass the spec of the AI provider's API, as well as the
    argument mapping. Here, this argument mapping means that, because your AI
@@ -754,24 +754,24 @@ ai_response = model.call(
 If you stream the response from the AI provider, and you want to handle the
 incomplete response (e.g. by displaying it to the user), you can do so by
 leveraging the [`IncompleteAIResponse`
-][conatus.models.inputs_outputs.response.IncompleteAIResponse] class.
+][conatus_llm.inputs_outputs.response.IncompleteAIResponse] class.
 
 This class has a few interesting properties:
 
 1. It can be initialized with the messages sent to the AI provider.
 2. It can be added to another [`IncompleteAIResponse`
-   ][conatus.models.inputs_outputs.response.IncompleteAIResponse] instance.
+   ][conatus_llm.inputs_outputs.response.IncompleteAIResponse] instance.
 3. When finished, it can be converted to an [`AIResponse`
-   ][conatus.models.inputs_outputs.response.AIResponse] instance through its
-   [`complete`][conatus.models.inputs_outputs.response.IncompleteAIResponse.complete]
+   ][conatus_llm.inputs_outputs.response.AIResponse] instance through its
+   [`complete`][conatus_llm.inputs_outputs.response.IncompleteAIResponse.complete]
    method.
 
 This means that you can do the following:
 
 ```python
 from conatus import AIPrompt
-from conatus.models.inputs_outputs.response import IncompleteAIResponse
-from conatus.models.inputs_outputs.messages import IncompleteAssistantAIMessage
+from conatus_llm.inputs_outputs.response import IncompleteAIResponse
+from conatus_llm.inputs_outputs.messages import IncompleteAssistantAIMessage
 
 # First, you define a function that takes the chunk of the AI response
 # that you receive from the AI provider, and converts it to an
@@ -812,17 +812,17 @@ You don't need to subclass this class at all. There are three methods that will
 be useful to you:
 
 - [`print_before_sending`
-  ][conatus.models.base.AIModelPrintingMixin.print_before_sending], which will
+  ][conatus_llm.base.AIModelPrintingMixin.print_before_sending], which will
   print the first message to the user (e.g. "Waiting for response from
   OpenAI...").
 - [`write_preview_response`
-  ][conatus.models.base.AIModelPrintingMixin.write_preview_response], which will
+  ][conatus_llm.base.AIModelPrintingMixin.write_preview_response], which will
   be called when a new chunk of the response is received. Note that this method
   is called with the [`IncompleteAIResponse`
-  ][conatus.models.inputs_outputs.response.IncompleteAIResponse] instance, so
+  ][conatus_llm.inputs_outputs.response.IncompleteAIResponse] instance, so
   you can access the current state of the response.
 - [`clean_after_receiving`
-  ][conatus.models.base.AIModelPrintingMixin.clean_after_receiving], which will
+  ][conatus_llm.base.AIModelPrintingMixin.clean_after_receiving], which will
   be called when the response is complete, and cleans up the terminal.
 
 ### Dealing with stateful APIs <!-- 👍 -->
@@ -834,24 +834,24 @@ provider makes it your job to take care of keeping track of the message history.
 Some AI providers (most importantly, OpenAI's through their Responses API, but
 also Google's Gemini) offer _stateful_ APIs that keep track of the conversation
 history for you, and you can subclass [`BaseAIModel`
-][conatus.models.base.BaseAIModel] to support these capabilities.
+][conatus_llm.base.BaseAIModel] to support these capabilities.
 
 If you want to support an AI provider with that capability, you will need to do
 the following:
 
 1. In your call methods, you should pass the prompt's [`previous_messages_id`
-   ][conatus.models.inputs_outputs.prompt.AIPrompt] to
-   [`prepare_call_args`][conatus.models.base.BaseAIModel.prepare_call_args].
+   ][conatus_llm.inputs_outputs.prompt.AIPrompt] to
+   [`prepare_call_args`][conatus_llm.base.BaseAIModel.prepare_call_args].
    This will set the value of [`ModelConfig.only_pass_new_messages`
-   ][conatus.models.base.ModelConfig.only_pass_new_messages] to True and the
+   ][conatus_llm.base.ModelConfig.only_pass_new_messages] to True and the
    value of
-   [`ModelConfig.previous_messages_id`][conatus.models.base.ModelConfig.previous_messages_id]
+   [`ModelConfig.previous_messages_id`][conatus_llm.base.ModelConfig.previous_messages_id]
    to the identifier you passed.
 
 2. In your override of [`convert_messages_to_ai_model_format`
-   ][conatus.models.base.BaseAIModel.convert_messages_to_ai_model_format], you
+   ][conatus_llm.base.BaseAIModel.convert_messages_to_ai_model_format], you
    should ensure that you support the `only_new_messages` parameter. That
    parameter will be set to True by [`prepare_call_args`
-   ][conatus.models.base.BaseAIModel.prepare_call_args]. In this case, you
+   ][conatus_llm.base.BaseAIModel.prepare_call_args]. In this case, you
    should ensure that you process only the [`AIPrompt.new_messages`
-   ][conatus.models.inputs_outputs.prompt.AIPrompt] attributes.
+   ][conatus_llm.inputs_outputs.prompt.AIPrompt] attributes.

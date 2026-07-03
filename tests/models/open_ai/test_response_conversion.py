@@ -29,16 +29,17 @@ from openai.types.responses.response_function_web_search import (
 )
 
 from conatus.actions.preloaded.browsing import browser_start
-from conatus.models.inputs_outputs.content_parts import (
+from conatus.runtime.variable import RuntimeVariable
+from conatus_llm.inputs_outputs.content_parts import (
     AssistantAIMessageContentToolCallPart,
     IncompleteAssistantAIMessageContentToolCallPart,
 )
-from conatus.models.inputs_outputs.messages import (
+from conatus_llm.inputs_outputs.messages import (
     SystemAIMessage,
     UserAIMessage,
 )
-from conatus.models.inputs_outputs.prompt import AIPrompt, AIToolSpecification
-from conatus.models.inputs_outputs.tool_calls import (
+from conatus_llm.inputs_outputs.prompt import AIPrompt, AIToolSpecification
+from conatus_llm.inputs_outputs.tool_calls import (
     ComputerUseConfig,
     CUBackClick,
     CUCursorPosition,
@@ -58,10 +59,9 @@ from conatus.models.inputs_outputs.tool_calls import (
     CUType,
     CUWait,
 )
-from conatus.models.open_ai.response_conversion import (
+from conatus_llm.open_ai.response_conversion import (
     OpenAIResponseConverters as OAIRConverters,
 )
-from conatus.runtime.variable import RuntimeVariable
 from tests.fixtures.mock_messages.open_ai import (
     ContentCompliance,
     ContentComplianceAsDC,

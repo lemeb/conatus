@@ -4,11 +4,11 @@ from typing import TYPE_CHECKING, cast
 
 import pytest
 
-from conatus.models.inputs_outputs.messages import (
+from conatus_llm.inputs_outputs.messages import (
     SystemAIMessage,
     UserAIMessage,
 )
-from conatus.models.inputs_outputs.prompt import AIPrompt, AIToolSpecification
+from conatus_llm.inputs_outputs.prompt import AIPrompt, AIToolSpecification
 from toolforge.decorators import action
 from toolforge.utils.schema_extraction import (
     generate_pydantic_json_schema_model,

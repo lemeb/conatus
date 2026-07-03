@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 from conatus.agents.ai_interfaces.base import (
     BaseAIInterfaceWithTask,
 )
-from conatus.models.inputs_outputs.prompt import AIPrompt
+from conatus_llm.inputs_outputs.prompt import AIPrompt
 
 if sys.version_info >= (3, 12):
     from typing import override
@@ -24,18 +24,18 @@ else:  # pragma: no cover
 if TYPE_CHECKING:
     from collections.abc import Collection
 
-    from conatus.models.config import ModelConfig, ModelConfigTD
-    from conatus.models.inputs_outputs.messages import (
-        ConversationAIMessage,
-        SystemAIMessage,
-    )
-    from conatus.models.inputs_outputs.response import AIResponse
-    from conatus.models.names import ModelType
     from conatus.runtime.runtime import Runtime
     from conatus.tasks.config import ConsolidatedTaskConfig
     from conatus.tasks.definition import TaskDefinition
     from conatus_common._types import ParamType
     from conatus_common.io.file import FileWriter
+    from conatus_llm.config import ModelConfig, ModelConfigTD
+    from conatus_llm.inputs_outputs.messages import (
+        ConversationAIMessage,
+        SystemAIMessage,
+    )
+    from conatus_llm.inputs_outputs.response import AIResponse
+    from conatus_llm.names import ModelType
 
 THIS_FOLDER: Path = Path(__file__).parent
 CONTEXT_MESSAGE = (
@@ -63,13 +63,13 @@ class PlanningAIInterface(BaseAIInterfaceWithTask):
     1. We will use, when possible, reasoning models to plan the task. For more
        information on which model is selected for each provider, see the
        [`default_model_name`
-       ][conatus.models.base.BaseAIModel.default_model_name] implementation
+       ][conatus_llm.base.BaseAIModel.default_model_name] implementation
        for [OpenAI
-       ][conatus.models.open_ai.open_ai.OpenAIModel.default_model_name],
+       ][conatus_llm.open_ai.open_ai.OpenAIModel.default_model_name],
        [Anthropic
-       ][conatus.models.anthropic.anthropic.AnthropicAIModel.default_model_name],
+       ][conatus_llm.anthropic.anthropic.AnthropicAIModel.default_model_name],
        and [Google
-       ][conatus.models.google.google.GoogleAIModel.default_model_name].
+       ][conatus_llm.google.google.GoogleAIModel.default_model_name].
 
     2. The prompt is assembled from the following elements:
 

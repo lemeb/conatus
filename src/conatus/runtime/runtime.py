@@ -24,9 +24,23 @@ from pydantic import (
 )
 
 from conatus.actions.parsing.actions import process_user_provided_actions
-from conatus.models.inputs_outputs.messages import ToolResponseAIMessage
-from conatus.models.inputs_outputs.prompt import AIToolSpecification
-from conatus.models.inputs_outputs.tool_calls import (
+from conatus.runtime.instruction import (
+    RuntimeJSONInstruction,
+    RuntimePythonInstruction,
+)
+from conatus.runtime.state import RuntimeState
+from conatus.runtime.variable import RuntimeVariable, llm_repr
+from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
+from conatus_browser.browser import SimpleBrowser
+from conatus_common.common_types import JSONType, cfg_all_types
+from conatus_common.errors import (
+    AvailableActionNotFoundError,
+    NoCompatibleVariablesFoundForNonJSONSerializableError,
+)
+from conatus_common.logger import logger
+from conatus_llm.inputs_outputs.messages import ToolResponseAIMessage
+from conatus_llm.inputs_outputs.prompt import AIToolSpecification
+from conatus_llm.inputs_outputs.tool_calls import (
     AIToolCall,
     ComputerUseAction,
     ComputerUseConfig,
@@ -49,20 +63,6 @@ from conatus.models.inputs_outputs.tool_calls import (
     CUType,
     CUWait,
 )
-from conatus.runtime.instruction import (
-    RuntimeJSONInstruction,
-    RuntimePythonInstruction,
-)
-from conatus.runtime.state import RuntimeState
-from conatus.runtime.variable import RuntimeVariable, llm_repr
-from conatus.tasks.config import ConsolidatedTaskConfig, TaskConfig
-from conatus_browser.browser import SimpleBrowser
-from conatus_common.common_types import JSONType, cfg_all_types
-from conatus_common.errors import (
-    AvailableActionNotFoundError,
-    NoCompatibleVariablesFoundForNonJSONSerializableError,
-)
-from conatus_common.logger import logger
 from toolforge.utils.schema_extraction import (
     generate_pydantic_json_schema_model,
 )
@@ -1533,7 +1533,7 @@ class Runtime:
         ```python
         from conatus import action
         from conatus.runtime import Runtime
-        from conatus.models.inputs_outputs.tool_calls import AIToolCall
+        from conatus_llm.inputs_outputs.tool_calls import AIToolCall
 
         @action
         def add_two_numbers(a: int, b: int) -> int:

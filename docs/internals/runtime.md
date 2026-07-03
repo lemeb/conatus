@@ -232,8 +232,8 @@ arguments:
 1. [`code_snippets`][conatus.runtime.runtime.Runtime.run(code_snippets)]: A list
    of Python code snippets to execute.
 2. [`tool_calls`][conatus.runtime.runtime.Runtime.run(tool_calls)]: A list of
-   [`AIToolCall`][conatus.models.inputs_outputs.tool_calls.AIToolCall] or
-   [`ComputerUseAction`][conatus.models.inputs_outputs.tool_calls.ComputerUseAction]
+   [`AIToolCall`][conatus_llm.inputs_outputs.tool_calls.AIToolCall] or
+   [`ComputerUseAction`][conatus_llm.inputs_outputs.tool_calls.ComputerUseAction]
    to execute. We also call these JSON instructions.
 
 In other words, this method gives enough flexibility to allow the LLM to provide

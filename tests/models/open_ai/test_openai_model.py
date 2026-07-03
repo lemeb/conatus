@@ -8,28 +8,28 @@ from dataclasses import dataclass
 import pytest
 from openai import NOT_GIVEN, AsyncOpenAI
 
-from conatus.models.inputs_outputs.content_parts import (
+from conatus_common._types import NotGiven
+from conatus_common.errors import AIModelAPIKeyMissingError
+from conatus_llm.inputs_outputs.content_parts import (
     AssistantAIMessageContentTextPart,
     AssistantAIMessageContentToolCallPart,
 )
-from conatus.models.inputs_outputs.messages import (
+from conatus_llm.inputs_outputs.messages import (
     AssistantAIMessage,
 )
-from conatus.models.inputs_outputs.prompt import AIPrompt
-from conatus.models.inputs_outputs.response import AIResponse
-from conatus.models.inputs_outputs.tool_calls import (
+from conatus_llm.inputs_outputs.prompt import AIPrompt
+from conatus_llm.inputs_outputs.response import AIResponse
+from conatus_llm.inputs_outputs.tool_calls import (
     AIToolCall,
 )
-from conatus.models.inputs_outputs.usage import CompletionUsage
-from conatus.models.open_ai.open_ai import (
+from conatus_llm.inputs_outputs.usage import CompletionUsage
+from conatus_llm.open_ai.open_ai import (
     DEFAULT_OPENAI_MAX_TOKENS,
     DEFAULT_OPENAI_TRUNCATION,
     OpenAIModel,
     OpenAIModelConfig,
     OpenAIModelResponseSpec,
 )
-from conatus_common._types import NotGiven
-from conatus_common.errors import AIModelAPIKeyMissingError
 from tests.fixtures.mock_messages.open_ai import (
     original_prompt_no_tool_calls,
     prompt_with_previous_and_new_messages,

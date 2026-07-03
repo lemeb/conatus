@@ -10,11 +10,11 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from conatus.agents.base import BaseAgent
-    from conatus.models.config import ModelConfig
     from conatus.runtime.variable import RuntimeVariable
     from conatus.tasks._types import ExpectedInputForm, ExpectedOutputForm
     from conatus.tasks.config import TaskConfig
     from conatus_common._types import SimpleDict, TypeOfType
+    from conatus_llm.config import ModelConfig
     from toolforge.action import Action
     from toolforge.raw_action import RawAction
     from toolforge.starter_packs import ActionStarterPack

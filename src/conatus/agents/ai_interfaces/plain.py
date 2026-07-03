@@ -4,17 +4,17 @@ import sys
 from collections.abc import Collection, Sequence
 
 from conatus.agents.ai_interfaces.base import BaseAIInterface, Result
-from conatus.models.config import ModelConfig, ModelConfigTD
-from conatus.models.inputs_outputs.messages import (
-    ConversationAIMessage,
-    SystemAIMessage,
-)
-from conatus.models.inputs_outputs.prompt import AIPrompt
-from conatus.models.inputs_outputs.response import AIResponse
-from conatus.models.names import ModelType
 from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus_common._types import ParamType
 from conatus_common.io.file import FileWriter
+from conatus_llm.config import ModelConfig, ModelConfigTD
+from conatus_llm.inputs_outputs.messages import (
+    ConversationAIMessage,
+    SystemAIMessage,
+)
+from conatus_llm.inputs_outputs.prompt import AIPrompt
+from conatus_llm.inputs_outputs.response import AIResponse
+from conatus_llm.names import ModelType
 from toolforge.action import Action
 from toolforge.raw_action import RawAction
 from toolforge.starter_packs import ActionStarterPack

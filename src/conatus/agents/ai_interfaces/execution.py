@@ -11,17 +11,17 @@ from conatus.agents.ai_interfaces.base import (
     AIInterfaceRunFinishReason,
     BaseAIInterfaceWithTask,
 )
-from conatus.models.inputs_outputs.content_parts import (
+from conatus_llm.inputs_outputs.content_parts import (
     UserAIMessageContentPart,
     UserAIMessageContentTextPart,
 )
-from conatus.models.inputs_outputs.messages import (
+from conatus_llm.inputs_outputs.messages import (
     ConversationAIMessage,
     SystemAIMessage,
     ToolResponseAIMessage,
     UserAIMessage,
 )
-from conatus.models.inputs_outputs.prompt import AIPrompt
+from conatus_llm.inputs_outputs.prompt import AIPrompt
 
 if sys.version_info >= (3, 12):
     from typing import override
@@ -29,14 +29,14 @@ else:  # pragma: no cover
     from typing_extensions import override  # pyright: ignore[reportUnreachable]
 
 if TYPE_CHECKING:
-    from conatus.models.config import ModelConfig, ModelConfigTD
-    from conatus.models.inputs_outputs.response import AIResponse
-    from conatus.models.names import ModelType
     from conatus.runtime.runtime import Runtime
     from conatus.tasks.config import ConsolidatedTaskConfig
     from conatus.tasks.definition import TaskDefinition
     from conatus_common._types import ParamType
     from conatus_common.io.file import FileWriter
+    from conatus_llm.config import ModelConfig, ModelConfigTD
+    from conatus_llm.inputs_outputs.response import AIResponse
+    from conatus_llm.names import ModelType
 
 THIS_FOLDER: Path = Path(__file__).parent
 CONTEXT_MESSAGE = (

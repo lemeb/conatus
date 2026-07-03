@@ -36,12 +36,12 @@ from conatus_common.logger import logger
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
-    from conatus.models.config import ModelConfig
-    from conatus.models.inputs_outputs.response import AIResponse
     from conatus.runtime.runtime import Runtime
     from conatus.runtime.variable import RuntimeVariable
     from conatus.tasks._types import ExpectedInputForm, ExpectedOutputForm
     from conatus.tasks.run import CompleteRunData, RunData
+    from conatus_llm.config import ModelConfig
+    from conatus_llm.inputs_outputs.response import AIResponse
     from toolforge.action import Action
     from toolforge.raw_action import RawAction
     from toolforge.starter_packs import ActionStarterPack

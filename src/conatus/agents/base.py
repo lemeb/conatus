@@ -85,13 +85,13 @@ is used when the user creates a task with the constructor.
 
 if TYPE_CHECKING:
     from conatus.agents.ai_interfaces.base import BaseAIInterface
-    from conatus.models.config import ModelConfig
-    from conatus.models.inputs_outputs.response import AIResponse
     from conatus.runtime.runtime import Runtime
     from conatus.runtime.variable import RuntimeVariable
     from conatus.tasks.base import BaseTask
     from conatus.tasks.definition import TaskDefinition
     from conatus_common._types import SimpleDict
+    from conatus_llm.config import ModelConfig
+    from conatus_llm.inputs_outputs.response import AIResponse
 
 
 def initialize_ai_interfaces_dictionary(

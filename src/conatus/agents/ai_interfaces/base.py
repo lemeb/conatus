@@ -14,43 +14,43 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Generic, Literal, cast, overload
 
-from conatus.models.config import ModelConfig, ModelConfigTD
-from conatus.models.inputs_outputs.content_parts import (
-    UserAIMessageContentImagePart,
-    UserAIMessageContentPart,
-    UserAIMessageContentTextPart,
-)
-from conatus.models.inputs_outputs.messages import (
-    ConversationAIMessage,
-    SystemAIMessage,
-    ToolResponseAIMessage,
-)
-from conatus.models.retrieval import (
-    get_model_from_name,
-    get_model_from_provider,
-)
 from conatus.runtime.runtime import Runtime
 from conatus.tasks.config import ConsolidatedTaskConfig
 from conatus_common.io.file import FileWriter, OutputType
 from conatus_common.logger import logger
 from conatus_common.run_async import run_async
+from conatus_llm.config import ModelConfig, ModelConfigTD
+from conatus_llm.inputs_outputs.content_parts import (
+    UserAIMessageContentImagePart,
+    UserAIMessageContentPart,
+    UserAIMessageContentTextPart,
+)
+from conatus_llm.inputs_outputs.messages import (
+    ConversationAIMessage,
+    SystemAIMessage,
+    ToolResponseAIMessage,
+)
+from conatus_llm.retrieval import (
+    get_model_from_name,
+    get_model_from_provider,
+)
 from toolforge.action import Action, to_snake_case
 from toolforge.utils.type_hint_handling import process_typehint
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Sequence
 
-    from conatus.models.base import BaseAIModel
-    from conatus.models.inputs_outputs.prompt import (
-        AIPrompt,
-        AIToolSpecification,
-    )
-    from conatus.models.inputs_outputs.response import AIResponse
-    from conatus.models.names import ModelType, ProviderName
     from conatus.runtime.state import RuntimeState
     from conatus.runtime.variable import RuntimeVariable
     from conatus.tasks.definition import TaskDefinition
     from conatus_common._types import ParamType
+    from conatus_llm.base import BaseAIModel
+    from conatus_llm.inputs_outputs.prompt import (
+        AIPrompt,
+        AIToolSpecification,
+    )
+    from conatus_llm.inputs_outputs.response import AIResponse
+    from conatus_llm.names import ModelType, ProviderName
     from toolforge.raw_action import RawAction
     from toolforge.starter_packs import ActionStarterPack
 
@@ -425,7 +425,7 @@ class BaseAIInterface(Generic[Result]):
             return get_model_from_name(attempt_model_name, model_config)
 
         # If no model class is provided, we use the default model class.
-        from conatus.models.open_ai import OpenAIModel
+        from conatus_llm.open_ai import OpenAIModel
 
         return OpenAIModel(model_config=model_config, model_type=model_type)
 
@@ -654,20 +654,20 @@ class BaseAIInterface(Generic[Result]):
         """Run the AI interface.
 
         This method abstracts away the logic of interacting with the
-        [AI models][conatus.models.base.BaseAIModel], and returns a
+        [AI models][conatus_llm.base.BaseAIModel], and returns a
         [`AIInterfacePayload`][conatus.agents.ai_interfaces.base.AIInterfacePayload]
         from which the [`Agent`][conatus.agents.base.Agent] can extract
         the result, the cost of the interactions, etc.
 
         If the user wishes to include a previous conversation, they can
         provide a list of [`ConversationAIMessage`
-        ][conatus.models.inputs_outputs.messages.ConversationAIMessage]
+        ][conatus_llm.inputs_outputs.messages.ConversationAIMessage]
         objects, and / or a string that will identify the conversation.
 
         Args:
             conversation_history: The conversation history, as a list of
                 [`ConversationAIMessage`
-                ][conatus.models.inputs_outputs.messages.ConversationAIMessage]
+                ][conatus_llm.inputs_outputs.messages.ConversationAIMessage]
                 objects.
             conversation_history_id: The ID of the conversation history. This
                 should be used when dealing with stateful AI interfaces.
@@ -699,7 +699,7 @@ class BaseAIInterface(Generic[Result]):
         Args:
             conversation_history: The conversation history, as a list of
                 [`ConversationAIMessage`
-                ][conatus.models.inputs_outputs.messages.ConversationAIMessage]
+                ][conatus_llm.inputs_outputs.messages.ConversationAIMessage]
                 objects.
             conversation_history_id: The ID of the conversation history. This
                 should be used when dealing with stateful AI interfaces.
@@ -1353,7 +1353,7 @@ class BaseAIInterfaceWithTask(BaseAIInterface[Result], ABC):
         Args:
             include_images: Whether to include images in the representation.
                 This means that the representation will be a list of
-                [`UserAIMessageContentPart`][conatus.models.inputs_outputs.content_parts.UserAIMessageContentPart]
+                [`UserAIMessageContentPart`][conatus_llm.inputs_outputs.content_parts.UserAIMessageContentPart]
                 objects, each containing a text part and an image part.
             exclude_variables: The variables to exclude from the representation.
 
@@ -1403,7 +1403,7 @@ class BaseAIInterfaceWithTask(BaseAIInterface[Result], ABC):
             modified_variables: The variables to include in the representation.
             include_images: Whether to include images in the representation.
                 This means that the representation will be a list of
-                [`UserAIMessageContentPart`][conatus.models.inputs_outputs.content_parts.UserAIMessageContentPart]
+                [`UserAIMessageContentPart`][conatus_llm.inputs_outputs.content_parts.UserAIMessageContentPart]
                 objects, each containing a text part and an image part.
 
         Returns:
@@ -1451,7 +1451,7 @@ class BaseAIInterfaceWithTask(BaseAIInterface[Result], ABC):
         Args:
             include_images: Whether to include images in the representation.
                 This means that the representation will be a list of
-                [`UserAIMessageContentPart`][conatus.models.inputs_outputs.content_parts.UserAIMessageContentPart]
+                [`UserAIMessageContentPart`][conatus_llm.inputs_outputs.content_parts.UserAIMessageContentPart]
                 objects, each containing a text part and an image part.
             include_variables: The variables to include in the representation.
             exclude_variables: The variables to exclude from the representation.
@@ -1547,7 +1547,7 @@ class BaseAIInterfaceWithTask(BaseAIInterface[Result], ABC):
 
         Args:
             variables: The variables to convert. Either a list of
-                [`RuntimeVariable`][conatus.models.runtime.RuntimeVariable] or
+                [`RuntimeVariable`][conatus_llm.runtime.RuntimeVariable] or
                 a list of variable names. Or even `None`.
 
         Returns:

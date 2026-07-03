@@ -26,9 +26,9 @@ else:  # pragma: no cover
     )
 
 if TYPE_CHECKING:
-    from conatus.models.base import BaseAIModel
-    from conatus.models.names import ModelName, ProviderName
     from conatus_common._types import ParamType
+    from conatus_llm.base import BaseAIModel
+    from conatus_llm.names import ModelName, ProviderName
 
 
 class TaskConfig(TypedDict, total=False):
@@ -133,11 +133,11 @@ class TaskConfig(TypedDict, total=False):
     this attribute when deciding which model to use, but it is not required.
 
     The ideal format is a string that can be parsed by the [`ModelName`
-    ][conatus.models.names.ModelName] type, which is something like
+    ][conatus_llm.names.ModelName] type, which is something like
     `"openai:gpt-4o"`.
 
     The user can also pass an instance of a [`BaseAIModel`
-    ][conatus.models.base.BaseAIModel] if they want to instantiate a model
+    ][conatus_llm.base.BaseAIModel] if they want to instantiate a model
     with specific parameters.
 
     If not passed, defaults to [`ConsolidatedTaskConfig.preferred_model`

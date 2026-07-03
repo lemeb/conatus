@@ -4,10 +4,10 @@ from typing import TYPE_CHECKING, cast
 
 import pytest
 
-from conatus.models.inputs_outputs.content_parts import (
+from conatus_llm.inputs_outputs.content_parts import (
     AssistantAIMessageContentToolCallPart,
 )
-from conatus.models.inputs_outputs.tool_calls import (
+from conatus_llm.inputs_outputs.tool_calls import (
     AIToolCall,
 )
 from tests.fixtures.mock_messages.open_ai import (

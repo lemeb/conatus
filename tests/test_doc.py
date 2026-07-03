@@ -122,12 +122,12 @@ def get_top_docstring(file_path: Path) -> str:
 
 
 repo_root = this_directory / ".."
-# The callable->tool-spec engine was carved into packages/toolforge; keep its
-# docstring code examples exercised from the root suite (they contain the bulk
-# of the library's runnable examples).
+# Carved-out members keep their docstring code examples exercised from the root
+# suite (they contain the bulk of the library's runnable examples).
 library_dirs = [
     repo_root / "src" / "conatus",
     repo_root / "packages" / "toolforge" / "src" / "toolforge",
+    repo_root / "packages" / "conatus_llm" / "src" / "conatus_llm",
 ]
 all_python_files: list[Path] = [
     fpath

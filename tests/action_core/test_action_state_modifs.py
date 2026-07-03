@@ -3,9 +3,9 @@
 from collections import OrderedDict
 
 from conatus import action
-from conatus.models.inputs_outputs.tool_calls import AIToolCall
 from conatus.runtime.runtime import Runtime
 from conatus.runtime.variable import RuntimeVariable
+from conatus_llm.inputs_outputs.tool_calls import AIToolCall
 from toolforge.action import Action
 
 

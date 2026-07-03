@@ -8,16 +8,16 @@ from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 from conatus.agents.ai_interfaces.execution import ExecutionAIInterface
-from conatus.models.inputs_outputs.content_parts import (
+from conatus_llm.inputs_outputs.content_parts import (
     UserAIMessageContentTextPart,
 )
-from conatus.models.inputs_outputs.messages import (
+from conatus_llm.inputs_outputs.messages import (
     ConversationAIMessage,
     SystemAIMessage,
     ToolResponseAIMessage,
     UserAIMessage,
 )
-from conatus.models.inputs_outputs.prompt import AIPrompt
+from conatus_llm.inputs_outputs.prompt import AIPrompt
 
 if sys.version_info >= (3, 12):
     from typing import override
@@ -26,9 +26,9 @@ else:  # pragma: no cover
 
 if TYPE_CHECKING:
     from conatus.agents.ai_interfaces.base import AIInterfaceRunFinishReason
-    from conatus.models.inputs_outputs.response import AIResponse
-    from conatus.models.names import ModelType
     from conatus.runtime.variable import RuntimeVariable
+    from conatus_llm.inputs_outputs.response import AIResponse
+    from conatus_llm.names import ModelType
 
 THIS_FOLDER: Path = Path(__file__).parent
 CONTEXT_MESSAGE = (

@@ -13,9 +13,10 @@ dependencies = [
   # import browser code; playwright/pillow/nest-asyncio now arrive transitively.
   "conatus_browser",
   "toolforge",
+  # openai arrives transitively as the default provider via the llm member.
+  "conatus_llm[openai]",
   "pydantic>=2",
   "griffe>=1.5",
-  "openai>=1.86",
   "python-dotenv>=1.1.0",
   "typing-extensions>=4.13.2",
 ]
@@ -95,6 +96,7 @@ griffe_conatus = { workspace = true }
 conatus_common = { workspace = true }
 conatus_browser = { workspace = true }
 toolforge = { workspace = true }
+conatus_llm = { workspace = true }
 
 [tool.uv.workspace]
 members = ["packages/*"]
@@ -168,7 +170,7 @@ max-positional-args = 3
 
 [tool.ruff.lint.isort]
 # Workspace members (carved into packages/) are first-party for import grouping.
-known-first-party = ["conatus", "conatus_common", "conatus_browser", "toolforge"]
+known-first-party = ["conatus", "conatus_common", "conatus_browser", "toolforge", "conatus_llm"]
 
 [tool.ruff.lint.pydocstyle]
 # I personally prefer numpy, but as of May 2024, Ruff
@@ -257,7 +259,7 @@ exclude_also = [
 [tool.importlinter]
 # As members are carved into packages/, add their import module to root_packages
 # and give each a "is a leaf / does not import up" contract.
-root_packages = ["conatus", "conatus_common", "conatus_browser", "toolforge"]
+root_packages = ["conatus", "conatus_common", "conatus_browser", "toolforge", "conatus_llm"]
 
 [[tool.importlinter.contracts]]
 name = "conatus_common is a leaf (imports nothing from conatus)"
@@ -285,14 +287,12 @@ name = "actions must not import core or llm"
 type = "forbidden"
 source_modules = ["conatus.actions"]
 forbidden_modules = [
-  "conatus.models",
+  "conatus_llm",
   "conatus.runtime", "conatus.tasks", "conatus.agents", "conatus.recipes",
 ]
 
 [[tool.importlinter.contracts]]
-name = "models (llm) must not import core"
+name = "conatus_llm must not import the conatus monolith"
 type = "forbidden"
-source_modules = ["conatus.models"]
-forbidden_modules = [
-  "conatus.runtime", "conatus.tasks", "conatus.agents", "conatus.recipes",
-]
+source_modules = ["conatus_llm"]
+forbidden_modules = ["conatus"]

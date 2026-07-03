@@ -74,13 +74,13 @@ Here's the typical lifecycle of the
 [`run`][conatus.agents.ai_interfaces.base.BaseAIInterface.run] method:
 
 1. **Making the prompt**: The interface assembles an
-   [`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt], which includes
+   [`AIPrompt`][conatus_llm.inputs_outputs.prompt.AIPrompt], which includes
    the system message, user message, tools, schemas, and optionally output
    schemas. This is done through the
    [`make_prompt`][conatus.agents.ai_interfaces.base.BaseAIInterface.make_prompt]
    method.
 2. **Calling the AI model**: The prompt is sent to the chosen [AI
-   model][conatus.models.base.BaseAIModel], and a response is received. This can
+   model][conatus_llm.base.BaseAIModel], and a response is received. This can
    be streamed or non-streaming.
 3. **Deciding whether to continue**: Through the
    [`should_continue`][conatus.agents.ai_interfaces.base.BaseAIInterface.should_continue]

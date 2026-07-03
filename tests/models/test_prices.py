@@ -1,4 +1,4 @@
-"""Integration tests for conatus.models.prices.calculate_cost."""
+"""Integration tests for conatus_llm.prices.calculate_cost."""
 
 from __future__ import annotations
 
@@ -6,8 +6,8 @@ import math
 
 import pytest
 
-from conatus.models.inputs_outputs.usage import CompletionUsage
-from conatus.models.prices import calculate_cost
+from conatus_llm.inputs_outputs.usage import CompletionUsage
+from conatus_llm.prices import calculate_cost
 
 ###############################################################################
 # Helper

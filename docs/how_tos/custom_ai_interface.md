@@ -88,7 +88,7 @@ First, you need to prepare the prompt. This is done in the [`make_prompt`
 ][conatus.agents.ai_interfaces.base.BaseAIInterface.make_prompt] method.
 
 This method should return an
-[`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt] object. While the
+[`AIPrompt`][conatus_llm.inputs_outputs.prompt.AIPrompt] object. While the
 structure of that class might seem daunting at first, it's actually quite simple
 to instantiate:
 
@@ -163,9 +163,9 @@ from collections.abc import Collection
 from dataclasses import dataclass
 
 from conatus.agents.ai_interfaces.base import BaseAIInterfaceWithTask
-from conatus.models.inputs_outputs.prompt import AIPrompt
-from conatus.models.inputs_outputs.messages import ConversationAIMessage, SystemAIMessage
-from conatus.models.inputs_outputs.response import AIResponse
+from conatus_llm.inputs_outputs.prompt import AIPrompt
+from conatus_llm.inputs_outputs.messages import ConversationAIMessage, SystemAIMessage
+from conatus_llm.inputs_outputs.response import AIResponse
 
 @dataclass
 class ReflectionPayload:
@@ -198,14 +198,14 @@ class ReflectionAIInterface(BaseAIInterfaceWithTask[ReflectionPayload]):
 ```
 
 Now, `ReflectionAIInterface.make_prompt` will return an [`AIPrompt`
-][conatus.models.inputs_outputs.prompt.AIPrompt] object with the system and user
+][conatus_llm.inputs_outputs.prompt.AIPrompt] object with the system and user
 prompts prepared. This can be safely passed to the LLM (e.g. [`OpenAIModel`
-][conatus.models.open_ai.OpenAIModel]'s [`acall`
-][conatus.models.open_ai.OpenAIModel.acall] or [`acall_stream`
-][conatus.models.open_ai.OpenAIModel.acall_stream] methods).
+][conatus_llm.open_ai.OpenAIModel]'s [`acall`
+][conatus_llm.open_ai.OpenAIModel.acall] or [`acall_stream`
+][conatus_llm.open_ai.OpenAIModel.acall_stream] methods).
 
 You'll note that we also passed an `output_schema` to the [`AIPrompt`
-][conatus.models.inputs_outputs.prompt.AIPrompt] object. This is because we want
+][conatus_llm.inputs_outputs.prompt.AIPrompt] object. This is because we want
 to validate the response from the LLM. If the response is not in the correct
 format, the LLM will be asked to fix it.
 
@@ -226,8 +226,8 @@ from dataclasses import dataclass
 from typing import Literal
 
 from conatus.agents.ai_interfaces.base import BaseAIInterfaceWithTask
-from conatus.models.inputs_outputs.messages import ConversationAIMessage, UserAIMessage
-from conatus.models.inputs_outputs.response import AIResponse
+from conatus_llm.inputs_outputs.messages import ConversationAIMessage, UserAIMessage
+from conatus_llm.inputs_outputs.response import AIResponse
 
 @dataclass
 class ReflectionPayload:
@@ -280,13 +280,13 @@ from typing import Literal
 
 from conatus import browsing_actions, task
 from conatus.agents.ai_interfaces.base import BaseAIInterfaceWithTask
-from conatus.models.inputs_outputs.messages import (
+from conatus_llm.inputs_outputs.messages import (
     ConversationAIMessage,
     SystemAIMessage,
     UserAIMessage,
 )
-from conatus.models.inputs_outputs.prompt import AIPrompt
-from conatus.models.inputs_outputs.response import AIResponse
+from conatus_llm.inputs_outputs.prompt import AIPrompt
+from conatus_llm.inputs_outputs.response import AIResponse
 from conatus.runtime.runtime import Runtime
 from conatus_common.io.file import FileWriter
 

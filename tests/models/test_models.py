@@ -6,13 +6,13 @@ import os
 
 import pytest
 
-from conatus.models.config import ModelConfig
-from conatus.models.open_ai.open_ai import OpenAIModel
-from conatus.models.retrieval import (
+from conatus_common._types import NotGiven
+from conatus_llm.config import ModelConfig
+from conatus_llm.open_ai.open_ai import OpenAIModel
+from conatus_llm.retrieval import (
     get_model_from_name,
     get_model_from_provider,
 )
-from conatus_common._types import NotGiven
 
 
 def test_not_given() -> None:

@@ -46,6 +46,27 @@ central `mkdocs build --strict`. NOTE: root `tests/test_doc.py` was extended to
 glob `packages/toolforge/src` so the engine's docstring code examples keep being
 exercised (they had silently dropped when the files moved).
 
+Member #4 **conatus-llm** is carved into `packages/conatus_llm/` (the `models/`
+tree, 28 files / ~12.7k LOC: `inputs_outputs`, `anthropic`, `google`, `open_ai`,
+`mocks` + base/config/names/prices/printing/retrieval). Clean whole-subtree
+move (no split, no data files). Depends on **toolforge + conatus-common** only —
+verified leaf (Surgery B's `RuntimeVariable` Protocol means zero edges into
+`runtime`/`tasks`/`agents`/`recipes`); enforced by `conatus_llm ↛ conatus`
+(import-linter 5 kept/0 broken; the now-vacuous `models ↛ core` contract was
+removed and `actions ↛ core/llm` retargeted to forbid `conatus_llm`). Flattened
+(`conatus.models.X → conatus_llm.X`); **NO `conatus.models` shim** — all
+in-repo consumers rewritten atomically (pre-1.0 internal refactor); the umbrella
+keeps re-exporting `AIPrompt`/`UserAIMessage` (the public model surface),
+repointed to `conatus_llm`. Provider SDKs are **extras-only**
+(`anthropic`/`google`/`openai`), all module-top with existing import guards;
+`mocks` is openai-bound; `python-dotenv` is a hard dep. Root swaps its bare
+`openai>=1.86` dep for `conatus_llm[openai]` so openai stays the default
+provider. `tests/test_doc.py` extended again to glob `packages/conatus_llm/src`.
+Gates green: ruff + basedpyright `all` + lint-imports (5 kept/0 broken) + full
+pytest (1134 passed / 1 skipped) + central `mkdocs build --strict`. Remaining:
+conatus-actions (preloaded packs), conatus-core (runtime/tasks/agents/recipes +
+assembly-half of callable_parsing), and the `conatus` umbrella.
+
 ---
 
 ## 0. Goals (from the discussion)

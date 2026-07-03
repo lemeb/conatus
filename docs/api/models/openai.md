@@ -1,7 +1,7 @@
 ## Introduction
 
-The [`OpenAIModel`][conatus.models.open_ai.OpenAIModel] class is a wrapper
-around the OpenAI API. It implements the [`BaseAIModel`][conatus.models.base.BaseAIModel]
+The [`OpenAIModel`][conatus_llm.open_ai.OpenAIModel] class is a wrapper
+around the OpenAI API. It implements the [`BaseAIModel`][conatus_llm.base.BaseAIModel]
 interface.
 
 ## Chat Completions API vs Responses API
@@ -13,7 +13,7 @@ The OpenAI API has two different ways to interact with the model [^assistant]:
 2. The [Responses API](https://platform.openai.com/docs/api-reference/responses/create)
 , introduced in 2024
 
-By default, [`OpenAIModel`][conatus.models.open_ai.OpenAIModel] uses the
+By default, [`OpenAIModel`][conatus_llm.open_ai.OpenAIModel] uses the
 Responses API, but we support the Chat Completions API as well. You can
 choose to use the Chat Completions API by setting the
 `uses_chat_completion_api` parameter to `True` when initializing the model.
@@ -34,7 +34,7 @@ computer use.
 #### Simple call
 
 ```python
-from conatus.models import OpenAIModel
+from conatus_llm import OpenAIModel
 
 model = OpenAIModel()
 q = "Which US state has never recorded temperatures below 0°F?"
@@ -46,7 +46,7 @@ response = model.simple_call(q)
 
 ```python
 from conatus import action, AIPrompt
-from conatus.models import OpenAIModel
+from conatus_llm import OpenAIModel
 
 @action
 def multiply_two_numbers(a: int, b: int) -> int:
@@ -64,7 +64,7 @@ response = model.call(prompt)
 #### Switch between models
 
 ```python
-from conatus.models import OpenAIModel
+from conatus_llm import OpenAIModel
 
 model = OpenAIModel(model_name="gpt-4o-mini")
 response = model.simple_call("What is 2219 times 8393?")
@@ -86,8 +86,8 @@ You can configure the model using the `model_config` argument either at
 initialization or later on:
 
 ```python
-from conatus.models import OpenAIModel
-from conatus.models.open_ai import OpenAIModelConfig
+from conatus_llm import OpenAIModel
+from conatus_llm.open_ai import OpenAIModelConfig
 
 # This works
 model = OpenAIModel(model_config={"temperature": 0.5})
@@ -112,49 +112,49 @@ response = model.simple_call(
 
 !!! info "Message conversion methods are omitted on this page"
 
-    The [`OpenAIModel`][conatus.models.open_ai.OpenAIModel] class contains
+    The [`OpenAIModel`][conatus_llm.open_ai.OpenAIModel] class contains
     a number of private methods related to the conversion of messages from
     their OpenAI specification to [`AIMessage`
-    ][conatus.models.inputs_outputs.messages.AIMessage] objects, and vice-versa.
+    ][conatus_llm.inputs_outputs.messages.AIMessage] objects, and vice-versa.
 
     These methods are not documented on this website, but you can look at
     the source code if you're curious. This might be of particular interest
     if you want to implement your own [`BaseAIModel`
-    ][conatus.models.base.BaseAIModel] subclass.
+    ][conatus_llm.base.BaseAIModel] subclass.
 
     For more information on how to implement your own model, see the
     [**"How-to: Add a new AI provider"**](../../how_tos/add_ai_provider.md)
 
 ## Model
 
-::: conatus.models.open_ai.open_ai.OpenAIModel
+::: conatus_llm.open_ai.open_ai.OpenAIModel
 
 ## Configuration class
 
 There are three relevant classes for the configuration of the OpenAI model:
 
-- [`OpenAIModelConfig`][conatus.models.open_ai.open_ai.OpenAIModelConfig], which
+- [`OpenAIModelConfig`][conatus_llm.open_ai.open_ai.OpenAIModelConfig], which
   handles all the configuration values for the OpenAI model.
-- [`OpenAIModelCCSpec`][conatus.models.open_ai.open_ai.OpenAIModelCCSpec], which
+- [`OpenAIModelCCSpec`][conatus_llm.open_ai.open_ai.OpenAIModelCCSpec], which
   handles the configuration values that are specific to the Chat Completions
   API. Note here that this is a [`TypedDict`][typing.TypedDict], because
   we need to pass them as keyword arguments to the OpenAI API.
-- [`OpenAIModelResponseSpec`][conatus.models.open_ai.open_ai.OpenAIModelResponseSpec],
+- [`OpenAIModelResponseSpec`][conatus_llm.open_ai.open_ai.OpenAIModelResponseSpec],
   which handles the configuration values that are specific to the Responses
   API. Note here that this is a [`TypedDict`][typing.TypedDict], because
   we need to pass them as keyword arguments to the OpenAI API.
 
-::: conatus.models.open_ai.open_ai.OpenAIModelConfig
-::: conatus.models.open_ai.open_ai.OpenAIModelCCSpec
-::: conatus.models.open_ai.open_ai.OpenAIModelResponseSpec
+::: conatus_llm.open_ai.open_ai.OpenAIModelConfig
+::: conatus_llm.open_ai.open_ai.OpenAIModelCCSpec
+::: conatus_llm.open_ai.open_ai.OpenAIModelResponseSpec
 
 ### Defaults
 
-::: conatus.models.open_ai.open_ai.DEFAULT_OPENAI_MODEL_NAME
-::: conatus.models.open_ai.open_ai.DEFAULT_OPENAI_MAX_TOKENS
-::: conatus.models.open_ai.open_ai.DEFAULT_OPENAI_TEMPERATURE
-::: conatus.models.open_ai.open_ai.DEFAULT_OPENAI_TIMEOUT
-::: conatus.models.open_ai.open_ai.DEFAULT_OPENAI_USE_MOCK
+::: conatus_llm.open_ai.open_ai.DEFAULT_OPENAI_MODEL_NAME
+::: conatus_llm.open_ai.open_ai.DEFAULT_OPENAI_MAX_TOKENS
+::: conatus_llm.open_ai.open_ai.DEFAULT_OPENAI_TEMPERATURE
+::: conatus_llm.open_ai.open_ai.DEFAULT_OPENAI_TIMEOUT
+::: conatus_llm.open_ai.open_ai.DEFAULT_OPENAI_USE_MOCK
 
 ## Mocks
 
@@ -163,4 +163,4 @@ There are three relevant classes for the configuration of the OpenAI model:
     The following classes are mocks (e.g. simulated responses) for the OpenAI
     model. They are not meant to be used directly, but are useful for testing.
 
-::: conatus.models.mocks.open_ai
+::: conatus_llm.mocks.open_ai

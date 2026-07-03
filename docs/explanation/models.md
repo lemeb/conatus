@@ -1,15 +1,15 @@
 # AI Models <!-- 👍 -->
 
 Conatus provides access to multiple AI models through its built-in providers:
-[`OpenAIModel`][conatus.models.open_ai.OpenAIModel],
-[`AnthropicAIModel`][conatus.models.anthropic.AnthropicAIModel], and
-[`GoogleAIModel`][conatus.models.google.GoogleAIModel]. You can also create
+[`OpenAIModel`][conatus_llm.open_ai.OpenAIModel],
+[`AnthropicAIModel`][conatus_llm.anthropic.AnthropicAIModel], and
+[`GoogleAIModel`][conatus_llm.google.GoogleAIModel]. You can also create
 custom AI providers by following the
 [How-To guide on adding a new AI provider](../how_tos/add_ai_provider.md).
 
 ## Playing with AI models (OpenAI as an example) <!-- 👍 -->
 
-The [`OpenAIModel`][conatus.models.open_ai.OpenAIModel] is available out of the
+The [`OpenAIModel`][conatus_llm.open_ai.OpenAIModel] is available out of the
 box and ready to use.
 
 ### Setting up the API key <!-- 👍 -->
@@ -29,11 +29,11 @@ You can configure your OpenAI API key in several ways:
 ### Making a simple call to OpenAI <!-- 👍 -->
 
 Here's a basic example of using the OpenAI model. Here, you use the
-[`simple_call`][conatus.models.open_ai.OpenAIModel.simple_call] method, which is
+[`simple_call`][conatus_llm.open_ai.OpenAIModel.simple_call] method, which is
 a convenience method that takes a prompt and returns a response as a string.
 
 ```python
-from conatus.models import OpenAIModel
+from conatus_llm import OpenAIModel
 
 model = OpenAIModel()
 q = "Which US state has never recorded temperatures below 0°F?"
@@ -48,7 +48,7 @@ also known as [`Action`][conatus.actions.Action]s. Here's an example:
 
 ```python
 from conatus import action, AIPrompt
-from conatus.models import OpenAIModel
+from conatus_llm import OpenAIModel
 
 @action
 def multiply_two_numbers(a: int, b: int) -> int:
@@ -83,7 +83,7 @@ You can easily switch between different models by modifying the `model_name` or
 `model_type` parameters:
 
 ```python
-from conatus.models import OpenAIModel
+from conatus_llm import OpenAIModel
 
 model = OpenAIModel(model_name="gpt-4o-mini")
 response = model.simple_call("23 choose 7?")
@@ -110,7 +110,7 @@ certain format. Here's an example:
 from pydantic import BaseModel
 
 from conatus import AIPrompt
-from conatus.models import OpenAIModel
+from conatus_llm import OpenAIModel
 
 class Result(BaseModel):
     result: int
@@ -167,7 +167,7 @@ Note that this works with pretty much _any_ type. No need to use Pydantic!
 
 ### Anthropic Integration <!-- 👍 -->
 
-To use [`AnthropicAIModel`][conatus.models.anthropic.AnthropicAIModel], install
+To use [`AnthropicAIModel`][conatus_llm.anthropic.AnthropicAIModel], install
 the required package:
 
 ```bash
@@ -180,7 +180,7 @@ Set your API key using the `ANTHROPIC_API_KEY` environment variable.
 
 ### Google AI Integration <!-- 👍 -->
 
-To use [`GoogleAIModel`][conatus.models.google.google.GoogleAIModel], install
+To use [`GoogleAIModel`][conatus_llm.google.google.GoogleAIModel], install
 the required package:
 
 ```bash
@@ -197,8 +197,8 @@ You can configure the model using the `model_config` argument either during
 initialization or at runtime:
 
 ```python
-from conatus.models import OpenAIModel
-from conatus.models.open_ai import OpenAIModelConfig
+from conatus_llm import OpenAIModel
+from conatus_llm.open_ai import OpenAIModelConfig
 
 # Configuration during initialization
 model = OpenAIModel(model_config={"temperature": 0.5})
@@ -234,7 +234,7 @@ conversation between the model and the user, but you can easily make it a loop.
 ```python
 from conatus import action, AIPrompt
 from conatus.runtime import Runtime
-from conatus.models import OpenAIModel
+from conatus_llm import OpenAIModel
 
 @action
 def multiply_two_numbers(a: int, b: int) -> int:
@@ -276,7 +276,7 @@ def use_prompt_and_runtime() -> None:
 ### Doing a multi-turn conversation with the model <!-- 👍 -->
 
 As you probably saw in previous examples, the [`AIPrompt`
-][conatus.models.inputs_outputs.prompt.AIPrompt] class can be instantiated in
+][conatus_llm.inputs_outputs.prompt.AIPrompt] class can be instantiated in
 multiple ways:
 
 - You can simply pass a `user` prompt, and the model will respond with a
@@ -289,7 +289,7 @@ we just ask the model to be progressively more unhinged to keep the loop going.
 
 ```python
 from conatus import AIPrompt, UserAIMessage
-from conatus.models import OpenAIModel
+from conatus_llm import OpenAIModel
 
 max_turns = 5
 

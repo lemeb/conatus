@@ -62,7 +62,7 @@ At a high level, the loop operates as follows (see
 [`BaseAIInterface.arun`][conatus.agents.ai_interfaces.base.BaseAIInterface.arun]):
 
 1. **Prompt construction:** The interface generates an
-   [`AIPrompt`][conatus.models.inputs_outputs.prompt.AIPrompt] via
+   [`AIPrompt`][conatus_llm.inputs_outputs.prompt.AIPrompt] via
    [`make_prompt`][conatus.agents.ai_interfaces.base.BaseAIInterface.make_prompt].
    - On first turn: calls
      [`make_first_prompt`][conatus.agents.ai_interfaces.base.BaseAIInterface.make_first_prompt].
@@ -112,7 +112,7 @@ handling extends beyond pure conversation:
   [`should_continue`][conatus.agents.ai_interfaces.base.BaseAIInterface.should_continue]
   method.
 - **Buffering responses:** Responses from tool execution (e.g., instances of
-  [`ToolResponseAIMessage`][conatus.models.inputs_outputs.messages.ToolResponseAIMessage])
+  [`ToolResponseAIMessage`][conatus_llm.inputs_outputs.messages.ToolResponseAIMessage])
   are buffered in the interface during
   [`should_continue`][conatus.agents.ai_interfaces.base.BaseAIInterface.should_continue],
   and then retrieved in
@@ -132,7 +132,7 @@ Precedence in
 2. Explicit provider via `task_config.preferred_provider`
 3. Model name set in `model_config`
 4. Otherwise, fallback to the default
-   ([`OpenAIModel`][conatus.models.open_ai.OpenAIModel])
+   ([`OpenAIModel`][conatus_llm.open_ai.OpenAIModel])
 
 ## Computer-use interface quirks <!-- 👍 -->
 
