@@ -15,6 +15,7 @@ If no feedback yet (CI still running, reviewers haven't looked):
 ## Procedure
 
 1. **Read all feedback** carefully:
+
    - Review comments from humans
    - CI failures and automated check results
    - AI-powered review feedback (if any)

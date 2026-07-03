@@ -17,3 +17,20 @@ pytest
 venv
 
 # Insert yours underneath
+clickables
+CTUS
+describedby
+getipython
+Globot
+inputable
+inputables
+inputtypes
+KHTML
+lemeb
+Léopold
+Mebazaa
+mousedown
+mouseup
+rects
+Rects
+UNCLICKABLE

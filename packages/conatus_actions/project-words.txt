@@ -17,3 +17,10 @@ pytest
 venv
 
 # Insert yours underneath
+lemeb
+Léopold
+Mebazaa
+mousedown
+mouseup
+printshop
+toolslurp

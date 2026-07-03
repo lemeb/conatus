@@ -17,3 +17,17 @@ pytest
 venv
 
 # Insert yours underneath
+acall
+arun
+CTUS
+lemeb
+Léopold
+Mebazaa
+mousedown
+mouseup
+myclass
+reprs
+respawn
+retrievability
+toolslurp
+typehint

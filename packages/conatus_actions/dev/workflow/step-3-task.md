@@ -68,16 +68,19 @@ Only proceed once tasks are recorded in the tracker.
 ### 3d. Implement
 
 1. **Load coding guidance** before writing code:
+
    - `dev/checking.md` — linting & type-checking
    - `dev/testing.md` — testing practices
    - `dev/documentation.md` — docstrings & docs
    - `dev/python.md` — coding style
 
 2. **Write the code** for this task only
+
    - Follow existing patterns in the codebase
    - Keep changes focused on this task
 
 3. **Write tests** for the code you just wrote
+
    - Aim for 100% coverage on new code
    - Include edge cases from the spec
 

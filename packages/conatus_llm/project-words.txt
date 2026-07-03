@@ -17,3 +17,17 @@ pytest
 venv
 
 # Insert yours underneath
+acall
+chatcmpl
+CTUS
+dotenv
+genai
+lemeb
+Léopold
+Mebazaa
+OAICC
+OAIR
+printshop
+respawn
+toolslurp
+uids

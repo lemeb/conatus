@@ -47,6 +47,7 @@ plan. The agent will still output the plan before proceeding.
    Configuration") for how to record specs, plans, and track progress
 
 2. **Assess current state** by checking:
+
    - Tracker (per active tracker file) for spec and plan status
    - Git: branch, commits, uncommitted changes, PR status
    - Filesystem: implementation progress
@@ -68,6 +69,7 @@ plan. The agent will still output the plan before proceeding.
    | PR closed without merge             | —    | Output `<BLOCKED reason="PR rejected">`                                      |
 
 4. **Execute ONE unit of work** per the step file's procedure
+
    - Follow the active tracker's conventions for recording state
    - If `--headless`, output `<AWAITING_*>` signals instead of waiting
 

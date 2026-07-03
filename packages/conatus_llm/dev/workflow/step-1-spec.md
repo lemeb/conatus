@@ -24,11 +24,13 @@ formal specs; others want a few bullet points.
 ## Procedure
 
 1. **Explore the codebase** to understand:
+
    - Current architecture and patterns
    - Related existing functionality
    - Potential impact areas
 
 2. **Clarify requirements** through dialogue:
+
    - Probe edge cases, error handling, performance needs
    - Understand integration points and dependencies
    - Confirm user experience expectations
@@ -38,16 +40,19 @@ formal specs; others want a few bullet points.
    For complex features, consider using `/interview` (if available) or the
    "mutual interview" technique where the agent systematically questions the
    user before writing any code:
+
    - Probe failure modes, tradeoffs, and hidden assumptions
    - Ask about edge cases the user may not have considered
    - Surface design decisions while they're cheap to change
 
 3. **Research** if needed:
+
    - Third-party libraries or APIs
    - Similar implementations in other projects
    - Documentation or RFCs
 
 4. **Write the spec** (adapt to team standards):
+
    - **Problem statement**: What problem does this solve?
    - **Proposed solution**: High-level approach
    - **Acceptance criteria**: How do we know it's done?

@@ -13,6 +13,7 @@ If tasks remain, go back to Step 3.
 ## Procedure
 
 1. **Verify readiness**:
+
    - All tasks committed
    - `/quality` passes on the full branch
    - Branch is up to date with base branch (rebase if needed)
@@ -24,6 +25,7 @@ If tasks remain, go back to Step 3.
    ```
 
 3. **Gather lessons learned**:
+
    - Review any issues encountered during implementation
    - Note patterns that should be documented
    - If you ran `/quality` via sub-agents, check their output for lessons
@@ -34,6 +36,7 @@ If tasks remain, go back to Step 3.
    **Title**: Brief, descriptive (under 70 chars)
 
    **Description** sections:
+
    - **Summary**: What this PR does (reference the spec)
    - **Changes**: Bullet list of what was added/changed
    - **Testing**: How to verify the changes work

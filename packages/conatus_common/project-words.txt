@@ -17,3 +17,9 @@ pytest
 venv
 
 # Insert yours underneath
+CTUS
+lemeb
+Léopold
+Mebazaa
+retrievability
+toolslurp

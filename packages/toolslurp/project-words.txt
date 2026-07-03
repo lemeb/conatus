@@ -17,3 +17,19 @@ pytest
 venv
 
 # Insert yours underneath
+AIJSON
+Backlinks
+CTUS
+globalns
+ivar
+lemeb
+Léopold
+Mebazaa
+printshop
+retrievability
+rtype
+toolslurp
+typehint
+typeified
+typeify
+vartype

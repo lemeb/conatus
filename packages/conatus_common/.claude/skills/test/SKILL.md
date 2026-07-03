@@ -16,6 +16,7 @@ Load `dev/testing.md` for detailed guidance on writing and fixing tests.
 2. If failures occur, fix them and re-run
 
 3. Check coverage for new code (files changed in git):
+
    - Use `git diff --name-only` to identify new/modified files
    - Review coverage report for those files
    - If < 100% coverage on new code, write additional tests to cover uncovered

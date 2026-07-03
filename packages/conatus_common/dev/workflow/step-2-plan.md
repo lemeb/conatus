@@ -28,6 +28,7 @@ If prerequisites not met, go back to Step 1.
    Skip this step if using Codex or Gemini.
 
 1. **Design the approach**:
+
    - Identify architectural patterns to use
    - Consider dependencies and integration points
    - Note potential challenges or risks
@@ -35,6 +36,7 @@ If prerequisites not met, go back to Step 1.
 2. **Break down into tasks**:
 
    Each task should be:
+
    - **Self-contained**: Includes code + tests + docs for that piece
    - **Small**: Completable in one agent session (~2 human hours max)
    - **Atomic**: Can be committed independently
@@ -62,6 +64,7 @@ If prerequisites not met, go back to Step 1.
    splitting into multiple issues.
 
 3. **Write the implementation plan**:
+
    - List tasks with brief descriptions
    - Note dependencies (what blocks what)
    - Note which files/modules each task touches

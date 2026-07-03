@@ -52,6 +52,7 @@ See sub-issues for task breakdown.
 ```
 
 1. Create sub-issues with dependencies:
+
    - `SUN-42(1): Add User model and migrations`
    - `SUN-42(2): Add password hashing utilities` — blocked by (1)
    - `SUN-42(3): Add /register endpoint` — blocked by (1), (2)
