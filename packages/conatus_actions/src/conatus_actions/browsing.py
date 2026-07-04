@@ -395,7 +395,7 @@ def browser_page_html(browser: SimpleBrowser) -> HTML:
     )
 
 
-@action
+@action(passive=True)
 def inspect_at(browser: SimpleBrowser, x: float, y: float) -> str:
     """Describe the DOM element at screen point (x, y).
 
@@ -403,6 +403,9 @@ def inspect_at(browser: SimpleBrowser, x: float, y: float) -> str:
     CDP round-trip) to find the smallest (most specific) node whose bounding box
     covers the point. Handy for turning "the thing at this spot on the
     screenshot" into a concrete element.
+
+    This action is passive: it exists to inform the model mid-run, so it is
+    excluded from recorded recipes and the compiled, model-free code.
 
     Args:
         browser: The browser whose current page to inspect.

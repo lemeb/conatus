@@ -116,6 +116,17 @@ class RuntimeJSONInstruction(RuntimeInstruction):
     execution_successful: bool = False
     """Whether the execution of the instruction was successful."""
 
+    passive: bool = False
+    """Whether the instruction comes from a passive action.
+
+    Passive actions (see [`Action.passive`][toolslurp.action.Action.passive])
+    exist to inform the model about the state of the world mid-run. Their
+    result is surfaced to the model like any other result, but the instruction
+    is omitted from the generated, model-free code (see [`RuntimeStateStep.code`
+    ][conatus_core.runtime.state.RuntimeStateStep.code]) unless a recorded
+    instruction references one of its return variables.
+    """
+
     @staticmethod
     def argument_to_str(argument: JSONType | RuntimeVariable) -> str:
         """Convert an argument to a string.

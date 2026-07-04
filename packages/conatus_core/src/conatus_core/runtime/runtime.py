@@ -1002,6 +1002,7 @@ class Runtime:
             )
         else:
             json_instruction.arguments = instruction_arguments
+            json_instruction.passive = action.passive
 
         # Specific logic for termination actions.
         if is_termination_action:

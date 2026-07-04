@@ -1633,7 +1633,12 @@ class BaseAIInterfaceWithTask(BaseAIInterface[Result], ABC):
             + "\n"
             + "Code\n-----\n"
             + "```python\n"
-            + (self.runtime.state.last_step.code(include_failed=True) or "")
+            + (
+                self.runtime.state.last_step.code(
+                    include_failed=True, include_passive=True
+                )
+                or ""
+            )
             + "\n```\n"
             + "\nMessages\n-----"
             + f"\n{stdout}\n{stderr}\n</last_step>"
