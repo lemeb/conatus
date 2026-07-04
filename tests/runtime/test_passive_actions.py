@@ -34,7 +34,7 @@ def shout(text: str) -> str:
         text: The text to uppercase.
 
     Returns:
-        The uppercased text.
+        The text in upper case.
     """
     return text.upper()
 
