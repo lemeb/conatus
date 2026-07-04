@@ -1,7 +1,7 @@
 """Various types to process Chrome DOM data.
 
-**🤓 Nerd Alert**: As explained on our [`Browser` concept page](
-../../explanation/browser.md), you probably don't need to use these classes
+**🤓 Nerd Alert**: As explained on our [`Browser` API page](
+browser.md), you probably don't need to use these classes
 directly.
 
 * Instead, you should use either the [`ProcessedDOM`](

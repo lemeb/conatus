@@ -1,7 +1,7 @@
 """Processed DOM type.
 
-**🐴 Our DOM workhorse**: As explained on our [`Browser` concept page](
-../../explanation/browser.md), [`ProcessedDOM`](
+**🐴 Our DOM workhorse**: As explained on our [`Browser` API page](
+browser.md), [`ProcessedDOM`](
 processed.md#conatus_browser.browser.dom.processed.ProcessedDOM) is the class
 you will want to use if you want to build actions that leverage the DOM in its
 entirety.

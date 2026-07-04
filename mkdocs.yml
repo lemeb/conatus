@@ -80,6 +80,10 @@ plugins:
 nav:
 - Get Started:
   - Welcome to Conatus: index.md
+- Tutorials:
+  - Tutorials Home: tutorials/index.md
+  - 5-minute intro to Conatus: tutorials/intro.md
+  - Using AI models directly: tutorials/models.md
 - Concepts:
   - Overview: explanation/overview.md
   - Actions: explanation/action2.md
@@ -87,32 +91,15 @@ nav:
   - AI Models: explanation/models.md
   - AI Messages: explanation/messages.md
   - AI Interfaces: explanation/ai_interfaces.md
-  - Scratch:
-    - 'ARL: Actions': explanation/action.md
-    - Actions: explanation/actions.md
-    - Inputs, Logs, and Outputs: explanation/io.md
-    - Recipefile: explanation/recipefile.md
-    - Handling Inputs/Outputs: explanation/recipein_recipeout.md
-    - Browser: explanation/browser.md
-    - Typing: explanation/types.md
-
 - How-Tos:
   - How-To Home: how_tos/index.md
   - Add a new AI provider: how_tos/add_ai_provider.md
   - Create a custom AI interface: how_tos/custom_ai_interface.md
-  - Scratch:
-    - Make a Recipe: how_tos/make_recipes.md
-    - Modify a Recipe: how_tos/manual_change.md
-- Tutorials:
-  - Tutorials Home: tutorials/index.md
-  - 5-minute intro to Conatus: tutorials/intro.md
-  - Using AI models directly: tutorials/models.md
-  - Scratch:
-    - Create a RecipeWriter (ARL): tutorials/creating_recipewriter_arl.md
-    - Create a RecipeWriter (Python): tutorials/creating_recipewriter_python.md
-    - Create a custom Executor: tutorials/executor.md
 - Examples:
   - Examples Home: examples/index.md
+  - 'SEC EDGAR: record once, replay forever': examples/edgar.md
+  - 'GitHub radar: self-healing recipes': examples/github_radar.md
+  - 'Hacker News: browser-driven scraping': examples/hn.md
   - ReAct-style agent: examples/react.md
 - API:
   - API Reference Home: api/index.md
