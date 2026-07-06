@@ -25,3 +25,10 @@ mouseup
 printshop
 toolslurp
 CTUS
+htmlcov
+backticked
+ytype
+rtype
+ivar
+vartype
+unparseable

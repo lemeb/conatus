@@ -14,3 +14,13 @@ repos:
     hooks:
     -   id: ruff
     -   id: ruff-format
+-   repo: local
+    hooks:
+    -   id: rst-smells
+        name: Flag RST markup that does not render in Markdown
+        entry: uv run python scripts/check_rst_smells.py
+        language: system
+        types_or: [markdown, python]
+        # Symlinks (e.g. CLAUDE.md -> AGENTS.md) resolve to the same file; the
+        # script dedupes, but skip them here too to avoid redundant work.
+        exclude_types: [symlink]

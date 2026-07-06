@@ -92,8 +92,7 @@ ignore = [
 "src/conatus_common/printshop.py" = ['T201']
 
 [tool.ruff.lint.pylint]
-# Match the conatus project policy: up to 10 args (default 3 positional).
-# TODO: upstream into the cookiecutter template so members inherit via cruft.
+# Allow up to 10 args (but keep the default of 3 positional args).
 max-args = 10
 max-positional-args = 3
 
