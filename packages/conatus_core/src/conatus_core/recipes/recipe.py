@@ -148,6 +148,13 @@ class Recipe:
     ) -> str | None:
         """Convert the recipe to code.
 
+        Steps coming from passive actions (see [`Action.passive`
+        ][toolslurp.action.Action.passive]) are omitted: they exist to inform
+        the model mid-run and have no place in a deterministic replay script.
+        A passive step is still emitted if one of its return variables is
+        referenced by another recorded step, since dropping it would break
+        the generated code.
+
         Args:
             task_definition: The definition of the task.
             skip_action_imports: Whether to skip the imports of the actions.
@@ -186,10 +193,13 @@ class Recipe:
             + '\n    """\n'
         )
 
+        referenced_variables = RuntimeStateStep.referenced_variable_names(
+            self.steps
+        )
         for step in self.steps:
             if step.step_number == 0:
                 continue
-            step_code = step.code()
+            step_code = step.code(referenced_variables=referenced_variables)
             if not step_code:
                 continue
             terminated = False

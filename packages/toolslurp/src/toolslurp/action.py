@@ -736,12 +736,14 @@ class Action(metaclass=ActionBlueprint):
     passive: bool = False
     """Whether the action is passive.
 
-    If `True`, using the action during a run will not add it to the
-    [`Recipe`][conatus_core.recipes.recipe.Recipe]. In other words, it's an
-    action that is useful for the LLM to understand the state of the world, but
-    useless for the runtime to execute. One characteristic of passive actions
-    is that they cannot return anything; the only thing they can do is
-    (optionally) print to the screen.
+    A passive action helps the LLM understand the state of the world mid-run
+    (think of diagnostic helpers like `inspect_at`), but is useless for the
+    runtime to replay. It may return a value, and that value is surfaced to
+    the model like any other result. However, using the action during a run
+    will not add it to the [`Recipe`][conatus_core.recipes.recipe.Recipe]:
+    the step is excluded from the compiled, model-free code -- unless a
+    recorded step references one of its result variables, in which case the
+    step is kept so that the generated code stays runnable.
     """
 
     hide_if_computer_use_mode: bool = False

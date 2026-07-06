@@ -14,7 +14,10 @@ used to corrupt the standalone recipe emitted by
 from collections import OrderedDict
 
 from conatus_core.recipes.recipe import Recipe
-from conatus_core.runtime.instruction import RuntimePythonInstruction
+from conatus_core.runtime.instruction import (
+    RuntimeJSONInstruction,
+    RuntimePythonInstruction,
+)
 from conatus_core.runtime.state import RuntimeStateStep
 from conatus_core.tasks.definition import TaskDefinition
 from toolslurp.utils.function_info_types import ParamKind
@@ -123,6 +126,112 @@ def test_to_code_drops_garbage_tail_and_success_flag() -> None:
     assert ", True" not in code
     # Nothing must follow the terminating return.
     assert code.rstrip().endswith("return result")
+
+
+def _passive_instruction(
+    return_name: str, *, ok: bool = True
+) -> RuntimeJSONInstruction:
+    return RuntimeJSONInstruction(
+        action_name="inspect_at",
+        arguments={"x": 10, "y": 20},
+        returns=[(return_name, str)],
+        execution_successful=ok,
+        passive=True,
+    )
+
+
+def test_to_code_omits_passive_steps() -> None:
+    """Passive steps never appear in the compiled, model-free code."""
+    task_definition = _make_task_definition()
+
+    recipe = Recipe(
+        steps=[
+            RuntimeStateStep(step_number=0, instructions=[]),
+            RuntimeStateStep(
+                step_number=1,
+                instructions=[_passive_instruction("probe_0")],
+            ),
+            RuntimeStateStep(
+                step_number=2,
+                instructions=[
+                    _python_instruction("result = fetch_html(index_url)"),
+                ],
+            ),
+            RuntimeStateStep(
+                step_number=3,
+                instructions=[
+                    _python_instruction(
+                        "terminate(result=result, success=True)"
+                    ),
+                ],
+            ),
+        ],
+        actions=[],
+    )
+
+    code = recipe.to_code(task_definition, skip_action_imports=True)
+
+    expected = (
+        "\n"
+        "def primary_document(index_url: str):\n"
+        '    """\n'
+        "    Get the primary doc\n"
+        '    """\n'
+        "    # Step 2\n"
+        "    result = fetch_html(index_url)\n"
+        "    # Step 3\n"
+        "    return result\n"
+    )
+    assert code == expected
+    assert "inspect_at" not in code
+
+
+def test_to_code_keeps_passive_step_whose_result_is_referenced() -> None:
+    """Dropping a passive step used by a recorded step would break the code."""
+    task_definition = _make_task_definition()
+
+    recipe = Recipe(
+        steps=[
+            RuntimeStateStep(step_number=0, instructions=[]),
+            RuntimeStateStep(
+                step_number=1,
+                instructions=[_passive_instruction("probe_0")],
+            ),
+            RuntimeStateStep(
+                step_number=2,
+                instructions=[
+                    # A recorded step consumes the passive step's result.
+                    _python_instruction("result = [probe_0]"),
+                ],
+            ),
+            RuntimeStateStep(
+                step_number=3,
+                instructions=[
+                    _python_instruction(
+                        "terminate(result=result, success=True)"
+                    ),
+                ],
+            ),
+        ],
+        actions=[],
+    )
+
+    code = recipe.to_code(task_definition, skip_action_imports=True)
+
+    expected = (
+        "\n"
+        "def primary_document(index_url: str):\n"
+        '    """\n'
+        "    Get the primary doc\n"
+        '    """\n'
+        "    # Step 1\n"
+        "    probe_0: str = inspect_at(x=10, y=20)\n"
+        "    # Step 2\n"
+        "    result = [probe_0]\n"
+        "    # Step 3\n"
+        "    return result\n"
+    )
+    assert code == expected
 
 
 def test_replace_terminate_drops_success_only() -> None:
