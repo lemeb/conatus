@@ -4,6 +4,7 @@
 name = "griffe-conatus"
 version = "0.0.1"
 description = "Griffe extension for Conatus."
+license = { text = "MIT License" }
 requires-python = ">= 3.10"
 # griffe is imported at module import time (extension.py); declaring it
 # here is what makes a standalone `pip install griffe-conatus` importable
