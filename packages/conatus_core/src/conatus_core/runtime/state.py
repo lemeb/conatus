@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections import Counter, OrderedDict
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal, cast, overload
@@ -16,7 +17,7 @@ from conatus_core.runtime.instruction import (
 from conatus_core.runtime.variable import RuntimeVariable
 
 if TYPE_CHECKING:
-    from collections.abc import Collection, Mapping
+    from collections.abc import Collection, Iterable, Mapping
 
     from conatus_common._types import (
         ExpectedTaskInputType,
@@ -66,13 +67,101 @@ class RuntimeStateStep:
     step_number: int
     """The step number."""
 
-    # TODO(lemeb): Take into account passive actions
-    # CTUS-73
-    def code(self, *, include_failed: bool = False) -> str | None:
+    @staticmethod
+    def referenced_variable_names(
+        steps: Iterable[RuntimeStateStep],
+    ) -> frozenset[str]:
+        """Collect the names of every variable referenced by the steps.
+
+        A variable counts as referenced when a [`RuntimeJSONInstruction`
+        ][conatus_core.runtime.instruction.RuntimeJSONInstruction] receives it
+        as a [`RuntimeVariable`
+        ][conatus_core.runtime.variable.RuntimeVariable] argument, or when it
+        appears as an identifier in the snippet of a
+        [`RuntimePythonInstruction`
+        ][conatus_core.runtime.instruction.RuntimePythonInstruction].
+
+        This is deliberately conservative -- an identifier inside a string
+        literal of a snippet counts as a reference. The set is used to decide
+        whether a passive instruction can safely be dropped from the generated
+        code, and a false positive only means keeping an extra step.
+
+        Args:
+            steps: The steps to scan for variable references.
+
+        Returns:
+            The names of the variables referenced by the steps.
+        """
+        referenced: set[str] = set()
+        for step in steps:
+            for instruction in step.instructions:
+                if isinstance(instruction, RuntimeJSONInstruction):
+                    referenced.update(
+                        argument.name
+                        for argument in instruction.arguments.values()
+                        if isinstance(argument, RuntimeVariable)
+                    )
+                else:
+                    referenced.update(
+                        re.findall(r"[A-Za-z_]\w*", instruction.snippet)
+                    )
+        return frozenset(referenced)
+
+    @staticmethod
+    def _is_droppable_passive(
+        instruction: RuntimeJSONInstruction | RuntimePythonInstruction,
+        referenced_variables: Collection[str],
+    ) -> bool:
+        """Check whether a passive instruction can be dropped from the code.
+
+        A passive instruction is dropped unless one of its return variables is
+        referenced by another recorded instruction (in which case dropping it
+        would produce broken code).
+
+        Args:
+            instruction: The instruction to check.
+            referenced_variables: The names of the variables referenced by the
+                recorded instructions, typically computed with
+                [`referenced_variable_names`
+                ][conatus_core.runtime.state.RuntimeStateStep.referenced_variable_names].
+
+        Returns:
+            Whether the instruction is passive and safe to drop.
+        """
+        return (
+            isinstance(instruction, RuntimeJSONInstruction)
+            and instruction.passive
+            and all(
+                name not in referenced_variables
+                for name, _ in instruction.returns
+            )
+        )
+
+    def code(
+        self,
+        *,
+        include_failed: bool = False,
+        include_passive: bool = False,
+        referenced_variables: Collection[str] = (),
+    ) -> str | None:
         """Get the code of the instructions.
+
+        Instructions coming from passive actions (see [`Action.passive`
+        ][toolslurp.action.Action.passive]) are omitted: they exist to inform
+        the model mid-run and have no place in a deterministic replay script.
+        A passive instruction is still emitted if one of its return variables
+        appears in `referenced_variables`, since dropping it would break the
+        generated code.
 
         Args:
             include_failed: Whether to include the code of failed instructions.
+            include_passive: Whether to include the code of instructions
+                coming from passive actions.
+            referenced_variables: The names of the variables referenced by the
+                recorded instructions, typically computed over all steps with
+                [`referenced_variable_names`
+                ][conatus_core.runtime.state.RuntimeStateStep.referenced_variable_names].
+                Only used to decide which passive instructions to keep.
 
         Returns:
             The code of the instructions. If there are no instructions, or if
@@ -91,6 +180,10 @@ class RuntimeStateStep:
 
         instructions_code_lines: list[str] = []
         for instruction in self.instructions:
+            if not include_passive and self._is_droppable_passive(
+                instruction, referenced_variables
+            ):
+                continue
             if instruction.execution_successful:
                 instructions_code_lines.append(instruction.code())
             elif include_failed:
@@ -227,6 +320,12 @@ class RuntimeState:
     def code(self, *, include_failed: bool = False) -> str:
         """Print the [`steps`][conatus_core.runtime.state.RuntimeState.steps] as a Python call.
 
+        Instructions coming from passive actions (see [`Action.passive`
+        ][toolslurp.action.Action.passive]) are omitted, unless one of their
+        return variables is referenced by another recorded instruction. See
+        [`RuntimeStateStep.code`
+        ][conatus_core.runtime.state.RuntimeStateStep.code] for details.
+
         Args:
             include_failed: Whether to include the code of failed instructions.
 
@@ -235,9 +334,15 @@ class RuntimeState:
         """  # noqa: E501
         imports_code = self.import_statements_as_code()
         imports_code_str = imports_code + "\n" if imports_code else ""
+        referenced_variables = RuntimeStateStep.referenced_variable_names(
+            self.steps.values()
+        )
         lines_of_code: list[str] = []
         for step in self.steps.values():
-            code = step.code(include_failed=include_failed)
+            code = step.code(
+                include_failed=include_failed,
+                referenced_variables=referenced_variables,
+            )
             if code is not None:
                 lines_of_code.append(code)
         return imports_code_str + "\n".join(lines_of_code)
@@ -982,6 +1087,7 @@ class RuntimeState:
         stderr_output: str | None = None,
         modified_variables: list[str] | None = None,
         execution_successful: bool = False,
+        passive: bool = False,
     ) -> None:
         """Add a JSON instruction to the state.
 
@@ -1008,6 +1114,9 @@ class RuntimeState:
             stderr_output: The output of the action to stderr, if any.
             modified_variables: The variables that were modified by the action.
             execution_successful: Whether the action was executed successfully.
+            passive: Whether the instruction comes from a passive action. See
+                [`RuntimeJSONInstruction.passive`
+                ][conatus_core.runtime.instruction.RuntimeJSONInstruction.passive].
         """
         self.add_instruction(
             RuntimeJSONInstruction(
@@ -1018,6 +1127,7 @@ class RuntimeState:
                 stderr_output=stderr_output,
                 modified_variables=modified_variables or [],
                 execution_successful=execution_successful,
+                passive=passive,
             )
         )
 

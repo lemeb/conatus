@@ -274,6 +274,16 @@ assert (row_wise_mean(example_df).values == [1.5, 3.5]).all()
 # runtime.run()
 ```
 
+Note the `passive=True` flag on `print_top_rows`: a _passive_ action exists to
+help the model understand the state of the world mid-run, but is useless for the
+runtime to replay. A passive action may return a value -- the value is surfaced
+to the model like any other result -- but the step is excluded from the recorded
+recipe and the compiled, model-free code (unless a recorded step references one
+of its result variables, in which case the step is kept so the generated code
+stays runnable). A good real-world example is `inspect_at`, which describes the
+DOM element at a screen point: pure diagnostics for the model, with no place in
+a deterministic replay script.
+
 ## Pydantic validation models internals <!-- 🪫 -->
 
 - We generate two Pydantic models for the validation of the inputs and outputs
