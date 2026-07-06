@@ -236,6 +236,12 @@ def check_member(
             "uv",
             "pip",
             "install",
+            # A provenance gate must never trust the wheel cache: a wheel
+            # with the same name+version but different content (e.g. a
+            # metadata-only change on a lockstep version) would otherwise
+            # be served from cache and flagged as an impostor -- or worse,
+            # mask a real resolution bug.
+            "--no-cache",
             "--python",
             str(python),
             "--find-links",
