@@ -23,3 +23,10 @@ Léopold
 Mebazaa
 retrievability
 toolslurp
+htmlcov
+backticked
+ytype
+rtype
+ivar
+vartype
+unparseable

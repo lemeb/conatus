@@ -70,6 +70,30 @@ backticks, but don't use the square brackets.
 **Exception**: You don't need cross-references in `Args:`, `Returns:`, or
 `Raises:` sections of docstrings - griffe handles those automatically.
 
+### No reStructuredText markup
+
+Docstrings and prose are rendered as **Markdown** (via mkdocstrings/mkdocs), not
+reStructuredText. RST markup does not error - it silently renders as broken
+literal text. `make rst-smell-check` (part of `make md-check`) flags the common
+slip-ups - the left column is the RST habit to avoid, the right is the Markdown
+equivalent:
+
+```text
+:func:`mod.f`              ->  [`f`][mod.f]   (see Cross-References above)
+:param x: / :returns:      ->  Google-style Args: / Returns: sections
+.. note:: / .. code-block::  ->  a blockquote / a fenced code block
+`text <url>`_              ->  [text](url)
+``literal`` (RST literal)  ->  `literal` (single backtick)
+```
+
+Double backticks are only flagged when they wrap content with **no** inner
+backtick. The legit Markdown case - double backticks wrapping content that
+itself contains a backtick, like the cross-reference syntax shown above - is
+left alone.
+
+If a flagged line is genuinely correct, add the token `rst-smell-ok` anywhere on
+that line to silence it.
+
 ---
 
 ## mkdocs-Specific Rules

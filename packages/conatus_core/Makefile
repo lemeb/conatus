@@ -26,7 +26,6 @@ INCLUDES_PLAYWRIGHT := False
 # Define common tool paths
 UV := uv
 NPX := npx --yes
-# TODO: upstream to the cookiecutter template
 # Pin the npm tool versions: unpinned npx pulls whatever is latest, and
 # upstream behavior changes (prettier mangling `[x][object.__call__]`
 # reference links, new markdownlint rules like MD060, cspell dictionary
@@ -108,7 +107,7 @@ update: check-venv ## Update dependencies
 	@echo "Update complete."
 
 update-all: check-venv ## Update all (including development) dependencies
-	@$(UV) sync -U --all-groups
+	@$(UV) sync -U --all-extras --all-groups
 	@make maybe-playwright-install
 	@$(UV) run pre-commit install --install-hooks
 	@echo "Update complete."
@@ -165,7 +164,7 @@ ruff-format-check: ## Verify ruff formatting without modifying files
 	@$(UV) run ruff format --check .
 
 mypy-check: ## Run mypy checks
-	@$(UV) run mypy --check-untyped-defs --strict src/$(SLUG) tests/ --ignore-missing-imports
+	@$(UV) run mypy --check-untyped-defs --strict src/$(SLUG) tests/ scripts/ --ignore-missing-imports
 
 check-fix: ## Format code and auto-fix lint errors
 	@$(UV) run ruff format .
@@ -206,7 +205,7 @@ check-strict-file-mypy: check-strict-file-guard $(STRICT_CONFIG) ## Run mypy on 
 check-strict-file: check-strict-file-guard $(STRICT_CONFIG) check-strict-file-ruff check-strict-file-pyright check-strict-file-mypy ## Run strict checks on a single file in parallel
 	@rm -f $(STRICT_CONFIG)
 
-check-strict-all: FILES := src/$(SLUG)/ tests/ docs/
+check-strict-all: FILES := src/$(SLUG)/ tests/ docs/ scripts/
 check-strict-all: check-strict-file-ruff check-strict-file-mypy check-strict-file-pyright ## Run strict checks on all files
 	@rm -f $(STRICT_CONFIG)
 
@@ -267,7 +266,7 @@ spell-check: spell-check-py spell-check-md ## Run all spell checks in parallel
 # MARKDOWN CHECKS
 #########################################################################
 
-.PHONY: prettier-md prettier-md-check markdownlint-md md-check
+.PHONY: prettier-md prettier-md-check markdownlint-md rst-smell-check md-check
 prettier-md: check-npx ## Format markdown files
 	@$(PRETTIER) --write --prose-wrap always --print-width 80 \
 		$(MD_FILES)
@@ -279,7 +278,10 @@ prettier-md-check: check-npx ## Check markdown formatting without modifying file
 markdownlint-md: ## Lint markdown files
 	@$(MDLINT) $(MD_FILES)
 
-md-check: prettier-md-check markdownlint-md ## Check markdown formatting and lint in parallel
+rst-smell-check: ## Flag RST markup that does not render in Markdown/mkdocstrings
+	@$(UV) run python scripts/check_rst_smells.py .
+
+md-check: prettier-md-check markdownlint-md rst-smell-check ## Check markdown formatting, lint, and RST smells in parallel
 
 #########################################################################
 # DOCUMENTATION

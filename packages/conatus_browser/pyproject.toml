@@ -108,9 +108,7 @@ ignore = [
 "src/conatus_browser/browser/simple.py" = ['E501']
 
 [tool.ruff.lint.pylint]
-# Match the conatus project policy: up to 10 args (default 3 positional).
-# Inherited from the template once this member bumps past the upstream commit
-# that adds it; pinned here meanwhile.
+# Allow up to 10 args (but keep the default of 3 positional args).
 max-args = 10
 max-positional-args = 3
 

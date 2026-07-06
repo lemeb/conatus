@@ -34,3 +34,10 @@ mouseup
 rects
 Rects
 UNCLICKABLE
+htmlcov
+backticked
+ytype
+rtype
+ivar
+vartype
+unparseable

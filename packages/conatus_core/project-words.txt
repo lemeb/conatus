@@ -31,3 +31,10 @@ respawn
 retrievability
 toolslurp
 typehint
+htmlcov
+backticked
+ytype
+rtype
+ivar
+vartype
+unparseable

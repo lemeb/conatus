@@ -31,3 +31,10 @@ printshop
 respawn
 toolslurp
 uids
+htmlcov
+backticked
+ytype
+rtype
+ivar
+vartype
+unparseable

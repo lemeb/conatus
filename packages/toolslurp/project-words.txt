@@ -33,3 +33,7 @@ typehint
 typeified
 typeify
 vartype
+htmlcov
+backticked
+ytype
+unparseable

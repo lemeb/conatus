@@ -7,6 +7,7 @@
     "arun",
     "autogen",
     "autorefs",
+    "backticked",
     "basedpyright",
     "browserv",
     "clickables",
@@ -27,6 +28,7 @@
     "getcompany",
     "Globot",
     "hrefs",
+    "htmlcov",
     "importlinter",
     "incompletes",
     "inputable",
@@ -78,7 +80,8 @@
     "undercounts",
     "unparseable",
     "upstreamed",
-    "XBRL"
+    "XBRL",
+    "ytype"
   ],
   "useGitignore": true,
   "ignorePaths": [

@@ -1,7 +1,7 @@
 {
   "template": "https://github.com/lemeb/python-library-cookiecutter.git",
-  "commit": "d2fdf33ba6cb541065e510d9242b266de75d77de",
-  "checkout": "d2fdf33ba6cb541065e510d9242b266de75d77de",
+  "commit": "ec18f8a256e44d2f452a50ac45892f3eb68f3e0d",
+  "checkout": null,
   "context": {
     "cookiecutter": {
       "project_name": "conatus-core",
@@ -16,7 +16,7 @@
       "includes_playwright": "no",
       "github_repo": "lemeb/conatus_core",
       "_template": "https://github.com/lemeb/python-library-cookiecutter.git",
-      "_commit": "d2fdf33ba6cb541065e510d9242b266de75d77de"
+      "_commit": "ec18f8a256e44d2f452a50ac45892f3eb68f3e0d"
     }
   },
   "directory": null
