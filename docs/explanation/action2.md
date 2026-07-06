@@ -311,9 +311,23 @@ def browser_goto(browser: SimpleBrowser, url: str) -> None:
       you assign another object to the same variable name, we will not detect
       that new object as a modification of the variable.
 
-### Passive vs Active actions <!-- 🪫 -->
+### Passive vs Active actions <!-- 👍 -->
 
-WIP
+A _passive_ action (declared with `@action(passive=True)`) exists to help the
+model understand the state of the world mid-run, but is useless for the runtime
+to replay. The contract:
+
+- A passive action **may return a value**, and that value is surfaced to the
+  model like any other result.
+- The step is **excluded from the recorded recipe** and the compiled, model-free
+  code ([`Recipe.to_code`][conatus_core.recipes.recipe.Recipe.to_code]) — unless
+  a recorded step references one of its result variables, in which case the step
+  is kept so the generated code stays runnable.
+
+A good real-world example is
+[`inspect_at`][conatus_actions.browsing.inspect_at], which describes the DOM
+element at a screen point: pure diagnostics for the model, with no place in a
+deterministic replay script.
 
 ### Termination actions <!-- 🪫 -->
 

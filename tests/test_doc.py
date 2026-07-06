@@ -54,9 +54,14 @@ all_files = docs_path.glob("**/*.md")
 # CTUS-23
 
 files_to_exclude = [
-    docs_path / "explanation" / "action.md",  # Code not ready
-    docs_path / "explanation" / "browser.md",  # Code not ready
-    docs_path / "index.md",  # Code not ready
+    # The landing page and the real-world example pages excerpt scripts from
+    # examples/ -- the excerpts are not self-contained, and the full scripts
+    # drive live sites (and spend tokens when not mocked), so they are
+    # showcases, not runnable-in-CI snippets.
+    docs_path / "index.md",
+    docs_path / "examples" / "edgar.md",
+    docs_path / "examples" / "github_radar.md",
+    docs_path / "examples" / "hn.md",
     docs_path / "internals" / "but_why.md",  # Lots of speculative code
     # Illustrative `if TYPE_CHECKING:` conformance snippet copied from the
     # source -- not a runnable example (references the concrete class defined
@@ -64,7 +69,9 @@ files_to_exclude = [
     # marker.
     docs_path / "internals" / "runtime_protocols.md",
 ]
-files_that_need_memory = [docs_path / "explanation" / "browser.md"]
+# Pages whose code blocks share state (mktestdocs `memory=True`). Currently
+# empty: the last such page (explanation/browser.md) moved to drafts/.
+files_that_need_memory: list[Path] = []
 
 files_that_need_memory_with_exclusions = sorted(
     set(files_that_need_memory) - set(files_to_exclude)
