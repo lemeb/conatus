@@ -69,7 +69,13 @@ for name in json.loads(sys.argv[1]):
         hashes[name] = None
         continue
     normalized = text.replace("\\r\\n", "\\n")
-    hashes[name] = hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+    hashes[name] = {
+        "hash": hashlib.sha256(normalized.encode("utf-8")).hexdigest(),
+        "version": dist.version,
+        "direct_url": dist.read_text("direct_url.json"),
+        "installer": (dist.read_text("INSTALLER") or "").strip(),
+        "metadata_head": normalized[:600],
+    }
 print(json.dumps(hashes))
 """
 
@@ -251,20 +257,28 @@ def check_member(
         ],
         step=f"{member.dist_name}: provenance scan",
     )
-    installed_hashes = cast("dict[str, str | None]", json.loads(stdout))
-    if member.dist_name not in installed_hashes:
+    installed = cast(
+        "dict[str, dict[str, str | None] | None]", json.loads(stdout)
+    )
+    if member.dist_name not in installed:
         message = f"{member.dist_name}: not found in its own venv after install"
         raise GateError(message)
-    impostors = [
-        name
-        for name, digest in installed_hashes.items()
-        if digest != expected_hashes[name]
-    ]
+    impostors = {
+        name: info
+        for name, info in installed.items()
+        if info is None or info["hash"] != expected_hashes[name]
+    }
     if impostors:
+        details = "\n".join(
+            f"  {name}: expected {expected_hashes[name]}, got "
+            f"{info if info is None else json.dumps(info, indent=2)}"
+            for name, info in impostors.items()
+        )
         message = (
-            f"{member.dist_name}: sibling(s) {impostors} were installed "
-            f"from PyPI (or another index) instead of the local wheels in "
-            f"{dist_dir} -- dist-name collision or resolution bug"
+            f"{member.dist_name}: sibling(s) {sorted(impostors)} were "
+            f"installed from PyPI (or another index) instead of the local "
+            f"wheels in {dist_dir} -- dist-name collision or resolution "
+            f"bug\n{details}"
         )
         raise GateError(message)
 
